@@ -59,7 +59,7 @@ must not change the selection — an accidental tap on a list that is also dragg
 | C2 | Drag the first row up past the top / the last row down past the bottom | Row stays at the edge; order unchanged | R1 |
 | C3 | Long-press Reports and drag it to the end | Same as handle drag; haptic on pick-up and drop | R1, R3 |
 | C4 | Drag starts, finger leaves the row horizontally | Drag continues; sheet does not close | R3 |
-| C5 | Tap the "+" control of an Available row (Debt) | Debt appears last in ON HOME, count "4 of 4", AVAILABLE empty | R4, R5, R6 |
+| C5 | Tap the "+" control of an Available row (Loan) | Loan appears last in ON HOME, count "4 of 4", AVAILABLE empty | R4, R5, R6 |
 | C6 | Tap the check control of a visible row | Row moves to AVAILABLE; count decreases | R4, R6 |
 | C6b | Tap the label, icon or empty area of any row | Nothing changes (no toggle, no reorder) | R4 |
 | C7 | Only one shortcut left on Home, user taps its check | Nothing is hidden; caption shown | R7 |

@@ -19,7 +19,7 @@ Slides up over a scrim for create / edit flows.
 - The title row can hold one text action left of the close control (`headerAction`), e.g. Clear.
 - Selecting an item generally **applies and closes** in one tap (no separate confirm), except multi-field sheets which close on an explicit **Apply**.
 - Sheet-specific rules:
-  - **Tag picker** — event *or* debt are **mutually exclusive**: choosing from one group greys out (and disables) the other until cleared.
+  - **Tag picker** — event *or* loan are **mutually exclusive**: choosing from one group greys out (and disables) the other until cleared.
   - **Category picker** — grid single-select; selecting closes and updates the draft category.
 - **Date & time is no longer a bottom sheet** — it's a full-screen page (`PickerScreenShell`), not
   this component. See [date-time-picker.md](date-time-picker.md).

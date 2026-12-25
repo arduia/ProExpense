@@ -2,7 +2,7 @@ package com.arduia.expense.feature.logging
 
 import com.arduia.expense.domain.PlanType
 
-enum class TagOptionKind { EVENT, DEBT }
+enum class TagOptionKind { EVENT, LOAN }
 
 /**
  * Plain tag-link choice for the expense entry tag picker. Carries raw fields only — date/currency
@@ -16,7 +16,7 @@ data class TagOption(
     val eventEndEpochMillis: Long? = null,
     val eventIsClosed: Boolean = false,
     val planType: PlanType? = null,
-    val debtPersonName: String? = null,
-    val debtIsOwedToMe: Boolean? = null,
-    val debtAmountCents: Long? = null,
+    val loanPersonName: String? = null,
+    val loanIsOwedToMe: Boolean? = null,
+    val loanAmountCents: Long? = null,
 )

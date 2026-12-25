@@ -5,10 +5,10 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.domain.Plan
@@ -134,15 +134,15 @@ internal fun testRecord(
     link = link,
 )
 
-internal fun testDebt(
+internal fun testLoan(
     id: String,
     person: String,
     amount: Money = money(4_500),
-    direction: DebtDirection = DebtDirection.OWED_TO_ME,
+    direction: LoanDirection = LoanDirection.OWED_TO_ME,
     time: Calendar = at(25),
-) = Debt(DebtId(id), person, amount, direction, recordedAtEpochMillis = time.timeInMillis)
+) = Loan(LoanId(id), person, amount, direction, recordedAtEpochMillis = time.timeInMillis)
 
-internal fun ledgerOf(vararg debts: Debt): PersonLedger = PersonLedger.build(emptyList(), debts.toList(), emptyList())
+internal fun ledgerOf(vararg loans: Loan): PersonLedger = PersonLedger.build(emptyList(), loans.toList(), emptyList())
 
 internal fun testTrip(
     id: String = "bali",
@@ -162,7 +162,7 @@ internal fun testTrip(
 internal fun loadedInputs() =
     HomeInputs(
         records = listOf(testRecord("groceries", 1_420), testRecord("earlier", 58_381, at(3))),
-        debts = emptyList(),
+        loans = emptyList(),
         rules =
             listOf(
                 testRule("rent", epochDay(25), money(65_000), anchorDay = 25),

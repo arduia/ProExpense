@@ -22,7 +22,7 @@
 ### Background
 
 With no top-level nav slot for every feature, More acts as the catch-all hub for both
-secondary features (Debt, Shared Costs, Reports, Categories) and app settings (security,
+secondary features (Loan, Shared Costs, Reports, Categories) and app settings (security,
 currency, budget, appearance, data). Keeping all of it in one predictable screen avoids a maze
 of nested settings.
 
@@ -30,7 +30,7 @@ of nested settings.
 
 **In Scope**
 
-* Feature links section (Debt Tracker, Shared Costs, Reports, Category List).
+* Feature links section (Loans, Shared Costs, Reports, Category List).
 * Settings section (PIN auth, Biometric, Currency, Monthly budget, Default category, Language,
   Theme, Data export, Clear data, App version).
 
@@ -54,7 +54,7 @@ of nested settings.
 
 **Then**
 
-* Debt Tracker, Shared Costs, Reports, and Category List are present and navigable.
+* Loans, Shared Costs, Reports, and Category List are present and navigable.
 
 ### Scenario 2 — Settings list
 

@@ -332,7 +332,7 @@
     <string name="home_row_borrowed">Geliehen · %1$s</string>
     <string name="home_row_share">Dein Anteil · %1$s</string>
     <string name="home_customize">Startseite anpassen</string>
-    <string name="home_debt_attention">Schulden, eine Leihgabe ist überfällig</string>
+    <string name="home_loan_attention">Leihgaben, eine ist überfällig</string>
     <string name="customize_card_title">Hauptkarte zeigt</string>
     <string name="customize_card_automatic">Automatisch</string>
     <string name="customize_card_plan">Aktueller Plan</string>
@@ -358,7 +358,7 @@
     <string name="shortcut_categories">Kategorien</string>
     <string name="shortcut_search">Journal durchsuchen</string>
     <string name="shortcut_reports_line">Wofür der Monat draufging</string>
-    <string name="shortcut_debt_line">Offene Leihgaben oder eine neue eintragen</string>
+    <string name="shortcut_loan_line">Offene Leihgaben oder eine neue eintragen</string>
     <string name="shortcut_split_line">Rechnung teilen</string>
     <string name="shortcut_friends">Freunde</string>
     <string name="shortcut_friends_line">Ein Saldo je Person</string>
@@ -395,7 +395,7 @@
     <string name="home_pin_banner_title">Schütze deine Einträge mit einer PIN</string>
     <string name="home_pin_banner_body">Lege eine 6-stellige PIN fest, damit nur du Pro Expense öffnen kannst.</string>
     <string name="quick_access_reports">Berichte</string>
-    <string name="quick_access_debt">Schulden</string>
+    <string name="quick_access_loan">Leihgaben</string>
     <string name="quick_access_split">Teilen</string>
     <string name="quick_access_move_up">Nach oben</string>
     <string name="quick_access_move_down">Nach unten</string>

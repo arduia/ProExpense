@@ -23,7 +23,7 @@
 
 ### Background
 
-Reports, Debt Tracker, Shared Costs, and Events are all reachable through More, but for users who
+Reports, Loans, Shared Costs, and Events are all reachable through More, but for users who
 use them regularly, that's an extra hop every time. Quick-access tiles on Home, plus the persistent
 bottom navigation and raised `Add` button, keep every top-level destination within one tap.
 
@@ -31,7 +31,7 @@ bottom navigation and raised `Add` button, keep every top-level destination with
 
 **In Scope**
 
-* Quick-access tiles deep-linking to Reports / Debt / Split / Friends; Plans is in the bottom bar.
+* Quick-access tiles deep-linking to Reports / Loan / Split / Friends; Plans is in the bottom bar.
 * Persistent bottom nav (Home active) + raised center `Add` across top-level screens.
 
 **Out of Scope**
@@ -46,7 +46,7 @@ bottom navigation and raised `Add` button, keep every top-level destination with
 
 **Given** Home
 **When** I tap a shortcut
-**Then** Reports, Friends, Record a loan, Categories or Search Journal open directly; Split opens a new split and Debt opens its sheet ([US-HOME-11](US-HOME-11.md))
+**Then** Reports, Friends, Record a loan, Categories or Search Journal open directly; Split opens a new split and Loan opens its sheet ([US-HOME-11](US-HOME-11.md))
 
 ### Scenario 2 — Persistent navigation
 
@@ -76,7 +76,7 @@ bottom navigation and raised `Add` button, keep every top-level destination with
 
 ## Functional Requirements
 
-* [ ] Home renders quick-access tiles for Reports, Debt Tracker, Shared Costs, and Friends.
+* [ ] Home renders quick-access tiles for Reports, Loans, Shared Costs, and Friends.
 * [ ] Each tile navigates directly to its feature's entry screen.
 * [ ] Bottom navigation and the raised `Add` action are rendered on every top-level screen, not
   just Home.

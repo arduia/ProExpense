@@ -22,7 +22,7 @@ button's label names that origin instead of always reading the feature's own nam
   back label still reads "Debt" / "History" / "Split", and still returns to that feature's own
   list first.
 
-**Updated:** `screens/09-debt-tracker.md`, `screens/10-shared-costs.md`.
+**Updated:** `screens/09-loans.md`, `screens/10-shared-costs.md`.
 
 ## 2. Home's Split quick-access tile opens directly on New Split
 

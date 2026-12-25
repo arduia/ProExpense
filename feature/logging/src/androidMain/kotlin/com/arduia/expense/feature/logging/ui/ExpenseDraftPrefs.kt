@@ -5,7 +5,7 @@ import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 
 /**
  * Persists an in-progress, unsaved expense entry so it survives process death or an accidental
- * app close. Deliberately excludes tag linking (event/debt) — a resumed draft always re-lands on
+ * app close. Deliberately excludes tag linking (event/loan) — a resumed draft always re-lands on
  * the Amount step with no tag pre-selected, which is an acceptable simplification since re-tagging
  * takes one tap.
  */

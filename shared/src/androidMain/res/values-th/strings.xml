@@ -19,10 +19,10 @@
     <string name="event_over_budget">เกินงบประมาณ</string>
     <string name="event_over_budget_by">เกินงบประมาณ %1$s (%2$d%%)</string>
     <string name="toast_problem_spoken">เกิดปัญหา: %1$s</string>
-    <string name="link_to_subtitle">เลือกกิจกรรมหนึ่งรายการหรือหนี้หนึ่งรายการ ไม่ใช่ทั้งสองอย่าง การเลือกอย่างหนึ่งจะทำให้อีกอย่างหนึ่งเป็นสีจาง</string>
+    <string name="link_to_subtitle">เลือกกิจกรรมหนึ่งรายการหรือเงินยืมหนึ่งรายการ ไม่ใช่ทั้งสองอย่าง การเลือกอย่างหนึ่งจะทำให้อีกอย่างหนึ่งเป็นสีจาง</string>
     <string name="link_events_section">กิจกรรม</string>
-    <string name="link_debts_section">หนี้สิน</string>
-    <string name="link_debts_unavailable">· ไม่พร้อมใช้งานขณะเลือกกิจกรรม</string>
+    <string name="link_loans_section">เงินยืม</string>
+    <string name="link_loans_unavailable">· ไม่พร้อมใช้งานขณะเลือกกิจกรรม</string>
     <string name="shared_people_word">คน</string>
     <string name="date_time_sheet_title">วันที่และเวลา</string>
     <string name="date_time_date_label">วันที่</string>

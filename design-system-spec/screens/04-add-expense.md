@@ -35,8 +35,8 @@
 - Save → quick-commits with default category, slides back to Home, fires success toast.
 - Next → Details. Details amount is read-only at top, tap to return and edit (value persists).
 - Sub-screen 2 (Details): category required; date defaults to today (future allowed); note optional ≤ 200 chars; @ tag optional.
-- @ tag field is hidden when there are no active events or debts; otherwise optional. One link only (Event OR Debt).
-- Link-to sheet: each plan row shows its own type icon — Calendar (Event), Plane (Trip), People (Group) — the same glyphs the Plans hub uses; debts keep the debt icon (requester, 2026-12). Baseline: `AddExpenseScreenshotTest.edge_tag`.
+- @ tag field is hidden when there are no active events or loans; otherwise optional. One link only (Event OR Loan).
+- Link-to sheet: each plan row shows its own type icon — Calendar (Event), Plane (Trip), People (Group) — the same glyphs the Plans hub uses; loans keep the loan icon (requester, 2026-12). Baseline: `AddExpenseScreenshotTest.edge_tag`.
 - Event tag on an expense: an **Include in expense list** switch row (on by default) sits under the tag field. Off keeps the expense in the event's Spent only — out of Journal, Home, Reports and the monthly budget (REQ-PLN-1 E12). Baseline: `AddExpenseScreenshotTest.add_details_event_only`.
 - Back from Amount with no value: silent navigation, no save, no prompt.
 
@@ -47,7 +47,7 @@
 | Amount entry (keypad + validation) | Numeric input, Inter keys, Save/Next | `custom (no M3 keypad)` |
 | Category chip group | Single-select, fixed rows (2 default / 1 custom) + per-section horizontal swipe | `FilterChip (shape = CircleShape)` |
 | Full-screen — Date & time | Month calendar + time spinner, future notice | see [date-time-picker.md](../components/date-time-picker.md) |
-| Bottom sheet — Tag picker | Events/Debts, mutually exclusive | `ModalBottomSheet` |
+| Bottom sheet — Tag picker | Events/Loans, mutually exclusive | `ModalBottomSheet` |
 | Toast | “Expense saved” confirmation | `Snackbar` |
 | Button (primary, lg) | Save on Details | `Button` |
 
@@ -92,7 +92,7 @@ Note hard-capped at 200 chars; counter turns to error color at the limit; furthe
 
 ![@ tag mutual exclusion](../screenshots/screens/edge-tag.png)
 
-Picking an Event greys out & disables the Debts group (and vice-versa). Clear resets both.
+Picking an Event greys out & disables the Loans group (and vice-versa). Clear resets both.
 
 ---
 

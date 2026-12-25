@@ -172,7 +172,7 @@ Spec: 0–100% blue, 101–110% amber, >110% red bold. `ComputeEventProgressUseC
 binary `isOverBudget` (`EventBudgetUseCases.kt:20-33`) and `EventBudgetCard` renders exactly two
 states (blue/danger, `shared/.../EventBudgetCard.kt:47`). The 101–110% warning band cannot exist.
 
-### 21. Debt Add Record is missing fields (US-DEBT-2)
+### 21. Debt Add Record is missing fields (US-LOAN-2)
 The sheet has person, amount, date and due date only — **no note field** (≤200) and **no `@`
 linked-expense field** (`DebtAddSheet.kt`; no `note` anywhere in the file). Amount entry is
 whole-dollar only (`input.filter { it.isDigit() }.take(9)`, `DebtAddSheet.kt:268`) so cent
@@ -197,7 +197,7 @@ doesn't restore the documented behavior.
 - **Dangling links after delete** — deleting a debt (or event) removes only that row
   (`DebtUseCases.kt:60-64`, `SqlDelightDebtRepository.kt:48-50`); linked `FinanceRecord`s keep a
   `RecordLink.ToDebt/ToEvent` pointing at nothing. Display degrades gracefully
-  (`RecordLink.tagLabel` → null) but exports carry the dead `link_id`, and US-DEBT-3 says "only
+  (`RecordLink.tagLabel` → null) but exports carry the dead `link_id`, and US-LOAN-3 says "only
   the debt link is removed" — the link is in fact kept.
 - **Backup is expenses-only** (US-IE-2 / PRD Use Case 6) — events, debts and shared-cost CSVs are
   export-only reference files; a device migration silently loses all three (documented in the

@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import com.arduia.expense.feature.debt.ui.SamePersonPrompt
+import com.arduia.expense.feature.loan.ui.SamePersonPrompt
 import com.arduia.expense.feature.sharedcost.ui.EventPickerSheet
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.testing.ComposeUiTests
@@ -85,7 +85,7 @@ class FollowUpInteractionTest {
         var closed = 0
         rule.setContent {
             ProExpenseTheme {
-                com.arduia.expense.feature.debt.ui.people.ShareSummarySheet(
+                com.arduia.expense.feature.loan.ui.people.ShareSummarySheet(
                     visible = true,
                     text = "Aiko owes you \$45.00",
                     onTextChange = {},

@@ -6,14 +6,14 @@ import com.arduia.expense.feature.categories.entry.CategoriesFeatureEntry
 import com.arduia.expense.feature.categories.entry.CategoriesFeatureUi
 import com.arduia.expense.feature.currency.entry.CurrencyFeatureEntry
 import com.arduia.expense.feature.currency.entry.CurrencyFeatureUi
-import com.arduia.expense.feature.debt.entry.DebtFeatureEntry
-import com.arduia.expense.feature.debt.entry.DebtFeatureUi
-import com.arduia.expense.feature.debt.entry.PeopleFeatureEntry
-import com.arduia.expense.feature.debt.entry.PeopleFeatureUi
 import com.arduia.expense.feature.history.entry.HistoryFeatureEntry
 import com.arduia.expense.feature.history.entry.HistoryFeatureUi
 import com.arduia.expense.feature.importexport.entry.ImportExportFeatureEntry
 import com.arduia.expense.feature.importexport.entry.ImportExportFeatureUi
+import com.arduia.expense.feature.loan.entry.LoanFeatureEntry
+import com.arduia.expense.feature.loan.entry.LoanFeatureUi
+import com.arduia.expense.feature.loan.entry.PeopleFeatureEntry
+import com.arduia.expense.feature.loan.entry.PeopleFeatureUi
 import com.arduia.expense.feature.logging.entry.LoggingFeatureEntry
 import com.arduia.expense.feature.logging.entry.LoggingFeatureUi
 import com.arduia.expense.feature.onboarding.entry.OnboardingFeatureEntry
@@ -35,7 +35,7 @@ data class FeatureUiRegistry(
     val currency: CurrencyFeatureEntry = CurrencyFeatureUi,
     val importExport: ImportExportFeatureEntry = ImportExportFeatureUi,
     val sync: SyncFeatureEntry = SyncFeatureUi,
-    val debt: DebtFeatureEntry = DebtFeatureUi,
+    val loan: LoanFeatureEntry = LoanFeatureUi,
     val people: PeopleFeatureEntry = PeopleFeatureUi,
     val plans: PlansFeatureEntry = PlansFeatureUi,
     val reports: ReportsFeatureEntry = ReportsFeatureUi,

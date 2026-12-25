@@ -5,7 +5,7 @@ interface ClearDataRepository {
 
     suspend fun clearEvents(): Result<Unit>
 
-    suspend fun clearDebts(): Result<Unit>
+    suspend fun clearLoans(): Result<Unit>
 
     suspend fun clearSharedCosts(): Result<Unit>
 

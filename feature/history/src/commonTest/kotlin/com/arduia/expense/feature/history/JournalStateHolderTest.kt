@@ -1,6 +1,6 @@
 package com.arduia.expense.feature.history
 
-import com.arduia.expense.domain.Debt
+import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.RecordKindFilter
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -26,14 +26,14 @@ import kotlin.test.assertTrue
 internal class JournalScreen(
     private val test: TestScope,
     val history: FakeJournalHistory,
-    vararg debts: Debt,
+    vararg loans: Loan,
 ) {
     private val job = Job()
     private val scope = CoroutineScope(UnconfinedTestDispatcher(test.testScheduler) + job)
     val recents = FakeRecents()
     val clock = FixedClock()
     val seen = mutableListOf<JournalUiState>()
-    val holder = JournalStateHolder(scope, JournalLoader(history, FakeDebts(*debts), bangkok), recents, clock, bangkok)
+    val holder = JournalStateHolder(scope, JournalLoader(history, FakeLoans(*loans), bangkok), recents, clock, bangkok)
     val state get() = holder.state.value
     val week get() = state.content as JournalContent.Week
 
@@ -63,10 +63,10 @@ internal class JournalScreen(
 
 internal fun screenTest(
     history: FakeJournalHistory,
-    vararg debts: Debt,
+    vararg loans: Loan,
     body: suspend TestScope.(JournalScreen) -> Unit,
 ) = runTest {
-    val screen = JournalScreen(this, history, *debts)
+    val screen = JournalScreen(this, history, *loans)
     body(screen)
     screen.close()
 }

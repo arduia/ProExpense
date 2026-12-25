@@ -196,7 +196,7 @@ the More menu (with confirmation where something is hidden or removed).
   `SharedCostsHistoryScreen` had no delete affordance. Added a `SwipeToDismissBox`-based
   `SwipeToDeleteRow` (Material3, first use of this primitive in the codebase) per the design spec
   (`10-shared-costs.md`: "swipe-left to delete (confirm)"); swiping never auto-dismisses the row —
-  it only opens a `ProAlertDialog` confirmation (mirroring the Debt/Category/Journal delete-confirm
+  it only opens a `ProAlertDialog` confirmation (mirroring the Loan/Category/Journal delete-confirm
   pattern), and only on confirm does `onDeleteSplit` fire. Deletion is atomic with its linked
   `FinanceRecord` — see [US-SHC-4](US-SHC-4.md)'s note for the storage-layer half of that.
 

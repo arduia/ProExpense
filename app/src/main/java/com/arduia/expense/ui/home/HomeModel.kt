@@ -3,12 +3,12 @@ package com.arduia.expense.ui.home
 import com.arduia.expense.domain.BillsToPay
 import com.arduia.expense.domain.BudgetAlert
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DueItem
 import com.arduia.expense.domain.DueItems
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.domain.HomeMainCardChoice
+import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanConverter
@@ -51,7 +51,7 @@ internal data class HomeBudget(
 /** What Home reads. Null always means "not loaded yet", never "none" (REQ-HOME-4 R27). */
 internal data class HomeInputs(
     val records: List<FinanceRecord>? = null,
-    val debts: List<Debt>? = null,
+    val loans: List<Loan>? = null,
     val rules: List<RepeatRule>? = null,
     val plans: List<Plan>? = null,
     val rates: List<PlanRate>? = null,
@@ -70,7 +70,7 @@ internal data class HomeView(
     val cardLabel: String? = null,
     val weekOffset: Int = 0,
     val categoryNames: Map<String, String> = emptyMap(),
-    val showDebtDot: Boolean = false,
+    val showLoanDot: Boolean = false,
     /** A bill being logged: its entry and its new due date are saved one after the other. */
     val settling: DueItem? = null,
 )
@@ -133,7 +133,7 @@ data class HomeModel(
     val today: HomeToday? = null,
     val week: HomeWeekState? = null,
     val layout: HomeLayout = HomeLayout(),
-    val showDebtDot: Boolean = false,
+    val showLoanDot: Boolean = false,
     /** Loaded, and nothing has ever been logged (R16). */
     val isFirstDay: Boolean = false,
 )
@@ -147,7 +147,7 @@ internal class HomeModelBuilder {
         view: HomeView,
     ): HomeModel {
         val held = shown?.takeIf { view.settling.isWaitingIn(inputs.rules) }
-        val model = held?.copy(layout = view.layout, showDebtDot = view.showDebtDot) ?: buildHomeModel(inputs, view)
+        val model = held?.copy(layout = view.layout, showLoanDot = view.showLoanDot) ?: buildHomeModel(inputs, view)
         shown = model
         return model
     }
@@ -174,8 +174,8 @@ internal fun buildHomeModel(
                 }
             },
         today =
-            if (personal != null && inputs.debts != null) {
-                todayOf(personal, inputs.debts, inputs.homeCurrency, view)
+            if (personal != null && inputs.loans != null) {
+                todayOf(personal, inputs.loans, inputs.homeCurrency, view)
             } else {
                 null
             },
@@ -190,8 +190,8 @@ internal fun buildHomeModel(
                 )
             },
         layout = view.layout,
-        showDebtDot = view.showDebtDot,
-        isFirstDay = inputs.records?.isEmpty() == true && inputs.debts?.isEmpty() == true && inputs.plans != null,
+        showLoanDot = view.showLoanDot,
+        isFirstDay = inputs.records?.isEmpty() == true && inputs.loans?.isEmpty() == true && inputs.plans != null,
     )
 }
 

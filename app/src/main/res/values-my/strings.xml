@@ -11,7 +11,7 @@
     <string name="home_pin_banner_body">သင်တစ်ဦးတည်းသာ Pro Expense ကို ဖွင့်နိုင်ရန် ဂဏန်း ၆ လုံးပါ PIN သတ်မှတ်ပါ။</string>
     <string name="dismiss">ပယ်ရန်</string>
     <string name="quick_access_reports">အစီရင်ခံစာများ</string>
-    <string name="quick_access_debt">အကြွေး</string>
+    <string name="quick_access_loan">ချေးငွေ</string>
     <string name="quick_access_split">ခွဲဝေရန်</string>
     <string name="quick_access_move_up">အပေါ်သို့ရွှေ့ရန်</string>
     <string name="quick_access_move_down">အောက်သို့ရွှေ့ရန်</string>
@@ -222,7 +222,7 @@
     <string name="home_row_borrowed">ချေးယူ · %1$s</string>
     <string name="home_row_share">သင့်ဝေစု · %1$s</string>
     <string name="home_customize">ပင်မစာမျက်နှာ ပြင်ဆင်ရန်</string>
-    <string name="home_debt_attention">အကြွေး၊ ချေးငွေတစ်ခု နောက်ကျနေသည်</string>
+    <string name="home_loan_attention">ချေးငွေ၊ တစ်ခု နောက်ကျနေသည်</string>
     <string name="customize_card_title">ပင်မကတ်တွင် ပြမည်</string>
     <string name="customize_card_automatic">အလိုအလျောက်</string>
     <string name="customize_card_plan">လက်ရှိအစီအစဉ်</string>
@@ -248,7 +248,7 @@
     <string name="shortcut_categories">အမျိုးအစားများ</string>
     <string name="shortcut_search">Journal တွင် ရှာရန်</string>
     <string name="shortcut_reports_line">ဤလ ဘယ်မှာသုံးခဲ့သလဲ</string>
-    <string name="shortcut_debt_line">ကျန်ရှိသောချေးငွေများ၊ သို့မဟုတ် အသစ်မှတ်ရန်</string>
+    <string name="shortcut_loan_line">ကျန်ရှိသောချေးငွေများ၊ သို့မဟုတ် အသစ်မှတ်ရန်</string>
     <string name="shortcut_split_line">ဘောက်ချာ ခွဲဝေရန်</string>
     <string name="shortcut_friends">သူငယ်ချင်းများ</string>
     <string name="shortcut_friends_line">သူငယ်ချင်းတစ်ဦးလျှင် လက်ကျန်တစ်ခု</string>

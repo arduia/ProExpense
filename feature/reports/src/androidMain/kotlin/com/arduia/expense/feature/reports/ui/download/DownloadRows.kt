@@ -216,7 +216,7 @@ private fun DownloadRowsPreview() {
         Column {
             GroupRow("Spending", "3 of 4", ToggleableState.Indeterminate, isOpen = true, onTick = {}, onOpen = {})
             TickRow("Summary", ToggleableState.On, {}, isIndented = true)
-            TickRow("Debts", ToggleableState.Off, {}, note = "Holds names", isIndented = true)
+            TickRow("Loans", ToggleableState.Off, {}, note = "Holds names", isIndented = true)
             TickRow("Budget", ToggleableState.Off, {}, note = "Only this month", isIndented = true, enabled = false)
             RowLine()
             ValueRow("Name", "May 2026 report", {})

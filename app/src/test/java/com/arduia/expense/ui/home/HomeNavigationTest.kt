@@ -63,7 +63,7 @@ class HomeNavigationTest {
             override fun onShortcut(shortcut: HomeShortcut) {
                 when (shortcut) {
                     HomeShortcut.Friends -> stack.open(ShellRoute.People)
-                    else -> home.isDebtSheetOpen = true
+                    else -> home.isLoanSheetOpen = true
                 }
             }
 
@@ -73,7 +73,7 @@ class HomeNavigationTest {
     private val sheetActions =
         object : MoneySheetActions {
             override fun onClose() {
-                home.isDebtSheetOpen = false
+                home.isLoanSheetOpen = false
             }
 
             override fun onPerson(personKey: String) {
@@ -106,7 +106,7 @@ class HomeNavigationTest {
                         else -> androidx.compose.material3.Text(route.id)
                     }
                 }
-                HomeMoneySheetHost(home, ledgerOf(testDebt("a", "Dewi")), CurrencyCode("USD"), now, sheetActions)
+                HomeMoneySheetHost(home, ledgerOf(testLoan("a", "Dewi")), CurrencyCode("USD"), now, sheetActions)
             }
         }
         rule.waitForIdle()

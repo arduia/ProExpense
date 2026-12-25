@@ -33,12 +33,12 @@ class SqlDelightClearDataRepository(
             }
         }
 
-    override suspend fun clearDebts(): Result<Unit> =
+    override suspend fun clearLoans(): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
                 database.debtQueries.deleteAllDebts()
                 database.peopleTombstoneQueries.deleteAllPeopleTombstones()
-                database.financeRecordQueries.clearTagsByType(RecordLinkTag.DEBT)
+                database.financeRecordQueries.clearTagsByType(RecordLinkTag.LOAN)
                 Unit
             }
         }

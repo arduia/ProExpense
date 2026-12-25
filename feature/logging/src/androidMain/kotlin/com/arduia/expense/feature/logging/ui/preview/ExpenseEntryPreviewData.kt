@@ -120,8 +120,8 @@ val previewTagEvents =
         TagLinkOption("flat", "Flat share", "", TagLinkKind.Event, ProIconGlyph.People),
     )
 
-val previewTagDebts =
+val previewTagLoans =
     listOf(
-        TagLinkOption("lent-john", "Lent · John", "$50", TagLinkKind.Debt),
-        TagLinkOption("owe-sarah", "Owe · Sarah", "$30", TagLinkKind.Debt),
+        TagLinkOption("lent-john", "Lent · John", "$50", TagLinkKind.Loan),
+        TagLinkOption("owe-sarah", "Owe · Sarah", "$30", TagLinkKind.Loan),
     )

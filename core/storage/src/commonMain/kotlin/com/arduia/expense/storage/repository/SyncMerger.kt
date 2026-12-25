@@ -2,7 +2,7 @@ package com.arduia.expense.storage.repository
 
 internal object SyncFiles {
     const val EXPENSES = "expenses.csv"
-    const val DEBTS = "debts.csv"
+    const val LOANS = "debts.csv"
     const val SHARED_COSTS = "shared_costs.csv"
     const val SETTLEMENTS = "settlements.csv"
     const val ALIASES = "person_aliases.csv"
@@ -11,7 +11,7 @@ internal object SyncFiles {
     const val DELETIONS = "deletions.csv"
 
     const val KIND_EXPENSE = "EXPENSE"
-    const val KIND_DEBT = "DEBT"
+    const val KIND_LOAN = "DEBT"
     const val KIND_SHARED_COST = "SHARED_COST"
     const val KIND_FRIEND = "FRIEND"
     const val KIND_PLAN = "PLAN"
@@ -26,7 +26,7 @@ internal object SyncFiles {
     val specs =
         listOf(
             Spec(EXPENSES, listOf("id"), KIND_EXPENSE),
-            Spec(DEBTS, listOf("id"), KIND_DEBT),
+            Spec(LOANS, listOf("id"), KIND_LOAN),
             Spec(SHARED_COSTS, listOf("id"), KIND_SHARED_COST),
             Spec(SETTLEMENTS, listOf("id"), KIND_SETTLEMENT),
             Spec(ALIASES, listOf("key_a", "key_b"), null),

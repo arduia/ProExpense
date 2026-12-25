@@ -5,11 +5,11 @@ import com.arduia.expense.data.CategoryRepository
 import com.arduia.expense.data.ClearDataRepository
 import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.CurrencySettingsRepository
-import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.ImportExportRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.LockoutRepository
 import com.arduia.expense.data.PersonAliasRepository
@@ -44,10 +44,10 @@ import com.arduia.expense.storage.repository.KeyValueConnectivityModeRepository
 import com.arduia.expense.storage.repository.KeyValueSyncStatusRepository
 import com.arduia.expense.storage.repository.SqlDelightCategoryRepository
 import com.arduia.expense.storage.repository.SqlDelightClearDataRepository
-import com.arduia.expense.storage.repository.SqlDelightDebtRepository
 import com.arduia.expense.storage.repository.SqlDelightFinanceRecordRepository
 import com.arduia.expense.storage.repository.SqlDelightFriendRepository
 import com.arduia.expense.storage.repository.SqlDelightImportExportRepository
+import com.arduia.expense.storage.repository.SqlDelightLoanRepository
 import com.arduia.expense.storage.repository.SqlDelightPersonAliasRepository
 import com.arduia.expense.storage.repository.SqlDelightPlanGroupRepository
 import com.arduia.expense.storage.repository.SqlDelightPlanItemRepository
@@ -77,7 +77,7 @@ class ProExpenseStorage internal constructor(
     val planRepository: PlanRepository,
     val planItemRepository: PlanItemRepository,
     val planGroupRepository: PlanGroupRepository,
-    val debtRepository: DebtRepository,
+    val loanRepository: LoanRepository,
     val budgetRepository: BudgetRepository,
     val lockoutRepository: LockoutRepository,
     val securityStateReader: SecurityStateReader,
@@ -143,8 +143,8 @@ class ProExpenseStorage internal constructor(
                     dispatcher = dispatcher,
                     repeatRuleQueries = database.repeatRuleQueries,
                 )
-            val debtRepository =
-                SqlDelightDebtRepository(
+            val loanRepository =
+                SqlDelightLoanRepository(
                     queries = database.debtQueries,
                     financeRecordRepository = financeRecordRepository,
                     dispatcher = dispatcher,
@@ -177,7 +177,7 @@ class ProExpenseStorage internal constructor(
                 planRepository = planRepo,
                 planItemRepository = planItemRepo,
                 planGroupRepository = planGroupRepo,
-                debtRepository = debtRepository,
+                loanRepository = loanRepository,
                 budgetRepository = AppMetaBudgetRepository(appMetaStore),
                 lockoutRepository = AppMetaLockoutRepository(appMetaStore),
                 securityStateReader = AppMetaSecurityStateReader(appMetaStore),
@@ -186,7 +186,7 @@ class ProExpenseStorage internal constructor(
                 importExportRepository =
                     SqlDelightImportExportRepository(
                         financeRecordRepository = financeRecordRepository,
-                        debtRepository = debtRepository,
+                        loanRepository = loanRepository,
                         sharedCostRepository = sharedCostRepository,
                         repeatRuleRepository = repeatRuleRepository,
                         settlementRepository = settlementRepository,
@@ -216,7 +216,7 @@ class ProExpenseStorage internal constructor(
                     SqlDelightSyncDataRepository(
                         database = database,
                         financeRecords = financeRecordRepository,
-                        debts = debtRepository,
+                        loans = loanRepository,
                         sharedCosts = sharedCostRepository,
                         settlements = settlementRepository,
                         aliases = personAliasRepository,

@@ -19,7 +19,7 @@ keep their layout.
 | Loans | `debt_record.person_name TEXT` (`Debt.sq`); `Debt.personName` (`Debt.kt`) |
 | Splits | `shared_cost.participants_json` → `List<Participant(id, name)>` (`SharedCost.sq`, `SharedCostMapper.kt`) |
 | Settlements | `settlement.person_key` = name key (`Settlement.sq`) |
-| Same person | `person_alias(key_a, key_b, is_same_person)`; `SimilarName`; `ObservePeopleUseCase` (`feature/debt/.../PeopleUseCases.kt`) |
+| Same person | `person_alias(key_a, key_b, is_same_person)`; `SimilarName`; `ObservePeopleUseCase` (`feature/loan/.../PeopleUseCases.kt`) |
 | UI | `PeopleScreen`, `PersonDetailScreen`, `PeopleFeatureEntry` (overlay `ShellRoute.People` in `app/.../ExpenseApp.kt`, opened from Home card, More); `HomePeopleCard`; loan form person field (`DebtFeatureEntry`); split participants (`SharedCostsInputScreen`, `SharedCostsEditPersonSheet`) |
 | Avatars | hand-built initials in `PersonRow`, `DebtAvatar` (`DebtListScreen.kt`), `HomePeopleCard`, numbered circles in splits |
 | Schema | SQLDelight + SQLCipher, **no `.sqm` migrations** — the v2 schema is pre-launch and edited in place (TD-PRD-1, "Migration") |
@@ -30,7 +30,7 @@ keep their layout.
 1. **Linking without breaking what reads names.** Ledger, nudges, share text, CSV, sync and the loan form all read the name today.
 2. **Moving existing data.** Records, same-person answers and settlements keyed by name must land on one friend each, with balances unchanged — also for old backups and records arriving from an older device through sync.
 3. **Storing photos privately.** Photos are other people's faces; the app promises encrypted storage behind the PIN.
-4. **Friend logic shared by two features.** Loans (`feature:debt`) and splits (`feature:sharedcost`) both pick friends; a feature may not depend on another.
+4. **Friend logic shared by two features.** Loans (`feature:loan`) and splits (`feature:sharedcost`) both pick friends; a feature may not depend on another.
 5. **Turning a picked photo into a small square** without a new image library, off the main thread.
 
 ## Options
@@ -82,7 +82,7 @@ Scores: A fits architecture, iOS and reversibility best (additive columns); B is
 | `core:domain` | `Friend`, `FriendId`, `FriendPicture`, `FriendRules` (validation R2), `FriendMatcher` (suggestions R7, exact match), `FriendLinker` (pure planning of links R9), `PhotoSizing` (crop rect, scale R10), `PhotoProcessor` interface; `Debt.friendId`, `Participant.friendId`, `Settlement.friendId`; `PersonLedger` groups by friend id (falls back to key when null) |
 | `core:data` | `FriendRepository` (observe, get, create, update, delete, photo get/set/remove, `linkAll()`) |
 | `core:storage` | `Friend.sq` (`friend`, `friend_photo`, tombstone + stamps), `friend_id` columns, `SqlDelightFriendRepository`, linker transaction, CSV `friends.csv`, sync tables `friends`, clear-data |
-| `feature:debt` | Friends list `+` and toast, New friend sheet, Edit friend screen, delete, Info card, picture picker host, loan friend field; strings renamed |
+| `feature:loan` | Friends list `+` and toast, New friend sheet, Edit friend screen, delete, Info card, picture picker host, loan friend field; strings renamed |
 | `feature:sharedcost` | Participant friend field and pictures |
 | `feature:importexport` | `friends.csv` + `photos/<id>.jpg` in ZIP; `FORMAT_VERSION` 3; linker after import |
 | `feature:sync` | `friends` table file; `FORMAT_VERSION` 3; photos never included; linker after merge |
@@ -309,7 +309,7 @@ Caller search (`grep personName|person_name|personKey|PersonKey|participants_jso
 2. `core:data`: `FriendRepository`.
 3. `core:storage`: `Friend.sq`, columns, repository, linker transaction, CSV, sync table, clear-data — storage tests.
 4. `shared`: `ProAvatar`, `ProAvatarEditSlot`, `ProFriendField`, `ProPicturePicker`, `AndroidPhotoProcessor` + previews.
-5. `feature:debt`: rename strings, list `+`/toast/Settled row, New friend sheet, Edit + delete, Info card, loan field; ViewModels.
+5. `feature:loan`: rename strings, list `+`/toast/Settled row, New friend sheet, Edit + delete, Info card, loan field; ViewModels.
 6. `feature:sharedcost`: participant field and pictures.
 7. `feature:importexport`, `feature:sync`: formats v3, photos in ZIP, linker hooks.
 8. `app`: DI, start-up linker, Home card, More row.
@@ -380,11 +380,11 @@ Caller search (`grep personName|person_name|personKey|PersonKey|participants_jso
 
 | Area | Change |
 |------|--------|
-| `PersonDetailScreen` (`feature:debt`) | Header trailing = **Edit**, **Info** (in that order). `onShare` becomes optional (`null` = no button). The Info card leaves the body. New params `onInfo: (() -> Unit)?`; Edit/Info are `null` (hidden) when there is no saved friend yet, as Edit is today. |
-| `ContactInfoSheet` (new, `feature:debt`, same file group) | `ProBottomSheetHost(visible)` showing avatar + name, the rows from today's `FriendInfoCard` (phone, email, note; tap = dial/mail, long-press = copy), the hint, and **Edit friend**; empty state with **Add contact info**. `FriendInfoCard` is refactored into the sheet's row list (no `ProCard` wrapper), not duplicated. |
+| `PersonDetailScreen` (`feature:loan`) | Header trailing = **Edit**, **Info** (in that order). `onShare` becomes optional (`null` = no button). The Info card leaves the body. New params `onInfo: (() -> Unit)?`; Edit/Info are `null` (hidden) when there is no saved friend yet, as Edit is today. |
+| `ContactInfoSheet` (new, `feature:loan`, same file group) | `ProBottomSheetHost(visible)` showing avatar + name, the rows from today's `FriendInfoCard` (phone, email, note; tap = dial/mail, long-press = copy), the hint, and **Edit friend**; empty state with **Add contact info**. `FriendInfoCard` is refactored into the sheet's row list (no `ProCard` wrapper), not duplicated. |
 | `PeopleFeatureEntry` | `var infoOpen by rememberSaveable`; Info → `infoOpen = true`; Edit friend / Add contact info → `infoOpen = false; editing = true`. Share: the `shareText`/`ShareSummarySheet` code stays; `onShare` is no longer passed, so it is unreachable (R20). |
 | `ProIconGlyph` (`shared`) | New `Info` glyph + `ic_info.xml` (outlined circle, i). |
-| Strings (`feature:debt`, en/th/my) | New: `friends_info_cd`, `friends_info_title`, `friends_info_hint`, `friends_info_empty`, `friends_info_add`, `friends_info_edit`. Changed (wording rule): `friends_delete*` → "Delete info" family (see the audit's wording table). |
+| Strings (`feature:loan`, en/th/my) | New: `friends_info_cd`, `friends_info_title`, `friends_info_hint`, `friends_info_empty`, `friends_info_add`, `friends_info_edit`. Changed (wording rule): `friends_delete*` → "Delete info" family (see the audit's wording table). |
 | Tests/baselines | `FriendsScreenshotTest` detail states, new Contact info states, edit/delete states re-recorded; `FriendsInteractionTest` header order and avatar bounds; wording guard extended (no "delete friend", no "remove friend" in the Friends keys). |
 
 **Class relationships (changed only):**
@@ -432,7 +432,7 @@ PIN lock: the detail, the sheet and the dialog live inside the existing Friends 
 
 **Impact analysis:** callers of `PersonDetailScreen` (entry, previews, `PeopleScreenshotTest`, `FriendsScreenshotTest`) — `onShare` default `null` keeps them compiling; baselines `people.PeopleScreenshotTest.personDetail_*` re-record (header loses Share, gains Info). `friends_delete*` keys are used only by the Edit screen and the wording guard. No other module depends on these.
 
-**Build plan:** domain/data none → `shared` Info glyph → `feature:debt` (sheet, header, entry, strings en/th/my) → tests and baselines → docs (US-PPL-5 scenario for contact info, spec 18-people.md).
+**Build plan:** domain/data none → `shared` Info glyph → `feature:loan` (sheet, header, entry, strings en/th/my) → tests and baselines → docs (US-PPL-5 scenario for contact info, spec 18-people.md).
 
 **Test plan:** `FriendsWordingTest` (keys, th/my parity, banned words), `FriendsInteractionTest` (header order Edit→Info, no Share, avatar bounds, sheet back, Edit-from-sheet), Roborazzi (detail ×2 themes, Contact info values/one row/empty ×2 themes, Edit deletable/has-records, delete dialog ×2 themes), `verifyAll`.
 

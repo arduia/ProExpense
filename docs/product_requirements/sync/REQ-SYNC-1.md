@@ -102,7 +102,7 @@ portable backup. Nothing leaves the phone until the user connects, and syncing s
 | Drive copy is the export file set (not monthly SQLite payloads) | REQ-PRD-2 R2 |
 | `appDataFolder` and narrow scope stay | `DriveRemoteDataSource`, AGENTS.md product constraints |
 | Manual "Sync now" stays; automatic is an off-by-default switch (approved option B); 30 s debounce, 1 h app-open staleness, Wi-Fi only default on are the agent's defaults | stage 1 approval; US-SYNC-7 reversed for the opt-in switch |
-| People records need a change time and tombstones | Debt/Settlement/SharedCost schemas have none |
+| People records need a change time and tombstones | Loan/Settlement/SharedCost schemas have none |
 | Categories/events not synced | export marks them reference-only |
 | Privacy: no app-level encryption of the Drive copy | `13-more.md` Drive note |
 

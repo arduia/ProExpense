@@ -119,7 +119,7 @@ private class FakeClearDataRepository : ClearDataRepository {
 
     override suspend fun clearEvents(): Result<Unit> = Result.Success(Unit)
 
-    override suspend fun clearDebts(): Result<Unit> = Result.Success(Unit)
+    override suspend fun clearLoans(): Result<Unit> = Result.Success(Unit)
 
     override suspend fun clearSharedCosts(): Result<Unit> = Result.Success(Unit)
 

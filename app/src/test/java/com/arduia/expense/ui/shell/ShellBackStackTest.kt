@@ -81,7 +81,7 @@ class ShellBackStackTest {
 
     @Test
     fun pop_removesTheTopAndReportsIt() {
-        val stack = ShellBackStack(listOf(ShellRoute.Tabs, ShellRoute.Debt))
+        val stack = ShellBackStack(listOf(ShellRoute.Tabs, ShellRoute.Loan))
 
         assertTrue(stack.pop())
         assertEquals(listOf(ShellRoute.Tabs), stack.entries)
@@ -119,7 +119,7 @@ class ShellBackStackTest {
                 ShellRoute.EditRecord("rec-1"),
                 ShellRoute.Categories,
                 ShellRoute.SharedCosts,
-                ShellRoute.Debt,
+                ShellRoute.Loan,
                 ShellRoute.PinSetup,
                 ShellRoute.Reports,
                 ShellRoute.HomeBudget,

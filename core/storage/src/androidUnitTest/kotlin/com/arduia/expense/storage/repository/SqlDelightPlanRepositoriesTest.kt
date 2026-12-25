@@ -151,12 +151,12 @@ class PlanExportImportTest {
                     tombstoneQueries = db.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
-            val debts = SqlDelightDebtRepository(db.debtQueries, records, Dispatchers.Unconfined)
+            val loans = SqlDelightLoanRepository(db.debtQueries, records, Dispatchers.Unconfined)
             val shared = SqlDelightSharedCostRepository(db.sharedCostQueries, records, Dispatchers.Unconfined)
             val io =
                 SqlDelightImportExportRepository(
                     records,
-                    debts,
+                    loans,
                     shared,
                     planRepository = plans,
                     planItemRepository = items,

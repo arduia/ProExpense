@@ -75,8 +75,8 @@ class IncludeInExpenseListTest {
     }
 
     @Test
-    fun debtTagHasNoSwitch() {
-        show(previewExpenseDetails.copy(linkedTagKind = TagLinkKind.Debt))
+    fun loanTagHasNoSwitch() {
+        show(previewExpenseDetails.copy(linkedTagKind = TagLinkKind.Loan))
         rule.onNodeWithTag(INCLUDE_IN_LIST_TAG).assertDoesNotExist()
     }
 

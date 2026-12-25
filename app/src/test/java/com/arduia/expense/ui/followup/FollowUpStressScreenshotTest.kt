@@ -13,10 +13,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.arduia.expense.feature.debt.ui.DebtAddSheetContent
-import com.arduia.expense.feature.debt.ui.people.SettleUi
-import com.arduia.expense.feature.debt.ui.people.SettleUpSheet
-import com.arduia.expense.feature.debt.ui.preview.previewDebtAddLent
+import com.arduia.expense.feature.loan.ui.LoanAddSheetContent
+import com.arduia.expense.feature.loan.ui.people.SettleUi
+import com.arduia.expense.feature.loan.ui.people.SettleUpSheet
+import com.arduia.expense.feature.loan.ui.preview.previewLoanAddLent
 import com.arduia.expense.feature.sharedcost.ui.EventPickerSheet
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.testing.ScreenshotTests
@@ -71,8 +71,8 @@ class FollowUpStressScreenshotTest {
 
     @Composable
     private fun Prompt() =
-        DebtAddSheetContent(
-            form = previewDebtAddLent.copy(person = "Dewi A."),
+        LoanAddSheetContent(
+            form = previewLoanAddLent.copy(person = "Dewi A."),
             similarPerson = "Dewi",
             samePersonAnswer = null,
             onSideSelected = {},

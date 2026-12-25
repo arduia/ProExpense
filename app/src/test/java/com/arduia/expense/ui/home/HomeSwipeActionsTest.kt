@@ -173,7 +173,7 @@ class HomeSwipeActionsTest {
         rule.onAllNodesWithTag("swipe_action_Skip this time").assertCountEquals(1)
     }
 
-    // ❻ C10b: every action is also a TalkBack custom action; linked debt/split rows have none (D11).
+    // ❻ C10b: every action is also a TalkBack custom action; linked loan/split rows have none (D11).
     @Test
     fun plainRowsCarryCustomActions_linkedRowsDoNot() {
         render()

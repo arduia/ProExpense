@@ -93,7 +93,7 @@ appear as separate Journal rows, or the journal would massively over-count actua
 * [ ] Saving a split writes exactly one `FinanceRecord` for the total amount, only when the
   "record as transaction" toggle is on.
 * [ ] The toggle defaults to off — a split is reference data only until the user explicitly opts
-  in, mirroring Debt's "Also record as expense/income" toggle.
+  in, mirroring Loan's "Also record as expense/income" toggle.
 * [ ] Per-person shares are stored as split metadata, not as separate expense records.
 * [ ] Journal never shows per-person split rows — only the single total expense when opted in.
 
@@ -160,7 +160,7 @@ appear as separate Journal rows, or the journal would massively over-count actua
   purely reference/reconciliation data (e.g. tracking who owes what on a trip without wanting it to
   also show up as the user's own expense). Added a `recordAsTransaction` field to `SharedCost`
   (domain), `SharedCostInput` (data), and the `shared_cost.record_as_transaction` column (storage,
-  defaults to `0`/false for all installs), mirroring Debt's own `recordAsTransaction` toggle
+  defaults to `0`/false for all installs), mirroring Loan's own `recordAsTransaction` toggle
   exactly. `SqlDelightSharedCostRepository`
   now only upserts the linked `FinanceRecord` when the flag is true, and deletes any existing one
   when it's false (toggle-off case). Split Summary gained a "Also record as an expense" switch

@@ -2,9 +2,9 @@ package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToOne
-import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.MergeReport
 import com.arduia.expense.data.PersonAliasRepository
 import com.arduia.expense.data.Result
@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
 class SqlDelightSyncDataRepository(
     private val database: ProExpenseDatabase,
     private val financeRecords: FinanceRecordRepository,
-    private val debts: DebtRepository,
+    private val loans: LoanRepository,
     private val sharedCosts: SharedCostRepository,
     private val settlements: SettlementRepository,
     private val aliases: PersonAliasRepository,
@@ -91,7 +91,7 @@ class SqlDelightSyncDataRepository(
         val text =
             mapOf(
                 SyncFiles.EXPENSES to expensesToCsv(expenses, stamps.expenses),
-                SyncFiles.DEBTS to PeopleCsv.debtsToCsv(unwrap(debts.getAll()), stamps.debts),
+                SyncFiles.LOANS to PeopleCsv.loansToCsv(unwrap(loans.getAll()), stamps.loans),
                 SyncFiles.SHARED_COSTS to PeopleCsv.sharedCostsToCsv(unwrap(sharedCosts.getAll()), stamps.sharedCosts),
                 SyncFiles.SETTLEMENTS to PeopleCsv.settlementsToCsv(unwrap(settlements.getAll()), stamps.settlements),
                 SyncFiles.ALIASES to PeopleCsv.aliasesToCsv(unwrap(aliases.getAll()), stamps.aliases),
@@ -126,7 +126,7 @@ class SqlDelightSyncDataRepository(
                     financeRecords.upsert(it)
                     sync.setExpenseStamp(stamps.getValue(it.id.value), it.id.value)
                 }
-            SyncFiles.DEBTS -> PeopleCsv.parseDebts(text).forEach { putDebt(it, stamps.getValue(it.id.value)) }
+            SyncFiles.LOANS -> PeopleCsv.parseLoans(text).forEach { putLoan(it, stamps.getValue(it.id.value)) }
             SyncFiles.SHARED_COSTS ->
                 PeopleCsv.parseSharedCosts(text).items.forEach { putSharedCost(it, stamps.getValue(it.id.value)) }
             SyncFiles.SETTLEMENTS ->
@@ -298,23 +298,23 @@ class SqlDelightSyncDataRepository(
         sync.setFriendStamp(stamp, row.id)
     }
 
-    private fun putDebt(
-        debt: com.arduia.expense.domain.Debt,
+    private fun putLoan(
+        loan: com.arduia.expense.domain.Loan,
         stamp: Long,
     ) {
         database.debtQueries.insertDebt(
-            id = debt.id.value,
-            person_name = debt.personName,
-            amount_cents = debt.money.amount.valueInCents,
-            currency_code = debt.money.currency.code,
-            direction = debt.direction.toCode(),
-            due_epoch_millis = debt.dueEpochMillis,
-            is_settled = if (debt.isSettled) 1L else 0L,
-            note = debt.note,
-            recorded_at = debt.recordedAtEpochMillis,
-            record_as_transaction = if (debt.recordAsTransaction) 1L else 0L,
+            id = loan.id.value,
+            person_name = loan.personName,
+            amount_cents = loan.money.amount.valueInCents,
+            currency_code = loan.money.currency.code,
+            direction = loan.direction.toCode(),
+            due_epoch_millis = loan.dueEpochMillis,
+            is_settled = if (loan.isSettled) 1L else 0L,
+            note = loan.note,
+            recorded_at = loan.recordedAtEpochMillis,
+            record_as_transaction = if (loan.recordAsTransaction) 1L else 0L,
         )
-        sync.setDebtStamp(stamp, debt.id.value)
+        sync.setDebtStamp(stamp, loan.id.value)
     }
 
     private fun putSharedCost(
@@ -345,7 +345,7 @@ class SqlDelightSyncDataRepository(
                 // Keep the time it was really deleted: stamping it with now would outrank an Undo made since.
                 adopt(deletion)
             }
-            SyncFiles.KIND_DEBT -> database.debtQueries.deleteDebt(deletion.id)
+            SyncFiles.KIND_LOAN -> database.debtQueries.deleteDebt(deletion.id)
             SyncFiles.KIND_SHARED_COST -> database.sharedCostQueries.deleteSharedCost(deletion.id)
             SyncFiles.KIND_FRIEND -> database.friendQueries.deleteFriend(deletion.id)
             SyncFiles.KIND_PLAN -> planRepository.delete(PlanId(deletion.id))
@@ -358,7 +358,7 @@ class SqlDelightSyncDataRepository(
         when (deletion.kind) {
             SyncFiles.KIND_EXPENSE ->
                 database.financeRecordTombstoneQueries.applyRemoteTombstone(deletion.id, NO_MONTH, deletion.deletedAt)
-            SyncFiles.KIND_DEBT, SyncFiles.KIND_SHARED_COST, SyncFiles.KIND_FRIEND,
+            SyncFiles.KIND_LOAN, SyncFiles.KIND_SHARED_COST, SyncFiles.KIND_FRIEND,
             SyncFiles.KIND_PLAN, SyncFiles.KIND_SETTLEMENT,
             ->
                 database.peopleTombstoneQueries.upsertPeopleTombstone(deletion.kind, deletion.id, deletion.deletedAt)
@@ -375,7 +375,7 @@ class SqlDelightSyncDataRepository(
         q: com.arduia.expense.storage.db.SyncQueries,
     ) {
         val expenses = q.selectExpenseStamps().executeAsList().associate { it.id to it.updated_at }
-        val debts = q.selectDebtStamps().executeAsList().associate { it.id to it.updated_at }
+        val loans = q.selectDebtStamps().executeAsList().associate { it.id to it.updated_at }
         val sharedCosts = q.selectSharedCostStamps().executeAsList().associate { it.id to it.updated_at }
         val settlements = q.selectSettlementStamps().executeAsList().associate { it.id to it.updated_at }
         val friends = q.selectFriendStamps().executeAsList().associate { it.id to it.updated_at }

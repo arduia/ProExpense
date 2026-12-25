@@ -32,13 +32,13 @@ class FriendsWordingTest {
 
     @Test
     fun friendsAreaStringsAvoidTheOldWordInEveryLanguage() {
-        val areaKeys = Regex("^(people_|debt_person_|friends_|friend_)")
+        val areaKeys = Regex("^(people_|loan_person_|friends_|friend_)")
         forbidden.forEach { (locale, word) ->
             val offenders =
-                values("feature/debt", locale)
+                values("feature/loan", locale)
                     .filterKeys { areaKeys.containsMatchIn(it) }
                     .filterValues { word.containsMatchIn(it) }
-            assertTrue("feature/debt$locale still says the old word: ${offenders.keys}", offenders.isEmpty())
+            assertTrue("feature/loan$locale still says the old word: ${offenders.keys}", offenders.isEmpty())
         }
     }
 
@@ -61,7 +61,7 @@ class FriendsWordingTest {
             )
         banned.forEach { (locale, pattern) ->
             val offenders =
-                values("feature/debt", locale)
+                values("feature/loan", locale)
                     .filterKeys { it.startsWith("friends_") }
                     .filterValues { pattern.containsMatchIn(it) }
             assertTrue("values$locale: $offenders", offenders.isEmpty())
@@ -80,7 +80,7 @@ class FriendsWordingTest {
                 "friends_info_edit",
             )
         listOf("", "-th", "-my").forEach { locale ->
-            val have = values("feature/debt", locale)
+            val have = values("feature/loan", locale)
             keys.forEach { assertTrue("values$locale missing $it", have[it].orEmpty().isNotBlank()) }
         }
     }

@@ -217,7 +217,7 @@ fun SpecQuickAccessCapture() {
         shortcuts =
             listOf(
                 ProShortcut("reports", "Reports", ProIconGlyph.FeatReports),
-                ProShortcut("debt", "Debt", ProIconGlyph.FeatDebt, attention = "Debt, a loan is late"),
+                ProShortcut("loan", "Loans", ProIconGlyph.FeatLoan, attention = "Loans, one is late"),
                 ProShortcut("split", "Split", ProIconGlyph.FeatSplit),
                 ProShortcut("friends", "Friends", ProIconGlyph.People),
             ),
@@ -379,7 +379,7 @@ fun SpecIconsCapture() {
             ProIconGlyph.CatFood,
             ProIconGlyph.CatTransport,
             ProIconGlyph.FeatReports,
-            ProIconGlyph.FeatDebt,
+            ProIconGlyph.FeatLoan,
         )
     Row(
         modifier = Modifier.width(420.dp),

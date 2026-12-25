@@ -87,7 +87,7 @@ visible); the older `more-hub.png` above predates the row.
 
 ## Behavior & interactions
 
-- Feature links: Debt Tracker, Shared Costs, Reports, Category List.
+- Feature links: Loans, Shared Costs, Reports, Category List.
 - Settings: PIN auth, Biometric (greyed until PIN on), Currency, Monthly budget (drives Budget-Planner header; resets on the 1st), Default category, Language, Theme (Light/Dark/System), Data export, Clear data, Google Drive Sync (opt-in, off by default), App version.
 - Notifications (REQ-NOTIF-1): a Toggle row (`ProIconGlyph.Bell`, "Notifications") directly after
   Theme, **off by default**. Reuses the existing Toggle row (same as Biometric unlock); no new
@@ -102,7 +102,7 @@ visible); the older `more-hub.png` above predates the row.
   screen (if connected). Connecting never happens implicitly — it always requires the explicit
   OAuth consent flow.
 - Currency: single default applied to all entries; selector for common currencies. Tapping a currency only **stages** the pick (Save button disabled until it differs from the current selection); tapping Save opens a confirm dialog — title “Change home currency?”, body “New entries will use {currency name} ({code}) going forward. Existing records keep their original currency.”, actions Save / Cancel. The change only applies on confirm.
-- Data export: separate CSVs (expenses / events / debts / shared_costs) zipped into one file — nothing uploaded.
+- Data export: separate CSVs (expenses / events / loans / shared_costs) zipped into one file — nothing uploaded.
 - Clear data: selective — user picks what to wipe; each option requires a confirmation dialog; irreversible.
 - Biometric tap while PIN off → “Please enable PIN first to use biometric authentication.”
 
@@ -378,7 +378,7 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Concern:** behaviour · failure
 - **Requirement:** REQ-MORE-1 R13
 - **What happens:**
-  - When confirmed → every record, category, event, debt and split is removed, the PIN stays, and the app returns to first-run routing.
+  - When confirmed → every record, category, event, loan and split is removed, the PIN stays, and the app returns to first-run routing.
   - Delete all data is a separate tap from the screen entry; Cancel and system back both leave data untouched.
 - **Not shown in the design because:** Irreversible effect and exits.
 

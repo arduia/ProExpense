@@ -326,7 +326,7 @@
     <string name="home_row_borrowed">借入 · %1$s</string>
     <string name="home_row_share">你的份额 · %1$s</string>
     <string name="home_customize">自定义首页</string>
-    <string name="home_debt_attention">债务，有一笔借款逾期</string>
+    <string name="home_loan_attention">借款，有一笔逾期</string>
     <string name="customize_card_title">主卡片默认显示</string>
     <string name="customize_card_automatic">自动</string>
     <string name="customize_card_plan">当前计划</string>
@@ -352,7 +352,7 @@
     <string name="shortcut_categories">类别</string>
     <string name="shortcut_search">搜索日志</string>
     <string name="shortcut_reports_line">这个月花在哪里</string>
-    <string name="shortcut_debt_line">未结清的借款，或记一笔</string>
+    <string name="shortcut_loan_line">未结清的借款，或记一笔</string>
     <string name="shortcut_split_line">分摊账单</string>
     <string name="shortcut_friends">朋友</string>
     <string name="shortcut_friends_line">每位朋友一个余额</string>
@@ -386,7 +386,7 @@
     <string name="home_pin_banner_title">用 PIN 码保护你的记录</string>
     <string name="home_pin_banner_body">设置 6 位 PIN 码，只有你能打开 Pro Expense。</string>
     <string name="quick_access_reports">报表</string>
-    <string name="quick_access_debt">借还</string>
+    <string name="quick_access_loan">借款</string>
     <string name="quick_access_split">分摊</string>
     <string name="quick_access_move_up">上移</string>
     <string name="quick_access_move_down">下移</string>

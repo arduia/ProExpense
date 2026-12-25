@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * REQ-HOME-4 C29, R25: the Debt sheet never says "None" before the loans are read, and reports the person
+ * REQ-HOME-4 C29, R25: the Loan sheet never says "None" before the loans are read, and reports the person
  * tapped.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -77,7 +77,7 @@ class MoneySheetTransitionTest {
             }
         rule.setContent { ProExpenseTheme { Sheet(host, ledger) } }
         rule.mainClock.autoAdvance = false
-        host.isDebtSheetOpen = true
+        host.isLoanSheetOpen = true
         record(FRAMES)
         ledger = loaded
         record(FRAMES)
@@ -86,7 +86,7 @@ class MoneySheetTransitionTest {
 
     @Test
     fun open() {
-        val steps = framesUntilLoaded(ledgerOf(testDebt("a", "Dewi")))
+        val steps = framesUntilLoaded(ledgerOf(testLoan("a", "Dewi")))
         assertEquals(listOf("loading", "list"), steps.filter { it != "closed" })
     }
 
@@ -112,9 +112,9 @@ class MoneySheetTransitionTest {
                     calls += "add"
                 }
             }
-        val host = host().apply { isDebtSheetOpen = true }
+        val host = host().apply { isLoanSheetOpen = true }
         val names = listOf("Dewi", "Sam", "Aiko", "Budi")
-        val people = names.mapIndexed { i, name -> testDebt(name, name, time = at(20 + i)) }
+        val people = names.mapIndexed { i, name -> testLoan(name, name, time = at(20 + i)) }
         rule.setContent { ProExpenseTheme { Sheet(host, ledgerOf(*people.toTypedArray()), actions) } }
         rule.waitForIdle()
         rule.onNodeWithText("Budi").assertDoesNotExist()

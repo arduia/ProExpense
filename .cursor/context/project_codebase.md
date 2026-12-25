@@ -25,7 +25,7 @@
 | `:feature:sharedcost` | `com.arduia.expense.feature.sharedcost` |
 | `:feature:auth` | `com.arduia.expense.feature.auth` |
 | `:feature:importexport` | `com.arduia.expense.feature.importexport` |
-| `:feature:debt` | `com.arduia.expense.feature.debt` |
+| `:feature:loan` | `com.arduia.expense.feature.loan` |
 | `:feature:plan` | `com.arduia.expense.feature.plan` |
 | `:feature:reports` | `com.arduia.expense.feature.reports` |
 | `:feature:categories` | `com.arduia.expense.feature.categories` |
@@ -39,7 +39,7 @@
 - `:feature:sharedcost`
 - `:feature:auth`
 - `:feature:importexport`
-- `:feature:debt`
+- `:feature:loan`
 - `:feature:plan`
 - `:feature:reports`
 - `:feature:categories`
@@ -66,7 +66,7 @@
 - `05-journal.md`
 - `06-journal-detail.md`
 - `22-plans-hub.md` … `25-plan-group.md`
-- `09-debt-tracker.md`
+- `09-loans.md`
 - `10-shared-costs.md`
 - `11-category-list.md`
 - `12-reports.md`

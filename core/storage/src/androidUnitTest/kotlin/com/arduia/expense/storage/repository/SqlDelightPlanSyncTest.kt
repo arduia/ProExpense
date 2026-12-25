@@ -33,7 +33,7 @@ private class PlanPhone {
         SqlDelightSyncDataRepository(
             db,
             records,
-            SqlDelightDebtRepository(db.debtQueries, records, Dispatchers.Unconfined),
+            SqlDelightLoanRepository(db.debtQueries, records, Dispatchers.Unconfined),
             SqlDelightSharedCostRepository(db.sharedCostQueries, records, Dispatchers.Unconfined),
             SqlDelightSettlementRepository(db.settlementQueries, Dispatchers.Unconfined),
             SqlDelightPersonAliasRepository(db.personAliasQueries, Dispatchers.Unconfined),

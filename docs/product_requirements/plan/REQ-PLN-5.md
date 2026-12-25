@@ -112,7 +112,7 @@ Found by reading the code and the committed screenshots; the app was not run.
 
 ## Impact
 
-- **Screens:** all plan screens, Journal expense detail, Friend detail, Home plan header, rates · **Modules:** `feature:plan`, `feature:history`, `feature:debt`, `core:domain`, `core:data`, `core:storage`, `app` · **Other requirements:** changes REQ-PLN-3 G6 (fund money owed back) and extends REQ-PLN-4 S8–S9
+- **Screens:** all plan screens, Journal expense detail, Friend detail, Home plan header, rates · **Modules:** `feature:plan`, `feature:history`, `feature:loan`, `core:domain`, `core:data`, `core:storage`, `app` · **Other requirements:** changes REQ-PLN-3 G6 (fund money owed back) and extends REQ-PLN-4 S8–S9
 - **Design:** needed — sample drawn with two options · approved option: **A** — one page, next action pinned (canvas "Pro Expense — Connected plans (REQ-PLN-5)")
 - **Stage 3 (technical design):** needed — repository contracts, stored data and money handling change, and several features are involved
 
@@ -121,7 +121,7 @@ Found by reading the code and the committed screenshots; the app was not run.
 | Assumption | Source |
 |------------|--------|
 | "Relations" means how plans connect to expenses, items, friends, funds, categories and rates, both stored data and navigation | the request; plan core PC2, PC12 |
-| Fund money creates no debt, because groups no longer split or settle | REQ-PLN-4 S9 |
+| Fund money creates no loan, because groups no longer split or settle | REQ-PLN-4 S9 |
 | The three plan types, icons and setup flow stay as they are | REQ-PLN-4 S1, S11 |
 | Three latest expenses with See all on the detail | REQ-PLN-1 E7 |
 

@@ -24,10 +24,10 @@ CategoryListScreenshotTest|Pet color
 CategoryListScreenshotTest|Shopping color
 CategoryListScreenshotTest|Transport color
 CategoryListScreenshotTest|[field] #/#
-DebtScreenshotTest|May #
-DebtScreenshotTest|None
-DebtScreenshotTest|[field] #/#
-DebtScreenshotTest|[field] USD
+LoanScreenshotTest|May #
+LoanScreenshotTest|None
+LoanScreenshotTest|[field] #/#
+LoanScreenshotTest|[field] USD
 FollowUpScreenshotTest|Dec #
 FollowUpScreenshotTest|May #
 FollowUpScreenshotTest|None

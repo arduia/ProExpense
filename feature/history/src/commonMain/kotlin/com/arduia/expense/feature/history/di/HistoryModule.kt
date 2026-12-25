@@ -1,7 +1,7 @@
 package com.arduia.expense.feature.history.di
 
-import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.feature.history.DefaultHistoryRepository
 import com.arduia.expense.feature.history.DeleteRecordUseCase
 import com.arduia.expense.feature.history.HistoryRepository
@@ -15,5 +15,5 @@ val historyModule =
         single<HistoryRepository> { DefaultHistoryRepository(get<FinanceRecordRepository>()) }
         factory { DeleteRecordUseCase(get<FinanceRecordRepository>()) }
         factory { UpdateRecordNoteUseCase(get<FinanceRecordRepository>()) }
-        factory { JournalLoader(get<HistoryRepository>(), get<DebtRepository>(), TimeZone.currentSystemDefault()) }
+        factory { JournalLoader(get<HistoryRepository>(), get<LoanRepository>(), TimeZone.currentSystemDefault()) }
     }

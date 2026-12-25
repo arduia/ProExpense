@@ -171,7 +171,7 @@
     <string name="home_week_choose">%1$s, выбрать неделю</string>
     <string name="home_week_clear">Показать все категории</string>
     <string name="home_week_other">Другое</string>
-    <string name="home_week_loan">Долг</string>
+    <string name="home_week_loan">Заём</string>
     <string name="home_week_split">Общий счёт</string>
     <string name="home_week_category_description">%1$s, %2$s, %3$d%% недели</string>
     <string name="home_week_bar_entries">%1$s, %2$s, %3$s</string>
@@ -338,13 +338,13 @@
     <string name="home_loading">Загрузка</string>
     <string name="home_today_empty">Сегодня записей нет</string>
     <string name="home_see_all">Показать все</string>
-    <string name="home_row_loan">Долг</string>
+    <string name="home_row_loan">Заём</string>
     <string name="home_row_split">Общий счёт</string>
     <string name="home_row_lent">Вы дали · %1$s</string>
     <string name="home_row_borrowed">Вы взяли · %1$s</string>
     <string name="home_row_share">Ваша доля · %1$s</string>
     <string name="home_customize">Настроить главную</string>
-    <string name="home_debt_attention">Долги, один долг просрочен</string>
+    <string name="home_loan_attention">Займы, один просрочен</string>
     <string name="customize_card_title">Главная карточка показывает</string>
     <string name="customize_card_automatic">Автоматически</string>
     <string name="customize_card_plan">Текущий план</string>
@@ -366,11 +366,11 @@
     <string name="customize_reset_body">Порядок, скрытые разделы и ярлыки станут такими, как в начале. Ваши записи не изменятся.</string>
     <string name="customize_reset_keep">Оставить мою</string>
     <string name="customize_reset_confirm">Вернуть</string>
-    <string name="shortcut_record_loan">Записать долг</string>
+    <string name="shortcut_record_loan">Записать заём</string>
     <string name="shortcut_categories">Категории</string>
     <string name="shortcut_search">Поиск в журнале</string>
     <string name="shortcut_reports_line">На что ушёл месяц</string>
-    <string name="shortcut_debt_line">Открытые долги или новый</string>
+    <string name="shortcut_loan_line">Открытые займы или новый</string>
     <string name="shortcut_split_line">Разделить счёт</string>
     <string name="shortcut_friends">Друзья</string>
     <string name="shortcut_friends_line">Один баланс на каждого друга</string>
@@ -405,7 +405,7 @@
         <item quantity="many">Ещё %1$d в «Показать все»</item>
         <item quantity="other">Ещё %1$d в «Показать все»</item>
     </plurals>
-    <string name="money_open_loans">Открытые долги</string>
+    <string name="money_open_loans">Открытые займы</string>
     <string name="money_none">Нет</string>
     <string name="money_none_loans">Здесь появятся деньги, что вы дали или взяли</string>
     <string name="home_greeting_prefix">"Привет, "</string>
@@ -413,7 +413,7 @@
     <string name="home_pin_banner_title">Защитите записи PIN-кодом</string>
     <string name="home_pin_banner_body">Задайте PIN-код из 6 цифр, чтобы только вы могли открыть Pro Expense.</string>
     <string name="quick_access_reports">Отчёты</string>
-    <string name="quick_access_debt">Долги</string>
+    <string name="quick_access_loan">Займы</string>
     <string name="quick_access_split">Разделить</string>
     <string name="quick_access_move_up">Вверх</string>
     <string name="quick_access_move_down">Вниз</string>

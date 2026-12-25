@@ -36,7 +36,7 @@ entry, and leave a note — without ever blocking the faster quick-commit path o
 
 * Backdating mechanics in depth — covered by [US-LOG-4](US-LOG-4.md).
 * Note length enforcement in depth — covered by [US-LOG-6](US-LOG-6.md).
-* Event/debt tagging — covered by [US-LOG-5](US-LOG-5.md).
+* Event/loan tagging — covered by [US-LOG-5](US-LOG-5.md).
 
 ---
 

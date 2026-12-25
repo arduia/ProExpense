@@ -22,7 +22,7 @@
 ### Background
 
 This is a privacy-first, local-only notebook — once data is cleared, it is gone (no cloud copy to
-restore from, short of a prior export). Selective wipe lets a user remove, say, only debts without
+restore from, short of a prior export). Selective wipe lets a user remove, say, only loans without
 nuking expenses, and every wipe option requires its own confirmation so a stray tap can't destroy
 data.
 

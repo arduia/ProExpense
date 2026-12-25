@@ -24,16 +24,16 @@ class FriendSyncAndExportTest {
                 tombstoneQueries = db.financeRecordTombstoneQueries,
                 dispatcher = Dispatchers.Unconfined,
             )
-        val debts = SqlDelightDebtRepository(db.debtQueries, records, Dispatchers.Unconfined)
+        val loans = SqlDelightLoanRepository(db.debtQueries, records, Dispatchers.Unconfined)
         val shared = SqlDelightSharedCostRepository(db.sharedCostQueries, records, Dispatchers.Unconfined)
         val settlements = SqlDelightSettlementRepository(db.settlementQueries, Dispatchers.Unconfined)
         val aliases = SqlDelightPersonAliasRepository(db.personAliasQueries, Dispatchers.Unconfined)
         val friends = SqlDelightFriendRepository(db, Dispatchers.Unconfined)
-        val sync = SqlDelightSyncDataRepository(db, records, debts, shared, settlements, aliases, Dispatchers.Unconfined)
+        val sync = SqlDelightSyncDataRepository(db, records, loans, shared, settlements, aliases, Dispatchers.Unconfined)
         val files =
             SqlDelightImportExportRepository(
                 records,
-                debts,
+                loans,
                 shared,
                 friendRepository = friends,
                 dispatcher = Dispatchers.Unconfined,

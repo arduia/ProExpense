@@ -143,7 +143,7 @@ private class FakeClearDataRepository : ClearDataRepository {
 
     override suspend fun clearEvents(): Result<Unit> = clear("events")
 
-    override suspend fun clearDebts(): Result<Unit> = clear("debts")
+    override suspend fun clearLoans(): Result<Unit> = clear("loans")
 
     override suspend fun clearSharedCosts(): Result<Unit> = clear("shared")
 
@@ -175,10 +175,10 @@ class ClearSelectedDataUseCaseTest {
             val repo = FakeClearDataRepository()
             val useCase = ClearSelectedDataUseCase(repo)
 
-            val result = useCase(setOf(ClearDataOptionId.DEBTS, ClearDataOptionId.SHARED))
+            val result = useCase(setOf(ClearDataOptionId.LOANS, ClearDataOptionId.SHARED))
 
             assertIs<Result.Success<Unit>>(result)
-            assertEquals(listOf("debts", "shared"), repo.cleared)
+            assertEquals(listOf("loans", "shared"), repo.cleared)
         }
 
     @Test
@@ -189,7 +189,7 @@ class ClearSelectedDataUseCaseTest {
 
             val result =
                 useCase(
-                    setOf(ClearDataOptionId.EXPENSES, ClearDataOptionId.EVENTS, ClearDataOptionId.DEBTS),
+                    setOf(ClearDataOptionId.EXPENSES, ClearDataOptionId.EVENTS, ClearDataOptionId.LOANS),
                 )
 
             assertIs<Result.Error>(result)

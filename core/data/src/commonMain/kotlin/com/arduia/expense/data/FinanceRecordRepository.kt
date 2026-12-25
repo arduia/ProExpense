@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
  * [FinanceRecordRepository.getTotals] — every field is a predicate that's skipped when null or empty.
  */
 data class RecordPageFilter(
-    // Any of these categories; ignored when [kind] is SPLIT or DEBT. Also excludes Split/Debt records
+    // Any of these categories; ignored when [kind] is SPLIT or LOAN. Also excludes Split/Loan records
     // even though they're bookkeeped under a sentinel category id (see RecordKind) — a "Shopping"
     // filter should only ever return genuine Shopping expenses.
     val categoryIds: Set<CategoryId> = emptySet(),

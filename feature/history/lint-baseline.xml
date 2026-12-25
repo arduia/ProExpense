@@ -26,7 +26,7 @@
     <issue
         id="OpaqueUnitKey"
         message="Implicitly passing `Unit` as argument to keys"
-        errorLine1="            remember(pager.records, eventNames, debtNames, sharedCostNames, eventSubtitles, debtSubtitles, homeCurrencySymbol) {"
+        errorLine1="            remember(pager.records, eventNames, loanNames, sharedCostNames, eventSubtitles, loanSubtitles, homeCurrencySymbol) {"
         errorLine2="                                    ~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt"
@@ -37,7 +37,7 @@
     <issue
         id="OpaqueUnitKey"
         message="Implicitly passing `Unit` as argument to keys"
-        errorLine1="            remember(pager.records, eventNames, debtNames, sharedCostNames, eventSubtitles, debtSubtitles, homeCurrencySymbol) {"
+        errorLine1="            remember(pager.records, eventNames, loanNames, sharedCostNames, eventSubtitles, loanSubtitles, homeCurrencySymbol) {"
         errorLine2="                                                ~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt"
@@ -48,7 +48,7 @@
     <issue
         id="OpaqueUnitKey"
         message="Implicitly passing `Unit` as argument to keys"
-        errorLine1="            remember(pager.records, eventNames, debtNames, sharedCostNames, eventSubtitles, debtSubtitles, homeCurrencySymbol) {"
+        errorLine1="            remember(pager.records, eventNames, loanNames, sharedCostNames, eventSubtitles, loanSubtitles, homeCurrencySymbol) {"
         errorLine2="                                                           ~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt"
@@ -59,7 +59,7 @@
     <issue
         id="OpaqueUnitKey"
         message="Implicitly passing `Unit` as argument to keys"
-        errorLine1="            remember(pager.records, eventNames, debtNames, sharedCostNames, eventSubtitles, debtSubtitles, homeCurrencySymbol) {"
+        errorLine1="            remember(pager.records, eventNames, loanNames, sharedCostNames, eventSubtitles, loanSubtitles, homeCurrencySymbol) {"
         errorLine2="                                                                            ~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt"
@@ -70,7 +70,7 @@
     <issue
         id="OpaqueUnitKey"
         message="Implicitly passing `Unit` as argument to keys"
-        errorLine1="            remember(pager.records, eventNames, debtNames, sharedCostNames, eventSubtitles, debtSubtitles, homeCurrencySymbol) {"
+        errorLine1="            remember(pager.records, eventNames, loanNames, sharedCostNames, eventSubtitles, loanSubtitles, homeCurrencySymbol) {"
         errorLine2="                                                                                            ~~~~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt"
@@ -92,7 +92,7 @@
     <issue
         id="RememberReturnType"
         message="`remember` calls must not return `Unit`"
-        errorLine1="        val debtNames = remember(debts) { debts.associate { it.id.value to it.personName } }"
+        errorLine1="        val loanNames = remember(loans) { loans.associate { it.id.value to it.personName } }"
         errorLine2="                        ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt"
@@ -136,7 +136,7 @@
     <issue
         id="RememberReturnType"
         message="`remember` calls must not return `Unit`"
-        errorLine1="            remember(debts, homeCurrencySymbol) {"
+        errorLine1="            remember(loans, homeCurrencySymbol) {"
         errorLine2="            ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt"

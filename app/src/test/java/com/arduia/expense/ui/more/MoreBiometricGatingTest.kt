@@ -134,7 +134,7 @@ class MoreBiometricGatingTest {
                         selectedTab = HomeNavTab.More,
                         onTabSelected = {},
                         onAddClick = {},
-                        onDebtClick = {},
+                        onLoanClick = {},
                         onSharedClick = {},
                         pinConfigured = pinConfigured,
                     )

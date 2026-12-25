@@ -10,8 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithText
-import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.RecentSearchRepository
 import com.arduia.expense.data.RecordChangeSignal
 import com.arduia.expense.data.RecordPageCursor
@@ -20,8 +20,8 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.Category
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.RecordId
@@ -181,10 +181,10 @@ internal class JournalTabHarness(
     val loggedAgain = mutableListOf<String>()
     val deleted = mutableListOf<Pair<String, String>>()
     val addedFor = mutableListOf<LocalDate>()
-    val openedDebts = mutableListOf<String>()
+    val openedLoans = mutableListOf<String>()
     val openedPlans = mutableListOf<String>()
     var lockedNotes = emptySet<String>()
-    var debtList = emptyList<Debt>()
+    var loanList = emptyList<Loan>()
     var planList = emptyList<Plan>()
     var repeat: JournalRepeatControl? = null
 
@@ -224,14 +224,14 @@ internal class JournalTabHarness(
                 override suspend fun upsert(record: FinanceRecord): Result<Unit> =
                     records.write { all -> all.map { if (it.id == record.id) record else it } }
             }
-        val debts = mockk<DebtRepository>()
-        coEvery { debts.getAll() } returns Result.Success(emptyList())
-        every { debts.observeAll() } returns flowOf(emptyList())
+        val loans = mockk<LoanRepository>()
+        coEvery { loans.getAll() } returns Result.Success(emptyList())
+        every { loans.observeAll() } returns flowOf(emptyList())
         val testModule =
             module {
                 single<HistoryRepository> { records }
                 single<FinanceRecordRepository> { repository }
-                single<DebtRepository> { debts }
+                single<LoanRepository> { loans }
                 single<RecentSearchRepository> { FakeRecentSearches() }
                 factory { JournalLoader(get(), get(), TimeZone.currentSystemDefault()) }
                 factory { DeleteRecordUseCase(get()) }
@@ -263,10 +263,10 @@ internal class JournalTabHarness(
                 ),
             categories = categories,
             events = planList,
-            debts = debtList,
+            loans = loanList,
             sharedCosts = emptyList(),
             onOpenLinkedEvent = { openedPlans += it },
-            onOpenDebt = { openedDebts += it },
+            onOpenLoan = { openedLoans += it },
             repeatControl = repeat,
             partOfSlot = { Text("Part of slot") },
             isNoteLocked = { it in lockedNotes },

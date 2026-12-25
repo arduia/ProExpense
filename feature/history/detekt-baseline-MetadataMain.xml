@@ -8,7 +8,7 @@
     <ID>MaxLineLength:DefaultHistoryRepository.kt$DefaultHistoryRepository$)</ID>
     <ID>MaxLineLength:DefaultHistoryRepository.kt$DefaultHistoryRepository$override suspend fun hasAnyRecordIn(categoryId: CategoryId): Result&lt;Boolean&gt;</ID>
     <ID>MaxLineLength:JournalLoader.kt$JournalLoader$private fun Amount.toPlainDecimal(): String</ID>
-    <ID>MaxLineLength:JournalLoader.kt$JournalLoader$private fun List&lt;Debt&gt;.reachedBy(page: Page): List&lt;Debt&gt;</ID>
+    <ID>MaxLineLength:JournalLoader.kt$JournalLoader$private fun List&lt;Loan&gt;.reachedBy(page: Page): List&lt;Loan&gt;</ID>
     <ID>MaxLineLength:JournalStateHolder.kt$JournalStateHolder$fun showWeekOf(date: LocalDate)</ID>
     <ID>SpreadOperator:JournalStateHolder.kt$JournalStateHolder$(*signals.map { it.drop(1) }.toTypedArray())</ID>
     <ID>TooManyFunctions:JournalLoader.kt$JournalLoader</ID>

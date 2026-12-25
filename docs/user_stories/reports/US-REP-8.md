@@ -54,7 +54,7 @@
 
 ### Scenario 5 — Hide names (C22)
 
-**Given** names are hidden and debts are included
+**Given** names are hidden and loans are included
 
 **When** the file is made
 

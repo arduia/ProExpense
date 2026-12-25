@@ -15,7 +15,7 @@ applied everywhere, and most shell overlays appear with no motion at all.
 
 **In scope**
 - Hit area (≥48dp) and press feedback of every clickable, selectable and toggleable element in `app`, `feature:*` and `shared` UI.
-- Transitions for: main tab switches, shell overlays (Reports, Debt, Split, Categories, Add/Edit expense, Notifications, Home budget), More sub-screens, in-flow steps, sheets and dialogs.
+- Transitions for: main tab switches, shell overlays (Reports, Loan, Split, Categories, Add/Edit expense, Notifications, Home budget), More sub-screens, in-flow steps, sheets and dialogs.
 - Reduce-motion behaviour and screen-reader semantics (role, enabled state) of the touched elements.
 
 **Out of scope**
@@ -28,8 +28,8 @@ applied everywhere, and most shell overlays appear with no motion at all.
 Read from code only (not yet measured on rendered screens):
 - Interaction primitives exist in `shared/.../ui/design/Interaction.kt` (`proClickable` 53 uses, `proIconClickable` 22, `proRippleClickable` 11, `proCircularRippleClickable` 8, `proSelectable` 2); `touchTargetMin = 48dp`, `pressedScale = 0.97`, `tapDurationMillis = 80` (`Dimensions.kt`, `Motion.kt`).
 - Transition helpers (`forwardScreenEnter/Exit`, `backward…`, `tabFade…`, `sheetEnter/Exit`, `stepTransition`) are defined in `ui/theme/NavMotion.kt` but used only by `PickerScreenShell` and `BottomSheet`.
-- `ExpenseApp.kt` shows overlays with `if (isOverlayVisible(...)) …` — no enter/exit motion for Reports, Debt, Split, Categories, Add/Edit expense, Notifications, Home budget. `MoreFlow` uses `AnimatedContent`; 9 flows (`ReportsFlow`, `FirstLaunchFlow`, `CategoryListFlow`, `ClearDataFlow`, `ImportDataFlow`, `ExportSettingsFlow`, `CurrencySettingsFlow`, `PinVerifyFlow`, `SyncConnectFlow`) have none of their own.
-- Five `Switch` rows (More ×2, PIN setup, Debt add, Split summary) pass `onCheckedChange = null`; whether the whole row is the 48dp target with ripple is unverified.
+- `ExpenseApp.kt` shows overlays with `if (isOverlayVisible(...)) …` — no enter/exit motion for Reports, Loan, Split, Categories, Add/Edit expense, Notifications, Home budget. `MoreFlow` uses `AnimatedContent`; 9 flows (`ReportsFlow`, `FirstLaunchFlow`, `CategoryListFlow`, `ClearDataFlow`, `ImportDataFlow`, `ExportSettingsFlow`, `CurrencySettingsFlow`, `PinVerifyFlow`, `SyncConnectFlow`) have none of their own.
+- Five `Switch` rows (More ×2, PIN setup, Loan add, Split summary) pass `onCheckedChange = null`; whether the whole row is the 48dp target with ripple is unverified.
 - Three touch-swallowing scrims use `clickable(indication = null)` (PIN setup/change/entry) — intentional.
 - No test measures hit-area size or reduce-motion behaviour.
 

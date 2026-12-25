@@ -11,7 +11,7 @@ import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordKindFilter
 import kotlinx.coroutines.flow.Flow
 
-/** Splits and loans have no category: [kind] SPLIT or DEBT ignores [categoryIds] — see [RecordKindFilter]. */
+/** Splits and loans have no category: [kind] SPLIT or LOAN ignores [categoryIds] — see [RecordKindFilter]. */
 data class RecordHistoryFilter(
     val categoryIds: Set<CategoryId> = emptySet(),
     val kind: RecordKindFilter? = null,

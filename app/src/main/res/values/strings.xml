@@ -154,7 +154,7 @@
     <string name="home_pin_banner_body">Set a 6-digit PIN so only you can open Pro Expense.</string>
     <string name="dismiss">Dismiss</string>
     <string name="quick_access_reports">Reports</string>
-    <string name="quick_access_debt">Debt</string>
+    <string name="quick_access_loan">Loans</string>
     <string name="quick_access_split">Split</string>
     <string name="quick_access_on_home">ON HOME</string>
     <string name="quick_access_available">AVAILABLE</string>
@@ -189,7 +189,7 @@
     <string name="more_settings_section">SETTINGS</string>
     <string name="more_profile_subtitle">All data local · no account</string>
     <string name="more_reports">Reports</string>
-    <string name="more_debt">Debt Tracker</string>
+    <string name="more_loan">Loans</string>
     <string name="more_shared_costs">Shared Costs</string>
     <string name="more_monthly_budget">Monthly budget</string>
     <string name="more_budget_toggle_caption">Resets automatically on the 1st of each month</string>
@@ -258,10 +258,10 @@
     <string name="shared_people_count">%1$d people</string>
     <string name="shared_person_amount">Person %1$d amount</string>
     <string name="date_time_picker_title">Date and time</string>
-    <string name="link_to_subtitle">Pick one event or one debt — not both. Choosing one greys out the other.</string>
+    <string name="link_to_subtitle">Pick one event or one loan — not both. Choosing one greys out the other.</string>
     <string name="link_events_section">EVENTS</string>
-    <string name="link_debts_section">DEBTS</string>
-    <string name="link_debts_unavailable">· unavailable while an event is selected</string>
+    <string name="link_loans_section">LOANS</string>
+    <string name="link_loans_unavailable">· unavailable while an event is selected</string>
     <string name="today_date_sample">Today, May 25</string>
     <string name="time_sample">12:30 PM</string>
     <string name="pin_biometric_offer_title">Enable biometrics?</string>
@@ -470,7 +470,7 @@
     <string name="home_row_borrowed">Borrowed · %1$s</string>
     <string name="home_row_share">Your share · %1$s</string>
     <string name="home_customize">Customize Home</string>
-    <string name="home_debt_attention">Debt, a loan is late</string>
+    <string name="home_loan_attention">Loans, one is late</string>
     <string name="customize_card_title">Main card opens on</string>
     <string name="customize_card_automatic">Automatic</string>
     <string name="customize_card_plan">Current plan</string>
@@ -496,7 +496,7 @@
     <string name="shortcut_categories">Categories</string>
     <string name="shortcut_search">Search Journal</string>
     <string name="shortcut_reports_line">Where the month went</string>
-    <string name="shortcut_debt_line">Open loans, or record one</string>
+    <string name="shortcut_loan_line">Open loans, or record one</string>
     <string name="shortcut_split_line">Split a bill</string>
     <string name="shortcut_friends">Friends</string>
     <string name="shortcut_friends_line">One balance for each friend</string>

@@ -1,7 +1,7 @@
 package com.arduia.expense.feature.reports
 
-import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonAlias
 import com.arduia.expense.domain.Plan
@@ -27,7 +27,7 @@ data class ReportSources(
 )
 
 data class ReportPeopleSources(
-    val debts: List<Debt> = emptyList(),
+    val loans: List<Loan> = emptyList(),
     /** Archived ones too: the user's part of a settled bill is still their part. */
     val sharedCosts: List<SharedCost> = emptyList(),
     val settlements: List<Settlement> = emptyList(),
@@ -57,7 +57,7 @@ class ReportInputs(
     val firstDay: LocalDate? =
         listOfNotNull(
             all.lastOrNull()?.day,
-            sources.people.debts
+            sources.people.loans
                 .minOfOrNull { it.recordedAtEpochMillis }
                 ?.let(::dayOf),
             sources.people.sharedCosts
@@ -68,7 +68,7 @@ class ReportInputs(
 
     /** Nothing was ever saved that a report could be made of. */
     val isBlank: Boolean =
-        with(sources) { records.isEmpty() && plans.isEmpty() && people.debts.isEmpty() && people.sharedCosts.isEmpty() }
+        with(sources) { records.isEmpty() && plans.isEmpty() && people.loans.isEmpty() && people.sharedCosts.isEmpty() }
 
     /** The newest entry that is not in the future, where "nothing here" can lead (C28). */
     val latestEntryDay: LocalDate? = personal.firstOrNull { it.day <= today }?.day

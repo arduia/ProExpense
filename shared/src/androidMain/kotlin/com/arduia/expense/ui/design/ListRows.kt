@@ -106,7 +106,7 @@ fun MoreHubRow(
 }
 
 @Composable
-fun DebtRecordRow(
+fun LoanRecordRow(
     personName: String,
     amount: String,
     dueLabel: String,

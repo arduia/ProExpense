@@ -12,28 +12,28 @@ class RecordKindTest {
     }
 
     @Test
-    fun isVisibleInHomeRecents_toggleOnDebtIsAlwaysVisible() {
-        // A DEBT_LENT/DEBT_OWED RecordKind only ever arises from a real, linked FinanceRecord
-        // (see FinanceRecord.kind()) — that only exists when Debt.recordAsTransaction is true, so
+    fun isVisibleInHomeRecents_toggleOnLoanIsAlwaysVisible() {
+        // A LOAN_LENT/LOAN_OWED RecordKind only ever arises from a real, linked FinanceRecord
+        // (see FinanceRecord.kind()) — that only exists when Loan.recordAsTransaction is true, so
         // it's already counted toward spend/income totals and belongs in the feed like any other
-        // transaction, independent of SHOW_SPLIT_AND_DEBT_ROWS.
-        assertTrue(RecordKind.DEBT_LENT.isVisibleInHomeRecents())
-        assertTrue(RecordKind.DEBT_OWED.isVisibleInHomeRecents())
+        // transaction, independent of SHOW_SPLIT_AND_LOAN_ROWS.
+        assertTrue(RecordKind.LOAN_LENT.isVisibleInHomeRecents())
+        assertTrue(RecordKind.LOAN_OWED.isVisibleInHomeRecents())
     }
 
     @Test
     fun isVisibleInHomeRecents_splitFollowsTheFlag() {
-        assertEquals(SHOW_SPLIT_AND_DEBT_ROWS, RecordKind.SPLIT.isVisibleInHomeRecents())
+        assertEquals(SHOW_SPLIT_AND_LOAN_ROWS, RecordKind.SPLIT.isVisibleInHomeRecents())
     }
 
     @Test
-    fun debtRowTitle_lentPrefixesWithLentTo() {
-        assertEquals("Lent to Alex", debtRowTitle("Alex", isLent = true))
+    fun loanRowTitle_lentPrefixesWithLentTo() {
+        assertEquals("Lent to Alex", loanRowTitle("Alex", isLent = true))
     }
 
     @Test
-    fun debtRowTitle_owePrefixesWithOwe() {
-        assertEquals("Owe Alex", debtRowTitle("Alex", isLent = false))
+    fun loanRowTitle_owePrefixesWithOwe() {
+        assertEquals("Owe Alex", loanRowTitle("Alex", isLent = false))
     }
 
     @Test

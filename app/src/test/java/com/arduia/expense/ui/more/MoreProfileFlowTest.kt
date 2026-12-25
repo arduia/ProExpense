@@ -74,7 +74,7 @@ class MoreProfileFlowTest {
                             selectedTab = HomeNavTab.More,
                             onTabSelected = { error("must stay on More") },
                             onAddClick = {},
-                            onDebtClick = {},
+                            onLoanClick = {},
                             onSharedClick = {},
                             pinConfigured = false,
                             initialDisplayName = homeName,

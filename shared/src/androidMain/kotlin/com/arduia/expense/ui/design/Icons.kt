@@ -47,7 +47,7 @@ enum class ProIconGlyph(
     EyeOff(R.drawable.ic_eye_off),
     Fingerprint(R.drawable.ic_fingerprint),
     FeatReports(R.drawable.ic_feat_reports),
-    FeatDebt(R.drawable.ic_feat_debt),
+    FeatLoan(R.drawable.ic_feat_loan),
     FeatSplit(R.drawable.ic_feat_split),
     FeatEvents(R.drawable.ic_feat_events),
     CatFood(R.drawable.ic_cat_food),

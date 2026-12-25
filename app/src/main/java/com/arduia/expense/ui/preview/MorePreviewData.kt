@@ -43,7 +43,7 @@ val previewMoreHub =
         features =
             listOf(
                 MoreFeatureRowUi("reports", ProIconGlyph.FeatReports, "Reports"),
-                MoreFeatureRowUi("debt", ProIconGlyph.FeatDebt, "Debt Tracker"),
+                MoreFeatureRowUi("loan", ProIconGlyph.FeatLoan, "Loans"),
                 MoreFeatureRowUi("shared", ProIconGlyph.FeatSplit, "Shared Costs"),
                 MoreFeatureRowUi("people", ProIconGlyph.People, "Friends"),
                 MoreFeatureRowUi("categories", ProIconGlyph.CatDefault, "Category List"),

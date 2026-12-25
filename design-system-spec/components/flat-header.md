@@ -35,5 +35,5 @@ Source: Blue Banking canvas `VBHeader flat` (*Hi-Fi Variant - Blue Banking*). Re
 2. **Back tile** — When the tap lands up to 2dp outside the 44dp tile (inside the 48dp target) → it still counts as a tap with the ripple on the tile (REQ-NAV-1 R1).
 3. **Back glyph** — When the layout direction is right-to-left → the chevron mirrors (the canvas does not draw this; Android must).
 4. **Title** — When the title exceeds 2 lines or the font scale is 200% → it ends with an ellipsis; the full title stays in the accessibility label of the screen.
-5. **Back label** — When a deep link overrides the destination (Debt/Split from Journal or Home) → the screen-reader label names the destination; the drawn tile stays icon-only (REQ-NAV-1 C6).
+5. **Back label** — When a deep link overrides the destination (Loan/Split from Journal or Home) → the screen-reader label names the destination; the drawn tile stays icon-only (REQ-NAV-1 C6).
 6. **Lock** — When the PIN lock is showing → no back control and no back handler (REQ-NAV-1 R7, C7).

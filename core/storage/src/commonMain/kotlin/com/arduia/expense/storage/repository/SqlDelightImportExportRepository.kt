@@ -1,6 +1,5 @@
 package com.arduia.expense.storage.repository
 
-import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendDraft
@@ -8,6 +7,7 @@ import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.FriendSaveResult
 import com.arduia.expense.data.ImportExportRepository
 import com.arduia.expense.data.ImportSummary
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.PersonAliasRepository
 import com.arduia.expense.data.PhotoChange
 import com.arduia.expense.data.PlanGroupRepository
@@ -20,10 +20,10 @@ import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.FundEntry
 import com.arduia.expense.domain.FundPayment
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PlanId
@@ -48,7 +48,7 @@ import kotlinx.coroutines.withContext
 
 class SqlDelightImportExportRepository(
     private val financeRecordRepository: FinanceRecordRepository,
-    private val debtRepository: DebtRepository,
+    private val loanRepository: LoanRepository,
     private val sharedCostRepository: SharedCostRepository,
     private val repeatRuleRepository: RepeatRuleRepository? = null,
     private val settlementRepository: SettlementRepository? = null,
@@ -85,8 +85,8 @@ class SqlDelightImportExportRepository(
                             is Result.Error -> throw Exception(it.message, it.cause)
                         }
                     }
-                val debts =
-                    debtRepository.getAll().let {
+                val loans =
+                    loanRepository.getAll().let {
                         when (it) {
                             is Result.Success -> it.data
                             is Result.Error -> throw Exception(it.message, it.cause)
@@ -110,7 +110,7 @@ class SqlDelightImportExportRepository(
                 val aliases = personAliasRepository?.getAll()?.let { unwrap(it) }
                 buildMap {
                     put("expenses.csv", toCsv(records))
-                    put("debts.csv", PeopleCsv.debtsToCsv(debts))
+                    put("debts.csv", PeopleCsv.loansToCsv(loans))
                     put("shared_costs.csv", PeopleCsv.sharedCostsToCsv(sharedCosts))
                     settlements?.let { put("settlements.csv", PeopleCsv.settlementsToCsv(it)) }
                     aliases?.let { put("person_aliases.csv", PeopleCsv.aliasesToCsv(it)) }
@@ -257,7 +257,7 @@ class SqlDelightImportExportRepository(
 
                 fun tally(ok: Boolean) = if (ok) imported++ else skipped++
                 files["debts.csv"]?.let { csv ->
-                    PeopleCsv.parseDebts(csv).forEach { tally(debtRepository.upsert(it) is Result.Success) }
+                    PeopleCsv.parseLoans(csv).forEach { tally(loanRepository.upsert(it) is Result.Success) }
                 }
                 files["shared_costs.csv"]?.let { csv ->
                     val parsed = PeopleCsv.parseSharedCosts(csv)
@@ -377,7 +377,7 @@ class SqlDelightImportExportRepository(
     private fun buildLinkJson(link: RecordLink): String =
         when {
             link is RecordLink.ToPlan -> """{"type":"${exportLinkParts(link).first}","id":"${link.planId.value}"}"""
-            link is RecordLink.ToDebt -> """{"type":"DEBT","id":"${link.debtId.value}"}"""
+            link is RecordLink.ToLoan -> """{"type":"DEBT","id":"${link.loanId.value}"}"""
             link is RecordLink.ToSharedCost -> """{"type":"SHARED_COST","id":"${link.sharedCostId.value}"}"""
             else -> """{"type":"NONE"}"""
         }
@@ -447,7 +447,7 @@ class SqlDelightImportExportRepository(
                 when (linkType) {
                     "PLAN" -> RecordLink.ToPlan(PlanId(linkId ?: ""))
                     "PLAN_ONLY" -> RecordLink.ToPlan(PlanId(linkId ?: ""), personal = false)
-                    "DEBT" -> RecordLink.ToDebt(DebtId(linkId ?: ""))
+                    "DEBT" -> RecordLink.ToLoan(LoanId(linkId ?: ""))
                     "SHARED_COST" -> RecordLink.ToSharedCost(SharedCostId(linkId ?: ""))
                     else -> RecordLink.None
                 }
@@ -553,7 +553,7 @@ internal fun parseExportLink(
     when {
         linkType == "PLAN" && linkId.isNotEmpty() -> RecordLink.ToPlan(PlanId(linkId))
         linkType == "PLAN_ONLY" && linkId.isNotEmpty() -> RecordLink.ToPlan(PlanId(linkId), personal = false)
-        linkType == "DEBT" && linkId.isNotEmpty() -> RecordLink.ToDebt(DebtId(linkId))
+        linkType == "DEBT" && linkId.isNotEmpty() -> RecordLink.ToLoan(LoanId(linkId))
         linkType == "SHARED_COST" && linkId.isNotEmpty() -> RecordLink.ToSharedCost(SharedCostId(linkId))
         else -> RecordLink.None
     }
@@ -561,7 +561,7 @@ internal fun parseExportLink(
 internal fun exportLinkParts(link: RecordLink): Pair<String, String> =
     when (link) {
         is RecordLink.ToPlan -> (if (link.personal) "PLAN" else "PLAN_ONLY") to link.planId.value
-        is RecordLink.ToDebt -> "DEBT" to link.debtId.value
+        is RecordLink.ToLoan -> "DEBT" to link.loanId.value
         is RecordLink.ToSharedCost -> "SHARED_COST" to link.sharedCostId.value
         else -> "" to ""
     }

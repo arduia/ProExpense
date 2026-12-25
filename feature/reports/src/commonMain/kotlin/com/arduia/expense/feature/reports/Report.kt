@@ -1,7 +1,7 @@
 package com.arduia.expense.feature.reports
 
-import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RepeatRule
 import kotlinx.datetime.LocalDate
@@ -205,8 +205,8 @@ data class YearPart(
     val isFinished: Boolean,
 )
 
-internal fun DebtDirection.mark(): PersonMarkKind =
+internal fun LoanDirection.mark(): PersonMarkKind =
     when (this) {
-        DebtDirection.OWED_TO_ME -> PersonMarkKind.Lent
+        LoanDirection.OWED_TO_ME -> PersonMarkKind.Lent
         else -> PersonMarkKind.Borrowed
     }

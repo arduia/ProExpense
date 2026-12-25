@@ -11,7 +11,7 @@
     <string name="home_pin_banner_body">ตั้งรหัส PIN 6 หลักเพื่อให้เฉพาะคุณเปิด Pro Expense ได้</string>
     <string name="dismiss">ปิด</string>
     <string name="quick_access_reports">รายงาน</string>
-    <string name="quick_access_debt">หนี้สิน</string>
+    <string name="quick_access_loan">เงินยืม</string>
     <string name="quick_access_split">หารค่าใช้จ่าย</string>
     <string name="quick_access_move_up">เลื่อนขึ้น</string>
     <string name="quick_access_move_down">เลื่อนลง</string>
@@ -222,7 +222,7 @@
     <string name="home_row_borrowed">ยืมมา · %1$s</string>
     <string name="home_row_share">ส่วนของคุณ · %1$s</string>
     <string name="home_customize">ปรับแต่งหน้าหลัก</string>
-    <string name="home_debt_attention">หนี้สิน มีเงินยืมเลยกำหนด</string>
+    <string name="home_loan_attention">เงินยืม มีรายการเลยกำหนด</string>
     <string name="customize_card_title">การ์ดหลักเปิดที่</string>
     <string name="customize_card_automatic">อัตโนมัติ</string>
     <string name="customize_card_plan">แผนปัจจุบัน</string>
@@ -248,7 +248,7 @@
     <string name="shortcut_categories">หมวดหมู่</string>
     <string name="shortcut_search">ค้นหาในบันทึก</string>
     <string name="shortcut_reports_line">เดือนนี้ใช้ไปกับอะไร</string>
-    <string name="shortcut_debt_line">เงินยืมที่ค้างอยู่ หรือบันทึกใหม่</string>
+    <string name="shortcut_loan_line">เงินยืมที่ค้างอยู่ หรือบันทึกใหม่</string>
     <string name="shortcut_split_line">หารบิล</string>
     <string name="shortcut_friends">เพื่อน</string>
     <string name="shortcut_friends_line">ยอดคงเหลือกับเพื่อนแต่ละคน</string>

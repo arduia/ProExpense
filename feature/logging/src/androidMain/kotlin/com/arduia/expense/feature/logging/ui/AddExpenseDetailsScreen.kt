@@ -37,8 +37,8 @@ import com.arduia.expense.feature.logging.ui.preview.previewExpenseDetailsForeig
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseDetailsForeignCurrencyNoRate
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseDetailsNoteLimit
 import com.arduia.expense.feature.logging.ui.preview.previewIncomeAmountTyped
-import com.arduia.expense.feature.logging.ui.preview.previewTagDebts
 import com.arduia.expense.feature.logging.ui.preview.previewTagEvents
+import com.arduia.expense.feature.logging.ui.preview.previewTagLoans
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.CategoryPicker
 import com.arduia.expense.ui.design.DetailAmountSummaryCard
@@ -82,7 +82,7 @@ fun AddExpenseDetailsScreen(
     onAddCategory: () -> Unit = {},
     onIncludeInListChange: (Boolean) -> Unit = {},
     tagEvents: List<TagLinkOption> = previewTagEvents,
-    tagDebts: List<TagLinkOption> = previewTagDebts,
+    tagLoans: List<TagLinkOption> = previewTagLoans,
     showTagField: Boolean = true,
     defaultCategories: List<Pair<String, String>> = defaultExpenseCategories,
     customCategories: List<Pair<String, String>> = customExpenseCategories,
@@ -203,7 +203,7 @@ fun AddExpenseDetailsScreen(
             sheetContent = {
                 TagPickerContent(
                     events = tagEvents,
-                    debts = tagDebts,
+                    loans = tagLoans,
                     selectedId = state.linkedTagId,
                     selectedKind = state.linkedTagKind,
                     onSelected = { option ->

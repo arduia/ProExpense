@@ -16,9 +16,9 @@ class LedgerSummaryTest {
         cents: Long,
         currency: CurrencyCode = eur,
         at: Long = 0,
-        direction: DebtDirection = DebtDirection.OWED_TO_ME,
-    ) = Debt(
-        DebtId("d-$name-$at-$direction"),
+        direction: LoanDirection = LoanDirection.OWED_TO_ME,
+    ) = Loan(
+        LoanId("d-$name-$at-$direction"),
         name,
         Money(Amount(cents), currency),
         direction,
@@ -28,9 +28,9 @@ class LedgerSummaryTest {
     )
 
     private fun ledger(
-        vararg debts: Debt,
+        vararg loans: Loan,
         settlements: List<Settlement> = emptyList(),
-    ) = PersonLedger.build(emptyList(), debts.toList(), settlements)
+    ) = PersonLedger.build(emptyList(), loans.toList(), settlements)
 
     @Test
     fun `C26 totals stay apart per currency with the home currency first`() {
@@ -40,7 +40,7 @@ class LedgerSummaryTest {
                     loan("Lucia", 8_000, at = 1),
                     loan("Marc", 4_000, at = 3),
                     loan("Ana", 4_000, usd, at = 4),
-                    loan("Tom", 3_500, at = 2, direction = DebtDirection.I_OWE),
+                    loan("Tom", 3_500, at = 2, direction = LoanDirection.I_OWE),
                 ),
                 LedgerSource.LOAN,
                 eur,
@@ -55,7 +55,7 @@ class LedgerSummaryTest {
     fun `a person who owes and is owed has one line each way so lines add up to the totals`() {
         val summary =
             LedgerSummary.of(
-                ledger(loan("Tom", 5_000, at = 1), loan("Tom", 2_000, at = 2, direction = DebtDirection.I_OWE)),
+                ledger(loan("Tom", 5_000, at = 1), loan("Tom", 2_000, at = 2, direction = LoanDirection.I_OWE)),
                 LedgerSource.LOAN,
                 eur,
             )
@@ -80,7 +80,7 @@ class LedgerSummaryTest {
     fun `C27 the dot clears when seen and returns only for another late loan`() {
         val now = 100 * day
 
-        fun late(vararg debts: Debt) = LoanNudge.late(ledger(*debts), now, now + day).map { it.loanId }
+        fun late(vararg loans: Loan) = LoanNudge.late(ledger(*loans), now, now + day).map { it.loanId }
         val first = late(loan("Dewi", 3_000, at = now - 30 * day))
         assertTrue(LateLoanDot.isOn(first, emptySet()))
         val seen = LateLoanDot.seenAfterOpening(first)

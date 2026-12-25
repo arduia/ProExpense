@@ -24,9 +24,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.arduia.expense.R
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.CategoryRepository
-import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.RepeatRuleRepository
@@ -35,9 +35,9 @@ import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.HomeShortcut
+import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
@@ -50,9 +50,9 @@ import com.arduia.expense.domain.personalSpending
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.auth.shouldRelockOnBackground
 import com.arduia.expense.feature.currency.CurrencyRepository
-import com.arduia.expense.feature.debt.ObservePeopleUseCase
-import com.arduia.expense.feature.debt.ui.people.PersonPlanUi
 import com.arduia.expense.feature.history.entry.JournalEntryActions
+import com.arduia.expense.feature.loan.ObservePeopleUseCase
+import com.arduia.expense.feature.loan.ui.people.PersonPlanUi
 import com.arduia.expense.feature.logging.LogExpenseUseCase
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
 import com.arduia.expense.feature.logging.capture.CaptureSession
@@ -168,7 +168,7 @@ fun ExpenseApp(
     financeRecordRepository: FinanceRecordRepository = koinInject(),
     categoryRepository: CategoryRepository = koinInject(),
     planRepository: PlanRepository = koinInject(),
-    debtRepository: DebtRepository = koinInject(),
+    loanRepository: LoanRepository = koinInject(),
     sharedCostRepository: SharedCostRepository = koinInject(),
     observePeople: ObservePeopleUseCase = koinInject(),
     pinAuthRepository: PinAuthRepository = koinInject(),
@@ -197,17 +197,17 @@ fun ExpenseApp(
     // Opt-in (Settings > "Stay unlocked while switching apps", default off) — loaded alongside
     // pinConfigured below and kept live by MoreFlow's onStayUnlockedInBackgroundChanged callback.
     var stayUnlockedInBackground by remember { mutableStateOf(false) }
-    // Set when a Split/Debt-kind Recents/Journal row is tapped, so the overlay opens straight to
+    // Set when a Split/Loan-kind Recents/Journal row is tapped, so the overlay opens straight to
     // that record's own detail screen instead of its default list/history step.
     var sharedCostInitialViewingId by rememberSaveable { mutableStateOf<String?>(null) }
-    var debtInitialSelectedRecordId by rememberSaveable { mutableStateOf<String?>(null) }
-    // Which tab a deep-linked Debt/Split open came from (Journal vs Home Recents) — drives the
-    // one-tap back-to-origin label/action on Debt Detail / Split Summary. Null for non-deep-link
+    var loanInitialSelectedRecordId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Which tab a deep-linked Loan/Split open came from (Journal vs Home Recents) — drives the
+    // one-tap back-to-origin label/action on Loan Detail / Split Summary. Null for non-deep-link
     // opens (More tab, quick access), which keep their existing list/history back behavior.
-    var debtDeepLinkOrigin by rememberSaveable { mutableStateOf<HomeNavTab?>(null) }
+    var loanDeepLinkOrigin by rememberSaveable { mutableStateOf<HomeNavTab?>(null) }
     var sharedCostDeepLinkOrigin by rememberSaveable { mutableStateOf<HomeNavTab?>(null) }
-    // Set by Home's Record a loan so the Debt screen opens on its form.
-    var debtStartWithAdd by rememberSaveable { mutableStateOf(false) }
+    // Set by Home's Record a loan so the Loan screen opens on its form.
+    var loanStartWithAdd by rememberSaveable { mutableStateOf(false) }
     // Set by Home's Split shortcut so the Split flow opens straight on the New Split
     // amount input instead of its History list.
     var sharedCostStartAtNewSplit by rememberSaveable { mutableStateOf(false) }
@@ -310,8 +310,8 @@ fun ExpenseApp(
     val eventsOrNull = plansRead.value
     val eventsLoading = eventsOrNull == null
     val events = eventsOrNull.orEmpty()
-    val debtsRead = rememberRead(homeHost.attempt) { debtRepository.observeAll() }
-    val debts = debtsRead.value.orEmpty()
+    val loansRead = rememberRead(homeHost.attempt) { loanRepository.observeAll() }
+    val loans = loansRead.value.orEmpty()
     val rulesRead = rememberRead(homeHost.attempt) { repeatRules.observeActive() }
     val ratesRead = rememberRead(homeHost.attempt) { planRepository.observeAllRates() }
     // Includes archived splits so their Journal/Home rows keep their title and deep link (REQ-SHC-2 R12).
@@ -417,15 +417,15 @@ fun ExpenseApp(
     }
 
     val peopleLedger = peopleData?.ledger
-    val showDebtDot =
-        remember(peopleLedger, homeNow) { lateLoanIds(peopleLedger, homeNow) }?.let(homeHost::showsDebtDot) == true
-    val homeReads = listOf(recordsRead, debtsRead, rulesRead, plansRead, ratesRead, budgetRead)
+    val showLoanDot =
+        remember(peopleLedger, homeNow) { lateLoanIds(peopleLedger, homeNow) }?.let(homeHost::showsLoanDot) == true
+    val homeReads = listOf(recordsRead, loansRead, rulesRead, plansRead, ratesRead, budgetRead)
     // Every amount on Home needs the home currency, so nothing is built before it has been read.
     val isCurrencyRead = budgetRead.value != null
     val homeInputs =
         HomeInputs(
             records = recordsOrNull?.takeIf { isCurrencyRead },
-            debts = debtsRead.value?.takeIf { isCurrencyRead },
+            loans = loansRead.value?.takeIf { isCurrencyRead },
             rules = rulesRead.value,
             plans = eventsOrNull,
             rates = ratesRead.value,
@@ -441,7 +441,7 @@ fun ExpenseApp(
             cardLabel = homeHost.cardLabel,
             weekOffset = homeWeekOffset,
             categoryNames = categoryNames,
-            showDebtDot = showDebtDot,
+            showLoanDot = showLoanDot,
             settling = homeSettling,
         )
     val homeModels = remember { HomeModelBuilder() }
@@ -482,9 +482,9 @@ fun ExpenseApp(
                             val line =
                                 context.getString(
                                     if (b.isOwedToYou) {
-                                        com.arduia.expense.feature.debt.R.string.people_event_line_owes_me
+                                        com.arduia.expense.feature.loan.R.string.people_event_line_owes_me
                                     } else {
-                                        com.arduia.expense.feature.debt.R.string.people_event_line_i_owe
+                                        com.arduia.expense.feature.loan.R.string.people_event_line_i_owe
                                     },
                                     b.displayName,
                                     amount,
@@ -506,11 +506,11 @@ fun ExpenseApp(
                     sharedCostDeepLinkOrigin = HomeNavTab.Home
                     shellStack.open(ShellRoute.SharedCosts)
                 }
-            ProRowKind.DEBT_LENT, ProRowKind.DEBT_OWED ->
+            ProRowKind.LOAN_LENT, ProRowKind.LOAN_OWED ->
                 row.linkedId?.let {
-                    debtInitialSelectedRecordId = it
-                    debtDeepLinkOrigin = HomeNavTab.Home
-                    shellStack.open(ShellRoute.Debt)
+                    loanInitialSelectedRecordId = it
+                    loanDeepLinkOrigin = HomeNavTab.Home
+                    shellStack.open(ShellRoute.Loan)
                 }
             ProRowKind.EXPENSE, ProRowKind.INCOME -> {
                 homeSelectedRecordId = row.id
@@ -531,8 +531,8 @@ fun ExpenseApp(
                     rowKind =
                         when (record.kind()) {
                             RecordKind.SPLIT -> ProRowKind.SPLIT
-                            RecordKind.DEBT_LENT -> ProRowKind.DEBT_LENT
-                            RecordKind.DEBT_OWED -> ProRowKind.DEBT_OWED
+                            RecordKind.LOAN_LENT -> ProRowKind.LOAN_LENT
+                            RecordKind.LOAN_OWED -> ProRowKind.LOAN_OWED
                             RecordKind.INCOME -> ProRowKind.INCOME
                             RecordKind.EXPENSE -> ProRowKind.EXPENSE
                         },
@@ -543,8 +543,8 @@ fun ExpenseApp(
         }
     }
     val recordLoan = {
-        debtStartWithAdd = true
-        shellStack.open(ShellRoute.Debt)
+        loanStartWithAdd = true
+        shellStack.open(ShellRoute.Loan)
     }
     val homeCardActions =
         object : HomeCardActions {
@@ -642,7 +642,7 @@ fun ExpenseApp(
             override fun onShortcut(shortcut: HomeShortcut) {
                 when (shortcut) {
                     HomeShortcut.Reports -> shellStack.open(ShellRoute.Reports)
-                    HomeShortcut.Debt -> homeHost.isDebtSheetOpen = true
+                    HomeShortcut.Debt -> homeHost.isLoanSheetOpen = true
                     HomeShortcut.Split -> {
                         sharedCostStartAtNewSplit = true
                         shellStack.open(ShellRoute.SharedCosts)
@@ -668,12 +668,12 @@ fun ExpenseApp(
     val moneySheetActions =
         object : MoneySheetActions {
             override fun onClose() {
-                homeHost.isDebtSheetOpen = false
+                homeHost.isLoanSheetOpen = false
             }
 
             override fun onSeeAll() {
                 onClose()
-                shellStack.open(ShellRoute.Debt)
+                shellStack.open(ShellRoute.Loan)
             }
 
             override fun onPerson(personKey: String) {
@@ -731,7 +731,7 @@ fun ExpenseApp(
             object : NotificationRouteHost {
                 override fun closeOverlays() {
                     shellStack.close(ShellRoute.Reports)
-                    shellStack.close(ShellRoute.Debt)
+                    shellStack.close(ShellRoute.Loan)
                     shellStack.close(ShellRoute.People)
                     shellStack.close(ShellRoute.SharedCosts)
                     shellStack.close(ShellRoute.Categories)
@@ -939,7 +939,7 @@ fun ExpenseApp(
                             val lines = eventBalanceLines.orEmpty()[eventId].orEmpty()
                             val heading =
                                 context.getString(
-                                    com.arduia.expense.feature.debt.R.string.people_event_title,
+                                    com.arduia.expense.feature.loan.R.string.people_event_title,
                                     title,
                                 )
                             val send =
@@ -987,7 +987,7 @@ fun ExpenseApp(
                                                 entryActions = journalEntryActions,
                                                 categories = categories,
                                                 events = events,
-                                                debts = debts,
+                                                loans = loans,
                                                 sharedCosts = sharedCosts,
                                                 homeCurrencySymbol = homeSymbol,
                                                 onOpenLinkedEvent = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
@@ -1008,10 +1008,10 @@ fun ExpenseApp(
                                                     sharedCostDeepLinkOrigin = HomeNavTab.Journal
                                                     shellStack.open(ShellRoute.SharedCosts)
                                                 },
-                                                onOpenDebt = { debtId ->
-                                                    debtInitialSelectedRecordId = debtId
-                                                    debtDeepLinkOrigin = HomeNavTab.Journal
-                                                    shellStack.open(ShellRoute.Debt)
+                                                onOpenLoan = { loanId ->
+                                                    loanInitialSelectedRecordId = loanId
+                                                    loanDeepLinkOrigin = HomeNavTab.Journal
+                                                    shellStack.open(ShellRoute.Loan)
                                                 },
                                                 repeatControl = journalRepeatBridge,
                                                 isNoteLocked = { it in itemLinkedRecordIds },
@@ -1034,7 +1034,7 @@ fun ExpenseApp(
                                                 selectedTab = tab,
                                                 onTabSelected = onTabSelected,
                                                 onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                                onDebtClick = { shellStack.open(ShellRoute.Debt) },
+                                                onLoanClick = { shellStack.open(ShellRoute.Loan) },
                                                 onSharedClick = { shellStack.open(ShellRoute.SharedCosts) },
                                                 onPeopleClick = {
                                                     peopleInitialKey = null
@@ -1159,31 +1159,31 @@ fun ExpenseApp(
                                 newSplitPrefill = sharedCostSplitPrefill,
                                 eventOptions = splitEventOptions,
                             )
-                        ShellRoute.Debt ->
-                            features.debt.DebtOverlay(
+                        ShellRoute.Loan ->
+                            features.loan.LoanOverlay(
                                 onDismiss = {
-                                    shellStack.close(ShellRoute.Debt)
-                                    debtInitialSelectedRecordId = null
-                                    debtDeepLinkOrigin = null
-                                    debtStartWithAdd = false
+                                    shellStack.close(ShellRoute.Loan)
+                                    loanInitialSelectedRecordId = null
+                                    loanDeepLinkOrigin = null
+                                    loanStartWithAdd = false
                                 },
-                                startWithAdd = debtStartWithAdd,
+                                startWithAdd = loanStartWithAdd,
                                 homeCurrencySymbol = homeSymbol,
-                                initialSelectedRecordId = debtInitialSelectedRecordId,
+                                initialSelectedRecordId = loanInitialSelectedRecordId,
                                 deepLinkBackLabel =
-                                    when (debtDeepLinkOrigin) {
+                                    when (loanDeepLinkOrigin) {
                                         HomeNavTab.Journal ->
-                                            stringResource(com.arduia.expense.feature.debt.R.string.debt_back_journal)
+                                            stringResource(com.arduia.expense.feature.loan.R.string.loan_back_journal)
                                         HomeNavTab.Home ->
-                                            stringResource(com.arduia.expense.feature.debt.R.string.debt_back_home)
+                                            stringResource(com.arduia.expense.feature.loan.R.string.loan_back_home)
                                         else -> null
                                     },
                                 onDeepLinkBack =
-                                    debtDeepLinkOrigin?.let {
+                                    loanDeepLinkOrigin?.let {
                                         {
-                                            shellStack.close(ShellRoute.Debt)
-                                            debtInitialSelectedRecordId = null
-                                            debtDeepLinkOrigin = null
+                                            shellStack.close(ShellRoute.Loan)
+                                            loanInitialSelectedRecordId = null
+                                            loanDeepLinkOrigin = null
                                         }
                                     },
                             )
@@ -1202,7 +1202,7 @@ fun ExpenseApp(
                                 onRecordLoan = {
                                     shellStack.close(ShellRoute.People)
                                     peopleInitialKey = null
-                                    shellStack.open(ShellRoute.Debt)
+                                    shellStack.open(ShellRoute.Loan)
                                 },
                                 homeCurrencySymbol = homeSymbol,
                                 homeCurrencyCode = homeCurrencyCode,
@@ -1310,7 +1310,7 @@ fun ExpenseApp(
                             features.people.PeopleOverlay(
                                 onDismiss = { shellStack.close(route) },
                                 onSplitBill = { shellStack.open(ShellRoute.SharedCosts) },
-                                onRecordLoan = { shellStack.open(ShellRoute.Debt) },
+                                onRecordLoan = { shellStack.open(ShellRoute.Loan) },
                                 homeCurrencySymbol = homeSymbol,
                                 homeCurrencyCode = homeCurrencyCode,
                                 initialPersonKey = route.personKey,

@@ -49,13 +49,13 @@ class SqlDelightClearDataRepositoryTest {
         }
 
     @Test
-    fun clearDebts_detachesDanglingDebtLinks_onSurvivingRecords() =
+    fun clearLoans_detachesDanglingLoanLinks_onSurvivingRecords() =
         runTest {
             val database = inMemoryDatabase()
-            seedRecord(database, "rec-1", "DEBT", "debt-1")
+            seedRecord(database, "rec-1", "DEBT", "loan-1")
             val repo = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
 
-            assertTrue(repo.clearDebts() is Result.Success)
+            assertTrue(repo.clearLoans() is Result.Success)
 
             val row = database.financeRecordQueries.selectRecordById("rec-1").executeAsOne()
             assertEquals(null, row.tag_type)
@@ -78,14 +78,14 @@ class SqlDelightClearDataRepositoryTest {
     fun clearEvents_leavesUnrelatedTagsIntact() =
         runTest {
             val database = inMemoryDatabase()
-            seedRecord(database, "rec-1", "DEBT", "debt-1")
+            seedRecord(database, "rec-1", "DEBT", "loan-1")
             val repo = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
 
             assertTrue(repo.clearEvents() is Result.Success)
 
             val row = database.financeRecordQueries.selectRecordById("rec-1").executeAsOne()
             assertEquals("DEBT", row.tag_type)
-            assertEquals("debt-1", row.tag_id)
+            assertEquals("loan-1", row.tag_id)
         }
 
     // REQ-MORE-3 C14
@@ -96,7 +96,7 @@ class SqlDelightClearDataRepositoryTest {
             database.profilePictureQueries.upsertPicture(avatar_index = 3, jpeg = null)
             val repo = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
 
-            repo.clearDebts()
+            repo.clearLoans()
             assertEquals(
                 3,
                 database.profilePictureQueries

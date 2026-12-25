@@ -5,10 +5,10 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonAlias
 import com.arduia.expense.domain.RecordId
@@ -32,11 +32,11 @@ private class Phone {
             tombstoneQueries = db.financeRecordTombstoneQueries,
             dispatcher = Dispatchers.Unconfined,
         )
-    val debts = SqlDelightDebtRepository(db.debtQueries, records, Dispatchers.Unconfined)
+    val loans = SqlDelightLoanRepository(db.debtQueries, records, Dispatchers.Unconfined)
     val shared = SqlDelightSharedCostRepository(db.sharedCostQueries, records, Dispatchers.Unconfined)
     val settlements = SqlDelightSettlementRepository(db.settlementQueries, Dispatchers.Unconfined)
     val aliases = SqlDelightPersonAliasRepository(db.personAliasQueries, Dispatchers.Unconfined)
-    val sync = SqlDelightSyncDataRepository(db, records, debts, shared, settlements, aliases, Dispatchers.Unconfined)
+    val sync = SqlDelightSyncDataRepository(db, records, loans, shared, settlements, aliases, Dispatchers.Unconfined)
 
     /** One sync against a fake Drive: pull and merge, then upload the phone's whole file set. */
     suspend fun syncWith(drive: Drive): MergeReport {
@@ -66,11 +66,11 @@ private fun expense(
 private fun loan(
     id: String,
     cents: Long = 3_000,
-) = Debt(
-    id = DebtId(id),
+) = Loan(
+    id = LoanId(id),
     personName = "Dewi",
     money = Money(Amount(cents), usd),
-    direction = DebtDirection.OWED_TO_ME,
+    direction = LoanDirection.OWED_TO_ME,
     dueEpochMillis = null,
     isSettled = false,
     note = null,
@@ -111,7 +111,7 @@ class SqlDelightSyncDataRepositoryTest {
             val b = Phone()
             val drive = Drive()
             a.records.upsert(expense("e1"))
-            a.debts.upsert(loan("d1"))
+            a.loans.upsert(loan("d1"))
             a.settlements.record(Settlement("s1", "dewi", Money(Amount(1_000), usd), SettlementDirection.THEY_PAID_ME, 3_000, null))
             a.aliases.answer(PersonAlias("dewi", "dewi a", true))
 
@@ -123,7 +123,7 @@ class SqlDelightSyncDataRepositoryTest {
             assertEquals("lunch", (b.records.getById(RecordId("e1")) as Result.Success).data?.note)
             assertEquals(
                 3_000L,
-                (b.debts.getById(DebtId("d1")) as Result.Success)
+                (b.loans.getById(LoanId("d1")) as Result.Success)
                     .data
                     ?.money
                     ?.amount
@@ -139,7 +139,7 @@ class SqlDelightSyncDataRepositoryTest {
             val a = Phone()
             val b = Phone()
             val drive = Drive()
-            a.debts.upsert(loan("d1"))
+            a.loans.upsert(loan("d1"))
             a.syncWith(drive)
             b.syncWith(drive)
             val before = drive.files
@@ -158,20 +158,20 @@ class SqlDelightSyncDataRepositoryTest {
             val a = Phone()
             val b = Phone()
             val drive = Drive()
-            a.debts.upsert(loan("d1"))
+            a.loans.upsert(loan("d1"))
             a.syncWith(drive)
             b.syncWith(drive)
 
-            a.debts.upsert(loan("d1", cents = 4_000))
+            a.loans.upsert(loan("d1", cents = 4_000))
             Thread.sleep(5)
-            b.debts.upsert(loan("d1", cents = 5_000))
+            b.loans.upsert(loan("d1", cents = 5_000))
             a.syncWith(drive)
             b.syncWith(drive)
             a.syncWith(drive)
 
             assertEquals(
                 5_000L,
-                (a.debts.getById(DebtId("d1")) as Result.Success)
+                (a.loans.getById(LoanId("d1")) as Result.Success)
                     .data
                     ?.money
                     ?.amount
@@ -179,7 +179,7 @@ class SqlDelightSyncDataRepositoryTest {
             )
             assertEquals(
                 5_000L,
-                (b.debts.getById(DebtId("d1")) as Result.Success)
+                (b.loans.getById(LoanId("d1")) as Result.Success)
                     .data
                     ?.money
                     ?.amount
@@ -193,18 +193,18 @@ class SqlDelightSyncDataRepositoryTest {
             val a = Phone()
             val b = Phone()
             val drive = Drive()
-            a.debts.upsert(loan("d1"))
+            a.loans.upsert(loan("d1"))
             a.syncWith(drive)
             b.syncWith(drive)
 
-            a.debts.delete(DebtId("d1"))
+            a.loans.delete(LoanId("d1"))
             a.syncWith(drive)
             b.syncWith(drive)
             b.syncWith(drive)
             a.syncWith(drive)
 
-            assertTrue((b.debts.getAll() as Result.Success).data.isEmpty())
-            assertTrue((a.debts.getAll() as Result.Success).data.isEmpty())
+            assertTrue((b.loans.getAll() as Result.Success).data.isEmpty())
+            assertTrue((a.loans.getAll() as Result.Success).data.isEmpty())
         }
 
     @Test
@@ -231,20 +231,20 @@ class SqlDelightSyncDataRepositoryTest {
             val a = Phone()
             val b = Phone()
             val drive = Drive()
-            a.debts.upsert(loan("d1"))
+            a.loans.upsert(loan("d1"))
             a.syncWith(drive)
             b.syncWith(drive)
 
-            a.debts.delete(DebtId("d1"))
+            a.loans.delete(LoanId("d1"))
             a.syncWith(drive)
             Thread.sleep(5)
-            b.debts.upsert(loan("d1", cents = 9_000))
+            b.loans.upsert(loan("d1", cents = 9_000))
             b.syncWith(drive)
             a.syncWith(drive)
 
             assertEquals(
                 9_000L,
-                (a.debts.getById(DebtId("d1")) as Result.Success)
+                (a.loans.getById(LoanId("d1")) as Result.Success)
                     .data
                     ?.money
                     ?.amount
@@ -273,8 +273,8 @@ class SqlDelightSyncDataRepositoryTest {
     fun `clearing the people data leaves no deletions to carry to other phones`() =
         runTest {
             val a = Phone()
-            a.debts.upsert(loan("d1"))
-            a.debts.delete(DebtId("d1"))
+            a.loans.upsert(loan("d1"))
+            a.loans.delete(LoanId("d1"))
             a.db.peopleTombstoneQueries.deleteAllPeopleTombstones()
 
             assertTrue(
@@ -289,16 +289,16 @@ class SqlDelightSyncDataRepositoryTest {
     fun `a drive copy written before change times existed is merged and loses ties`() =
         runTest {
             val a = Phone()
-            a.debts.upsert(loan("d1", cents = 7_000))
+            a.loans.upsert(loan("d1", cents = 7_000))
             val oldCopy =
-                mapOf("debts.csv" to PeopleCsv.debtsToCsv(listOf(loan("d1", cents = 1_000))))
+                mapOf("debts.csv" to PeopleCsv.loansToCsv(listOf(loan("d1", cents = 1_000))))
 
             val report = (a.sync.mergeRemote(oldCopy) as Result.Success).data
 
             assertEquals(0, report.received)
             assertEquals(
                 7_000L,
-                (a.debts.getById(DebtId("d1")) as Result.Success)
+                (a.loans.getById(LoanId("d1")) as Result.Success)
                     .data
                     ?.money
                     ?.amount

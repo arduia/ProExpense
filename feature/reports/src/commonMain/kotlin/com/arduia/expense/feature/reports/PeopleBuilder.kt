@@ -14,7 +14,7 @@ internal fun peoplePart(
     val aliases = PersonAlias.canonicalMap(sources.aliases)
     val balances =
         PersonLedger
-            .build(sources.sharedCosts, sources.debts, sources.settlements, aliases)
+            .build(sources.sharedCosts, sources.loans, sources.settlements, aliases)
             .people()
             .filter { it.openItems.isNotEmpty() }
     return PeoplePart(
@@ -22,7 +22,7 @@ internal fun peoplePart(
         people = balances.map { it.toOpenPerson(inputs) }.sortedBy { it.since },
         marks = personMarks(inputs, period, aliases),
         shared = sharedParts(inputs, period),
-        everUsed = sources.debts.isNotEmpty() || sources.sharedCosts.isNotEmpty(),
+        everUsed = sources.loans.isNotEmpty() || sources.sharedCosts.isNotEmpty(),
     )
 }
 
@@ -58,7 +58,7 @@ private fun personMarks(
 ): List<PersonMark> {
     val sources = inputs.sources.people
     val loans =
-        sources.debts.map {
+        sources.loans.map {
             val key = PersonKey.of(it.personName)
             PersonMark(
                 day = inputs.dayOf(it.recordedAtEpochMillis),

@@ -22,7 +22,7 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 /**
- * Single-date full-screen picker (e.g. a debt due date) matching the Claude Design "Date & Time
+ * Single-date full-screen picker (e.g. a loan due date) matching the Claude Design "Date & Time
  * Picker — Dev Handoff" spec's `DatePickerSheet`. When [allowClear] is true, a secondary Clear
  * button sits beside Apply — the field this feeds is optional and previously had no way back to
  * "unset" once a date was picked.

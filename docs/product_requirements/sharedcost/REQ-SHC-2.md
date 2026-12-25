@@ -19,7 +19,7 @@ shows archived splits and nothing brings one back.
 - Undo after archiving; History empty-state wording when only archived splits remain.
 
 **Out of scope**
-- Bulk archive/restore, auto-archive rules, archive for Events or Debt (owned by their own REQs).
+- Bulk archive/restore, auto-archive rules, archive for Events or Loan (owned by their own REQs).
 - Any change to how an archived split counts in Journal and Reports (unchanged: linked record stays).
 
 ## Current behaviour

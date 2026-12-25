@@ -101,7 +101,7 @@ dependencies {
     implementation(project(":feature:auth"))
     implementation(project(":feature:importexport"))
     implementation(project(":feature:sync"))
-    implementation(project(":feature:debt"))
+    implementation(project(":feature:loan"))
     implementation(project(":feature:plan"))
     implementation(libs.kotlinx.datetime)
     implementation(project(":feature:reports"))

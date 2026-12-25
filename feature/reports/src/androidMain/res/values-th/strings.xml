@@ -189,7 +189,7 @@
     <string name="reports_part_biggest">ค่าใช้จ่ายสูงสุด</string>
     <string name="reports_part_entries">ทุกรายการ</string>
     <string name="reports_part_income">รายรับและเงินคงเหลือ</string>
-    <string name="reports_part_debts">หนี้ค้างชำระ</string>
+    <string name="reports_part_loans">เงินยืม</string>
     <string name="reports_part_plans">ทริปและกิจกรรม</string>
     <string name="reports_part_year">ปีนี้จนถึงตอนนี้</string>
     <string name="reports_holds_names_today">มีชื่อคน · ยอดคงค้างวันนี้</string>
@@ -253,7 +253,7 @@
     <string name="reports_left_total">เหลือ</string>
     <string name="reports_budget_of">งบประมาณ จาก %1$s</string>
     <string name="reports_bills_due">บิลประจำ %1$s</string>
-    <string name="reports_debts_on">หนี้ ณ %1$s</string>
+    <string name="reports_loans_on">เงินยืม ณ %1$s</string>
     <string name="reports_person_number">คนที่ %1$s</string>
     <string name="reports_currencies_every_totals">ทุกสกุลเงิน ยอดรวมเป็น %1$s</string>
     <string name="reports_currencies_some_totals">%1$s ยอดรวมเป็น %2$s</string>

@@ -35,6 +35,13 @@ class ReportOptionsTest {
         assertEquals(nothing, ReportOptionsText.read(ReportOptionsText.write(nothing)))
     }
 
+    // REQ-LOAN-1 R11: a choice saved before the rename still ticks Loans.
+    @Test
+    fun loans_keepTheirSavedName() {
+        val saved = ReportOptionsText.write(ReportOptions()).replace("Summary", "Debts")
+        assertEquals(true, ReportFilePart.Debts in ReportOptionsText.read(saved).parts)
+    }
+
     @Test
     fun unreadableChoices_giveTheFirstSetup() {
         listOf(null, "", "2\nPdf", "nonsense", "1\n1\n1").forEach { assertEquals(ReportOptions(), ReportOptionsText.read(it)) }

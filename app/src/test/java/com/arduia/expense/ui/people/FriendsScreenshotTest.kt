@@ -14,22 +14,22 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Density
-import com.arduia.expense.feature.debt.R
-import com.arduia.expense.feature.debt.ui.DebtAddSheetContent
-import com.arduia.expense.feature.debt.ui.DebtFriendFieldState
-import com.arduia.expense.feature.debt.ui.people.ContactInfoSheet
-import com.arduia.expense.feature.debt.ui.people.FriendEditScreen
-import com.arduia.expense.feature.debt.ui.people.FriendFormActions
-import com.arduia.expense.feature.debt.ui.people.NewFriendContent
-import com.arduia.expense.feature.debt.ui.people.PeopleScreen
-import com.arduia.expense.feature.debt.ui.people.PersonDetailScreen
-import com.arduia.expense.feature.debt.ui.people.PersonDetailUi
-import com.arduia.expense.feature.debt.ui.people.previewFriendErrors
-import com.arduia.expense.feature.debt.ui.people.previewFriendFilled
-import com.arduia.expense.feature.debt.ui.people.previewPeopleListPictures
-import com.arduia.expense.feature.debt.ui.people.previewPersonDetail
-import com.arduia.expense.feature.debt.ui.people.previewPersonDetailInfo
-import com.arduia.expense.feature.debt.ui.preview.previewDebtAddLent
+import com.arduia.expense.feature.loan.R
+import com.arduia.expense.feature.loan.ui.LoanAddSheetContent
+import com.arduia.expense.feature.loan.ui.LoanFriendFieldState
+import com.arduia.expense.feature.loan.ui.people.ContactInfoSheet
+import com.arduia.expense.feature.loan.ui.people.FriendEditScreen
+import com.arduia.expense.feature.loan.ui.people.FriendFormActions
+import com.arduia.expense.feature.loan.ui.people.NewFriendContent
+import com.arduia.expense.feature.loan.ui.people.PeopleScreen
+import com.arduia.expense.feature.loan.ui.people.PersonDetailScreen
+import com.arduia.expense.feature.loan.ui.people.PersonDetailUi
+import com.arduia.expense.feature.loan.ui.people.previewFriendErrors
+import com.arduia.expense.feature.loan.ui.people.previewFriendFilled
+import com.arduia.expense.feature.loan.ui.people.previewPeopleListPictures
+import com.arduia.expense.feature.loan.ui.people.previewPersonDetail
+import com.arduia.expense.feature.loan.ui.people.previewPersonDetailInfo
+import com.arduia.expense.feature.loan.ui.preview.previewLoanAddLent
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.FriendOption
@@ -231,10 +231,10 @@ class FriendsScreenshotTest {
 
     private fun loanForm(
         person: String,
-        field: DebtFriendFieldState,
+        field: LoanFriendFieldState,
     ) = capture {
-        DebtAddSheetContent(
-            form = previewDebtAddLent.copy(person = person),
+        LoanAddSheetContent(
+            form = previewLoanAddLent.copy(person = person),
             onSideSelected = {},
             onPersonChange = {},
             onAmountChange = {},
@@ -254,12 +254,12 @@ class FriendsScreenshotTest {
     fun loan_person_suggestions() =
         loanForm(
             "Ai",
-            DebtFriendFieldState(listOf(ai, FriendOption("f5", "Maiko", "M")), "Ai", null, false, {}, {}, {}),
+            LoanFriendFieldState(listOf(ai, FriendOption("f5", "Maiko", "M")), "Ai", null, false, {}, {}, {}),
         )
 
     @Test
-    fun loan_person_new_name() = loanForm("Mira", DebtFriendFieldState(emptyList(), "Mira", null, false, {}, {}, {}))
+    fun loan_person_new_name() = loanForm("Mira", LoanFriendFieldState(emptyList(), "Mira", null, false, {}, {}, {}))
 
     @Test
-    fun loan_person_selected() = loanForm("Aiko", DebtFriendFieldState(emptyList(), null, ai, false, {}, {}, {}))
+    fun loan_person_selected() = loanForm("Aiko", LoanFriendFieldState(emptyList(), null, ai, false, {}, {}, {}))
 }

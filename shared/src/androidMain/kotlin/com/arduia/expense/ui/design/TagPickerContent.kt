@@ -34,13 +34,13 @@ data class TagLinkOption(
 
 enum class TagLinkKind {
     Event,
-    Debt,
+    Loan,
 }
 
 @Composable
 fun TagPickerContent(
     events: List<TagLinkOption>,
-    debts: List<TagLinkOption>,
+    loans: List<TagLinkOption>,
     selectedId: String?,
     selectedKind: TagLinkKind?,
     onSelected: (TagLinkOption) -> Unit,
@@ -49,8 +49,8 @@ fun TagPickerContent(
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val eventsDisabled = selectedKind == TagLinkKind.Debt
-    val debtsDisabled = selectedKind == TagLinkKind.Event
+    val eventsDisabled = selectedKind == TagLinkKind.Loan
+    val loansDisabled = selectedKind == TagLinkKind.Event
 
     Column(
         modifier =
@@ -78,17 +78,17 @@ fun TagPickerContent(
                 )
             }
         }
-        if (debts.isNotEmpty()) {
+        if (loans.isNotEmpty()) {
             TagPickerSection(
-                title = stringResource(R.string.link_debts_section),
-                unavailableHint = if (debtsDisabled) stringResource(R.string.link_debts_unavailable) else null,
-                disabled = debtsDisabled,
+                title = stringResource(R.string.link_loans_section),
+                unavailableHint = if (loansDisabled) stringResource(R.string.link_loans_unavailable) else null,
+                disabled = loansDisabled,
             ) {
-                debts.forEach { option ->
+                loans.forEach { option ->
                     TagLinkRow(
                         option = option,
-                        selected = selectedId == option.id && selectedKind == TagLinkKind.Debt,
-                        enabled = !debtsDisabled,
+                        selected = selectedId == option.id && selectedKind == TagLinkKind.Loan,
+                        enabled = !loansDisabled,
                         onClick = { onSelected(option) },
                     )
                 }
@@ -140,7 +140,7 @@ private fun TagLinkRow(
     val iconGlyph =
         when (option.kind) {
             TagLinkKind.Event -> option.glyph ?: ProIconGlyph.FeatEvents
-            TagLinkKind.Debt -> option.glyph ?: ProIconGlyph.FeatDebt
+            TagLinkKind.Loan -> option.glyph ?: ProIconGlyph.FeatLoan
         }
 
     Row(
@@ -213,10 +213,10 @@ private fun TagPickerContentPreview() {
                     TagLinkOption("bali", "Bali Trip", "May 12 — May 26", TagLinkKind.Event),
                     TagLinkOption("wedding", "John's Wedding", "Jun 04 — Jun 06", TagLinkKind.Event),
                 ),
-            debts =
+            loans =
                 listOf(
-                    TagLinkOption("lent-john", "Lent · John", "$50", TagLinkKind.Debt),
-                    TagLinkOption("owe-sarah", "Owe · Sarah", "$30", TagLinkKind.Debt),
+                    TagLinkOption("lent-john", "Lent · John", "$50", TagLinkKind.Loan),
+                    TagLinkOption("owe-sarah", "Owe · Sarah", "$30", TagLinkKind.Loan),
                 ),
             selectedId = "bali",
             selectedKind = TagLinkKind.Event,
@@ -226,16 +226,16 @@ private fun TagPickerContentPreview() {
     }
 }
 
-@Preview(name = "No debts", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Preview(name = "No loans", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
 @Composable
-private fun TagPickerContentNoDebtsPreview() {
+private fun TagPickerContentNoLoansPreview() {
     ProExpenseTheme {
         TagPickerContent(
             events =
                 listOf(
                     TagLinkOption("bali", "Bali Trip", "May 12 — May 26", TagLinkKind.Event),
                 ),
-            debts = emptyList(),
+            loans = emptyList(),
             selectedId = null,
             selectedKind = null,
             onSelected = {},

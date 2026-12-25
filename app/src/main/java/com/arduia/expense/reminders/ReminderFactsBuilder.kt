@@ -1,8 +1,8 @@
 package com.arduia.expense.reminders
 
-import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.LedgerSource
+import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.countsAsPersonal
@@ -17,7 +17,7 @@ import java.util.Locale
 internal object ReminderFactsBuilder {
     fun build(
         now: Calendar,
-        debts: List<Debt>,
+        loans: List<Loan>,
         ledger: PersonLedger,
         records: List<FinanceRecord>,
         budgetCents: Long?,
@@ -31,8 +31,8 @@ internal object ReminderFactsBuilder {
                 .filter { it.source == LedgerSource.LOAN && it.isOpen }
                 .map { it.sourceId }
                 .toSet()
-        val loans =
-            debts.map {
+        val loanFacts =
+            loans.map {
                 val settled = it.id.value !in openLoanIds
                 LoanFact(it.id.value, it.recordedAtEpochMillis, it.dueEpochMillis, settled)
             }
@@ -57,7 +57,7 @@ internal object ReminderFactsBuilder {
         val lastMonth = (monthStart.clone() as Calendar).apply { add(Calendar.MONTH, -1) }
         val inLastMonth = lastMonth.timeInMillis until monthStart.timeInMillis
         val ended = MonthFact(lastMonth.monthKey(), records.any { it.recordedAtEpochMillis in inLastMonth })
-        return ReminderFacts(now.timeInMillis, dayStart.timeInMillis, dayEnd.timeInMillis, loans, budget, ended)
+        return ReminderFacts(now.timeInMillis, dayStart.timeInMillis, dayEnd.timeInMillis, loanFacts, budget, ended)
     }
 
     /** The month before the one of [now]. */

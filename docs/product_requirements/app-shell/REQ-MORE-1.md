@@ -7,7 +7,7 @@
 ## Summary
 
 More becomes a three-part hub: **switches** (PIN lock, Google Drive sync, Notifications — all off by
-default), a **tool grid** (Reports, Debt tracker, Shared costs, Events, Categories, Import and export)
+default), a **tool grid** (Reports, Loans, Shared costs, Events, Categories, Import and export)
 and **preferences** (Currency, Monthly budget, Language, Theme). A privacy line states that data stays
 on the device unless sync is turned on. Each preference and tool opens a focused sub-screen.
 
@@ -38,14 +38,14 @@ on the device unless sync is turned on. Each preference and tool opens a focused
 | R3 | PIN lock: turning on opens PIN setup (REQ-AUTH-1); turning off requires the current PIN first. The row subtitle reads "Ask for a PIN when opening". |
 | R4 | Google Drive sync: the row shows "Not connected" or the connected state and opens the Sync screen; it never silently starts syncing. |
 | R5 | Notifications: behaviour per REQ-NOTIF-1; the row subtitle shall not promise reminders the product does not send *(Q1)*. |
-| R6 | Tool tiles open: Reports, Debt tracker, Shared costs, Events, Categories, Import and export; back from each returns to More. |
+| R6 | Tool tiles open: Reports, Loans, Shared costs, Events, Categories, Import and export; back from each returns to More. |
 | R7 | Preference rows show the current value (Currency "USD", Monthly budget "Off" or the amount, Language "English", Theme "System") and open their screens. |
 | R8 | Currency screen: searchable list, current currency checked, Save disabled until the selection changes; copy states it is the home currency applied to all entries. Saving changes the display currency only — stored amounts are not converted *(Q2)*. |
 | R9 | Language screen lists the available languages with native name and English name; Save applies the language to all screens without altering data. |
 | R10 | Theme screen offers Light, Dark, System (each with its description); System follows the phone; Save applies immediately and persists. |
 | R11 | Google Drive Sync screen: states the opt-in and privacy model, and shows account email, last-sync time ("Never synced yet" before the first sync), **Sync now** and **Disconnect** (US-SYNC-1/6). |
 | R12 | Import screen: after a file is chosen show its name and "N records found" and the action "Import N records"; the file is read on-device only; **Choose another file** replaces the selection (US-IE-2). |
-| R13 | Clear data: a confirmation screen listing what is removed (records, categories, events, debts, splits), stating it cannot be undone, offering **Export a backup** first, **Delete all data** (destructive) and **Cancel** (US-MORE-4). |
+| R13 | Clear data: a confirmation screen listing what is removed (records, categories, events, loans, splits), stating it cannot be undone, offering **Export a backup** first, **Delete all data** (destructive) and **Cancel** (US-MORE-4). |
 | R14 | Every sub-screen has a back affordance returning to More with the hub's scroll position kept. |
 
 ## Cases
@@ -74,7 +74,7 @@ on the device unless sync is turned on. Each preference and tool opens a focused
 
 ## Open questions
 
-- **Q1 Notifications copy.** The design reads "Reminders and alerts" but US-DEBT-2 and REQ-NOTIF-1 allow no local reminders in MVP. Proposed default: "Messages from Pro Expense".
+- **Q1 Notifications copy.** The design reads "Reminders and alerts" but US-LOAN-2 and REQ-NOTIF-1 allow no local reminders in MVP. Proposed default: "Messages from Pro Expense".
 - **Q2 Currency change semantics.** Proposed: changes the home currency label for new entries and display; existing entries keep their stored currency and conversion.
 - **Q3 Language list.** Canvas shows English, Burmese, Thai. Proposed: ship only languages with complete translations; the picker lists exactly those.
 - **Q4 Monthly budget screen.** Not drawn on the canvas. Proposed: reuse the amount-entry pattern; needs its own design before implementation.

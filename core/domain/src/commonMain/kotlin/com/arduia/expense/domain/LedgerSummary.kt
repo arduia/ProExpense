@@ -3,7 +3,7 @@ package com.arduia.expense.domain
 data class LedgerPersonLine(
     val personKey: String,
     val personName: String,
-    val direction: DebtDirection,
+    val direction: LoanDirection,
     val currency: CurrencyCode,
     val openCents: Long,
     val oldestAtEpochMillis: Long,
@@ -18,7 +18,7 @@ data class LedgerTotal(
 )
 
 /**
- * The Debt or Split sheet over Home (REQ-HOME-4 R25): totals per currency, never added together, and
+ * The Loan or Split sheet over Home (REQ-HOME-4 R25): totals per currency, never added together, and
  * one line per person and direction with the oldest open item first.
  */
 data class LedgerSummary(
@@ -53,8 +53,8 @@ data class LedgerSummary(
                         }
                     }.sortedBy { it.oldestAtEpochMillis }
             return LedgerSummary(
-                owedToYou = lines.totals(DebtDirection.OWED_TO_ME, homeCurrency),
-                youOwe = lines.totals(DebtDirection.I_OWE, homeCurrency),
+                owedToYou = lines.totals(LoanDirection.OWED_TO_ME, homeCurrency),
+                youOwe = lines.totals(LoanDirection.I_OWE, homeCurrency),
                 lines = lines,
                 openEntries =
                     ledger
@@ -67,7 +67,7 @@ data class LedgerSummary(
         }
 
         private fun List<LedgerPersonLine>.totals(
-            way: DebtDirection,
+            way: LoanDirection,
             homeCurrency: CurrencyCode,
         ): List<LedgerTotal> =
             filter { it.direction == way }

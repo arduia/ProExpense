@@ -84,7 +84,7 @@ private val partLabels =
         ReportFilePart.Budget to R.string.reports_budget,
         ReportFilePart.Bills to R.string.reports_repeating_bills,
         ReportFilePart.OtherCurrencies to R.string.reports_other_currencies,
-        ReportFilePart.Debts to R.string.reports_part_debts,
+        ReportFilePart.Debts to R.string.reports_part_loans,
         ReportFilePart.SharedBills to R.string.reports_shared_bills,
         ReportFilePart.Plans to R.string.reports_part_plans,
         ReportFilePart.Year to R.string.reports_part_year,

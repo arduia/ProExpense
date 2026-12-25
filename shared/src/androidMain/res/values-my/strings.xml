@@ -19,10 +19,10 @@
     <string name="event_over_budget">ဘတ်ဂျက်ကျော်လွန်</string>
     <string name="event_over_budget_by">ဘတ်ဂျက် %1$s (%2$d%%) ကျော်လွန်</string>
     <string name="toast_problem_spoken">ပြဿနာ- %1$s</string>
-    <string name="link_to_subtitle">ပွဲတစ်ခု (သို့) အကြွေးတစ်ခုကိုသာ ရွေးပါ — နှစ်ခုစလုံးမရွေးနိုင်ပါ။ တစ်ခုရွေးလိုက်လျှင် အခြားတစ်ခုကို မှိန်ပျောက်သွားစေမည်။</string>
+    <string name="link_to_subtitle">ပွဲတစ်ခု (သို့) ချေးငွေတစ်ခုကိုသာ ရွေးပါ — နှစ်ခုစလုံးမရွေးနိုင်ပါ။ တစ်ခုရွေးလိုက်လျှင် အခြားတစ်ခုကို မှိန်ပျောက်သွားစေမည်။</string>
     <string name="link_events_section">ပွဲများ</string>
-    <string name="link_debts_section">အကြွေးများ</string>
-    <string name="link_debts_unavailable">· ပွဲတစ်ခုရွေးထားစဉ် မရနိုင်ပါ</string>
+    <string name="link_loans_section">ချေးငွေများ</string>
+    <string name="link_loans_unavailable">· ပွဲတစ်ခုရွေးထားစဉ် မရနိုင်ပါ</string>
     <string name="shared_people_word">လူများ</string>
     <string name="date_time_sheet_title">ရက်စွဲနှင့်အချိန်</string>
     <string name="date_time_date_label">ရက်စွဲ</string>

@@ -57,7 +57,7 @@ class PlanWordingTest {
     // REQ-PLN-5 — a friend in a plan keeps their info; the words never speak of deleting the friend.
     @Test
     fun theBlockedDeleteMessageSpeaksOfTheInfoNeverOfTheFriend() {
-        val file = File(root, "feature/debt/src/androidMain/res/values/strings.xml")
+        val file = File(root, "feature/loan/src/androidMain/res/values/strings.xml")
         val block = Regex("<plurals name=\"friends_in_plans_body\">.*?</plurals>", RegexOption.DOT_MATCHES_ALL)
         val text = checkNotNull(block.find(file.readText())).value
         val deletesFriend = Regex("(delete|remove|drop)\\s+(this\\s+|the\\s+)?friend", RegexOption.IGNORE_CASE)

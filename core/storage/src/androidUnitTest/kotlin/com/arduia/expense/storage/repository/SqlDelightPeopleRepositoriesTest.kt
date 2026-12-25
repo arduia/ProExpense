@@ -121,14 +121,14 @@ class PeopleDataRoundTripTest {
                 tombstoneQueries = db.financeRecordTombstoneQueries,
                 dispatcher = d,
             )
-        val debts = SqlDelightDebtRepository(db.debtQueries, records, d)
+        val loans = SqlDelightLoanRepository(db.debtQueries, records, d)
         val splits = SqlDelightSharedCostRepository(db.sharedCostQueries, records, d)
         val settlements = SqlDelightSettlementRepository(db.settlementQueries, d)
         val aliases = SqlDelightPersonAliasRepository(db.personAliasQueries, d)
         val io =
             SqlDelightImportExportRepository(
                 records,
-                debts,
+                loans,
                 splits,
                 settlementRepository = settlements,
                 personAliasRepository = aliases,

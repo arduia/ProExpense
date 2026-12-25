@@ -1,6 +1,6 @@
 package com.arduia.expense.storage.repository
 
-import com.arduia.expense.domain.DebtId
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordLink
 import kotlin.test.Test
@@ -13,7 +13,7 @@ class ExportLinkTest {
         listOf(
             RecordLink.ToPlan(PlanId("p1")),
             RecordLink.ToPlan(PlanId("p1"), personal = false),
-            RecordLink.ToDebt(DebtId("d1")),
+            RecordLink.ToLoan(LoanId("d1")),
         ).forEach { link ->
             val (type, id) = exportLinkParts(link)
             assertEquals(link, parseExportLink(type, id))

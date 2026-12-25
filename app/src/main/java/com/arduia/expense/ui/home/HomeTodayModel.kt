@@ -1,9 +1,9 @@
 package com.arduia.expense.ui.home
 
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordKind
 import com.arduia.expense.domain.RecordLink
@@ -21,19 +21,19 @@ import java.util.Calendar
 /** R19: today's entries, newest first. Loans kept out of the totals are listed too. */
 internal fun todayOf(
     personal: List<FinanceRecord>,
-    debts: List<Debt>,
+    loans: List<Loan>,
     homeCurrency: CurrencyCode,
     view: HomeView,
 ): HomeToday {
     val todayKey = PlatformDateFormatter.dayKey(view.now.timeInMillis)
     val records = personal.onDayOf(view.now)
-    val loans =
-        debts.filter {
+    val unrecorded =
+        loans.filter {
             !it.recordAsTransaction && PlatformDateFormatter.dayKey(it.recordedAtEpochMillis) == todayKey
         }
     val rows =
         records.map { it.recordedAtEpochMillis to it.toTodayItem(view.categoryNames) } +
-            loans.map { it.recordedAtEpochMillis to it.toTodayItem() }
+            unrecorded.map { it.recordedAtEpochMillis to it.toTodayItem() }
     return HomeToday(
         totalLabel =
             AmountInput.formatMoney(
@@ -52,8 +52,8 @@ private fun FinanceRecord.toTodayItem(categoryNames: Map<String, String>): HomeT
             RecordKind.EXPENSE -> ProRowKind.EXPENSE
             RecordKind.INCOME -> ProRowKind.INCOME
             RecordKind.SPLIT -> ProRowKind.SPLIT
-            RecordKind.DEBT_LENT -> ProRowKind.DEBT_LENT
-            RecordKind.DEBT_OWED -> ProRowKind.DEBT_OWED
+            RecordKind.LOAN_LENT -> ProRowKind.LOAN_LENT
+            RecordKind.LOAN_OWED -> ProRowKind.LOAN_OWED
         }
     val plain = rowKind == ProRowKind.EXPENSE || rowKind == ProRowKind.INCOME
     val category = resolveCategoryLabel(categoryId.value, categoryNames)
@@ -73,14 +73,14 @@ private fun FinanceRecord.toTodayItem(categoryNames: Map<String, String>): HomeT
     )
 }
 
-private fun Debt.toTodayItem(): HomeTransactionItem =
+private fun Loan.toTodayItem(): HomeTransactionItem =
     HomeTransactionItem(
         id = id.value,
         categoryId = "",
         note = "",
         meta = PlatformDateFormatter.timeLabel(recordedAtEpochMillis),
         amount = money.label(),
-        rowKind = if (direction == DebtDirection.OWED_TO_ME) ProRowKind.DEBT_LENT else ProRowKind.DEBT_OWED,
+        rowKind = if (direction == LoanDirection.OWED_TO_ME) ProRowKind.LOAN_LENT else ProRowKind.LOAN_OWED,
         linkedId = id.value,
     )
 

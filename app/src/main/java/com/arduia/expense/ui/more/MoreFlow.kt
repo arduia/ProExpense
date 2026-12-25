@@ -113,7 +113,7 @@ fun MoreFlow(
     selectedTab: HomeNavTab,
     onTabSelected: (HomeNavTab) -> Unit,
     onAddClick: () -> Unit,
-    onDebtClick: () -> Unit,
+    onLoanClick: () -> Unit,
     onSharedClick: () -> Unit,
     modifier: Modifier = Modifier,
     onPeopleClick: () -> Unit = {},
@@ -509,7 +509,7 @@ fun MoreFlow(
                         scrollState = hubScroll,
                         onFeatureClick = { id ->
                             when (id) {
-                                "debt" -> onDebtClick()
+                                "loan" -> onLoanClick()
                                 "shared" -> onSharedClick()
                                 "people" -> onPeopleClick()
                                 "reports" -> onReportsClick()
@@ -829,7 +829,7 @@ private fun MoreFlowPreview() {
             selectedTab = HomeNavTab.More,
             onTabSelected = {},
             onAddClick = {},
-            onDebtClick = {},
+            onLoanClick = {},
             onSharedClick = {},
         )
     }

@@ -1,6 +1,6 @@
 # TD-PRD-1 — Private, fast capture and money with people
 
-> **Service:** product-wide (`core:domain`, `core:data`, `core:storage`, `feature:logging`, `feature:sharedcost`, `feature:debt`, `feature:notifications`, `feature:importexport`, `feature:sync`, `app`) · **Requirements:** REQ-PRD-1 R1–R28 (with R3a, R9a) · **Screens:** Home (03), Journal detail (06), Event detail (08), More (13), new People (18), On-device AI (19), Voice and receipt capture (20), widget (21)
+> **Service:** product-wide (`core:domain`, `core:data`, `core:storage`, `feature:logging`, `feature:sharedcost`, `feature:loan`, `feature:notifications`, `feature:importexport`, `feature:sync`, `app`) · **Requirements:** REQ-PRD-1 R1–R28 (with R3a, R9a) · **Screens:** Home (03), Journal detail (06), Event detail (08), More (13), new People (18), On-device AI (19), Voice and receipt capture (20), widget (21)
 > **Status:** ✅ Approved (stage 3, REQ-PRD-1 pipeline run)  *(→ ✅ Implemented)*
 
 ## Scope
@@ -378,8 +378,8 @@ gained `ProAlertTone.Info` and a null action; new glyphs Mic, Camera, Download, 
 
 - **Ledger in `core:domain`** (`PersonKey`, `Settlement`, `PersonAlias`, `SimilarName`, `PersonLedger`): pure, shared with iOS. Payer unset = the user; archived splits and settled loans are closed at read time, so no data migration is needed for R12's defaults.
 - **Storage:** `shared_cost` gained `payer_participant_id`, `settled_participant_ids_json`, `event_id`; new tables `settlement` and `person_alias` (pre-launch schema edited in place). Clear shared data also clears settlements and aliases.
-- **Use cases in `feature:debt`:** `ObservePeopleUseCase` (combines four flows; emits only when all have loaded), `RecordSettlementUseCase`, `AnswerSamePersonUseCase`, `PersonSummary`.
-- **UI:** People list and Person detail (settle, same-person and share sheets) in `feature:debt`; the app wires the Home People card, the More row and the `People` shell route, and feeds event balances into `feature:eventbudget` (features still do not depend on each other).
+- **Use cases in `feature:loan`:** `ObservePeopleUseCase` (combines four flows; emits only when all have loaded), `RecordSettlementUseCase`, `AnswerSamePersonUseCase`, `PersonSummary`.
+- **UI:** People list and Person detail (settle, same-person and share sheets) in `feature:loan`; the app wires the Home People card, the More row and the `People` shell route, and feeds event balances into `feature:eventbudget` (features still do not depend on each other).
 - **Splits:** the split form picks the payer and who has paid back; editing keeps participant ids by position.
 - **Export/import:** four extra files in the zip; the importer restores them (`ImportPeopleDataUseCase`).
 - **Decisions and gaps (flagged at the audit):** short-name edit-distance limit 1; same-person prompt on People, not the loan form; settlements dated now; **Drive sync does not carry people data** (the sync engine moves finance records only); no format version bump; choosing an event inside the split form is not built (the field and the Event balances exist).

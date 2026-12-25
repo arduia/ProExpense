@@ -112,7 +112,7 @@ class MoreDataSecurityFlowTest {
                         selectedTab = HomeNavTab.More,
                         onTabSelected = {},
                         onAddClick = {},
-                        onDebtClick = {},
+                        onLoanClick = {},
                         onSharedClick = {},
                         pinConfigured = false,
                     )

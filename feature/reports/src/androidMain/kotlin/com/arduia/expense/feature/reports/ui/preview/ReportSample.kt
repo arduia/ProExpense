@@ -4,10 +4,10 @@ import androidx.compose.runtime.getValue
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.ParticipantId
@@ -169,11 +169,11 @@ object ReportSample {
             records = ENTRIES.trim().lines().mapIndexed(::expense) + (1..5).map { income(it, INCOME) },
             people =
                 ReportPeopleSources(
-                    debts =
+                    loans =
                         listOf(
-                            loan("Mia", 4, 50, DebtDirection.OWED_TO_ME),
-                            loan("Ken", 9, 35, DebtDirection.OWED_TO_ME),
-                            loan("Ana", 20, 30, DebtDirection.I_OWE),
+                            loan("Mia", 4, 50, LoanDirection.OWED_TO_ME),
+                            loan("Ken", 9, 35, LoanDirection.OWED_TO_ME),
+                            loan("Ana", 20, 30, LoanDirection.I_OWE),
                         ),
                     sharedCosts = listOf(sharedDinner),
                 ),
@@ -291,9 +291,9 @@ object ReportSample {
         person: String,
         day: Int,
         dollars: Long,
-        direction: DebtDirection,
-    ) = Debt(
-        id = DebtId(person),
+        direction: LoanDirection,
+    ) = Loan(
+        id = LoanId(person),
         personName = person,
         money = usd(dollars * CENTS),
         direction = direction,

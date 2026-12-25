@@ -17,7 +17,7 @@ percentages and a ranked list. With no data it explains how to get started.
 | R2 | Percentages are whole numbers that add up to 100 (largest-remainder rounding); categories under 3% group into "Other" when more than 6 categories exist. |
 | R3 | The month can be changed with previous/next controls and a picker; future months are not offered; the daily average is shown for the month (US-REP-1/2). |
 | R4 | Switching to **Week** shows the selected week's total and breakdown (US-REP-4) *(Q1: not drawn)*. |
-| R5 | Income and debt records are excluded from Total spent; entries with no category appear as "Uncategorized". |
+| R5 | Income and loan records are excluded from Total spent; entries with no category appear as "Uncategorized". |
 | R6 | No data in the month shows "No data yet", "Log a few expenses and your spending breakdown will appear here." and **+ Log your first expense**; a month without data when other months have data says so and offers the previous month (US-REP-3). |
 | R7 | Each category row opens the Journal filtered by that category and month *(Q2)*. |
 

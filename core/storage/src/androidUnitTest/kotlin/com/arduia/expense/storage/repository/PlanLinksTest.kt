@@ -239,7 +239,7 @@ class PlanLinksTest {
             val io =
                 SqlDelightImportExportRepository(
                     phone.records,
-                    SqlDelightDebtRepository(phone.db.debtQueries, phone.records, Dispatchers.Unconfined),
+                    SqlDelightLoanRepository(phone.db.debtQueries, phone.records, Dispatchers.Unconfined),
                     SqlDelightSharedCostRepository(phone.db.sharedCostQueries, phone.records, Dispatchers.Unconfined),
                     planRepository = phone.plans,
                     dispatcher = Dispatchers.Unconfined,
@@ -255,7 +255,7 @@ class PlanLinksTest {
     private fun io(phone: LinkPhone) =
         SqlDelightImportExportRepository(
             phone.records,
-            SqlDelightDebtRepository(phone.db.debtQueries, phone.records, Dispatchers.Unconfined),
+            SqlDelightLoanRepository(phone.db.debtQueries, phone.records, Dispatchers.Unconfined),
             SqlDelightSharedCostRepository(phone.db.sharedCostQueries, phone.records, Dispatchers.Unconfined),
             planRepository = phone.plans,
             dispatcher = Dispatchers.Unconfined,

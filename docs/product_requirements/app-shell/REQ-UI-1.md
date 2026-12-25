@@ -25,7 +25,7 @@ back navigation; the back control's own position is R1 there.
 
 Read from code only (not yet compared on rendered screens):
 - Screen-level horizontal inset is `screenPadding` (22dp) in 77 places, but `EventDetailScreen` header uses `space12`, and the `JournalListScreen` search area uses `space12`.
-- Similar rows use different insets: option/settings rows `space14` (More Language/Theme, Debt/Event/Category sheets, PIN setup), list rows `space16` (Debt list/detail, Event detail, Journal detail, Split rows, catalog), `PickerScreenShell` footer `space18`, Home cards `space18`.
+- Similar rows use different insets: option/settings rows `space14` (More Language/Theme, Loan/Event/Category sheets, PIN setup), list rows `space16` (Loan list/detail, Event detail, Journal detail, Split rows, catalog), `PickerScreenShell` footer `space18`, Home cards `space18`.
 - Vertical rhythm differs across the header family: flat header `space14`, gradient header top `space16`, tint header top `space14`, `ProTopBar` `space8`.
 - Against the canvas (`VBHeader flat`): the back tile is drawn 48dp instead of 36dp, header inset is 22dp instead of 24px, and the 1px bottom rule is missing. The canvas's own row paddings vary (14/16, 13/16, 12/14), so no single row inset exists yet.
 - Several composables use literal `16.dp` instead of tokens (`EmptyState`, `NoticeBanner` previews).
@@ -45,9 +45,9 @@ Read from code only (not yet compared on rendered screens):
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
-| C1 | Open Event detail, Debt detail, Reports, a More sub-screen | Header leading edge at the same x on all four | R1 |
-| C2 | Compare an option row in More Language, Debt add sheet and PIN setup | Same row insets | R2 |
-| C3 | Compare a list row in Debt list, Journal detail and Split | Same row insets | R2 |
+| C1 | Open Event detail, Loan detail, Reports, a More sub-screen | Header leading edge at the same x on all four | R1 |
+| C2 | Compare an option row in More Language, Loan add sheet and PIN setup | Same row insets | R2 |
+| C3 | Compare a list row in Loan list, Journal detail and Split | Same row insets | R2 |
 | C4 | Search for literal `dp` insets in `ui/design` | None for header/row insets | R4 |
 | C5 | Run all existing Roborazzi tests | Only intended baselines change, no content change | R5 |
 

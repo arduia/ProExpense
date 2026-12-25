@@ -73,7 +73,7 @@ private val loan =
         note = "",
         meta = "6:20 PM",
         amount = "$15",
-        rowKind = ProRowKind.DEBT_LENT,
+        rowKind = ProRowKind.LOAN_LENT,
         linkedId = "loan",
     )
 private val groceries = entry("groceries", "food", "Groceries", "Food · 5:30 PM", "$14.20")
@@ -160,7 +160,7 @@ val previewHomeNoBudget =
             bills = emptyList(),
             today = studentToday,
             week = studentWeek,
-            showDebtDot = true,
+            showLoanDot = true,
         ),
     )
 

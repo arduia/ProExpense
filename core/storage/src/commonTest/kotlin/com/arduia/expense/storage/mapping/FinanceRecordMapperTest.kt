@@ -1,6 +1,6 @@
 package com.arduia.expense.storage.mapping
 
-import com.arduia.expense.domain.DebtId
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
@@ -122,7 +122,7 @@ class FinanceRecordMapperTest {
                 RecordLink.None,
                 RecordLink.ToPlan(PlanId("plan-1")),
                 RecordLink.ToPlan(PlanId("plan-1"), personal = false),
-                RecordLink.ToDebt(DebtId("debt-1")),
+                RecordLink.ToLoan(LoanId("loan-1")),
                 RecordLink.ToSharedCost(SharedCostId("sc-1")),
             )
 

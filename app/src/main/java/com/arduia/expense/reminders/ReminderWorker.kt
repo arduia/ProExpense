@@ -9,8 +9,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.arduia.expense.R
 import com.arduia.expense.data.BudgetRepository
-import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.PersonAliasRepository
 import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
@@ -43,7 +43,7 @@ class ReminderWorker(
 ) : CoroutineWorker(context, params),
     KoinComponent {
     private val controller: RemindersController by inject()
-    private val debts: DebtRepository by inject()
+    private val loans: LoanRepository by inject()
     private val splits: SharedCostRepository by inject()
     private val settlements: SettlementRepository by inject()
     private val aliases: PersonAliasRepository by inject()
@@ -63,17 +63,17 @@ class ReminderWorker(
     }
 
     private suspend fun loadFacts(): ReminderFacts {
-        val debtList = debts.getAll().dataOrNull().orEmpty()
+        val loanList = loans.getAll().dataOrNull().orEmpty()
         val ledger =
             PersonLedger.build(
                 splits.getAll().dataOrNull().orEmpty(),
-                debtList,
+                loanList,
                 settlements.getAll().dataOrNull().orEmpty(),
                 PersonAlias.canonicalMap(aliases.getAll().dataOrNull().orEmpty()),
             )
         return ReminderFactsBuilder.build(
             Calendar.getInstance(),
-            debtList,
+            loanList,
             ledger,
             records.getAll().dataOrNull().orEmpty(),
             budget

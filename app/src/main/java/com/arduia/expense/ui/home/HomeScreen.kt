@@ -114,7 +114,7 @@ private fun HomeSectionContent(
 ) {
     val model = state.model
     when (section) {
-        HomeSection.QuickAccess -> HomeQuickAccess(model.layout.shortcuts, model.showDebtDot, actions.page, modifier)
+        HomeSection.QuickAccess -> HomeQuickAccess(model.layout.shortcuts, model.showLoanDot, actions.page, modifier)
         HomeSection.Bills -> HomeBillsSection(model.bills.orEmpty(), swipeGroup, actions.rows, modifier)
         HomeSection.Capture -> state.capture?.let { HomeCaptureSection(it, actions.rows, modifier) }
         HomeSection.Today ->

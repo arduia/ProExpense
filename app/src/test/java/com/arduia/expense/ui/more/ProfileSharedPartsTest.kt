@@ -10,9 +10,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
-import com.arduia.expense.feature.debt.ui.people.FriendEditScreen
-import com.arduia.expense.feature.debt.ui.people.FriendFormActions
-import com.arduia.expense.feature.debt.ui.people.FriendFormUi
+import com.arduia.expense.feature.loan.ui.people.FriendEditScreen
+import com.arduia.expense.feature.loan.ui.people.FriendFormActions
+import com.arduia.expense.feature.loan.ui.people.FriendFormUi
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme

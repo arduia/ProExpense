@@ -74,11 +74,11 @@ from the earlier sign-off carries forward.
 ## Verification (Step 6 gate, this repo's `AGENTS.md`)
 
 - ✅ `gradle :shared:compileDebugKotlinAndroid`, `:app:compileDevDebugKotlin`,
-  `:app:compileDevDebugUnitTestKotlin` — all modules touched (`shared`, `feature:debt`,
+  `:app:compileDevDebugUnitTestKotlin` — all modules touched (`shared`, `feature:loan`,
   `feature:eventbudget`, `feature:logging`, `app`) compile clean.
 - ✅ `gradle :shared:ktlintFormat` — no outstanding issues after formatting.
 - ✅ `gradle :shared:detektAndroidDebug :shared:detektAndroidRelease` and the same for
-  `feature:debt`/`feature:eventbudget`/`feature:logging` — baseline regenerated only for the
+  `feature:loan`/`feature:eventbudget`/`feature:logging` — baseline regenerated only for the
   expected, already-documented pattern (new `@Composable`s need `FunctionNaming`/`LongMethod`/
   `LongParameterList`/`UnusedPrivateMember`-on-`@Preview` baseline entries; two genuine
   `MaxLineLength` findings were fixed as real code changes, not baselined).

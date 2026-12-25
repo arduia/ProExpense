@@ -1,7 +1,7 @@
 # Date & Time Picker
 
 A full-screen month calendar, shared across two entry points — transaction date+time
-and debt due date — matching the Claude Design project's "Date & Time Picker — Dev
+and loan due date — matching the Claude Design project's "Date & Time Picker — Dev
 Handoff" spec (`date-picker.jsx`'s `CalendarMonth`/`PickerScreenShell` + `flow-01-screens.jsx`'s
 `DateTimeSheet`). Replaces an earlier bottom-sheet, quick-pick-chip version. See
 [dev sign-off](../dev-signoff/date-time-picker-signoff.md) for the fidelity verification.
@@ -25,7 +25,7 @@ scrim, since there's no "outside" to dim on a full page.
   separator) **and** a compact AM/PM stack (`TimeMeridiemToggle`) side by side, plus a conditional
   future-date notice. Footer: one full-width primary Apply button — no Cancel, matching the design
   source (dismissal is the header's X).
-- **`DatePickerScreen`** (debt due date, optional) — an M3 `DatePicker` filling the screen. Footer:
+- **`DatePickerScreen`** (loan due date, optional) — an M3 `DatePicker` filling the screen. Footer:
   secondary Clear (only rendered when `allowClear = true`) + primary button whose label mirrors
   state (`Select a date` while nothing's picked, `Use {date}` once one is). This is the one place
   the rebuild fixes a real, pre-existing gap: due date was optional in the data model but had no UI
@@ -37,7 +37,7 @@ The date **range** picker is a separate bottom sheet: [26 · Date range picker](
 
 - **No Cancel button** on either screen (matches the source, which only has Apply/Use +
   the header's X) — a change from the old bottom sheet, which had both Cancel and Apply.
-- **Debt due date's fallback/Clear affordance** is a
+- **Loan due date's fallback/Clear affordance** is a
   functional improvement the static design mockup never had to represent, not a fidelity gap.
 - **Hour/minute chevron tap targets are ~24dp** (small icon + small padding via
   `proCircularRippleClickable`, not the usual `proIconClickable`'s 48dp floor) — matching the

@@ -21,7 +21,7 @@
 - Action button opens a bottom sheet: Edit · Repeats (expenses only) · Delete · Cancel.
 - Edit → opens Add Expense (Details) pre-filled; save returns to Journal.
 - Delete → confirmation dialog first, then removes and returns to Journal.
-- When the entry is tagged, the linked Event/Debt is shown and recalculates if the entry changes or is deleted.
+- When the entry is tagged, the linked Event/Loan is shown and recalculates if the entry changes or is deleted.
 - Back returns to the Journal list.
 
 ## Component composition · M3 mapping
@@ -30,7 +30,7 @@
 |---|---|---|
 | Read-only amount | Prominent header amount | `Text (Inter)` |
 | Category badge + label | Type identity | `custom + Text` |
-| Linked-tag card | Event/Debt reference | `Card` |
+| Linked-tag card | Event/Loan reference | `Card` |
 | Bottom sheet (actions) | Edit / Delete / Cancel | `ModalBottomSheet` |
 | Confirm dialog | Delete guard | `AlertDialog` |
 

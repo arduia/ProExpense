@@ -3,12 +3,13 @@ package com.arduia.expense.storage.mapping
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordChecksum
 import com.arduia.expense.domain.RecordId
+import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.SharedCostId
@@ -17,12 +18,13 @@ import com.arduia.expense.storage.db.Finance_record as FinanceRecordRow
 
 /**
  * Row tag columns encode the polymorphic [RecordLink]. Kept as constants so read and write stay in
- * sync — a typo here would silently orphan links.
+ * sync — a typo here would silently orphan links. A loan is stored as "DEBT", its name in databases,
+ * backups and Drive copies made before it was called a loan.
  */
 internal object RecordLinkTag {
     const val PLAN = "PLAN"
     const val PLAN_ONLY = "PLAN_ONLY"
-    const val DEBT = "DEBT"
+    const val LOAN = "DEBT"
     const val SHARED_COST = "SHARED_COST"
 }
 
@@ -57,7 +59,7 @@ internal fun toRecordLink(
         null -> RecordLink.None
         RecordLinkTag.PLAN -> RecordLink.ToPlan(PlanId(requireTagId(tagId, tagType)))
         RecordLinkTag.PLAN_ONLY -> RecordLink.ToPlan(PlanId(requireTagId(tagId, tagType)), personal = false)
-        RecordLinkTag.DEBT -> RecordLink.ToDebt(DebtId(requireTagId(tagId, tagType)))
+        RecordLinkTag.LOAN -> RecordLink.ToLoan(LoanId(requireTagId(tagId, tagType)))
         RecordLinkTag.SHARED_COST -> RecordLink.ToSharedCost(SharedCostId(requireTagId(tagId, tagType)))
         else -> error("Unknown tag_type: $tagType")
     }
@@ -66,7 +68,7 @@ internal fun RecordLink.tagType(): String? =
     when (this) {
         RecordLink.None -> null
         is RecordLink.ToPlan -> if (personal) RecordLinkTag.PLAN else RecordLinkTag.PLAN_ONLY
-        is RecordLink.ToDebt -> RecordLinkTag.DEBT
+        is RecordLink.ToLoan -> RecordLinkTag.LOAN
         is RecordLink.ToSharedCost -> RecordLinkTag.SHARED_COST
     }
 
@@ -74,9 +76,12 @@ internal fun RecordLink.tagId(): String? =
     when (this) {
         RecordLink.None -> null
         is RecordLink.ToPlan -> planId.value
-        is RecordLink.ToDebt -> debtId.value
+        is RecordLink.ToLoan -> loanId.value
         is RecordLink.ToSharedCost -> sharedCostId.value
     }
+
+/** The kind as `FinanceRecord.sq` compares it. */
+internal fun RecordKindFilter.storedKind(): String = if (this == RecordKindFilter.LOAN) RecordLinkTag.LOAN else name
 
 private fun requireTagId(
     tagId: String?,

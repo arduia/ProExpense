@@ -8,11 +8,11 @@ class RecordLinkTest {
     fun `constructs each link kind`() {
         val none: RecordLink = RecordLink.None
         val toPlan: RecordLink = RecordLink.ToPlan(PlanId("p1"))
-        val toDebt: RecordLink = RecordLink.ToDebt(DebtId("d1"))
+        val toLoan: RecordLink = RecordLink.ToLoan(LoanId("d1"))
         val toSharedCost: RecordLink = RecordLink.ToSharedCost(SharedCostId("s1"))
 
         assertEquals(PlanId("p1"), (toPlan as RecordLink.ToPlan).planId)
-        assertEquals(DebtId("d1"), (toDebt as RecordLink.ToDebt).debtId)
+        assertEquals(LoanId("d1"), (toLoan as RecordLink.ToLoan).loanId)
         assertEquals(SharedCostId("s1"), (toSharedCost as RecordLink.ToSharedCost).sharedCostId)
         assertEquals(RecordLink.None, none)
     }
@@ -23,7 +23,7 @@ class RecordLinkTest {
             when (link) {
                 RecordLink.None -> "none"
                 is RecordLink.ToPlan -> "plan:${link.planId.value}"
-                is RecordLink.ToDebt -> "debt:${link.debtId.value}"
+                is RecordLink.ToLoan -> "loan:${link.loanId.value}"
                 is RecordLink.ToSharedCost -> "sharedCost:${link.sharedCostId.value}"
             }
 
@@ -58,7 +58,7 @@ class RecordLinkTest {
                 record("plain", RecordLink.None),
                 record("trip", RecordLink.ToPlan(PlanId("p1"))),
                 record("trip-only", RecordLink.ToPlan(PlanId("p1"), personal = false)),
-                record("loan", RecordLink.ToDebt(DebtId("d1"))),
+                record("loan", RecordLink.ToLoan(LoanId("d1"))),
             )
 
         assertEquals(listOf("plain", "trip", "loan"), records.personalSpending().map { it.id.value })

@@ -58,7 +58,7 @@ class ReportLinesTest {
                             income("2026-05-01", 2_400),
                             spent("2026-05-01", 9, link = inPlan("trip")),
                         ),
-                    people = ReportPeopleSources(debts = listOf(loan("2026-05-01", "Mia", 50))),
+                    people = ReportPeopleSources(loans = listOf(loan("2026-05-01", "Mia", 50))),
                     plans = listOf(trip("trip", "Bangkok", "2026-05-01", "2026-05-02", null)),
                     repeatRules = listOf(monthlyBill(rent, 1)),
                 ),

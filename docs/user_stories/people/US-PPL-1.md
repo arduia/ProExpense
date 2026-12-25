@@ -1,6 +1,6 @@
 # User Story
 
-> **ID:** US-PPL-1 · **Service:** `feature:debt` · **Screen:** 18 People
+> **ID:** US-PPL-1 · **Service:** `feature:loan` · **Screen:** 18 People
 > **Priority:** 🔴 Must · **Status:** ✅ Implemented · **Persona:** 👫 Aiko (Cost Sharer)
 
 ## Title

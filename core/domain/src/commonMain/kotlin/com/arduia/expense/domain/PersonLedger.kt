@@ -6,7 +6,7 @@ data class LedgerItem(
     val source: LedgerSource,
     val sourceId: String,
     val title: String,
-    val direction: DebtDirection,
+    val direction: LoanDirection,
     val money: Money,
     val openAmount: Money,
     val atEpochMillis: Long,
@@ -32,8 +32,8 @@ data class PersonBalance(
     val youOwe: Money
 
     init {
-        val toMe = items.filter { it.direction == DebtDirection.OWED_TO_ME }.sumOf { it.openAmount.amount.valueInCents }
-        val fromMe = items.filter { it.direction == DebtDirection.I_OWE }.sumOf { it.openAmount.amount.valueInCents }
+        val toMe = items.filter { it.direction == LoanDirection.OWED_TO_ME }.sumOf { it.openAmount.amount.valueInCents }
+        val fromMe = items.filter { it.direction == LoanDirection.I_OWE }.sumOf { it.openAmount.amount.valueInCents }
         owedToYou = Money(Amount(toMe), currency)
         youOwe = Money(Amount(fromMe), currency)
         isOwedToYou = toMe >= fromMe
@@ -99,7 +99,7 @@ class PersonLedger private constructor(
     companion object {
         fun build(
             splits: List<SharedCost>,
-            debts: List<Debt>,
+            loans: List<Loan>,
             settlements: List<Settlement>,
             aliases: Map<String, String> = emptyMap(),
         ): PersonLedger {
@@ -107,7 +107,7 @@ class PersonLedger private constructor(
 
             val raws = mutableListOf<Raw>()
             splits.forEach { raws += splitItems(it, ::canon) }
-            debts.forEach { d ->
+            loans.forEach { d ->
                 val item =
                     LedgerItem(
                         LedgerSource.LOAN,
@@ -155,7 +155,7 @@ class PersonLedger private constructor(
                     .toMutableList()
             settlements.sortedBy { it.recordedAtEpochMillis }.forEach { s ->
                 val owedToMe = s.direction == SettlementDirection.THEY_PAID_ME
-                val wanted = if (owedToMe) DebtDirection.OWED_TO_ME else DebtDirection.I_OWE
+                val wanted = if (owedToMe) LoanDirection.OWED_TO_ME else LoanDirection.I_OWE
                 var left = s.money.amount.valueInCents
                 val targets =
                     items.indices.filter {
@@ -182,7 +182,7 @@ class PersonLedger private constructor(
             val shares = split.shares()
             val debtors =
                 if (payer.id == user.id) split.participants.filter { it.id != user.id } else listOf(user)
-            val direction = if (payer.id == user.id) DebtDirection.OWED_TO_ME else DebtDirection.I_OWE
+            val direction = if (payer.id == user.id) LoanDirection.OWED_TO_ME else LoanDirection.I_OWE
             val other = if (payer.id == user.id) null else payer
             return debtors.mapNotNull { debtor ->
                 val share = shares[debtor.id] ?: return@mapNotNull null

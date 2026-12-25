@@ -350,14 +350,14 @@ class ShellNavDisplayTest {
     @Test
     fun c8_backDuringPush_landsOnTheScreenBelow() {
         setShell()
-        openMidTransition(ShellRoute.Debt)
+        openMidTransition(ShellRoute.Loan)
 
         systemBack()
         rule.mainClock.autoAdvance = true
         rule.waitForIdle()
 
         assertEquals(listOf(ShellRoute.Tabs), stack.entries.toList())
-        rule.onNodeWithTag(ShellRoute.Debt.id).assertDoesNotExist()
+        rule.onNodeWithTag(ShellRoute.Loan.id).assertDoesNotExist()
     }
 
     @Test
@@ -365,16 +365,16 @@ class ShellNavDisplayTest {
         var innerBacks by mutableIntStateOf(0)
         setShell { route ->
             Screen(route)
-            if (route == ShellRoute.Debt) BackHandler { innerBacks++ }
+            if (route == ShellRoute.Loan) BackHandler { innerBacks++ }
         }
-        rule.runOnUiThread { stack.open(ShellRoute.Debt) }
+        rule.runOnUiThread { stack.open(ShellRoute.Loan) }
         rule.waitForIdle()
 
         systemBack()
         rule.waitForIdle()
 
         assertEquals(1, innerBacks)
-        assertEquals(ShellRoute.Debt, stack.top)
+        assertEquals(ShellRoute.Loan, stack.top)
     }
 
     @Test

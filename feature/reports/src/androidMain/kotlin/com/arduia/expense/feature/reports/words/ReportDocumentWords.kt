@@ -55,7 +55,7 @@ class ReportDocumentWords(
                     part(ReportFilePart.Categories) { categories() },
                     part(ReportFilePart.Biggest) { biggest() },
                     money(parts),
-                    part(ReportFilePart.Debts) { debts() },
+                    part(ReportFilePart.Debts) { loans() },
                     part(ReportFilePart.SharedBills) { sharedBills() },
                     part(ReportFilePart.Plans) { plans() },
                     part(ReportFilePart.Year) { year() },
@@ -174,7 +174,7 @@ class ReportDocumentWords(
     }
 
     /** Balances are those of the day the file is made, so the title says which day that is. */
-    private fun debts(): ReportSection {
+    private fun loans(): ReportSection {
         val names =
             report.people.people
                 .map { it.personKey }
@@ -187,7 +187,7 @@ class ReportDocumentWords(
                 val since = text(R.string.reports_since, dates.day(person.since)).asInside()
                 ReportTextLine("${text(who, name)}, $since", amount(abs(person.netCents), person.currency))
             }
-        return ReportSection(text(R.string.reports_debts_on, today()), lines)
+        return ReportSection(text(R.string.reports_loans_on, today()), lines)
     }
 
     private fun sharedBills(): ReportSection {
