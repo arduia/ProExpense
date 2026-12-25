@@ -282,18 +282,7 @@ private fun JournalCard(
     if (state.range != null) {
         JournalRangeCard(range = state.range, onClear = actions.onClearRange, flat = flat)
     } else if (state.week != null) {
-        JournalWeekStrip(
-            weekStart = state.week.weekStart,
-            today = state.week.today,
-            selectedDay = state.week.selectedDay,
-            onDayClick = actions.onDay,
-            onWeekShift = actions.onWeekShift,
-            onDayLongClick = actions.onHoldDay,
-            onThisWeek = actions.onThisWeek,
-            total = state.week.total,
-            daysWithEntries = state.week.daysWithEntries,
-            flat = flat,
-        )
+        JournalWeekStrip(week = state.week, actions = actions, flat = flat)
     }
 }
 

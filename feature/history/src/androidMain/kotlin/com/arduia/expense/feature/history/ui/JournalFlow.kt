@@ -49,6 +49,7 @@ import kotlinx.datetime.LocalDate
 /** What the Journal asks of whoever holds its state and the app's navigation. */
 class JournalFlowActions(
     val onDay: (LocalDate) -> Unit = {},
+    val onToggleWeek: () -> Unit = {},
     val onWeekShift: (Int) -> Unit = {},
     val onThisWeek: () -> Unit = {},
     val onGoToLatest: () -> Unit = {},
@@ -280,6 +281,7 @@ private fun listActions(
     onClearFilter = { actions.onFilter(JournalFilter()) },
     onClearRange = actions.onStepBack,
     onDay = actions.onDay,
+    onToggleWeek = actions.onToggleWeek,
     onWeekShift = actions.onWeekShift,
     onThisWeek = actions.onThisWeek,
     onGoToLatest = actions.onGoToLatest,

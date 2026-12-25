@@ -152,16 +152,18 @@ class JournalDaySelectionTest {
     fun choosingADay_isInstant_andChoosingItAgainShowsTheWeek() =
         screenTest(twoWeeks()) { screen ->
             val week = screen.week
-            screen.acting({ selectDay(today) }) { assertEquals(today, screen.state.selectedDay) }
+            screen.acting({ centreOn(today) }) { assertEquals(today, screen.state.selectedDay) }
             assertEquals(week, screen.week)
-            screen.holder.selectDay(today)
+            screen.holder.toggleWeek()
             assertNull(screen.state.selectedDay)
+            screen.holder.toggleWeek()
+            assertEquals(today, screen.state.selectedDay)
         }
 
     @Test
     fun aChosenDayStaysThroughAReload_andClearsWithTheWeek() =
         screenTest(twoWeeks()) { screen ->
-            screen.holder.selectDay(today)
+            screen.holder.centreOn(today)
             screen.holder.refresh()
             assertEquals(today, screen.state.selectedDay)
             screen.holder.stepWeek(-1)
@@ -197,6 +199,149 @@ class JournalDaySelectionTest {
             screen.holder.showDay(today)
             assertFalse(screen.week.filter.isActive)
             assertEquals(today, screen.state.selectedDay)
+        }
+}
+
+/** REQ-HIS-2 R14–R18, US-HIS-8 Scenarios 8–11: the day spinner runs ahead of what has been read (TD-HIS-3). */
+class JournalSpinnerTransitionTest {
+    private val rentDay = LocalDate(2026, 5, 14)
+    private val taxiDay = LocalDate(2026, 5, 19)
+
+    // C16
+    @Test
+    fun stoppingInTheShownWeek_listsThatDayAtOnce() =
+        screenTest(twoWeeks()) { screen ->
+            screen.acting({ centreOn(taxiDay) }) { assertEquals(taxiDay, screen.state.selectedDay) }
+            assertEquals(taxiDay, screen.state.centre)
+            assertEquals(2_700, screen.week.totals.spentCents)
+        }
+
+    // C19
+    @Test
+    fun stoppingInAnotherWeek_keepsTheOldList_untilTheDayIsRead() =
+        screenTest(twoWeeks()) { screen ->
+            val before = screen.week
+            screen.acting({ centreOn(rentDay) }) {
+                assertEquals(rentDay, screen.state.centre)
+                assertEquals(before, screen.state.content)
+                assertNull(screen.state.selectedDay)
+            }
+            assertEquals(lastWeek, screen.week.weekStart)
+            assertEquals(rentDay, screen.state.selectedDay)
+            // The new week never shows before it is narrowed to the day.
+            screen.seen.forEach { state ->
+                assertEquals(rentDay.takeIf { (state.content as JournalContent.Week).weekStart == lastWeek }, state.selectedDay)
+            }
+        }
+
+    // C20
+    @Test
+    fun aFailedRead_returnsTheSpinnerToTheListedDay() =
+        screenTest(twoWeeks()) { screen ->
+            screen.holder.centreOn(taxiDay)
+            screen.history.fails = true
+            screen.holder.centreOn(rentDay)
+            assertEquals(taxiDay, screen.state.centre)
+            assertEquals(taxiDay, screen.state.selectedDay)
+            assertEquals(thisWeek, screen.week.weekStart)
+            assertTrue(screen.state.reloadFailed)
+        }
+
+    // C21
+    @Test
+    fun onlyTheLastStopIsShown() =
+        screenTest(twoWeeks()) { screen ->
+            screen.acting({
+                centreOn(LocalDate(2026, 4, 7))
+                centreOn(rentDay)
+            })
+            assertEquals(rentDay, screen.state.selectedDay)
+            assertTrue(screen.seen.none { (it.content as JournalContent.Week).weekStart < lastWeek })
+        }
+
+    @Test
+    fun spinningBackBeforeTheReadEnds_listsTheDay_andTheOldAnswerNeverArrives() =
+        screenTest(twoWeeks()) { screen ->
+            screen.acting({
+                centreOn(rentDay)
+                centreOn(taxiDay)
+            }) { assertEquals(taxiDay, screen.state.selectedDay) }
+            assertTrue(screen.seen.all { (it.content as JournalContent.Week).weekStart == thisWeek })
+            assertEquals(taxiDay, screen.state.centre)
+        }
+
+    // C18
+    @Test
+    fun aDayAfterToday_isNeverCentred() =
+        screenTest(twoWeeks()) { screen ->
+            screen.holder.centreOn(LocalDate(2026, 12, 24))
+            assertEquals(today, screen.state.centre)
+        }
+
+    // C22
+    @Test
+    fun thisWeek_centresToday_andListsTheWholeWeek_fromAnywhere() =
+        screenTest(twoWeeks()) { screen ->
+            listOf(taxiDay, rentDay, LocalDate(2025, 12, 17)).forEach { day ->
+                screen.holder.centreOn(day)
+                screen.holder.showThisWeek()
+                assertEquals(today, screen.state.centre)
+                assertNull(screen.state.selectedDay)
+                assertEquals(thisWeek, screen.week.weekStart)
+            }
+        }
+
+    // C25
+    @Test
+    fun anArrow_keepsTheWeekday_andListsTheWholeWeek() =
+        screenTest(twoWeeks()) { screen ->
+            screen.holder.centreOn(taxiDay)
+            screen.holder.stepWeek(-1)
+            assertEquals(LocalDate(2026, 5, 12), screen.state.centre)
+            assertNull(screen.state.selectedDay)
+        }
+
+    @Test
+    fun tappingTheCentreWhileItsWeekIsRead_showsTheWholeWeekNext() =
+        screenTest(twoWeeks()) { screen ->
+            screen.acting({
+                centreOn(rentDay)
+                toggleWeek()
+            })
+            assertEquals(lastWeek, screen.week.weekStart)
+            assertNull(screen.state.selectedDay)
+            assertEquals(rentDay, screen.state.centre)
+        }
+
+    @Test
+    fun filteringOrAnEntryAdded_leavesTheCentreWhereItIs() =
+        screenTest(twoWeeks()) { screen ->
+            screen.holder.centreOn(taxiDay)
+            screen.holder.applyFilter(JournalFilter(categoryIds = setOf("transport")))
+            screen.history.changeTo(screen.history.records + entry("gym", at(taxiDay), 700))
+            assertEquals(taxiDay, screen.state.centre)
+            assertEquals(taxiDay, screen.state.selectedDay)
+        }
+
+    // An entry saved in the same moment as a tap must not be missed.
+    @Test
+    fun choosingADay_duringARefresh_stillReadsTheChange() =
+        screenTest(twoWeeks()) { screen ->
+            screen.acting({
+                screen.history.changeTo(screen.history.records + entry("gym", at(taxiDay), 700))
+                centreOn(taxiDay)
+            })
+            assertTrue("gym" in screen.week.ids())
+            assertEquals(taxiDay, screen.state.selectedDay)
+        }
+
+    @Test
+    fun aRange_leavesTheCentreOnItsLastDay() =
+        screenTest(twoWeeks()) { screen ->
+            screen.holder.applyRange(lastWeek, rentDay)
+            screen.holder.clearRange()
+            assertEquals(rentDay, screen.state.centre)
+            assertNull(screen.state.selectedDay)
         }
 }
 

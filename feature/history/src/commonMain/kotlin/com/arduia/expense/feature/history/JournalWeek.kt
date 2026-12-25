@@ -20,9 +20,9 @@ object JournalWeek {
     }
 
     fun shiftWeeks(
-        weekStart: LocalDate,
+        day: LocalDate,
         weeks: Int,
-    ): LocalDate = weekStart.plus(weeks * DAYS_IN_WEEK, DateTimeUnit.DAY)
+    ): LocalDate = day.plus(weeks * DAYS_IN_WEEK, DateTimeUnit.DAY)
 
     fun canGoForward(
         weekStart: LocalDate,
@@ -34,15 +34,17 @@ object JournalWeek {
         today: LocalDate,
     ): Boolean = weekStart == weekStart(today)
 
-    /** One week toward [direction] (-1 back, +1 forward); forward never passes the week holding [today]. */
+    /** The same weekday one week toward [direction] (-1 back, +1 forward), never after [today]. */
     fun stepWeek(
-        weekStart: LocalDate,
+        day: LocalDate,
         direction: Int,
         today: LocalDate,
-    ): LocalDate = if (direction > 0 && !canGoForward(weekStart, today)) weekStart else shiftWeeks(weekStart, direction)
+    ): LocalDate = if (direction > 0 && !canGoForward(weekStart(day), today)) day else minOf(shiftWeeks(day, direction), today)
 
     /** [date] as the UTC midnight [com.arduia.expense.ui.design.DateFormatter] labels are read from. */
     fun utcMidnightMillis(date: LocalDate): Long = date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
 
-    private const val DAYS_IN_WEEK = 7
+    /** Seven days are in view, so three on each side of the centre. */
+    const val DAYS_BESIDE_CENTRE = 3
+    const val DAYS_IN_WEEK = 7
 }

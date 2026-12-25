@@ -158,6 +158,8 @@ sealed interface JournalContent {
         val latestBefore: LocalDate?,
         /** No entry anywhere in the Journal, whatever the week or filter. */
         val isJournalEmpty: Boolean,
+        /** Also covers the days of the weeks beside it that the day spinner can show; no total counts those. */
+        val daysWithEntries: Set<LocalDate>,
     ) : JournalContent
 
     data class Range(
@@ -191,6 +193,11 @@ data class JournalSearch(
 data class JournalUiState(
     val today: LocalDate,
     val content: JournalContent? = null,
+    /** The day asked for in the middle of the day spinner; ahead of [content] while its week is being read. */
+    val centre: LocalDate = today,
+    /** Counts the failed reads that sent [centre] back, so the day spinner returns even when the day reads the same. */
+    val centreReturns: Int = 0,
+    /** The one day [content] is narrowed to; null shows the whole week. */
     val selectedDay: LocalDate? = null,
     /** Set only while there is nothing to show instead. */
     val loadFailed: Boolean = false,

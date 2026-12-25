@@ -75,15 +75,12 @@ internal class JournalUiMapper(
         val week = state.content as? JournalContent.Week
         return JournalWeekUi(
             weekStart = week?.weekStart ?: JournalWeek.weekStart(state.today),
+            centre = state.centre,
             today = state.today,
             selectedDay = state.selectedDay,
             total = week?.let { money(it.totals.spentCents) },
-            daysWithEntries =
-                week
-                    ?.days
-                    .orEmpty()
-                    .map { it.date }
-                    .toSet(),
+            daysWithEntries = week?.daysWithEntries.orEmpty(),
+            centreReturns = state.centreReturns,
         )
     }
 

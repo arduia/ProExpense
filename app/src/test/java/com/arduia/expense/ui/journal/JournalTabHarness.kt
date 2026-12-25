@@ -8,6 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher.Companion.keyIsDefined
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithText
 import com.arduia.expense.data.FinanceRecordRepository
@@ -316,6 +319,10 @@ internal class JournalTabHarness(
         const val FRAMES = 40
     }
 }
+
+/** The page and the day spinner in its card both scroll to an index; they differ in direction. */
+internal val isJournalPage = hasScrollToIndexAction() and keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+internal val isDaySpinner = hasScrollToIndexAction() and keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
 
 internal val journalEmptyMessages =
     listOf(

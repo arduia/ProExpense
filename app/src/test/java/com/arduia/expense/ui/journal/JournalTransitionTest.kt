@@ -1,6 +1,7 @@
 package com.arduia.expense.ui.journal
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -10,10 +11,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.DATE_RANGE_USE_TAG
 import com.arduia.expense.ui.theme.ProArtboard
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -73,6 +78,41 @@ class JournalTransitionTest {
         isShown("Train ticket")
         isGone("Sushi dinner")
     }
+
+    // REQ-HIS-2 C19: the days run ahead, the list follows in one step.
+    @Test
+    fun spinningToAnotherWeek_keepsTheOldEntriesUntilThatDayIsRead() {
+        val aWeekAgo = journalToday.minus(7, DateTimeUnit.DAY)
+        val journal = open(journalRecord("r1", "Sushi dinner"), journalRecord("r2", "Train ticket", aWeekAgo))
+
+        journal.acting(whileWaiting = {
+            isShown("Sushi dinner")
+            isShown("–")
+        }) { spinBackAWeek() }
+
+        isShown("Train ticket")
+        isGone("Sushi dinner")
+        isGone("–")
+    }
+
+    // REQ-HIS-2 C20
+    @Test
+    fun whenTheDayCannotBeRead_theOldEntriesStay_withAMessage() {
+        val records = FakeJournalRecords(journalRecord("r1", "Sushi dinner"))
+        val journal = JournalTabHarness(rule, records)
+        journal.acting { journal.open() }
+        records.fails = true
+        journal.acting { spinBackAWeek() }
+        isShown("Sushi dinner")
+        rule.onNodeWithText("Couldn’t", substring = true).assertExists()
+        isGone("–")
+    }
+
+    /** The same weekday a week ago is in last week, whatever day the tests run on. */
+    private fun spinBackAWeek() =
+        rule.onNode(isDaySpinner).performTouchInput {
+            swipe(center, center + Offset(width.toFloat(), 0f), durationMillis = 2_000)
+        }
 
     @Test
     fun anEmptyWeek_saysSoOnlyOnceRead_andGoToOpensTheLastEntrysWeek() {

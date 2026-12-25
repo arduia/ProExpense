@@ -1,7 +1,7 @@
 # TD-HIS-3 — Journal date spinner
 
 > **Service:** `feature:history` · **Requirements:** REQ-HIS-2 Amendment 1 (R14–R18, C16–C25) · **Screens:** 05 Journal
-> **Status:** 📝 Proposed
+> **Status:** ✅ Implemented
 
 Light review: one screen, one module, no storage change.
 
@@ -38,26 +38,29 @@ The day row of the Journal's week card becomes a sideways spinner whose centre i
 - `JournalUiState.centre: LocalDate` is the day in the centre as last asked for; never after today.
 - `selectedDay` stays the one day the list shows, or null for the whole week.
 - *Waiting* = `weekStart(centre) != content.weekStart`.
-- `JournalContent.Week.nearbyDays: Set<LocalDate>` holds the days with entries from three days before the week to three days after. Totals, days and counts still cover the week only.
+- `JournalContent.Week.daysWithEntries: Set<LocalDate>` holds the days with entries from three days before the week to three days after. Totals, days and counts still cover the week only.
 
 **Holder**
 
 | Call | Result |
 |---|---|
-| `centreOn(day)` (spinner stopped, or a day tapped) | `day` limited to today. Same week: `selectedDay = day` at once and any pending read is dropped. Other week: `centre = day`, week read, then content and `selectedDay` change together |
+| `centreOn(day)` (spinner stopped, or a day tapped) | `day` limited to today. Same week: `selectedDay = day` at once and a pending read is replaced by one for this week. Other week: `centre = day`, week read, then content and `selectedDay` change together |
 | `toggleWeek()` (centred day tapped) | `selectedDay` between null and `centre`; while waiting it changes only what is asked for |
 | `stepWeek(±1)` | `centre` moves seven days, limited to today; whole week |
 | `showThisWeek()` | `centre = today`; whole week |
 | `showDay`, `showEntry`, `applyRange`, `clearRange`, `resume` | as today, and set `centre` to the day, the entry's day, the last day of the range or today |
-| read fails | `centre` returns to the day of the shown content; the message shows |
+| read fails | `centre` returns to the day of the shown content and `centreReturns` grows, so the spinner rolls back even when the state never showed the new day; the message shows |
 
 **Spinner (`JournalDaySpinner`)**
 
 - Items are the days from 1900-01-01 to three days after today, each a seventh of the width. The last reachable centre is therefore today, with no extra rule.
-- Stops are reported only after the user moved it, once, when it comes to rest. Moves caused by `centre` are not reported back.
+- Stops are reported only after the user moved it, once, when it comes to rest. Moves caused by `centre` are not reported back, nor is a stop on the day it already asked for.
 - The date label, year and **–** come from the day nearest the centre (`derivedStateOf`), so only the header redraws while spinning. The centre day grows and the others shrink in the draw phase.
 - One `TextHandleMove` tick per day passed, only while the user's own spin runs.
 - When `centre` changes from outside: up to 14 days away it rolls, further it jumps to 7 days away and rolls the rest. Reduce-motion: jumps.
+- An arrow or **This week** takes over a running spin; an arrow counts from the days in view.
+- **Constant height:** the header measures its longest dates once. It keeps one line (on 360 dp by letting the dates reach into the arrows' empty edges) or reserves the second line on every week; while a week is read it keeps the height it had.
+- The centre number is the 14 sp style drawn at 18 sp, so it adds no height and needs no new text style.
 - Right-to-left mirrors through `LazyRow` itself.
 - `weekSwipe` is no longer used here and stays in `ui/design` for Reports.
 

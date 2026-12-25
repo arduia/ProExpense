@@ -86,20 +86,20 @@ chips keeps the affordance consistent with how filtering already works on this s
 
 * The range is removed and the full list (subject to any other active filters) returns.
 
-### Scenario 4 — Picking one day from the week strip
+### Scenario 4 — Picking one day (REQ-HIS-2 R15)
 
 **Given**
 
-* The Journal shows a week strip (Monday to Sunday) under its header, opening on the current week.
+* The Journal shows its days under the header, opening with today in the centre and the whole current week listed.
 
 **When**
 
-* I tap a day in the strip.
+* I tap a day, or spin the days until it stops in the centre.
 
 **Then**
 
-* That day is highlighted and the list narrows to that single day (the same inclusive range as
-  picking it twice in the date picker); tapping the highlighted day again clears it.
+* That day is in the centre, highlighted, and the list narrows to that single day (the same inclusive range as
+  picking it twice in the date picker). Tapping the centre switches between the day and its whole week.
 * A day with nothing logged shows "Nothing logged on <day>" with a button to add an entry.
 
 ### Scenario 5 — Moving between weeks
@@ -114,7 +114,7 @@ chips keeps the affordance consistent with how filtering already works on this s
 
 **Then**
 
-* The card and the list show the week before or after; the next arrow is disabled on the current week, since
+* The same weekday a week before or after moves to the centre, never past today, and that whole week is listed; the next arrow is disabled on the current week, since
   future days hold no records.
 
 ### Scenario 6 — Whole local days (REQ-HIS-2 R2)
@@ -139,12 +139,70 @@ chips keeps the affordance consistent with how filtering already works on this s
 
 **When**
 
-* I use an arrow, swipe the card, or tap This week.
+* I use an arrow, spin to another week, or tap This week.
 
 **Then**
 
-* Card, totals and list change together once the new week is loaded; the previous list stays until then.
-* This week shows the whole current week.
+* The dates follow at once and the total reads "–"; total and list change together once the new week is loaded, and the previous list stays until then.
+* This week shows the whole current week with today in the centre, also in the middle of a spin.
+
+### Scenario 8 — Spinning to a far day (REQ-HIS-2 R14, R16)
+
+**Given**
+
+* Today is in the centre.
+
+**When**
+
+* I drag or flick the days.
+
+**Then**
+
+* They follow my finger one day per step with a light tick, roll on after a flick through earlier months and years, and
+  always stop with one day exactly in the centre. Only the day they stop on is read.
+* Days after today never reach the centre.
+
+### Scenario 9 — Spinning again before the day is read (REQ-HIS-2 R17)
+
+**Given**
+
+* The days stopped in another week that is still being read.
+
+**When**
+
+* I spin again.
+
+**Then**
+
+* Only the last stop is listed, and the days are never pulled back.
+
+### Scenario 10 — The day cannot be read (REQ-HIS-2 R17)
+
+**Given**
+
+* The days stopped on a day in another week.
+
+**When**
+
+* Reading it fails.
+
+**Then**
+
+* The days return to the one still listed, its list stays, and a message says so.
+
+### Scenario 11 — The card stays still (REQ-HIS-2 R17)
+
+**Given**
+
+* Any phone width and text size.
+
+**When**
+
+* The days pass a new month or year.
+
+**Then**
+
+* The card keeps its height.
 
 ---
 
@@ -154,7 +212,7 @@ chips keeps the affordance consistent with how filtering already works on this s
 * [ ] Applying a range filters the day-grouped list to that inclusive range.
 * [ ] An active range renders as a labeled chip with an inline clear action, replacing the icon.
 * [ ] The date filter combines with category filter and search (AND semantics).
-* [ ] The week strip runs Monday to Sunday; tapping a day sets a single-day range (start = end), tapping it again clears it.
+* [ ] The week strip runs Monday to Sunday; the day in the centre is the selected one; tapping it switches between that day and its week.
 * [ ] The strip's next-week arrow is disabled on the current week.
 * [ ] A range or day covers 00:00 of its first day to the end of its last day in the phone's time zone.
 

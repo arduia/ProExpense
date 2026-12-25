@@ -3,7 +3,7 @@
 > **Service:** `feature:history` · **Screens:** 05 Journal (week, search, filter), 06 Journal Detail (delete) · **Priority:** 🔴 Must (R1–R4) / 🟡 Should (R5–R12)
 > **Status:** ✅ Implemented (design option A4, compact week)
 > **Builds on:** REQ-HIS-1 (delivers its unbuilt R1, R2 dots, R5–R8 and R12), REQ-UI-3, REQ-UI-4, REQ-PRD-1 R3 · **Changes:** US-HIS-7 (delete rule, see R10)
-> **Amendment 1 — date spinner (R14–R18):** ✅ Approved, option A (sideways spinner). Replaces the week swipe in R7 and REQ-UI-3 R1 for the Journal.
+> **Amendment 1 — date spinner (R14–R18):** ✅ Implemented, option A (sideways spinner). Replaces the week swipe in R7 and REQ-UI-3 R1 for the Journal.
 
 ## Summary
 
@@ -138,18 +138,13 @@ screen.
 | Recents: 5, device-only | REQ-HIS-1 Q4 |
 | Undo lasts 5 seconds | `Motion.kt`, `undoToastDurationMillis` |
 
-## Open questions (Amendment 1)
-
-| Question | Proposed default |
-|----------|------------------|
-| Q4 Sideways (A) or up and down (B)? | A, sideways |
-| Q5 What does the list show after a spin? | Only the centred day; a tap on it shows its whole week |
-| Q6 Should Home and Reports get the same spinner? | Not in this change |
-
 ## Resolved questions
 
 | Question | Approved answer |
 |----------|------------------|
+| Q4 *(Amendment 1)* Sideways or up and down? | Sideways |
+| Q5 *(Amendment 1)* What does the list show after a spin? | Only the centred day; a tap on it shows its whole week |
+| Q6 *(Amendment 1)* Should Home and Reports get the same spinner? | Not in this change |
 | Q1 Does search start from the whole Journal or the shown week? | Whole Journal |
 | Q2 Should Home's swipe-delete follow R10 too? | Yes, one behaviour in both places |
 | Q3 Does the active filter persist between weeks? | Yes, until cleared or the Journal tab is left |
