@@ -110,7 +110,6 @@ import com.arduia.expense.ui.home.previewHomeGroup
 import com.arduia.expense.ui.home.previewHomeLoading
 import com.arduia.expense.ui.home.previewHomeNoBudget
 import com.arduia.expense.ui.home.previewHomeTrip
-import com.arduia.expense.ui.home.previewSplitSheet
 import com.arduia.expense.ui.more.MoreHubScreen
 import com.arduia.expense.ui.more.MoreProfileScreen
 import com.arduia.expense.ui.more.ProfileActions
@@ -249,9 +248,6 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                     },
                     UiCatalogEntry("home_debt_sheet", "Debt sheet") {
                         MoneySheet(true, previewDebtSheet, object : MoneySheetActions {})
-                    },
-                    UiCatalogEntry("home_split_sheet", "Split sheet") {
-                        MoneySheet(true, previewSplitSheet, object : MoneySheetActions {})
                     },
                 ),
         ),

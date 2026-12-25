@@ -7,14 +7,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.shell.ShellGate
 import com.arduia.expense.ui.shell.allowsHomeOverlays
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -41,18 +39,18 @@ class HomeSheetLockTest {
         HomeHost(
             HomeLayoutStore(rule.activity),
             mutableStateOf<String?>(null),
-            mutableStateOf<LedgerSource?>(null),
+            mutableStateOf(false),
         )
 
     @Test
     fun c28_lockClosesTheSheet_andItStaysClosed() {
-        val host = host().apply { moneySheet = LedgerSource.LOAN }
+        val host = host().apply { isDebtSheetOpen = true }
         var gate by mutableStateOf(ShellGate.Shell)
         rule.setContent {
             ProExpenseTheme {
                 HomeSheetClosesOnLock(host, gate)
                 if (gate.allowsHomeOverlays()) {
-                    HomeMoneySheetHost(host, ledgerOf(), CurrencyCode("USD"), now) { object : MoneySheetActions {} }
+                    HomeMoneySheetHost(host, ledgerOf(), CurrencyCode("USD"), now, object : MoneySheetActions {})
                 }
             }
         }
@@ -65,7 +63,7 @@ class HomeSheetLockTest {
         gate = ShellGate.Shell
         rule.waitForIdle()
         rule.onNodeWithTag("money_sheet").assertDoesNotExist()
-        assertNull(host.moneySheet)
+        assertFalse(host.isDebtSheetOpen)
     }
 
     // REQ-HOME-5 C17: the week menu floats above the page, so locking closes it too.

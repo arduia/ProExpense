@@ -18,7 +18,6 @@
     <string name="shared_save_split_amount">Save split · %1$s</string>
     <string name="shared_history_meta">%1$d people · %2$s each · %3$s</string>
     <string name="shared_per_person_varies">Varies</string>
-    <string name="shared_back_more">More</string>
     <string name="shared_back_history">History</string>
     <string name="shared_back_journal">Journals</string>
     <string name="shared_back_home">Home</string>

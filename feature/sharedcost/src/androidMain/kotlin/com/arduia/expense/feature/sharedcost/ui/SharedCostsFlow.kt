@@ -335,13 +335,11 @@ fun SharedCostsFlow(
                         peopleCount = entryCount,
                         homeCurrencySymbol = homeCurrencySymbol,
                         backLabel =
-                            stringResource(
-                                when {
-                                    changingTotal -> R.string.shared_costs_title
-                                    openedFromHistory -> R.string.shared_back_history
-                                    else -> R.string.shared_back_more
-                                },
-                            ),
+                            when {
+                                changingTotal -> stringResource(R.string.shared_costs_title)
+                                openedFromHistory -> stringResource(R.string.shared_back_history)
+                                else -> null
+                            },
                         onBack = ::goBack,
                         onKey = { entryTotal = AmountInput.applyKey(entryTotal, it) },
                         onBackspace = { entryTotal = AmountInput.applyBackspace(entryTotal) },

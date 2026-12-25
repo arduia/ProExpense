@@ -44,7 +44,7 @@ class SharedCostsHeaderTilesTest {
                 )
             }
         }
-        val back = rule.onNodeWithContentDescription("More").getUnclippedBoundsInRoot()
+        val back = rule.onNodeWithContentDescription("Back").getUnclippedBoundsInRoot()
         val archive = rule.onNodeWithContentDescription("Archived splits").getUnclippedBoundsInRoot()
         assertEquals(back.width, archive.width)
         assertEquals(back.height, archive.height)

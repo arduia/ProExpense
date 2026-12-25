@@ -1,6 +1,6 @@
 # TD-HOME-5 — Home for each kind of user
 
-> **Service:** `app` (Home) · **Requirements:** REQ-HOME-4, with amendment A1 · **Screens:** 27 (Home, Debt and Split sheets, Customize Home, Quick access), 18 Friends
+> **Service:** `app` (Home) · **Requirements:** REQ-HOME-4, with amendment A1 · **Screens:** 27 (Home, Debt sheet, Customize Home, Quick access), 18 Friends
 > **Status:** ✅ Implemented · **Review:** full
 
 ## Scope
@@ -246,7 +246,7 @@ classDiagram
 | Add to plan | plan card | Add opens with plan and currency | ripple | back; nothing saved |
 | Open | plan card | the plan's page | ripple | back |
 | Set a budget | month without a budget | Monthly budget opens | ripple | back |
-| Tap a shortcut | Quick access | its screen, or the Debt or Split sheet | ripple | back |
+| Tap a shortcut | Quick access | its screen, a new split, or the Debt sheet | ripple | back |
 | Hold a shortcut | Quick access | Customize Home | long-press haptic | back |
 | Log, or swipe to skip | Bills | as today | as today | Undo for skip |
 | Say, Scan, Turn on | voice and photo row | as today | ripple | back |
@@ -288,7 +288,7 @@ classDiagram
 | Today | rows | add, delete, undo | old rows | new rows | "Nothing logged today" | `.editToday` |
 | Week | this week | tap a day, change week | old bars | new bars | any change to Today | `.weekKeepsToday` |
 | Home | plan card | the plan ends or is closed | plan card | the setting's card | empty card | `.planEnds` |
-| Sheet | closed | tap Debt or Split | placeholder | list or empty | "None" before loading ends | `MoneySheetTransitionTest.open` |
+| Sheet | closed | tap Debt | placeholder | list or empty | "None" before loading ends | `MoneySheetTransitionTest.open` |
 | Customize | order | drag, toggle, reset | dragged row lifted | new order | a row in both groups or in none | `HomeLayoutTest`, `CustomizeHomeTest` |
 
 **How false states are ruled out:** null is "not loaded", an empty list is "none", and the UI cannot read one as the other. Logging a bill saves the record and moves the rule in two writes, so the model keeps the old figures until the rule has moved: `finishDueLog` marks the rule as settling, and the builder uses its last result while any rule is settling. If the second write fails, the mark is cleared and today's error message shows.
@@ -298,7 +298,7 @@ classDiagram
 | Screen | Entered from | On-screen back → | System back → | `BackHandler` owner · order |
 |--------|--------------|------------------|---------------|-----------------------------|
 | Home | start, tab | none | leaves the app | none on Home |
-| Debt or Split sheet | shortcut on Home | × → Home | Home | `ProBottomSheetHost`, composed after the shell, so it wins |
+| Debt sheet | shortcut on Home | × → Home | Home | `ProBottomSheetHost`, composed after the shell, so it wins |
 | Friend's page, Debt, Split, Record a loan | sheet, shortcut | Home (the sheet does not come back) | Home | the route; an open form closes first |
 | Customize Home | link, holding a shortcut | Home, same scroll | Home | shell stack; a drag is cancelled first |
 | Quick access | Edit | Customize Home | Customize Home | shell stack |
@@ -319,7 +319,7 @@ New fixed routes: `CustomizeHome`, `QuickAccess`. Root rule: tab → Home → ex
 | Select and drag row | extract | `ProSelectRow` from `QuickAccessPickerSheet` | Customize Home, Quick access |
 | Card labels | new: no text pill with a dot exists | `ProCardLabels` | Home |
 | Shortcut pill | new: `QuickAccessTile` stacks icon over label | `ProShortcutPill`; the old tile is deleted if nothing uses it | Home |
-| Money sheet body | new, one for both sheets | `MoneySheetContent` in `app` | Debt, Split |
+| Money sheet body | new | `MoneySheetContent` in `app` | Debt |
 | Late loan line | reuse, moved | `ProAlertBanner` | Friends |
 | Header, sheet, dialog, choices, avatar, card, buttons | reuse | `ProFlatHeader`, `ProBottomSheetHost`, `ProAlertDialog`, `ProChoicePill`, `ProAvatar`, `ProCard`, `ProButton` | all |
 
@@ -434,3 +434,7 @@ New fixed routes: `CustomizeHome`, `QuickAccess`. Root rule: tab → Home → ex
 - Saving from Record a loan stays on the Debt list; closing it unsaved returns to Home.
 - With several late loans the Friends line shows the oldest and counts the rest. Late days are calendar days.
 - Customize Home appears once the sections have loaded.
+
+## Changed after delivery
+
+- **Split shortcut (REQ-HOME-4 A2):** it opens a new split on its total. The Split variant of the sheet and its strings are gone; where this document says "Debt and Split sheets", only Debt is left.

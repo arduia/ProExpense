@@ -371,7 +371,7 @@
     <string name="shortcut_search">Поиск в журнале</string>
     <string name="shortcut_reports_line">На что ушёл месяц</string>
     <string name="shortcut_debt_line">Открытые долги или новый</string>
-    <string name="shortcut_split_line">Открытые доли или новый счёт</string>
+    <string name="shortcut_split_line">Разделить счёт</string>
     <string name="shortcut_friends">Друзья</string>
     <string name="shortcut_friends_line">Один баланс на каждого друга</string>
     <string name="shortcut_record_loan_line">Добавить деньги, что дали или взяли</string>
@@ -384,12 +384,6 @@
     <string name="money_owed_nothing">Вам ничего не должны</string>
     <string name="money_and">и %1$s</string>
     <string name="money_also_owe">Вы должны %1$s</string>
-    <plurals name="money_from_bills">
-        <item quantity="one">Из %1$d общего счёта</item>
-        <item quantity="few">Из %1$d общих счетов</item>
-        <item quantity="many">Из %1$d общих счетов</item>
-        <item quantity="other">Из %1$d общих счетов</item>
-    </plurals>
     <string name="money_lent_today">Вы дали сегодня</string>
     <plurals name="money_lent_days">
         <item quantity="one">Вы дали %1$d день назад</item>
@@ -411,12 +405,9 @@
         <item quantity="many">Ещё %1$d в «Показать все»</item>
         <item quantity="other">Ещё %1$d в «Показать все»</item>
     </plurals>
-    <string name="money_split_bill">Разделить счёт</string>
     <string name="money_open_loans">Открытые долги</string>
-    <string name="money_open_shares">Открытые доли</string>
     <string name="money_none">Нет</string>
     <string name="money_none_loans">Здесь появятся деньги, что вы дали или взяли</string>
-    <string name="money_none_shares">Здесь появятся счета, которые вы делите</string>
     <string name="home_greeting_prefix">"Привет, "</string>
     <string name="quick_access_section">БЫСТРЫЙ ДОСТУП</string>
     <string name="home_pin_banner_title">Защитите записи PIN-кодом</string>

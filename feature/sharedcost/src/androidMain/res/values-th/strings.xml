@@ -15,7 +15,6 @@
     <string name="shared_max_people">ถึงจำนวนสูงสุด 20 คนแล้ว</string>
     <string name="shared_save_split_amount">บันทึกการหาร · %1$s</string>
     <string name="shared_history_meta">%1$d คน · คนละ %2$s · %3$s</string>
-    <string name="shared_back_more">เพิ่มเติม</string>
     <string name="shared_back_history">ประวัติ</string>
     <string name="shared_back_journal">บันทึก</string>
     <string name="shared_back_home">หน้าหลัก</string>

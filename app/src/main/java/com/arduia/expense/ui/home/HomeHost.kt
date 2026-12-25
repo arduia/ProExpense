@@ -25,7 +25,7 @@ import java.util.Calendar
 internal class HomeHost(
     private val store: HomeLayoutStore,
     cardLabel: MutableState<String?>,
-    moneySheet: MutableState<LedgerSource?>,
+    isDebtSheetOpen: MutableState<Boolean>,
 ) {
     /** The label tapped since the app started (REQ-HOME-4 R4). */
     var cardLabel by cardLabel
@@ -33,8 +33,7 @@ internal class HomeHost(
     /** The week card's list of weeks; it floats above the page, so it closes with the sheets on lock. */
     var isWeekMenuOpen by mutableStateOf(false)
 
-    /** The open Debt or Split sheet. */
-    var moneySheet by moneySheet
+    var isDebtSheetOpen by isDebtSheetOpen
 
     var layout by mutableStateOf(store.load())
         private set
@@ -67,8 +66,8 @@ internal class HomeHost(
 internal fun rememberHomeHost(): HomeHost {
     val context = LocalContext.current
     val cardLabel = rememberSaveable { mutableStateOf<String?>(null) }
-    val moneySheet = rememberSaveable { mutableStateOf<LedgerSource?>(null) }
-    return remember { HomeHost(HomeLayoutStore(context), cardLabel, moneySheet) }
+    val isDebtSheetOpen = rememberSaveable { mutableStateOf(false) }
+    return remember { HomeHost(HomeLayoutStore(context), cardLabel, isDebtSheetOpen) }
 }
 
 /** A sheet never comes back by itself after the app was locked (REQ-HOME-4 R25). */
@@ -79,7 +78,7 @@ internal fun HomeSheetClosesOnLock(
 ) {
     LaunchedEffect(gate) {
         if (!gate.allowsHomeOverlays()) {
-            host.moneySheet = null
+            host.isDebtSheetOpen = false
             host.isWeekMenuOpen = false
         }
     }
@@ -95,26 +94,25 @@ internal fun lateLoanIds(
         LoanNudge.late(it, now.timeInMillis, dayEnd).map { loan -> loan.loanId }.toSet()
     }
 
-/** The Debt or Split sheet. Compose it inside the unlocked shell only, so a lock closes it. */
+/** The Debt sheet. Compose it inside the unlocked shell only, so a lock closes it. */
 @Composable
 internal fun HomeMoneySheetHost(
     host: HomeHost,
     ledger: PersonLedger?,
     homeCurrency: CurrencyCode,
     now: Calendar,
-    actions: (LedgerSource) -> MoneySheetActions,
+    actions: MoneySheetActions,
 ) {
-    val open = host.moneySheet
-    var last by remember { mutableStateOf(open ?: LedgerSource.LOAN) }
-    if (open != null && open != last) last = open
+    val open = host.isDebtSheetOpen
     val late = remember(ledger, now) { lateLoanIds(ledger, now) }
     LaunchedEffect(open, late) {
-        if (open == LedgerSource.LOAN && late != null) host.sawLateLoans(late)
+        if (open && late != null) host.sawLateLoans(late)
     }
-    val summary = remember(ledger, last, homeCurrency) { ledger?.let { LedgerSummary.of(it, last, homeCurrency) } }
+    val summary =
+        remember(ledger, homeCurrency) { ledger?.let { LedgerSummary.of(it, LedgerSource.LOAN, homeCurrency) } }
     MoneySheet(
-        visible = open != null,
-        state = MoneySheetState(last, summary, now.timeInMillis),
-        actions = actions(last),
+        visible = open,
+        state = MoneySheetState(summary, now.timeInMillis),
+        actions = actions,
     )
 }

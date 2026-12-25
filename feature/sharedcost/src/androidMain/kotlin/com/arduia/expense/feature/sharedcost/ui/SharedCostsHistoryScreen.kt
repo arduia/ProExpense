@@ -69,7 +69,6 @@ fun SharedCostsHistoryScreen(
             eyebrow = stringResource(R.string.shared_bill_splitter),
             onBack = onBack,
             systemBack = false,
-            backContentDescription = stringResource(R.string.shared_back_more),
             trailing = {
                 // Header slot never shrinks, so at very large text the "New split" label gives way
                 // to its plus glyph (kept as the accessibility label) to leave the title its width.

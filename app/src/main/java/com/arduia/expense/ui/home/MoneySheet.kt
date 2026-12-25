@@ -24,7 +24,6 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.arduia.expense.R
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.LedgerPersonLine
-import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.LedgerSummary
 import com.arduia.expense.domain.LedgerTotal
 import com.arduia.expense.ui.design.ProAvatar
@@ -42,9 +41,8 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 internal const val MONEY_SHEET_VISIBLE_PEOPLE = 3
 private const val NAME_LINES = 2
 
-/** Which sheet is open and what it shows; a null [summary] is still loading, never "None". */
+/** What the Debt sheet shows; a null [summary] is still loading, never "None". */
 data class MoneySheetState(
-    val source: LedgerSource,
     val summary: LedgerSummary?,
     val nowMillis: Long,
 )
@@ -59,7 +57,7 @@ interface MoneySheetActions {
     fun onClose() = Unit
 }
 
-/** The Debt or Split sheet over Home: a short answer, with everything else one tap away. */
+/** The Debt sheet over Home: a short answer, with everything else one tap away. */
 @Composable
 internal fun MoneySheet(
     visible: Boolean,
@@ -67,10 +65,9 @@ internal fun MoneySheet(
     actions: MoneySheetActions,
     modifier: Modifier = Modifier,
 ) {
-    val title = if (state.source == LedgerSource.LOAN) R.string.quick_access_debt else R.string.quick_access_split
     ProBottomSheetHost(
         visible = visible,
-        title = stringResource(title),
+        title = stringResource(R.string.quick_access_debt),
         onClose = actions::onClose,
         modifier = modifier,
         headerAction = {
@@ -95,15 +92,14 @@ internal fun MoneySheetContent(
     Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).testTag("money_sheet")) {
         when {
             summary == null -> HomeCardPlaceholder(Modifier.testTag("money_sheet_loading"))
-            summary.isEmpty -> MoneySheetEmpty(state.source)
+            summary.isEmpty -> MoneySheetEmpty()
             else -> {
-                MoneySheetTotal(summary, state.source)
+                MoneySheetTotal(summary)
                 MoneySheetPeople(summary.lines, state, actions::onPerson)
             }
         }
-        val isLoan = state.source == LedgerSource.LOAN
         ProButton(
-            text = stringResource(if (isLoan) R.string.shortcut_record_loan else R.string.money_split_bill),
+            text = stringResource(R.string.shortcut_record_loan),
             onClick = actions::onAdd,
             fillMaxWidth = true,
             modifier = Modifier.padding(top = dimens.space12).testTag("money_sheet_add"),
@@ -120,19 +116,15 @@ internal fun MoneySheetContent(
 }
 
 @Composable
-private fun MoneySheetEmpty(source: LedgerSource) {
-    val isLoan = source == LedgerSource.LOAN
-    HomeCardEyebrow(stringResource(if (isLoan) R.string.money_open_loans else R.string.money_open_shares))
+private fun MoneySheetEmpty() {
+    HomeCardEyebrow(stringResource(R.string.money_open_loans))
     HomeCardFigure(stringResource(R.string.money_none))
-    HomeCardLine(stringResource(if (isLoan) R.string.money_none_loans else R.string.money_none_shares))
+    HomeCardLine(stringResource(R.string.money_none_loans))
 }
 
 /** The home currency leads and the others follow in the line; they are never added together. */
 @Composable
-private fun MoneySheetTotal(
-    summary: LedgerSummary,
-    source: LedgerSource,
-) {
+private fun MoneySheetTotal(summary: LedgerSummary) {
     val owed = summary.owedToYou
     val owe = summary.youOwe
     val leading = owed.ifEmpty { owe }
@@ -143,8 +135,6 @@ private fun MoneySheetTotal(
         when {
             owed.isEmpty() -> stringResource(R.string.money_owed_nothing)
             owe.isNotEmpty() -> stringResource(R.string.money_also_owe, owe.joined())
-            source == LedgerSource.SPLIT ->
-                pluralStringResource(R.plurals.money_from_bills, summary.openEntries, summary.openEntries)
             else -> stringResource(R.string.money_owe_nothing)
         }
     HomeCardLine(listOfNotNull(others, otherWay).joinToString(" · "))
@@ -221,7 +211,6 @@ private fun personLine(
     val days = daysBetween(line.oldestAtEpochMillis, state.nowMillis)
     val borrowed = line.direction == DebtDirection.I_OWE
     return when {
-        state.source == LedgerSource.SPLIT -> "${line.oldestTitle}, ${sheetDate(line.oldestAtEpochMillis, days)}"
         days == 0 -> stringResource(if (borrowed) R.string.money_borrowed_today else R.string.money_lent_today)
         borrowed -> pluralStringResource(R.plurals.money_borrowed_days, days, days)
         else -> pluralStringResource(R.plurals.money_lent_days, days, days)
@@ -234,14 +223,12 @@ private class MoneySheetPreviewStates : PreviewParameterProvider<MoneySheetState
             previewDebtSheet,
             previewDebtSheetBothWays,
             previewDebtSheetEmpty,
-            previewSplitSheet,
-            previewSplitSheetEmpty,
             previewDebtSheet.copy(summary = null),
         )
 }
 
 @Preview(
-    name = "Debt and Split sheet, every state",
+    name = "Debt sheet, every state",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
     showBackground = true,

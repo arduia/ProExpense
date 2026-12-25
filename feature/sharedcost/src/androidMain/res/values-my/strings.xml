@@ -15,7 +15,6 @@
     <string name="shared_max_people">အများဆုံး လူ ၂၀ ဦး ရောက်ရှိပြီ</string>
     <string name="shared_save_split_amount">ခွဲဝေမှု သိမ်းရန် · %1$s</string>
     <string name="shared_history_meta">လူ %1$d ဦး · တစ်ဦးလျှင် %2$s · %3$s</string>
-    <string name="shared_back_more">နောက်ထပ်</string>
     <string name="shared_back_history">မှတ်တမ်း</string>
     <string name="shared_back_journal">မှတ်တမ်း</string>
     <string name="shared_back_home">မူလစာမျက်နှာ</string>

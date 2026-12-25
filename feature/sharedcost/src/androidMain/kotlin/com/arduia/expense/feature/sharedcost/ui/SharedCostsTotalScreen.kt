@@ -44,7 +44,7 @@ fun SharedCostsTotalScreen(
     onPeopleCountChange: (Int) -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
-    backLabel: String = stringResource(R.string.shared_back_more),
+    backLabel: String? = null,
     homeCurrencySymbol: String = "$",
 ) {
     val colors = ProExpenseTheme.colors

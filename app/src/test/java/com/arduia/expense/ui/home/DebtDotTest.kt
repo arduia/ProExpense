@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -44,7 +43,7 @@ class DebtDotTest {
         HomeHost(
             HomeLayoutStore(rule.activity),
             mutableStateOf<String?>(null),
-            mutableStateOf<LedgerSource?>(null),
+            mutableStateOf(false),
         )
 
     @Test
@@ -69,17 +68,13 @@ class DebtDotTest {
         val host = host()
         rule.setContent {
             ProExpenseTheme {
-                HomeMoneySheetHost(host, ledgerOf(late), CurrencyCode("USD"), now) { object : MoneySheetActions {} }
+                HomeMoneySheetHost(host, ledgerOf(late), CurrencyCode("USD"), now, object : MoneySheetActions {})
             }
         }
         rule.waitForIdle()
         assertTrue(host.showsDebtDot(setOf("old")))
 
-        host.moneySheet = LedgerSource.SPLIT
-        rule.waitForIdle()
-        assertTrue("the Split sheet does not show the loan", host.showsDebtDot(setOf("old")))
-
-        host.moneySheet = LedgerSource.LOAN
+        host.isDebtSheetOpen = true
         rule.waitForIdle()
         assertFalse(host.showsDebtDot(setOf("old")))
         assertFalse("still clear after a restart", host().showsDebtDot(setOf("old")))

@@ -27,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-HOME-4 C21–C23: the Debt and Split sheets over Home (spec 27). */
+/** REQ-HOME-4 C21–C23: the Debt sheet over Home (spec 27). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -109,26 +109,6 @@ class MoneySheetScreenshotTest {
     }
 
     @Test
-    fun split() {
-        capture { Sheet(previewSplitSheet) }
-    }
-
-    @Test
-    fun split_dark() {
-        capture(dark = true) { Sheet(previewSplitSheet) }
-    }
-
-    @Test
-    fun split_empty() {
-        capture { Sheet(previewSplitSheetEmpty) }
-    }
-
-    @Test
-    fun split_empty_dark() {
-        capture(dark = true) { Sheet(previewSplitSheetEmpty) }
-    }
-
-    @Test
     fun debt_loading() {
         capture { Sheet(previewDebtSheet.copy(summary = null)) }
     }
@@ -151,7 +131,7 @@ class MoneySheetScreenshotTest {
     }
 
     @Test
-    fun split_rtl() {
-        capture(direction = LayoutDirection.Rtl) { Sheet(previewSplitSheet) }
+    fun debt_rtl() {
+        capture(direction = LayoutDirection.Rtl) { Sheet(previewDebtSheet) }
     }
 }
