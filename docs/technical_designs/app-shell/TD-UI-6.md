@@ -154,7 +154,7 @@ New: `BudgetOnScreen`, `RouteArrived`, `ProLoadingMessage`, `ProHeaderAddButton`
 | Edit budget | budget, saved | keypad with the current amount | slides in as a step | Back |
 | Save | keypad | stored; first step with the new amount | slides back; amount read aloud | Edit budget |
 | Switch off | budget, saved | budget removed at once | switch moves, amount goes | switch on, type again |
-| New loan | Loans header | same sheet as today | ripple | close the sheet |
+| New loan | Loans header | the form, a step of `LoanFlow` (REQ-LOAN-1 R12) | ripple | back to the list |
 | Open Reports | Home, More | ring, then the page | ring turns; "Loading your report" read once | Back |
 | Main card opens on | Customize Home | Home's card changes at once | chip filled | tap the other |
 

@@ -10,7 +10,7 @@ class HomeWordingTest {
     private val root =
         generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }
 
-    private val keys = Regex("^(home_|customize_|shortcut_|money_|quick_access_)")
+    private val keys = Regex("^(home_|customize_|shortcut_|quick_access_)")
 
     private fun values(locale: String): Map<String, String> =
         Regex("<(string|plurals) name=\"([^\"]+)\"[^>]*>(.*?)</\\1>", RegexOption.DOT_MATCHES_ALL)

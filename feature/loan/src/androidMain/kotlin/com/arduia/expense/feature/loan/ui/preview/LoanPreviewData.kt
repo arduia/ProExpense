@@ -1,5 +1,7 @@
 package com.arduia.expense.feature.loan.ui.preview
 
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import com.arduia.expense.ui.design.PlatformDateFormatter
 
 const val LOAN_PERSON_MAX = 30
@@ -40,7 +42,10 @@ data class LoanListUiState(
     val active: List<LoanRecordUi>,
     val settled: List<LoanRecordUi>,
     val isLoading: Boolean = false,
-)
+) {
+    /** Loaded or not, there is no record on this side. */
+    val hasNone: Boolean get() = active.isEmpty() && settled.isEmpty()
+}
 
 data class LoanLinkedExpenseUi(
     val id: String,
@@ -85,6 +90,37 @@ data class LoanAddFormState(
         get() = person.isNotBlank() && (amountRaw.toDoubleOrNull() ?: 0.0) > 0.0
 }
 
+/** Keeps what was typed when the phone is turned or the app is put away. */
+val LoanAddFormStateSaver: Saver<LoanAddFormState, Any> =
+    listSaver(
+        save = {
+            listOf(
+                it.side.name,
+                it.person,
+                it.amountRaw,
+                it.dateLabel,
+                it.dueLabel,
+                it.editingId,
+                it.dueEpochMillis,
+                it.note,
+                it.recordAsTransaction,
+            )
+        },
+        restore = { saved ->
+            LoanAddFormState(
+                side = LoanSide.valueOf(saved[0] as String),
+                person = saved[1] as String,
+                amountRaw = saved[2] as String,
+                dateLabel = saved[3] as String,
+                dueLabel = saved[4] as String?,
+                editingId = saved[5] as String?,
+                dueEpochMillis = saved[6] as Long?,
+                note = saved[7] as String,
+                recordAsTransaction = saved[8] as Boolean,
+            )
+        },
+    )
+
 val previewLoanLent =
     LoanListUiState(
         side = LoanSide.Lent,
@@ -122,6 +158,15 @@ val previewLoanOwe =
                 LoanRecordUi("david", "David", "May 14", "$30", subtitle = "taxi share"),
                 LoanRecordUi("lin", "Lin", "May 02", "$15"),
             ),
+        settled = emptyList(),
+    )
+
+val previewLoanNone =
+    LoanListUiState(
+        side = LoanSide.Lent,
+        netLabel = "$0",
+        activeCount = 0,
+        active = emptyList(),
         settled = emptyList(),
     )
 
@@ -178,4 +223,15 @@ val previewLoanAddLent =
         amountRaw = "50",
         dateLabel = "May 12",
         dueLabel = null,
+    )
+
+val previewLoanEditOwe =
+    LoanAddFormState(
+        side = LoanSide.Owe,
+        person = "David",
+        amountRaw = "30",
+        dateLabel = "May 14",
+        dueLabel = "May 30",
+        editingId = "david",
+        note = "Taxi share back from the airport.",
     )

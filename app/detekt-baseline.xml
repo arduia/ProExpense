@@ -29,8 +29,7 @@
     <ID>FunctionNaming:HomeCardText.kt$@Composable internal fun PlaceholderBar( widthFraction: Float, height: Dp, )</ID>
     <ID>FunctionNaming:HomeDeleteRecordDialog.kt$@Composable fun HomeDeleteRecordDialog( target: HomeDeleteTarget?, onConfirm: (HomeDeleteTarget) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:HomeDeleteRecordDialog.kt$@Preview( name = "Delete dialog — repeating entry", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun HomeDeleteRecordDialogPreview()</ID>
-    <ID>FunctionNaming:HomeHost.kt$@Composable internal fun HomeMoneySheetHost( host: HomeHost, ledger: PersonLedger?, homeCurrency: CurrencyCode, now: Calendar, actions: MoneySheetActions, )</ID>
-    <ID>FunctionNaming:HomeHost.kt$@Composable internal fun HomeSheetClosesOnLock( host: HomeHost, gate: ShellGate, )</ID>
+    <ID>FunctionNaming:HomeHost.kt$@Composable internal fun WeekMenuClosesOnLock( host: HomeHost, gate: ShellGate, )</ID>
     <ID>FunctionNaming:HomeMainCard.kt$@Composable internal fun HomeMainCard( card: HomeCard, labels: List&lt;HomeCardLabel&gt;, selectedLabel: String, actions: HomeCardActions, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomeMainCard.kt$@Composable private fun HomeCardBody( card: HomeCard, selectedLabel: String, actions: HomeCardActions, )</ID>
     <ID>FunctionNaming:HomeMainCard.kt$@Composable private fun HomeErrorBody( card: HomeCard.Error, actions: HomeCardActions, )</ID>
@@ -98,13 +97,6 @@
     <ID>FunctionNaming:HomeWeekMenu.kt$@Composable private fun WeekNameButton( week: HomeWeekState, onClick: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:HomeWeekMenu.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun TitleAndRange( title: String, range: String?, titleStyle: TextStyle, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MainActivity.kt$@Composable private fun ThemedExpenseApp( onLanguageChanged: () -&gt; Unit, pendingDestination: NotificationDestination?, onDestinationHandled: () -&gt; Unit, pendingCapture: CaptureMode? = null, onCaptureHandled: () -&gt; Unit = {}, )</ID>
-    <ID>FunctionNaming:MoneySheet.kt$@Composable internal fun MoneySheet( visible: Boolean, state: MoneySheetState, actions: MoneySheetActions, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:MoneySheet.kt$@Composable internal fun MoneySheetContent( state: MoneySheetState, actions: MoneySheetActions, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:MoneySheet.kt$@Composable private fun MoneySheetEmpty()</ID>
-    <ID>FunctionNaming:MoneySheet.kt$@Composable private fun MoneySheetPeople( lines: List&lt;LedgerPersonLine&gt;, state: MoneySheetState, onPerson: (String) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:MoneySheet.kt$@Composable private fun MoneySheetPerson( line: LedgerPersonLine, state: MoneySheetState, onClick: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:MoneySheet.kt$@Composable private fun MoneySheetTotal(summary: LedgerSummary)</ID>
-    <ID>FunctionNaming:MoneySheet.kt$@Preview( name = "Loans sheet, every state", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoneySheetPreview( @PreviewParameter(MoneySheetPreviewStates::class) state: MoneySheetState, )</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable fun MoreBudgetScreen( budget: BudgetOnScreen, homeCurrency: CurrencyCode, onSave: suspend (Money?) -&gt; Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable private fun AmountStep( saved: Money?, homeCurrency: CurrencyCode, onSwitch: (Boolean) -&gt; Unit, onEdit: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable private fun BudgetPage( title: String, onBack: () -&gt; Unit, systemBack: Boolean = true, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
@@ -296,22 +288,6 @@
     <ID>MagicNumber:HomePreviews.kt$71_499</ID>
     <ID>MagicNumber:HomePreviews.kt$850</ID>
     <ID>MagicNumber:HomePreviews.kt$98_000</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$10</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$12</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$12_000</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$1_500</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$2022</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$25</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$3</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$32</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$3_000</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$3_500</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$41</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$4_000</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$4_500</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$6</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$8_000</ID>
-    <ID>MagicNumber:MoneySheetDates.kt$9</ID>
     <ID>MagicNumber:MoreBudgetScreen.kt$250_000L</ID>
     <ID>MagicNumber:MoreComponents.kt$0.5f</ID>
     <ID>MagicNumber:UiCatalogContent.kt$5</ID>
@@ -370,7 +346,6 @@
     <ID>UnusedPrivateMember:HomeWeekCard.kt$@Preview(name = "Week card — empty week", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun HomeWeekCardOldestEmptyPreview()</ID>
     <ID>UnusedPrivateMember:HomeWeekCard.kt$@Preview(name = "Week card — this week", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun HomeWeekCardPreview()</ID>
     <ID>UnusedPrivateMember:HomeWeekCard.kt$@Preview(name = "Week menu", showBackground = true) @Composable private fun HomeWeekMenuPreview()</ID>
-    <ID>UnusedPrivateMember:MoneySheet.kt$@Preview( name = "Loans sheet, every state", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoneySheetPreview( @PreviewParameter(MoneySheetPreviewStates::class) state: MoneySheetState, )</ID>
     <ID>UnusedPrivateMember:MoreBudgetScreen.kt$@Preview( name = "Budget — edit", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetEditPreview()</ID>
     <ID>UnusedPrivateMember:MoreBudgetScreen.kt$@Preview( name = "Budget — first budget", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetFirstPreview()</ID>
     <ID>UnusedPrivateMember:MoreBudgetScreen.kt$@Preview( name = "Budget — not read yet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetReadingPreview()</ID>

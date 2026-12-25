@@ -504,30 +504,6 @@
     <string name="shortcut_categories_line">Add or edit categories</string>
     <string name="shortcut_search_line">Find an entry</string>
     <string name="shortcut_full">Up to 4 shortcuts fit on Home</string>
-    <string name="money_owed">You are owed</string>
-    <string name="money_owe">You owe</string>
-    <string name="money_owe_nothing">You owe nothing</string>
-    <string name="money_owed_nothing">Nothing is owed to you</string>
-    <string name="money_and">and %1$s</string>
-    <string name="money_also_owe">You owe %1$s</string>
-    <string name="money_lent_today">Lent today</string>
-    <plurals name="money_lent_days">
-        <item quantity="one">Lent %1$d day ago</item>
-        <item quantity="other">Lent %1$d days ago</item>
-    </plurals>
-    <string name="money_borrowed_today">You borrowed today</string>
-    <plurals name="money_borrowed_days">
-        <item quantity="one">You borrowed %1$d day ago</item>
-        <item quantity="other">You borrowed %1$d days ago</item>
-    </plurals>
-    <string name="money_line_owe">you owe %1$s</string>
-    <plurals name="money_more">
-        <item quantity="one">%1$d more in See all</item>
-        <item quantity="other">%1$d more in See all</item>
-    </plurals>
-    <string name="money_open_loans">Open loans</string>
-    <string name="money_none">None</string>
-    <string name="money_none_loans">Money you lend or borrow will show here</string>
     <string name="more_profile_title">Your profile</string>
     <string name="more_profile_open">Open your profile</string>
     <string name="more_profile_open_named">Open your profile, %1$s</string>

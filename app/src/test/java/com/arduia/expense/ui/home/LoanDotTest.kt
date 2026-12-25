@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
@@ -43,7 +42,6 @@ class LoanDotTest {
         HomeHost(
             HomeLayoutStore(rule.activity),
             mutableStateOf<String?>(null),
-            mutableStateOf(false),
         )
 
     @Test
@@ -63,19 +61,13 @@ class LoanDotTest {
     }
 
     @Test
-    fun c27_openingTheSheetClearsTheDot_untilAnotherLoanIsLate() {
-        val late = testLoan("old", "Dewi", time = at(1, java.util.Calendar.APRIL))
+    fun c27_openingLoansClearsTheDot_untilAnotherLoanIsLate() {
         val host = host()
-        rule.setContent {
-            ProExpenseTheme {
-                HomeMoneySheetHost(host, ledgerOf(late), CurrencyCode("USD"), now, object : MoneySheetActions {})
-            }
-        }
-        rule.waitForIdle()
         assertTrue(host.showsLoanDot(setOf("old")))
 
-        host.isLoanSheetOpen = true
-        rule.waitForIdle()
+        host.sawLateLoans(null)
+        assertTrue("loans still being read: nothing was seen", host.showsLoanDot(setOf("old")))
+        host.sawLateLoans(setOf("old"))
         assertFalse(host.showsLoanDot(setOf("old")))
         assertFalse("still clear after a restart", host().showsLoanDot(setOf("old")))
         assertTrue(host.showsLoanDot(setOf("old", "new")))

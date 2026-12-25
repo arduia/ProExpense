@@ -25,7 +25,6 @@
 <string name="loan_mark_as_settled">ทำเครื่องหมายว่าชำระแล้ว</string>
 <string name="loan_close">ปิด</string>
 <string name="loan_add_title">การยืมใหม่</string>
-<string name="loan_new_record">รายการใหม่</string>
 <string name="loan_edit_record">แก้ไขรายการ</string>
 <string name="loan_person_label">เพื่อน</string>
 <string name="loan_amount_label">จำนวนเงิน</string>
@@ -37,7 +36,6 @@
 <string name="loan_note_placeholder">เพิ่มบันทึก</string>
 <string name="loan_record_as_transaction_label">บันทึกเป็นรายจ่าย/รายรับด้วย</string>
 <string name="loan_record_as_transaction_caption">นับรวมในยอดรายจ่าย/รายรับของคุณ เหมือนรายการทั่วไป</string>
-<string name="loan_person_counter">%1$d/%2$d</string>
 <string name="loan_currency_usd">USD</string>
 <string name="loan_save_record">บันทึกรายการ</string>
 <string name="loan_conflict_title">%1$s มีรายการอยู่แล้ว</string>
@@ -182,4 +180,7 @@
         <item quantity="other">อีก %d รายการที่ต้องติดตาม</item>
     </plurals>
     <string name="friends_late_remind">เตือน</string>
+    <string name="loan_none_lent">ไม่มียอดที่คุณจะได้คืน</string>
+    <string name="loan_none_owe">คุณไม่มียอดต้องคืน</string>
+    <string name="loan_none_line">เงินที่คุณให้ยืมหรือยืมมาจะแสดงที่นี่</string>
 </resources>

@@ -10,7 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -22,9 +27,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
@@ -39,13 +43,14 @@ import com.arduia.expense.feature.loan.ui.preview.LOAN_PERSON_MAX
 import com.arduia.expense.feature.loan.ui.preview.LoanAddFormState
 import com.arduia.expense.feature.loan.ui.preview.LoanSide
 import com.arduia.expense.feature.loan.ui.preview.previewLoanAddLent
+import com.arduia.expense.feature.loan.ui.preview.previewLoanEditOwe
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.DetailNoteField
 import com.arduia.expense.ui.design.FriendOption
-import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProFriendField
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
@@ -57,138 +62,156 @@ import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
-/** The friend-aware person field of the loan form (REQ-PRD-3 R7); null keeps the plain name field. */
+/** The friend picker inside the loan form (REQ-PRD-3 R7). */
 @Immutable
 data class LoanFriendFieldState(
-    val suggestions: List<FriendOption>,
-    val addNewName: String?,
-    val selected: FriendOption?,
-    val selectedIsNew: Boolean,
-    val onPick: (FriendOption) -> Unit,
-    val onAddNew: () -> Unit,
-    val onClear: () -> Unit,
+    val suggestions: List<FriendOption> = emptyList(),
+    val addNewName: String? = null,
+    val selected: FriendOption? = null,
+    val selectedIsNew: Boolean = false,
+    val onPick: (FriendOption) -> Unit = {},
+    val onAddNew: () -> Unit = {},
+    val onClear: () -> Unit = {},
 )
 
+/** What the loan form can do; every action defaults to nothing for previews. */
+@Immutable
+data class LoanFormActions(
+    val onBack: () -> Unit = {},
+    val onSideSelected: (LoanSide) -> Unit = {},
+    val onPersonChange: (String) -> Unit = {},
+    val onAmountChange: (String) -> Unit = {},
+    val onPickDue: () -> Unit = {},
+    val onNoteChange: (String) -> Unit = {},
+    val onRecordAsTransactionChange: (Boolean) -> Unit = {},
+    val onSave: () -> Unit = {},
+    val onSamePersonAnswer: (Boolean) -> Unit = {},
+)
+
+/** New loan and Edit, as a full screen (REQ-LOAN-1 R12): the fields scroll, Save stays in view. */
 @Composable
-fun LoanAddSheetContent(
+fun LoanFormScreen(
     form: LoanAddFormState,
-    onSideSelected: (LoanSide) -> Unit,
-    onPersonChange: (String) -> Unit,
-    onAmountChange: (String) -> Unit,
-    onPickDate: () -> Unit,
-    onPickDue: () -> Unit,
-    onNoteChange: (String) -> Unit,
-    onRecordAsTransactionChange: (Boolean) -> Unit,
-    onSave: () -> Unit,
+    actions: LoanFormActions,
     modifier: Modifier = Modifier,
     similarPerson: String? = null,
     samePersonAnswer: Boolean? = null,
-    onSamePersonAnswer: (Boolean) -> Unit = {},
-    friendField: LoanFriendFieldState? = null,
+    friendField: LoanFriendFieldState = LoanFriendFieldState(),
 ) {
+    val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val atNoteLimit = form.note.length >= LOAN_NOTE_MAX
-    val personFocusRequester = rememberAutoFocusRequester()
+    val editing = form.editingId != null
+    val sideLabel = stringResource(if (form.side == LoanSide.Lent) R.string.loan_tab_lent else R.string.loan_tab_owe)
 
     Column(
-        // Scrollable so the keyboard covering the lower fields never squeezes Save's height —
-        // it stays reachable at full size by scrolling instead of being compressed in place.
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(dimens.space16),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .testTag(LOAN_FORM_TAG)
+                .background(colors.paper)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding(),
     ) {
-        LoanSideToggle(side = form.side, onSideSelected = onSideSelected)
-
-        LoanFieldGroup(label = stringResource(R.string.loan_person_label)) {
-            if (friendField != null) {
-                ProFriendField(
-                    text = form.person,
-                    onTextChange = { onPersonChange(it.take(LOAN_PERSON_MAX)) },
-                    placeholder = stringResource(R.string.loan_person_placeholder),
-                    suggestions = friendField.suggestions,
-                    addNewName = friendField.addNewName,
-                    onPick = friendField.onPick,
-                    onAddNew = friendField.onAddNew,
-                    selected = friendField.selected,
-                    selectedIsNew = friendField.selectedIsNew,
-                    onClear = friendField.onClear,
-                    focusRequester = personFocusRequester,
-                )
-            } else {
-                LoanPersonField(
-                    value = form.person,
-                    counter =
-                        stringResource(
-                            R.string.loan_person_counter,
-                            form.person.length,
-                            LOAN_PERSON_MAX,
-                        ),
-                    onValueChange = { onPersonChange(it.take(LOAN_PERSON_MAX)) },
-                    focusRequester = personFocusRequester,
-                )
-            }
-            if (similarPerson != null) {
-                SamePersonPrompt(existingName = similarPerson, answer = samePersonAnswer, onAnswer = onSamePersonAnswer)
-            }
-        }
-
-        LoanFieldGroup(label = stringResource(R.string.loan_amount_label)) {
-            LoanAmountField(rawValue = form.amountRaw, onValueChange = onAmountChange)
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(dimens.space12),
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(dimens.space8),
-            ) {
-                LoanFieldLabel(stringResource(R.string.loan_date_label))
-                LoanDatePill(
-                    label = form.dateLabel,
-                    isPlaceholder = false,
-                    onClick = onPickDate,
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(dimens.space8),
-            ) {
-                LoanFieldLabel(stringResource(R.string.loan_due_optional))
-                LoanDatePill(
-                    label = form.dueLabel ?: stringResource(R.string.loan_due_none),
-                    isPlaceholder = form.dueLabel == null,
-                    onClick = onPickDue,
-                )
-            }
-        }
-
-        LoanFieldGroup(label = stringResource(R.string.loan_note_label)) {
-            DetailNoteField(
-                value = form.note,
-                onValueChange = onNoteChange,
-                maxLength = LOAN_NOTE_MAX,
-                placeholder = stringResource(R.string.loan_note_placeholder),
-                atLimit = atNoteLimit,
-                errorMessage = null,
-            )
-        }
-
-        LoanRecordAsTransactionRow(
-            checked = form.recordAsTransaction,
-            onCheckedChange = onRecordAsTransactionChange,
+        ProFlatHeader(
+            title = stringResource(if (editing) R.string.loan_edit_record else R.string.loan_add_title),
+            // The side is fixed once a loan is saved, so editing names it instead of offering it.
+            eyebrow = if (editing) sideLabel else stringResource(R.string.loan_eyebrow),
+            onBack = actions.onBack,
         )
-
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = dimens.screenPadding, vertical = dimens.space16),
+            verticalArrangement = Arrangement.spacedBy(dimens.space16),
+        ) {
+            if (!editing) LoanSideToggle(side = form.side, onSideSelected = actions.onSideSelected)
+            LoanFormFields(form, actions, similarPerson, samePersonAnswer, friendField)
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
         ProButton(
             text = stringResource(R.string.loan_save_record),
-            onClick = onSave,
+            onClick = actions.onSave,
             variant = ProButtonVariant.Primary,
             size = ProButtonSize.Lg,
             fillMaxWidth = true,
             enabled = form.canSave,
-            modifier = Modifier.padding(top = dimens.space4),
+            modifier = Modifier.padding(horizontal = dimens.screenPadding, vertical = dimens.space16),
         )
     }
+}
+
+@Composable
+private fun LoanFormFields(
+    form: LoanAddFormState,
+    actions: LoanFormActions,
+    similarPerson: String?,
+    samePersonAnswer: Boolean?,
+    friendField: LoanFriendFieldState,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    LoanFieldGroup(label = stringResource(R.string.loan_person_label)) {
+        ProFriendField(
+            text = form.person,
+            onTextChange = { actions.onPersonChange(it.take(LOAN_PERSON_MAX)) },
+            placeholder = stringResource(R.string.loan_person_placeholder),
+            suggestions = friendField.suggestions,
+            addNewName = friendField.addNewName,
+            onPick = friendField.onPick,
+            onAddNew = friendField.onAddNew,
+            selected = friendField.selected,
+            selectedIsNew = friendField.selectedIsNew,
+            onClear = friendField.onClear,
+            focusRequester = rememberAutoFocusRequester(),
+        )
+        if (similarPerson != null) {
+            SamePersonPrompt(
+                existingName = similarPerson,
+                answer = samePersonAnswer,
+                onAnswer = actions.onSamePersonAnswer,
+            )
+        }
+    }
+
+    LoanFieldGroup(label = stringResource(R.string.loan_amount_label)) {
+        LoanAmountField(rawValue = form.amountRaw, onValueChange = actions.onAmountChange)
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+        // A label that wraps keeps the two dates on one line.
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        LoanFieldGroup(label = stringResource(R.string.loan_date_label), modifier = Modifier.weight(1f)) {
+            LoanDatePill(label = form.dateLabel, isPlaceholder = false, onClick = null)
+        }
+        LoanFieldGroup(label = stringResource(R.string.loan_due_optional), modifier = Modifier.weight(1f)) {
+            LoanDatePill(
+                label = form.dueLabel ?: stringResource(R.string.loan_due_none),
+                isPlaceholder = form.dueLabel == null,
+                onClick = actions.onPickDue,
+            )
+        }
+    }
+
+    LoanFieldGroup(label = stringResource(R.string.loan_note_label)) {
+        DetailNoteField(
+            value = form.note,
+            onValueChange = actions.onNoteChange,
+            maxLength = LOAN_NOTE_MAX,
+            placeholder = stringResource(R.string.loan_note_placeholder),
+            atLimit = form.note.length >= LOAN_NOTE_MAX,
+            errorMessage = null,
+        )
+    }
+
+    LoanRecordAsTransactionRow(
+        checked = form.recordAsTransaction,
+        onCheckedChange = actions.onRecordAsTransactionChange,
+    )
 }
 
 @Composable
@@ -278,7 +301,11 @@ private fun LoanRecordAsTransactionRow(
     val typography = ProExpenseTheme.typography
 
     Row(
-        modifier = Modifier.fillMaxWidth().proSwitchRow(checked = checked, onCheckedChange = onCheckedChange),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .proSwitchRow(checked = checked, onCheckedChange = onCheckedChange)
+                .heightIn(min = dimens.touchTargetMin),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
@@ -303,10 +330,11 @@ private fun LoanRecordAsTransactionRow(
 @Composable
 private fun LoanFieldGroup(
     label: String,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val dimens = ProExpenseTheme.dimensions
-    Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
         LoanFieldLabel(label)
         content()
     }
@@ -317,55 +345,6 @@ private fun LoanFieldLabel(label: String) {
     val colors = ProExpenseTheme.colors
     val typography = ProExpenseTheme.typography
     Text(text = label, style = typography.eyebrow, color = colors.onSurfaceVariant)
-}
-
-@Composable
-private fun LoanPersonField(
-    value: String,
-    counter: String,
-    onValueChange: (String) -> Unit,
-    focusRequester: FocusRequester,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    val shape = ProExpenseTheme.shapes.searchField
-
-    BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .border(BorderStroke(1.dp, colors.lineStrong), shape)
-                .background(colors.surface)
-                .proOptionRowPadding()
-                .focusRequester(focusRequester),
-        textStyle = typography.fieldValue.copy(color = colors.onSurface),
-        cursorBrush = SolidColor(colors.primary),
-        singleLine = true,
-        decorationBox = { inner ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.weight(1f)) {
-                    if (value.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.loan_person_placeholder),
-                            style = typography.fieldValue,
-                            color = colors.muted,
-                        )
-                    }
-                    inner()
-                }
-                Text(
-                    text = counter,
-                    style = typography.caption,
-                    color = colors.onSurfaceMuted,
-                    modifier = Modifier.padding(start = dimens.space8),
-                )
-            }
-        },
-    )
 }
 
 @Composable
@@ -384,20 +363,14 @@ private fun LoanAmountField(
         // 2-digit fraction) — this used to strip the decimal entirely, silently rounding every
         // loan amount to whole dollars on both entry and edit-reload.
         onValueChange = { input -> onValueChange(normalizeLoanAmountInput(input)) },
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .border(BorderStroke(1.dp, colors.lineStrong), shape)
-                .background(colors.surface)
-                .proOptionRowPadding(),
+        modifier = Modifier.fillMaxWidth(),
         textStyle = typography.detailsAmount.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         visualTransformation = LoanCurrencyTransformation,
         singleLine = true,
         decorationBox = { inner ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.loanFieldBox(), verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.weight(1f)) {
                     if (rawValue.isEmpty()) {
                         Text(text = "$0", style = typography.detailsAmount, color = colors.muted)
@@ -414,26 +387,43 @@ private fun LoanAmountField(
     )
 }
 
+/** The box every field of the form is drawn in; drawn inside a text field, so all of it can be tapped. */
+@Composable
+private fun Modifier.loanFieldBox(): Modifier {
+    val colors = ProExpenseTheme.colors
+    val shape = ProExpenseTheme.shapes.searchField
+    return this
+        .fillMaxWidth()
+        .defaultMinSize(minHeight = ProExpenseTheme.dimensions.touchTargetMin)
+        .clip(shape)
+        .border(BorderStroke(1.dp, colors.lineStrong), shape)
+        .background(colors.surface)
+        .proOptionRowPadding()
+}
+
+/** Without [onClick] the date is only shown: no box and no ripple that would promise a picker. */
 @Composable
 internal fun LoanDatePill(
     label: String,
     isPlaceholder: Boolean,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val shape = ProExpenseTheme.shapes.searchField
-
-    Row(
-        modifier =
+    val box =
+        if (onClick != null) {
+            Modifier.clip(shape).proClickable(onClick = onClick, shape = shape).loanFieldBox()
+        } else {
             Modifier
                 .fillMaxWidth()
-                .clip(shape)
-                .border(BorderStroke(1.dp, colors.lineStrong), shape)
-                .background(colors.surface)
-                .proClickable(onClick = onClick, shape = shape)
-                .proOptionRowPadding(),
+                .defaultMinSize(minHeight = dimens.touchTargetMin)
+                .padding(vertical = dimens.space12)
+        }
+
+    Row(
+        modifier = box,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space8),
     ) {
@@ -451,6 +441,7 @@ internal fun LoanDatePill(
     }
 }
 
+const val LOAN_FORM_TAG = "loan_form"
 private const val LOAN_AMOUNT_MAX_WHOLE_DIGITS = 7
 private const val LOAN_AMOUNT_MAX_FRACTION_DIGITS = 2
 
@@ -489,40 +480,23 @@ private object LoanCurrencyTransformation : VisualTransformation {
 }
 
 @Preview(
-    name = "Loan add — new record",
+    name = "Loan form — new loan",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
     showBackground = true,
 )
 @Composable
-private fun LoanAddSheetPreview() {
-    ProExpenseTheme {
-        Box(Modifier.fillMaxSize()) {
-            LoanListScreen(
-                state = com.arduia.expense.feature.loan.ui.preview.previewLoanLent,
-                onSideSelected = {},
-                onAddRecord = {},
-                onRecordClick = {},
-                onBack = {},
-            )
-            ProBottomSheetHost(
-                visible = true,
-                title = stringResource(R.string.loan_new_record),
-                onClose = {},
-                fullHeight = true,
-            ) {
-                LoanAddSheetContent(
-                    form = previewLoanAddLent,
-                    onSideSelected = {},
-                    onPersonChange = {},
-                    onAmountChange = {},
-                    onPickDate = {},
-                    onPickDue = {},
-                    onNoteChange = {},
-                    onRecordAsTransactionChange = {},
-                    onSave = {},
-                )
-            }
-        }
-    }
+private fun LoanFormNewPreview() {
+    ProExpenseTheme { LoanFormScreen(previewLoanAddLent, LoanFormActions()) }
+}
+
+@Preview(
+    name = "Loan form — edit",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun LoanFormEditPreview() {
+    ProExpenseTheme { LoanFormScreen(previewLoanEditOwe, LoanFormActions()) }
 }

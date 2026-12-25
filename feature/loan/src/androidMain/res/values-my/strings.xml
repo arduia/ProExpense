@@ -25,7 +25,6 @@
 <string name="loan_mark_as_settled">ရှင်းလင်းပြီးဟု သတ်မှတ်ရန်</string>
 <string name="loan_close">ပိတ်ရန်</string>
 <string name="loan_add_title">ချေးငွေအသစ်</string>
-<string name="loan_new_record">မှတ်တမ်းအသစ်</string>
 <string name="loan_edit_record">မှတ်တမ်း ပြင်ဆင်ရန်</string>
 <string name="loan_person_label">သူငယ်ချင်း</string>
 <string name="loan_amount_label">ပမာဏ</string>
@@ -37,7 +36,6 @@
 <string name="loan_note_placeholder">မှတ်ချက် ထည့်ပါ</string>
 <string name="loan_record_as_transaction_label">အသုံးစရိတ်/ဝင်ငွေအဖြစ်လည်း မှတ်တမ်းတင်ပါ</string>
 <string name="loan_record_as_transaction_caption">ပုံမှန်မှတ်တမ်းတစ်ခုကဲ့သို့ သင့်စုစုပေါင်း အသုံးစရိတ်/ဝင်ငွေတွင် ထည့်တွက်ပါမည်</string>
-<string name="loan_person_counter">%1$d/%2$d</string>
 <string name="loan_currency_usd">USD</string>
 <string name="loan_save_record">မှတ်တမ်း သိမ်းရန်</string>
 <string name="loan_conflict_title">%1$s တွင် မှတ်တမ်း ရှိပြီးသားဖြစ်သည်</string>
@@ -182,4 +180,7 @@
         <item quantity="other">နောက်ထပ် ချေးငွေ %d ခု ဆက်လက်စုံစမ်းရန်</item>
     </plurals>
     <string name="friends_late_remind">သတိပေးမည်</string>
+    <string name="loan_none_lent">သင် ပြန်ရရန် မရှိပါ</string>
+    <string name="loan_none_owe">သင် ပေးရန် မရှိပါ</string>
+    <string name="loan_none_line">သင် ချေးပေး သို့မဟုတ် ချေးယူသောငွေ ဤနေရာတွင် ပြမည်</string>
 </resources>

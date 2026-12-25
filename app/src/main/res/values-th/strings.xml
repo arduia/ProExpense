@@ -256,27 +256,6 @@
     <string name="shortcut_categories_line">เพิ่มหรือแก้ไขหมวดหมู่</string>
     <string name="shortcut_search_line">ค้นหารายการ</string>
     <string name="shortcut_full">หน้าหลักใส่ทางลัดได้สูงสุด 4 รายการ</string>
-    <string name="money_owed">คุณจะได้คืน</string>
-    <string name="money_owe">คุณต้องคืน</string>
-    <string name="money_owe_nothing">คุณไม่มียอดต้องคืน</string>
-    <string name="money_owed_nothing">ไม่มียอดที่คุณจะได้คืน</string>
-    <string name="money_and">และ %1$s</string>
-    <string name="money_also_owe">คุณต้องคืน %1$s</string>
-    <string name="money_lent_today">ให้ยืมวันนี้</string>
-    <plurals name="money_lent_days">
-        <item quantity="other">ให้ยืมเมื่อ %1$d วันก่อน</item>
-    </plurals>
-    <string name="money_borrowed_today">คุณยืมวันนี้</string>
-    <plurals name="money_borrowed_days">
-        <item quantity="other">คุณยืมเมื่อ %1$d วันก่อน</item>
-    </plurals>
-    <string name="money_line_owe">คุณต้องคืน %1$s</string>
-    <plurals name="money_more">
-        <item quantity="other">อีก %1$d รายการในดูทั้งหมด</item>
-    </plurals>
-    <string name="money_open_loans">เงินยืมที่ค้างอยู่</string>
-    <string name="money_none">ไม่มี</string>
-    <string name="money_none_loans">เงินที่คุณให้ยืมหรือยืมมาจะแสดงที่นี่</string>
     <string name="more_profile_title">โปรไฟล์ของคุณ</string>
     <string name="more_profile_open">เปิดโปรไฟล์ของคุณ</string>
     <string name="more_profile_open_named">เปิดโปรไฟล์ของคุณ %1$s</string>

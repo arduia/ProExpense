@@ -98,18 +98,16 @@ import com.arduia.expense.ui.home.HomeDeleteRecordDialog
 import com.arduia.expense.ui.home.HomeDeletedToast
 import com.arduia.expense.ui.home.HomeInputs
 import com.arduia.expense.ui.home.HomeModelBuilder
-import com.arduia.expense.ui.home.HomeMoneySheetHost
 import com.arduia.expense.ui.home.HomePageActions
 import com.arduia.expense.ui.home.HomeRowActions
-import com.arduia.expense.ui.home.HomeSheetClosesOnLock
 import com.arduia.expense.ui.home.HomeShell
 import com.arduia.expense.ui.home.HomeSkippedToast
 import com.arduia.expense.ui.home.HomeView
 import com.arduia.expense.ui.home.HomeWeekActions
 import com.arduia.expense.ui.home.HomeWeekControl
-import com.arduia.expense.ui.home.MoneySheetActions
 import com.arduia.expense.ui.home.QuickAccessScreen
 import com.arduia.expense.ui.home.ReadState
+import com.arduia.expense.ui.home.WeekMenuClosesOnLock
 import com.arduia.expense.ui.home.isRetrying
 import com.arduia.expense.ui.home.lateLoanIds
 import com.arduia.expense.ui.home.rememberHomeCaptureController
@@ -545,6 +543,10 @@ fun ExpenseApp(
             homeWeekEntryId = null
         }
     }
+    val openLoans = {
+        homeHost.sawLateLoans(lateLoanIds(peopleLedger, homeNow))
+        shellStack.open(ShellRoute.Loan)
+    }
     val recordLoan = {
         loanStartWithAdd = true
         shellStack.open(ShellRoute.Loan)
@@ -645,7 +647,7 @@ fun ExpenseApp(
             override fun onShortcut(shortcut: HomeShortcut) {
                 when (shortcut) {
                     HomeShortcut.Reports -> shellStack.open(ShellRoute.Reports)
-                    HomeShortcut.Debt -> homeHost.isLoanSheetOpen = true
+                    HomeShortcut.Debt -> openLoans()
                     HomeShortcut.Split -> {
                         sharedCostStartAtNewSplit = true
                         shellStack.open(ShellRoute.SharedCosts)
@@ -667,28 +669,6 @@ fun ExpenseApp(
             override fun onCustomize() = shellStack.open(ShellRoute.CustomizeHome)
 
             override fun onLogFirstExpense() = shellStack.open(ShellRoute.QuickLog)
-        }
-    val moneySheetActions =
-        object : MoneySheetActions {
-            override fun onClose() {
-                homeHost.isLoanSheetOpen = false
-            }
-
-            override fun onSeeAll() {
-                onClose()
-                shellStack.open(ShellRoute.Loan)
-            }
-
-            override fun onPerson(personKey: String) {
-                onClose()
-                peopleInitialKey = personKey
-                shellStack.open(ShellRoute.People)
-            }
-
-            override fun onAdd() {
-                onClose()
-                recordLoan()
-            }
         }
     // The same actions as on Home, for any entry the Journal lists.
     val journalEntryActions =
@@ -798,7 +778,7 @@ fun ExpenseApp(
             unlocked = unlocked,
         )
     val motion = ProExpenseTheme.motion
-    HomeSheetClosesOnLock(homeHost, gate)
+    WeekMenuClosesOnLock(homeHost, gate)
 
     // REQ-PRD-1 R10/R24: a widget tap starts its capture only once the shell is unlocked and the model
     // status is known; a removed model opens On-device AI instead.
@@ -1037,7 +1017,7 @@ fun ExpenseApp(
                                                 selectedTab = tab,
                                                 onTabSelected = onTabSelected,
                                                 onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                                onLoanClick = { shellStack.open(ShellRoute.Loan) },
+                                                onLoanClick = openLoans,
                                                 onSharedClick = { shellStack.open(ShellRoute.SharedCosts) },
                                                 onPeopleClick = {
                                                     peopleInitialKey = null
@@ -1352,13 +1332,6 @@ fun ExpenseApp(
                 target = homeDeleteTarget,
                 onConfirm = { homeCapture.confirmDelete(it) },
                 onDismiss = { homeCapture.dismissDelete() },
-            )
-            HomeMoneySheetHost(
-                host = homeHost,
-                ledger = peopleLedger,
-                homeCurrency = CurrencyCode(homeCurrencyCode),
-                now = homeNow,
-                actions = moneySheetActions,
             )
             CaptureHost(
                 mode = captureMode,

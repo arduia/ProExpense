@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.HomeShortcut
+import com.arduia.expense.feature.loan.ui.LOAN_LIST_TAG
 import com.arduia.expense.storage.ProExpenseStorage
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.WAIT_MILLIS
@@ -83,25 +85,31 @@ class HomeInTheWholeAppTest : WholeAppTest() {
         rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithText("Due today").fetchSemanticsNodes().isEmpty() }
     }
 
+    // US-HOME-11 Scenarios 1 and 5: the screen, no sheet; both backs go Home, which shows no name.
     @Test
-    fun loan_opensTheSheet_thenTheFriend_andBackIsHomeWithoutANameOnIt() {
+    fun loans_opensTheScreen_clearsTheDot_andBackIsHomeWithoutANameOnIt() {
         val lent = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -40) }
         openHome {
             financeRecordRepository.upsert(testRecord("groceries", 1_420, Calendar.getInstance()))
             loanRepository.upsert(testLoan("loan", "Dewi", time = lent))
         }
-        rule.waitUntilExactlyOneExists(hasTestTag(shortcutPillTag(HomeShortcut.Debt.name)), WAIT_MILLIS)
-        rule.onAllNodesWithText("Dewi").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        val dot = "Loans, one is late"
+        rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithContentDescription(dot).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(rule.onAllNodesWithText("Dewi").fetchSemanticsNodes().isEmpty())
+        val onScreenBack = {
+            rule.onNodeWithContentDescription("Back").performClick()
+            rule.waitForIdle()
+        }
 
-        rule.onNodeWithTag(shortcutPillTag(HomeShortcut.Debt.name)).performClick()
-        waitFor("Dewi")
-        rule.onNodeWithText("Dewi").performClick()
-        rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithText("Record a loan").fetchSemanticsNodes().isEmpty() }
-        waitFor("Dewi")
-
-        back()
-        rule.waitUntilExactlyOneExists(hasTestTag("home_list"), WAIT_MILLIS)
-        rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithText("Dewi").fetchSemanticsNodes().isEmpty() }
+        listOf(onScreenBack, ::back).forEach { goBack ->
+            rule.onNodeWithTag(shortcutPillTag(HomeShortcut.Debt.name)).performClick()
+            waitFor("Dewi")
+            rule.onNodeWithTag(LOAN_LIST_TAG).assertIsDisplayed()
+            goBack()
+            rule.waitUntilExactlyOneExists(hasTestTag("home_list"), WAIT_MILLIS)
+            rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithText("Dewi").fetchSemanticsNodes().isEmpty() }
+            assertTrue(rule.onAllNodesWithContentDescription(dot).fetchSemanticsNodes().isEmpty())
+        }
     }
 
     // US-HOME-11 Scenario 8: no sheet in between, and both backs return to Home.
@@ -117,7 +125,6 @@ class HomeInTheWholeAppTest : WholeAppTest() {
             rule.onNodeWithTag(shortcutPillTag(HomeShortcut.Split.name)).performClick()
             waitFor("Next")
             rule.onNodeWithText("PEOPLE").assertIsDisplayed()
-            rule.onNodeWithTag("money_sheet").assertDoesNotExist()
             goBack()
             rule.waitUntilExactlyOneExists(hasTestTag("home_list"), WAIT_MILLIS)
             rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithText("Next").fetchSemanticsNodes().isEmpty() }

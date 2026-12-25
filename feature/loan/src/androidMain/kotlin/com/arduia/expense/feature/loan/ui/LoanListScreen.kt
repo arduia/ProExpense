@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.loan.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,8 +37,10 @@ import com.arduia.expense.feature.loan.ui.preview.LoanRecordUi
 import com.arduia.expense.feature.loan.ui.preview.LoanSide
 import com.arduia.expense.feature.loan.ui.preview.previewLoanLent
 import com.arduia.expense.feature.loan.ui.preview.previewLoanLoading
+import com.arduia.expense.feature.loan.ui.preview.previewLoanNone
 import com.arduia.expense.feature.loan.ui.preview.previewLoanOwe
 import com.arduia.expense.feature.loan.ui.preview.previewLoanSettled
+import com.arduia.expense.ui.design.EmptyStateContent
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProHeaderAddButton
 import com.arduia.expense.ui.design.SegmentedToggle
@@ -46,6 +50,9 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.centeredGlyph
 
+const val LOAN_LIST_TAG = "loan_list"
+const val LOAN_EMPTY_TAG = "loan_empty"
+
 @Composable
 fun LoanListScreen(
     state: LoanListUiState,
@@ -54,6 +61,7 @@ fun LoanListScreen(
     onRecordClick: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    scrollState: ScrollState = rememberScrollState(),
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -62,6 +70,7 @@ fun LoanListScreen(
         modifier =
             modifier
                 .fillMaxSize()
+                .testTag(LOAN_LIST_TAG)
                 .background(colors.paper)
                 .statusBarsPadding()
                 .navigationBarsPadding(),
@@ -92,38 +101,63 @@ fun LoanListScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .padding(horizontal = dimens.screenPadding)
                     .padding(top = dimens.space16, bottom = dimens.space24),
             verticalArrangement = Arrangement.spacedBy(dimens.space16),
         ) {
             // Loans load asynchronously after first composition — without this check, the summary
             // card would briefly show "$0 · 0 active" before real data has had a chance to load.
-            if (!state.isLoading) {
-                LoanSummaryCard(state = state)
-
-                if (state.active.isNotEmpty()) {
-                    LoanSection(label = stringResource(R.string.loan_section_active)) {
-                        LoanRecordGroup(
-                            records = state.active,
-                            side = state.side,
-                            onRecordClick = onRecordClick,
-                        )
-                    }
-                }
-
-                if (state.settled.isNotEmpty()) {
-                    LoanSection(label = stringResource(R.string.loan_section_settled)) {
-                        LoanRecordGroup(
-                            records = state.settled,
-                            side = state.side,
-                            onRecordClick = onRecordClick,
-                        )
-                    }
-                }
+            if (!state.isLoading && state.hasNone) {
+                LoanSideEmpty(side = state.side, onAddRecord = onAddRecord)
+            } else if (!state.isLoading) {
+                LoanRecords(state = state, onRecordClick = onRecordClick)
             }
         }
     }
+}
+
+@Composable
+private fun LoanRecords(
+    state: LoanListUiState,
+    onRecordClick: (String) -> Unit,
+) {
+    LoanSummaryCard(state = state)
+
+    if (state.active.isNotEmpty()) {
+        LoanSection(label = stringResource(R.string.loan_section_active)) {
+            LoanRecordGroup(
+                records = state.active,
+                side = state.side,
+                onRecordClick = onRecordClick,
+            )
+        }
+    }
+
+    if (state.settled.isNotEmpty()) {
+        LoanSection(label = stringResource(R.string.loan_section_settled)) {
+            LoanRecordGroup(
+                records = state.settled,
+                side = state.side,
+                onRecordClick = onRecordClick,
+            )
+        }
+    }
+}
+
+/** Only this side is empty, so it speaks of this side alone (REQ-LOAN-1 R13). */
+@Composable
+private fun LoanSideEmpty(
+    side: LoanSide,
+    onAddRecord: () -> Unit,
+) {
+    EmptyStateContent(
+        title = stringResource(if (side == LoanSide.Lent) R.string.loan_none_lent else R.string.loan_none_owe),
+        subtitle = stringResource(R.string.loan_none_line),
+        actionLabel = stringResource(R.string.loan_add_title),
+        onActionClick = onAddRecord,
+        modifier = Modifier.fillMaxWidth().testTag(LOAN_EMPTY_TAG).padding(top = ProExpenseTheme.dimensions.space32),
+    )
 }
 
 @Composable
@@ -430,5 +464,18 @@ private fun LoanListSettledPreview() {
             onRecordClick = {},
             onBack = {},
         )
+    }
+}
+
+@Preview(
+    name = "Loans — nothing on this side",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun LoanListNonePreview() {
+    ProExpenseTheme {
+        LoanListScreen(previewLoanNone, onSideSelected = {}, onAddRecord = {}, onRecordClick = {}, onBack = {})
     }
 }

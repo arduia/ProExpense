@@ -69,9 +69,67 @@ MVP has no reminder system.
 
 * It shows person, amount, dates, status, note, and any linked expense reference.
 
+### Scenario 3 — The form is a screen (REQ-LOAN-1 R12)
+
+**Given**
+
+* I am on Loans or on a loan.
+
+**When**
+
+* I tap **New loan** or **Edit**.
+
+**Then**
+
+* A full-screen form opens with **Save record** always in view. Back, on screen or by gesture, returns to where I came from and saves nothing.
+
+### Scenario 4 — Opened from Home's Record a loan
+
+**Given**
+
+* I tapped the **Record a loan** shortcut.
+
+**When**
+
+* I go back without saving.
+
+**Then**
+
+* I am on Home again; the list never shows in between.
+
+### Scenario 5 — Saved once
+
+**Given**
+
+* A filled-in form.
+
+**When**
+
+* I tap **Save record** twice quickly.
+
+**Then**
+
+* One loan is saved and the list shows the side it is on.
+
+### Scenario 6 — Editing keeps the side
+
+**Given**
+
+* I edit a loan.
+
+**When**
+
+* The form opens.
+
+**Then**
+
+* It names the side (I Lent or I Owe), offers no switch, and shows the day the loan was recorded.
+
 ---
 
 ## Functional Requirements
+
+* [x] What is typed on the form survives turning the phone.
 
 * [ ] Person name is required, ≤ 30 chars.
 * [ ] Amount is required and must be > $0.

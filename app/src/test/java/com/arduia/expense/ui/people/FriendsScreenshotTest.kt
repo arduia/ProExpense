@@ -15,7 +15,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Density
 import com.arduia.expense.feature.loan.R
-import com.arduia.expense.feature.loan.ui.LoanAddSheetContent
+import com.arduia.expense.feature.loan.ui.LoanFormActions
+import com.arduia.expense.feature.loan.ui.LoanFormScreen
 import com.arduia.expense.feature.loan.ui.LoanFriendFieldState
 import com.arduia.expense.feature.loan.ui.people.ContactInfoSheet
 import com.arduia.expense.feature.loan.ui.people.FriendEditScreen
@@ -233,17 +234,9 @@ class FriendsScreenshotTest {
         person: String,
         field: LoanFriendFieldState,
     ) = capture {
-        LoanAddSheetContent(
+        LoanFormScreen(
             form = previewLoanAddLent.copy(person = person),
-            onSideSelected = {},
-            onPersonChange = {},
-            onAmountChange = {},
-            onPickDate = {},
-            onPickDue = {},
-            onNoteChange = {},
-            onRecordAsTransactionChange = {},
-            onSave = {},
-            modifier = Modifier.padding(ProExpenseTheme.dimensions.space18),
+            actions = LoanFormActions(),
             friendField = field,
         )
     }

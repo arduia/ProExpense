@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
-import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.HomeShortcut
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.shortcutPillTag
@@ -46,13 +45,10 @@ class HomeNavigationTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private val now = at(25)
-
     private fun host() =
         HomeHost(
             HomeLayoutStore(rule.activity),
             mutableStateOf<String?>(null),
-            mutableStateOf(false),
         )
 
     private val stack = ShellBackStack()
@@ -63,23 +59,11 @@ class HomeNavigationTest {
             override fun onShortcut(shortcut: HomeShortcut) {
                 when (shortcut) {
                     HomeShortcut.Friends -> stack.open(ShellRoute.People)
-                    else -> home.isLoanSheetOpen = true
+                    else -> stack.open(ShellRoute.Loan)
                 }
             }
 
             override fun onCustomize() = stack.open(ShellRoute.CustomizeHome)
-        }
-
-    private val sheetActions =
-        object : MoneySheetActions {
-            override fun onClose() {
-                home.isLoanSheetOpen = false
-            }
-
-            override fun onPerson(personKey: String) {
-                onClose()
-                stack.open(ShellRoute.Person(personKey))
-            }
         }
 
     /** The routes as ExpenseApp wires them. */
@@ -106,7 +90,6 @@ class HomeNavigationTest {
                         else -> androidx.compose.material3.Text(route.id)
                     }
                 }
-                HomeMoneySheetHost(home, ledgerOf(testLoan("a", "Dewi")), CurrencyCode("USD"), now, sheetActions)
             }
         }
         rule.waitForIdle()
@@ -175,14 +158,14 @@ class HomeNavigationTest {
         assertEquals(lefts.sorted(), lefts)
     }
 
+    // US-HOME-11 Scenario 1
     @Test
-    fun sheet_backClosesItOverHome() {
+    fun loansShortcut_opensTheLoansScreen_andBackReturnsToHome() {
         render()
         rule.onNodeWithTag(shortcutPillTag("Debt")).performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("money_sheet").assertExists()
+        assertEquals(listOf(ShellRoute.Tabs, ShellRoute.Loan), stack.entries.toList())
         systemBack()
-        rule.onNodeWithTag("money_sheet").assertDoesNotExist()
         assertEquals(ShellRoute.Tabs, stack.top)
     }
 
@@ -194,19 +177,6 @@ class HomeNavigationTest {
         assertEquals(listOf(ShellRoute.Tabs, ShellRoute.People), stack.entries.toList())
         systemBack()
         assertEquals(ShellRoute.Tabs, stack.top)
-    }
-
-    @Test
-    fun personFromTheSheet_backReturnsToHomeWithoutTheSheet() {
-        render()
-        rule.onNodeWithTag(shortcutPillTag("Debt")).performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("money_person_dewi_OWED_TO_ME").performClick()
-        rule.waitForIdle()
-        assertEquals(ShellRoute.Person("dewi"), stack.top)
-        systemBack()
-        assertEquals(ShellRoute.Tabs, stack.top)
-        rule.onNodeWithTag("money_sheet").assertDoesNotExist()
     }
 
     private companion object {
