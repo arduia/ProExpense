@@ -398,3 +398,12 @@ Markers are on [week](../screenshots/screens/journal-week-annotated.png) · [scr
 | ⑫ | Search field | R1 · C15 | When typing stops for a moment → the whole Journal is searched; earlier results stay until then. "No matches" appears only after that. |
 | ⑬ | Recent searches | R5 · C8 | When a result is opened or search is pressed → the words are remembered: five at most, newest first, on this phone only, never exported or synced. Clear data removes them. |
 | ⑭ | Count and total | R4, R6 | Cover every match, not only those loaded. |
+
+## REQ-HIS-2 Amendment 1 — date spinner (draft, stage 2)
+
+> Replaces the seven fixed days and the week swipe of the week card. Images are added when the mockups are approved.
+
+- Seven days across the card under a fixed centre pill, the same pill and height as a chosen day. The card does not change size.
+- Pale centre (`primaryTint`, `primaryText`): the whole week is listed, or the spinner is ahead of the list. Solid centre (`primary`, `onPrimary`): only that day is listed.
+- Days after today are grey at half strength and cannot reach the centre.
+- States: opened, spinning, one day, whole past week, empty day, scrolled. All others are unchanged.

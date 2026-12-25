@@ -3,7 +3,7 @@
 > **Service:** `feature:history` · **Screens:** 05 Journal (week, search, filter), 06 Journal Detail (delete) · **Priority:** 🔴 Must (R1–R4) / 🟡 Should (R5–R12)
 > **Status:** ✅ Implemented (design option A4, compact week)
 > **Builds on:** REQ-HIS-1 (delivers its unbuilt R1, R2 dots, R5–R8 and R12), REQ-UI-3, REQ-UI-4, REQ-PRD-1 R3 · **Changes:** US-HIS-7 (delete rule, see R10)
-> **Amendment 1 — date spinner (R14–R18):** 📝 Proposed. Replaces the week swipe in R7 and REQ-UI-3 R1 for the Journal.
+> **Amendment 1 — date spinner (R14–R18):** ✅ Approved, option A (sideways spinner). Replaces the week swipe in R7 and REQ-UI-3 R1 for the Journal.
 
 ## Summary
 
