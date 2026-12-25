@@ -4,6 +4,7 @@
 > **Status:** 📝 Draft — derived from the canvas designs; awaiting review
 > **Renamed from:** REQ-DEBT-1 (the service was called Debt)
 > **Builds on:** US-LOAN-1…4, US-LOG-5, US-LOAN-2 (no due reminders)
+> **Amended by REQ-UI-6 (approved, not built yet):** the list header has a **New loan** button in place of the plus.
 
 ## Summary
 

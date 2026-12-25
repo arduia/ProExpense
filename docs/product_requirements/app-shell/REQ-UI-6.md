@@ -1,7 +1,7 @@
 # REQ-UI-6 — Everyday refinements: Home order, split icon, Loans button, budget editing, report loading
 
 > **Service:** `app`, `feature:loan`, `feature:reports`, `shared` · **Screens:** 03 Home, 03a Customize Home, 09 Loans, 10 Shared costs, 12 Reports, 13 More · **Priority:** 🟡 Should
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved
 
 ## Summary
 
@@ -47,7 +47,7 @@ not changed by accident, and a report that opens smoothly behind one calm loadin
 | R7 | Loans shall have a **New loan** button with a plus, in the same place, size, colour and shape as **New split**. From 150% text size both show only the plus, with the words read aloud. It opens the same sheet as today. |
 | R8 | With a budget set, the monthly budget screen shall show the amount and **Edit budget**, without a keypad. The amount changes only after Edit budget is tapped. |
 | R9 | Edit budget shall open the keypad with the current amount. **Save** stores it and returns to the first step with the new amount. Back, on screen or system, returns to the first step and changes nothing. Save is disabled at zero. |
-| R10 | With no budget, turning the switch on shall go straight to the keypad, because there is nothing to protect. Back then leaves the budget off. Turning the switch off removes the budget at once, as today. |
+| R10 | The first budget is entered directly, because there is nothing to protect: with no budget the screen shall open on the keypad, titled **Set a budget**, and turning the switch on shall do the same. Back from there leaves the budget off. Once a budget is saved, every later change takes the two steps of R8 and R9. Turning the switch off removes the budget at once, as today. |
 | R11 | Reports shall show one loading state from its first frame: the title, a turning ring, "Loading your report" and the dates. Chips, tabs, grey shapes and Download are not shown yet, and no overlay follows. |
 | R12 | Reading and drawing the report shall start after the screen has finished sliding in. The finished page then replaces the loading state in one step, with a short fade. The loading state stays at least 0.3 seconds. |
 | R13 | Coming back to an open report from an entry shall show the page as it was, with no loading state. |
@@ -71,18 +71,22 @@ not changed by accident, and a report that opens smoothly behind one calm loadin
 | C13 | Edit budget, 2750, Save | First step shows $2,750; Home uses it | R9 |
 | C14 | Edit budget, type, Back | First step still shows $2,500 | R9 |
 | C15 | Amount cleared to zero | Save disabled | R9 |
-| C16 | No budget; switch on | Keypad at once; Back leaves the switch off | R10 |
+| C16 | No budget; opened from Home, More or Reports | Keypad at once; Save shows the first step with the amount; Back leaves with the budget off | R10 |
 | C17 | Reports opened with data ready at once | Ring first, for at least 0.3 s, then the whole page | R11, R12 |
 | C18 | Reports opened, nothing logged yet | Ring, then the first-use message; never a page of zeros | R11 |
 | C19 | Reading fails | Ring, then the error with Try again; Try again shows the ring | R11 |
 | C20 | Back while loading | Leaves Reports | R11 |
 | C21 | Entry opened from a report, then Back | Page as left, no ring | R13 |
+| C22 | Budget switched off, then on again | Keypad at once; Back returns to the switch, off | R10 |
+| C23 | The budget cannot be saved | The keypad stays with the typed amount and a message says so; the old budget is kept | R9 |
+| C24 | Screen opened before the saved budget is known | No keypad and no "off" switch until it is known | R8, R10 |
 
 ## Wording
 
 | English | Meaning to the person | th | my |
 |---------|-----------------------|----|----|
 | New loan | Record money lent or borrowed | การยืมใหม่ | ချေးငွေအသစ် |
+| Couldn’t save your budget. Try again. | Nothing was changed; it is safe to try again | บันทึกงบประมาณไม่สำเร็จ ลองอีกครั้ง | ဘတ်ဂျက်ကို မသိမ်းနိုင်ပါ။ ထပ်ကြိုးစားပါ။ |
 | Edit budget | Change this month's limit, on purpose | แก้ไขงบประมาณ | ဘတ်ဂျက် ပြင်ရန် |
 
 Thai and Burmese follow the words the app already uses for loans and budget; they need a native reader's review.
@@ -106,7 +110,7 @@ Thai and Burmese follow the words the app already uses for loans and budget; the
 
 - **Screens:** 03, 03a, 09, 10, 12, 13 · **Modules:** `core:domain`, `shared`, `app`, `feature:loan`, `feature:sharedcost`, `feature:reports`
 - **Other requirements:** amends REQ-HOME-4 (R16, R20, R24), REQ-LOAN-1 (list header), REQ-MORE-1 (budget screen), REQ-REP-2 (R26 on opening)
-- **Design:** needed · approved option: —
+- **Design:** needed · approved option: **A** (sideways split icon, the budget keypad as its own step, one ring while Reports opens)
 - **Stage 3 (technical design):** needed — `HomeLayout` and its saved values are shared, `MoreBudgetScreen` has two hosts, and the Reports state holder changes
 
 ## Assumptions & sources
@@ -114,13 +118,14 @@ Thai and Burmese follow the words the app already uses for loans and budget; the
 | Assumption | Source |
 |------------|--------|
 | "My month" in the request is the label on Home's main card; the week chart has no month view | `home_card_my_month`, REQ-HOME-4 R3 |
+| The first budget is typed directly; only changing a saved one takes two steps | Confirmed by the requester at approval |
 | "Editing budget" is the monthly budget; plan budgets already have two steps | `MoreBudgetScreen`, `TripBudgetSheetContent` |
 | "Junk UI" is stutter and flashing while the report opens | request; `ReportsStateHolder` |
 
-## Open questions
+## Settled questions
 
-| Question | Proposed default |
-|----------|------------------|
+| Question | Answer |
+|----------|--------|
 | Should people who already use the app get the new order and My month? | Yes, once, unless they arranged Home themselves (R4, R5) |
 | Remove Automatic from Customize Home? | Yes: it does the same as Current plan (R4) |
 | After Save, stay on the budget or close the screen? | Stay, so the new amount is seen (R9) |

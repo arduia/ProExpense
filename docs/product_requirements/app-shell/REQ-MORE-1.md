@@ -3,6 +3,7 @@
 > **Service:** `app` (More) · **Screens:** 13 More (hub, Currency, Language, Theme, Google Drive Sync, Import picked, Clear data) · **Priority:** 🔴 Must
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review
 > **Builds on:** US-MORE-1…4, REQ-NOTIF-1/2 (Notifications toggle), US-AUTH-1/6 (PIN), US-SYNC-1…7, US-IE-1/2
+> **Amended by REQ-UI-6 (approved, not built yet):** a saved monthly budget is changed in two steps (Q4).
 
 ## Summary
 
