@@ -1,9 +1,10 @@
 {
   "title": "Split a bill in two steps, with friends one tap away",
-  "summary": "Splitting a bill takes two steps instead of three. First the total and how many people, then one page with everything else and Save. Friends saved in the app can be added with one tap on that page, in a list, or while editing a person.",
+  "summary": "Split on Home opens a new split at once. Splitting a bill takes two steps instead of three. First the total and how many people, then one page with everything else and Save. Friends saved in the app can be added with one tap on that page, in a list, or while editing a person.",
   "overview": {
     "not_included": "No change to what is stored, exported or sent. Friends are not managed from here.",
     "key_points": [
+      "Split on Home starts a new split directly; the small sheet with open shares is gone. Open shares stay in Friends and in More, Shared Costs.",
       "Number of people is chosen beside the total, with the same card on both steps.",
       "Everything the old summary offered is on the second step, including who paid and who paid back.",
       "Friends appear with their pictures; one tap adds them.",
@@ -18,6 +19,7 @@
   },
   "impact": [
     "A new shared row of friend pictures can be reused by other screens.",
+    "Home shows open loans in its Debt sheet only; nothing on Home lists open shares any more.",
     "Journal, Home, voice and archive open the same details page as before, through the same entry."
   ],
   "security": {
@@ -73,6 +75,12 @@
         "title": "Saved splits",
         "change": "updated",
         "source": "docs/user_stories/sharedcost/US-SHC-5.md"
+      },
+      {
+        "id": "US-HOME-11",
+        "title": "See what is owed, and start a split, from Home",
+        "change": "updated",
+        "source": "docs/user_stories/app-shell/US-HOME-11.md"
       }
     ],
     "scenarios": [
@@ -219,6 +227,33 @@
           "SplitTwoStepFlowTest.backFromEdit_showsStored",
           "SplitTwoStepFlowTest.restartWhileEditing_updatesTheSameSplit",
           "SharedCostEditNavigationTest"
+        ]
+      },
+      {
+        "id": "US-HOME-11 / Scenario 8",
+        "scenario": "Split starts at once",
+        "verifies": "Tapping Split on Home opens a new split with no sheet; both backs return to Home.",
+        "status": "pass",
+        "tests": [
+          "HomeInTheWholeAppTest.split_opensANewSplit_andBackIsHome"
+        ]
+      },
+      {
+        "id": "US-HOME-11 / Scenario 5",
+        "scenario": "A late loan",
+        "verifies": "Opening the Debt sheet clears the dot.",
+        "status": "pass",
+        "tests": [
+          "DebtDotTest"
+        ]
+      },
+      {
+        "id": "US-HOME-11 / Scenario 7",
+        "scenario": "Locked",
+        "verifies": "Locking closes the Debt sheet and it stays closed.",
+        "status": "pass",
+        "tests": [
+          "HomeSheetLockTest"
         ]
       }
     ]
@@ -470,15 +505,70 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.catalog.UiCatalogScreenshotTest.catalog_index.png": {
       "screen": "Screen catalog (developer only)",
-      "description": "Lists the new split screens instead of the old ones."
+      "description": "Lists the new split screens; the old ones and the Split sheet are gone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access*.png": {
+      "screen": "Quick access",
+      "description": "The line under Split says Split a bill, because it starts one now."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.split*.png": {
+      "screen": "Split sheet on Home",
+      "description": "Removed: Split opens a new split directly."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt_rtl.png": {
+      "screen": "Debt sheet on Home",
+      "description": "Debt sheet in a right-to-left language."
     }
   },
   "files": {
+    "app/detekt-baseline-DevDebug.xml": {
+      "critical": true,
+      "review": "Only changed signatures of the Debt sheet; the list got shorter."
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "critical": true,
+      "review": "Only changed signatures of the Debt sheet; the list got shorter."
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "critical": true,
+      "review": "Only changed signatures of the Debt sheet; the list got shorter."
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "critical": true,
+      "review": "Only changed signatures of the Debt sheet; the list got shorter."
+    },
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Only changed signatures of the Debt sheet; the list got shorter."
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "The Split shortcut opens the split page in new-split mode; back returns to Home."
+    },
     "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeHost.kt": {
+      "critical": true,
+      "review": "The open sheet is now a yes/no for Debt; it must still close when the app locks."
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/MoneySheet.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/MoneySheetDates.kt": {},
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/ui/home/DebtDotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeInTheWholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeSheetLockTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/MoneySheetScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/MoneySheetTransitionTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostAmountEditSyncTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostCustomSplitSaveTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostEditNavigationTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostNameEditingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostsHeaderTilesTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostsScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitFlowRobot.kt": {},
     "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitFriendsTest.kt": {},
@@ -490,10 +580,20 @@
     "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.archived.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.archived_dark.png": {},
     "design-system-spec/screens/10-shared-costs.md": {},
+    "design-system-spec/screens/27-home-for-each-person.md": {},
+    "design-system-spec/screenshots/screens/27-sheet-split-dark.png": {},
+    "design-system-spec/screenshots/screens/27-sheet-split-empty-dark.png": {},
+    "design-system-spec/screenshots/screens/27-sheet-split-empty-light.png": {},
+    "design-system-spec/screenshots/screens/27-sheet-split-light.png": {},
+    "docs/product_requirements/app-shell/REQ-HOME-4.md": {},
     "docs/product_requirements/sharedcost/REQ-SHC-1.md": {},
     "docs/product_requirements/sharedcost/index.md": {},
+    "docs/technical_designs/app-shell/TD-HOME-5.md": {},
     "docs/technical_designs/sharedcost/TD-SHC-2.md": {},
     "docs/technical_designs/sharedcost/index.md": {},
+    "docs/user_stories/app-shell/US-HOME-10.md": {},
+    "docs/user_stories/app-shell/US-HOME-11.md": {},
+    "docs/user_stories/app-shell/US-HOME-4.md": {},
     "docs/user_stories/sharedcost/US-SHC-1.md": {},
     "docs/user_stories/sharedcost/US-SHC-2.md": {},
     "docs/user_stories/sharedcost/US-SHC-3.md": {},
@@ -538,7 +638,8 @@
     },
     "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsHistoryScreen.kt": {
       "resolved": [
-        "New split was 36dp high; it is 44dp now, like the icon beside it."
+        "New split was 36dp high; it is 44dp now, like the icon beside it.",
+        "The back button was read out as More even when it led to Home; it says Back now."
       ]
     },
     "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsInputScreen.kt": {
@@ -594,6 +695,7 @@
     "shared/src/androidMain/res/drawable/ic_user_plus.xml": {},
     "design-system-spec/screenshots/screens/10-split-*.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.*.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.*.png": {}
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.*.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.*.png": {}
   }
 }
