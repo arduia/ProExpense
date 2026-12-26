@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.reports
 
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.ui.design.DateSpan
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -82,9 +83,9 @@ class ReportPeriodTest {
     @Test
     fun chipsNameTheirPeriods() {
         val today = day("2026-05-31")
-        assertEquals(span("2026-05-31", "2026-06-06"), ReportChip.ThisWeek.periodFor(today, SUNDAY).span)
-        assertEquals(span("2026-05-01", "2026-05-31"), ReportChip.ThisMonth.periodFor(today, SUNDAY).span)
-        assertEquals(span("2026-04-01", "2026-04-30"), ReportChip.LastMonth.periodFor(today, SUNDAY).span)
-        assertEquals(span("2026-01-01", "2026-12-31"), ReportChip.ThisYear.periodFor(today, SUNDAY).span)
+        assertEquals(span("2026-05-31", "2026-06-06"), ReportChip.ThisWeek.periodFor(today, CalendarStart(SUNDAY)).span)
+        assertEquals(span("2026-05-01", "2026-05-31"), ReportChip.ThisMonth.periodFor(today, CalendarStart(SUNDAY)).span)
+        assertEquals(span("2026-04-01", "2026-04-30"), ReportChip.LastMonth.periodFor(today, CalendarStart(SUNDAY)).span)
+        assertEquals(span("2026-01-01", "2026-12-31"), ReportChip.ThisYear.periodFor(today, CalendarStart(SUNDAY)).span)
     }
 }

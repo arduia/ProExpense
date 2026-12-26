@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.shared.R
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -94,7 +95,7 @@ fun DateRangePickerSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     today: LocalDate = remember(visible) { Clock.System.todayIn(TimeZone.currentSystemDefault()) },
-    firstDayOfWeek: Int = remember { regionFirstDayOfWeek() },
+    calendarStart: CalendarStart = LocalCalendarStart.current,
 ) {
     // Composed only while open, so it registers after the form beneath and closes the picker first.
     if (visible) BackHandler(onBack = onDismiss)
@@ -126,7 +127,7 @@ fun DateRangePickerSheet(
             initial = initial,
             kind = kind,
             today = today,
-            firstDayOfWeek = firstDayOfWeek,
+            calendarStart = calendarStart,
             onUse = {
                 onUse(it)
                 onDismiss()
@@ -140,7 +141,7 @@ private fun DateRangePickerContent(
     initial: DateSpan?,
     kind: DateRangeKind,
     today: LocalDate,
-    firstDayOfWeek: Int,
+    calendarStart: CalendarStart,
     onUse: (DateSpan) -> Unit,
 ) {
     val dimens = ProExpenseTheme.dimensions
@@ -194,6 +195,7 @@ private fun DateRangePickerContent(
                     presets = kind.presets,
                     span = selection.span,
                     today = today,
+                    calendarStart = calendarStart,
                     onPick = { span ->
                         selection = DateRangeSelection.of(span)
                         showMonth(MonthLayout.pageOf(kind.focusDay(span, today)))
@@ -205,13 +207,13 @@ private fun DateRangePickerContent(
                     canGoForward = pagerState.currentPage < MonthLayout.PAGE_COUNT - 1,
                     onStep = { showMonth(pagerState.targetPage + it) },
                 )
-                WeekdayRow(firstDayOfWeek, text, Modifier.padding(horizontal = dimens.space20))
+                WeekdayRow(calendarStart.firstDayOfWeek, text, Modifier.padding(horizontal = dimens.space20))
                 HorizontalPager(state = pagerState, modifier = Modifier.heightIn(min = MonthGridHeight)) { page ->
                     MonthGrid(
                         page = page,
                         span = selection.span,
                         today = today,
-                        firstDayOfWeek = firstDayOfWeek,
+                        firstDayOfWeek = calendarStart.firstDayOfWeek,
                         text = text,
                         onDayClick = { day ->
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -244,7 +246,7 @@ fun ProDateRangeCalendar(
     allowed: DateSpan,
     today: LocalDate,
     modifier: Modifier = Modifier,
-    firstDayOfWeek: Int = remember { regionFirstDayOfWeek() },
+    firstDayOfWeek: Int = LocalCalendarStart.current.firstDayOfWeek,
     /** Zero inside a container that already keeps the margin, so days stay wide enough to tap. */
     inset: Dp = ProExpenseTheme.dimensions.space20,
     /** Smaller than [inset] where the days would otherwise be too narrow to tap. */
@@ -405,6 +407,7 @@ private fun PresetChips(
     presets: List<DateRangePreset>,
     span: DateSpan,
     today: LocalDate,
+    calendarStart: CalendarStart,
     onPick: (DateSpan) -> Unit,
 ) {
     val dimens = ProExpenseTheme.dimensions
@@ -419,7 +422,7 @@ private fun PresetChips(
                 .padding(horizontal = dimens.space20),
     ) {
         presets.forEach { preset ->
-            val range = preset.rangeFor(today)
+            val range = preset.rangeFor(today, calendarStart)
             FilterChip(
                 label = stringResource(preset.label),
                 selected = range == span,

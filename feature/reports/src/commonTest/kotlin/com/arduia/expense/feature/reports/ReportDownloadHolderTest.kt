@@ -1,5 +1,10 @@
 package com.arduia.expense.feature.reports
 
+import com.arduia.expense.date.CalendarStart
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -12,10 +17,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /** The builder while it is open: every state between a change and its settled content (REQ-REP-2 R15–R22). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -48,7 +49,7 @@ class ReportDownloadHolderTest {
         private val idleMaker = ReportMaker(NoFiles, { file, _ -> file })
         private val slow = StandardTestDispatcher(test.testScheduler)
         private val scope = CoroutineScope(UnconfinedTestDispatcher(test.testScheduler))
-        val holder = ReportDownloadHolder(scope, inputs, choices, SUNDAY, idleMaker, worker = slow)
+        val holder = ReportDownloadHolder(scope, inputs, choices, { CalendarStart(SUNDAY) }, idleMaker, worker = slow)
         val seen = mutableListOf<DownloadUiState?>()
         val state get() = checkNotNull(holder.state.value)
 

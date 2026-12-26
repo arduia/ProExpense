@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.reports
 
 import com.arduia.expense.data.Result
+import com.arduia.expense.date.CalendarStart
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,7 +57,7 @@ class ReportDownloadHolder(
     private val scope: CoroutineScope,
     private val inputs: Flow<ReportInputs>,
     private val choices: ReportChoicesStore,
-    private val firstDayOfWeek: Int,
+    private val calendarStart: () -> CalendarStart,
     private val maker: ReportMaker,
     private val worker: CoroutineDispatcher = Dispatchers.Default,
 ) {
@@ -76,7 +77,7 @@ class ReportDownloadHolder(
                 combine(inputs, asked, ::Pair).collectLatest { (from, wanted) ->
                     val (dates, options) = wanted
                     val content = withContext(worker) { from.downloadContent(dates, options) }
-                    val offered = withContext(worker) { from.dates(firstDayOfWeek) }
+                    val offered = withContext(worker) { from.dates(calendarStart()) }
                     val now = form.value ?: return@collectLatest
                     _state.update { shown ->
                         shown?.copy(form = now, content = content, dates = offered) ?: DownloadUiState(now, content, offered)

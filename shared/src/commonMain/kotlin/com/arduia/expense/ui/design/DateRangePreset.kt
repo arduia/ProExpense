@@ -1,5 +1,6 @@
 package com.arduia.expense.ui.design
 
+import com.arduia.expense.date.CalendarStart
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
@@ -14,11 +15,6 @@ private const val LAST_DAY_OF_DECEMBER = 31
 
 private fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.DAY)
 
-private fun monthSpan(first: LocalDate): DateSpan {
-    val nextMonth = first.plus(1, DateTimeUnit.MONTH)
-    return DateSpan(first, nextMonth.minus(1, DateTimeUnit.DAY))
-}
-
 /** One-tap ranges of the date range picker (REQ-UI-4 R6). */
 enum class DateRangePreset {
     Today,
@@ -31,15 +27,18 @@ enum class DateRangePreset {
     ThisYear,
     ;
 
-    fun rangeFor(today: LocalDate): DateSpan =
+    fun rangeFor(
+        today: LocalDate,
+        calendarStart: CalendarStart,
+    ): DateSpan =
         when (this) {
             Today -> DateSpan(today, today)
             ThisWeekend -> thisWeekend(today)
             NextWeekend -> thisWeekend(today).end.let { DateSpan(it.plusDays(SATURDAY), it.plusDays(DAYS_PER_WEEK)) }
             Next7Days -> DateSpan(today, today.plusDays(DAYS_AROUND_TODAY))
             Last7Days -> DateSpan(today.plusDays(-DAYS_AROUND_TODAY), today)
-            ThisMonth -> monthSpan(LocalDate(today.year, today.monthNumber, 1))
-            LastMonth -> monthSpan(LocalDate(today.year, today.monthNumber, 1).minus(1, DateTimeUnit.MONTH))
+            ThisMonth -> calendarStart.month(today)
+            LastMonth -> calendarStart.month(calendarStart.month(today).start.minus(1, DateTimeUnit.DAY))
             ThisYear -> DateSpan(LocalDate(today.year, 1, 1), LocalDate(today.year, DECEMBER, LAST_DAY_OF_DECEMBER))
         }
 

@@ -3,6 +3,7 @@ package com.arduia.expense.feature.reports.entry
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.feature.reports.ReportChip
 import com.arduia.expense.feature.reports.ReportChoicesStore
 import com.arduia.expense.feature.reports.ReportDownloadHolder
@@ -55,16 +56,16 @@ class ReportsSession(
         private set
 
     /** The open page with its builder; the same one until [leave]. */
-    fun visit(firstDayOfWeek: Int): ReportsVisit = visit ?: begin(firstDayOfWeek).also { visit = it }
+    fun visit(calendarStart: CalendarStart): ReportsVisit = visit ?: begin(calendarStart).also { visit = it }
 
-    private fun begin(firstDayOfWeek: Int): ReportsVisit {
+    private fun begin(calendarStart: CalendarStart): ReportsVisit {
         val visitScope = scope + SupervisorJob(scope.coroutineContext[Job])
         val look = MutableStateFlow<ReportCategoryLook?>(null)
         val holder =
             ReportsStateHolder(
                 scope = visitScope,
                 source = source(),
-                firstDayOfWeek = firstDayOfWeek,
+                calendarStart = calendarStart,
                 place = place,
                 firstTab = choices.lastTab,
                 onTabChosen = { choices.lastTab = it },
@@ -72,7 +73,7 @@ class ReportsSession(
                 firstPageNeeds = { look.first { it != null } },
             )
         visitScope.launch { categories().collect { look.value = it } }
-        val download = ReportDownloadHolder(visitScope, holder.inputs, choices, firstDayOfWeek, maker())
+        val download = ReportDownloadHolder(visitScope, holder.inputs, choices, holder::calendarStart, maker())
         return ReportsVisit(visitScope, holder, download, look)
     }
 
@@ -102,7 +103,7 @@ class ReportsSession(
 
 /** [ReportsPlace] as plain words, for Android to keep while the app is restarted. */
 object ReportsPlaceWords {
-    private const val SIZE = 7
+    private const val SIZE = 8
 
     fun save(place: ReportsPlace?): ArrayList<String> =
         if (place == null) {
@@ -110,17 +111,18 @@ object ReportsPlaceWords {
         } else {
             with(place) {
                 val key = (figure as? ReportFigure.Category)?.key.orEmpty()
-                val period = listOf(period.kind.name, period.start.toString(), period.end.toString())
+                val period = with(period) { listOf(kind.name, start.toString(), end.toString(), monthStartsOn.toString()) }
                 ArrayList(period + listOf(tab.name, day?.toString().orEmpty(), chip?.name.orEmpty(), nameOf(figure) + key))
             }
         }
 
     fun restore(words: List<String>): ReportsPlace? {
         if (words.size != SIZE) return null
-        val (kind, start, end, tab, day) = words
-        val (chip, figure) = words.takeLast(2)
+        val (kind, start, end, monthStartsOn) = words
+        val (tab, day, chip, figure) = words.takeLast(SIZE / 2)
+        val span = DateSpan(LocalDate.parse(start), LocalDate.parse(end))
         return ReportsPlace(
-            period = ReportPeriod(ReportPeriodKind.valueOf(kind), DateSpan(LocalDate.parse(start), LocalDate.parse(end))),
+            period = ReportPeriod(ReportPeriodKind.valueOf(kind), span, monthStartsOn.toInt()),
             tab = ReportTab.valueOf(tab),
             day = day.takeIf(String::isNotEmpty)?.let(LocalDate::parse),
             figure = figureOf(figure),

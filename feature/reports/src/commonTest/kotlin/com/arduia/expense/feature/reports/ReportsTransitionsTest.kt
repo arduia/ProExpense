@@ -1,6 +1,13 @@
 package com.arduia.expense.feature.reports
 
 import com.arduia.expense.data.Result
+import com.arduia.expense.date.CalendarStart
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -13,12 +20,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /** Every state between what the user did and the settled page (state matrix of the Reports page). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -52,7 +53,7 @@ class ReportsTransitionsTest {
                             ReportBuilder.build(from, period)
                         },
                     ),
-                firstDayOfWeek = SUNDAY,
+                calendarStart = CalendarStart(SUNDAY),
                 place = place,
                 firstTab = firstTab,
                 onTabChosen = savedTabs::add,

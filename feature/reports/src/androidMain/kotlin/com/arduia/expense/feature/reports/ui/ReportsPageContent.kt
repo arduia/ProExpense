@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.feature.reports.PreparingDates
 import com.arduia.expense.feature.reports.R
 import com.arduia.expense.feature.reports.ReportChip
@@ -65,8 +66,6 @@ internal fun rememberReportWords(
 /** Settings around the page that are not part of its data. */
 data class ReportsPageSetup(
     val categories: ReportCategoryLook = ReportCategoryLook(),
-    /** ISO: 1 Monday … 7 Sunday. */
-    val firstDayOfWeek: Int = 7,
     /** Null hides the switch. */
     val isMonthReadyOn: Boolean? = null,
 )
@@ -207,7 +206,7 @@ private fun SettledPage(
         chosen = if (page.chip == null) words.dates.chip(report.period) else null,
         onEvent = onEvent,
     )
-    ReportCard(ReportCardState(page, state.tab, day, setup.firstDayOfWeek), words, onEvent)
+    ReportCard(ReportCardState(page, state.tab, day), words, onEvent)
     if (day != null) {
         ReportDayView(day, state.tab, report, words, onEvent)
         return
@@ -219,13 +218,16 @@ private fun SettledPage(
         val rows = remember(words, report, state.tab) { words.rows(report, state.tab) }
         if (rows.isNotEmpty()) ReportDetails(rows, setup.categories, onEvent)
     }
-    if (state.tab == ReportTab.Plans && setup.isMonthReadyOn != null) MonthReadyCard(setup.isMonthReadyOn, onEvent)
+    if (state.tab == ReportTab.Plans && setup.isMonthReadyOn != null) {
+        MonthReadyCard(setup.isMonthReadyOn, page.dates.calendarStart.monthDay, onEvent)
+    }
 }
 
 /** The one reminder this page has (R14); off until the user wants it. */
 @Composable
 private fun MonthReadyCard(
     isOn: Boolean,
+    monthDay: Int,
     onEvent: (ReportEvent) -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
@@ -247,7 +249,12 @@ private fun MonthReadyCard(
                     color = colors.onSurface,
                 )
                 Text(
-                    text = stringResource(R.string.reports_month_ready_body),
+                    text =
+                        if (monthDay == CalendarStart.FIRST_DAY) {
+                            stringResource(R.string.reports_month_ready_body)
+                        } else {
+                            stringResource(R.string.reports_month_ready_body_day, monthDay)
+                        },
                     style = ProExpenseTheme.typography.captionMedium,
                     color = colors.onSurfaceMuted,
                 )

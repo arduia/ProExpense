@@ -25,12 +25,15 @@
     <string name="reports_pattern_range_start_year">MMM d</string>
     <string name="reports_pattern_range_end_year">d, yyyy</string>
     <string name="reports_spent_in">Spent in %1$s</string>
+    <string name="reports_spent_dates">Spent %1$s</string>
     <string name="reports_spent_so_far">Spent so far in %1$s</string>
     <string name="reports_left_in">Left in %1$s</string>
+    <string name="reports_left_dates">Left, %1$s</string>
     <string name="reports_left_so_far">Left so far in %1$s</string>
     <string name="reports_more_out">More out than in, %1$s</string>
     <string name="reports_open_today">Open today</string>
     <string name="reports_plans_in">Trips and events in %1$s</string>
+    <string name="reports_plans_dates">Trips and events, %1$s</string>
     <plurals name="reports_days">
         <item quantity="one">%1$s day</item>
         <item quantity="other">%1$s days</item>
@@ -129,6 +132,7 @@
     <string name="reports_year_so_far">%1$s so far</string>
     <string name="reports_month_ready_title">Tell me when a month is ready</string>
     <string name="reports_month_ready_body">On the 1st, without amounts</string>
+    <string name="reports_month_ready_body_day">On day %1$d, without amounts</string>
     <string name="reports_back_to">Back to %1$s</string>
     <string name="reports_nothing_on_day">Nothing on this day</string>
     <string name="reports_nothing_here">Nothing here any more</string>

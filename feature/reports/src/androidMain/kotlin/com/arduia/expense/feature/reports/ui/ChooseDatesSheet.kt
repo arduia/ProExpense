@@ -65,9 +65,10 @@ private const val MONTHS = 12
 
 internal val ReportPeriodSaver =
     listSaver<ReportPeriod, String>(
-        save = { listOf(it.kind.name, it.start.toString(), it.end.toString()) },
-        restore = { (kind, start, end) ->
-            ReportPeriod(ReportPeriodKind.valueOf(kind), DateSpan(LocalDate.parse(start), LocalDate.parse(end)))
+        save = { listOf(it.kind.name, it.start.toString(), it.end.toString(), it.monthStartsOn.toString()) },
+        restore = { (kind, start, end, monthStartsOn) ->
+            val span = DateSpan(LocalDate.parse(start), LocalDate.parse(end))
+            ReportPeriod(ReportPeriodKind.valueOf(kind), span, monthStartsOn.toInt())
         },
     )
 
@@ -77,15 +78,15 @@ internal fun ChooseDatesContent(
     shown: ReportPeriod,
     dates: ReportDates,
     words: ReportWords,
-    firstDayOfWeek: Int,
     onShow: (ReportPeriod) -> Unit,
 ) {
     val dimens = ProExpenseTheme.dimensions
+    val (firstDayOfWeek, monthDay) = dates.calendarStart
     // The day the choice starts from in every other kind: the last one shown that has already come.
     val near = remember { minOf(shown.end, dates.allowed.end).coerceAtLeast(dates.allowed.start) }
     var kind by rememberSaveable { mutableStateOf(shown.kind) }
     var week by rememberSaveable(stateSaver = ReportPeriodSaver) { mutableStateOf(ReportPeriod.week(near, firstDayOfWeek)) }
-    var month by rememberSaveable(stateSaver = ReportPeriodSaver) { mutableStateOf(ReportPeriod.month(near)) }
+    var month by rememberSaveable(stateSaver = ReportPeriodSaver) { mutableStateOf(ReportPeriod.month(near, monthDay)) }
     var year by rememberSaveable { mutableIntStateOf(near.year) }
     var range by rememberSaveable(stateSaver = DateRangeSelectionSaver) {
         mutableStateOf(DateRangeSelection.of(shown.span.within(dates.allowed)))
@@ -161,7 +162,7 @@ private fun DateSpan.within(allowed: DateSpan): DateSpan {
 
 private fun ReportWords.showLabel(choice: ReportPeriod): String =
     when (choice.kind) {
-        ReportPeriodKind.Month -> text(R.string.reports_show, dates.monthYear(choice.start))
+        ReportPeriodKind.Month -> text(R.string.reports_show, dates.monthToShow(choice))
         ReportPeriodKind.Custom -> count(R.plurals.reports_show_days, choice.span.days)
         ReportPeriodKind.Week, ReportPeriodKind.Year -> text(R.string.reports_show, period(choice))
     }
@@ -238,14 +239,14 @@ private fun MonthChoice(
     ) {
         ProMonthHeader(
             label = year.toString(),
-            canGoBack = year > dates.years.first(),
-            canGoForward = year < dates.years.last(),
+            canGoBack = year > dates.monthYears.first,
+            canGoForward = year < dates.monthYears.last,
             onStep = { year += it },
             previousLabel = stringResource(R.string.reports_previous_year),
             nextLabel = stringResource(R.string.reports_next_year),
             inset = 0.dp,
         )
-        val months = (1..MONTHS).map { ReportPeriod.month(LocalDate(year, it, 1)) }
+        val months = (1..MONTHS).map { ReportPeriod.monthStartingIn(year, it, dates.calendarStart.monthDay) }
         ChoiceTiles(
             tiles = months.map { ChoiceTile(words.dates.monthShort(it.start), it == selected, dates.offers(it)) },
             columns = MONTH_COLUMNS,
@@ -348,7 +349,7 @@ private fun ChooseCustomPreview() = ChooseDatesPreviewHost(ReportSample.Custom)
 private fun ChooseDatesPreviewHost(shown: ReportPeriod) {
     ProExpenseTheme {
         ProBottomSheet(title = stringResource(R.string.reports_choose_dates), onClose = {}, allowTall = true) {
-            ChooseDatesContent(shown, ReportSample.page(shown).dates, rememberReportWords(ReportSample.Today), ReportSample.SUNDAY, {})
+            ChooseDatesContent(shown, ReportSample.page(shown).dates, rememberReportWords(ReportSample.Today), {})
         }
     }
 }

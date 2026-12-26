@@ -1,0 +1,3 @@
+-- Version 5: where the week and the month start (REQ-MORE-4). Every install starts on the defaults.
+ALTER TABLE app_meta ADD COLUMN week_starts_on TEXT NOT NULL DEFAULT 'region';
+ALTER TABLE app_meta ADD COLUMN month_starts_on INTEGER NOT NULL DEFAULT 1;

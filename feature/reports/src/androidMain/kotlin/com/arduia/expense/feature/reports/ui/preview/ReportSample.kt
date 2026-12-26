@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.reports.ui.preview
 
 import androidx.compose.runtime.getValue
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
@@ -157,6 +158,7 @@ object ReportSample {
     private const val CENTS = 100L
     private const val FIELDS = 7
     private const val INCOME = 2400L
+    val SundayFirst = CalendarStart(SUNDAY)
     val Today = LocalDate(2026, 5, 31)
     val May = ReportPeriod.month(Today)
     val April = ReportPeriod.month(LocalDate(2026, 4, 1))
@@ -191,13 +193,14 @@ object ReportSample {
         period: ReportPeriod,
         sources: ReportSources = this.sources,
         today: LocalDate = Today,
+        calendarStart: CalendarStart = SundayFirst,
     ): ReportsPage {
         val inputs = ReportInputs(sources, today, TimeZone.UTC)
-        val dates = inputs.dates(SUNDAY)
+        val dates = inputs.dates(calendarStart)
         return ReportsPage(
             report = ReportBuilder.build(inputs, period),
             dates = dates,
-            chip = ReportChip.entries.firstOrNull { it.periodFor(today, SUNDAY) == period },
+            chip = ReportChip.entries.firstOrNull { it.periodFor(today, calendarStart) == period },
             canGoBack = period.canGoBack(dates.allowed.start),
             canGoForward = period.canGoForward(today),
         )
@@ -220,7 +223,7 @@ object ReportSample {
         return DownloadUiState(
             form = DownloadForm(period, options, password = password),
             content = inputs.downloadContent(period, options),
-            dates = inputs.dates(SUNDAY),
+            dates = inputs.dates(SundayFirst),
         )
     }
 

@@ -141,15 +141,11 @@ private fun ReportWords.elsewhere(
     name: String,
 ): ReportMessage {
     val latest = page.dates.latestEntryDay?.takeIf { it !in page.report.period.start..page.report.period.end }
-    val month =
-        latest?.let {
-            com.arduia.expense.feature.reports.ReportPeriod
-                .month(it)
-        }
+    val month = latest?.let { ReportPeriod.month(it, page.dates.calendarStart.monthDay) }
     return ReportMessage(
         title = text(title, name),
-        body = month?.let { text(R.string.reports_latest_in, dates.monthYear(it.start)) } ?: text(R.string.reports_nothing_body),
-        action = month?.let { text(R.string.reports_show, dates.monthYear(it.start)) },
+        body = month?.let { text(R.string.reports_latest_in, dates.monthToShow(it)) } ?: text(R.string.reports_nothing_body),
+        action = month?.let { text(R.string.reports_show, dates.monthToShow(it)) },
         event = month?.let { ReportEvent.Open(ReportTarget.Dates(it)) },
     )
 }

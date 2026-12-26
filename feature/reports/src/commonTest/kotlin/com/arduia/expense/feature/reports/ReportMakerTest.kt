@@ -1,6 +1,13 @@
 package com.arduia.expense.feature.reports
 
 import com.arduia.expense.data.Result
+import com.arduia.expense.date.CalendarStart
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,12 +22,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /** From the tap on Save or Send to a finished file, a stop or a failure (REQ-REP-2 R25, C30–C33). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -64,7 +65,7 @@ class ReportMakerTest {
             val slow = StandardTestDispatcher(testScheduler)
             val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler))
             val maker = ReportMaker(files, { file, password -> protect.protect(file, password) }, slow)
-            val holder = ReportDownloadHolder(scope, inputs, Choices(), SUNDAY, maker, worker = slow)
+            val holder = ReportDownloadHolder(scope, inputs, Choices(), { CalendarStart(SUNDAY) }, maker, worker = slow)
             holder.open(may)
             advanceUntilIdle()
             scope.launch { holder.state.collect(seen::add) }

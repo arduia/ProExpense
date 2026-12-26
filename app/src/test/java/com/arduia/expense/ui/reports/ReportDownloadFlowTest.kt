@@ -120,14 +120,14 @@ class ReportDownloadFlowTest {
             }
             ProExpenseTheme {
                 if (isShown) {
-                    val holder = session.visit(ReportSample.SUNDAY).holder
+                    val holder = session.visit(ReportSample.SundayFirst).holder
                     LaunchedEffect(holder) { holder.start() }
                     val state by holder.state.collectAsState()
                     ReportsFlow(
                         state = state,
                         setup = ReportsPageSetup(),
                         holder = holder,
-                        download = session.visit(ReportSample.SUNDAY).download,
+                        download = session.visit(ReportSample.SundayFirst).download,
                         links = ReportsLinks(onBack = { isBack = true }, onReportMade = { made = it }),
                     )
                 }
@@ -135,7 +135,7 @@ class ReportDownloadFlowTest {
         }
         rule.waitUntil(WAIT) {
             session
-                .visit(ReportSample.SUNDAY)
+                .visit(ReportSample.SundayFirst)
                 .holder
                 .state.value.page != null
         }
@@ -150,7 +150,7 @@ class ReportDownloadFlowTest {
 
     private fun builder() =
         session
-            .visit(ReportSample.SUNDAY)
+            .visit(ReportSample.SundayFirst)
             .download.state.value
 
     /** The page under the sheet has some of the same words; the sheet is drawn after it. */
@@ -243,7 +243,7 @@ class ReportDownloadFlowTest {
     @Test
     fun leavingThePage_closesTheBuilder_andForgetsThePassword() {
         open()
-        rule.runOnIdle { session.visit(ReportSample.SUNDAY).download.password("secret") }
+        rule.runOnIdle { session.visit(ReportSample.SundayFirst).download.password("secret") }
         isShown = false
         rule.waitForIdle()
         assertNull(builder())

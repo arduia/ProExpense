@@ -2,6 +2,7 @@ package com.arduia.expense.feature.reports.words
 
 import com.arduia.expense.feature.reports.R
 import com.arduia.expense.feature.reports.Report
+import com.arduia.expense.feature.reports.ReportPeriod
 import com.arduia.expense.feature.reports.ReportPeriodKind
 import com.arduia.expense.feature.reports.ReportTab
 import com.arduia.expense.ui.design.DateSpan
@@ -30,11 +31,14 @@ private fun ReportWords.spending(report: Report): FigureWords {
     val name = periodInSentence(period)
     val isRunningYear = period.kind == ReportPeriodKind.Year && period.isUnfinished(today)
     return FigureWords(
-        label = if (isRunningYear) text(R.string.reports_spent_so_far, yearOf(report)) else text(R.string.reports_spent_in, name),
+        label = if (isRunningYear) text(R.string.reports_spent_so_far, yearOf(report)) else text(period.spentIn, name),
         amount = money(report.spending.totalCents),
         lines = if (report.entries.isEmpty()) listOf(nothingLogged(report)) else listOfNotNull(comparison(report), average(report)),
     )
 }
+
+private val ReportPeriod.spentIn: Int
+    get() = if (isMonthByDates) R.string.reports_spent_dates else R.string.reports_spent_in
 
 private fun ReportWords.yearOf(report: Report) =
     report.period.start.year
@@ -84,7 +88,7 @@ internal fun ReportWords.comparedWith(report: Report): String {
     return when (period.kind) {
         ReportPeriodKind.Week ->
             text(if (isUnfinished) R.string.reports_same_days_before else R.string.reports_week_before)
-        ReportPeriodKind.Month -> if (isUnfinished) dates.range(before) else dates.monthName(before.start)
+        ReportPeriodKind.Month -> if (isUnfinished || period.isMonthByDates) dates.range(before) else dates.monthName(before.start)
         ReportPeriodKind.Year ->
             before.start.year.toString().let {
                 if (isUnfinished) text(R.string.reports_same_days_of, it) else text(R.string.reports_year_name, it)
@@ -102,6 +106,7 @@ private fun ReportWords.money(report: Report): FigureWords {
             when {
                 part.leftCents < 0 -> text(R.string.reports_more_out, name)
                 isRunningYear -> text(R.string.reports_left_so_far, yearOf(report))
+                report.period.isMonthByDates -> text(R.string.reports_left_dates, name)
                 else -> text(R.string.reports_left_in, name)
             },
         amount = money(part.leftCents),
@@ -134,7 +139,10 @@ private fun ReportWords.people(report: Report): FigureWords {
 
 private fun ReportWords.plans(report: Report): FigureWords =
     FigureWords(
-        label = text(R.string.reports_plans_in, periodInSentence(report.period)),
+        label = text(
+                if (report.period.isMonthByDates) R.string.reports_plans_dates else R.string.reports_plans_in,
+                periodInSentence(report.period),
+            ),
         amount = money(report.plans.totalCents),
         lines =
             listOf(

@@ -81,7 +81,7 @@ fun ReportsFlow(
     val appLanguage = currentAppLanguage()
     DownloadHost(
         state = builder,
-        setup = DownloadSetup(appLanguage, setup.firstDayOfWeek, setup.categories),
+        setup = DownloadSetup(appLanguage, setup.categories),
         onEvent = { event ->
             if (event is DownloadEvent.Make) {
                 download.make(event.target, appLanguage.tag)
@@ -286,7 +286,6 @@ private fun ChooseDatesHost(
             shown = report.period,
             dates = page.dates,
             words = rememberReportWords(report.today, report.homeCurrency, setup.categories),
-            firstDayOfWeek = setup.firstDayOfWeek,
             onShow = onChosen,
         )
     }

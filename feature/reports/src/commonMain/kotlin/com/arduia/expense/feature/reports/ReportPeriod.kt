@@ -1,13 +1,13 @@
 package com.arduia.expense.feature.reports
 
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.ui.design.DateSpan
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
-private const val DAYS_IN_WEEK = 7
+private const val MONDAY = 1
 private const val DECEMBER = 12
 private const val LAST_DAY_OF_YEAR = 31
 
@@ -20,9 +20,14 @@ enum class ReportPeriodKind { Week, Month, Year, Custom }
 data class ReportPeriod(
     val kind: ReportPeriodKind,
     val span: DateSpan,
+    /** The day a [ReportPeriodKind.Month] starts on, so stepping from Feb 28 still finds Mar 31 (REQ-MORE-4 R4). */
+    val monthStartsOn: Int = CalendarStart.FIRST_DAY,
 ) {
     val start: LocalDate get() = span.start
     val end: LocalDate get() = span.end
+
+    /** Goes by its dates and not by one month's name (REQ-MORE-4 R14). */
+    val isMonthByDates: Boolean get() = kind == ReportPeriodKind.Month && monthStartsOn != CalendarStart.FIRST_DAY
 
     /** The calendar shows one tile per month instead of one per day. */
     val showsMonths: Boolean
@@ -48,10 +53,13 @@ data class ReportPeriod(
 
     /** What this period is measured against (R9): the one before, or as many of its days as have passed here. */
     fun comparedWith(today: LocalDate): DateSpan {
+        val passed = soFar(today).days
+        if (kind == ReportPeriodKind.Custom) {
+            return DateSpan(start.minus(passed, DateTimeUnit.DAY), start.minus(1, DateTimeUnit.DAY))
+        }
         val before = previous().span
-        if (kind == ReportPeriodKind.Custom || !isUnfinished(today)) return before
-        val sameLength = before.start.plus(soFar(today).days - 1, DateTimeUnit.DAY)
-        return DateSpan(before.start, minOf(sameLength, before.end))
+        if (!isUnfinished(today)) return before
+        return DateSpan(before.start, minOf(before.start.plus(passed - 1, DateTimeUnit.DAY), before.end))
     }
 
     /** The first day of every month the period touches. */
@@ -72,7 +80,10 @@ data class ReportPeriod(
                             end.plus(by * span.days, DateTimeUnit.DAY),
                         ),
                 )
-            ReportPeriodKind.Month -> month(start.plus(by, DateTimeUnit.MONTH))
+            ReportPeriodKind.Month -> {
+                val inside = if (by < 0) start.minus(1, DateTimeUnit.DAY) else end.plus(1, DateTimeUnit.DAY)
+                month(inside, monthStartsOn)
+            }
             ReportPeriodKind.Year -> year(start.year + by)
         }
 
@@ -81,20 +92,25 @@ data class ReportPeriod(
         fun week(
             day: LocalDate,
             firstDayOfWeek: Int,
-        ): ReportPeriod {
-            val lead = (day.dayOfWeek.isoDayNumber - firstDayOfWeek + DAYS_IN_WEEK) % DAYS_IN_WEEK
-            val first = day.minus(lead, DateTimeUnit.DAY)
-            return ReportPeriod(
-                ReportPeriodKind.Week,
-                DateSpan(first, first.plus(DAYS_IN_WEEK - 1, DateTimeUnit.DAY)),
-            )
-        }
+        ): ReportPeriod = ReportPeriod(ReportPeriodKind.Week, CalendarStart(firstDayOfWeek).week(day))
 
-        fun month(day: LocalDate): ReportPeriod {
-            val first = LocalDate(day.year, day.monthNumber, 1)
-            val last = first.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
-            return ReportPeriod(ReportPeriodKind.Month, DateSpan(first, last))
-        }
+        fun month(
+            day: LocalDate,
+            startsOn: Int = CalendarStart.FIRST_DAY,
+        ): ReportPeriod =
+            ReportPeriod(ReportPeriodKind.Month, CalendarStart(MONDAY, startsOn).month(day), monthStartsOn = startsOn)
+
+        /** The month whose first day falls in calendar month [month]: a tile of Choose dates (REQ-MORE-4 R14). */
+        fun monthStartingIn(
+            year: Int,
+            month: Int,
+            startsOn: Int,
+        ): ReportPeriod =
+            ReportPeriod(
+                ReportPeriodKind.Month,
+                CalendarStart(MONDAY, startsOn).monthStartingIn(year, month),
+                monthStartsOn = startsOn,
+            )
 
         fun year(year: Int): ReportPeriod =
             ReportPeriod(
@@ -110,6 +126,19 @@ data class ReportPeriod(
     }
 }
 
+/** The week or month of the same days under another choice of first days; a year and a range stay (REQ-MORE-4 C15). */
+internal fun ReportPeriod.under(
+    calendarStart: CalendarStart,
+    today: LocalDate,
+): ReportPeriod {
+    val day = maxOf(start, minOf(end, today))
+    return when (kind) {
+        ReportPeriodKind.Week -> ReportPeriod.week(day, calendarStart.firstDayOfWeek)
+        ReportPeriodKind.Month -> ReportPeriod.month(day, calendarStart.monthDay)
+        ReportPeriodKind.Year, ReportPeriodKind.Custom -> this
+    }
+}
+
 /** The quick choices at the start of the dates row (R1). */
 enum class ReportChip {
     ThisWeek,
@@ -120,12 +149,12 @@ enum class ReportChip {
 
     fun periodFor(
         today: LocalDate,
-        firstDayOfWeek: Int,
+        calendarStart: CalendarStart,
     ): ReportPeriod =
         when (this) {
-            ThisWeek -> ReportPeriod.week(today, firstDayOfWeek)
-            ThisMonth -> ReportPeriod.month(today)
-            LastMonth -> ReportPeriod.month(today).previous()
+            ThisWeek -> ReportPeriod.week(today, calendarStart.firstDayOfWeek)
+            ThisMonth -> ReportPeriod.month(today, calendarStart.monthDay)
+            LastMonth -> ReportPeriod.month(today, calendarStart.monthDay).previous()
             ThisYear -> ReportPeriod.year(today.year)
         }
 }
