@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,10 +27,13 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.data.GoogleProfileState
+import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.feature.onboarding.R
 import com.arduia.expense.ui.design.CurrencyOption
 import com.arduia.expense.ui.design.CurrencyPickerContent
@@ -38,14 +42,16 @@ import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProPicturePicker
+import com.arduia.expense.ui.design.ProPicturePickerSheet
 import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.design.ProSectionHeaderCount
+import com.arduia.expense.ui.design.ProfileCardPicture
 import com.arduia.expense.ui.design.ProfileCurrencyRow
 import com.arduia.expense.ui.design.ProfileIdentityCard
 import com.arduia.expense.ui.design.ProfileNameField
 import com.arduia.expense.ui.design.ProfileStepHeader
 import com.arduia.expense.ui.design.SearchField
-import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.defaultCurrencyOptions
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.theme.ProArtboard
@@ -53,40 +59,54 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 
 private const val CURRENCY_QUICK_PICKS = 4
 
+/** The picture being set up. The app owns the picker and the photo; this step only draws them. */
+@Immutable
+data class ProfileSetupPicture(
+    val avatarIndex: Int? = null,
+    val photo: ImageBitmap? = null,
+    val processing: Boolean = false,
+    val pickerOpen: Boolean = false,
+    val refused: Boolean = false,
+) {
+    val isEmpty: Boolean get() = avatarIndex == null && photo == null
+}
+
 data class ProfileSetupState(
     val name: String = "",
+    val picture: ProfileSetupPicture = ProfileSetupPicture(),
+    val google: GoogleProfileUi = GoogleProfileUi(),
     val selectedCurrencyCode: String = "USD",
     val showCurrencySheet: Boolean = false,
     val currencySearchQuery: String = "",
 ) {
-    val canStartTracking: Boolean get() = name.trim().isNotEmpty()
+    // A photo still being prepared would be left out of the profile.
+    val canStartTracking: Boolean get() = !picture.processing
 }
+
+class ProfileSetupActions(
+    val onNameChange: (String) -> Unit = {},
+    val onOpenPicker: () -> Unit = {},
+    val onClosePicker: () -> Unit = {},
+    val onPickPhoto: () -> Unit = {},
+    val onPickAvatar: (Int) -> Unit = {},
+    val onRemovePicture: () -> Unit = {},
+    val onCurrencySelected: (String) -> Unit = {},
+    val onOpenCurrencySheet: () -> Unit = {},
+    val onCloseCurrencySheet: () -> Unit = {},
+    val onCurrencySearchChange: (String) -> Unit = {},
+    val onStartTracking: () -> Unit = {},
+)
 
 @Composable
 fun ProfileSetupScreenContent(
     state: ProfileSetupState,
-    onNameChange: (String) -> Unit,
-    onStartTracking: () -> Unit,
-    onCurrencySelected: (String) -> Unit,
-    onOpenCurrencySheet: () -> Unit,
-    onCloseCurrencySheet: () -> Unit,
-    onCurrencySearchChange: (String) -> Unit,
+    actions: ProfileSetupActions,
     modifier: Modifier = Modifier,
     currencyOptions: List<CurrencyOption> = defaultCurrencyOptions,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-
-    val selectedOption = currencyOptions.firstOrNull { it.code == state.selectedCurrencyCode }
-    val currencyLabel = selectedOption?.label ?: state.selectedCurrencyCode
-    val trimmedName = state.name.trim()
-    val greeting =
-        if (trimmedName.isEmpty()) {
-            stringResource(R.string.profile_identity_greeting_empty)
-        } else {
-            stringResource(R.string.profile_identity_greeting, trimmedName)
-        }
 
     // The four most common currencies, but always surface the selected one so it can stay checked.
     val quickPicks =
@@ -100,39 +120,7 @@ fun ProfileSetupScreenContent(
             base.toList()
         }
 
-    BoxWithSheet(
-        showSheet = state.showCurrencySheet,
-        sheetTitle = stringResource(R.string.currency_picker_title),
-        onCloseSheet = onCloseCurrencySheet,
-        sheetContent = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SearchField(
-                    value = state.currencySearchQuery,
-                    onValueChange = onCurrencySearchChange,
-                    placeholder = stringResource(R.string.search_currency_placeholder),
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = dimens.space12),
-                )
-                val filtered =
-                    currencyOptions.filter { option ->
-                        state.currencySearchQuery.isBlank() ||
-                            option.code.contains(state.currencySearchQuery, ignoreCase = true) ||
-                            option.label.contains(state.currencySearchQuery, ignoreCase = true)
-                    }
-                CurrencyPickerContent(
-                    options = filtered,
-                    selectedCode = state.selectedCurrencyCode,
-                    onSelected = { code ->
-                        onCurrencySelected(code)
-                        onCloseCurrencySheet()
-                    },
-                )
-            }
-        },
-        modifier = modifier,
-    ) {
+    Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier =
                 Modifier
@@ -149,7 +137,7 @@ fun ProfileSetupScreenContent(
                         .weight(1f)
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(dimens.space20),
+                verticalArrangement = Arrangement.spacedBy(dimens.space18),
             ) {
                 ProfileStepHeader(
                     step = 1,
@@ -160,17 +148,8 @@ fun ProfileSetupScreenContent(
                     modifier = Modifier.padding(top = dimens.space8),
                 )
 
-                ProfileIdentityCard(
-                    eyebrow = stringResource(R.string.profile_identity_eyebrow),
-                    greeting = greeting,
-                    trackingLabel =
-                        stringResource(
-                            R.string.profile_identity_tracking,
-                            currencyLabel,
-                            state.selectedCurrencyCode,
-                        ),
-                    currencySymbol = currencySymbol(state.selectedCurrencyCode),
-                )
+                SetupIdentityCard(state, currencyOptions, actions.onOpenPicker)
+                GoogleProfileCard(state.google)
 
                 Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
                     Text(
@@ -180,36 +159,134 @@ fun ProfileSetupScreenContent(
                     )
                     ProfileNameField(
                         value = state.name,
-                        onValueChange = onNameChange,
-                        placeholder = stringResource(R.string.profile_name_hint),
+                        onValueChange = actions.onNameChange,
+                        placeholder = stringResource(R.string.profile_name_hint_optional),
                     )
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(dimens.space12)) {
                     ProSectionHeader(
                         label = stringResource(R.string.profile_currency_label),
-                        labelColor = colors.primary,
+                        labelColor = colors.primaryText,
                         trailing = { ProSectionHeaderCount(stringResource(R.string.profile_currency_hint)) },
                     )
                     CurrencyQuickGrid(
                         options = quickPicks,
                         selectedCode = state.selectedCurrencyCode,
-                        onSelected = onCurrencySelected,
+                        onSelected = actions.onCurrencySelected,
                     )
                     MoreCurrenciesButton(
                         text = stringResource(R.string.profile_more_currencies),
-                        onClick = onOpenCurrencySheet,
+                        onClick = actions.onOpenCurrencySheet,
                     )
                 }
             }
 
             ProButton(
                 text = stringResource(R.string.start_tracking),
-                onClick = onStartTracking,
+                onClick = actions.onStartTracking,
                 size = ProButtonSize.Lg,
                 enabled = state.canStartTracking,
                 fillMaxWidth = true,
                 modifier = Modifier.padding(top = dimens.space16),
+            )
+        }
+        CurrencySheet(state, actions, currencyOptions)
+        PictureSheet(state, actions)
+        GoogleProfileSheet(state.google)
+    }
+}
+
+@Composable
+private fun SetupIdentityCard(
+    state: ProfileSetupState,
+    currencyOptions: List<CurrencyOption>,
+    onPicture: () -> Unit,
+) {
+    val name = state.name.trim()
+    val code = state.selectedCurrencyCode
+    val picture = state.picture
+    ProfileIdentityCard(
+        eyebrow = stringResource(R.string.profile_identity_eyebrow),
+        greeting =
+            if (name.isEmpty()) {
+                stringResource(R.string.profile_identity_greeting_empty)
+            } else {
+                stringResource(R.string.profile_identity_greeting, name)
+            },
+        trackingLabel =
+            stringResource(
+                R.string.profile_identity_tracking,
+                currencyOptions.firstOrNull { it.code == code }?.label ?: code,
+                code,
+            ),
+    ) {
+        ProfileCardPicture(
+            contentDescription =
+                stringResource(if (picture.isEmpty) R.string.profile_picture_add else R.string.profile_picture_change),
+            onClick = onPicture,
+            avatarIndex = picture.avatarIndex,
+            photo = picture.photo,
+            busy = picture.processing,
+        )
+    }
+}
+
+@Composable
+private fun PictureSheet(
+    state: ProfileSetupState,
+    actions: ProfileSetupActions,
+) {
+    val picture = state.picture
+    ProPicturePickerSheet(
+        visible = picture.pickerOpen,
+        title = stringResource(R.string.profile_picture_title),
+        onClose = actions.onClosePicker,
+    ) {
+        ProPicturePicker(
+            initial = "",
+            selectedAvatar = picture.avatarIndex,
+            photo = picture.photo,
+            hasPicture = !picture.isEmpty,
+            refused = picture.refused,
+            onPickPhoto = actions.onPickPhoto,
+            onPickAvatar = actions.onPickAvatar,
+            onRemove = actions.onRemovePicture,
+        )
+    }
+}
+
+@Composable
+private fun CurrencySheet(
+    state: ProfileSetupState,
+    actions: ProfileSetupActions,
+    currencyOptions: List<CurrencyOption>,
+) {
+    ProBottomSheetHost(
+        visible = state.showCurrencySheet,
+        title = stringResource(R.string.currency_picker_title),
+        onClose = actions.onCloseCurrencySheet,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            SearchField(
+                value = state.currencySearchQuery,
+                onValueChange = actions.onCurrencySearchChange,
+                placeholder = stringResource(R.string.search_currency_placeholder),
+                modifier = Modifier.fillMaxWidth().padding(bottom = ProExpenseTheme.dimensions.space12),
+            )
+            val filtered =
+                currencyOptions.filter { option ->
+                    state.currencySearchQuery.isBlank() ||
+                        option.code.contains(state.currencySearchQuery, ignoreCase = true) ||
+                        option.label.contains(state.currencySearchQuery, ignoreCase = true)
+                }
+            CurrencyPickerContent(
+                options = filtered,
+                selectedCode = state.selectedCurrencyCode,
+                onSelected = { code ->
+                    actions.onCurrencySelected(code)
+                    actions.onCloseCurrencySheet()
+                },
             )
         }
     }
@@ -303,66 +380,88 @@ private fun MoreCurrenciesButton(
     }
 }
 
+private fun previewSignedIn(copy: ProfileCopyStatus): GoogleProfileUi {
+    val state = GoogleProfileState.SignedIn("maya@example.com", copy)
+    return GoogleProfileUi(state)
+}
+
 @Composable
-private fun BoxWithSheet(
-    showSheet: Boolean,
-    sheetTitle: String,
-    onCloseSheet: () -> Unit,
-    sheetContent: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Box(modifier = modifier.fillMaxSize()) {
-        content()
-        ProBottomSheetHost(
-            visible = showSheet,
-            title = sheetTitle,
-            onClose = onCloseSheet,
-            sheetContent = sheetContent,
-        )
+private fun ProfileSetupPreviewHost(state: ProfileSetupState) {
+    ProExpenseTheme {
+        ProfileSetupScreenContent(state = state, actions = ProfileSetupActions())
     }
 }
 
 @Preview(
-    name = "Profile setup — merged",
+    name = "Profile setup — start",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
     showBackground = true,
 )
 @Composable
-private fun ProfileSetupMergedPreview() {
-    ProExpenseTheme {
-        ProfileSetupScreenContent(
-            state = ProfileSetupState(name = "Maya"),
-            onNameChange = {},
-            onStartTracking = {},
-            onCurrencySelected = {},
-            onOpenCurrencySheet = {},
-            onCloseCurrencySheet = {},
-            onCurrencySearchChange = {},
-        )
-    }
-}
+private fun ProfileSetupStartPreview() =
+    ProfileSetupPreviewHost(ProfileSetupState(google = GoogleProfileUi(GoogleProfileState.SignedOut())))
 
 @Preview(
-    name = "Profile setup — empty name",
+    name = "Profile setup — without Google",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
     showBackground = true,
 )
 @Composable
-private fun ProfileSetupEmptyPreview() {
-    ProExpenseTheme {
-        ProfileSetupScreenContent(
-            state = ProfileSetupState(selectedCurrencyCode = "EUR"),
-            onNameChange = {},
-            onStartTracking = {},
-            onCurrencySelected = {},
-            onOpenCurrencySheet = {},
-            onCloseCurrencySheet = {},
-            onCurrencySearchChange = {},
-        )
-    }
+private fun ProfileSetupHiddenPreview() = ProfileSetupPreviewHost(ProfileSetupState(selectedCurrencyCode = "EUR"))
+
+@Preview(
+    name = "Profile setup — avatar",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun ProfileSetupAvatarPreview() =
+    ProfileSetupPreviewHost(ProfileSetupState(name = "Maya", picture = ProfileSetupPicture(avatarIndex = 4)))
+
+@Preview(
+    name = "Profile setup — looking for the profile",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun ProfileSetupCheckingPreview() =
+    ProfileSetupPreviewHost(ProfileSetupState(name = "Maya", google = previewSignedIn(ProfileCopyStatus.CHECKING)))
+
+@Preview(
+    name = "Profile setup — profile found",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun ProfileSetupRestoredPreview() =
+    ProfileSetupPreviewHost(ProfileSetupState(name = "Maya", google = previewSignedIn(ProfileCopyStatus.RESTORED)))
+
+@Preview(
+    name = "Profile setup — no Drive access",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun ProfileSetupNoAccessPreview() {
+    val google = previewSignedIn(ProfileCopyStatus.NEEDS_PERMISSION)
+    ProfileSetupPreviewHost(ProfileSetupState(name = "Maya", google = google))
+}
+
+@Preview(
+    name = "Profile setup — picture sheet",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun ProfileSetupPicturePreview() {
+    ProfileSetupPreviewHost(ProfileSetupState(picture = ProfileSetupPicture(pickerOpen = true)))
 }
 
 @Preview(
@@ -372,16 +471,4 @@ private fun ProfileSetupEmptyPreview() {
     showBackground = true,
 )
 @Composable
-private fun ProfileSetupCurrencySheetPreview() {
-    ProExpenseTheme {
-        ProfileSetupScreenContent(
-            state = ProfileSetupState(showCurrencySheet = true),
-            onNameChange = {},
-            onStartTracking = {},
-            onCurrencySelected = {},
-            onOpenCurrencySheet = {},
-            onCloseCurrencySheet = {},
-            onCurrencySearchChange = {},
-        )
-    }
-}
+private fun ProfileSetupCurrencySheetPreview() = ProfileSetupPreviewHost(ProfileSetupState(showCurrencySheet = true))

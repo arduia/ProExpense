@@ -9,7 +9,12 @@
     <string name="sync_connect_subtitle">Optional and off by default. Records sync through a private folder in your Google Drive that only Pro Expense can see.</string>
     <string name="sync_connect_disclosure">This folder is protected by Google Drive\'s own encryption, not an extra password — the same way your local records are protected by device encryption.</string>
     <string name="sync_connect_action">Connect Google Drive</string>
-    <string name="sync_connect_error">Couldn\'t connect. Please try again.</string>
+    <string name="sync_connect_error">Couldn\'t connect. Check your internet or VPN, then try again.</string>
+    <string name="sync_connect_unreachable">Couldn\'t reach Google. Check your internet or VPN, then try again.</string>
+    <string name="sync_connect_closed">Sign-in wasn\'t finished. Google Drive is not connected.</string>
+    <string name="sync_connect_no_access">Not connected: access to Google Drive was not given.</string>
+    <string name="sync_connect_no_account">No Google account found. Add one in the phone\'s settings, then try again.</string>
+    <string name="sync_connect_play_services">Update Google Play services on this phone, then try again.</string>
 
     <string name="sync_status_title">Google Drive Sync</string>
     <string name="sync_status_last_synced">Last synced: %1$s</string>
@@ -58,5 +63,4 @@
          API require the *web* client type, not Android, even for an Android app). Must be set by
          the team before Connect can work for real — placeholder is intentionally invalid so a
          misconfigured build fails loudly at sign-in time instead of silently. -->
-    <string name="sync_google_oauth_client_id" translatable="false">REPLACE_WITH_GOOGLE_CLOUD_OAUTH_WEB_CLIENT_ID</string>
 </resources>

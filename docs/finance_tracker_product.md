@@ -213,6 +213,9 @@ connects:
 - **Google Drive Cloud Sync** — full two-way sync of records via a private, app-only Drive folder
   (`drive.appdata` scope). The user's Google Sign-In consent here only grants Drive-file access,
   not an app account/identity — see `docs/user_stories/sync/` and `feature:sync`.
+- **Google sign-in for the profile** — optional at first launch and in Your profile: fills in name and
+  picture and, when the user keeps a copy, stores the profile (never expenses) encrypted in the same
+  private Drive folder — see `docs/product_requirements/onboarding/REQ-ONB-2.md`.
 - **Push notifications (Firebase Cloud Messaging)** — off until the user turns Notifications on in
   More; until then no FCM token exists and Firebase makes no network call. Incoming messages are
   shown as system notifications only. Firebase Analytics/Crashlytics are not used — see

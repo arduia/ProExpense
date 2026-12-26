@@ -1,10 +1,13 @@
 package com.arduia.expense.ui.onboarding
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.height
+import com.arduia.expense.feature.onboarding.ui.ProfileSetupActions
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupScreenContent
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupState
 import com.arduia.expense.testing.ComposeUiTests
@@ -42,12 +45,7 @@ class ProfileCurrencyGridConsistencyTest {
             ProExpenseTheme {
                 ProfileSetupScreenContent(
                     state = ProfileSetupState(name = "Maya", selectedCurrencyCode = "KRW"),
-                    onNameChange = {},
-                    onStartTracking = {},
-                    onCurrencySelected = {},
-                    onOpenCurrencySheet = {},
-                    onCloseCurrencySheet = {},
-                    onCurrencySearchChange = {},
+                    actions = ProfileSetupActions(),
                 )
             }
         }
@@ -62,5 +60,20 @@ class ProfileCurrencyGridConsistencyTest {
                 "height(IntrinsicSize.Max) and each ProfileCurrencyRow needs fillMaxHeight() " +
                 "so both boxes stretch to the tallest sibling."
         }
+    }
+
+    @Test
+    fun screenReaders_hearWhichCurrencyIsSelected() {
+        rule.setContent {
+            ProExpenseTheme {
+                ProfileSetupScreenContent(
+                    state = ProfileSetupState(selectedCurrencyCode = "EUR"),
+                    actions = ProfileSetupActions(),
+                )
+            }
+        }
+
+        rule.onNodeWithText("EUR").assertIsSelected()
+        rule.onNodeWithText("USD").assertIsNotSelected()
     }
 }

@@ -77,7 +77,7 @@
     <string name="more_budget_edit">แก้ไขงบประมาณ</string>
     <string name="more_budget_not_saved">บันทึกงบประมาณไม่สำเร็จ ลองอีกครั้ง</string>
     <string name="more_tools">เครื่องมือ</string>
-    <string name="more_privacy_note">ข้อมูลของคุณอยู่บนอุปกรณ์นี้เท่านั้น เว้นแต่คุณจะเปิดการซิงค์</string>
+    <string name="more_privacy_note">ข้อมูลของคุณอยู่บนอุปกรณ์นี้เท่านั้น เว้นแต่คุณจะใช้ Google Drive</string>
     <string name="quick_access_on_home">บนหน้าหลัก</string>
     <string name="quick_access_available">ที่เลือกได้</string>
     <string name="quick_access_count">%1$d จาก %2$d</string>
@@ -259,7 +259,7 @@
     <string name="more_profile_title">โปรไฟล์ของคุณ</string>
     <string name="more_profile_open">เปิดโปรไฟล์ของคุณ</string>
     <string name="more_profile_open_named">เปิดโปรไฟล์ของคุณ %1$s</string>
-    <string name="more_profile_name_helper">ใช้ทักทายคุณในหน้าแรก และเก็บไว้ในเครื่องนี้เท่านั้น</string>
+    <string name="more_profile_name_helper">ใช้ทักทายคุณในหน้าแรก</string>
     <string name="more_profile_save">บันทึก</string>
     <string name="more_profile_saved">บันทึกโปรไฟล์แล้ว</string>
     <string name="more_profile_save_failed">บันทึกโปรไฟล์ไม่สำเร็จ โปรดลองอีกครั้ง</string>

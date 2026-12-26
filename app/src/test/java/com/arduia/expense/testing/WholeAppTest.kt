@@ -12,13 +12,16 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.testing.WorkManagerTestInitHelper
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.PhotoProcessor
 import com.arduia.expense.feature.auth.di.authModule
 import com.arduia.expense.feature.categories.di.categoriesModule
 import com.arduia.expense.feature.currency.di.currencyModule
 import com.arduia.expense.feature.history.di.historyModule
 import com.arduia.expense.feature.importexport.di.importExportModule
 import com.arduia.expense.feature.loan.di.loanModule
+import com.arduia.expense.feature.loan.photo.AndroidPhotoProcessor
 import com.arduia.expense.feature.logging.di.loggingModule
 import com.arduia.expense.feature.logging.di.loggingPlatformModule
 import com.arduia.expense.feature.notifications.NotificationDestination
@@ -79,18 +82,23 @@ abstract class WholeAppTest {
             single { storage }
             single<ReminderScheduler> { mockk(relaxed = true) }
             single<ReportFileProtector> { ZipReportProtector() }
+            single<PhotoProcessor> { AndroidPhotoProcessor() }
+            single<GoogleProfile> { google }
         }
+
+    internal val google = FakeGoogleProfile()
 
     protected var pendingDestination by mutableStateOf<NotificationDestination?>(null)
 
     protected fun open(
         overrides: Module = module { },
+        setUp: Boolean = true,
         seed: suspend ProExpenseStorage.() -> Unit = {},
     ) {
         WorkManagerTestInitHelper.initializeTestWorkManager(context)
         runBlocking {
             storage.seedDefaultCategories()
-            storage.profileRepository.setOnboardingComplete()
+            if (setUp) storage.profileRepository.setOnboardingComplete()
             storage.currencySettingsRepository.setHomeCurrency(CurrencyCode("USD"))
             storage.seed()
         }

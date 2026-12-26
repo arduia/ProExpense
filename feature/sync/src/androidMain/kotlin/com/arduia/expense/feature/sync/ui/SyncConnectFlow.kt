@@ -1,7 +1,7 @@
 package com.arduia.expense.feature.sync.ui
 
+import android.content.Context
 import android.util.Log
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -15,10 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import com.arduia.expense.data.GoogleSignInProblem
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SyncFailureKind
-import com.arduia.expense.feature.sync.DriveAuthManager
-import com.arduia.expense.feature.sync.DriveAuthManagerImpl
+import com.arduia.expense.feature.sync.ConnectProblem
+import com.arduia.expense.feature.sync.DriveConnectException
 import com.arduia.expense.feature.sync.R
 import com.arduia.expense.feature.sync.SyncController
 import com.arduia.expense.feature.sync.SyncUiState
@@ -43,14 +44,12 @@ fun SyncConnectFlow(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     controller: SyncController = koinInject(),
-    authManager: DriveAuthManager = koinInject(),
 ) {
-    val context = LocalContext.current
     val state by controller.state.collectAsState()
     var toast by remember { mutableStateOf<ProToastData?>(null) }
     var showDisconnectConfirm by remember { mutableStateOf(false) }
     var isConnecting by remember { mutableStateOf(false) }
-    val connectErrorMessage = stringResource(R.string.sync_connect_error)
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) { controller.refresh() }
 
@@ -60,14 +59,12 @@ fun SyncConnectFlow(
             lastSyncedLabel = (state as? SyncUiState.Connected)?.lastLabel(),
             onConnect = {
                 if (!isConnecting) {
-                    // Credential Manager needs a foreground Activity, which only this screen can supply.
-                    (authManager as? DriveAuthManagerImpl)?.activity = context as? ComponentActivity
                     isConnecting = true
                     controller.connect { result ->
                         isConnecting = false
-                        if (result is Result.Error && result.message != DriveAuthManager.SIGN_IN_CANCELLED_MESSAGE) {
+                        if (result is Result.Error) {
                             Log.w(TAG, "connect failed: ${result.message}")
-                            toast = ProToastData(ProToastKind.Problem, connectErrorMessage)
+                            toast = connectToast(context, (result.cause as? DriveConnectException)?.problem)
                         }
                     }
                 }
@@ -100,6 +97,30 @@ fun SyncConnectFlow(
         ProToastHost(toast = toast, onDismiss = { toast = null })
     }
 }
+
+/** Every ending says what happened; closing the window or keeping Drive private is a note, not a problem. */
+fun connectToast(
+    context: Context,
+    problem: ConnectProblem?,
+): ProToastData =
+    when (problem) {
+        ConnectProblem.NoAccess ->
+            ProToastData(ProToastKind.Note, context.getString(R.string.sync_connect_no_access))
+        is ConnectProblem.SignIn ->
+            when (problem.problem) {
+                GoogleSignInProblem.CLOSED ->
+                    ProToastData(ProToastKind.Note, context.getString(R.string.sync_connect_closed))
+                GoogleSignInProblem.OFFLINE ->
+                    ProToastData(ProToastKind.Problem, context.getString(R.string.sync_connect_unreachable))
+                GoogleSignInProblem.NO_ACCOUNT ->
+                    ProToastData(ProToastKind.Problem, context.getString(R.string.sync_connect_no_account))
+                GoogleSignInProblem.PLAY_SERVICES ->
+                    ProToastData(ProToastKind.Problem, context.getString(R.string.sync_connect_play_services))
+                GoogleSignInProblem.NOT_KEPT, GoogleSignInProblem.FAILED ->
+                    ProToastData(ProToastKind.Problem, context.getString(R.string.sync_connect_error))
+            }
+        null -> ProToastData(ProToastKind.Problem, context.getString(R.string.sync_connect_error))
+    }
 
 @Composable
 private fun SyncUiState.Connected.lastLabel(): String? {

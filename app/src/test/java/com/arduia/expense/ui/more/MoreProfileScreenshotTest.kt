@@ -8,10 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -20,8 +16,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.data.GoogleProfileState
+import com.arduia.expense.data.ProfileCopyStatus
+import com.arduia.expense.feature.onboarding.ui.GoogleProfileUi
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
+import com.arduia.expense.testing.testPhoto
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
@@ -54,25 +54,6 @@ class MoreProfileScreenshotTest {
     private val picking = opened.copy(pickerOpen = true)
     private val longName = "Maximiliana Montgomery-Harring"
 
-    private fun photo() =
-        ImageBitmap(64, 64).also { bitmap ->
-            Canvas(bitmap).apply {
-                drawRect(0f, 0f, 64f, 64f, Paint().apply { color = Color(0xFF8FB8A8) })
-                drawCircle(
-                    androidx.compose.ui.geometry
-                        .Offset(32f, 26f),
-                    12f,
-                    Paint().apply { color = Color(0xFFF3D9C4) },
-                )
-                drawCircle(
-                    androidx.compose.ui.geometry
-                        .Offset(32f, 62f),
-                    22f,
-                    Paint().apply { color = Color(0xFF3E5C76) },
-                )
-            }
-        }
-
     // Spinners start as an empty ring: stop the clock a little later, on a frame a person would see.
     private fun busy(
         state: ProfileEditorState,
@@ -102,7 +83,15 @@ class MoreProfileScreenshotTest {
         state: ProfileEditorState,
         darkTheme: Boolean = false,
         fontScale: Float = 1f,
-    ) = capture(darkTheme, fontScale) { MoreProfileScreen(state, "USD", ProfileActions.None) }
+        google: GoogleProfileUi = GoogleProfileUi(),
+    ) = capture(darkTheme, fontScale) { MoreProfileScreen(state, "USD", ProfileActions.None, google = google) }
+
+    private fun account(copy: ProfileCopyStatus): GoogleProfileUi {
+        val state = GoogleProfileState.SignedIn("maya@example.com", copy)
+        return GoogleProfileUi(state)
+    }
+
+    private val offer = GoogleProfileUi(GoogleProfileState.SignedOut())
 
     private fun hub(
         name: String = "Maya",
@@ -142,18 +131,18 @@ class MoreProfileScreenshotTest {
     fun corner_avatar_dark() = hub(picture = ProfilePictureUi(avatarIndex = 2), darkTheme = true)
 
     @Test
-    fun corner_photo() = hub(picture = ProfilePictureUi(photo = photo()))
+    fun corner_photo() = hub(picture = ProfilePictureUi(photo = testPhoto()))
 
     @Test
-    fun corner_photo_dark() = hub(picture = ProfilePictureUi(photo = photo()), darkTheme = true)
+    fun corner_photo_dark() = hub(picture = ProfilePictureUi(photo = testPhoto()), darkTheme = true)
 
     @Test
-    fun corner_saved() = hub(picture = ProfilePictureUi(photo = photo()), toast = "Profile saved")
+    fun corner_saved() = hub(picture = ProfilePictureUi(photo = testPhoto()), toast = "Profile saved")
 
     @Test
     fun corner_saved_dark() =
         hub(
-            picture = ProfilePictureUi(photo = photo()),
+            picture = ProfilePictureUi(photo = testPhoto()),
             toast = "Profile saved",
             darkTheme = true,
         )
@@ -213,16 +202,71 @@ class MoreProfileScreenshotTest {
     fun picture_none_dark() = profile(picking.copy(name = "", savedPicture = ProfilePictureUi()), darkTheme = true)
 
     @Test
-    fun picture_photo() = profile(picking.copy(savedPicture = ProfilePictureUi(photo = photo())))
+    fun picture_photo() = profile(picking.copy(savedPicture = ProfilePictureUi(photo = testPhoto())))
 
     @Test
-    fun picture_photo_dark() = profile(picking.copy(savedPicture = ProfilePictureUi(photo = photo())), darkTheme = true)
+    fun picture_photo_dark() {
+        profile(picking.copy(savedPicture = ProfilePictureUi(photo = testPhoto())), darkTheme = true)
+    }
 
     @Test
     fun picture_refused() = profile(picking.copy(photoRefused = true))
 
     @Test
     fun picture_refused_dark() = profile(picking.copy(photoRefused = true), darkTheme = true)
+
+    @Test
+    fun google_offer() = profile(opened, google = offer)
+
+    @Test
+    fun google_offer_dark() = profile(opened, google = offer, darkTheme = true)
+
+    @Test
+    fun google_on() = profile(opened, google = account(ProfileCopyStatus.ON))
+
+    @Test
+    fun google_on_dark() = profile(opened, google = account(ProfileCopyStatus.ON), darkTheme = true)
+
+    @Test
+    fun google_off() = profile(opened, google = account(ProfileCopyStatus.OFF))
+
+    @Test
+    fun google_off_dark() = profile(opened, google = account(ProfileCopyStatus.OFF), darkTheme = true)
+
+    @Test
+    fun google_no_access() = profile(opened, google = account(ProfileCopyStatus.NEEDS_PERMISSION))
+
+    @Test
+    fun google_no_access_dark() {
+        profile(opened, google = account(ProfileCopyStatus.NEEDS_PERMISSION), darkTheme = true)
+    }
+
+    @Test
+    fun google_failed() = profile(opened, google = account(ProfileCopyStatus.OFFLINE))
+
+    @Test
+    fun google_failed_dark() = profile(opened, google = account(ProfileCopyStatus.OFFLINE), darkTheme = true)
+
+    @Test
+    fun google_newer() = profile(opened, google = account(ProfileCopyStatus.NEWER_VERSION))
+
+    @Test
+    fun google_newer_dark() = profile(opened, google = account(ProfileCopyStatus.NEWER_VERSION), darkTheme = true)
+
+    private fun removeDialog(darkTheme: Boolean = false) =
+        capture(darkTheme) {
+            MoreProfileScreen(opened, "USD", ProfileActions.None, google = account(ProfileCopyStatus.ON))
+            RemoveGoogleDialog(visible = true, onConfirm = {}, onDismiss = {})
+        }
+
+    @Test
+    fun google_remove() = removeDialog()
+
+    @Test
+    fun google_remove_dark() = removeDialog(darkTheme = true)
+
+    @Test
+    fun stress_google_font200() = profile(opened, fontScale = 2f, google = account(ProfileCopyStatus.NEEDS_PERMISSION))
 
     @Test
     fun stress_profile_font200() {

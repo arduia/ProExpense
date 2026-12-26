@@ -66,13 +66,14 @@ class SyncUseCasesTest {
     fun connect_authFailure_leavesNoConnectionState() =
         runTest {
             val authManager =
-                FakeDriveAuthManager(signInResult = Result.Error(DriveAuthManager.SIGN_IN_CANCELLED_MESSAGE))
+                FakeDriveAuthManager(signInResult = Result.Error("stopped", DriveConnectException(ConnectProblem.NoAccess)))
             val accountRepository = FakeSyncAccountRepository()
             val useCase = ConnectDriveAccountUseCase(authManager, accountRepository)
 
             val result = useCase()
 
-            assertIs<Result.Error>(result)
+            val cause = assertIs<Result.Error>(result).cause
+            assertEquals(ConnectProblem.NoAccess, assertIs<DriveConnectException>(cause).problem)
             assertTrue(!accountRepository.state.isConnected)
             assertNull(accountRepository.state.connectedAccountEmail)
         }

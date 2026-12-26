@@ -41,7 +41,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 
 | Service (`feature:*`) | Stories | Screens | PRD use case |
 |---|---|---|---|
-| [onboarding](onboarding/user-stories.md) | ONB-1…5 | 01 Splash · 02 Onboarding · 02P Profile Setup | First-launch / setup |
+| [onboarding](onboarding/user-stories.md) | ONB-1…6 | 01 Splash · 02 Onboarding · 02P Profile Setup | First-launch / setup |
 | [logging](logging/user-stories.md) | LOG-1…7 | 04 Add Expense | Quick Manual Logging |
 | [history](history/user-stories.md) | HIS-1…8 | 05 Journal · 06 Journal Detail | Record History / Financial Journal |
 | [currency](currency/user-stories.md) | CUR-1…4 | 02P Currency picker · 13 More → Currency · 04 Add Expense | Multi-Currency |
@@ -63,7 +63,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 
 | Service | Stories | MVP (🔴/🟡) | Phase 2 (🔵) |
 |---|---|---|---|
-| onboarding | ONB-1…5 | 5 | — |
+| onboarding | ONB-1…6 | 6 | — |
 | logging | LOG-1…7 | 6 | 1 |
 | history | HIS-1…8 | 7 | 1 |
 | currency | CUR-1…4 | 4 | — |

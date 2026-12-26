@@ -329,7 +329,7 @@
     <string name="more_budget_edit">Edit budget</string>
     <string name="more_budget_not_saved">Couldn’t save your budget. Try again.</string>
     <string name="more_tools">TOOLS</string>
-    <string name="more_privacy_note">Your data stays on this device unless you turn sync on.</string>
+    <string name="more_privacy_note">Your data stays on this device unless you use Google Drive.</string>
     <string name="home_due_log">Log</string>
     <string name="home_due_log_a11y">Log %1$s</string>
     <string name="home_due_skip">Skip this time</string>
@@ -507,7 +507,7 @@
     <string name="more_profile_title">Your profile</string>
     <string name="more_profile_open">Open your profile</string>
     <string name="more_profile_open_named">Open your profile, %1$s</string>
-    <string name="more_profile_name_helper">Used to greet you on Home. It stays on this device.</string>
+    <string name="more_profile_name_helper">Used to greet you on Home.</string>
     <string name="more_profile_save">Save</string>
     <string name="more_profile_saved">Profile saved</string>
     <string name="more_profile_save_failed">Couldn’t save your profile. Try again.</string>

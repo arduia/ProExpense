@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -45,7 +46,7 @@ fun ProfileCurrencyRow(
                     ),
                     shape = shape,
                 ).background(if (selected) colors.primaryTint.copy(alpha = 0.45f) else colors.surface)
-                .proClickable(onClick = onClick, shape = shape)
+                .proSelectableClickable(selected = selected, onClick = onClick, role = Role.RadioButton)
                 .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
@@ -80,7 +81,7 @@ fun ProfileCurrencyRow(
             ProIcon(
                 glyph = ProIconGlyph.Check,
                 contentDescription = null,
-                tint = colors.primary,
+                tint = colors.primaryText,
             )
         }
     }

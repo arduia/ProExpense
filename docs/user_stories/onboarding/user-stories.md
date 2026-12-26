@@ -13,3 +13,4 @@
 | [US-ONB-3](US-ONB-3.md) | Personalize my profile | 🟡 Should |
 | [US-ONB-4](US-ONB-4.md) | Choose my home currency at setup | 🔴 Must |
 | [US-ONB-5](US-ONB-5.md) | Be routed correctly on every launch | 🔴 Must |
+| [US-ONB-6](US-ONB-6.md) | Fill in my profile with Google and find it again on a new phone | 🟡 Should |

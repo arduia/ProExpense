@@ -67,7 +67,7 @@ stays enabled regardless.
 
 **Then**
 
-* The primary action remains enabled — the field is optional and pre-focused on screen entry.
+* The primary action remains enabled — the field is optional. The keyboard does not open by itself, because the step also offers a picture, Google and the currency.
 
 ### Scenario 3 — Live preview while typing
 
@@ -88,7 +88,7 @@ stays enabled regardless.
 ## Functional Requirements
 
 * [ ] Name field is optional; primary action enablement never depends on it.
-* [ ] Name field is pre-focused when Profile Setup opens.
+* [ ] The keyboard opens only when the name field is tapped.
 * [ ] Identity preview card reflects the name live, character by character.
 * [ ] A set name appears in the Home greeting and on exported CSV files.
 

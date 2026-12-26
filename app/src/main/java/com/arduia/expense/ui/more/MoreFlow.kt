@@ -30,6 +30,7 @@ import com.arduia.expense.R
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.DefaultCategoryRepository
+import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.Result
@@ -49,6 +50,7 @@ import com.arduia.expense.feature.notifications.NotificationToggle
 import com.arduia.expense.feature.notifications.NotificationToggleAction
 import com.arduia.expense.feature.notifications.NotificationsController
 import com.arduia.expense.feature.notifications.RemindersController
+import com.arduia.expense.feature.onboarding.ui.rememberGoogleProfileUi
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
@@ -153,6 +155,8 @@ fun MoreFlow(
     val syncState by syncController.state.collectAsState()
     val connectivity: ConnectivityModeRepository = koinInject()
     val offline by connectivity.offline.collectAsState()
+    val googleProfile: GoogleProfile = koinInject()
+    val google = rememberGoogleProfileUi(googleProfile)
     val notificationsController: NotificationsController = koinInject()
     val remindersController: RemindersController = koinInject()
     val themeLightLabel = stringResource(R.string.theme_light)
@@ -468,9 +472,11 @@ fun MoreFlow(
             onRemovePicture = profileEditor::removePicture,
             onClosePicker = profileEditor::closePicker,
             onSave = {
+                val changes = profile.changes
                 profileEditor.save { name ->
                     displayName = name
                     onDisplayNameChanged(name)
+                    googleProfile.profileSaved(changes)
                 }
             },
             onBack = profileEditor::close,
@@ -594,6 +600,7 @@ fun MoreFlow(
                         state = profile,
                         currencyCode = selectedCurrency,
                         actions = profileActions,
+                        google = google,
                     )
                 MoreStep.Currency ->
                     features.currency.SettingsFlow(
@@ -605,6 +612,7 @@ fun MoreFlow(
                                 val newCurrency = CurrencyCode(newCode)
                                 homeCurrencyCode = newCurrency
                                 onCurrencyChanged(newCurrency)
+                                googleProfile.profileSaved()
                             }
                         },
                         onBack = { step = MoreStep.Hub },

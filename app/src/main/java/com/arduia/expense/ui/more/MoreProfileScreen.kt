@@ -15,6 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -25,14 +29,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.R
+import com.arduia.expense.data.GoogleProfileState
+import com.arduia.expense.data.ProfileCopyStatus
+import com.arduia.expense.feature.onboarding.ui.GoogleProfileSheet
+import com.arduia.expense.feature.onboarding.ui.GoogleProfileUi
 import com.arduia.expense.ui.design.ProAvatarBadge
 import com.arduia.expense.ui.design.ProAvatarEditSlot
 import com.arduia.expense.ui.design.ProAvatarSize
-import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProPicturePicker
+import com.arduia.expense.ui.design.ProPicturePickerSheet
 import com.arduia.expense.ui.design.ProfileNameField
 import com.arduia.expense.ui.design.defaultCurrencyOptions
 import com.arduia.expense.ui.theme.ProArtboard
@@ -61,7 +69,9 @@ fun MoreProfileScreen(
     currencyCode: String,
     actions: ProfileActions,
     modifier: Modifier = Modifier,
+    google: GoogleProfileUi = GoogleProfileUi(),
 ) {
+    var isRemoving by rememberSaveable { mutableStateOf(false) }
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     Box(modifier.fillMaxSize()) {
@@ -87,11 +97,21 @@ fun MoreProfileScreen(
             ) {
                 ProfileHero(state, currencyCode, actions.onPicture)
                 ProfileNameSection(state.name, actions.onName)
+                ProfileGoogleSection(google, onRemove = { isRemoving = true })
             }
             ProfileSaveBar(state, actions.onSave)
         }
         // After the header: the newest back handler answers first, so back closes the sheet (R6).
         ProfilePictureSheet(state, actions)
+        GoogleProfileSheet(google)
+        RemoveGoogleDialog(
+            visible = isRemoving,
+            onConfirm = {
+                isRemoving = false
+                google.actions.onRemove()
+            },
+            onDismiss = { isRemoving = false },
+        )
     }
 }
 
@@ -210,25 +230,21 @@ private fun ProfilePictureSheet(
     state: ProfileEditorState,
     actions: ProfileActions,
 ) {
-    ProBottomSheetHost(
+    ProPicturePickerSheet(
         visible = state.pickerOpen,
         title = stringResource(R.string.more_profile_picture_title),
         onClose = actions.onClosePicker,
-        // On a small phone "Remove picture" would otherwise sit just out of sight below the avatars.
-        allowTall = true,
     ) {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            ProPicturePicker(
-                initial = profileInitial(state.name),
-                selectedAvatar = state.picture.avatarIndex,
-                photo = state.picture.photo,
-                hasPicture = !state.picture.isEmpty,
-                refused = state.photoRefused,
-                onPickPhoto = actions.onPickPhoto,
-                onPickAvatar = actions.onPickAvatar,
-                onRemove = actions.onRemovePicture,
-            )
-        }
+        ProPicturePicker(
+            initial = profileInitial(state.name),
+            selectedAvatar = state.picture.avatarIndex,
+            photo = state.picture.photo,
+            hasPicture = !state.picture.isEmpty,
+            refused = state.photoRefused,
+            onPickPhoto = actions.onPickPhoto,
+            onPickAvatar = actions.onPickAvatar,
+            onRemove = actions.onRemovePicture,
+        )
     }
 }
 
@@ -236,9 +252,10 @@ private fun ProfilePictureSheet(
 private fun ProfilePreviewHost(
     state: ProfileEditorState,
     darkTheme: Boolean = false,
+    google: GoogleProfileUi = GoogleProfileUi(),
 ) {
     ProExpenseTheme(darkTheme = darkTheme) {
-        MoreProfileScreen(state = state, currencyCode = "USD", actions = ProfileActions.None)
+        MoreProfileScreen(state = state, currencyCode = "USD", actions = ProfileActions.None, google = google)
     }
 }
 
@@ -319,4 +336,16 @@ private fun ProfilePicturePreview() = ProfilePreviewHost(previewProfileOpened.co
 private fun ProfileRefusedPreview() =
     ProfilePreviewHost(
         state = previewProfileOpened.copy(pickerOpen = true, photoRefused = true),
+    )
+
+@Preview(
+    name = "Profile — Google account",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun ProfileGooglePreview() =
+    ProfilePreviewHost(
+        state = previewProfileOpened,
+        google = GoogleProfileUi(GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON)),
     )

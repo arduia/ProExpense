@@ -21,7 +21,7 @@ no sign-in, no network.
 **Out of scope**
 - Home currency — already changed in More → Currency (REQ-MORE-1 R8); the profile only shows it.
 - An account, sign-in, email or phone; several profiles.
-- Profile name or picture in export, import or Drive sync (the name is in none of them today).
+- Profile name or picture in export, import or record sync (the name is in none of them today). An optional encrypted profile copy in Google Drive is owned by REQ-ONB-2.
 - Changes to first-launch Profile Setup.
 
 ## Current behaviour
@@ -43,8 +43,8 @@ no sign-in, no network.
 | R6 | The on-screen back and system back shall both return to More without saving, at the same scroll position. An open picture sheet closes first. A notification that opens another tab also drops the edits. |
 | R7 | The picture shall be none (the initial), one of the 24 avatars, or a photo from the system photo picker, chosen in the same sheet as a friend's picture. No storage or camera permission is requested. A photo is cropped, scaled and refused by the rules of REQ-PRD-3 R10. |
 | R8 | The picture shall appear in the corner of More and on Your profile. While a photo loads or if it cannot be read, the initial shows, or a person icon when there is no name — never a blank or broken image. |
-| R9 | The photo shall be kept only in the app's encrypted database, excluded from Android cloud backup and device transfer, and deleted when removed or replaced and with **Delete all data**. |
-| R10 | The profile shall make no network call and shall not be visible while the app is locked. |
+| R9 | The photo shall be kept only in the app's encrypted database, excluded from Android cloud backup and device transfer, and deleted when removed or replaced and with **Delete all data**. The only way it leaves the phone is the encrypted profile copy, when the user turned it on (REQ-ONB-2). |
+| R10 | The profile shall make no network call unless the user signed in with Google (REQ-ONB-2) and shall not be visible while the app is locked. |
 
 ## Cases
 
@@ -70,7 +70,7 @@ no sign-in, no network.
 | Text | What it should mean to the user |
 |------|---------------------------------|
 | Your profile | This is about me, on this phone — not an account |
-| Used to greet you on Home. It stays on this device. | Why the app asks, and that nobody else sees it |
+| Used to greet you on Home. | Why the app asks |
 | Profile saved | It worked |
 | Couldn't save your profile. Try again. | Nothing is lost; I can repeat it |
 | Your picture · Change your picture | The picture is mine to choose |
@@ -111,4 +111,4 @@ Thai, Burmese, German, Russian and Chinese versions ship too and need a native-s
 | Question | Proposed default |
 |----------|------------------|
 | Should Home also show the picture? | No — More only, so Home stays as it is |
-| Should export or Drive sync carry the profile? | No, not in this change |
+| Should export or Drive sync carry the profile? | No, not in this change; the optional profile copy came later with REQ-ONB-2 |

@@ -2,6 +2,7 @@ package com.arduia.expense.ui.more
 
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.DefaultCategoryRepository
+import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.ThemeRepository
@@ -15,12 +16,14 @@ import com.arduia.expense.feature.notifications.PushRegistration
 import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
+import com.arduia.expense.testing.FakeGoogleProfile
 import io.mockk.mockk
 import org.koin.dsl.module
 
 /** Everything [MoreFlow] asks Koin for, as fakes. */
 internal fun moreFlowTestModule(
     profile: ProfileRepository = FakeProfileRepository(),
+    google: GoogleProfile = FakeGoogleProfile(),
     budget: BudgetRepository = FakeBudgetRepository(),
 ) = module {
     single<ProfileRepository> { profile }
@@ -33,6 +36,7 @@ internal fun moreFlowTestModule(
     single<BudgetRepository> { budget }
     single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
     single { fakeSyncController() }
+    single<GoogleProfile> { google }
     single<com.arduia.expense.data.ConnectivityModeRepository> { fakeConnectivity }
     single {
         NotificationsController(

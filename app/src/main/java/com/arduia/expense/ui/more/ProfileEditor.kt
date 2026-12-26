@@ -18,6 +18,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import com.arduia.expense.data.FoundProfile
+import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.PhotoResult
@@ -63,10 +65,14 @@ data class ProfileEditorState(
     val saving: Boolean = false,
     val saveFailed: Boolean = false,
     val justSaved: Boolean = false,
+    /** What the user typed or picked, so nothing from Google ever replaces it (REQ-ONB-2 R6). */
+    val chosen: ProfileChoices = ProfileChoices(),
 ) {
     val picture: ProfilePictureUi get() = draftPicture ?: savedPicture
 
     private val nameChanged: Boolean get() = name.trim() != savedName.trim()
+
+    val changes: ProfileChoices get() = ProfileChoices(name = nameChanged, picture = draftPicture != null)
 
     val canSave: Boolean get() =
         !processing &&
@@ -120,7 +126,11 @@ class ProfileEditor(
     fun setName(name: String) {
         edit {
             // Refused rather than cut (REQ-ONB-1 R8); a longer name saved earlier can still be shortened.
-            if (name.length <= PROFILE_NAME_MAX || name.length < it.name.length) it.copy(name = name) else it
+            if (name.length <= PROFILE_NAME_MAX || name.length < it.name.length) {
+                it.copy(name = name, chosen = it.chosen.copy(name = true))
+            } else {
+                it
+            }
         }
     }
 
@@ -143,7 +153,12 @@ class ProfileEditor(
                 if (image != null) {
                     photoJpeg = jpeg
                     _state.update {
-                        it.copy(processing = false, pickerOpen = false, draftPicture = ProfilePictureUi(photo = image))
+                        it.copy(
+                            processing = false,
+                            pickerOpen = false,
+                            draftPicture = ProfilePictureUi(photo = image),
+                            chosen = it.chosen.copy(picture = true),
+                        )
                     }
                 } else {
                     // The reason is written in the sheet, so it comes back if it was closed meanwhile.
@@ -151,6 +166,32 @@ class ProfileEditor(
                 }
             }
     }
+
+    /** During setup, fills in what Google or Drive knows and the user has not chosen (REQ-ONB-2 R5, R6). */
+    suspend fun suggest(found: FoundProfile) {
+        val picture = found.picture.toUi()
+        val jpeg = (found.picture as? ProfilePicture.Photo)?.jpeg
+        _state.update {
+            val takesName = !it.chosen.name && found.name.isNotBlank()
+            // A photo being prepared is a choice already made.
+            val takesPicture = !it.chosen.picture && !it.processing && !picture.isEmpty
+            if (takesPicture) photoJpeg = jpeg
+            it.copy(
+                name = if (takesName) found.name else it.name,
+                draftPicture = if (takesPicture) picture else it.draftPicture,
+            )
+        }
+    }
+
+    /** Your profile was empty and its name has just arrived from Google; typed text is left alone. */
+    fun nameFilled(name: String) =
+        _state.update {
+            val untouched = it.isOpen && it.savedName.isBlank() && it.name.isBlank()
+            if (untouched) it.copy(savedName = name, name = name) else it
+        }
+
+    /** The picture to save after setup; null when there is none. */
+    fun draftPicture(): ProfilePicture? = _state.value.draftPicture?.toDomain()
 
     /** [onNameSaved] runs just before the page closes, so More and Home never show the old name (R4). */
     fun save(onNameSaved: (String) -> Unit) {
@@ -185,10 +226,11 @@ class ProfileEditor(
         dropPhoto()
         edit {
             it.copy(
-                draftPicture = picture.takeIf { chosen -> chosen != it.savedPicture },
+                draftPicture = picture.takeIf { new -> new != it.savedPicture },
                 pickerOpen = false,
                 processing = false,
                 photoRefused = false,
+                chosen = it.chosen.copy(picture = true),
             )
         }
     }
@@ -234,7 +276,9 @@ class ProfileEditor(
                             draft == null || draft.photo != null -> KEEP
                             else -> draft.avatarIndex ?: REMOVE
                         }
-                    listOf(s.isOpen, s.pickerOpen, s.savedName, s.name, picture)
+                    // A chosen photo is lost here, so Google's may fill the gap again.
+                    val pictureChosen = s.chosen.picture && draft?.photo == null
+                    listOf(s.isOpen, s.pickerOpen, s.savedName, s.name, picture, s.chosen.name, pictureChosen)
                 },
                 restore = { saved ->
                     val picture = saved[4] as Int
@@ -250,6 +294,7 @@ class ProfileEditor(
                                     REMOVE -> ProfilePictureUi()
                                     else -> ProfilePictureUi(avatarIndex = picture)
                                 },
+                            chosen = ProfileChoices(name = saved[5] as Boolean, picture = saved[6] as Boolean),
                         ),
                     )
                 },

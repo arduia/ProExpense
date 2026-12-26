@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,8 +28,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.shared.R
+import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 const val FRIEND_AVATAR_TILES = 24
@@ -119,5 +123,36 @@ fun ProPicturePicker(
                         .testTag("picker-remove"),
             )
         }
+    }
+}
+
+/** The picker in its sheet, shared by Your profile and the profile step. */
+@Composable
+fun ProPicturePickerSheet(
+    visible: Boolean,
+    title: String,
+    onClose: () -> Unit,
+    picker: @Composable () -> Unit,
+) {
+    // On a small phone "Remove picture" would otherwise sit just out of sight below the avatars.
+    ProBottomSheetHost(visible = visible, title = title, onClose = onClose, allowTall = true) {
+        Column(Modifier.verticalScroll(rememberScrollState())) { picker() }
+    }
+}
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Composable
+private fun ProPicturePickerPreview() {
+    ProExpenseTheme {
+        ProPicturePicker(
+            initial = "M",
+            selectedAvatar = 2,
+            photo = null,
+            hasPicture = true,
+            refused = false,
+            onPickPhoto = {},
+            onPickAvatar = {},
+            onRemove = {},
+        )
     }
 }

@@ -141,4 +141,34 @@ class ProfilePictureStorageTest {
             repo().saveProfile("Maya", ProfilePicture.Avatar(2))
             assertEquals(ProfilePicture.Avatar(2), repo().observePicture().first())
         }
+
+    // REQ-ONB-2 R6: what Google or Drive offers only fills what is empty.
+    @Test
+    fun fillEmpty_writesNameAndPicture_whenBothAreEmpty() =
+        runTest {
+            val repo = repo()
+            assertEquals(Result.Success(true), repo.fillEmpty("Maya", ProfilePicture.Avatar(3)))
+            assertEquals(Result.Success("Maya"), repo.getDisplayName())
+            assertEquals(ProfilePicture.Avatar(3), repo.observePicture().first())
+        }
+
+    @Test
+    fun fillEmpty_neverReplacesWhatIsThere() =
+        runTest {
+            val repo = repo()
+            repo.saveProfile("Sam", ProfilePicture.Avatar(1))
+            assertEquals(Result.Success(false), repo.fillEmpty("Maya", ProfilePicture.Avatar(3)))
+            assertEquals(Result.Success("Sam"), repo.getDisplayName())
+            assertEquals(ProfilePicture.Avatar(1), repo.observePicture().first())
+        }
+
+    @Test
+    fun fillEmpty_fillsOnlyTheMissingHalf() =
+        runTest {
+            val repo = repo()
+            repo.saveProfile("Sam", null)
+            assertEquals(Result.Success(true), repo.fillEmpty("Maya", ProfilePicture.Avatar(3)))
+            assertEquals(Result.Success("Sam"), repo.getDisplayName())
+            assertEquals(ProfilePicture.Avatar(3), repo.observePicture().first())
+        }
 }

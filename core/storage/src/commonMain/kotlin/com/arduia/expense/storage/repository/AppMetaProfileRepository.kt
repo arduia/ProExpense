@@ -65,6 +65,28 @@ class AppMetaProfileRepository(
             keyValueStore.putString(KEY_DISPLAY_NAME, name)
         }
 
+    override suspend fun fillEmpty(
+        name: String,
+        picture: ProfilePicture,
+    ): Result<Boolean> =
+        catchingResult {
+            var nameWritten = false
+            var pictureWritten = false
+            val nameKept = !keyValueStore.getString(KEY_DISPLAY_NAME).isNullOrBlank()
+            store.updateWith(
+                alongside = {
+                    val pictureKept = pictures.selectPicture().executeAsOneOrNull() != null
+                    pictureWritten = picture != ProfilePicture.None && !pictureKept
+                    if (pictureWritten) storePicture(picture)
+                },
+            ) {
+                nameWritten = name.isNotBlank() && !nameKept && it.displayName.isBlank()
+                if (nameWritten) it.copy(displayName = name) else it
+            }
+            if (nameWritten) keyValueStore.putString(KEY_DISPLAY_NAME, name)
+            nameWritten || pictureWritten
+        }
+
     private fun storePicture(picture: ProfilePicture) {
         when (picture) {
             ProfilePicture.None -> pictures.deletePicture()

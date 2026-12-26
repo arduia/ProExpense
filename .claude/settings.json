@@ -29,6 +29,14 @@
       "mcp__claude-artifacts__move_to_folder",
       "mcp__claude-artifacts__pin_artifact",
       "mcp__claude-artifacts__unpin_artifact"
+    ],
+    "ask": [
+      "Bash(gcloud projects delete *)",
+      "Bash(gcloud * delete *)",
+      "Bash(gcloud * add-iam-policy-binding *)",
+      "Bash(gcloud * set-iam-policy *)",
+      "Bash(gcloud iam service-accounts keys *)",
+      "Bash(gcloud auth *)"
     ]
   },
   "hooks": {
@@ -38,6 +46,17 @@
           {
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__.*[Ff]irebase.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/cloud-approval.py\""
           }
         ]
       }

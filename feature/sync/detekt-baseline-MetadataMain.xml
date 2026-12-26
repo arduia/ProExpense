@@ -7,5 +7,6 @@
     <ID>LongParameterList:SyncController.kt$SyncController$( private val scope: CoroutineScope, private val account: SyncAccountRepository, private val status: SyncStatusRepository, private val engine: SyncEngine, private val connectDrive: ConnectDriveAccountUseCase, private val disconnectDrive: DisconnectDriveAccountUseCase, private val autoControl: AutoSyncControl, private val connectivity: ConnectivityModeRepository, )</ID>
     <ID>ReturnCount:SyncEngine.kt$SyncEngine$private suspend fun run(): SyncOutcome</ID>
     <ID>ReturnCount:SyncEngine.kt$SyncEngine$suspend fun sync(): SyncOutcome</ID>
+    <ID>TooManyFunctions:GoogleProfileController.kt$GoogleProfileController : GoogleProfile</ID>
   </CurrentIssues>
 </SmellBaseline>

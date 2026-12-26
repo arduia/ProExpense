@@ -54,8 +54,11 @@ Read **`docs/project_philosophy.md`** for beliefs, decision framework, and non-n
 **Product constraints (never violate for MVP):**
 
 - No bank or third-party integrations
-- No server-side auth for the app itself (PIN is local only) — Google Sign-In is scoped narrowly
-  to Drive access for the opt-in sync feature below, not an app identity/login mechanism
+- No server-side auth for the app itself (PIN is local only) — Google Sign-In is optional, never an
+  app identity/login mechanism. It serves two opt-in things: Drive access for the sync feature below, and
+  filling in the profile at setup with an encrypted copy of **the profile only** (name, picture, home
+  currency) in the user's hidden Drive folder (REQ-ONB-2, `docs/google_sign_in.md`). The client ID is read
+  from `local.properties` or the environment and never committed; without it nothing about Google is shown
 - Cloud sync (Google Drive, opt-in) is in scope as a manually-connected, off-by-default feature —
   see `docs/user_stories/sync/`; nothing syncs until the user explicitly connects, so the app still
   ships fully offline-capable and MVP's "no cloud sync" default experience is unchanged for anyone
@@ -1199,6 +1202,19 @@ then committed describes only what was built. Before each commit or push in a se
 brainstorm, run `bash scripts/check-brainstorm-private.sh origin/refactor/v2-migration` and read the
 diff for the subject itself; CI repeats the script in `review-tooling`. Rules: `brainstorm` skill, "Privacy".
 
+### Google Cloud and Firebase (mandatory)
+
+Agents may read the development project with `gcloud` and the Firebase tools. Setup and details:
+[`docs/google_cloud_access.md`](docs/google_cloud_access.md).
+
+- **Ask before every change** (create, update, delete, enable, deploy, IAM, secrets, sign-in): say what
+  changes, in which project and how to undo it, then wait for the user's answer to that question. An
+  `approved` given for other work, or the pipeline's "never pauses to ask", does not cover it.
+- **Never work around the check** (`.claude/hooks/cloud-approval.py`): no hiding a command in a script,
+  no weakening the hook or the `ask` rules without the user asking for it.
+- **Never touch production** and never put a key, token or service account file in a commit, the chat or
+  an environment variable.
+
 ### Commit Messages
 
 - Focus on **why**, not what
@@ -1444,6 +1460,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `scripts/pipeline-review.py` | Builds the `/pipeline` gate review page (`Pipeline review — <REQ-ID> <branch>` artifact, presentation only, kept through every gate and deleted at cleanup after the final approval — or once the last PR of the intended changes is merged) from the run's audit documents and design images into `build/pipeline-reviews/`; with `--kind brainstorm` it builds the `/brainstorm` review page (`Brainstorm review — Pro Expense · <branch> — <BRN-ID> <topic>`, retitled `Brainstorm — …` with `--final` after the final approval and kept) into `build/brainstorm-reviews/`; tests in `scripts/tests/` |
 | `scripts/interaction-graph.py` | Draws the external interaction diagram that opens the `/pipeline` Technical Solution Audit (`--embed audit-stage-3.md`): what a change does to the database, preferences, files, backup format, network request/response, push and the Android system; fails when a surface is not declared; tests in `scripts/tests/` |
 | `docs/pr-reviews/` | One `<branch-slug>.json` notes file per PR branch (the workbook is published as a Claude artifact, not committed) — see `docs/pr-reviews/README.md` |
+| `docs/google_cloud_access.md` | How cloud sessions reach the development Google Cloud project without a committed key, and what needs approval (`.claude/hooks/cloud-approval.py`; tests in `scripts/tests/`) |
 | `docs/dependency_downloads.md` | How the build avoids Maven Central's download limit (HTTP 429): mirror first, Robolectric mirror, caches |
 | `scripts/warm-gradle-cache.sh` | Fills the Gradle, Robolectric and Kotlin/Native caches once; called by the cloud environment's setup script |
 | `app/build.gradle.kts` | App module build config |
