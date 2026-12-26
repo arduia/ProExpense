@@ -257,9 +257,14 @@ fun ExpenseApp(
     val homeCapture = rememberHomeCaptureController()
     // Above the lock gate: choosing a photo backgrounds the app, which locks it (REQ-MORE-3 C13).
     val profileEditor = rememberProfileEditor()
+    // Above the lock gate too: Google's own windows can background the app (REQ-SYNC-2 R1).
+    val googleDriveOpen = rememberSaveable { mutableStateOf(false) }
     // Leaving More drops the edits, as back does — a tapped notification can switch tabs with the page open.
     LaunchedEffect(selectedTab, onboardingComplete) {
-        if (onboardingComplete == true && selectedTab != HomeNavTab.More) profileEditor.close()
+        if (onboardingComplete == true && selectedTab != HomeNavTab.More) {
+            profileEditor.close()
+            googleDriveOpen.value = false
+        }
     }
     val homeSettling by homeCapture.settling.collectAsState()
     val homeHost = rememberHomeHost()
@@ -1066,6 +1071,7 @@ fun ExpenseApp(
                                                 aiModelStatus = aiModelStatus,
                                                 onDisplayNameChanged = { userName = it },
                                                 profileEditor = profileEditor,
+                                                googleDriveOpen = googleDriveOpen,
                                             )
                                         else ->
                                             HomeShell(

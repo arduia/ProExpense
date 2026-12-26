@@ -42,7 +42,7 @@ leaves the phone; it pauses clouds, it never disconnects an account or deletes d
 | R7 | While Offline, "Sync now" and automatic sync shall not run, shall make no Drive call and shall not record a failure; the Google Drive screen shows "Sync now" disabled as "Paused · offline mode is on". |
 | R8 | Turning the switch back Online shall restore the mode, enable "Sync now" and queue one automatic sync when automatic sync is on. |
 | R9 | The switch shall persist across restarts and be readable by the background sync worker. |
-| R10 | Under the status card the screen shall say where Google Drive stands in one line (Not connected / Connected as {email} / Paused while offline · {email}) and point to More → Google Drive for connecting. |
+| R10 | Under the status card the screen shall say where Google Drive stands in one line (Not connected / Connected as {email} / Paused while offline · {email}) and point to More → Google Drive for connecting. *Changed by [REQ-SYNC-2](../sync/REQ-SYNC-2.md) R12, R13: "Drive Cloud" means that records are on, and without Google the Drive line is not shown.* |
 | R11 | Online shall never connect anything; connecting a cloud still needs its explicit consent flow. |
 | R12 | Back from the screen shall return to the More hub; the screen sits above the PIN lock like every More sub-screen. |
 

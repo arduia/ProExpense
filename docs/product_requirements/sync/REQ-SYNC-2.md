@@ -1,7 +1,7 @@
 # REQ-SYNC-2 — One Google Drive connection for the profile and the records
 
 > **Service:** `feature:sync`, `app` · **Screens:** 13 More → Google Drive, 13 More → Your profile, More row · **Priority:** 🔴 Must
-> **Status:** ✅ Approved (stage 1, option A) · **Builds on:** [REQ-SYNC-1](REQ-SYNC-1.md) (record sync), [REQ-ONB-2](../onboarding/REQ-ONB-2.md) (Google sign-in, profile copy)
+> **Status:** ✅ Implemented (option A) · **Builds on:** [REQ-SYNC-1](REQ-SYNC-1.md) (record sync), [REQ-ONB-2](../onboarding/REQ-ONB-2.md) (Google sign-in, profile copy)
 
 ## Summary
 

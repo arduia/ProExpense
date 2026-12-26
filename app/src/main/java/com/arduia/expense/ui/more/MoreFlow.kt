@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -137,6 +138,7 @@ fun MoreFlow(
     aiModelStatus: AiModelStatus? = null,
     onDisplayNameChanged: (String) -> Unit = {},
     profileEditor: ProfileEditor = rememberProfileEditor(),
+    googleDriveOpen: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) },
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -170,15 +172,14 @@ fun MoreFlow(
     var step by rememberSaveable { mutableStateOf(MoreStep.Hub) }
     val profile by profileEditor.state.collectAsState()
     // The editor alone says whether Your profile is open: it outlives the PIN lock, this step does not.
-    // Google Drive opened from Your profile lies over it, so back finds the unsaved edits (REQ-SYNC-2 R9).
-    var isDriveOverProfile by rememberSaveable { mutableStateOf(false) }
+    // Google Drive lies over where it was opened from, so back finds the unsaved edits (REQ-SYNC-2 R9).
+    var isDriveOpen by googleDriveOpen
     val shownStep =
         when {
-            !profile.isOpen -> step
-            isDriveOverProfile -> MoreStep.Sync
-            else -> MoreStep.Profile
+            isDriveOpen -> MoreStep.Sync
+            profile.isOpen -> MoreStep.Profile
+            else -> step
         }
-    LaunchedEffect(profile.isOpen) { if (!profile.isOpen) isDriveOverProfile = false }
     BackHandler(enabled = shownStep != MoreStep.Hub) { step = MoreStep.Hub }
     // R6: back from Your profile finds More where it was left.
     val hubScroll = rememberScrollState()
@@ -532,7 +533,7 @@ fun MoreFlow(
                                 "export" -> step = MoreStep.Export
                                 "import" -> step = MoreStep.Import
                                 "clear" -> step = MoreStep.Clear
-                                "sync" -> step = MoreStep.Sync
+                                "sync" -> isDriveOpen = true
                                 "pin" -> if (pinEnabled) showPinManageSheet = true else onPinClick()
                                 "budget" -> step = MoreStep.Budget
                                 "category" -> step = MoreStep.DefaultCategory
@@ -604,7 +605,7 @@ fun MoreFlow(
                         actions = profileActions,
                         google = google,
                         drive = drive,
-                        onOpenDrive = { isDriveOverProfile = true },
+                        onOpenDrive = { isDriveOpen = true },
                     )
                 MoreStep.Currency ->
                     features.currency.SettingsFlow(
@@ -636,7 +637,7 @@ fun MoreFlow(
                 MoreStep.OnDeviceAi -> OnDeviceAiRoute(onBack = { step = MoreStep.Hub })
                 MoreStep.Sync ->
                     features.sync.GoogleDrive(
-                        onBack = { if (isDriveOverProfile) isDriveOverProfile = false else step = MoreStep.Hub },
+                        onBack = { isDriveOpen = false },
                     )
                 MoreStep.DataSecurity ->
                     MoreDataSecurityScreen(

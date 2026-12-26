@@ -1,6 +1,6 @@
 # REQ-SYNC-1 — Sync engine: push and pull of expenses and people data
 
-> **Service:** `feature:sync` · **Screens:** 13 More → Google Drive Sync · **Priority:** 🔴 Must
+> **Service:** `feature:sync` · **Screens:** 13 More → Google Drive · **Priority:** 🔴 Must
 > **Status:** ✅ Approved (stage 1, option B) · closes [REQ-PRD-2](../product/REQ-PRD-2.md) R2 · supersedes the monthly-payload design of US-SYNC-2…5
 
 ## Summary
@@ -91,7 +91,7 @@ portable backup. Nothing leaves the phone until the user connects, and syncing s
 
 ## Impact
 
-- **Screens:** 13 More → Google Drive Sync (changed), More row (subtitle states).  · **Modules:** `feature:sync`, `core:storage`, `core:data`, `core:domain`, `app`.  · **Other requirements:** REQ-PRD-2 R2 (closed), REQ-IE-1 (file format shared), US-SYNC-1…7 (updated).
+- **Screens:** 13 More → Google Drive (changed), More row (subtitle states).  · **Modules:** `feature:sync`, `core:storage`, `core:data`, `core:domain`, `app`.  · **Other requirements:** REQ-PRD-2 R2 (closed), REQ-IE-1 (file format shared), US-SYNC-1…7 (updated).
 - **Design:** needed — approved option: B (manual plus automatic and Wi-Fi-only switches, off by default).
 - **Stage 3 (technical design):** needed — storage schema, repository contracts and a new engine.
 

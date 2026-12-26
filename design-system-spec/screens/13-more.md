@@ -545,7 +545,7 @@ Numbers match the markers on the annotated images. Only product concerns the des
 | Hub · Offline | More hub | Online off (any cloud): banner pill "Offline", row value "Offline · <mode>" |
 | Hub · Loading | More hub | Drive account not yet settled: banner "Data security · Checking your clouds…", row has no value |
 | Data security · Local / Drive Cloud / Offline / Loading | Data security detail | same conditions; master "Online mode" switch first, then status card, then one Drive line |
-| Google Drive Sync · Offline | Sync screen | Online off while connected: "Sync now" disabled, text "Paused · offline mode is on" |
+| Google Drive · Paused | Sync screen | Online off while signed in: "Sync now" disabled, text "Paused · offline mode is on" |
 
 Rules: the status is always icon + word + colour (never colour alone); the switch is a `ProSwitch` row (48dp target) and its status card is a live region; flat header with the shared back control; the banner is a new shared `ui/design` component (also the row). Third-party cloud has no provider and is not drawn.
 

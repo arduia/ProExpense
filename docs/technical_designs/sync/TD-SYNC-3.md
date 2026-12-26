@@ -1,7 +1,7 @@
 # TD-SYNC-3 — One Google Drive connection for the profile and the records
 
 > **Service:** `feature:sync`, `core:data`, `core:storage`, `app` · **Requirements:** REQ-SYNC-2 · **Screens:** 13 More → Google Drive, Your profile, More row, Data security
-> **Status:** ✅ Approved · **Builds on:** [TD-SYNC-1](TD-SYNC-1.md), [TD-ONB-3](../onboarding/TD-ONB-3.md)
+> **Status:** ✅ Implemented · **Builds on:** [TD-SYNC-1](TD-SYNC-1.md), [TD-ONB-3](../onboarding/TD-ONB-3.md)
 
 ## Scope
 
@@ -88,7 +88,7 @@ classDiagram
   class GoogleAccess { <<existing interface>> }
   class GoogleAccountStore { <<existing interface, one more flag>> }
   class DriveRemoteDataSource { <<existing interface>> }
-  class GoogleProfile { <<core data, changed>> setCopy(on) }
+  class GoogleProfile { <<core data, changed>> turnOnCopy() }
   DriveConnection --> GoogleAccess
   DriveConnection --> GoogleAccountStore
   DriveConnection --> LegacyConnection
@@ -202,7 +202,7 @@ Forbidden states are ruled out by one source: rows, More value and Data security
 | Remove dialog | Google Drive | closes | closes | dialog, last |
 | Your profile | More corner | More | More | unchanged |
 
-Your profile's open state belongs to `ProfileEditor`; a saved "Drive opened from profile" value is laid over it. Root rule unchanged. The PIN lock covers all of it; after unlocking, the same screen is shown.
+Your profile's open state belongs to `ProfileEditor`; one saved "Google Drive is open" value, kept above the PIN lock beside the editor, is laid over it or over More. Leaving the More tab clears it. Root rule unchanged. The PIN lock covers all of it; after unlocking, the same screen is shown.
 
 ## Shared components
 
@@ -246,7 +246,7 @@ Your profile's open state belongs to `ProfileEditor`; a saved "Drive opened from
 | 1 | Stories and requirements updated | review |
 | 2 | `DriveConnection`, account format, conversion, tests first | `:feature:sync` unit tests |
 | 3 | `RenewingDriveRemote`, `SyncEngine` guard and stop | same |
-| 4 | `GoogleProfileController` on the connection, `setCopy` | its existing tests |
+| 4 | `GoogleProfileController` on the connection, `turnOnCopy` | its existing tests |
 | 5 | `GoogleDriveController`, coordinator, worker | unit tests with every state recorded |
 | 6 | Shared components moved | existing screenshots unchanged |
 | 7 | Google Drive screen, strings en, th, my | screenshots, touch targets |
