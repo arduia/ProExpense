@@ -8,6 +8,7 @@ import com.arduia.expense.feature.currency.di.currencyModule
 import com.arduia.expense.feature.history.di.historyModule
 import com.arduia.expense.feature.importexport.di.importExportModule
 import com.arduia.expense.feature.loan.di.loanModule
+import com.arduia.expense.feature.loan.di.loanPlatformModule
 import com.arduia.expense.feature.logging.di.loggingModule
 import com.arduia.expense.feature.logging.di.loggingPlatformModule
 import com.arduia.expense.feature.notifications.di.notificationsModule
@@ -57,6 +58,7 @@ class ExpenseApplication :
                 reportsModule,
                 reportsPlatformModule,
                 loanModule,
+                loanPlatformModule,
                 sharedCostModule,
                 categoriesModule,
                 importExportModule,

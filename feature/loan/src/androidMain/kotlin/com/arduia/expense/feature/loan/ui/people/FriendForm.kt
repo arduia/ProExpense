@@ -22,6 +22,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,7 +35,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.domain.FriendField
@@ -116,6 +122,9 @@ private fun FriendTextField(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val shape = ProExpenseTheme.shapes.searchField
+    // A name carried over from another screen is typed on from its end, not from its start.
+    var typed by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    val field = if (typed.text == value) typed else TextFieldValue(value, TextRange(value.length))
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimens.space4)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, style = typography.eyebrow, color = colors.muted)
@@ -124,8 +133,11 @@ private fun FriendTextField(
             }
         }
         BasicTextField(
-            value = value,
-            onValueChange = onChange,
+            value = field,
+            onValueChange = {
+                typed = it
+                if (it.text != value) onChange(it.text)
+            },
             modifier =
                 Modifier
                     .fillMaxWidth()

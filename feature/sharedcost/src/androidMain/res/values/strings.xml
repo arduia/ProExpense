@@ -97,7 +97,8 @@
     <string name="shared_friend_caption">Friend</string>
     <string name="shared_friend_recent_caption">Recent</string>
     <string name="shared_friend_add_new">Add “%1$s” as a friend</string>
-    <string name="shared_friend_add_hint">Will be added to your friends when you save</string>
+    <string name="shared_friend_add_hint">You can add a picture and contact info too</string>
+    <string name="shared_friend_added">Added to your friends</string>
     <string name="shared_friend_already_in">“%1$s” is already in this split</string>
     <string name="shared_friends_empty_title">No friends yet</string>
     <string name="shared_friends_empty_body">Type a name to add someone. They will be here next time you split.</string>

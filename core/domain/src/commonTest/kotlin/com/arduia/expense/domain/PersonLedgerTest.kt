@@ -254,4 +254,38 @@ class PersonLedgerTest {
         assertEquals(SettleCheck.NotPositive, PersonLedger.checkSettle(bal, 0))
         assertEquals(SettleCheck.TooMuch, PersonLedger.checkSettle(bal, 4_501))
     }
+
+    // REQ-PRD-4 R14, C15: history in a currency with nothing open is still reachable.
+    @Test
+    fun `other settled items leave out the shown currency and currencies still open`() {
+        fun inCurrency(
+            code: String,
+            at: Long,
+            settled: Boolean,
+        ) = loan("Aiko", at, at = at, settled = settled).copy(money = Money(Amount(at), CurrencyCode(code)))
+        val l =
+            ledger(
+                loans =
+                    listOf(
+                        inCurrency("USD", 100, settled = false),
+                        inCurrency("USD", 110, settled = true),
+                        inCurrency("EUR", 200, settled = true),
+                        inCurrency("JPY", 300, settled = true),
+                        inCurrency("THB", 400, settled = false),
+                        inCurrency("THB", 410, settled = true),
+                    ),
+            )
+        assertEquals(listOf("JPY", "EUR"), l.otherSettled("aiko", usd).map { it.money.currency.code })
+        assertTrue(l.otherSettled("sam", usd).isEmpty())
+    }
+
+    @Test
+    fun `without a chosen currency an open balance is shown before a settled one`() {
+        val eur = loan("Aiko", 200, settled = true).copy(money = Money(Amount(200), CurrencyCode("EUR")))
+        val l = ledger(loans = listOf(eur, loan("Aiko", 100)))
+        assertEquals("USD", l.mainBalance("aiko", null)?.currency?.code)
+        assertEquals("EUR", l.mainBalance("aiko", "EUR")?.currency?.code)
+        assertEquals("USD", l.mainBalance("aiko", "JPY")?.currency?.code)
+        assertNull(l.mainBalance("sam", null))
+    }
 }

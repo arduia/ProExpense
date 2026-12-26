@@ -173,7 +173,7 @@ details step.
 
 **Given**
 
-* I type a name that is not a friend, in Choose friends or in Edit person.
+* I type a name that is not a friend in Edit person.
 
 **When**
 
@@ -182,6 +182,21 @@ details step.
 **Then**
 
 * The name is added to my friends once. A person who is a friend shows the friend's picture instead of the number. No “No friends yet” message shows while friends load.
+
+### Scenario 11 — Add a new friend while choosing friends (REQ-SHC-1 P25)
+
+**Given**
+
+* I typed a name that is not a friend in Choose friends.
+
+**When**
+
+* I tap **Add “name” as a friend**, add a picture or contact info if I like, and tap **Save friend**.
+
+**Then**
+
+* The friend is saved at once and shows first in Choose friends, ticked. Done puts them in the split; closing without Done leaves the split as it was. Leaving the form saves nobody and keeps what I typed. A name another friend has is refused.
+* Choosing a photo locks the app when a PIN is set; after the PIN the split and the form are as I left them.
 
 ### Scenario — Pick an event for the split (REQ-PRD-2 R7)
 
@@ -278,3 +293,6 @@ transition behind an explicit confirm action rather than auto-advancing on valid
 * **Two steps (2026-12, REQ-SHC-1 P1–P24):** the people count moved to the total step, and the
   details and summary steps became one. Covered by `SplitTwoStepFlowTest`, `SplitFriendsTest`,
   `SharedCostFriendSlotsTest` and `SplitTwoStepScreenshotTest`.
+
+* **New friend form in a split (2026-12, REQ-SHC-1 P25):** adding someone in Choose friends used to save only
+  a name. It now opens the same form as the Friends screen. Covered by `SplitNewFriendTest` and `SplitFriendsTest`.

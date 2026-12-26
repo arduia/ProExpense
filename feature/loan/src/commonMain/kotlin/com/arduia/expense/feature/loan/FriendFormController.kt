@@ -51,14 +51,17 @@ sealed interface FriendFormOutcome {
 /**
  * Holds the form state of one friend being created ([editing] null) or edited. Save is disabled while a
  * photo is processed or the save runs, so no half-done state is ever stored (REQ-PRD-3 R3, R10).
+ * With [saved] false, [editing] is only known from a record ("Person 2"); saving makes them a friend first (R22).
  */
 class FriendFormController(
     private val repository: FriendRepository,
     private val editing: Friend? = null,
     recordCount: Int = 0,
     initialName: String = "",
+    saved: Boolean = true,
 ) {
     private var friends: List<Friend> = emptyList()
+    private var storedId: String? = editing?.id?.takeIf { saved }
     private val original =
         editing?.let {
             FriendFormSnapshot(
@@ -83,7 +86,8 @@ class FriendFormController(
 
     fun updateFriends(all: List<Friend>) {
         friends = all
-        recompute()
+        // The friend being stored arrives here before the save ends; their own name is not a taken one.
+        if (!_state.value.saving) recompute()
     }
 
     fun setName(value: String) = change { copy(name = value.take(FriendRules.NAME_MAX + 1)) }
@@ -129,14 +133,17 @@ class FriendFormController(
                         s.photoRemoved -> PhotoChange.Remove
                         else -> PhotoChange.Keep
                     }
-                repository.update(editing.id, draft, photo)
+                val id = storedId ?: (repository.ensure(editing.name) as? Result.Success)?.data?.id
+                storedId = id
+                id?.let { repository.update(it, draft, photo) }
             }
-        val saved = (result as? Result.Success)?.data
+        val stored = (result as? Result.Success)?.data
+        if (stored is FriendSaveResult.Saved) storedId = stored.friend.id
         _state.update { it.copy(saving = false) }
-        return when (saved) {
-            is FriendSaveResult.Saved -> FriendFormOutcome.Saved(saved.friend)
+        return when (stored) {
+            is FriendSaveResult.Saved -> FriendFormOutcome.Saved(stored.friend)
             is FriendSaveResult.Invalid -> {
-                _state.update { it.copy(errors = saved.errors) }
+                _state.update { it.copy(errors = stored.errors) }
                 null
             }
             null -> null
@@ -166,7 +173,7 @@ class FriendFormController(
 
     private fun recompute() {
         _state.update { s ->
-            val all = FriendRules.validate(editing?.id, s.name, s.phone, s.email, s.note, friends)
+            val all = FriendRules.validate(storedId, s.name, s.phone, s.email, s.note, friends)
             // A taken name or a malformed value shows at once; "empty" waits for a save attempt.
             val shown = all.filter { (field, error) -> s.submitted || error != FriendError.NAME_EMPTY || field != FriendField.NAME }
             val dirty = original == null || s.differsFrom(original) || s.newPhoto != null || s.photoRemoved

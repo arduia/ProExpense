@@ -53,6 +53,7 @@ import com.arduia.expense.feature.history.ui.preview.previewJournalSearchStart
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProMessageState
+import com.arduia.expense.ui.design.ProSurfaceChip
 import com.arduia.expense.ui.design.ProSwipeGroupState
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.ProTintHeader
@@ -271,7 +272,7 @@ private fun SearchCategories(
     ) {
         Spacer(Modifier.width(dimens.screenPadding - dimens.space6))
         categories.forEach { category ->
-            JournalChip(label = category.label, selected = false, onClick = { onQuery(category.label) })
+            ProSurfaceChip(label = category.label, selected = false, onClick = { onQuery(category.label) })
         }
         Spacer(Modifier.width(dimens.screenPadding - dimens.space6))
     }

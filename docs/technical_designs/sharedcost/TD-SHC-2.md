@@ -253,3 +253,17 @@ One `BackHandler` in `SharedCostsFlow`; both back paths call the same function. 
 - Save acts only while the details step is current, so a second tap cannot store the split twice.
 - Leaving an edit with Back drops the changes without asking (state matrix).
 - Open: native check of the new Thai and Burmese wording; eight older sentences are still English there.
+
+## Amendment — New friend form in Choose friends (REQ-SHC-1 P25)
+
+- **One form.** `PeopleFeatureEntry.NewFriendForm` holds the sheet, the picture sheet and the photo picker; Friends and
+  the split both use it. `feature:sharedcost` does not depend on `feature:loan`: it describes what it needs in
+  `NewFriendRequest`, and `ExpenseApp` hands the form in through `SharedCostsOverlay(newFriendForm = …)`.
+- **Ticks** moved from the sheet into `ChooseFriendsState`, one per opening, so a saved friend can be ticked from outside.
+- **States between:** the saved friend is held in that state until the friends list reports them, so "No friends yet"
+  never shows after a save and nobody is listed twice.
+- **Back** closes the picture sheet, the form, Choose friends, then the details step.
+- **PIN lock:** the photo picker sends the app to the background, which locks it and removes the shell. `FriendFormSession`
+  (what is typed, the photo, the picker) and the split's saved state are therefore remembered above the lock, as Your
+  profile does. The split's state is dropped as soon as the split leaves the back stack. Nothing shows while locked.
+- A friend saved in the form stays saved when Choose friends is closed without Done.

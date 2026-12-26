@@ -30,6 +30,7 @@ private class FakeFriends : FriendRepository {
     var gate: CompletableDeferred<Unit>? = null
     var created: Pair<FriendDraft, ByteArray?>? = null
     var updated: Triple<String, FriendDraft, PhotoChange>? = null
+    val ensured = mutableListOf<String>()
     var deleteResult: FriendDeleteResult = FriendDeleteResult.Deleted
 
     override fun observeAll(): Flow<List<Friend>> = flowOf(emptyList())
@@ -64,7 +65,10 @@ private class FakeFriends : FriendRepository {
 
     override suspend fun linkAll() = Result.Success(0)
 
-    override suspend fun ensure(name: String) = Result.Success(Friend("e", name))
+    override suspend fun ensure(name: String): Result<Friend> {
+        ensured += name
+        return Result.Success(Friend("e", name))
+    }
 }
 
 /** REQ-PRD-3 R2, R3, R5, R6, R10 and the state matrix transitions of TD-PRD-3. */
@@ -158,6 +162,25 @@ class FriendFormControllerTest {
             assertFalse(c.state.value.hasPicture)
             c.save()
             assertEquals(PhotoChange.Remove, repo.updated!!.third)
+        }
+
+    // REQ-PRD-3 R22, C25
+    @Test fun `someone only a split names becomes a friend when saved, not before`() =
+        runTest {
+            val c = FriendFormController(repo, Friend("", "Person 2"), recordCount = 1, saved = false)
+            c.updateFriends(listOf(Friend("1", "Aiko")))
+            assertFalse(c.state.value.canSave)
+            c.setName("aiko")
+            assertNull(c.save())
+            assertEquals(emptyList(), repo.ensured)
+            c.setName("Mir")
+            assertIs<FriendFormOutcome.Saved>(c.save())
+            assertEquals(listOf("Person 2"), repo.ensured)
+            assertEquals("e", repo.updated!!.first)
+            assertEquals("Mir", repo.updated!!.second.name)
+            // Their own stored name arriving afterwards is not a taken one.
+            c.updateFriends(listOf(Friend("e", "Mir")))
+            assertEquals(emptyMap(), c.state.value.errors)
         }
 
     @Test fun `delete reports a block when records exist`() =

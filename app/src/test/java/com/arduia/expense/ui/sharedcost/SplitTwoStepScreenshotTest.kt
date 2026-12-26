@@ -22,7 +22,11 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.feature.loan.ui.people.FriendFormActions
+import com.arduia.expense.feature.loan.ui.people.FriendFormUi
+import com.arduia.expense.feature.loan.ui.people.NewFriendSheet
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
+import com.arduia.expense.feature.sharedcost.ui.NewFriendRequest
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsDetailsScreen
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsFlow
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsTotalScreen
@@ -107,6 +111,8 @@ class SplitTwoStepScreenshotTest {
         capture()
     }
 
+    private var newFriend: NewFriendRequest? = null
+
     private fun flow(
         dark: Boolean,
         fontScale: Float = 1f,
@@ -119,6 +125,11 @@ class SplitTwoStepScreenshotTest {
                 friends = friends,
                 recentFriendKeys = recentSplitKeys,
                 newSplitPrefill = SplitPrefill("120", 4, "Dinner at Nobu"),
+                newFriendForm = {
+                    newFriend = it
+                    val form = FriendFormUi(name = it.name, canSave = true)
+                    NewFriendSheet(it.visible, form, FriendFormActions.None, it.onClose)
+                },
             )
         }
         steps()
@@ -149,6 +160,17 @@ class SplitTwoStepScreenshotTest {
         if (names.isNotEmpty()) list.performScrollToNode(hasText("Ben"))
         val search = hasSetTextAction() and hasAnySibling(hasTestTag("friend-list"))
         query?.let { rule.onNode(search).performTextReplacement(it) }
+    }
+
+    private fun pickNew(
+        dark: Boolean = false,
+        fontScale: Float = 1f,
+        saved: Boolean = false,
+    ) = flow(dark, fontScale) {
+        rule.onNodeWithContentDescription("Choose friends").performScrollTo().performClick()
+        rule.onNode(hasSetTextAction() and hasAnySibling(hasTestTag("friend-list"))).performTextReplacement("Mir")
+        rule.onNodeWithText("Add “Mir” as a friend").performClick()
+        if (saved) rule.runOnUiThread { newFriend?.onSaved?.invoke(Friend("mir", "Mir", avatarIndex = 3)) }
     }
 
     private fun pickEmpty(dark: Boolean) =
@@ -263,6 +285,25 @@ class SplitTwoStepScreenshotTest {
 
     @Test
     fun pick_search_dark() = pick(query = "Mir", dark = true)
+
+    @Test
+    fun pick_new_friend() = pickNew()
+
+    @Test
+    fun pick_new_friend_dark() = pickNew(dark = true)
+
+    @Test
+    fun pick_added() = pickNew(saved = true)
+
+    @Test
+    fun pick_added_dark() = pickNew(dark = true, saved = true)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w360dp-h640dp")
+    fun stress_pick_new_friend_compact() = pickNew()
+
+    @Test
+    fun stress_pick_new_friend_font200() = pickNew(fontScale = 2f)
 
     @Test
     fun pick_empty() = pickEmpty(dark = false)

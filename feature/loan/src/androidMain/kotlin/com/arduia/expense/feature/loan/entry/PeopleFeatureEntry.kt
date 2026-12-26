@@ -5,11 +5,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
-import android.graphics.BitmapFactory
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -17,45 +14,41 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import com.arduia.expense.data.FriendRepository
+import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Friend
-import com.arduia.expense.domain.FriendError
 import com.arduia.expense.domain.LedgerItem
 import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonBalance
-import com.arduia.expense.domain.PhotoProcessor
-import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.feature.loan.AnswerSamePersonUseCase
+import com.arduia.expense.feature.loan.FriendFilter
+import com.arduia.expense.feature.loan.FriendFilterChoice
+import com.arduia.expense.feature.loan.FriendFilterStore
 import com.arduia.expense.feature.loan.FriendFormController
 import com.arduia.expense.feature.loan.FriendFormOutcome
-import com.arduia.expense.feature.loan.FriendFormSnapshot
 import com.arduia.expense.feature.loan.ObservePeopleUseCase
 import com.arduia.expense.feature.loan.PeopleData
 import com.arduia.expense.feature.loan.PeopleModel
 import com.arduia.expense.feature.loan.PeopleRow
-import com.arduia.expense.feature.loan.PeopleTab
 import com.arduia.expense.feature.loan.PersonSummary
 import com.arduia.expense.feature.loan.R
 import com.arduia.expense.feature.loan.RecordSettlementUseCase
 import com.arduia.expense.feature.loan.SettleOutcome
-import com.arduia.expense.feature.loan.photo.AndroidPhotoProcessor
-import com.arduia.expense.feature.loan.photo.readPickedPhoto
 import com.arduia.expense.feature.loan.ui.people.ContactInfoSheet
 import com.arduia.expense.feature.loan.ui.people.FriendEditScreen
 import com.arduia.expense.feature.loan.ui.people.FriendFormActions
 import com.arduia.expense.feature.loan.ui.people.FriendFormUi
-import com.arduia.expense.feature.loan.ui.people.FriendPictureSheet
-import com.arduia.expense.feature.loan.ui.people.NewFriendSheet
+import com.arduia.expense.feature.loan.ui.people.PeopleActions
 import com.arduia.expense.feature.loan.ui.people.PeopleScreen
 import com.arduia.expense.feature.loan.ui.people.PeopleUiState
 import com.arduia.expense.feature.loan.ui.people.PersonDetailScreen
@@ -63,6 +56,7 @@ import com.arduia.expense.feature.loan.ui.people.PersonDetailUi
 import com.arduia.expense.feature.loan.ui.people.PersonItemUi
 import com.arduia.expense.feature.loan.ui.people.PersonPlanUi
 import com.arduia.expense.feature.loan.ui.people.PersonRowUi
+import com.arduia.expense.feature.loan.ui.people.PersonTone
 import com.arduia.expense.feature.loan.ui.people.SamePersonSheet
 import com.arduia.expense.feature.loan.ui.people.SettleProblem
 import com.arduia.expense.feature.loan.ui.people.SettleUi
@@ -80,7 +74,9 @@ import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
 
 private const val SEARCH_THRESHOLD = 10
@@ -101,9 +97,37 @@ interface PeopleFeatureEntry {
         plansOf: @Composable (personKey: String) -> List<PersonPlanUi>? = { emptyList() },
         onOpenPlan: (planId: String) -> Unit = {},
     )
+
+    /** Keeps an open New friend form; remember it above the PIN lock where the form must outlive the lock. */
+    @Composable
+    fun rememberFriendFormSession(): FriendFormSession
+
+    /** The New friend sheet with its picture picker, for any screen; a new [opening] starts it afresh. */
+    @Composable
+    fun NewFriendForm(
+        session: FriendFormSession,
+        visible: Boolean,
+        opening: Int,
+        onSaved: (Friend) -> Unit,
+        onClose: () -> Unit,
+        initialName: String = "",
+    )
 }
 
 internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
+    @Composable
+    override fun rememberFriendFormSession(): FriendFormSession = rememberFriendFormSessionImpl()
+
+    @Composable
+    override fun NewFriendForm(
+        session: FriendFormSession,
+        visible: Boolean,
+        opening: Int,
+        onSaved: (Friend) -> Unit,
+        onClose: () -> Unit,
+        initialName: String,
+    ) = NewFriendFormHost(session, visible, opening, initialName, onSaved, onClose)
+
     @Composable
     override fun PeopleOverlay(
         onDismiss: () -> Unit,
@@ -123,19 +147,30 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val recordSettlement: RecordSettlementUseCase = koinInject()
         val answerSame: AnswerSamePersonUseCase = koinInject()
         val friendRepo: FriendRepository = koinInject()
-        val processor: PhotoProcessor = remember { AndroidPhotoProcessor() }
         val dataOrNull by remember(observe) { observe() }.collectAsState(initial = null)
         var addSession by rememberSaveable { mutableStateOf(0) }
         var addOpen by rememberSaveable { mutableStateOf(false) }
         var editing by rememberSaveable { mutableStateOf(false) }
         var infoOpen by rememberSaveable { mutableStateOf(false) }
-        var pickerFor by rememberSaveable { mutableStateOf(PICKER_NONE) }
+        var editPictureOpen by rememberSaveable { mutableStateOf(false) }
         var deleteAsk by rememberSaveable { mutableStateOf(false) }
         var highlightKey by rememberSaveable { mutableStateOf<String?>(null) }
         var toast by remember { mutableStateOf<ProToastData?>(null) }
-        val addController = remember(addSession) { FriendFormController(friendRepo) }
 
-        var openTab by rememberSaveable { mutableStateOf(true) }
+        val filterStore: FriendFilterStore = koinInject()
+        // Saved with the screen too, so turning the phone does not bring the kept filter back over a new friend.
+        val filterChoice =
+            rememberSaveable(
+                saver =
+                    Saver(
+                        save = { it.current.value.id },
+                        restore = { FriendFilterChoice(filterStore, FriendFilter.fromId(it)) },
+                    ),
+            ) {
+                FriendFilterChoice(filterStore)
+            }
+        val filter by filterChoice.current.collectAsState()
+        val listState = rememberLazyListState()
         var query by rememberSaveable { mutableStateOf("") }
         var selected by rememberSaveable { mutableStateOf(initialPersonKey) }
         var selectedCurrency by rememberSaveable { mutableStateOf<String?>(null) }
@@ -149,39 +184,26 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val data = dataOrNull
         val detailBalance =
             data?.let { d ->
-                selected?.let { k ->
-                    d.ledger.balancesFor(k).firstOrNull {
-                        selectedCurrency == null ||
-                            it.currency.code == selectedCurrency
-                    }
-                }
+                selected?.let { d.ledger.mainBalance(it, selectedCurrency) }
             }
-        val selectedFriend = data?.friends?.firstOrNull { it.key == selected }
+        val selectedFriend = selected?.let { data?.friend(it) }
+        val unsavedFriend = selected?.let { data?.unsavedFriend(it) }
+        val editable = selectedFriend ?: unsavedFriend
         // A person who disappears (their last item removed and no saved friend) leaves the detail rather than showing a blank one.
-        LaunchedEffect(data, selected) {
+        LaunchedEffect(data, selected, editing) {
+            // A new name reaches the ledger and the friends one after the other; Edit covers that moment.
+            if (editing) return@LaunchedEffect
             if (data != null && selected != null && detailBalance == null && selectedFriend == null) selected = null
         }
-        LaunchedEffect(data?.friends) { data?.friends?.let { addController.updateFriends(it) } }
         val editController =
-            remember(selectedFriend?.id, editing) {
-                if (editing && selectedFriend != null) FriendFormController(friendRepo, selectedFriend) else null
+            remember(selected, editable != null, editing) {
+                if (!editing || editable == null) return@remember null
+                val saved = selectedFriend != null
+                val records = if (saved) 0 else detailBalance?.items?.size ?: 0
+                FriendFormController(friendRepo, editable, recordCount = records, saved = saved)
             }
         LaunchedEffect(data?.friends, editController) { data?.friends?.let { editController?.updateFriends(it) } }
 
-        val photoPicker =
-            rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-                val target = if (pickerFor == PICKER_ADD) addController else editController
-                if (uri != null && target != null) {
-                    target.beginPhoto()
-                    scope.launch {
-                        when (val r = processor.readPickedPhoto(context, uri)) {
-                            is PhotoResult.Ready -> target.photoReady(r.jpeg)
-                            PhotoResult.Refused -> target.photoRefused()
-                        }
-                    }
-                }
-            }
-        val pickerController = if (pickerFor == PICKER_ADD) addController else editController
         val homeCurrency = homeCurrencyCode
 
         val sheetBalance =
@@ -197,8 +219,20 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 }
         val personPlans = selected?.let { plansOf(it) }.orEmpty()
         if (sheetBalance != null) {
-            val symbol = symbolFor(sheetBalance, homeCurrencySymbol, homeCurrencyCode)
-            val detailUi = sheetBalance.toDetailUi(context, symbol, eventNames, selectedFriend)
+            val symbol = symbolFor(sheetBalance.currency.code, homeCurrencySymbol, homeCurrencyCode)
+            val others = data?.ledger?.otherSettled(sheetBalance.personKey, sheetBalance.currency).orEmpty()
+            val detailUi =
+                sheetBalance.toDetailUi(context, symbol, eventNames, selectedFriend).let { ui ->
+                    ui.copy(
+                        settledItems =
+                            ui.settledItems +
+                                others.map {
+                                    val itemSymbol =
+                                        symbolFor(it.money.currency.code, homeCurrencySymbol, homeCurrencyCode)
+                                    it.toItemUi(context, itemSymbol, eventNames, settled = true)
+                                },
+                    )
+                }
             val onPhone: (String) -> Unit = { number ->
                 startSafely(context, Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
             }
@@ -211,8 +245,8 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             }
             PersonDetailScreen(
                 detail = detailUi,
-                onEdit = if (selectedFriend != null) ({ editing = true }) else null,
-                onInfo = if (selectedFriend != null) ({ infoOpen = true }) else null,
+                onEdit = if (editable != null) ({ editing = true }) else null,
+                onInfo = if (editable != null) ({ infoOpen = true }) else null,
                 onSettleUp = {
                     paidOnMillis = null
                     settleRaw = plainAmount(sheetBalance.net.amount.valueInCents)
@@ -223,7 +257,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 onOpenPlan = onOpenPlan,
             )
             ContactInfoSheet(
-                visible = infoOpen && selectedFriend != null && !editing,
+                visible = infoOpen && editable != null && !editing,
                 detail = detailUi,
                 onPhone = onPhone,
                 onEmail = onEmail,
@@ -278,7 +312,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 peopleState(
                     context,
                     data,
-                    openTab,
+                    filter,
                     query,
                     homeCurrencySymbol,
                     homeCurrencyCode,
@@ -287,21 +321,25 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 )
             PeopleScreen(
                 state = state,
-                onTabChange = { openTab = it },
-                onQueryChange = { query = it },
-                onPersonClick = {
-                    selected = it.key
-                    selectedCurrency = it.currencyCode
-                },
-                onSplitBill = onSplitBill,
-                onRecordLoan = onRecordLoan,
-                onReviewPair = { reviewPair = true },
-                onBack = onDismiss,
+                actions =
+                    PeopleActions(
+                        onFilter = filterChoice::choose,
+                        onQueryChange = { query = it },
+                        onPersonClick = {
+                            selected = it.key
+                            selectedCurrency = it.currencyCode
+                        },
+                        onSplitBill = onSplitBill,
+                        onRecordLoan = onRecordLoan,
+                        onReviewPair = { reviewPair = true },
+                        onBack = onDismiss,
+                        onAddFriend = {
+                            addSession++
+                            addOpen = true
+                        },
+                    ),
                 modifier = modifier,
-                onAddFriend = {
-                    addSession++
-                    addOpen = true
-                },
+                listState = listState,
             )
             val pair = data?.pendingPairs?.firstOrNull()
             SamePersonSheet(
@@ -313,14 +351,11 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             )
         }
 
-        val addForm by addController.state.collectAsState()
         val editForm = editController?.state?.collectAsState()?.value
-        val addUi = addForm.toUi(context, null, null)
         val editUi =
             editForm
-                ?.toUi(context, selectedFriend, selectedFriend?.id)
-                ?.blockedByPlans(context, selectedFriend?.name.orEmpty(), personPlans)
-        val addPhoto = remember(addForm.newPhoto) { addForm.newPhoto?.toBitmap() }
+                ?.toUi(context, editable, selectedFriend?.id)
+                ?.blockedByPlans(context, editable?.name.orEmpty(), personPlans)
         val editPhoto = remember(editForm?.newPhoto) { editForm?.newPhoto?.toBitmap() }
 
         if (editing && editController != null && editUi != null) {
@@ -333,12 +368,17 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                         onEmail = editController::setEmail,
                         onNote = editController::setNote,
                         onExpand = editController::expand,
-                        onPicture = { pickerFor = PICKER_EDIT },
+                        onPicture = { editPictureOpen = true },
                         onSave = {
                             scope.launch {
                                 val out = editController.save()
                                 if (out is FriendFormOutcome.Saved) {
-                                    selected = out.friend.key
+                                    val key = out.friend.key
+                                    val hadRecords = detailBalance != null
+                                    withTimeoutOrNull(RENAME_WAIT_MILLIS) {
+                                        snapshotFlow { dataOrNull }.first { it?.shows(key, hadRecords) == true }
+                                    }
+                                    selected = key
                                     editing = false
                                 }
                             }
@@ -349,77 +389,34 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 modifier = modifier,
             )
         }
-        NewFriendSheet(
+        NewFriendForm(
+            session = rememberFriendFormSession(),
             visible = addOpen,
-            form = addUi.copy(photo = addPhoto),
-            actions =
-                FriendFormActions(
-                    onName = addController::setName,
-                    onPhone = addController::setPhone,
-                    onEmail = addController::setEmail,
-                    onNote = addController::setNote,
-                    onExpand = addController::expand,
-                    onPicture = { pickerFor = PICKER_ADD },
-                    onSave = {
-                        scope.launch {
-                            val out = addController.save()
-                            if (out is FriendFormOutcome.Saved) {
-                                val friend = out.friend
-                                val hasOpen =
-                                    data?.ledger?.people()?.any {
-                                        it.personKey == friend.key &&
-                                            it.openItems.isNotEmpty()
-                                    } ==
-                                        true
-                                openTab = hasOpen
-                                query = ""
-                                highlightKey = friend.key
-                                addOpen = false
-                                toast =
-                                    ProToastData(
-                                        kind = ProToastKind.Done,
-                                        text = context.getString(R.string.friends_added_toast, friend.name),
-                                        action =
-                                            ProToastAction(context.getString(R.string.friends_added_view)) {
-                                                selected = friend.key
-                                                selectedCurrency = null
-                                                toast = null
-                                            },
-                                    )
-                            }
-                        }
-                    },
-                ),
+            opening = addSession,
+            onSaved = { friend ->
+                filterChoice.showAllForNewFriend()
+                query = ""
+                highlightKey = friend.key
+                addOpen = false
+                toast =
+                    ProToastData(
+                        kind = ProToastKind.Done,
+                        text = context.getString(R.string.friends_added_toast, friend.name),
+                        action =
+                            ProToastAction(context.getString(R.string.friends_added_view)) {
+                                selected = friend.key
+                                selectedCurrency = null
+                                toast = null
+                            },
+                    )
+            },
             onClose = { addOpen = false },
         )
-        val pickerForm = if (pickerFor == PICKER_ADD) addForm else editForm
-        val pickerPhoto = if (pickerFor == PICKER_ADD) addPhoto else editPhoto
-        FriendPictureSheet(
-            visible = pickerFor != PICKER_NONE && pickerController != null,
-            initial =
-                pickerForm
-                    ?.name
-                    ?.trim()
-                    ?.firstOrNull()
-                    ?.uppercase()
-                    .orEmpty(),
-            selectedAvatar = pickerForm?.avatarIndex,
-            photo = pickerPhoto,
-            refused = pickerForm?.photoRefused == true,
-            onPickPhoto = {
-                photoPicker.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                )
-            },
-            onPickAvatar = {
-                pickerController?.chooseAvatar(it)
-                pickerFor = PICKER_NONE
-            },
-            onRemove = {
-                pickerController?.removePicture()
-                pickerFor = PICKER_NONE
-            },
-            onClose = { pickerFor = PICKER_NONE },
+        FriendPicturePicker(
+            visible = editPictureOpen,
+            controller = editController,
+            onPickPhoto = rememberFriendPhotoPicker { editController },
+            onClose = { editPictureOpen = false },
         )
         val friendName = selectedFriend?.name.orEmpty()
         ProAlertDialog(
@@ -466,10 +463,10 @@ private fun displayName(
         ?.displayName ?: key
 
 private fun symbolFor(
-    balance: PersonBalance,
+    currencyCode: String,
     homeSymbol: String,
     homeCurrencyCode: String,
-): String = if (balance.currency.code == homeCurrencyCode) homeSymbol else "${balance.currency.code} "
+): String = if (currencyCode == homeCurrencyCode) homeSymbol else "$currencyCode "
 
 private const val CENTS_PER_UNIT = 100L
 
@@ -486,39 +483,35 @@ private fun money(
 private fun peopleState(
     context: Context,
     data: PeopleData?,
-    openTab: Boolean,
+    filter: FriendFilter,
     query: String,
     homeSymbol: String,
     homeCode: String,
     eventNames: Map<String, String>,
     highlightKey: String? = null,
 ): PeopleUiState {
-    if (data == null) return PeopleUiState(isLoading = true, openTab = openTab)
+    if (data == null) return PeopleUiState(isLoading = true, filter = filter)
     val now = System.currentTimeMillis()
-    val all =
-        PeopleModel.rows(
-            data.ledger,
-            if (openTab) PeopleTab.OPEN else PeopleTab.SETTLED,
-            now,
-            friends = data.friends,
-            emptyCurrency =
-                com.arduia.expense.domain
-                    .CurrencyCode(homeCode),
-        )
-    val shown = PeopleModel.filterByName(all, query)
-    val totals =
-        data.ledger.totals(
-            com.arduia.expense.domain
-                .CurrencyCode(homeCode),
-        )
+    val home = CurrencyCode(homeCode)
+    val all = PeopleModel.friends(data.ledger, data.friends, now, home)
+    val inFilter = PeopleModel.matching(all, filter)
+    val showSearch = all.distinctBy { it.balance.personKey }.size > SEARCH_THRESHOLD
+    // Text typed while the field was offered must not narrow the list once it is gone.
+    val appliedQuery = if (showSearch) query else ""
+    val totals = data.ledger.totals(home)
     return PeopleUiState(
-        openTab = openTab,
+        filter = filter,
+        hasFriends = all.isNotEmpty(),
+        showTotals = all.any { it.isOpen },
         owedToYouLabel = money(totals.owedToYou, homeSymbol),
         youOweLabel = money(totals.youOwe, homeSymbol),
-        rows = shown.map { it.toRowUi(context, homeSymbol, homeCode, eventNames, now) },
-        totalInTab = all.size,
-        query = query,
-        showSearch = all.size > SEARCH_THRESHOLD,
+        rows =
+            PeopleModel
+                .filterByName(inFilter, appliedQuery)
+                .map { it.toRowUi(context, homeSymbol, homeCode, eventNames, now) },
+        totalInFilter = inFilter.size,
+        query = appliedQuery,
+        showSearch = showSearch,
         pendingPair = data.pendingPairs.firstOrNull()?.let { (a, b) -> displayName(data, a) to displayName(data, b) },
         highlightKey = highlightKey,
     )
@@ -534,35 +527,39 @@ private fun PeopleRow.toRowUi(
     val lateBadge = lateLoanBadge(context.resources, balance, nowMillis)
     // The badge already says it; without one, an old loan still shows its age here.
     val warnAgeDays = oldestOpenLoanAgeDays?.takeIf { lateBadge == null && it >= LOAN_AGE_WARN_DAYS }
-    val symbol = symbolFor(balance, homeSymbol, homeCode)
+    val symbol = symbolFor(balance.currency.code, homeSymbol, homeCode)
     val amount = money(balance.net, symbol)
-    val settled = balance.openItems.isEmpty()
     val noRecords = balance.items.isEmpty()
     return PersonRowUi(
         key = balance.personKey,
         currencyCode = balance.currency.code,
-        name = friend?.name ?: balance.displayName,
+        name = name,
         friendId = friend?.id,
         initial = friend?.initial.orEmpty(),
         avatarIndex = friend?.avatarIndex,
         hasPhoto = friend?.hasPhoto == true,
-        noRecords = noRecords,
         lateBadge = lateBadge,
         subtitle =
             when {
                 noRecords -> context.getString(R.string.friends_no_records)
-                settled -> ""
+                !isOpen -> ""
                 else -> openItemsLine(context.resources, eventNames, warnAgeDays)
             },
         subtitleWarn = warnAgeDays != null,
         amountText =
             when {
                 noRecords -> ""
-                settled -> context.getString(R.string.people_settled_label)
+                !isOpen -> context.getString(R.string.people_settled_label)
+                isEven -> context.getString(R.string.friends_even_label)
                 balance.isOwedToYou -> context.getString(R.string.people_owes_you, amount)
                 else -> context.getString(R.string.people_you_owe_amount, amount)
             },
-        owedToYou = balance.isOwedToYou,
+        tone =
+            when {
+                !isOpen || isEven -> PersonTone.Neutral
+                balance.isOwedToYou -> PersonTone.OwesYou
+                else -> PersonTone.YouOwe
+            },
     )
 }
 
@@ -586,7 +583,8 @@ private fun PersonBalance.toDetailUi(
     eventNames: Map<String, String>,
     friend: Friend? = null,
 ): PersonDetailUi {
-    val even = openItems.isEmpty()
+    val settled = openItems.isEmpty()
+    val even = net.amount.valueInCents == 0L
     return PersonDetailUi(
         name = friend?.name ?: displayName,
         friendId = friend?.id,
@@ -599,7 +597,8 @@ private fun PersonBalance.toDetailUi(
         netLabel = money(net, symbol),
         netCaption =
             when {
-                even -> context.getString(R.string.people_net_even)
+                settled -> context.getString(R.string.people_net_even)
+                even -> context.getString(R.string.friends_even_label)
                 isOwedToYou -> context.getString(R.string.people_net_owes_you, displayName)
                 else -> context.getString(R.string.people_net_you_owe, displayName)
             },
@@ -777,12 +776,8 @@ internal fun sendText(
     context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
-private const val PICKER_NONE = 0
-private const val PICKER_ADD = 1
-private const val PICKER_EDIT = 2
 private const val HIGHLIGHT_MILLIS = 2_500L
-
-private fun ByteArray.toBitmap(): ImageBitmap? = BitmapFactory.decodeByteArray(this, 0, size)?.asImageBitmap()
+private const val RENAME_WAIT_MILLIS = 1_000L
 
 private fun startSafely(
     context: Context,
@@ -797,45 +792,6 @@ private fun copyToClipboard(
 ) {
     val manager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     manager.setPrimaryClip(ClipData.newPlainText("friend", text))
-}
-
-private fun FriendFormSnapshot.toUi(
-    context: Context,
-    friend: Friend?,
-    friendId: String?,
-): FriendFormUi {
-    fun message(error: FriendError): String =
-        when (error) {
-            FriendError.NAME_EMPTY -> context.getString(R.string.friends_error_name_empty)
-            FriendError.NAME_TOO_LONG -> context.getString(R.string.friends_error_name_long)
-            FriendError.NAME_TAKEN -> context.getString(R.string.friends_error_name_taken, name.trim())
-            FriendError.PHONE_INVALID -> context.getString(R.string.friends_error_phone)
-            FriendError.EMAIL_INVALID -> context.getString(R.string.friends_error_email)
-            FriendError.NOTE_TOO_LONG -> context.getString(R.string.friends_error_note)
-        }
-    return FriendFormUi(
-        name = name,
-        phone = phone,
-        email = email,
-        note = note,
-        avatarIndex = avatarIndex,
-        friendId = friendId,
-        hasStoredPhoto = hasStoredPhoto && !photoRemoved,
-        expanded = expanded,
-        processing = processing,
-        saving = saving,
-        canSave = canSave,
-        errors = errors.mapValues { (_, error) -> message(error) },
-        deleteBlockedText =
-            if (friend != null &&
-                recordCount > 0
-            ) {
-                context.getString(R.string.friends_delete_blocked, friend.name)
-            } else {
-                null
-            },
-        canDelete = friend != null && recordCount == 0,
-    )
 }
 
 private fun FriendFormUi.blockedByPlans(

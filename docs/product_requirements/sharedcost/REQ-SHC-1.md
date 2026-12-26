@@ -94,9 +94,10 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | P19 | Ticked friends fill the people who have no name yet, in order; when more friends are ticked than there are people, the count grows (up to 20) and the bill is split evenly again. The sheet shows the resulting count and share before Done. Names typed by hand are never replaced. |
 | P20 | Unticking a friend already in the split returns that person to "Person N" and keeps the count; if they were the payer, "You" becomes the payer, and a paid-back mark is removed. |
 | P21 | In Edit person, for anyone but "You", friends who are not yet in the split shall show as pictures above the name field, also while the name is still "Person N". Tapping one names the person; typing filters the row. While the person has no name and there are friends to offer, the keyboard stays closed until the name is tapped. |
-| P22 | A typed name that is not a friend is offered as **Add "name" as a friend** in Choose friends, and in both places becomes a friend when the split is saved, as today (REQ-PRD-3 R7). A friend can be in a split only once. |
+| P22 | A typed name that is not a friend is offered as **Add "name" as a friend** in Choose friends (P25). A new name typed in Edit person becomes a friend when the split is saved (REQ-PRD-3 R7). A friend can be in a split only once. |
 | P23 | A person whose name is a saved friend shows that friend's picture instead of the number, in the details step, Edit person and a saved split (REQ-PRD-3 R11). |
 | P24 | The shares card shall show friends who are not yet in the split as a row of pictures, most recently split with first, after an **All** button that opens Choose friends. Tapping a friend names the next person without a name; when everyone has a name, it adds a person (up to 20) and splits the bill evenly again. When no friend can be added, the row gives way to a **Choose friends** link, so a name can still be typed there. |
+| P25 | **Add "name" as a friend** shall open the **New friend** form of the Friends screen (REQ-PRD-3 R3) over Choose friends, with the typed name filled in: picture, name, and phone, email or note. **Save friend** saves the friend at once and returns to Choose friends with them first in the list, ticked, marked "Added to your friends", and the search cleared. The split itself still changes only with **Done**. Closing the form saves nobody and keeps the typed text and the ticks. When the app locks meanwhile, the split and the form are there again after the PIN. |
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
@@ -136,10 +137,14 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | PC34 | $120, 4 people, all named; tap Mia | 5 people, $24 each | P24 |
 | PC35 | No friends, or every friend already in the split | No row; the Choose friends link shows | P24 |
 | PC36 | 20 people, all named | No row; the Choose friends link shows | P24 |
+| PC37 | Type "Mir", open the form, go back | Nobody saved; "Mir" still typed, ticks kept; Back closes one sheet at a time | P25 |
+| PC38 | Save a new friend, then close Choose friends without Done | The friend is saved; the split is unchanged | P25, P18 |
+| PC39 | In the form, change the name to one a friend has | "You already have a friend called …", Save friend off | P25 |
+| PC40 | PIN on; choose a photo in the form, which sends the app to the background and locks it | After the PIN: the same split, ticks and form, with the photo | P25 |
 
 **Required verification**
 
-- Tests for P2, P3, P5 and P8–P24, and PC1–PC36 through the flow, each recording the states in between.
+- Tests for P2, P3, P5 and P8–P25, and PC1–PC40 through the flow, each recording the states in between.
 - A screenshot per state, light and dark: total step (zero, typed, 20 people) with the keypad visible; details step.
 - The card measures the same on both steps and is shorter than today's; every button is at least 48dp; the total step fits a 360×640dp phone and 200% font.
 - `verifyAll` green, iOS compile included; UI audit clean.

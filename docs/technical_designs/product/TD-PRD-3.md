@@ -437,3 +437,9 @@ PIN lock: the detail, the sheet and the dialog live inside the existing Friends 
 **Test plan:** `FriendsWordingTest` (keys, th/my parity, banned words), `FriendsInteractionTest` (header order Edit→Info, no Share, avatar bounds, sheet back, Edit-from-sheet), Roborazzi (detail ×2 themes, Contact info values/one row/empty ×2 themes, Edit deletable/has-records, delete dialog ×2 themes), `verifyAll`.
 
 **Risks:** contact info is one tap deeper (accepted, requested); Thai/Burmese wording unreviewed by a native speaker (flagged). **Open questions:** none beyond the stage 1 defaults.
+
+---
+
+## Amendment 3 — Edit and Info for everyone listed (REQ-PRD-3 R22)
+
+A split saved with the filled-in name "Person 2" lists that person, but no friend is stored, so Edit and Info were hidden until the next app start linked them. `PeopleData.unsavedFriend(key)` now gives the page a friend that is not stored yet, and `FriendFormController(saved = false)` calls `ensure` and then `update` on Save changes. Storing "Person 2" together with the split was not chosen: naming that person in the split later would leave an unused "Person 2" in Friends.

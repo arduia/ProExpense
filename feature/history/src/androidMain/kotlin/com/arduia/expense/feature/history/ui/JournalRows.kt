@@ -11,8 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +38,7 @@ import com.arduia.expense.ui.design.ProSwipeGroupState
 import com.arduia.expense.ui.design.ProTransactionRowModel
 import com.arduia.expense.ui.design.TransactionRow
 import com.arduia.expense.ui.design.proBoundedRipple
+import com.arduia.expense.ui.design.proListRowShape
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -59,7 +58,7 @@ internal fun LazyListScope.journalDays(
         itemsIndexed(items = day.rows, key = { _, row -> row.id }, contentType = { _, _ -> "row" }) { index, row ->
             JournalRow(
                 row = row,
-                shape = journalRowShape(isFirst = index == 0, isLast = index == day.rows.lastIndex),
+                shape = proListRowShape(isFirst = index == 0, isLast = index == day.rows.lastIndex),
                 showDivider = index < day.rows.lastIndex,
                 actions = actions,
                 swipeGroup = swipeGroup,
@@ -147,17 +146,6 @@ private fun JournalRow(
 }
 
 fun journalSwipeKey(rowId: String): String = "journal:$rowId"
-
-@Composable
-private fun journalRowShape(
-    isFirst: Boolean,
-    isLast: Boolean,
-): Shape {
-    val radius = ProExpenseTheme.dimensions.cardRadius
-    val top = CornerSize(if (isFirst) radius else 0.dp)
-    val bottom = CornerSize(if (isLast) radius else 0.dp)
-    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
-}
 
 @Composable
 internal fun JournalProgress(size: Dp = ProExpenseTheme.dimensions.iconInline) {

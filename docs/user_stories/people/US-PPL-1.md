@@ -55,33 +55,41 @@ Splits and loans each told only half of the story. REQ-PRD-1 R11/R13/R14 gather 
 
 * The People card lists up to 3 people by oldest open item with **See all**; with no open balance no card shows (C22).
 
-### Scenario 3 — Empty state
+### Scenario 3 — No friends yet (REQ-PRD-4 R9)
 
-**Given**
+**Given** I have no friends, splits or loans
+**When** I open Friends
+**Then** it says "No friends yet" with **Split a bill** and **Record a loan**, without filter or totals; never shown while data is still loading.
 
-* Nothing is open
+### Scenario 4 — Everyone in one list (REQ-PRD-4 R1–R3, R6, R8)
 
-**When**
+**Given** friends who owe me, whom I owe, who are settled, and who have no splits or loans yet
+**When** I open Friends
+**Then** all of them show: open first by oldest item, then settled by name, then the rest by name; a friend open in two currencies has two rows; settled is in muted text; the totals show only while something is open.
 
-* I open People
+### Scenario 5 — Filter (REQ-PRD-4 R4, R5, R10, R13)
 
-**Then**
+**Given** the Friends list
+**When** I tap **Owes you**, **You owe** or **Settled**
+**Then** the list follows at once and the totals stay; a balance that cancels out is under both Owes you and You owe; a filter with no match says so and offers **Show all friends**.
 
-* "No one owes anything right now" with **Split a bill** and **Record a loan**; never shown while data is still loading.
+### Scenario 6 — The last filter is kept (REQ-PRD-4 R11, R13)
 
-### Scenario 4 — Tabs and search
+**Given** I chose a filter
+**When** I come back from a friend, open Friends again, or start the app again
+**Then** that filter is chosen, without All showing first.
 
-**Given**
+### Scenario 7 — Search inside the filter (REQ-PRD-4 R7)
 
-* Several people
+**Given** more than 10 friends
+**When** I type a name that only matches outside the chosen filter
+**Then** the message names the filter, and **Search all friends** shows the match under All with the text kept.
 
-**When**
+### Scenario 8 — History in settled currencies (REQ-PRD-4 R14)
 
-* I switch Open / Settled or type a name
-
-**Then**
-
-* Totals owed to me and by me show; search appears above 10 people; a no-match search shows its own empty state.
+**Given** a friend open in one currency and settled in another
+**When** I open the friend
+**Then** the items of the settled currency are under Settled, each in its own currency.
 
 ---
 
@@ -89,6 +97,8 @@ Splits and loans each told only half of the story. REQ-PRD-1 R11/R13/R14 gather 
 
 * [x] `PersonLedger.build` nets splits and loans per (person, currency); people keys ignore case and surrounding spaces.
 * [x] The People screen shows its empty state only after splits, loans, settlements and answers have all loaded.
+* [x] The Friends list shows every friend once, except one row per open currency (REQ-PRD-4 R3).
+* [x] The last chosen filter is kept on the phone; an unknown value is All (REQ-PRD-4 R11).
 * [x] The Home People card shows at most 3 rows sorted by oldest open item and hides itself with no open balance.
 
 ---

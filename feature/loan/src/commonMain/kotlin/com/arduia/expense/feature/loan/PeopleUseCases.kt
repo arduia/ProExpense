@@ -4,12 +4,15 @@ import com.arduia.expense.data.PersonAliasRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.domain.Amount
+import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonAlias
 import com.arduia.expense.domain.PersonBalance
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.domain.SettleCheck
 import com.arduia.expense.domain.Settlement
@@ -26,7 +29,23 @@ data class PeopleData(
     val pendingPairs: List<Pair<String, String>>,
     val answeredPairKeys: Set<String> = emptySet(),
     val friends: List<Friend> = emptyList(),
-)
+) {
+    fun friend(personKey: String): Friend? = friends.firstOrNull { it.key == personKey }
+
+    /** True once a saved name has reached both the friends and, for someone with records, the ledger. */
+    fun shows(
+        personKey: String,
+        withRecords: Boolean,
+    ): Boolean = friend(personKey) != null && (!withRecords || ledger.balancesFor(personKey).isNotEmpty())
+
+    /** Someone a split or loan names who has no saved friend yet, such as "Person 2" (REQ-PRD-3 R22). */
+    fun unsavedFriend(personKey: String): Friend? {
+        val name = ledger.balancesFor(personKey).firstOrNull()?.displayName
+        if (name == null || friend(personKey) != null) return null
+        // After a "same person" answer the shown spelling can belong to the other name.
+        return Friend(id = "", name = if (PersonKey.of(name) == personKey) name else personKey)
+    }
+}
 
 /**
  * Emits only once splits, loans, settlements and answers have all loaded, so a screen never shows
@@ -48,8 +67,6 @@ class ObservePeopleUseCase(
         }
 }
 
-enum class PeopleTab { OPEN, SETTLED }
-
 data class PeopleRow(
     val balance: PersonBalance,
     val openSplits: Int,
@@ -57,88 +74,86 @@ data class PeopleRow(
     val oldestOpenLoanAgeDays: Int?,
     val eventId: EventId?,
     val friend: Friend? = null,
-)
+) {
+    val name: String get() = friend?.name ?: balance.displayName
+    val isOpen: Boolean get() = openSplits + openLoans > 0
+
+    /** Open both ways for the same amount. */
+    val isEven: Boolean get() = isOpen && balance.net.amount.valueInCents == 0L
+}
 
 object PeopleModel {
     private const val DAY_MILLIS = 86_400_000L
 
     /**
-     * Open: anyone with an open item, oldest open item first. Settled: only closed items remain, plus
-     * friends with no splits or loans yet so a new friend is never lost (REQ-PRD-3 R3).
+     * Every friend (REQ-PRD-4 R1-R3): open balances by oldest item, one per open currency; then settled
+     * friends and friends without splits or loans, once each, by name.
      */
-    fun rows(
+    fun friends(
         ledger: PersonLedger,
-        tab: PeopleTab,
+        friends: List<Friend>,
         nowEpochMillis: Long,
-        friends: List<Friend> = emptyList(),
-        emptyCurrency: com.arduia.expense.domain.CurrencyCode =
-            com.arduia.expense.domain
-                .CurrencyCode("USD"),
+        emptyCurrency: CurrencyCode,
     ): List<PeopleRow> {
-        val all = ledger.people()
-        val byKey = friends.associateBy { it.key }
-        val picked =
-            when (tab) {
-                PeopleTab.OPEN -> all.filter { it.openItems.isNotEmpty() }
-                PeopleTab.SETTLED -> all.filter { it.openItems.isEmpty() && it.settledItems.isNotEmpty() }
-            }
-        val withItems =
-            picked
-                .map { b ->
-                    val open = b.openItems
-                    val oldestLoan = open.firstOrNull { it.source == com.arduia.expense.domain.LedgerSource.LOAN }
-                    PeopleRow(
-                        balance = b,
-                        openSplits = open.count { it.source == com.arduia.expense.domain.LedgerSource.SPLIT },
-                        openLoans = open.count { it.source == com.arduia.expense.domain.LedgerSource.LOAN },
-                        oldestOpenLoanAgeDays =
-                            oldestLoan?.let { ((nowEpochMillis - it.atEpochMillis) / DAY_MILLIS).toInt().coerceAtLeast(0) },
-                        eventId = open.lastOrNull { it.eventId != null }?.eventId,
-                        friend = byKey[b.personKey],
-                    )
-                }.sortedWith(
-                    compareBy(
-                        {
-                            it.balance.openItems
-                                .firstOrNull()
-                                ?.atEpochMillis ?: Long.MAX_VALUE
-                        },
-                        { it.balance.displayName.lowercase() },
-                    ),
-                )
-        if (tab == PeopleTab.OPEN) return withItems
-        val withLedger = all.map { it.personKey }.toSet()
-        val idle =
+        val friendOf = friends.associateBy { it.key }
+        val balancesOf = ledger.people().groupBy { it.personKey }
+        val (open, settled) =
+            balancesOf.values
+                .flatMap { mine ->
+                    mine.filter { it.openItems.isNotEmpty() }.ifEmpty { listOf(mine.maxBy(::latestItemAt)) }
+                }.map { it.toRow(friendOf[it.personKey], nowEpochMillis) }
+                .partition { it.isOpen }
+        val withoutRecords =
             friends
-                .filter { it.key !in withLedger }
-                .sortedBy { it.key }
-                .map { f ->
-                    PeopleRow(
-                        balance = PersonBalance(f.key, f.name, emptyCurrency, emptyList()),
-                        openSplits = 0,
-                        openLoans = 0,
-                        oldestOpenLoanAgeDays = null,
-                        eventId = null,
-                        friend = f,
-                    )
-                }
-        return withItems + idle
+                .filter { it.key !in balancesOf }
+                .map { PersonBalance(it.key, it.name, emptyCurrency, emptyList()).toRow(it, nowEpochMillis) }
+        val byName = compareBy<PeopleRow> { it.name.lowercase() }
+        return open.sortedWith(
+            compareBy<PeopleRow> {
+                it.balance.openItems
+                    .first()
+                    .atEpochMillis
+            }.then(byName),
+        ) + settled.sortedWith(byName) + withoutRecords.sortedWith(byName)
     }
+
+    /** R5: an even balance is owed both ways; a friend without records is under All only. */
+    fun matching(
+        rows: List<PeopleRow>,
+        filter: FriendFilter,
+    ): List<PeopleRow> =
+        when (filter) {
+            FriendFilter.ALL -> rows
+            FriendFilter.OWES_YOU -> rows.filter { it.isOpen && (it.balance.isOwedToYou || it.isEven) }
+            FriendFilter.YOU_OWE -> rows.filter { it.isOpen && (!it.balance.isOwedToYou || it.isEven) }
+            FriendFilter.SETTLED -> rows.filter { !it.isOpen && it.balance.items.isNotEmpty() }
+        }
 
     fun filterByName(
         rows: List<PeopleRow>,
         query: String,
     ): List<PeopleRow> {
         val q = query.trim().lowercase()
-        return if (q.isEmpty()) {
-            rows
-        } else {
-            rows.filter {
-                it.balance.displayName
-                    .lowercase()
-                    .contains(q)
-            }
-        }
+        return if (q.isEmpty()) rows else rows.filter { q in it.name.lowercase() }
+    }
+
+    private fun latestItemAt(balance: PersonBalance): Long = balance.items.maxOf { it.atEpochMillis }
+
+    private fun PersonBalance.toRow(
+        friend: Friend?,
+        nowEpochMillis: Long,
+    ): PeopleRow {
+        val open = openItems
+        val oldestLoan = open.firstOrNull { it.source == LedgerSource.LOAN }
+        return PeopleRow(
+            balance = this,
+            openSplits = open.count { it.source == LedgerSource.SPLIT },
+            openLoans = open.count { it.source == LedgerSource.LOAN },
+            oldestOpenLoanAgeDays =
+                oldestLoan?.let { ((nowEpochMillis - it.atEpochMillis) / DAY_MILLIS).toInt().coerceAtLeast(0) },
+            eventId = open.lastOrNull { it.eventId != null }?.eventId,
+            friend = friend,
+        )
     }
 }
 

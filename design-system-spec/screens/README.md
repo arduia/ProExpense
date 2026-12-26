@@ -51,7 +51,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 15 | [PIN Entry](15-pin-entry.md) | Security | 3 |
 | 16 | [Notifications](16-notifications.md) | Home · inbox | 2 (× light/dark) |
 | 17 | [Motion and interaction](17-motion-and-interaction.md) | cross-screen · push/pop, tabs, hit areas | 0 (behaviour only) |
-| 18 | [People and Person detail](18-people.md) (draft) | Money with people · REQ-PRD-1 | 12 |
+| 18 | [People and Person detail](18-people.md) | Money with people, all friends with a filter · REQ-PRD-1, REQ-PRD-4 | 12 |
 | 19 | [On-device AI](19-on-device-ai.md) (draft) | More · REQ-PRD-1 | 7 |
 | 20 | [Voice and receipt capture](20-capture-voice-receipt.md) (draft) | Quick log · REQ-PRD-1 | 7 |
 | 21 | [Home-screen widget](21-home-widget.md) (draft) | Capture · REQ-PRD-1 | 2 |

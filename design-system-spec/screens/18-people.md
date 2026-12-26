@@ -135,7 +135,7 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 4. **Picture slot** — When a photo is processing → ring on the slot, Save disabled; failure → "Couldn't use that photo. Try another." and the previous picture stays (R10, C11).
 5. **Picker** — When back is pressed → only the picker closes; choosing an avatar closes it; Remove picture clears to the initial (R10).
 6. **Edit · Delete info** — When the friend has any split, loan or settlement → no delete, "Info stays while <name> has splits or loans."; otherwise confirm "Delete <name>'s info?", then remove the saved info and photo, return to the Friends list. Wording follows AGENTS.md "User-facing wording" (R6, R21, C9, C10).
-7. **Contact info sheet** — Phone opens the dialer, email the mail app, long-press copies; a row only when set; empty offers Add contact info; Info and Edit are hidden until the friend row has loaded; back closes the sheet to the detail, Edit closes it and opens the form (R12, R17–R19).
+7. **Contact info sheet** — Phone opens the dialer, email the mail app, long-press copies; a row only when set; empty offers Add contact info; Info and Edit are hidden until the data has loaded, and then show for everyone listed, also "Person 2" of a split, who is saved as a friend only on Save changes (R22, C25); back closes the sheet to the detail, Edit closes it and opens the form (R12, R17–R19).
 8. **Friend field** — When the typed text equals a friend's name ignoring case → that friend is listed first and "Add as a friend" is hidden; a new name creates the friend only when the loan or split is saved (R7, R8).
 9. **Avatar** — When the photo is loading or missing → the initial shows; it uses theme tokens so it stays visible in dark (R11).
 10. **Large text (200 %) and short windows** — headers truncate the name with an ellipsis, forms and sheets scroll, actions stay reachable (R16).
@@ -163,3 +163,52 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 2. When the friend is renamed → plans, fund history and rows show the new name.
 3. When an amount is too long for its place → it shrinks to fit on one line; it is never cut or wrapped (R10, max 999,999,999.99).
 4. When font scale is 150 % or more, or the width is under 360 dp → the ring sits above its amount, and a row's second column moves under the name (stage 4 stress).
+
+---
+
+## REQ-PRD-4 — All friends, with a filter (approved)
+
+> Option A. Replaces the Open / Settled control and the friends list states above; where they conflict, this section wins.
+
+## States
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| Everyone | All chosen, friends exist (R1, R2) | [light](../screenshots/screens/18-friends-all-light.png) · [dark](../screenshots/screens/18-friends-all-dark.png) | `FriendsListScreenshotTest.list_all` `FriendsListScreenshotTest.list_all_dark` |
+| Owes you | that filter chosen (R5, R6) | [light](../screenshots/screens/18-friends-owes-you-light.png) · [dark](../screenshots/screens/18-friends-owes-you-dark.png) | `FriendsListScreenshotTest.list_owesYou` `FriendsListScreenshotTest.list_owesYou_dark` |
+| You owe | that filter chosen (R5, R6) | [light](../screenshots/screens/18-friends-you-owe-light.png) · [dark](../screenshots/screens/18-friends-you-owe-dark.png) | `FriendsListScreenshotTest.list_youOwe` `FriendsListScreenshotTest.list_youOwe_dark` |
+| Settled | that filter chosen (R5, R8) | [light](../screenshots/screens/18-friends-settled-light.png) · [dark](../screenshots/screens/18-friends-settled-dark.png) | `FriendsListScreenshotTest.list_settled` `FriendsListScreenshotTest.list_settled_dark` |
+| Filter with no match | friends exist, none under the filter, no search (R10) | [light](../screenshots/screens/18-friends-filter-empty-light.png) · [dark](../screenshots/screens/18-friends-filter-empty-dark.png) | `FriendsListScreenshotTest.list_filterEmpty` `FriendsListScreenshotTest.list_filterEmpty_dark` |
+| Everyone settled | nothing open with anyone (R6) | [light](../screenshots/screens/18-friends-all-settled-light.png) · [dark](../screenshots/screens/18-friends-all-settled-dark.png) | `FriendsListScreenshotTest.list_allSettled` `FriendsListScreenshotTest.list_allSettled_dark` |
+| Searching | more than 10 friends, text typed (R7) | [light](../screenshots/screens/18-friends-search-light.png) · [dark](../screenshots/screens/18-friends-search-dark.png) | `FriendsListScreenshotTest.list_search` `FriendsListScreenshotTest.list_search_dark` |
+| Search with no match | text typed, no name matches under the filter (R7) | [light](../screenshots/screens/18-friends-search-empty-light.png) · [dark](../screenshots/screens/18-friends-search-empty-dark.png) | `FriendsListScreenshotTest.list_searchEmpty` `FriendsListScreenshotTest.list_searchEmpty_dark` |
+| Just added | a friend was just saved (R12) | [light](../screenshots/screens/18-friends-added-light.png) · [dark](../screenshots/screens/18-friends-added-dark.png) | `FriendsListScreenshotTest.list_added` `FriendsListScreenshotTest.list_added_dark` |
+| No friends yet | loaded, no friend at all (R9) | [light](../screenshots/screens/18-friends-none-light.png) · [dark](../screenshots/screens/18-friends-none-dark.png) | `FriendsListScreenshotTest.list_none` `FriendsListScreenshotTest.list_none_dark` |
+| Loading | data not read yet (R13) | [light](../screenshots/screens/18-friends-loading-light.png) · [dark](../screenshots/screens/18-friends-loading-dark.png) | `FriendsListScreenshotTest.list_loading` `FriendsListScreenshotTest.list_loading_dark` |
+
+### Friends list layout
+
+- Order: same-friend question when there is one, totals, chips, search, count, rows. Everything below the header scrolls together, on every size.
+- Chips: `ProChoiceChips`, 36dp high, `space6` apart, edge to edge with `horizontalFadingEdge`; the chosen chip is brought into view.
+- Rows: `PersonRow` in a lazy list with `proListRowShape`. "settled" and "even" use `onSurfaceMuted`.
+- Messages: `ProMessageState` inside the scrolling list.
+- Totals shrink to one line; a row's amount moves under the name when it does not fit, and is never cut.
+
+| Variant | Images |
+|---------|--------|
+| 360×640 | ![](../screenshots/screens/18-friends-all-compact.png) ![](../screenshots/screens/18-friends-search-empty-compact.png) ![](../screenshots/screens/18-friends-none-compact.png) |
+| Landscape, expanded | ![](../screenshots/screens/18-friends-all-landscape.png) ![](../screenshots/screens/18-friends-none-landscape.png) ![](../screenshots/screens/18-friends-all-expanded.png) |
+| Text 130% and 200% | ![](../screenshots/screens/18-friends-all-font130.png) ![](../screenshots/screens/18-friends-all-font200.png) ![](../screenshots/screens/18-friends-filter-empty-font200.png) |
+| Longest content | ![](../screenshots/screens/18-friends-all-long.png) |
+
+### Annotations — REQ-PRD-4
+
+![](../screenshots/screens/18-friends-all-annotated.png) ![](../screenshots/screens/18-friends-search-empty-annotated.png) ![](../screenshots/screens/18-friends-added-annotated.png)
+
+- **① Filter** (state · R11, R13, C11): When a chip is tapped → the list changes at once, returns to its top, and the choice is kept on the phone. When Friends opens again, or the app was closed → the kept filter is chosen from the first frame. When the kept value is not known → All.
+- **② List** (rule · R2, R3, C3–C5): When a friend is open in two currencies → one row each. When a currency is settled while another is open → no row for it; its items are on the friend's page. When what both owe cancels out → "even", listed under Owes you and under You owe.
+- **③ Back from a friend** (behaviour · R11): When returning → same filter and search. When the friend was settled meanwhile → they are no longer under Owes you or You owe.
+- **④ Search** (edge case · R7, C8): When there are 10 friends or fewer → no search field, and text typed before is not applied. When a filter is chosen → the typed text stays.
+- **⑤ No match under a filter** (behaviour · R7, C14): When **Search all friends** is tapped → All is chosen and kept, the text stays. When **Clear search** is tapped → the filter stays.
+- **⑥ New friend** (behaviour · R12, C12): When saved under any filter → All shows, the row is tinted for a moment and scrolled above the toast. When Friends opens again, or another chip was never tapped → the kept filter returns.
+- **⑦ Toast** (behaviour · R12): When **View** is tapped → the friend's page; back returns to All.

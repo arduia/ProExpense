@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -163,6 +164,7 @@ import java.util.Locale
 import com.arduia.expense.feature.sharedcost.R as SharedCostR
 
 private const val SPLASH_DURATION_MILLIS = 1800L
+private const val SPLIT_STATE = "split"
 
 @Composable
 fun ExpenseApp(
@@ -259,6 +261,11 @@ fun ExpenseApp(
     val profileEditor = rememberProfileEditor()
     // Above the lock gate too: Google's own windows can background the app (REQ-SYNC-2 R1).
     val googleDriveOpen = rememberSaveable { mutableStateOf(false) }
+    // The same holds for a friend added while splitting a bill, and for the split under the form (REQ-SHC-1 P25).
+    val splitFriendForm = features.people.rememberFriendFormSession()
+    val splitState = rememberSaveableStateHolder()
+    val isSplitOpen = ShellRoute.SharedCosts in shellStack
+    LaunchedEffect(isSplitOpen) { if (!isSplitOpen) splitState.removeState(SPLIT_STATE) }
     // Leaving More drops the edits, as back does — a tapped notification can switch tabs with the page open.
     LaunchedEffect(selectedTab, onboardingComplete) {
         if (onboardingComplete == true && selectedTab != HomeNavTab.More) {
@@ -1145,38 +1152,50 @@ fun ExpenseApp(
                         ShellRoute.Categories ->
                             features.categories.CategoryListFlow(onBack = { shellStack.close(ShellRoute.Categories) })
                         ShellRoute.SharedCosts ->
-                            features.sharedCost.SharedCostsOverlay(
-                                onDismiss = {
-                                    shellStack.close(ShellRoute.SharedCosts)
-                                    sharedCostInitialViewingId = null
-                                    sharedCostDeepLinkOrigin = null
-                                    sharedCostStartAtNewSplit = false
-                                    sharedCostSplitPrefill = null
-                                },
-                                homeCurrencySymbol = homeSymbol,
-                                homeCurrencyCode = homeCurrencyCode,
-                                initialViewingId = sharedCostInitialViewingId,
-                                deepLinkBackLabel =
-                                    when (sharedCostDeepLinkOrigin) {
-                                        HomeNavTab.Journal ->
-                                            stringResource(SharedCostR.string.shared_back_journal)
-                                        HomeNavTab.Home ->
-                                            stringResource(SharedCostR.string.shared_back_home)
-                                        else -> null
+                            splitState.SaveableStateProvider(SPLIT_STATE) {
+                                features.sharedCost.SharedCostsOverlay(
+                                    onDismiss = {
+                                        shellStack.close(ShellRoute.SharedCosts)
+                                        sharedCostInitialViewingId = null
+                                        sharedCostDeepLinkOrigin = null
+                                        sharedCostStartAtNewSplit = false
+                                        sharedCostSplitPrefill = null
                                     },
-                                onDeepLinkBack =
-                                    sharedCostDeepLinkOrigin?.let {
-                                        {
-                                            shellStack.close(ShellRoute.SharedCosts)
-                                            sharedCostInitialViewingId = null
-                                            sharedCostDeepLinkOrigin = null
-                                        }
+                                    homeCurrencySymbol = homeSymbol,
+                                    homeCurrencyCode = homeCurrencyCode,
+                                    initialViewingId = sharedCostInitialViewingId,
+                                    deepLinkBackLabel =
+                                        when (sharedCostDeepLinkOrigin) {
+                                            HomeNavTab.Journal ->
+                                                stringResource(SharedCostR.string.shared_back_journal)
+                                            HomeNavTab.Home ->
+                                                stringResource(SharedCostR.string.shared_back_home)
+                                            else -> null
+                                        },
+                                    onDeepLinkBack =
+                                        sharedCostDeepLinkOrigin?.let {
+                                            {
+                                                shellStack.close(ShellRoute.SharedCosts)
+                                                sharedCostInitialViewingId = null
+                                                sharedCostDeepLinkOrigin = null
+                                            }
+                                        },
+                                    startAtNewSplit = sharedCostStartAtNewSplit,
+                                    preloadedSharedCosts = sharedCosts,
+                                    newSplitPrefill = sharedCostSplitPrefill,
+                                    eventOptions = splitEventOptions,
+                                    newFriendForm = { request ->
+                                        features.people.NewFriendForm(
+                                            session = splitFriendForm,
+                                            visible = request.visible,
+                                            opening = request.opening,
+                                            initialName = request.name,
+                                            onSaved = request.onSaved,
+                                            onClose = request.onClose,
+                                        )
                                     },
-                                startAtNewSplit = sharedCostStartAtNewSplit,
-                                preloadedSharedCosts = sharedCosts,
-                                newSplitPrefill = sharedCostSplitPrefill,
-                                eventOptions = splitEventOptions,
-                            )
+                                )
+                            }
                         ShellRoute.Loan ->
                             features.loan.LoanOverlay(
                                 onDismiss = {
