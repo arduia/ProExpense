@@ -1,0 +1,290 @@
+{
+  "title": "Remove voice entry and receipt scan to make the app smaller",
+  "summary": "Takes voice entry, receipt scan, the On-device AI model screen and the home-screen widget (which only started those two) out of the app, with the Vosk and Tesseract libraries behind them. The release APK for all phone types goes from 97.0 MB to 27.2 MB, the Play bundle from 49.7 MB to 22.8 MB, and the estimated Play download on a current phone from about 14.2 MB to 7.6 MB.",
+  "overview": {
+    "not_included": "The user stories, specs and mockups of the removed features stay as a record, marked removed. The product philosophy still names voice input and on-device AI.",
+    "key_points": [
+      "Home and Customize Home no longer have the voice and photo section; More no longer has the On-device AI row.",
+      "The app no longer asks for the microphone.",
+      "A Home arranged before the update keeps its order; only the removed section drops out.",
+      "JitPack is no longer used as a download source."
+    ],
+    "risks": [
+      "A widget already placed on a phone disappears after the update.",
+      "Sizes are from unsigned local builds; Play's own numbers can differ slightly."
+    ],
+    "checked": "Full verification on the build machine, and release builds measured before and after. Not tried on a real phone."
+  },
+  "impact": [
+    "No other module used the removed code; Google Drive sync keeps its own network and background-work libraries."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "The capture sheet and the widget's way into the app are gone; the lock itself is unchanged."
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "The receipt photo cache path is removed from the FileProvider. Saved Home layouts read without the removed section."
+    },
+    "network": {
+      "status": "ok",
+      "note": "The model download and its update check are gone."
+    },
+    "permissions": {
+      "status": "ok",
+      "note": "RECORD_AUDIO is removed. No permission is added; internet access is still declared by sync."
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "vosk-android, its JNA dependency and tesseract4android are removed, and so is the JitPack repository."
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "US-HOME-12",
+        "title": "Arrange Home my way",
+        "change": "updated",
+        "source": "docs/user_stories/app-shell/US-HOME-12.md"
+      },
+      {
+        "id": "US-HOME-3",
+        "title": "Get started when empty",
+        "change": "updated",
+        "source": "docs/user_stories/app-shell/US-HOME-3.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "US-HOME-12 / Scenario 9",
+        "requirement": "US-HOME-12",
+        "scenario": "A saved Home that names the removed section",
+        "verifies": "The removed section is dropped and the other sections keep their order.",
+        "tests": [
+          "HomeLayoutTest.a saved voice and photo section is dropped and the rest keeps its order",
+          "HomeLayoutTest.UI-6 R5 an untouched old order becomes the new one",
+          "HomeLayoutStoreTest.oldOrderChosenAgainAfterTheUpdate_isKept"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-12 / Scenarios 1, 2, 5",
+        "requirement": "US-HOME-12",
+        "scenario": "Move, hide and reset the four sections",
+        "verifies": "Every remaining section is listed once and moves, hides and resets.",
+        "tests": [
+          "CustomizeHomeTest",
+          "HomeLayoutTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-3 / Scenario 1",
+        "requirement": "US-HOME-3",
+        "scenario": "First day",
+        "verifies": "The first day shows the card, Quick access and the first-expense button.",
+        "tests": [
+          "HomeForEachPersonScreenshotTest.first_day"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.*.png": {
+      "description": "Removed: voice, receipt scan and On-device AI screens are no longer in the app."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.*.png": {
+      "description": "Home without the voice and photo section; the sections below move up."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.*.png": {
+      "description": "Customize Home lists four sections; Voice and photo is gone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved*.png": {
+      "description": "The Home screen behind the saved message no longer has the voice and photo section."
+    }
+  },
+  "files": {
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.*.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.*.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.*.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved*.png": {},
+    "app/detekt-baseline-DevDebug.xml": {
+      "critical": true,
+      "review": "Only entries of deleted files leave, and entries of functions whose parameter list changed are re-keyed; no new kind of finding."
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "critical": true,
+      "review": "Only entries of deleted files leave, and entries of functions whose parameter list changed are re-keyed; no new kind of finding."
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "critical": true,
+      "review": "Only entries of deleted files leave, and entries of functions whose parameter list changed are re-keyed; no new kind of finding."
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "critical": true,
+      "review": "Only entries of deleted files leave, and entries of functions whose parameter list changed are re-keyed; no new kind of finding."
+    },
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Only entries of deleted files leave, and entries of functions whose parameter list changed are re-keyed; no new kind of finding."
+    },
+    "app/src/main/AndroidManifest.xml": {
+      "critical": true,
+      "review": "The widget receiver is gone; a widget already placed on a phone disappears after the update."
+    },
+    "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Check that only capture code left the shell: widget launch, capture sheet, On-device AI route and split prefill."
+    },
+    "app/src/main/java/com/arduia/expense/ui/MainActivity.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/CustomizeHomeScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeActions.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeCaptureRow.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomePreviews.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/shell/ShellRoute.kt": {},
+    "app/src/main/java/com/arduia/expense/widget/CaptureWidget.kt": {},
+    "app/src/main/res/drawable/ic_widget_camera.xml": {},
+    "app/src/main/res/drawable/ic_widget_mic.xml": {},
+    "app/src/main/res/drawable/widget_background.xml": {},
+    "app/src/main/res/drawable/widget_button.xml": {},
+    "app/src/main/res/layout/widget_capture.xml": {},
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-night/widget.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/main/res/values/widget.xml": {},
+    "app/src/main/res/xml/file_paths.xml": {},
+    "app/src/main/res/xml/widget_capture_info.xml": {},
+    "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/capture/CaptureScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/capture/HomeCaptureRowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/capture/ModelDownloaderTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/CustomizeHomeTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeLayoutStoreTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeSharedRolesTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowBackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitTwoStepFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/widget/CaptureWidgetTest.kt": {},
+    "app/src/test/resources/touch-target-baseline.txt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/HomeLayout.kt": {
+      "critical": true,
+      "review": "Saved Home layouts that still name \"Capture\" must load with the other sections in the same order."
+    },
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/HomeLayoutTest.kt": {},
+    "design-system-spec/screens/19-on-device-ai.md": {},
+    "design-system-spec/screens/20-capture-voice-receipt.md": {},
+    "design-system-spec/screens/21-home-widget.md": {},
+    "design-system-spec/screens/27-home-for-each-person.md": {},
+    "design-system-spec/screens/README.md": {},
+    "docs/finance_tracker_product.md": {},
+    "docs/product_requirements/product/REQ-PRD-1.md": {},
+    "docs/user_stories/app-shell/US-HOME-3.md": {},
+    "docs/user_stories/app-shell/US-HOME-9.md": {},
+    "docs/user_stories/app-shell/user-stories.md": {},
+    "docs/user_stories/logging/US-LOG-10.md": {},
+    "docs/user_stories/logging/US-LOG-11.md": {},
+    "docs/user_stories/logging/US-LOG-9.md": {},
+    "docs/user_stories/logging/user-stories.md": {},
+    "docs/user_stories/sharedcost/US-SHC-1.md": {},
+    "feature/logging/build.gradle.kts": {
+      "critical": true,
+      "review": "Vosk, Tesseract, Ktor and WorkManager leave this module; sync and the app keep their own Ktor and WorkManager."
+    },
+    "feature/logging/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only entries of deleted files leave, and entries of functions whose parameter list changed are re-keyed; no new kind of finding."
+    },
+    "feature/logging/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Only entries of deleted files leave, and entries of functions whose parameter list changed are re-keyed; no new kind of finding."
+    },
+    "feature/logging/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Only entries of deleted files leave, and entries of functions whose parameter list changed are re-keyed; no new kind of finding."
+    },
+    "feature/logging/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Only entries of deleted files leave, and entries of functions whose parameter list changed are re-keyed; no new kind of finding."
+    },
+    "feature/logging/src/androidMain/AndroidManifest.xml": {},
+    "feature/logging/src/androidMain/assets/ai-model-catalog.json": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/AiModelCatalogJson.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/AiModelManager.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/DeviceCapability.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/KtorModelFileSource.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/ModelDownloadWorker.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/ModelDownloader.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/ModelStore.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/TesseractReceiptReader.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/VoskSpeechCapture.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/CaptureHost.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/CaptureSheets.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/ModelSizes.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/OnDeviceAiRoute.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/OnDeviceAiScreen.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/di/LoggingPlatformModule.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/QuickLogFlow.kt": {},
+    "feature/logging/src/androidMain/res/values-my/strings.xml": {},
+    "feature/logging/src/androidMain/res/values-th/strings.xml": {},
+    "feature/logging/src/androidMain/res/values/strings.xml": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/AiModel.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/CaptureDraft.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/CaptureSession.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/CategoryKeywords.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/ReceiptTextParser.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/SpokenNumbers.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/VoiceCaptureParser.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/capture/AiModelStatusTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/capture/CaptureSessionTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/capture/ReceiptTextParserTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/capture/VoiceCaptureParserTest.kt": {},
+    "feature/sharedcost/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only entries of deleted files leave, and entries of functions whose parameter list changed are re-keyed; no new kind of finding."
+    },
+    "feature/sharedcost/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Only entries of deleted files leave, and entries of functions whose parameter list changed are re-keyed; no new kind of finding."
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/entry/SharedCostFeatureEntry.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostDraft.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {
+      "concerns": [
+        "The prefilled-split entry is now used only by previews and tests; it was kept because many split tests start from it."
+      ]
+    },
+    "gradle/libs.versions.toml": {
+      "critical": true,
+      "review": "Only the vosk and tesseract4android entries are removed."
+    },
+    "scripts/ai-model/build-model-release.sh": {},
+    "settings.gradle.kts": {
+      "critical": true,
+      "review": "JitPack is no longer a repository; nothing else came from it."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/res/drawable/ic_mic.xml": {},
+    "docs/user_stories/app-shell/US-HOME-12.md": {},
+    "docs/product_requirements/app-shell/REQ-HOME-4.md": {},
+    "docs/product_requirements/app-shell/REQ-UI-6.md": {}
+  }
+}

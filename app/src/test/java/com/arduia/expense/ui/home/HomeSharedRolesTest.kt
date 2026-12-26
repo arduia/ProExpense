@@ -79,7 +79,7 @@ class HomeSharedRolesTest {
     fun cards_shareTheirLeftAndRightEdge() {
         rule.setContent { ProExpenseTheme { HomeScreenContent(previewHomeBudget, HomeActions()) } }
         val edges =
-            listOf("home_main_card", "home_due_card", "home_capture_row").map { tag ->
+            listOf("home_main_card", "home_due_card").map { tag ->
                 rule.onNodeWithTag("home_list").performScrollToNode(hasTestTag(tag))
                 rule.onNodeWithTag(tag).getUnclippedBoundsInRoot().let { it.left to it.right }
             }

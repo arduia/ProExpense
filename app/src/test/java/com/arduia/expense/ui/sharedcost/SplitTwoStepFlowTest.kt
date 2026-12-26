@@ -305,9 +305,9 @@ class SplitTwoStepFlowTest {
         assertEquals("1", saved.single().id)
     }
 
-    // Navigation table: a voice split has no total step behind it; the Home tile leaves the flow.
+    // Navigation table: a prefilled split has no total step behind it; the Home tile leaves the flow.
     @Test
-    fun voiceSplit_backLeaves() {
+    fun prefilledSplit_backLeaves() {
         rule.setContent { Flow(prefill = SplitPrefill("90", 3, "Taxi")) }
         rule.onNodeWithText("Even split").assertIsSelected()
         rule.tapDescribed("Edit total amount")

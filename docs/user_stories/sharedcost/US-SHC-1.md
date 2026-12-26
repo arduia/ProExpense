@@ -111,7 +111,7 @@ details step.
 
 **Then**
 
-* Everything I entered is kept. A split started by voice leaves on Back instead.
+* Everything I entered is kept.
 
 ### Scenario 6 — Change the total from the details step (REQ-SHC-1 P5, P7, P17)
 

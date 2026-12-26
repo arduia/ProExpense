@@ -14,11 +14,6 @@ dependencyResolutionManagement {
         google()
         maven("https://maven-central.storage-download.googleapis.com/maven2") { name = "MavenCentralMirror" }
         mavenCentral()
-        // Only the Tesseract OCR binding comes from JitPack (TD-PRD-1 D18); no other group may resolve there.
-        exclusiveContent {
-            forRepository { maven("https://jitpack.io") }
-            filter { includeGroup("cz.adaptech.tesseract4android") }
-        }
     }
 }
 

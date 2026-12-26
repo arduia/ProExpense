@@ -6,6 +6,9 @@
 > **Amended by REQ-HOME-5:** the week section follows the new week chart rules (R19).
 > **Amended by REQ-UI-6:** This week stands before Today (R16); the main card opens on My month and Automatic is removed (R20); Reset restores these (R24).
 
+> **Changed (2026-12):** the Add by voice or photo section (R18, and its place in R16, R21, C17, C18) was removed
+> with voice entry and receipt scan. Home has four sections.
+
 ## Problem statement
 
 Home is the first screen for people with very different lives: a student, a mother running a household, a traveler, friends who share costs. Each opens the app with one question, but Home answers with a stack of cards in one fixed order. Today's entries can be below the first screen, "safe to spend" ignores rent that is due today, and a trip without a budget does not appear at all.

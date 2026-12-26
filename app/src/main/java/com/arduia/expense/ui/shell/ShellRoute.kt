@@ -48,8 +48,6 @@ sealed class ShellRoute(
 
     data object Notifications : ShellRoute("notifications")
 
-    data object OnDeviceAi : ShellRoute("on-device-ai")
-
     /** Order and hide Home's sections (REQ-HOME-4 R20–R24); [QuickAccess] opens above it. */
     data object CustomizeHome : ShellRoute("customize-home")
 
@@ -81,7 +79,6 @@ sealed class ShellRoute(
                 Reports,
                 HomeBudget,
                 Notifications,
-                OnDeviceAi,
                 CustomizeHome,
                 QuickAccess,
             )

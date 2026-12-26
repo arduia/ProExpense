@@ -208,18 +208,6 @@
     <string name="home_delete_failed">Eintrag konnte nicht gelöscht werden. Versuche es erneut.</string>
     <string name="home_skip_failed">Rechnung konnte nicht übersprungen werden. Versuche es erneut.</string>
     <string name="home_entry_deleted">Eintrag gelöscht</string>
-    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
-    <string name="home_capture_voice">Sprache</string>
-    <string name="home_capture_scan">Beleg scannen</string>
-    <string name="home_capture_turn_on">Sprache &amp; Scan aktivieren</string>
-    <string name="more_ai_row">KI auf dem Gerät</string>
-    <string name="more_ai_ready">Bereit</string>
-    <string name="more_ai_off">Aus</string>
-    <string name="more_ai_downloading">Wird geladen</string>
-    <string name="more_ai_unavailable">Nicht verfügbar</string>
-    <string name="widget_name">Schnellerfassung</string>
-    <string name="widget_description">Sprache und Beleg scannen vom Startbildschirm. Keine Beträge sichtbar.</string>
-    <string name="widget_no_amounts">Keine Beträge sichtbar</string>
     <string name="reminder_loan_30_days">Ein Darlehen ist 30 Tage alt – zum Ansehen tippen</string>
     <string name="reminder_loan_due_today">Ein Darlehen ist heute fällig – zum Ansehen tippen</string>
     <string name="reminder_budget_close">Du näherst dich deinem Monatsbudget – zum Ansehen tippen</string>
@@ -315,15 +303,6 @@
         <item quantity="other">%1$d Tage überfällig</item>
     </plurals>
     <string name="home_bills_show_all">Alle %1$d anzeigen</string>
-    <string name="home_media_title">Per Stimme oder Foto hinzufügen</string>
-    <string name="home_media_say">Ausgabe einsprechen</string>
-    <string name="home_media_say_hint">„Mittagessen, 12,50 bar“</string>
-    <string name="home_media_speak">Sprechen</string>
-    <string name="home_media_scan">Beleg scannen</string>
-    <string name="home_media_scan_hint">Foto aufnehmen oder auswählen</string>
-    <string name="home_media_scan_action">Scannen</string>
-    <string name="home_media_turn_on_hint">Ausgabe einsprechen oder Beleg scannen</string>
-    <string name="home_media_turn_on_action">Aktivieren</string>
     <string name="home_due_log_failed">Deine Ausgabe ist gespeichert, aber die Rechnung wird noch als fällig angezeigt.</string>
     <string name="home_loading">Wird geladen</string>
     <string name="home_today_empty">Heute noch nichts eingetragen</string>
@@ -344,8 +323,6 @@
     <string name="customize_quick_edit">Bearbeiten</string>
     <string name="customize_bills_line">Erscheint, wenn eine Rechnung fällig ist</string>
     <string name="customize_bills_hidden_line">Bleiben im sicheren Betrag eingeplant</string>
-    <string name="customize_media_title">Stimme und Foto</string>
-    <string name="customize_media_line">Per Sprache oder Foto hinzufügen</string>
     <string name="customize_today_line">Was du heute eingetragen hast</string>
     <string name="customize_week_line">Deine Tage als Diagramm</string>
     <string name="customize_only_card">Nur die Hauptkarte ist zu sehen</string>

@@ -13,7 +13,6 @@ AddExpenseScreenshotTest|Increase minute
 AddExpenseScreenshotTest|May # Switch to selecting a year
 AddExpenseScreenshotTest|[field] 
 AddExpenseScreenshotTest|[field] Enter rate
-CaptureScreenshotTest|Keep photo, Off: the photo is discarded after reading
 CategoryListScreenshotTest|Bills color
 CategoryListScreenshotTest|Coffee color
 CategoryListScreenshotTest|Entertainment color

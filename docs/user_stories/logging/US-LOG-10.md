@@ -1,5 +1,8 @@
 # User Story
 
+> **Removed (2026-12):** voice entry, receipt scan, the On-device AI model and the home-screen widget were taken out of
+> the app to cut its size. Nothing below is in the app; it is kept as the record of what was built.
+
 ## Title
 
 > Scan a receipt into a draft

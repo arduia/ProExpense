@@ -22,7 +22,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.arduia.expense.R
-import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.domain.HomeSection
 import com.arduia.expense.ui.design.EmptyStateContent
 import com.arduia.expense.ui.design.ProCard
@@ -85,16 +84,13 @@ fun HomeScreenContent(
 internal fun HomeUiState.visibleSections(): List<HomeSection> {
     val model = model
     if (model.isFirstDay) {
-        return HomeLayout().sections.filter {
-            it == HomeSection.QuickAccess || (it == HomeSection.Capture && capture?.isVisible == true)
-        }
+        return listOf(HomeSection.QuickAccess)
     }
     val loading = model.layout.sections.firstOrNull { it in model.loadingSections() }
     return model.layout.sections.filter { section ->
         when (section) {
             HomeSection.QuickAccess -> true
             HomeSection.Bills -> !model.bills.isNullOrEmpty()
-            HomeSection.Capture -> capture?.isVisible == true
             HomeSection.Today, HomeSection.Week -> section !in model.loadingSections() || section == loading
         }
     }
@@ -116,7 +112,6 @@ private fun HomeSectionContent(
     when (section) {
         HomeSection.QuickAccess -> HomeQuickAccess(model.layout.shortcuts, model.showLoanDot, actions.page, modifier)
         HomeSection.Bills -> HomeBillsSection(model.bills.orEmpty(), swipeGroup, actions.rows, modifier)
-        HomeSection.Capture -> state.capture?.let { HomeCaptureSection(it, actions.rows, modifier) }
         HomeSection.Today ->
             model.today?.let { HomeTodaySection(it, swipeGroup, actions.rows, modifier) }
                 ?: HomeSectionPlaceholder(modifier)

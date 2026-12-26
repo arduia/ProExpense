@@ -10,7 +10,6 @@ import com.arduia.expense.feature.importexport.di.importExportModule
 import com.arduia.expense.feature.loan.di.loanModule
 import com.arduia.expense.feature.loan.di.loanPlatformModule
 import com.arduia.expense.feature.logging.di.loggingModule
-import com.arduia.expense.feature.logging.di.loggingPlatformModule
 import com.arduia.expense.feature.notifications.di.notificationsModule
 import com.arduia.expense.feature.notifications.di.notificationsPlatformModule
 import com.arduia.expense.feature.onboarding.di.onboardingModule
@@ -50,7 +49,6 @@ class ExpenseApplication :
             modules(
                 storageModule,
                 loggingModule,
-                loggingPlatformModule,
                 historyModule,
                 currencyModule,
                 authModule,

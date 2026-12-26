@@ -344,18 +344,6 @@
     <string name="home_delete_failed">Couldn\'t delete this entry. Try again.</string>
     <string name="home_skip_failed">Couldn\'t skip this bill. Try again.</string>
     <string name="home_entry_deleted">Entry deleted</string>
-    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
-    <string name="home_capture_voice">Voice</string>
-    <string name="home_capture_scan">Scan receipt</string>
-    <string name="home_capture_turn_on">Turn on Voice &amp; Scan</string>
-    <string name="more_ai_row">On-device AI</string>
-    <string name="more_ai_ready">Ready</string>
-    <string name="more_ai_off">Off</string>
-    <string name="more_ai_downloading">Downloading</string>
-    <string name="more_ai_unavailable">Not available</string>
-    <string name="widget_name">Quick capture</string>
-    <string name="widget_description">Voice and Scan receipt from your home screen. No amounts shown.</string>
-    <string name="widget_no_amounts">No amounts shown</string>
     <string name="reminder_loan_30_days">A loan is 30 days old — tap to see</string>
     <string name="reminder_loan_due_today">A loan is due today — tap to see</string>
     <string name="reminder_budget_close">You\'re close to this month\'s budget — tap to see</string>
@@ -453,15 +441,6 @@
         <item quantity="other">%1$d days late</item>
     </plurals>
     <string name="home_bills_show_all">Show all %1$d</string>
-    <string name="home_media_title">Add by voice or photo</string>
-    <string name="home_media_say">Say an expense</string>
-    <string name="home_media_say_hint">“Lunch, 12.50 with cash”</string>
-    <string name="home_media_speak">Speak</string>
-    <string name="home_media_scan">Scan a receipt</string>
-    <string name="home_media_scan_hint">Take or choose a photo</string>
-    <string name="home_media_scan_action">Scan</string>
-    <string name="home_media_turn_on_hint">Say an expense or scan a receipt</string>
-    <string name="home_media_turn_on_action">Turn on</string>
     <string name="home_due_log_failed">Your expense is saved, but the bill still shows as due.</string>
     <string name="home_loading">Loading</string>
     <string name="home_today_empty">Nothing logged today</string>
@@ -482,8 +461,6 @@
     <string name="customize_quick_edit">Edit</string>
     <string name="customize_bills_line">Shown when a bill is due</string>
     <string name="customize_bills_hidden_line">Still set aside in safe to spend</string>
-    <string name="customize_media_title">Voice and photo</string>
-    <string name="customize_media_line">Add by speaking or by photo</string>
     <string name="customize_today_line">What you logged today</string>
     <string name="customize_week_line">Your days as a chart</string>
     <string name="customize_only_card">Only the main card shows</string>

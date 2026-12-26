@@ -24,7 +24,7 @@ Home works with no setup. The link at its end, or holding a shortcut, opens Cust
 
 **In Scope**
 
-* Order and visibility of the five sections, what the main card opens on, shortcuts, reset
+* Order and visibility of the four sections, what the main card opens on, shortcuts, reset
 
 **Out of Scope**
 
@@ -48,7 +48,7 @@ Home works with no setup. The link at its end, or holding a shortcut, opens Cust
 
 ### Scenario 3 — Everything hidden
 
-**Given** all five sections are hidden
+**Given** all four sections are hidden
 **When** I look at the list
 **Then** it says "Only the main card shows"
 
@@ -81,6 +81,12 @@ Home works with no setup. The link at its end, or holding a shortcut, opens Cust
 **Given** a trip is running
 **When** I open Home
 **Then** the card shows My month, unless I chose Current plan in Customize Home; a saved Automatic counts as My month
+
+### Scenario 9 — A section that was removed
+
+**Given** my saved Home names the removed voice and photo section
+**When** I update the app
+**Then** only that section is gone; the others keep their order and stay on or hidden as I left them
 
 ---
 

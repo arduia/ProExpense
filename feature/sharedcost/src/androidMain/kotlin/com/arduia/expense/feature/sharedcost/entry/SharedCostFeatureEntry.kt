@@ -24,7 +24,6 @@ import com.arduia.expense.feature.sharedcost.UnarchiveSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.UpdateSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.ui.NewFriendRequest
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsFlow
-import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
@@ -52,7 +51,6 @@ interface SharedCostFeatureEntry {
         // already loaded skips the Loading placeholder entirely instead of re-waiting on a fresh
         // Flow emission it already has the answer to.
         preloadedSharedCosts: List<SharedCost> = emptyList(),
-        newSplitPrefill: SplitPrefill? = null,
         eventOptions: List<EventOptionUi> = emptyList(),
         newFriendForm: @Composable (NewFriendRequest) -> Unit = {},
     )
@@ -70,7 +68,6 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
         onDeepLinkBack: (() -> Unit)?,
         startAtNewSplit: Boolean,
         preloadedSharedCosts: List<SharedCost>,
-        newSplitPrefill: SplitPrefill?,
         eventOptions: List<EventOptionUi>,
         newFriendForm: @Composable (NewFriendRequest) -> Unit,
     ) {
@@ -192,7 +189,6 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
             deepLinkBackLabel = deepLinkBackLabel,
             onDeepLinkBack = onDeepLinkBack,
             startAtNewSplit = startAtNewSplit,
-            newSplitPrefill = newSplitPrefill,
         )
     }
 }

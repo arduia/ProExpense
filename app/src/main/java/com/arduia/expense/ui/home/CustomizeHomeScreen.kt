@@ -172,12 +172,6 @@ private fun sectionRow(
                     ),
                     ProIconGlyph.CatHome,
                 )
-            HomeSection.Capture ->
-                Triple(
-                    stringResource(R.string.customize_media_title),
-                    stringResource(R.string.customize_media_line),
-                    ProIconGlyph.Mic,
-                )
             HomeSection.Today ->
                 Triple(
                     stringResource(R.string.home_today_section),

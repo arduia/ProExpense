@@ -1,7 +1,10 @@
 package com.arduia.expense.domain
 
-/** Home's movable sections, in the standard order (REQ-UI-6 R2). Names are stored; never rename them. */
-enum class HomeSection { QuickAccess, Bills, Capture, Week, Today }
+/**
+ * Home's movable sections, in the standard order (REQ-UI-6 R2). Names are stored; never rename them, and
+ * never reuse "Capture", the removed voice and photo section.
+ */
+enum class HomeSection { QuickAccess, Bills, Week, Today }
 
 /** Quick access shortcuts, in the standard order. Names are stored, so Loans is still [Debt]. */
 enum class HomeShortcut {
@@ -64,7 +67,6 @@ data class HomeLayout(
             listOf(
                 HomeSection.QuickAccess,
                 HomeSection.Bills,
-                HomeSection.Capture,
                 HomeSection.Today,
                 HomeSection.Week,
             )

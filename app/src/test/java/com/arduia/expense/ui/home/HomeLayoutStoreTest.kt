@@ -87,7 +87,7 @@ class HomeLayoutStoreTest {
     fun oldOrderChosenAgainAfterTheUpdate_isKept() {
         val chosen = HomeLayout().run { moveSection(sections.indexOf(HomeSection.Today), sections.size - 2) }
         HomeLayoutStore(context).save(chosen)
-        assertEquals(OLD_ORDER, prefs.getString("section_order", null))
+        assertEquals(OLD_ORDER.replace("Capture,", ""), prefs.getString("section_order", null))
         assertEquals(chosen, HomeLayoutStore(context).load())
     }
 

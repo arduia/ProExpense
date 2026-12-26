@@ -198,7 +198,10 @@ internal val SharedCostDraftSaver: Saver<SharedCostDraft, Any> =
         },
     )
 
-/** A new split started from Voice (REQ-PRD-1 R7): [rawTotal] as typed, [peopleCount] within 2–20 (US-SHC-3). */
+/**
+ * A new split that opens on its details, for previews and tests: [rawTotal] as typed,
+ * [peopleCount] within 2–20 (US-SHC-3).
+ */
 data class SplitPrefill(
     val rawTotal: String,
     val peopleCount: Int,

@@ -24,7 +24,6 @@ import com.arduia.expense.feature.loan.di.loanModule
 import com.arduia.expense.feature.loan.di.loanPlatformModule
 import com.arduia.expense.feature.loan.photo.AndroidPhotoProcessor
 import com.arduia.expense.feature.logging.di.loggingModule
-import com.arduia.expense.feature.logging.di.loggingPlatformModule
 import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.di.notificationsModule
@@ -131,7 +130,6 @@ abstract class WholeAppTest {
         val features =
             listOf(
                 loggingModule,
-                loggingPlatformModule,
                 historyModule,
                 currencyModule,
                 authModule,

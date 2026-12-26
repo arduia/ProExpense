@@ -212,18 +212,6 @@
     <string name="home_delete_failed">Не удалось удалить запись. Попробуйте ещё раз.</string>
     <string name="home_skip_failed">Не удалось пропустить счёт. Попробуйте ещё раз.</string>
     <string name="home_entry_deleted">Запись удалена</string>
-    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
-    <string name="home_capture_voice">Голос</string>
-    <string name="home_capture_scan">Скан чека</string>
-    <string name="home_capture_turn_on">Включить голос и скан</string>
-    <string name="more_ai_row">ИИ на устройстве</string>
-    <string name="more_ai_ready">Готово</string>
-    <string name="more_ai_off">Выкл.</string>
-    <string name="more_ai_downloading">Загрузка</string>
-    <string name="more_ai_unavailable">Недоступно</string>
-    <string name="widget_name">Быстрая запись</string>
-    <string name="widget_description">Голос и скан чека с главного экрана. Суммы не показываются.</string>
-    <string name="widget_no_amounts">Суммы не показываются</string>
     <string name="reminder_loan_30_days">Займу исполнилось 30 дней — нажмите, чтобы посмотреть</string>
     <string name="reminder_loan_due_today">Срок займа наступает сегодня — нажмите, чтобы посмотреть</string>
     <string name="reminder_budget_close">Вы близки к бюджету месяца — нажмите, чтобы посмотреть</string>
@@ -327,15 +315,6 @@
         <item quantity="other">Просрочен на %1$d дня</item>
     </plurals>
     <string name="home_bills_show_all">Показать все: %1$d</string>
-    <string name="home_media_title">Добавить голосом или по фото</string>
-    <string name="home_media_say">Сказать расход</string>
-    <string name="home_media_say_hint">«Обед, 12,50 наличными»</string>
-    <string name="home_media_speak">Говорить</string>
-    <string name="home_media_scan">Сканировать чек</string>
-    <string name="home_media_scan_hint">Снимите или выберите фото</string>
-    <string name="home_media_scan_action">Сканировать</string>
-    <string name="home_media_turn_on_hint">Скажите расход или сканируйте чек</string>
-    <string name="home_media_turn_on_action">Включить</string>
     <string name="home_due_log_failed">Расход сохранён, но счёт всё ещё показан как неоплаченный.</string>
     <string name="home_loading">Загрузка</string>
     <string name="home_today_empty">Сегодня записей нет</string>
@@ -356,8 +335,6 @@
     <string name="customize_quick_edit">Изменить</string>
     <string name="customize_bills_line">Видно, когда есть счёт к оплате</string>
     <string name="customize_bills_hidden_line">По-прежнему учитываются в остатке</string>
-    <string name="customize_media_title">Голос и фото</string>
-    <string name="customize_media_line">Добавить голосом или по фото</string>
     <string name="customize_today_line">Ваши записи за сегодня</string>
     <string name="customize_week_line">Ваши дни на графике</string>
     <string name="customize_only_card">Видна только главная карточка</string>

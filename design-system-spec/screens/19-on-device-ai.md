@@ -1,5 +1,8 @@
 # 19 · On-device AI (REQ-PRD-1 phase B)
 
+> **Removed (2026-12):** voice entry, receipt scan, the On-device AI model and the home-screen widget were taken out of
+> the app to cut its size. Nothing below is in the app; it is kept as the record of what was built.
+
 **Flow:** More · On this phone
 **Purpose:** Download, update and remove the model Voice and Scan need; everything then runs on the phone.
 
