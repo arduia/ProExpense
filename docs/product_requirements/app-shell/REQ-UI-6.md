@@ -3,6 +3,8 @@
 > **Service:** `app`, `feature:loan`, `feature:reports`, `shared` · **Screens:** 03 Home, 03a Customize Home, 09 Loans, 10 Shared costs, 12 Reports, 13 More · **Priority:** 🟡 Should
 > **Status:** ✅ Implemented
 
+> **Changed (2026-12):** the Voice and photo section in R2 was removed with voice entry and receipt scan. The rest stands.
+
 ## Summary
 
 Six small changes that make daily use clearer: an icon that says "split", the week before today's

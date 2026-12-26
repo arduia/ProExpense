@@ -3,7 +3,6 @@ package com.arduia.expense.ui.preview
 import com.arduia.expense.domain.RecordKind
 import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.design.weekBarLabels
-import com.arduia.expense.ui.home.HomeCaptureRowState
 import com.arduia.expense.ui.home.HomeModel
 
 data class HomeTransactionItem(
@@ -24,7 +23,6 @@ data class HomeUiState(
     val greetingName: String = "",
     val dateLabel: String = "",
     val model: HomeModel = HomeModel(),
-    val capture: HomeCaptureRowState? = null,
     val showPinSetupBanner: Boolean = false,
 )
 

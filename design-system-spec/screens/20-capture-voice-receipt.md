@@ -1,5 +1,8 @@
 # 20 · Voice and receipt capture (REQ-PRD-1 phase B)
 
+> **Removed (2026-12):** voice entry, receipt scan, the On-device AI model and the home-screen widget were taken out of
+> the app to cut its size. Nothing below is in the app; it is kept as the record of what was built.
+
 **Flow:** Quick log · capture
 **Purpose:** Speak or scan an expense; always a draft the user confirms.
 

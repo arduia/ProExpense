@@ -22,7 +22,6 @@ class HomeLayoutTest {
             listOf(
                 HomeSection.QuickAccess,
                 HomeSection.Bills,
-                HomeSection.Capture,
                 HomeSection.Week,
                 HomeSection.Today,
             ),
@@ -46,13 +45,13 @@ class HomeLayoutTest {
 
     @Test
     fun `UI-6 R5 an order the user arranged is kept`() {
-        val arranged = listOf("Today", "QuickAccess", "Bills", "Capture", "Week")
+        val arranged = listOf("Today", "QuickAccess", "Bills", "Week")
         assertEquals(arranged, saved(order = arranged, isOldOrder = true).sections.map { it.name })
     }
 
     @Test
     fun `UI-6 R5 Today put back above Week after the update stays there`() {
-        assertEquals(oldOrder, saved(order = oldOrder, isOldOrder = false).sections.map { it.name })
+        assertEquals(oldOrder - "Capture", saved(order = oldOrder, isOldOrder = false).sections.map { it.name })
     }
 
     @Test
@@ -63,7 +62,7 @@ class HomeLayoutTest {
 
     @Test
     fun `C20 a moved section keeps its place through saving`() {
-        val moved = standard.moveSection(4, 0)
+        val moved = standard.moveSection(3, 0)
         assertEquals(HomeSection.Today, moved.sections.first())
         assertEquals(moved, saved(order = moved.sections.map { it.name }))
     }
@@ -88,13 +87,25 @@ class HomeLayoutTest {
 
     @Test
     fun `damaged names fall back and a missing section goes to its standard place`() {
-        val layout = saved(order = listOf("Week", "Nope", "Week", "QuickAccess"), hidden = listOf("Capture"))
+        val layout = saved(order = listOf("Week", "Nope", "Week", "QuickAccess"))
         assertEquals(
             listOf(HomeSection.Week, HomeSection.QuickAccess, HomeSection.Bills, HomeSection.Today),
             layout.sections,
         )
         assertEquals(HomeMainCardChoice.MyMonth, saved(mainCard = "Nope").mainCard)
         assertEquals(HomeLayout.standardShortcuts, saved(shortcuts = listOf("Nope")).shortcuts)
+    }
+
+    // US-HOME-9: "Capture" was the voice and photo section, saved by versions that had it.
+    @Test
+    fun `a saved voice and photo section is dropped and the rest keeps its order`() {
+        val shown = saved(order = listOf("Week", "Capture", "QuickAccess", "Bills", "Today"))
+        assertEquals(
+            listOf(HomeSection.Week, HomeSection.QuickAccess, HomeSection.Bills, HomeSection.Today),
+            shown.sections,
+        )
+        val hidden = saved(order = listOf("QuickAccess", "Bills", "Week", "Today"), hidden = listOf("Capture"))
+        assertEquals(standard, hidden)
     }
 
     @Test

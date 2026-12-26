@@ -20,17 +20,11 @@ interface HomeCardActions {
     ) = Unit
 }
 
-/** What Home's rows can ask for: bills, voice and photo, today's entries. */
+/** What Home's rows can ask for: bills, today's entries. */
 interface HomeRowActions {
     fun onLogDue(ruleId: String) = Unit
 
     fun onSkipDue(ruleId: String) = Unit
-
-    fun onVoice() = Unit
-
-    fun onScan() = Unit
-
-    fun onTurnOnCapture() = Unit
 
     fun onOpenEntry(item: HomeTransactionItem) = Unit
 

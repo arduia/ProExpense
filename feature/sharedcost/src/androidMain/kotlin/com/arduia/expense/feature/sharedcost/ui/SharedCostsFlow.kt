@@ -107,7 +107,7 @@ fun SharedCostsFlow(
     // Set by Home's Split quick-access tile so the flow opens straight on the New Split total
     // instead of History.
     startAtNewSplit: Boolean = false,
-    // REQ-PRD-1 R7: a Voice "split" opens the new split with its total and people already set.
+    // Opens the new split with its total and people already set.
     newSplitPrefill: SplitPrefill? = null,
     eventOptions: List<EventOptionUi> = emptyList(),
 ) {
@@ -149,8 +149,8 @@ fun SharedCostsFlow(
     var entryCount by rememberSaveable { mutableIntStateOf(SharedCostSplitLogic.MIN_PEOPLE) }
     var changingTotal by rememberSaveable { mutableStateOf(false) }
     var openedFromHistory by rememberSaveable { mutableStateOf(startStep == SharedCostStep.History) }
-    // A voice split starts on the details step, so there is no total step behind it to go back to.
-    var startedByVoice by rememberSaveable { mutableStateOf(newSplitPrefill != null) }
+    // A prefilled split starts on the details step, so there is no total step behind it to go back to.
+    var startedPrefilled by rememberSaveable { mutableStateOf(newSplitPrefill != null) }
     var viewingId by rememberSaveable { mutableStateOf(if (initialDetail != null) initialViewingId else null) }
     var detailsReadOnly by rememberSaveable { mutableStateOf(initialDetail != null) }
     var toast by remember { mutableStateOf<ProToastData?>(null) }
@@ -206,7 +206,7 @@ fun SharedCostsFlow(
         val id = viewingId
         val stored = id?.let { sharedCostDetails[it] }
         when {
-            id == null && startedByVoice -> onDismiss()
+            id == null && startedPrefilled -> onDismiss()
             id == null -> openTotal(changing = false)
             !detailsReadOnly && stored != null -> {
                 draft = stored.toDraft(defaults)
@@ -319,7 +319,7 @@ fun SharedCostsFlow(
                             viewingId = null
                             draft = SharedCostDraft()
                             detailsReadOnly = false
-                            startedByVoice = false
+                            startedPrefilled = false
                             openedFromHistory = true
                             openTotal(changing = false)
                         },

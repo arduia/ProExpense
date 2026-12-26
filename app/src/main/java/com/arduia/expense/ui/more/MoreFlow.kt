@@ -44,8 +44,6 @@ import com.arduia.expense.feature.auth.DisablePinUseCase
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.currency.CurrencyRepository
 import com.arduia.expense.feature.currency.SaveHomeCurrencyUseCase
-import com.arduia.expense.feature.logging.capture.AiModelStatus
-import com.arduia.expense.feature.logging.capture.ui.OnDeviceAiRoute
 import com.arduia.expense.feature.notifications.NotificationPermission
 import com.arduia.expense.feature.notifications.NotificationToggle
 import com.arduia.expense.feature.notifications.NotificationToggleAction
@@ -83,19 +81,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import com.arduia.expense.feature.auth.R as AuthR
 
-private const val MORE_AI_ROW_ID = "onDeviceAi"
 private const val REMINDERS_BLOCKED_ROW_ID = "remindersBlocked"
-
-@Composable
-private fun moreAiRowValue(status: AiModelStatus): String =
-    stringResource(
-        when (status) {
-            AiModelStatus.Unsupported -> R.string.more_ai_unavailable
-            is AiModelStatus.Ready -> R.string.more_ai_ready
-            is AiModelStatus.Downloading, is AiModelStatus.Waiting -> R.string.more_ai_downloading
-            is AiModelStatus.NotDownloaded, is AiModelStatus.Stopped -> R.string.more_ai_off
-        },
-    )
 
 private enum class MoreStep {
     Hub,
@@ -111,7 +97,6 @@ private enum class MoreStep {
     DefaultCategory,
     Theme,
     Language,
-    OnDeviceAi,
 }
 
 @Composable
@@ -135,7 +120,6 @@ fun MoreFlow(
     onLanguageChanged: () -> Unit = {},
     onLockNowClick: () -> Unit = {},
     onStayUnlockedInBackgroundChanged: (Boolean) -> Unit = {},
-    aiModelStatus: AiModelStatus? = null,
     onDisplayNameChanged: (String) -> Unit = {},
     profileEditor: ProfileEditor = rememberProfileEditor(),
     googleDriveOpen: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) },
@@ -349,10 +333,8 @@ fun MoreFlow(
         }
     }
 
-    val aiRowLabel = stringResource(R.string.more_ai_row)
     val remindersBlockedLabel = stringResource(R.string.reminders_blocked_label)
     val remindersBlockedAction = stringResource(R.string.reminders_blocked_action)
-    val aiRowValue = aiModelStatus?.let { moreAiRowValue(it) }
     val hubState =
         remember(
             selectedCurrency,
@@ -372,7 +354,6 @@ fun MoreFlow(
             dataSecurityRowLabel,
             notificationsOn,
             remindersOn,
-            aiRowValue,
             themeLightLabel,
             themeDarkLabel,
             themeSystemLabel,
@@ -411,7 +392,6 @@ fun MoreFlow(
                         // Biometric unlock is meaningless without PIN auth — insert it right after
                         // the PIN row only once PIN is on, instead of showing it always-but-disabled.
                         .flatMap { setting ->
-                            // REQ-PRD-1 R25: On-device AI sits after Sync, once its status is known.
                             if (setting.id == "reminders" && remindersBlocked) {
                                 listOf(
                                     setting,
@@ -424,12 +404,7 @@ fun MoreFlow(
                                     ),
                                 )
                             } else if (setting.id == "sync") {
-                                listOfNotNull(
-                                    setting.takeIf { hasGoogleDrive },
-                                    aiRowValue?.let {
-                                        MoreSettingRowUi(MORE_AI_ROW_ID, ProIconGlyph.Sparkle, aiRowLabel, value = it)
-                                    },
-                                )
+                                listOfNotNull(setting.takeIf { hasGoogleDrive })
                             } else if (setting.id == "pin" && pinEnabled) {
                                 listOf(
                                     setting,
@@ -542,7 +517,6 @@ fun MoreFlow(
                                 "theme" -> step = MoreStep.Theme
                                 "dataSecurity" -> step = MoreStep.DataSecurity
                                 "language" -> step = MoreStep.Language
-                                MORE_AI_ROW_ID -> step = MoreStep.OnDeviceAi
                                 REMINDERS_BLOCKED_ROW_ID -> {
                                     if (!NotificationPermission.openSystemSettings(context)) {
                                         showNote(R.string.notifications_permission_denied)
@@ -636,7 +610,6 @@ fun MoreFlow(
                     features.importExport.ClearDataFlow(
                         onBack = { step = MoreStep.Hub },
                     )
-                MoreStep.OnDeviceAi -> OnDeviceAiRoute(onBack = { step = MoreStep.Hub })
                 MoreStep.Sync ->
                     features.sync.GoogleDrive(
                         onBack = { isDriveOpen = false },

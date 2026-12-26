@@ -1,6 +1,6 @@
 # User Story
 
-> **Updated by REQ-HOME-4 (2026-12):** the first day also shows Quick access and Add by voice or photo; the scenario below still holds. The Customize Home link is hidden until there is an entry (C17).
+> **Updated by REQ-HOME-4 (2026-12):** the first day also shows Quick access; the scenario below still holds. The Customize Home link is hidden until there is an entry (C17).
 
 > **ID:** US-HOME-3 · **Service:** `app` (Home) · **Screen:** 03 Home
 > **Priority:** 🔴 Must · **Status:** ✅ Implemented · **Persona:** any fresh user

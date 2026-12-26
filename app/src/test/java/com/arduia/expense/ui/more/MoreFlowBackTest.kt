@@ -14,10 +14,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
-import com.arduia.expense.R
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.ProfileCopyStatus
-import com.arduia.expense.feature.logging.capture.AiModelStatus
 import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
@@ -58,7 +56,7 @@ class MoreFlowBackTest {
     private val profileOnly = GoogleDriveUiState.SignedIn("maya@example.com", on, off)
     private val drive = MutableStateFlow<GoogleDriveUiState>(profileOnly)
 
-    private fun show(ai: AiModelStatus? = null) {
+    private fun show() {
         repo.name = "Maya"
         val fakes = moreFlowTestModule(repo, google, drive = fakeGoogleDrive(drive))
         rule.setContent {
@@ -73,7 +71,6 @@ class MoreFlowBackTest {
                         onSharedClick = {},
                         pinConfigured = false,
                         initialDisplayName = "Maya",
-                        aiModelStatus = ai,
                     )
                 }
             }
@@ -140,18 +137,6 @@ class MoreFlowBackTest {
         rule.onNodeWithTag(DATA_SECURITY_BANNER_TAG).performClick()
         rule.waitForIdle()
         rule.onAllNodesWithText("Google Drive", substring = true).assertCountEquals(0)
-    }
-
-    // C12 (R12): the row below Google Drive's stays when Google Drive's is not there.
-    @Test
-    fun withoutGoogle_theAiRowStays() {
-        val aiRow = rule.activity.getString(R.string.more_ai_row)
-        show(AiModelStatus.Unsupported)
-        rule.onNodeWithText(aiRow).assertExists()
-        drive.value = GoogleDriveUiState.Unavailable
-        rule.waitForIdle()
-        rule.onNodeWithText("Google Drive").assertDoesNotExist()
-        rule.onNodeWithText(aiRow).assertExists()
     }
 
     // C13, C15 (R13, R15): the mode is "Drive Cloud" only with records, and unsaid until the account is read.

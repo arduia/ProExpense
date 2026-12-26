@@ -3,6 +3,4 @@
     <cache-path name="exports" path="exports/" />
     <!-- REQ-REP-2 R21: finished reports, readable only by the app a file is sent to. -->
     <cache-path name="reports" path="reports/" />
-    <!-- REQ-PRD-1 R8: the receipt photo, deleted after it is read. -->
-    <cache-path name="capture" path="capture/" />
 </paths>

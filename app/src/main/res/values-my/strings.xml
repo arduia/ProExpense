@@ -102,18 +102,6 @@
     <string name="home_delete_failed">ဖျက်၍ မရပါ။ ထပ်ကြိုးစားပါ။</string>
     <string name="home_skip_failed">ဤငွေတောင်းခံလွှာကို ကျော်၍ မရပါ။ ထပ်ကြိုးစားပါ။</string>
     <string name="home_entry_deleted">ဖျက်ပြီးပါပြီ</string>
-    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
-    <string name="home_capture_voice">အသံ</string>
-    <string name="home_capture_scan">ဘောက်ချာ စကင်ဖတ်ရန်</string>
-    <string name="home_capture_turn_on">အသံနှင့် စကင်ကို ဖွင့်ရန်</string>
-    <string name="more_ai_row">ဖုန်းပေါ်ရှိ AI</string>
-    <string name="more_ai_ready">အသင့်</string>
-    <string name="more_ai_off">ပိတ်</string>
-    <string name="more_ai_downloading">ဒေါင်းလုဒ်လုပ်နေသည်</string>
-    <string name="more_ai_unavailable">မရနိုင်ပါ</string>
-    <string name="widget_name">အမြန်မှတ်ရန်</string>
-    <string name="widget_description">ပင်မစခရင်မှ အသံနှင့် ဘောက်ချာစကင်။ ငွေပမာဏ မပြပါ။</string>
-    <string name="widget_no_amounts">ငွေပမာဏ မပြပါ</string>
     <string name="reminder_loan_30_days">ချေးငွေတစ်ခု ၃၀ ရက်ပြည့်ပြီ — ကြည့်ရန် နှိပ်ပါ</string>
     <string name="reminder_loan_due_today">ချေးငွေတစ်ခု ယနေ့ပေးရက်ရောက်ပြီ — ကြည့်ရန် နှိပ်ပါ</string>
     <string name="reminder_budget_close">ဤလ ဘတ်ဂျက် ပြည့်ခါနီးပြီ — ကြည့်ရန် နှိပ်ပါ</string>
@@ -205,15 +193,6 @@
         <item quantity="other">%1$d ရက် နောက်ကျ</item>
     </plurals>
     <string name="home_bills_show_all">%1$d ခုလုံး ပြရန်</string>
-    <string name="home_media_title">အသံ သို့မဟုတ် ဓာတ်ပုံဖြင့် ထည့်ရန်</string>
-    <string name="home_media_say">အသုံးစရိတ်ကို ပြောပါ</string>
-    <string name="home_media_say_hint">“နေ့လယ်စာ ၅၀၀၀၊ ငွေသား”</string>
-    <string name="home_media_speak">ပြောရန်</string>
-    <string name="home_media_scan">ဘောက်ချာ စကင်ဖတ်ရန်</string>
-    <string name="home_media_scan_hint">ဓာတ်ပုံရိုက် သို့မဟုတ် ရွေးပါ</string>
-    <string name="home_media_scan_action">စကင်ဖတ်</string>
-    <string name="home_media_turn_on_hint">အသုံးစရိတ်ပြောပါ သို့မဟုတ် ဘောက်ချာစကင်ဖတ်ပါ</string>
-    <string name="home_media_turn_on_action">ဖွင့်ရန်</string>
     <string name="home_due_log_failed">အသုံးစရိတ် သိမ်းပြီးပါပြီ၊ သို့သော် ပေးရန်စာရင်းတွင် ကျန်နေသေးသည်</string>
     <string name="home_loading">ဖွင့်နေသည်</string>
     <string name="home_today_empty">ယနေ့ မှတ်ထားခြင်း မရှိသေးပါ</string>
@@ -234,8 +213,6 @@
     <string name="customize_quick_edit">ပြင်ရန်</string>
     <string name="customize_bills_line">ပေးရန်ရှိသည့်အခါ ပြသည်</string>
     <string name="customize_bills_hidden_line">သုံးနိုင်ငွေတွင် ဖယ်ထားဆဲ</string>
-    <string name="customize_media_title">အသံနှင့် ဓာတ်ပုံ</string>
-    <string name="customize_media_line">ပြောခြင်း သို့မဟုတ် ဓာတ်ပုံဖြင့် ထည့်ရန်</string>
     <string name="customize_today_line">ယနေ့ မှတ်ထားသည်များ</string>
     <string name="customize_week_line">နေ့ရက်များကို ဇယားဖြင့်</string>
     <string name="customize_only_card">ပင်မကတ်သာ ပြမည်</string>

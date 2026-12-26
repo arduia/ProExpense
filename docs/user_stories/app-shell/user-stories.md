@@ -16,7 +16,7 @@
 | [US-HOME-6](US-HOME-6.md) | Act on a recent entry with a swipe | 🔴 Must |
 | [US-HOME-7](US-HOME-7.md) | See and handle bills that are due | 🔴 Must |
 | [US-HOME-8](US-HOME-8.md) | Be warned before my budget runs out | 🟡 Should |
-| [US-HOME-9](US-HOME-9.md) | Start Voice or Scan from Home or the home-screen widget | 🟡 Should |
+| [US-HOME-9](US-HOME-9.md) | Start Voice or Scan from Home or the home-screen widget (removed) | — |
 | [US-HOME-10](US-HOME-10.md) | See who owes me from Home (replaced by US-HOME-11) | — |
 | [US-HOME-11](US-HOME-11.md) | See what is owed in one tap | 🔴 Must |
 | [US-HOME-12](US-HOME-12.md) | Arrange Home my way | 🟡 Should |

@@ -123,7 +123,7 @@ fun QuickLogFlow(
     // render. A failed save keeps the flow open, so the error toast is shown here instead.
     LaunchedEffect(failedSaves) {
         if (failedSaves > 0) {
-            toast = ProToastData(ProToastKind.Problem, context.getString(R.string.capture_save_failed))
+            toast = ProToastData(ProToastKind.Problem, context.getString(R.string.save_failed))
         }
     }
 

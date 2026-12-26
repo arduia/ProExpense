@@ -41,11 +41,6 @@ kotlin {
             implementation(project(":core:storage"))
             implementation("io.insert-koin:koin-compose:4.1.1")
             implementation(libs.androidx.activity.compose)
-            implementation(libs.ktor.client.core)
-            implementation(libs.ktor.client.okhttp)
-            implementation(libs.androidx.work.runtime.ktx)
-            implementation(libs.vosk.android)
-            implementation(libs.tesseract4android)
         }
     }
 }

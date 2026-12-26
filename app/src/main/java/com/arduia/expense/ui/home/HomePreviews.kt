@@ -8,7 +8,6 @@ import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.SafeToSpend
-import com.arduia.expense.feature.logging.capture.CaptureAvailability
 import com.arduia.expense.feature.plan.PlanHomeFigures
 import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.preview.HomeTransactionItem
@@ -131,13 +130,11 @@ private fun weekOf(
 }
 
 private val studentWeek = weekOf(850, 2, "$32.30")
-private val capture = HomeCaptureRowState(CaptureAvailability.Ready)
 
 private fun home(
     name: String,
     model: HomeModel,
-    captureState: HomeCaptureRowState? = capture,
-) = HomeUiState(greetingName = name, dateLabel = DATE_LABEL, model = model, capture = captureState)
+) = HomeUiState(greetingName = name, dateLabel = DATE_LABEL, model = model)
 
 private val familyCard = budgetCard(140_000, 59_801, 65_999)
 
@@ -320,7 +317,6 @@ val previewHomeFirstDay =
             week = studentWeek,
             isFirstDay = true,
         ),
-        captureState = HomeCaptureRowState(CaptureAvailability.TurnOn),
     )
 
 val previewHomeQuiet =
@@ -332,7 +328,6 @@ val previewHomeQuiet =
             today = HomeToday("$0", emptyList()),
             week = weekOf(0, 0, "$40.20", 1_620, 2_400),
         ),
-        captureState = HomeCaptureRowState(CaptureAvailability.Hidden),
     )
 
 val previewHomeManyBills =
@@ -367,7 +362,7 @@ val previewHomeLongShortcuts =
         ),
     )
 
-val previewHomeLoading = home("Siti", HomeModel(), captureState = null)
+val previewHomeLoading = home("Siti", HomeModel())
 
 private fun budgetHome(card: HomeCard) = previewHomeBudget.copy(model = previewHomeBudget.model.copy(card = card))
 

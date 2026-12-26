@@ -206,18 +206,6 @@
     <string name="home_delete_failed">无法删除此条目，请重试。</string>
     <string name="home_skip_failed">无法跳过此账单，请重试。</string>
     <string name="home_entry_deleted">条目已删除</string>
-    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
-    <string name="home_capture_voice">语音</string>
-    <string name="home_capture_scan">扫描收据</string>
-    <string name="home_capture_turn_on">开启语音和扫描</string>
-    <string name="more_ai_row">设备端 AI</string>
-    <string name="more_ai_ready">已就绪</string>
-    <string name="more_ai_off">关闭</string>
-    <string name="more_ai_downloading">下载中</string>
-    <string name="more_ai_unavailable">不可用</string>
-    <string name="widget_name">快速记录</string>
-    <string name="widget_description">在主屏幕使用语音和扫描收据。不显示金额。</string>
-    <string name="widget_no_amounts">不显示金额</string>
     <string name="reminder_loan_30_days">有一笔借款已满 30 天——点按查看</string>
     <string name="reminder_loan_due_today">有一笔借款今天到期——点按查看</string>
     <string name="reminder_budget_close">本月预算即将用完——点按查看</string>
@@ -309,15 +297,6 @@
         <item quantity="other">逾期 %1$d 天</item>
     </plurals>
     <string name="home_bills_show_all">显示全部 %1$d 笔</string>
-    <string name="home_media_title">用语音或照片添加</string>
-    <string name="home_media_say">说出一笔支出</string>
-    <string name="home_media_say_hint">“午饭 12.50，现金”</string>
-    <string name="home_media_speak">说话</string>
-    <string name="home_media_scan">扫描收据</string>
-    <string name="home_media_scan_hint">拍摄或选择照片</string>
-    <string name="home_media_scan_action">扫描</string>
-    <string name="home_media_turn_on_hint">说出支出或扫描收据</string>
-    <string name="home_media_turn_on_action">开启</string>
     <string name="home_due_log_failed">支出已保存，但账单仍显示为到期。</string>
     <string name="home_loading">正在加载</string>
     <string name="home_today_empty">今天还没有记录</string>
@@ -338,8 +317,6 @@
     <string name="customize_quick_edit">编辑</string>
     <string name="customize_bills_line">有账单到期时显示</string>
     <string name="customize_bills_hidden_line">仍会在可花金额中预留</string>
-    <string name="customize_media_title">语音和照片</string>
-    <string name="customize_media_line">说话或拍照添加</string>
     <string name="customize_today_line">今天记录的内容</string>
     <string name="customize_week_line">用图表查看每天</string>
     <string name="customize_only_card">只显示主卡片</string>

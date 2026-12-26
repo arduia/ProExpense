@@ -123,7 +123,7 @@ class CustomizeHomeTest {
         assertEquals(listOf("Move up", "Move to top", "Move down"), actions.map { it.label })
         rule.runOnUiThread { actions.first { it.label == "Move down" }.action() }
         rule.waitForIdle()
-        assertEquals(listOf(HomeSection.QuickAccess, HomeSection.Capture, HomeSection.Bills), layout.sections.take(3))
+        assertEquals(listOf(HomeSection.QuickAccess, HomeSection.Week, HomeSection.Bills), layout.sections.take(3))
     }
 
     @Test

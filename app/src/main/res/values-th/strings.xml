@@ -102,18 +102,6 @@
     <string name="home_delete_failed">ลบรายการนี้ไม่ได้ ลองอีกครั้ง</string>
     <string name="home_skip_failed">ข้ามรายการนี้ไม่ได้ ลองอีกครั้ง</string>
     <string name="home_entry_deleted">ลบรายการแล้ว</string>
-    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
-    <string name="home_capture_voice">เสียง</string>
-    <string name="home_capture_scan">สแกนใบเสร็จ</string>
-    <string name="home_capture_turn_on">เปิดใช้เสียงและสแกน</string>
-    <string name="more_ai_row">AI ในเครื่อง</string>
-    <string name="more_ai_ready">พร้อมใช้</string>
-    <string name="more_ai_off">ปิด</string>
-    <string name="more_ai_downloading">กำลังดาวน์โหลด</string>
-    <string name="more_ai_unavailable">ไม่รองรับ</string>
-    <string name="widget_name">บันทึกด่วน</string>
-    <string name="widget_description">เสียงและสแกนใบเสร็จจากหน้าจอหลัก ไม่แสดงจำนวนเงิน</string>
-    <string name="widget_no_amounts">ไม่แสดงจำนวนเงิน</string>
     <string name="reminder_loan_30_days">เงินยืมครบ 30 วันแล้ว — แตะเพื่อดู</string>
     <string name="reminder_loan_due_today">เงินยืมครบกำหนดวันนี้ — แตะเพื่อดู</string>
     <string name="reminder_budget_close">ใกล้ถึงงบประมาณของเดือนนี้แล้ว — แตะเพื่อดู</string>
@@ -205,15 +193,6 @@
         <item quantity="other">เลยกำหนด %1$d วัน</item>
     </plurals>
     <string name="home_bills_show_all">ดูทั้งหมด %1$d รายการ</string>
-    <string name="home_media_title">เพิ่มด้วยเสียงหรือรูปถ่าย</string>
-    <string name="home_media_say">พูดรายจ่าย</string>
-    <string name="home_media_say_hint">“ข้าวกลางวัน 120 เงินสด”</string>
-    <string name="home_media_speak">พูด</string>
-    <string name="home_media_scan">สแกนใบเสร็จ</string>
-    <string name="home_media_scan_hint">ถ่ายหรือเลือกรูป</string>
-    <string name="home_media_scan_action">สแกน</string>
-    <string name="home_media_turn_on_hint">พูดรายจ่ายหรือสแกนใบเสร็จ</string>
-    <string name="home_media_turn_on_action">เปิดใช้</string>
     <string name="home_due_log_failed">บันทึกรายจ่ายแล้ว แต่บิลยังแสดงว่าถึงกำหนด</string>
     <string name="home_loading">กำลังโหลด</string>
     <string name="home_today_empty">วันนี้ยังไม่มีรายการ</string>
@@ -234,8 +213,6 @@
     <string name="customize_quick_edit">แก้ไข</string>
     <string name="customize_bills_line">แสดงเมื่อมีบิลถึงกำหนด</string>
     <string name="customize_bills_hidden_line">ยังกันเงินไว้ในยอดที่ใช้ได้</string>
-    <string name="customize_media_title">เสียงและรูปถ่าย</string>
-    <string name="customize_media_line">เพิ่มด้วยการพูดหรือรูปถ่าย</string>
     <string name="customize_today_line">รายการที่บันทึกวันนี้</string>
     <string name="customize_week_line">แต่ละวันเป็นกราฟ</string>
     <string name="customize_only_card">แสดงเฉพาะการ์ดหลัก</string>

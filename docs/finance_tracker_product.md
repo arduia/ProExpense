@@ -49,7 +49,7 @@
 ## Use Cases (Casual Records)
 
 ### 1. Quick Manual Logging
-One-tap expense entry with minimal fields. Log in under 5 seconds — amount, category, done. Supports voice input and fast record-keeping on the go.
+One-tap expense entry with minimal fields. Log in under 5 seconds — amount, category, done. Supports fast record-keeping on the go.
 
 ### 2. Financial Journal
 A diary-like experience where users jot down daily spending. Add notes or context to purchases and review finances like a personal journal.
@@ -349,11 +349,6 @@ Since the product targets a global audience, multi-currency support is a core re
 | Framework | Kotlin Multiplatform (KMP) — shared business logic across iOS and Android |
 | iOS UI | SwiftUI |
 | Android UI | Jetpack Compose |
-
-### On-device AI (REQ-PRD-1, phase B)
-| Layer | Technology |
-|---|---|
-| Voice and receipt scan | On-device models only, downloaded by the user on demand; no cloud AI or speech |
 
 ### Data & Storage
 | Layer | Technology |

@@ -1,5 +1,8 @@
 # 27 · Home for each kind of user (REQ-HOME-4)
 
+> **Voice and photo removed (2026-12):** the app no longer has this section on Home or on Customize Home. The mockups
+> still show it; every other element holds.
+
 > Technical design: TD-HOME-5. The approved mockups are the images below.
 > **Amendment (REQ-HOME-4 R23):** the fourth shortcut is **Friends** with the people icon, in place of Plans, which is in the bottom bar. The images below still show Plans there; the Roborazzi baselines show the current shortcut.
 > **Amendment (REQ-UI-6 R2, R3):** This week stands before Today, the main card opens on My month, and the main card choice has two values, My month and Current plan (Automatic is gone). Images of other states were drawn before this; the Roborazzi baselines show the current order and choice.

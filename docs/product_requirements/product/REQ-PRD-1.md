@@ -3,6 +3,9 @@
 > **Service:** product-wide (PRD), across `feature:logging`, `feature:sharedcost`, `feature:loan`, `feature:plan`, `feature:reports`, `feature:notifications`, `feature:importexport`, `feature:sync` and `app` · **Screens:** Home (03), Add expense (04), Journal detail (06), Plan detail (23), Loan (09), Shared costs (10), More (13), new People and Person detail, new home-screen widget · **Priority:** 🔴 Must
 > **Status:** ✅ Approved  *(→ ✅ Implemented)* · approval: BRN-PRD-1 final approval (requester, 2026-12-12: "approved. /pipeline let's start build on a new branch created from \"v2-migration\" branch.")
 
+> **Changed (2026-12):** voice (R6, R7), receipt scan (R8), the capture row (R9, R9a), the widget (R10) and the
+> On-device AI model (R25–R28) were removed from the app to cut its size. The rest stands.
+
 ## Problem statement
 
 Whoever decides what Pro Expense becomes cannot see the product whole: which jobs it does for its
