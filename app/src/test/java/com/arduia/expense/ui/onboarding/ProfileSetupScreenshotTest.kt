@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -25,6 +26,7 @@ import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.testing.testPhoto
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -136,10 +138,16 @@ class ProfileSetupScreenshotTest {
     fun profile_declined_dark() = show(signedIn(ProfileCopyStatus.NEEDS_PERMISSION), darkTheme = true)
 
     @Test
-    fun profile_failed() = show(signedIn(ProfileCopyStatus.FAILED))
+    fun profile_failed() = show(signedIn(ProfileCopyStatus.OFFLINE))
 
     @Test
-    fun profile_failed_dark() = show(signedIn(ProfileCopyStatus.FAILED), darkTheme = true)
+    fun profile_failed_dark() = show(signedIn(ProfileCopyStatus.OFFLINE), darkTheme = true)
+
+    @Test
+    fun profile_refused() = show(signedIn(ProfileCopyStatus.FAILED))
+
+    @Test
+    fun profile_refused_dark() = show(signedIn(ProfileCopyStatus.FAILED), darkTheme = true)
 
     @Test
     fun profile_newer() = show(signedIn(ProfileCopyStatus.NEWER_VERSION))
@@ -218,6 +226,46 @@ class ProfileSetupScreenshotTest {
     }
 
     @Test
+    fun sheet_closed() = show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.CLOSED)))
+
+    @Test
+    fun sheet_closed_dark() {
+        show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.CLOSED)), darkTheme = true)
+    }
+
+    @Test
+    fun sheet_unreachable() = show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.OFFLINE)))
+
+    @Test
+    fun sheet_unreachable_dark() {
+        show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.OFFLINE)), darkTheme = true)
+    }
+
+    @Test
+    fun sheet_no_account() = show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.NO_ACCOUNT)))
+
+    @Test
+    fun sheet_no_account_dark() {
+        show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.NO_ACCOUNT)), darkTheme = true)
+    }
+
+    @Test
+    fun sheet_play_services() = show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.PLAY_SERVICES)))
+
+    @Test
+    fun sheet_play_services_dark() {
+        show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.PLAY_SERVICES)), darkTheme = true)
+    }
+
+    @Test
+    fun sheet_not_kept() = show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.NOT_KEPT)))
+
+    @Test
+    fun sheet_not_kept_dark() {
+        show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.NOT_KEPT)), darkTheme = true)
+    }
+
+    @Test
     fun picture_none() = show(ProfileSetupState(google = offer, picture = ProfileSetupPicture(pickerOpen = true)))
 
     @Test
@@ -278,7 +326,7 @@ class ProfileSetupScreenshotTest {
                 name = "Maximiliana Montgomery-Harring",
                 google =
                     GoogleProfileUi(
-                        GoogleProfileState.SignedIn(LONG_EMAIL, ProfileCopyStatus.FAILED),
+                        GoogleProfileState.SignedIn(LONG_EMAIL, ProfileCopyStatus.OFFLINE),
                     ),
             ),
             fontScale = 1.3f,
@@ -317,7 +365,23 @@ class ProfileSetupScreenshotTest {
 
     @Test
     @Config(qualifiers = "my-w427dp-h952dp")
-    fun stress_sheet_burmese() = show(sheet())
+    fun stress_sheet_burmese() {
+        show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.PLAY_SERVICES)))
+    }
+
+    @Test
+    @Config(qualifiers = "th-w427dp-h952dp")
+    fun stress_sheet_thai() {
+        show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.PLAY_SERVICES)))
+    }
+
+    @Test
+    fun stress_sheet_message_font200() {
+        show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.PLAY_SERVICES)), fontScale = 2f)
+        // Whole, not only its first line: clipped bounds match the full height.
+        val message = composeTestRule.onNodeWithText(PLAY_SERVICES, substring = true).fetchSemanticsNode()
+        assertEquals(message.size.height.toFloat(), message.boundsInRoot.height, 1f)
+    }
 
     @Test
     @Config(qualifiers = "th-w427dp-h952dp")
@@ -325,5 +389,6 @@ class ProfileSetupScreenshotTest {
 
     private companion object {
         const val BUSY_FRAME_MS = 600L
+        const val PLAY_SERVICES = "Update Google Play services"
     }
 }

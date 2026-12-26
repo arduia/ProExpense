@@ -72,7 +72,16 @@
 <string name="google_profile_copy_on">ထပ်ဆောင်း စကားဝှက် မရှိသဖြင့် Google က ဖွင့်နိုင်ပါသေးသည်။ သင့်အသုံးစရိတ်များ မပါဝင်ပါ။</string>
 <string name="google_profile_copy_off">သင့်ပရိုဖိုင်သည် ဤဖုန်းတွင်သာ ရှိပါမည်။</string>
 <string name="google_profile_offline">အင်တာနက် မရှိပါ။ အင်တာနက် ချိတ်ဆက်ပါ၊ သို့မဟုတ် Google မပါဘဲ ဆက်လုပ်ပါ။</string>
-<string name="google_profile_sign_in_failed">ဝင်၍ မရပါ။ ဘာမျှ မပြောင်းလဲပါ။ ထပ်ကြိုးစားပါ။</string>
+<string name="google_profile_sign_in_failed">ဝင်၍ မရပါ။ ဘာမျှ မပြောင်းလဲပါ။ အင်တာနက် သို့မဟုတ် VPN ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။</string>
+<string name="google_profile_closed">ဝင်ခြင်း မပြီးသေးပါ။ ဘာမျှ မပြောင်းလဲပါ။</string>
+<string name="google_profile_unreachable">Google သို့ ချိတ်ဆက်၍ မရပါ။ ဘာမျှ မပြောင်းလဲပါ။ အင်တာနက် သို့မဟုတ် VPN ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။</string>
+<string name="google_profile_no_account">ဤဖုန်းတွင် Google အကောင့် မတွေ့ပါ။ ဖုန်း ဆက်တင်တွင် အကောင့် ထည့်ပြီး ထပ်ကြိုးစားပါ။</string>
+<string name="google_profile_play_services">ဤဖုန်းတွင် Google ဖြင့် ဝင်၍ မရသေးပါ။ Google Play services ကို အပ်ဒိတ်လုပ်ပြီး ထပ်ကြိုးစားပါ။</string>
+<string name="google_profile_not_kept">သင် ဝင်ပြီးပါပြီ၊ သို့သော် ဤဖုန်းက မသိမ်းနိုင်ပါ။ ဘာမျှ မပြောင်းလဲပါ။ ထပ်ကြိုးစားပါ။</string>
+<string name="google_profile_refused">Google Drive ကို သုံး၍ မရပါ</string>
+<string name="google_profile_refused_line">ဘာမျှ မပျောက်ပါ။ သင့် Drive တွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။</string>
+<string name="google_profile_missed_offline">ဤဖုန်းတွင် သိမ်းပြီးပါပြီ။ အွန်လိုင်း ရောက်လျှင် Drive မိတ္တူကို ပို့ပါမည်။</string>
+<string name="google_profile_missed">ဤဖုန်းတွင် သိမ်းပြီးပါပြီ၊ Google Drive တွင် မရှိသေးပါ။ “နောက်ထပ်” ရှိ သင့်ပရိုဖိုင်ကို ကြည့်ပါ။</string>
 <string name="google_profile_continue">Google ဖြင့် ဆက်လုပ်ရန်</string>
 <string name="google_profile_opening">Google ကို ဖွင့်နေသည်…</string>
 <string name="google_profile_not_now">ယခု မဟုတ်သေးပါ</string>

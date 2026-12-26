@@ -78,7 +78,16 @@
 <string name="google_profile_copy_on">It has no extra password, so Google could still open it. Your expenses are never included.</string>
 <string name="google_profile_copy_off">Your profile stays on this phone only.</string>
 <string name="google_profile_offline">No connection. Connect to the internet, or continue without Google.</string>
-<string name="google_profile_sign_in_failed">Couldn’t sign in. Nothing was changed. Please try again.</string>
+<string name="google_profile_sign_in_failed">Couldn’t sign in. Nothing was changed. Check your internet or VPN, then try again.</string>
+<string name="google_profile_closed">Sign-in wasn’t finished. Nothing was changed.</string>
+<string name="google_profile_unreachable">Couldn’t reach Google. Nothing was changed. Check your internet or VPN, then try again.</string>
+<string name="google_profile_no_account">No Google account was found on this phone. Add one in the phone’s settings, then try again.</string>
+<string name="google_profile_play_services">Google sign-in isn’t working on this phone right now. Update Google Play services, then try again.</string>
+<string name="google_profile_not_kept">You signed in, but this phone couldn’t keep it. Nothing was changed. Please try again.</string>
+<string name="google_profile_refused">Couldn’t use Google Drive</string>
+<string name="google_profile_refused_line">Nothing was lost. Check that your Drive has free space, then try again.</string>
+<string name="google_profile_missed_offline">Saved on this phone. Your Drive copy follows when you’re online.</string>
+<string name="google_profile_missed">Saved on this phone, but not in Google Drive. See More, Your profile.</string>
 <string name="google_profile_continue">Continue with Google</string>
 <string name="google_profile_opening">Opening Google…</string>
 <string name="google_profile_not_now">Not now</string>

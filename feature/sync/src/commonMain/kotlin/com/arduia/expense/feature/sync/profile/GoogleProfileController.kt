@@ -14,8 +14,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -73,6 +76,9 @@ class GoogleProfileController(
     private val _found = MutableStateFlow(FoundProfile())
     override val found: StateFlow<FoundProfile> = _found.asStateFlow()
 
+    private val _copyMissed = MutableSharedFlow<ProfileCopyStatus>(extraBufferCapacity = 1)
+    override val copyMissed: SharedFlow<ProfileCopyStatus> = _copyMissed.asSharedFlow()
+
     private val account = MutableStateFlow<StoredGoogleAccount?>(null)
     private val fromGoogle = MutableStateFlow(FoundProfile())
     private val fromDrive = MutableStateFlow(FoundProfile())
@@ -110,13 +116,13 @@ class GoogleProfileController(
         if (current !is GoogleProfileState.SignedOut || current.signingIn) return
         _state.value = GoogleProfileState.SignedOut(signingIn = true)
         forAccount {
-            val result = if (online.value) google.access.identify() else IdentityResult.Offline
-            when (result) {
+            val offline = IdentityResult.Stopped(GoogleSignInProblem.OFFLINE)
+            when (val result = if (online.value) google.access.identify() else offline) {
                 is IdentityResult.Success -> signedIn(result.identity, keepCopy)
-                IdentityResult.Cancelled -> _state.value = GoogleProfileState.SignedOut()
-                IdentityResult.Offline -> signInFailed(GoogleSignInProblem.OFFLINE)
-                IdentityResult.Failed ->
-                    signInFailed(if (online.value) GoogleSignInProblem.FAILED else GoogleSignInProblem.OFFLINE)
+                is IdentityResult.Stopped -> {
+                    val isRefusal = result.problem == GoogleSignInProblem.FAILED
+                    signInStopped(if (isRefusal && !online.value) GoogleSignInProblem.OFFLINE else result.problem)
+                }
             }
         }
     }
@@ -132,7 +138,7 @@ class GoogleProfileController(
     }
 
     override fun profileSaved(choices: ProfileChoices) {
-        if (_state.value !is GoogleProfileState.SignedIn) return
+        val before = (_state.value as? GoogleProfileState.SignedIn)?.copy ?: return
         forAccount {
             store {
                 val all = ProfileChoices(it.choices.name || choices.name, it.choices.picture || choices.picture)
@@ -140,7 +146,14 @@ class GoogleProfileController(
             }
             offer()
             copy(mayAsk = false)
+            tellIfMissed(before)
         }
+    }
+
+    /** Only a new problem: one that was already on the card is not repeated with every save. */
+    private fun tellIfMissed(before: ProfileCopyStatus) {
+        val now = (_state.value as? GoogleProfileState.SignedIn)?.copy ?: return
+        if (now in COPY_PROBLEMS && before !in COPY_PROBLEMS) _copyMissed.tryEmit(now)
     }
 
     override fun removeAccount() {
@@ -184,7 +197,7 @@ class GoogleProfileController(
     ) {
         val signedIn = StoredGoogleAccount(identity.email, identity.id, copyOn = keepCopy, pending = keepCopy)
         if (google.accounts.write(signedIn) is Result.Error) {
-            signInFailed(GoogleSignInProblem.FAILED)
+            signInStopped(GoogleSignInProblem.NOT_KEPT)
             return
         }
         account.value = signedIn
@@ -196,7 +209,7 @@ class GoogleProfileController(
         copy(mayAsk = true)
     }
 
-    private fun signInFailed(problem: GoogleSignInProblem) {
+    private fun signInStopped(problem: GoogleSignInProblem) {
         _state.value = GoogleProfileState.SignedOut(problem = problem)
     }
 
@@ -230,7 +243,7 @@ class GoogleProfileController(
             when {
                 account.value?.copyOn != true -> Unit
                 online.value -> show(copyExchange.update(mayAsk))
-                else -> show(ProfileCopyStatus.FAILED)
+                else -> show(ProfileCopyStatus.OFFLINE)
             }
         }
     }
@@ -251,5 +264,15 @@ class GoogleProfileController(
 
     private fun forAccount(block: suspend () -> Unit) {
         accountScope.launch { block() }
+    }
+
+    private companion object {
+        val COPY_PROBLEMS =
+            setOf(
+                ProfileCopyStatus.NEEDS_PERMISSION,
+                ProfileCopyStatus.OFFLINE,
+                ProfileCopyStatus.FAILED,
+                ProfileCopyStatus.NEWER_VERSION,
+            )
     }
 }

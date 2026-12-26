@@ -111,7 +111,10 @@ internal class FakeAccounts(
 ) : GoogleAccountStore {
     override suspend fun read(): StoredGoogleAccount? = stored
 
+    var writeFails = false
+
     override suspend fun write(account: StoredGoogleAccount): Result<Unit> {
+        if (writeFails) return Result.Error("write")
         stored = account
         return Result.Success(Unit)
     }

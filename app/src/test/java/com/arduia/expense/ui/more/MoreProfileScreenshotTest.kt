@@ -242,10 +242,10 @@ class MoreProfileScreenshotTest {
     }
 
     @Test
-    fun google_failed() = profile(opened, google = account(ProfileCopyStatus.FAILED))
+    fun google_failed() = profile(opened, google = account(ProfileCopyStatus.OFFLINE))
 
     @Test
-    fun google_failed_dark() = profile(opened, google = account(ProfileCopyStatus.FAILED), darkTheme = true)
+    fun google_failed_dark() = profile(opened, google = account(ProfileCopyStatus.OFFLINE), darkTheme = true)
 
     @Test
     fun google_newer() = profile(opened, google = account(ProfileCopyStatus.NEWER_VERSION))

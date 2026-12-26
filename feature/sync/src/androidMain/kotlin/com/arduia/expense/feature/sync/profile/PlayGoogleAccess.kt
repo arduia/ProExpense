@@ -1,7 +1,6 @@
 package com.arduia.expense.feature.sync.profile
 
 import android.accounts.Account
-import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -14,8 +13,8 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.ClearCredentialException
-import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import com.arduia.expense.data.GoogleSignInProblem
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.ClearTokenRequest
@@ -23,13 +22,17 @@ import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Scope
+import com.google.android.gms.common.api.Status
 import com.google.android.gms.tasks.Tasks
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ExecutionException
@@ -59,9 +62,9 @@ class PlayGoogleAccess(
         withContext(main) {
             val activity = foreground.current
             if (activity == null) {
-                IdentityResult.Cancelled
+                IdentityResult.Stopped(GoogleSignInProblem.CLOSED)
             } else {
-                activity.untilDestroyed { askWho(activity) } ?: IdentityResult.Cancelled
+                activity.untilDestroyed { askWho(activity) } ?: IdentityResult.Stopped(GoogleSignInProblem.CLOSED)
             }
         }
 
@@ -110,18 +113,20 @@ class PlayGoogleAccess(
             val isGoogle =
                 credential is CustomCredential &&
                     credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-            if (isGoogle) GoogleIdTokenCredential.createFrom(credential.data).toIdentity() else IdentityResult.Failed
-        } catch (e: GetCredentialCancellationException) {
-            signInCancelled(e.errorMessage)
-        } catch (_: GetCredentialException) {
-            IdentityResult.Failed
+            if (isGoogle) {
+                GoogleIdTokenCredential.createFrom(credential.data).toIdentity()
+            } else {
+                IdentityResult.Stopped(GoogleSignInProblem.FAILED)
+            }
+        } catch (e: GetCredentialException) {
+            IdentityResult.Stopped(signInProblem(e))
         } catch (_: GoogleIdTokenParsingException) {
-            IdentityResult.Failed
+            IdentityResult.Stopped(GoogleSignInProblem.FAILED)
         }
     }
 
     private fun GoogleIdTokenCredential.toIdentity(): IdentityResult {
-        val accountId = accountIdFrom(idToken) ?: return IdentityResult.Failed
+        val accountId = accountIdFrom(idToken) ?: return IdentityResult.Stopped(GoogleSignInProblem.FAILED)
         return IdentityResult.Success(
             GoogleIdentity(
                 email = id,
@@ -143,6 +148,10 @@ class PlayGoogleAccess(
                 Tasks.await(task)
             } catch (e: ExecutionException) {
                 throw e.cause as? ApiException ?: e
+            } catch (_: CancellationException) {
+                // Google dropped the request. Left alone it would end this coroutine without an answer.
+                ensureActive()
+                throw ApiException(Status(CommonStatusCodes.CANCELED))
             }
         }
     }
@@ -164,7 +173,8 @@ class PlayGoogleAccess(
                     ActivityResultContracts.StartIntentSenderForResult(),
                 ) { result ->
                     launcher?.unregister()
-                    if (waiting.isActive) waiting.resume(result.data.takeIf { result.resultCode == Activity.RESULT_OK })
+                    // A refusal comes back as cancelled too, with its reason inside.
+                    if (waiting.isActive) waiting.resume(result.data)
                 }
             waiting.invokeOnCancellation { launcher.unregister() }
             launcher.launch(IntentSenderRequest.Builder(consent.intentSender).build())

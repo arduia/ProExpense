@@ -10,6 +10,7 @@ import com.arduia.expense.data.ProfileCopyStatus.FAILED
 import com.arduia.expense.data.ProfileCopyStatus.NEEDS_PERMISSION
 import com.arduia.expense.data.ProfileCopyStatus.NEWER_VERSION
 import com.arduia.expense.data.ProfileCopyStatus.OFF
+import com.arduia.expense.data.ProfileCopyStatus.OFFLINE
 import com.arduia.expense.data.ProfileCopyStatus.ON
 import com.arduia.expense.data.ProfileCopyStatus.RESTORED
 import com.arduia.expense.domain.CurrencyCode
@@ -46,6 +47,7 @@ class GoogleProfileControllerTest {
     private val online = MutableStateFlow(true)
     private var photo: ByteArray? = null
     private var photoGate: CompletableDeferred<Unit>? = null
+    private val backgroundJobs = mutableListOf<Job>()
     private val seen = mutableListOf<GoogleProfileState>()
     private val copies get() = seen.filterIsInstance<GoogleProfileState.SignedIn>().map { it.copy }
 
@@ -71,7 +73,14 @@ class GoogleProfileControllerTest {
             )
         scope.launch { controller.state.toList(seen) }
         use(controller)
+        backgroundJobs.forEach { it.cancel() }
         scope.cancel()
+    }
+
+    private fun TestScope.missedBy(controller: GoogleProfileController): List<ProfileCopyStatus> {
+        val missed = mutableListOf<ProfileCopyStatus>()
+        backgroundJobs += launch(UnconfinedTestDispatcher(testScheduler)) { controller.copyMissed.toList(missed) }
+        return missed
     }
 
     private fun GoogleProfileController.copyStatus() = assertIs<GoogleProfileState.SignedIn>(state.value).copy
@@ -109,26 +118,102 @@ class GoogleProfileControllerTest {
             }
         }
 
+    // US-ONB-6 Scenarios 12 and 13: every ending is told, and only after Google has answered.
     @Test
-    fun cancelledSignIn_goesBackWithoutAProblem() =
-        test {
-            access.identity = IdentityResult.Cancelled
-            controller {
-                it.signIn(keepCopy = true)
-                assertEquals(GoogleProfileState.SignedOut(), it.state.value)
-                assertNull(accounts.stored)
-                assertTrue(seen.none { s -> (s as? GoogleProfileState.SignedOut)?.problem != null })
+    fun everyWayASignInStops_isTold_andKeepsNothing() =
+        GoogleSignInProblem.entries.forEach { problem ->
+            seen.clear()
+            access.identity = IdentityResult.Stopped(problem)
+            access.identityGate = CompletableDeferred()
+            test {
+                controller {
+                    it.signIn(keepCopy = true)
+                    access.identityGate?.complete(Unit)
+                    val expected =
+                        listOf(
+                            GoogleProfileState.SignedOut(signingIn = true),
+                            GoogleProfileState.SignedOut(problem = problem),
+                        )
+                    assertEquals(expected, seen.takeLast(2))
+                    assertNull(accounts.stored)
+                }
             }
         }
 
     @Test
-    fun failedSignIn_saysSo_andKeepsNothing() =
+    fun connectionLostWhileGoogleIsOpen_isCalledAConnectionProblem() =
         test {
-            access.identity = IdentityResult.Failed
+            access.identity = IdentityResult.Stopped(GoogleSignInProblem.FAILED)
+            access.identityGate = CompletableDeferred()
             controller {
                 it.signIn(keepCopy = true)
-                assertEquals(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.FAILED), it.state.value)
-                assertNull(accounts.stored)
+                online.value = false
+                access.identityGate?.complete(Unit)
+                assertEquals(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.OFFLINE), it.state.value)
+            }
+        }
+
+    @Test
+    fun accountThePhoneCannotKeep_isTold() =
+        test {
+            accounts.writeFails = true
+            controller {
+                it.signIn(keepCopy = true)
+                assertEquals(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.NOT_KEPT), it.state.value)
+                assertEquals(0, folder.requests)
+            }
+        }
+
+    // US-ONB-6 Scenario 14: told once, when the copy newly misses Drive.
+    @Test
+    fun savedOnThePhoneOnly_isToldOnce() =
+        test {
+            accounts.stored = StoredGoogleAccount("maya@example.com", "1001", copyOn = true, checked = true)
+            phone.finish("Maya", "USD")
+            controller {
+                val missed = missedBy(it)
+                online.value = false
+                it.profileSaved()
+                it.profileSaved()
+                assertEquals(listOf(OFFLINE), missed)
+                online.value = true
+                assertEquals(ON, it.copyStatus())
+                access.standing = DriveAccessResult.NotGiven
+                phone.name = "May"
+                it.profileSaved()
+                assertEquals(listOf(OFFLINE, NEEDS_PERMISSION), missed)
+            }
+        }
+
+    @Test
+    fun startTrackingDuringTheCheck_tellsWhenTheCopyFailsLater() =
+        test {
+            folder.listGate = CompletableDeferred()
+            folder.listErrors += listOf(DriveApiException(500), DriveApiException(500))
+            controller {
+                val missed = missedBy(it)
+                it.signIn(keepCopy = true)
+                phone.finish("Maya", "USD")
+                it.profileSaved()
+                assertTrue(missed.isEmpty(), "nothing is said before Drive has answered")
+                folder.listGate?.complete(Unit)
+                assertEquals(listOf(FAILED), missed)
+            }
+        }
+
+    @Test
+    fun problemAlreadyOnTheCard_orASaveThatWorked_isNotToldAgain() =
+        test {
+            access.standing = DriveAccessResult.NotGiven
+            controller {
+                val missed = missedBy(it)
+                it.signIn(keepCopy = true)
+                phone.finish("Maya", "USD")
+                it.profileSaved()
+                access.standing = DriveAccessResult.Granted("token")
+                it.turnOnCopy()
+                it.profileSaved()
+                assertTrue(missed.isEmpty())
             }
         }
 
@@ -326,7 +411,7 @@ class GoogleProfileControllerTest {
             folder.listErrors += DriveOfflineException()
             controller {
                 it.signIn(keepCopy = true)
-                assertEquals(FAILED, it.copyStatus())
+                assertEquals(OFFLINE, it.copyStatus())
                 online.value = false
                 online.value = true
                 assertEquals(ON, it.copyStatus())

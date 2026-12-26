@@ -108,14 +108,11 @@ private fun lookOf(
                 action = R.string.google_profile_turn_on,
             )
         ProfileCopyStatus.FAILED ->
-            CardLook(
-                mark = CardMark.Warning,
-                title = stringResource(R.string.google_profile_failed),
-                line =
-                    stringResource(
-                        if (duringSetup) R.string.google_profile_failed_setup else R.string.google_profile_failed_line,
-                    ),
-                action = R.string.google_profile_try_again,
+            retryLook(R.string.google_profile_refused, R.string.google_profile_refused_line)
+        ProfileCopyStatus.OFFLINE ->
+            retryLook(
+                R.string.google_profile_failed,
+                if (duringSetup) R.string.google_profile_failed_setup else R.string.google_profile_failed_line,
             )
         ProfileCopyStatus.NEWER_VERSION ->
             CardLook(
@@ -124,6 +121,17 @@ private fun lookOf(
                 line = stringResource(R.string.google_profile_newer_line),
             )
     }
+
+@Composable
+private fun retryLook(
+    title: Int,
+    line: Int,
+) = CardLook(
+    mark = CardMark.Warning,
+    title = stringResource(title),
+    line = stringResource(line),
+    action = R.string.google_profile_try_again,
+)
 
 @Composable
 private fun OfferCard(

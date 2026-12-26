@@ -1,10 +1,27 @@
 package com.arduia.expense.data
 
 import com.arduia.expense.domain.ProfilePicture
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** Why the last sign-in did not go through; a cancelled one is not a problem. */
-enum class GoogleSignInProblem { OFFLINE, FAILED }
+/** How a sign-in that did not go through ended; every ending has its own words (REQ-ONB-2 R24). */
+enum class GoogleSignInProblem {
+    /** Google's window was closed or interrupted; nothing is wrong. */
+    CLOSED,
+
+    /** Google could not be reached. */
+    OFFLINE,
+    NO_ACCOUNT,
+
+    /** Google Play services is missing, outdated or cannot do it. */
+    PLAY_SERVICES,
+
+    /** Google agreed, but the phone could not keep the account. */
+    NOT_KEPT,
+
+    /** Google refused, and does not say why. */
+    FAILED,
+}
 
 /** Where the encrypted copy of the profile in the user's own Google Drive stands (REQ-ONB-2 R7–R11). */
 enum class ProfileCopyStatus {
@@ -20,6 +37,11 @@ enum class ProfileCopyStatus {
 
     /** Google's Drive permission was refused, only partly given, or taken back later. */
     NEEDS_PERMISSION,
+
+    /** Drive could not be reached; the copy is sent when it can. */
+    OFFLINE,
+
+    /** Drive answered, but did not take or give the copy. */
     FAILED,
 
     /** The file was written by a newer app: never read, never overwritten. */
@@ -64,6 +86,9 @@ interface GoogleProfile {
 
     /** False without a connection, or with the app's offline switch on. */
     val online: StateFlow<Boolean>
+
+    /** A profile was saved on the phone and its copy newly failed to reach Drive (REQ-ONB-2 R25). */
+    val copyMissed: SharedFlow<ProfileCopyStatus>
 
     fun signIn(keepCopy: Boolean)
 

@@ -122,6 +122,7 @@ import com.arduia.expense.ui.home.toToast
 import com.arduia.expense.ui.more.BudgetOnScreen
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
+import com.arduia.expense.ui.more.copyMissedToast
 import com.arduia.expense.ui.more.rememberProfileEditor
 import com.arduia.expense.ui.more.toSetupDraft
 import com.arduia.expense.ui.notifications.NotificationRouteHost
@@ -470,6 +471,7 @@ fun ExpenseApp(
 
     val pinSetupSuccessMessage = stringResource(com.arduia.expense.feature.auth.R.string.pin_setup_success)
     var actionToast by remember { mutableStateOf<ProToastData?>(null) }
+    LaunchedEffect(Unit) { googleProfile.copyMissed.collect { actionToast = copyMissedToast(context, it) } }
     val monthReady = rememberMonthReadySwitch(onBlocked = { actionToast = it })
 
     val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { saved ->

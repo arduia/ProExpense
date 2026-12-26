@@ -24,12 +24,12 @@ A client ID is not a password, but it belongs to one project, so it is not in th
 
 ## Sign-in is refused
 
-"Couldn’t sign in" right after choosing an account usually means that Google answered `[16] Account reauth failed`. It reports this as a cancel, although nobody closed the window. Check in this order:
+"Couldn’t sign in" right after choosing an account usually means that Google answered `[16] Account reauth failed`. It reports this as a cancel, although nobody closed the window, and it gives the same answer when the phone cannot reach Google. On the first phone we tested, that was the cause: `adb logcat` showed `ERR_NAME_NOT_RESOLVED` and `[7] Network error` just before it. Check in this order:
 
-1. The SHA-1 of the **installed** APK and its package name match an Android client ID in the same project as the web client ID (`apksigner verify --print-certs app.apk`).
-2. `GOOGLE_WEB_CLIENT_ID` is the **Web application** client ID, not the Android one.
-3. The account works on the phone: open Gmail or the Play Store, and sign in again if asked. Try a second account.
-4. The phone reaches Google (without a VPN or blocked network), and Google Play services is up to date.
+1. The phone reaches Google: turn off any VPN or DNS app (such as 1.1.1.1), set Private DNS to Off or Automatic, restart the phone, and check that the Play Store loads.
+2. The SHA-1 of the **installed** APK and its package name match an Android client ID in the same project as the web client ID (`apksigner verify --print-certs app.apk`).
+3. `GOOGLE_WEB_CLIENT_ID` is the **Web application** client ID, not the Android one.
+4. The account is a test user on the consent screen and works on the phone. Try a second account, and update Google Play services.
 
 ## Phone check
 

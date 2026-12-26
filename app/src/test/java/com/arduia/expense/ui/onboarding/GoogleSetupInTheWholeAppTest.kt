@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import com.arduia.expense.data.FoundProfile
 import com.arduia.expense.data.GoogleProfileState
+import com.arduia.expense.data.GoogleSignInProblem
 import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.data.Result
@@ -103,6 +104,36 @@ class GoogleSetupInTheWholeAppTest : WholeAppTest() {
         assertEquals(listOf(ProfileChoices(name = true, picture = false)), google.saves)
     }
 
+    // R24: an answer that comes after the sheet was closed brings it back; opened anew, it is clean.
+    @Test
+    fun aProblemAfterTheSheetWasClosed_isStillTold() {
+        openProfileStep(GoogleProfileState.SignedOut())
+        rule.onNodeWithTag("google-card").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitUntilExactlyOneExists(hasTestTag("google-sign-in"), WAIT_MILLIS)
+        rule.onNodeWithTag("google-sign-in").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor("Opening Google…")
+        tap("Not now")
+        rule.waitUntilDoesNotExist(hasTestTag("google-sign-in"), WAIT_MILLIS)
+
+        google.state.value = GoogleProfileState.SignedOut(problem = GoogleSignInProblem.OFFLINE)
+        waitFor(UNREACHABLE)
+        tap("Not now")
+        rule.waitUntilDoesNotExist(hasTestTag("google-sign-in"), WAIT_MILLIS)
+        rule.onNodeWithTag("google-card").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitUntilExactlyOneExists(hasTestTag("google-sign-in"), WAIT_MILLIS)
+        rule.onNodeWithText(UNREACHABLE).assertDoesNotExist()
+    }
+
+    // R25: Home says so when the copy fails after Start tracking.
+    @Test
+    fun aCopyThatMissesDrive_isToldOnHome() {
+        openProfileStep(GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.CHECKING))
+        tap("Start tracking")
+        waitForHome()
+        google.copyMissed.tryEmit(ProfileCopyStatus.FAILED)
+        waitFor("Saved on this phone, but not in Google Drive. See More, Your profile.")
+    }
+
     // C7 (R1, R10): nothing is asked for: no Google, no name.
     @Test
     fun withoutGoogleOrAName_setupStillFinishes() {
@@ -123,5 +154,10 @@ class GoogleSetupInTheWholeAppTest : WholeAppTest() {
         google.found.value = FoundProfile("Maya")
         waitFor("Hi, Maya")
         assertEquals(CurrencyCode("USD").code, saved().currencyCode)
+    }
+
+    private companion object {
+        const val UNREACHABLE =
+            "Couldn’t reach Google. Nothing was changed. Check your internet or VPN, then try again."
     }
 }

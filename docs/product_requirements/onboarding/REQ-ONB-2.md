@@ -30,7 +30,7 @@ The profile step gains a picture and an optional Google sign-in. Google fills in
 | R7 | With the copy on, an earlier copy shall be read before anything is written, and it wins over Google's name and photo. Its home currency is used only on the profile step and only when the user picked none. |
 | R8 | A result shall appear only after the check has finished; until then the card says "Looking for your saved profile…". |
 | R9 | Start tracking shall not depend on a name or on Google. It is unavailable only while a chosen photo is being prepared. A running check continues after Home opens and then fills in only what is still empty. |
-| R10 | Cancelling the sign-in shall change nothing and show no error. When Drive permission is declined, left unticked or interrupted, the sign-in stays and the card says "Signed in, without a copy" with "Turn on". |
+| R10 | Cancelling the sign-in shall change nothing and say so calmly, not as an error. When Drive permission is declined, left unticked or interrupted, the sign-in stays and the card says "Signed in, without a copy" with "Turn on". |
 | R11 | Offline, the sheet shall say so and disable the Google button. A failed sign-in says nothing was changed. When Drive cannot be reached, "Try again" is offered, the profile on the phone is untouched and the copy is sent later without a window. A damaged file is replaced by the profile of this phone. |
 | R12 | Without Google services or a configured client ID, card and section shall not be shown. |
 | R13 | An expired permission shall be renewed without a window, once per attempt. Permission taken back in the Google account shall lead to "Signed in, without a copy", never to an unexpected window. |
@@ -44,6 +44,9 @@ The profile step gains a picture and an optional Google sign-in. Google fills in
 | R21 | The photo shall be loaded over HTTPS from Google's picture host only, without redirects, at most 5 MB, and only after sign-in. |
 | R22 | System back shall close an open sheet first. The draft shall survive a language change and the photo picker. |
 | R23 | A copy written by a newer version of the app shall be left untouched, and the user asked to update. |
+| R24 | Every way a sign-in can stop shall have its own message in the sheet, shown only after Google has answered. An answer that comes after the sheet was closed brings it back, unless the user closed Google's window. Opened anew, the sheet shows no earlier message. |
+| R25 | When a profile is saved on the phone and its copy newly misses Drive, a toast shall say so on the screen in use, once per new problem and never at app start. |
+| R26 | A Drive that cannot be reached and a Drive that refuses the copy shall be told apart. |
 
 ## Cases
 
@@ -55,10 +58,10 @@ The profile step gains a picture and an optional Google sign-in. Google fills in
 | C4 | Card ignored, name empty | Home opens; no request to Google | R9 |
 | C5 | "Maya" typed, another name at Google or in Drive | "Maya" stays | R5, R7 |
 | C6 | Google name of 31 characters | The field stays empty | R5 |
-| C7 | Sign-in cancelled | Sheet unchanged, no error | R10 |
+| C7 | Sign-in window closed or interrupted | "Sign-in wasn’t finished. Nothing was changed." in a calm box | R10, R24 |
 | C8 | Drive permission declined or unticked | "Signed in, without a copy"; "Turn on" asks again | R10 |
 | C9 | Phone offline | Message, button off | R11 |
-| C10 | Sign-in fails | "Couldn’t sign in. Nothing was changed." | R11 |
+| C10 | Sign-in fails | "Couldn’t sign in. Nothing was changed. Check your internet or VPN, then try again." | R11 |
 | C11 | Connection lost during the check | "Couldn’t reach Google Drive"; sent once back online, without a window | R11 |
 | C12 | Start tracking during the check | Home at once; only empty parts are filled in later | R9 |
 | C13 | No Google services, or no client ID | No card, no section | R12 |
@@ -71,6 +74,12 @@ The profile step gains a picture and an optional Google sign-in. Google fills in
 | C20 | Photo cannot be loaded | Name filled in, person icon, no error | R19 |
 | C21 | Drive file damaged | Replaced by the profile on this phone | R11 |
 | C22 | Drive file from a newer app | "Update the app to use your copy"; the file is not touched | R23 |
+| C23 | Google cannot be reached during sign-in | "Couldn’t reach Google…", check internet or VPN | R24 |
+| C24 | No Google account on the phone | Says so and points to the phone's settings | R24 |
+| C25 | Google Play services cannot sign in | Asks to update Google Play services | R24 |
+| C26 | The phone cannot keep the account | Says so; nothing was changed | R24 |
+| C27 | Copy fails after Home has opened, or after a later save | Toast: saved on this phone, not in Drive | R25 |
+| C28 | Drive refuses the copy (full, blocked) | "Couldn’t use Google Drive", check free space | R26 |
 
 ## Wording
 
@@ -81,6 +90,14 @@ The profile step gains a picture and an optional Google sign-in. Google fills in
 | Only your name, picture and home currency, encrypted, in a private folder in your own Drive. | Exactly what leaves the phone |
 | It has no extra password, so Google could still open it. Your expenses are never included. | An honest limit, no promise the app cannot keep |
 | Signed in, without a copy | Nothing is broken; I can turn it on later |
+| Sign-in wasn’t finished. Nothing was changed. | I stopped it; all is as before |
+| Couldn’t reach Google. … Check your internet or VPN, then try again. | It is the connection, and what to check |
+| No Google account was found on this phone. Add one in the phone’s settings, then try again. | What is missing and where to add it |
+| Google sign-in isn’t working on this phone right now. Update Google Play services, then try again. | It is the phone's Google part, not me |
+| You signed in, but this phone couldn’t keep it. Nothing was changed. Please try again. | Google was fine; trying again is safe |
+| Couldn’t use Google Drive · Nothing was lost. Check that your Drive has free space, then try again. | My profile is safe; what to check |
+| Saved on this phone. Your Drive copy follows when you’re online. | Done; the rest happens by itself |
+| Saved on this phone, but not in Google Drive. See More, Your profile. | Nothing is lost, and where to look |
 | Remove Google account | The account goes, my things stay |
 
 Thai and Burmese are machine-drafted and need a native reader.

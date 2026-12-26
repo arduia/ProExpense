@@ -85,7 +85,19 @@ Everything stays optional: the app has no account of its own, and setup works wi
 
 ### Scenario 12 — Google refuses the sign-in
 
-**Given** Google cannot confirm my account, **When** it reports this as a closed window, **Then** the app says that signing in did not work; **When** I closed the window myself, **Then** no error is shown.
+**Given** Google cannot confirm my account, **When** it reports this as a closed window, **Then** the app says that signing in did not work and suggests checking my internet or VPN; **When** I closed the window myself, **Then** it calmly says that sign-in was not finished and nothing was changed.
+
+### Scenario 13 — Every other way a sign-in can stop
+
+**Given** I tapped "Continue with Google", **When** Google cannot be reached, no Google account is on the phone, Google Play services cannot do it, or the phone cannot keep the account, **Then** each has its own message that says what to do, shown only after Google has answered; **When** I had closed the sheet meanwhile, **Then** it opens again with the message.
+
+### Scenario 14 — The copy misses Drive after I have moved on
+
+**Given** the copy was on or still being checked, **When** my profile is saved on the phone but the copy newly fails, **Then** a short message on whatever screen I am on says that it is saved on this phone and not in Drive; it is not repeated with every save.
+
+### Scenario 15 — Drive answers but does not take the copy
+
+**Given** Drive can be reached, **When** it refuses the copy (for example, it is full), **Then** the card says that Drive could not be used and suggests checking the free space, not my connection.
 
 ---
 

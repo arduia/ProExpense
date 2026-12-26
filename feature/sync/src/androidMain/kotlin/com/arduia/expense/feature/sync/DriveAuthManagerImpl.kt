@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sync
 
+import com.arduia.expense.data.GoogleSignInProblem
 import com.arduia.expense.data.Result
 import com.arduia.expense.feature.sync.profile.DriveAccessResult
 import com.arduia.expense.feature.sync.profile.GoogleAccess
@@ -17,8 +18,7 @@ class DriveAuthManagerImpl(
     override suspend fun signIn(): Result<DriveAccount> =
         when (val who = access.identify()) {
             is IdentityResult.Success -> connect(who.identity.email)
-            IdentityResult.Cancelled -> cancelled()
-            IdentityResult.Offline, IdentityResult.Failed -> Result.Error(FAILED_MESSAGE)
+            is IdentityResult.Stopped -> stopped(ConnectProblem.SignIn(who.problem))
         }
 
     private suspend fun connect(email: String): Result<DriveAccount> =
@@ -28,8 +28,9 @@ class DriveAuthManagerImpl(
                 Result.Success(DriveAccount(email))
             }
             // Declining leaves no partial state: nothing was stored (US-SYNC-1 Scenario 2).
-            DriveAccessResult.NotGiven -> cancelled()
-            DriveAccessResult.Offline, DriveAccessResult.Failed -> Result.Error(FAILED_MESSAGE)
+            DriveAccessResult.NotGiven -> stopped(ConnectProblem.NoAccess)
+            DriveAccessResult.Offline -> stopped(ConnectProblem.SignIn(GoogleSignInProblem.OFFLINE))
+            DriveAccessResult.Failed -> stopped(ConnectProblem.SignIn(GoogleSignInProblem.FAILED))
         }
 
     override suspend fun signOut(): Result<Unit> {
@@ -37,9 +38,8 @@ class DriveAuthManagerImpl(
         return Result.Success(Unit)
     }
 
-    private fun cancelled(): Result<DriveAccount> = Result.Error(DriveAuthManager.SIGN_IN_CANCELLED_MESSAGE)
-
-    private companion object {
-        const val FAILED_MESSAGE = "Google Drive sign-in failed"
+    private fun stopped(problem: ConnectProblem): Result<DriveAccount> {
+        val cause = DriveConnectException(problem)
+        return Result.Error(cause.message.orEmpty(), cause)
     }
 }

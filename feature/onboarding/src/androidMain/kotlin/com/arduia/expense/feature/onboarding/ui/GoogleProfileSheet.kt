@@ -15,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,8 +52,16 @@ fun GoogleProfileSheet(google: GoogleProfileUi) {
         onClose = google.actions.onCloseSheet,
         allowTall = true,
     ) {
+        val scroll = rememberScrollState()
+        // With large text or on a small screen the message and its button are below the visible part.
+        LaunchedEffect(signedOut?.problem) {
+            if (signedOut?.problem != null) {
+                withFrameNanos { }
+                scroll.animateScrollTo(scroll.maxValue)
+            }
+        }
         Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth().verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(dimens.space16),
         ) {
             Text(
@@ -62,7 +72,10 @@ fun GoogleProfileSheet(google: GoogleProfileUi) {
             Fact(stringResource(R.string.google_profile_fact_profile))
             Fact(stringResource(R.string.google_profile_fact_email))
             KeepCopyRow(google.keepCopy, enabled = !signingIn, onChange = google.actions.onKeepCopy)
-            problemText(google.online, signedOut?.problem.takeIf { !signingIn })?.let { ProblemBox(it) }
+            val problem = signedOut?.problem.takeIf { !signingIn }
+            problemText(google.online, problem)?.let {
+                ProblemBox(it, isCalm = google.online && problem == GoogleSignInProblem.CLOSED)
+            }
             GoogleSignInButton(signingIn = signingIn, enabled = google.online, onClick = google.actions.onSignIn)
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 ProTextAction(
@@ -82,9 +95,19 @@ private fun problemText(
 ): String? =
     when {
         !online -> stringResource(R.string.google_profile_offline)
-        problem != null -> stringResource(R.string.google_profile_sign_in_failed)
-        else -> null
+        else -> problem?.let { stringResource(it.text) }
     }
+
+private val GoogleSignInProblem.text: Int
+    get() =
+        when (this) {
+            GoogleSignInProblem.CLOSED -> R.string.google_profile_closed
+            GoogleSignInProblem.OFFLINE -> R.string.google_profile_unreachable
+            GoogleSignInProblem.NO_ACCOUNT -> R.string.google_profile_no_account
+            GoogleSignInProblem.PLAY_SERVICES -> R.string.google_profile_play_services
+            GoogleSignInProblem.NOT_KEPT -> R.string.google_profile_not_kept
+            GoogleSignInProblem.FAILED -> R.string.google_profile_sign_in_failed
+        }
 
 @Composable
 private fun Fact(text: String) {
@@ -143,17 +166,20 @@ private fun KeepCopyRow(
 }
 
 @Composable
-private fun ProblemBox(text: String) {
+private fun ProblemBox(
+    text: String,
+    isCalm: Boolean,
+) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     Text(
         text = text,
         style = ProExpenseTheme.typography.body,
-        color = colors.warning,
+        color = if (isCalm) colors.onSurface else colors.warning,
         modifier =
             Modifier
                 .fillMaxWidth()
-                .background(colors.warningTint, ProExpenseTheme.shapes.tile)
+                .background(if (isCalm) colors.primaryTint else colors.warningTint, ProExpenseTheme.shapes.tile)
                 .padding(horizontal = dimens.space14, vertical = dimens.space12)
                 .semantics { liveRegion = LiveRegionMode.Polite },
     )
@@ -212,4 +238,29 @@ private fun GoogleSheetOfflinePreview() = GoogleSheetPreviewHost(GoogleProfileSt
 @Composable
 private fun GoogleSheetFailedPreview() {
     GoogleSheetPreviewHost(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.FAILED))
+}
+
+@Preview(
+    name = "Google sheet — window closed",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun GoogleSheetClosedPreview() {
+    GoogleSheetPreviewHost(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.CLOSED))
+}
+
+@Preview(name = "Google sheet — every message", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Composable
+private fun GoogleSheetMessagesPreview() {
+    ProExpenseTheme {
+        Column(
+            Modifier.padding(ProExpenseTheme.dimensions.screenPadding),
+            verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space12),
+        ) {
+            GoogleSignInProblem.entries.forEach {
+                ProblemBox(stringResource(it.text), isCalm = it == GoogleSignInProblem.CLOSED)
+            }
+        }
+    }
 }

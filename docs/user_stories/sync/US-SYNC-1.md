@@ -77,6 +77,7 @@ identity system — the app still has no server-side auth of its own.
 **Then**
 
 * The app remains in the "Not connected" state; no partial connection state or token is persisted.
+* A short note says that Google Drive is not connected, or that access was not given.
 
 ### Scenario 3 — Disclosure is shown before connecting
 
@@ -92,6 +93,21 @@ identity system — the app still has no server-side auth of its own.
 
 * I see copy disclosing that sync is optional and that the remote copy is protected by Drive's own
   encryption and a private app-only folder, not additional app-level encryption.
+
+### Scenario 4 — Connecting does not work
+
+**Given**
+
+* I tapped "Connect Google Drive".
+
+**When**
+
+* Google cannot be reached, no Google account is on the phone, Google Play services cannot do it, or
+  Google refuses.
+
+**Then**
+
+* A message names that reason and what to do, and the app stays "Not connected".
 
 ---
 

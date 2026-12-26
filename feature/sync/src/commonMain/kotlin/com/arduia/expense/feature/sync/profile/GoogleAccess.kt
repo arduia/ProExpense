@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sync.profile
 
+import com.arduia.expense.data.GoogleSignInProblem
 import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.data.Result
 import com.arduia.expense.feature.sync.DriveRemoteDataSource
@@ -18,11 +19,9 @@ sealed interface IdentityResult {
         val identity: GoogleIdentity,
     ) : IdentityResult
 
-    data object Cancelled : IdentityResult
-
-    data object Offline : IdentityResult
-
-    data object Failed : IdentityResult
+    data class Stopped(
+        val problem: GoogleSignInProblem,
+    ) : IdentityResult
 }
 
 /** The answer to a request for Google Drive's hidden app folder; the permission is never assumed. */

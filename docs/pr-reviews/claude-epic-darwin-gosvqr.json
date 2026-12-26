@@ -7,6 +7,7 @@
       "Everything is optional: setup works without Google, without a name and without a connection.",
       "Google sign-in and Google Drive permission are two separate questions. Drive is asked only when the user keeps a copy.",
       "Declined, half-given, expired and taken-back permission each lead to a calm message, never to a surprise window.",
+      "Every way Google sign-in or the Drive copy can stop now tells the user what happened and what to do, on whatever screen they are.",
       "What the user typed or chose always stays, also when Google answers late.",
       "A name is no longer needed to start tracking, as the requirement always said.",
       "Without a client ID in the build, nothing about Google is shown."
@@ -15,7 +16,7 @@
       "The copy has no password. Its key comes from the Google account id, so Google could in principle open it. The app says this before sign-in.",
       "Thai and Burmese texts are machine-drafted."
     ],
-    "checked": "All automated checks pass, with a stand-in for Google and Drive. Real sign-in has not been tried on a phone yet; the checklist is in docs/google_sign_in.md."
+    "checked": "All automated checks pass, with a stand-in for Google and Drive. Sign-in with a real Google account works on the owner's phone. The other steps of the phone checklist in docs/google_sign_in.md (declined and taken-back permission, second phone, save after an hour) are still to do."
   },
   "impact": [
     "Record sync now signs in through the same code as the profile, so its connect step needs one check on a phone.",
@@ -68,6 +69,12 @@
         "title": "Set my name for greetings",
         "change": "updated",
         "source": "docs/user_stories/onboarding/US-ONB-3.md"
+      },
+      {
+        "id": "US-SYNC-1",
+        "title": "Connect Google Drive",
+        "change": "updated",
+        "source": "docs/user_stories/sync/US-SYNC-1.md"
       }
     ],
     "scenarios": [
@@ -191,16 +198,51 @@
       {
         "id": "US-ONB-6 / Scenario 12",
         "scenario": "Google refuses the sign-in",
-        "verifies": "A refused account shows a message; a window the user closed shows none",
+        "verifies": "A refusal suggests checking the connection; a closed window gets a calm note",
         "status": "pass",
         "tests": [
-          "GoogleAnswersTest.refusedAccount_isAFailure_butAClosedWindowIsNot"
+          "GoogleAnswersTest.everyAnswerFromTheSignInWindow_hasItsOwnProblem",
+          "GoogleWordingTest.aFailedSignIn_suggestsCheckingTheConnection"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 13",
+        "scenario": "Every other way a sign-in can stop",
+        "verifies": "Each ending has its own message, never before Google has answered, also when the sheet was closed",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.everyWayASignInStops_isTold_andKeepsNothing",
+          "GoogleProfileControllerTest.accountThePhoneCannotKeep_isTold",
+          "GoogleWordingTest.everyProblem_hasItsOwnWords",
+          "GoogleSetupInTheWholeAppTest.aProblemAfterTheSheetWasClosed_isStillTold"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 14",
+        "scenario": "The copy misses Drive after I have moved on",
+        "verifies": "One message on the current screen, not repeated with every save",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.savedOnThePhoneOnly_isToldOnce",
+          "GoogleProfileControllerTest.startTrackingDuringTheCheck_tellsWhenTheCopyFailsLater",
+          "GoogleProfileControllerTest.problemAlreadyOnTheCard_orASaveThatWorked_isNotToldAgain",
+          "GoogleSetupInTheWholeAppTest.aCopyThatMissesDrive_isToldOnHome"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 15",
+        "scenario": "Drive answers but does not take the copy",
+        "verifies": "A refusal is told apart from a missing connection",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.tokenRejectedTwice_fails_insteadOfAskingForever",
+          "GoogleProfileControllerTest.connectionLost_fails_andIsRetriedWhenBack_withoutAScreen"
         ]
       },
       {
         "id": "US-ONB-6 / Scenario phone",
-        "scenario": "Real Google sign-in, permission windows and Drive",
-        "verifies": "Needs a phone and a client ID; checklist in docs/google_sign_in.md",
+        "scenario": "Real Google permission windows and Drive",
+        "verifies": "Signing in was confirmed on a phone; the rest of the checklist in docs/google_sign_in.md was not run",
         "status": "not-run",
         "tests": [
           "Phone checklist, 12 steps"
@@ -214,6 +256,25 @@
           "GoogleSetupInTheWholeAppTest.withoutGoogleOrAName_setupStillFinishes"
         ],
         "status": "pass"
+      },
+      {
+        "id": "US-SYNC-1 / Scenario 2",
+        "scenario": "Cancelling consent",
+        "verifies": "Nothing is stored, and a note says so",
+        "status": "pass",
+        "tests": [
+          "SyncUseCasesTest.connect_authFailure_leavesNoConnectionState",
+          "ConnectToastTest.theUsersOwnChoice_isANote"
+        ]
+      },
+      {
+        "id": "US-SYNC-1 / Scenario 4",
+        "scenario": "Connecting does not work",
+        "verifies": "Each reason names what to do",
+        "status": "pass",
+        "tests": [
+          "ConnectToastTest.everyProblem_saysWhatToDo"
+        ]
       }
     ]
   },
@@ -359,7 +420,7 @@
     },
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/DriveAuthManagerImpl.kt": {
       "critical": true,
-      "review": "Record sync's sign-in now uses the shared code; behaviour should be the same."
+      "review": "Record sync's sign-in uses the shared code; every ending now has its own message."
     },
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/KeystoreBox.kt": {},
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/KtorDriveRemoteDataSource.kt": {},
@@ -380,11 +441,12 @@
       "critical": true,
       "review": "Sign-in and permission: every outcome, the account named in the request, and what happens when the screen closes. Not covered by automated tests.",
       "concerns": [
-        "Google's windows cannot run in automated tests; do the phone checklist in docs/google_sign_in.md before release.",
-        "On the first real phone Google refused the sign-in (\"Account reauth failed\"). Key, package and client ID match, so the cause is still open."
+        "Google's windows cannot run in automated tests; do the phone checklist in docs/google_sign_in.md before release."
       ],
       "resolved": [
-        "Google's \"Account reauth failed\" arrived as a cancel, so the app showed nothing. It now shows the sign-in message."
+        "Google's \"Account reauth failed\" arrived as a cancel, so the app showed nothing. It now shows the sign-in message.",
+        "\"Account reauth failed\" on the first real phone: the phone could not reach Google's servers. Sign-in works since the connection was fixed, and the message now suggests checking it.",
+        "A Drive refusal, and a request Google dropped, could end without an answer; both now reach the user."
       ]
     },
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/SyncConnectFlow.kt": {},
@@ -449,7 +511,13 @@
       ]
     },
     "scripts/tests/test_cloud_approval.py": {},
-    "docs/google_cloud_access.md": {}
+    "docs/google_cloud_access.md": {},
+    "docs/pr-reviews/claude-epic-darwin-gosvqr.json": {},
+    "docs/user_stories/sync/US-SYNC-1.md": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DriveAuthManager.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncUseCasesTest.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/GoogleCopyToast.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sync/ConnectToastTest.kt": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.catalog.UiCatalogScreenshotTest.catalog_index.png": {
@@ -804,12 +872,10 @@
       "screen": "Profile step (first launch)"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_failed.png": {
-      "description": "Sign-in failed; nothing was changed.",
-      "screen": "Profile step (first launch)"
+      "description": "Sign-in failed: now suggests checking internet or VPN"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_failed_dark.png": {
-      "description": "Sign-in failed; nothing was changed. Dark theme.",
-      "screen": "Profile step (first launch)"
+      "description": "Sign-in failed: now suggests checking internet or VPN, dark"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_offline.png": {
       "description": "No connection: the Google button is off.",
@@ -844,8 +910,7 @@
       "screen": "Profile step (first launch)"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_burmese.png": {
-      "description": "Holds up with: sheet burmese.",
-      "screen": "Profile step (first launch)"
+      "description": "The longest sign-in message in Burmese"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_font200.png": {
       "description": "Holds up with: sheet text size 200.",
@@ -866,6 +931,48 @@
     "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_thai.png": {
       "description": "Holds up with: thai.",
       "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_closed.png": {
+      "description": "Google’s window was closed: a calm note that nothing was changed"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_closed_dark.png": {
+      "description": "Google’s window was closed: a calm note that nothing was changed, dark"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_unreachable.png": {
+      "description": "Google cannot be reached: check internet or VPN"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_unreachable_dark.png": {
+      "description": "Google cannot be reached: check internet or VPN, dark"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_no_account.png": {
+      "description": "No Google account on the phone: add one in settings"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_no_account_dark.png": {
+      "description": "No Google account on the phone: add one in settings, dark"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_play_services.png": {
+      "description": "Google Play services cannot sign in: update it"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_play_services_dark.png": {
+      "description": "Google Play services cannot sign in: update it, dark"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_not_kept.png": {
+      "description": "The phone could not keep the account: try again"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_not_kept_dark.png": {
+      "description": "The phone could not keep the account: try again, dark"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_refused.png": {
+      "description": "Drive answered but refused the copy: check free space"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_refused_dark.png": {
+      "description": "Drive answered but refused the copy: check free space, dark"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_thai.png": {
+      "description": "The longest sign-in message in Thai"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_message_font200.png": {
+      "description": "At 200 % text the sheet scrolls to the message by itself"
     }
   }
 }

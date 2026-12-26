@@ -32,6 +32,29 @@ class GoogleWordingTest {
         assertTrue("stay on this phone" in removal && "stays there too" in removal)
     }
 
+    /** US-ONB-6 Scenario 12: Google hides the reason, so the text names the most likely fix in every language. */
+    @Test
+    fun aFailedSignIn_suggestsCheckingTheConnection() {
+        assertTrue("Check your internet or VPN" in strings("").getValue("google_profile_sign_in_failed"))
+        listOf("-th", "-my").forEach { assertTrue(it, "VPN" in strings(it).getValue("google_profile_sign_in_failed")) }
+    }
+
+    /** US-ONB-6 Scenario 13: a message says what to do next, and no two problems share one. */
+    @Test
+    fun everyProblem_hasItsOwnWords() {
+        val keys = listOf("closed", "unreachable", "no_account", "play_services", "not_kept", "sign_in_failed")
+        listOf("", "-th", "-my").forEach { locale ->
+            val texts = keys.map { strings(locale).getValue("google_profile_$it") }
+            assertEquals(texts.size, texts.toSet().size)
+        }
+        val english = strings("")
+        keys.drop(1).forEach { assertTrue(it, "try again" in english.getValue("google_profile_$it")) }
+        assertTrue("try again" !in english.getValue("google_profile_closed"))
+        listOf("missed", "missed_offline").forEach {
+            assertTrue(it, english.getValue("google_profile_$it").startsWith("Saved on this phone"))
+        }
+    }
+
     @Test
     fun noPromiseItCannotKeep_andNoHarshWords() {
         val words = "only you can|nobody|no one can|100%|delete|sync|records|unsafe|error|denied"

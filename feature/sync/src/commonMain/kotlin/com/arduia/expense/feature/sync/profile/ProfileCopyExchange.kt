@@ -6,6 +6,7 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.FRIEND_AVATAR_COUNT
 import com.arduia.expense.domain.ProfilePicture
 import com.arduia.expense.feature.sync.DriveApiException
+import com.arduia.expense.feature.sync.DriveOfflineException
 import com.arduia.expense.feature.sync.DriveRemoteDataSource
 import com.arduia.expense.feature.sync.DriveSignInExpiredException
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +31,8 @@ internal class ProfileCopyExchange(
     private suspend fun tryOnce(mayAsk: Boolean): ProfileCopyStatus? =
         when (val answer = google.access.driveAccess(account.value?.email, mayAsk)) {
             DriveAccessResult.NotGiven -> ProfileCopyStatus.NEEDS_PERMISSION
-            DriveAccessResult.Offline, DriveAccessResult.Failed -> ProfileCopyStatus.FAILED
+            DriveAccessResult.Offline -> ProfileCopyStatus.OFFLINE
+            DriveAccessResult.Failed -> ProfileCopyStatus.FAILED
             is DriveAccessResult.Granted -> {
                 val done = exchange(google.drive.open(answer.token))
                 if (done == null) google.access.discard(answer.token)
@@ -43,7 +45,7 @@ internal class ProfileCopyExchange(
         val accountId = account.value?.id ?: return ProfileCopyStatus.OFF
         val stored = readCopy(folder, accountId)
         return when (stored) {
-            is Stored.Problem -> if (stored.rejected) null else ProfileCopyStatus.FAILED
+            is Stored.Problem -> stored.status
             Stored.Newer -> ProfileCopyStatus.NEWER_VERSION
             is Stored.Copy -> {
                 val firstCheck = account.value?.checked == false
@@ -54,8 +56,7 @@ internal class ProfileCopyExchange(
                 val problem = if (local.isSetUp()) writeCopy(folder, accountId, stored) else null
                 when {
                     problem == null -> if (restored) ProfileCopyStatus.RESTORED else ProfileCopyStatus.ON
-                    problem.rejected -> null
-                    else -> ProfileCopyStatus.FAILED
+                    else -> problem.status
                 }
             }
         }
@@ -100,7 +101,7 @@ internal class ProfileCopyExchange(
         val plain = local.read()?.let(ProfileFile::encode)
         val problem =
             when {
-                plain == null -> Stored.Problem(rejected = false)
+                plain == null -> Stored.Problem(ProfileCopyStatus.FAILED)
                 plain.contentEquals(stored.plain) -> null
                 else -> {
                     val sealed = google.cipher.seal(plain, accountId)
@@ -120,15 +121,22 @@ internal class ProfileCopyExchange(
 
         data object Newer : Stored
 
+        /** [status] is null when Drive did not accept the token. */
         class Problem(
-            val rejected: Boolean,
+            val status: ProfileCopyStatus?,
         ) : Stored
     }
 
     private fun Result.Error.asProblem(): Stored.Problem {
         val error = cause
         val forbidden = error is DriveApiException && error.status == HTTP_FORBIDDEN
-        return Stored.Problem(rejected = forbidden || error is DriveSignInExpiredException)
+        val status =
+            when {
+                forbidden || error is DriveSignInExpiredException -> null
+                error is DriveOfflineException -> ProfileCopyStatus.OFFLINE
+                else -> ProfileCopyStatus.FAILED
+            }
+        return Stored.Problem(status)
     }
 
     private companion object {
