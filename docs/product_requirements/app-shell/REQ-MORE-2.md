@@ -1,6 +1,6 @@
 # REQ-MORE-2 — Data security: see where my data lives and switch every cloud feature online or offline
 
-> **Service:** `app` (More) · **Screens:** 13 More (hub row) · Data security (new) · Google Drive Sync (affected) · **Priority:** 🔴 Must
+> **Service:** `app` (More) · **Screens:** 13 More (hub row) · Data security (new) · Google Drive (affected) · **Priority:** 🔴 Must
 > **Status:** ✅ Approved — option B with the Settings row kept (stage 1, 2026-12-17)
 > **Builds on:** REQ-MORE-1, US-SYNC-1…7 (Google Drive sync), REQ-PRD-1 (open core: no network, on-device only for outside code)
 
@@ -25,7 +25,7 @@ leaves the phone; it pauses clouds, it never disconnects an account or deletes d
 
 ## Current behaviour
 
-- More → Settings has a "Google Drive Sync" row (value "Not connected" / "Connected as {email}") opening the connect or status flow (`MoreFlow.kt`, `MoreSyncScreen.kt`).
+- More → Settings has a "Google Drive" row (value "Not connected" / "Connected as {email}") opening the connect or status flow (`MoreFlow.kt`, `MoreSyncScreen.kt`).
 - Sync runs on "Sync now" and, when "Sync automatically" is on, after local changes (`SyncEngine`, `AutoSyncCoordinator`). Nothing syncs until the user connects Drive.
 - There is no single place that says where data lives and no master switch for cloud features.
 
@@ -39,10 +39,10 @@ leaves the phone; it pauses clouds, it never disconnects an account or deletes d
 | R4 | The Data security screen shall show the master switch first, then a status card with the mode label, a one-line description and an **Online** or **Offline** pill (icon + word, never colour alone), announced to screen readers when it changes. |
 | R5 | The screen shall hold one switch, "Online mode", **on by default**; the whole row toggles it; its sub-line states the current effect. |
 | R6 | Turning the switch Offline shall at once set the status to Offline and the mode to Local, show the row as "Offline · Local", and show Google Drive as "Paused while offline · {email}" while it stays connected. |
-| R7 | While Offline, "Sync now" and automatic sync shall not run, shall make no Drive call and shall not record a failure; the Google Drive Sync screen shows "Sync now" disabled as "Paused · offline mode is on". |
+| R7 | While Offline, "Sync now" and automatic sync shall not run, shall make no Drive call and shall not record a failure; the Google Drive screen shows "Sync now" disabled as "Paused · offline mode is on". |
 | R8 | Turning the switch back Online shall restore the mode, enable "Sync now" and queue one automatic sync when automatic sync is on. |
 | R9 | The switch shall persist across restarts and be readable by the background sync worker. |
-| R10 | Under the status card the screen shall say where Google Drive stands in one line (Not connected / Connected as {email} / Paused while offline · {email}) and point to More → Google Drive Sync for connecting. |
+| R10 | Under the status card the screen shall say where Google Drive stands in one line (Not connected / Connected as {email} / Paused while offline · {email}) and point to More → Google Drive for connecting. |
 | R11 | Online shall never connect anything; connecting a cloud still needs its explicit consent flow. |
 | R12 | Back from the screen shall return to the More hub; the screen sits above the PIN lock like every More sub-screen. |
 
@@ -76,7 +76,7 @@ leaves the phone; it pauses clouds, it never disconnects an account or deletes d
 
 ## Impact
 
-- **Screens:** More hub (new banner and row), Data security (new), Google Drive Sync (Sync now state).
+- **Screens:** More hub (new banner and row), Data security (new), Google Drive (Sync now state).
 - **Modules:** `core:data`, `core:storage`, `feature:sync`, `app`.
 - **Other requirements:** REQ-MORE-1 (hub rows), US-SYNC-1…7, REQ-PRD-1 (open core).
 - **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed · approved option: **B with the Settings row kept** (the B detail screen as drawn: switch first, status card, Drive line). Design canvas: local artboards (no Design canvas tool in this environment).

@@ -58,7 +58,7 @@ class KeyValueSyncStatusRepository(
     private fun read(): SyncStatus {
         val success = store.getString(KEY_SUCCESS).orEmpty().split(",")
         val failure = store.getString(KEY_FAILURE).orEmpty().split(",")
-        val failureKind = failure.firstOrNull()?.let { name -> SyncFailureKind.entries.firstOrNull { it.name == name } }
+        val failureKind = failure.firstOrNull()?.let(::failureKindOf)
         return SyncStatus(
             autoEnabled = store.getBoolean(KEY_AUTO, false),
             wifiOnly = store.getBoolean(KEY_WIFI, true),
@@ -69,6 +69,12 @@ class KeyValueSyncStatusRepository(
             lastFailure = failureKind,
             lastFailureAtEpochMillis = if (failureKind == null) null else failure.getOrNull(1)?.toLongOrNull(),
         )
+    }
+
+    /** An earlier version called missing access an expired sign-in. */
+    private fun failureKindOf(name: String): SyncFailureKind? {
+        val current = if (name == "SIGN_IN_EXPIRED") SyncFailureKind.ACCESS_NEEDED.name else name
+        return SyncFailureKind.entries.firstOrNull { it.name == current }
     }
 
     private companion object {

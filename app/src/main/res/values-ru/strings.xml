@@ -256,7 +256,7 @@
     <string name="data_security_drive_paused">Приостановлено в офлайн-режиме · %1$s</string>
     <string name="data_security_drive_loading">Проверка…</string>
     <string name="data_security_drive_line">Google Drive: %1$s</string>
-    <string name="data_security_drive_pointer">Подключите Google Drive в разделе «Ещё» → Google Drive Sync. Режим зависит от того, что вы подключили.</string>
+    <string name="data_security_drive_pointer">Включите «Records» в разделе «Ещё» → Google Drive. Режим зависит от того, что вы там храните.</string>
     <string name="data_security_banner_loading_title">Безопасность данных</string>
     <string name="data_security_banner_offline_desc">Офлайн: облачная синхронизация приостановлена</string>
 

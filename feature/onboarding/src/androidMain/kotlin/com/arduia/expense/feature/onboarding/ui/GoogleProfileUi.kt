@@ -29,7 +29,6 @@ class GoogleProfileActions(
     val onKeepCopy: (Boolean) -> Unit = {},
     val onSignIn: () -> Unit = {},
     val onTurnOnCopy: () -> Unit = {},
-    val onRemove: () -> Unit = {},
 )
 
 @Composable
@@ -67,7 +66,6 @@ fun rememberGoogleProfileUi(profile: GoogleProfile): GoogleProfileUi {
                     profile.signIn(keepCopy)
                 },
                 onTurnOnCopy = profile::turnOnCopy,
-                onRemove = profile::removeAccount,
             ),
     )
 }

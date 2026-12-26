@@ -2,16 +2,18 @@ package com.arduia.expense.feature.sync
 
 import com.arduia.expense.data.MergeReport
 import com.arduia.expense.data.Result
-import com.arduia.expense.data.SyncAccountRepository
-import com.arduia.expense.data.SyncAccountState
 import com.arduia.expense.data.SyncDataRepository
 import com.arduia.expense.data.SyncFailureKind
 import com.arduia.expense.data.SyncStatus
 import com.arduia.expense.data.SyncStatusRepository
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,8 +25,12 @@ internal class FakeDrive : DriveRemoteDataSource {
     val uploads = mutableListOf<String>()
     var listError: Result.Error? = null
     var uploadError: Result.Error? = null
+    var listGate: CompletableDeferred<Unit>? = null
 
-    override suspend fun listFiles(): Result<List<RemoteFile>> = listError ?: Result.Success(files.keys.map { RemoteFile("id-$it", it) })
+    override suspend fun listFiles(): Result<List<RemoteFile>> {
+        listGate?.await()
+        return listError ?: Result.Success(files.keys.map { RemoteFile("id-$it", it) })
+    }
 
     override suspend fun download(fileId: String): Result<ByteArray> =
         Result.Success(files.getValue(fileId.removePrefix("id-")).encodeToByteArray())
@@ -45,10 +51,12 @@ internal class FakeData(
     var local: Map<String, String> = mapOf("expenses.csv" to "a", "debts.csv" to "b"),
 ) : SyncDataRepository {
     var merged: Map<String, String>? = null
+    var mergeGate: CompletableDeferred<Unit>? = null
 
     override suspend fun exportFiles(): Result<Map<String, String>> = Result.Success(local)
 
     override suspend fun mergeRemote(files: Map<String, String>): Result<MergeReport> {
+        mergeGate?.await()
         merged = files
         return Result.Success(MergeReport(received = files.size, toSend = local.size))
     }
@@ -92,33 +100,14 @@ internal class FakeStatus : SyncStatusRepository {
     }
 }
 
-internal class FakeAccount : SyncAccountRepository {
-    var lastSync: Long? = null
-    var connected = true
-
-    override suspend fun getState(): Result<SyncAccountState> =
-        Result.Success(SyncAccountState(connected, if (connected) "a@b.c" else null, lastSync))
-
-    override suspend fun setConnected(accountEmail: String): Result<Unit> = Result.Success(Unit)
-
-    override suspend fun setDisconnected(): Result<Unit> {
-        connected = false
-        return Result.Success(Unit)
-    }
-
-    override suspend fun setLastSyncAt(epochMillis: Long): Result<Unit> {
-        lastSync = epochMillis
-        return Result.Success(Unit)
-    }
-}
-
+@OptIn(ExperimentalCoroutinesApi::class)
 class SyncEngineTest {
     private val drive = FakeDrive()
     private val data = FakeData()
     private val status = FakeStatus()
-    private val account = FakeAccount()
+    private var isOn = true
     private val connectivity = FakeConnectivity()
-    private val engine = SyncEngine(drive, data, status, account, connectivity) { 42L }
+    private val engine = SyncEngine({ drive }, data, status, { isOn }, connectivity) { 42L }
 
     // REQ-SYNC-1 R1/R3: first sync sends the file set and writes format.json last.
     @Test
@@ -129,7 +118,6 @@ class SyncEngineTest {
             assertIs<SyncOutcome.Done>(outcome)
             assertEquals(listOf("expenses.csv", "debts.csv", "format.json"), drive.uploads)
             assertEquals("{\"version\":3}", drive.files["format.json"])
-            assertEquals(42L, account.lastSync)
             assertEquals(Triple(2, 0, 42L), status.success)
         }
 
@@ -214,13 +202,12 @@ class SyncEngineTest {
         runTest {
             drive.listError = Result.Error("x", DriveOfflineException())
             assertEquals(SyncOutcome.Failed(SyncFailureKind.OFFLINE), engine.sync())
-            drive.listError = Result.Error("x", DriveSignInExpiredException())
-            assertEquals(SyncOutcome.Failed(SyncFailureKind.SIGN_IN_EXPIRED), engine.sync())
+            drive.listError = Result.Error("x", DriveAccessNeededException())
+            assertEquals(SyncOutcome.Failed(SyncFailureKind.ACCESS_NEEDED), engine.sync())
             drive.listError = null
             drive.uploadError = Result.Error("x", DriveApiException(500))
             assertEquals(SyncOutcome.Failed(SyncFailureKind.DRIVE_ERROR), engine.sync())
             assertEquals(null, status.success)
-            assertEquals(null, account.lastSync)
         }
 
     // R1: a lower remote version is rewritten to the current one after the data files.
@@ -233,5 +220,69 @@ class SyncEngineTest {
             engine.sync()
 
             assertEquals(listOf("format.json"), drive.uploads)
+        }
+
+    // --- REQ-SYNC-2 ---
+
+    @Test
+    fun recordsOff_nothingRuns_andNothingIsRecorded() =
+        runTest {
+            isOn = false
+
+            assertEquals(SyncOutcome.Skipped, engine.sync())
+            assertEquals(null, data.merged)
+            assertEquals(null, status.failure)
+        }
+
+    // C9: off during a sync ends it before anything is sent, and it is no failure.
+    @Test
+    fun stoppedSync_sendsNothing_andIsNoFailure() =
+        runTest(UnconfinedTestDispatcher()) {
+            drive.listGate = CompletableDeferred()
+            var outcome: SyncOutcome? = null
+            launch { outcome = engine.sync() }
+            assertEquals(SyncPhase.Running, engine.phase.value)
+
+            isOn = false
+            engine.stop()
+
+            assertEquals(SyncOutcome.Skipped, outcome)
+            assertEquals(SyncPhase.Idle, engine.phase.value)
+            assertTrue(drive.uploads.isEmpty())
+            assertEquals(null, status.failure)
+            assertEquals(null, status.success)
+        }
+
+    // R10: records that are being merged are all merged, then nothing is sent.
+    @Test
+    fun stopDuringTheMerge_waitsForAllRecords_andSendsNothing() =
+        runTest(UnconfinedTestDispatcher()) {
+            drive.files["expenses.csv"] = "a"
+            data.mergeGate = CompletableDeferred()
+            launch { engine.sync() }
+            var isStopped = false
+            launch {
+                isOn = false
+                engine.stop()
+                isStopped = true
+            }
+            assertEquals(false, isStopped)
+
+            data.mergeGate?.complete(Unit)
+
+            assertTrue(isStopped)
+            assertEquals(mapOf("expenses.csv" to "a"), data.merged)
+            assertTrue(drive.uploads.isEmpty())
+        }
+
+    @Test
+    fun afterAStop_theNextSyncRuns() =
+        runTest(UnconfinedTestDispatcher()) {
+            drive.listGate = CompletableDeferred()
+            launch { engine.sync() }
+            engine.stop()
+            drive.listGate = null
+
+            assertIs<SyncOutcome.Done>(engine.sync())
         }
 }

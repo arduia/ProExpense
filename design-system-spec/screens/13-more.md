@@ -28,12 +28,13 @@
 | Picture sheet · photo | the photo row is ringed and shows the photo | R7 | ![Picture sheet · photo · light](../screenshots/screens/more-profile-picture-photo-light.png) | ![Picture sheet · photo · dark](../screenshots/screens/more-profile-picture-photo-dark.png) | `MoreProfileScreenshotTest.picture_photo` |
 | Picture sheet · refused | the photo could not be read: message under "Choose a photo", picture unchanged | R7 | ![Picture sheet · refused · light](../screenshots/screens/more-profile-picture-refused-light.png) | ![Picture sheet · refused · dark](../screenshots/screens/more-profile-picture-refused-dark.png) | `MoreProfileScreenshotTest.picture_refused` |
 | Google · offer | no Google account on the phone | REQ-ONB-2 R14 | ![Google · offer · light](../screenshots/screens/more-profile-google-offer-light.png) | ![Google · offer · dark](../screenshots/screens/more-profile-google-offer-dark.png) | `MoreProfileScreenshotTest.google_offer` `MoreProfileScreenshotTest.google_offer_dark` |
-| Google · copy on | the profile copy is on | REQ-ONB-2 R14 | ![Google · copy on · light](../screenshots/screens/more-profile-google-on-light.png) | ![Google · copy on · dark](../screenshots/screens/more-profile-google-on-dark.png) | `MoreProfileScreenshotTest.google_on` `MoreProfileScreenshotTest.google_on_dark` |
-| Google · copy off | signed in, copy off; "Turn on" asks for Drive access only | REQ-ONB-2 R14 | ![Google · copy off · light](../screenshots/screens/more-profile-google-off-light.png) | ![Google · copy off · dark](../screenshots/screens/more-profile-google-off-dark.png) | `MoreProfileScreenshotTest.google_off` `MoreProfileScreenshotTest.google_off_dark` |
-| Google · no Drive access | permission declined or taken back | REQ-ONB-2 R10, R13 | ![Google · no Drive access · light](../screenshots/screens/more-profile-google-noaccess-light.png) | ![Google · no Drive access · dark](../screenshots/screens/more-profile-google-noaccess-dark.png) | `MoreProfileScreenshotTest.google_no_access` `MoreProfileScreenshotTest.google_no_access_dark` |
-| Google · Drive not reached | the last save could not be sent | REQ-ONB-2 R11 | ![Google · Drive not reached · light](../screenshots/screens/more-profile-google-failed-light.png) | ![Google · Drive not reached · dark](../screenshots/screens/more-profile-google-failed-dark.png) | `MoreProfileScreenshotTest.google_failed` `MoreProfileScreenshotTest.google_failed_dark` |
+| Google · copy on | the profile copy is on; the whole card opens Google Drive | REQ-SYNC-2 R1, R8 | ![Google · copy on · light](../screenshots/screens/more-profile-google-on-light.png) | ![Google · copy on · dark](../screenshots/screens/more-profile-google-on-dark.png) | `MoreProfileScreenshotTest.google_on` `MoreProfileScreenshotTest.google_on_dark` |
+| Google · updating | the copy is being checked or sent | REQ-SYNC-2 R8 | ![Google · updating · light](../screenshots/screens/more-profile-google-checking-light.png) | ![Google · updating · dark](../screenshots/screens/more-profile-google-checking-dark.png) | `MoreProfileScreenshotTest.google_checking` `MoreProfileScreenshotTest.google_checking_dark` |
+| Google · copy off | signed in, profile switch off | REQ-SYNC-2 R3 | ![Google · copy off · light](../screenshots/screens/more-profile-google-off-light.png) | ![Google · copy off · dark](../screenshots/screens/more-profile-google-off-dark.png) | `MoreProfileScreenshotTest.google_off` `MoreProfileScreenshotTest.google_off_dark` |
+| Google · no Drive access | Google asks for permission again | REQ-SYNC-2 R7 | ![Google · no Drive access · light](../screenshots/screens/more-profile-google-noaccess-light.png) | ![Google · no Drive access · dark](../screenshots/screens/more-profile-google-noaccess-dark.png) | `MoreProfileScreenshotTest.google_no_access` `MoreProfileScreenshotTest.google_no_access_dark` |
+| Google · Drive not reached | the last save could not be sent | REQ-SYNC-2 R8 | ![Google · Drive not reached · light](../screenshots/screens/more-profile-google-failed-light.png) | ![Google · Drive not reached · dark](../screenshots/screens/more-profile-google-failed-dark.png) | `MoreProfileScreenshotTest.google_failed` `MoreProfileScreenshotTest.google_failed_dark` |
+| Google · Drive refused | Drive is full or busy | REQ-SYNC-2 R8 | ![Google · Drive refused · light](../screenshots/screens/more-profile-google-refused-light.png) | ![Google · Drive refused · dark](../screenshots/screens/more-profile-google-refused-dark.png) | `MoreProfileScreenshotTest.google_refused` `MoreProfileScreenshotTest.google_refused_dark` |
 | Google · copy from a newer app | this version cannot read the copy | REQ-ONB-2 R23 | ![Google · copy from a newer app · light](../screenshots/screens/more-profile-google-newer-light.png) | ![Google · copy from a newer app · dark](../screenshots/screens/more-profile-google-newer-dark.png) | `MoreProfileScreenshotTest.google_newer` `MoreProfileScreenshotTest.google_newer_dark` |
-| Google · remove | "Remove Google account" was tapped | REQ-ONB-2 R14 | ![Google · remove · light](../screenshots/screens/more-profile-google-remove-light.png) | ![Google · remove · dark](../screenshots/screens/more-profile-google-remove-dark.png) | `MoreProfileScreenshotTest.google_remove` `MoreProfileScreenshotTest.google_remove_dark` |
 
 ### Monthly budget (REQ-UI-6 R8–R10)
 
@@ -74,27 +75,46 @@ visible); the older `more-hub.png` above predates the row.
 
 ![Clear data](../screenshots/screens/more-clear.png)
 
-### Google Drive Sync (opt-in)
+### Google Drive (REQ-SYNC-2)
 
-> No hi-fi mockup PNG yet — built directly from existing hub components below (settings row +
-> `ProBottomSheetHost`/dialog patterns already in this spec) rather than a new mockup. Flag for a
-> follow-up design pass; do not treat this note as satisfying the mandatory-PNG gate for any
-> *future* material change to this screen.
+One screen for the account, the profile copy and record sync. Opened from the More row and from the card in Your profile.
 
-- New settings row (same "Settings list rows" component as Currency/Theme/Language): icon +
-  label "Google Drive Sync" + value text "Not connected" / "Connected as {email}".
-- Connect screen: disclosure copy (sync is optional; remote copy relies on Drive's own encryption
-  + private app-folder scope, not additional app-level encryption) + a primary "Connect" button
-  that launches the Google OAuth consent flow (system UI, not in-app).
-- Connected state: shows connected account email, last-synced-at (or "Never" pre-Phase 2), a
-  "Sync now" action (stubbed until Phase 2), and a "Disconnect" action.
-- Disconnect: confirm dialog (same `AlertDialog` pattern as Clear data) — title "Disconnect Google
-  Drive?", body clarifies local and remote data are both left untouched.
+| State | Shows when | Requirement | Light | Dark | Implementation |
+|---|---|---|---|---|---|
+| Signed out | no Google account on the phone | R2, R12 | ![Signed out · light](../screenshots/screens/more-drive-start-light.png) | ![Signed out · dark](../screenshots/screens/more-drive-start-dark.png) | `GoogleDriveScreenshotTest.start` `GoogleDriveScreenshotTest.start_dark` |
+| Signed out, nothing chosen | both switches are off; the button waits | R3 | ![Signed out, nothing chosen · light](../screenshots/screens/more-drive-start-none-light.png) | ![Signed out, nothing chosen · dark](../screenshots/screens/more-drive-start-none-dark.png) | `GoogleDriveScreenshotTest.startNone` `GoogleDriveScreenshotTest.startNone_dark` |
+| Google is opening | after Continue with Google | R2 | ![Google is opening · light](../screenshots/screens/more-drive-opening-light.png) | ![Google is opening · dark](../screenshots/screens/more-drive-opening-dark.png) | `GoogleDriveScreenshotTest.opening` `GoogleDriveScreenshotTest.opening_dark` |
+| Sign-in failed | no connection, no Google account on the phone, or Google refused | R8 | ![Sign-in failed · light](../screenshots/screens/more-drive-start-problem-light.png) | ![Sign-in failed · dark](../screenshots/screens/more-drive-start-problem-dark.png) | `GoogleDriveScreenshotTest.problem` `GoogleDriveScreenshotTest.problem_dark` |
+| Sign-in closed | the user closed Google's window | R8 | ![Sign-in closed · light](../screenshots/screens/more-drive-start-closed-light.png) | ![Sign-in closed · dark](../screenshots/screens/more-drive-start-closed-dark.png) | `GoogleDriveScreenshotTest.closed` `GoogleDriveScreenshotTest.closed_dark` |
+| Not read yet | a moment after opening; only the header | R15 | ![Not read yet · light](../screenshots/screens/more-drive-loading-light.png) | ![Not read yet · dark](../screenshots/screens/more-drive-loading-dark.png) | `GoogleDriveScreenshotTest.loading` `GoogleDriveScreenshotTest.loading_dark` |
+| Both on | signed in, last sync worked | R1, R3 | ![Both on · light](../screenshots/screens/more-drive-on-light.png) | ![Both on · dark](../screenshots/screens/more-drive-on-dark.png) | `GoogleDriveScreenshotTest.on` `GoogleDriveScreenshotTest.on_dark` |
+| Working | after signing in, turning something on, or Sync now | R11 | ![Working · light](../screenshots/screens/more-drive-first-light.png) | ![Working · dark](../screenshots/screens/more-drive-first-dark.png) | `GoogleDriveScreenshotTest.working` `GoogleDriveScreenshotTest.working_dark` |
+| First sync done | records were on the phone and in Drive | R11 | ![First sync done · light](../screenshots/screens/more-drive-merged-light.png) | ![First sync done · dark](../screenshots/screens/more-drive-merged-dark.png) | `GoogleDriveScreenshotTest.merged` `GoogleDriveScreenshotTest.merged_dark` |
+| Only the profile | records are off | R3, R10 | ![Only the profile · light](../screenshots/screens/more-drive-profile-only-light.png) | ![Only the profile · dark](../screenshots/screens/more-drive-profile-only-dark.png) | `GoogleDriveScreenshotTest.profileOnly` `GoogleDriveScreenshotTest.profileOnly_dark` |
+| Only the records | profile is off | R3 | ![Only the records · light](../screenshots/screens/more-drive-records-only-light.png) | ![Only the records · dark](../screenshots/screens/more-drive-records-only-dark.png) | `GoogleDriveScreenshotTest.recordsOnly` `GoogleDriveScreenshotTest.recordsOnly_dark` |
+| Turning records on | Google is asked for permission | R5 | ![Turning records on · light](../screenshots/screens/more-drive-asking-light.png) | ![Turning records on · dark](../screenshots/screens/more-drive-asking-dark.png) | `GoogleDriveScreenshotTest.asking` `GoogleDriveScreenshotTest.asking_dark` |
+| Drive access declined | the user said no in Google's window | R5 | ![Drive access declined · light](../screenshots/screens/more-drive-declined-light.png) | ![Drive access declined · dark](../screenshots/screens/more-drive-declined-dark.png) | `GoogleDriveScreenshotTest.declined` `GoogleDriveScreenshotTest.declined_dark` |
+| Signed in, nothing kept | both switches are off | R3 | ![Signed in, nothing kept · light](../screenshots/screens/more-drive-none-light.png) | ![Signed in, nothing kept · dark](../screenshots/screens/more-drive-none-dark.png) | `GoogleDriveScreenshotTest.none` `GoogleDriveScreenshotTest.none_dark` |
+| Drive access needed | Google no longer gives permission silently | R7 | ![Drive access needed · light](../screenshots/screens/more-drive-access-light.png) | ![Drive access needed · dark](../screenshots/screens/more-drive-access-dark.png) | `GoogleDriveScreenshotTest.access` `GoogleDriveScreenshotTest.access_dark` |
+| No connection | the last record sync found no connection | R8 | ![No connection · light](../screenshots/screens/more-drive-offline-light.png) | ![No connection · dark](../screenshots/screens/more-drive-offline-dark.png) | `GoogleDriveScreenshotTest.offline` `GoogleDriveScreenshotTest.offline_dark` |
+| Drive refused | Drive is full, busy or said no twice | R6, R8 | ![Drive refused · light](../screenshots/screens/more-drive-refused-light.png) | ![Drive refused · dark](../screenshots/screens/more-drive-refused-dark.png) | `GoogleDriveScreenshotTest.refused` `GoogleDriveScreenshotTest.refused_dark` |
+| Written by a newer app | another phone has a newer version | R8 | ![Written by a newer app · light](../screenshots/screens/more-drive-newer-light.png) | ![Written by a newer app · dark](../screenshots/screens/more-drive-newer-dark.png) | `GoogleDriveScreenshotTest.newer` `GoogleDriveScreenshotTest.newer_dark` |
+| Copy unreadable | the copy in Drive is damaged | R8 | ![Copy unreadable · light](../screenshots/screens/more-drive-unreadable-light.png) | ![Copy unreadable · dark](../screenshots/screens/more-drive-unreadable-dark.png) | `GoogleDriveScreenshotTest.unreadable` `GoogleDriveScreenshotTest.unreadable_dark` |
+| Offline mode | the app's offline switch is on | R16 | ![Offline mode · light](../screenshots/screens/more-drive-paused-light.png) | ![Offline mode · dark](../screenshots/screens/more-drive-paused-dark.png) | `GoogleDriveScreenshotTest.paused` `GoogleDriveScreenshotTest.paused_dark` |
+| Remove asks first | Remove Google account was tapped | R9 | ![Remove asks first · light](../screenshots/screens/more-drive-remove-light.png) | ![Remove asks first · dark](../screenshots/screens/more-drive-remove-dark.png) | `GoogleDriveScreenshotTest.remove` `GoogleDriveScreenshotTest.remove_dark` |
+| More row | every value the row can have; empty until read, no row without Google | R8, R12, R15 | ![More row · light](../screenshots/screens/more-drive-row-light.png) | ![More row · dark](../screenshots/screens/more-drive-row-dark.png) | `GoogleDriveScreenshotTest.row` `GoogleDriveScreenshotTest.row_dark` |
+
+Stress: [200% text, failed sign-in](../screenshots/screens/more-drive-start-problem-font200.png) · [landscape, failed sign-in](../screenshots/screens/more-drive-start-problem-landscape.png) · [200% text, access needed](../screenshots/screens/more-drive-access-font200.png) · [200% text, newer app](../screenshots/screens/more-drive-newer-font200.png) · [small phone](../screenshots/screens/more-drive-access-compact.png) · [tablet](../screenshots/screens/more-drive-access-expanded.png)
+
+- **Composition:** `ProFlatHeader`; account card; item card with two switch rows and a state line each; records card ("Sync automatically", "Wi-Fi only"); red text action; `ProButton` Primary Lg pinned at the bottom. Signed out: title, text, item card, note, Google button.
+- **Overflow:** everything between the header and the bottom button scrolls. The bottom button and its note stay. A sign-in message sits at the end of the scrolling part, just above the button when there is room, and is scrolled into view when there is not.
+- **Edge cases:** a long address wraps, never cut; button texts wrap and the button grows; records on but never synced says "Not synced yet"; the switch and tile stay centred beside tall text.
+- **Navigation:** back → the screen it was opened from (More, or Your profile with its edits kept). The dialog closes first.
 
 ### Data security (US-MORE-5)
 
 > No hi-fi mockup PNG yet — built from existing components (settings row, `ProFlatHeader`, `ProCard`,
-> `ProSwitch` switch row) like the Google Drive Sync note above. Flag for a follow-up design pass.
+> `ProSwitch` switch row) (see US-MORE-5). Flag for a follow-up design pass.
 
 - Settings row "Data security" (lock glyph) before Data export; value = mode label (**Local**,
   **Hybrid**, **Drive Cloud**, **Third-party Cloud**), or "Offline · Local" while the master switch is
@@ -103,13 +123,13 @@ visible); the older `more-hub.png` above predates the row.
   switch row "Online mode" (whole row toggles; sub-line explains the current state); "Where your data
   lives" card: This device (always) and Google Drive (Not connected / Connected as {email} / Paused
   while offline · {email}).
-- Offline never disconnects; the Google Drive Sync screen's "Sync now" becomes a disabled "Paused ·
+- Offline never disconnects; the Google Drive screen's "Sync now" becomes a disabled "Paused ·
   offline mode is on".
 
 ## Behavior & interactions
 
 - Feature links: Loans, Shared Costs, Reports, Category List.
-- Settings: PIN auth, Biometric (greyed until PIN on), Currency, Monthly budget (drives Budget-Planner header; resets on the 1st), Default category, Language, Theme (Light/Dark/System), Data export, Clear data, Google Drive Sync (opt-in, off by default), App version.
+- Settings: PIN auth, Biometric (greyed until PIN on), Currency, Monthly budget (drives Budget-Planner header; resets on the 1st), Default category, Language, Theme (Light/Dark/System), Data export, Clear data, Google Drive (opt-in, off by default), App version.
 - Notifications (REQ-NOTIF-1): a Toggle row (`ProIconGlyph.Bell`, "Notifications") directly after
   Theme, **off by default**. Reuses the existing Toggle row (same as Biometric unlock); no new
   component or token. The whole row is the switch's touch target (`toggleable`, role Switch), so a
@@ -119,9 +139,7 @@ visible); the older `more-hub.png` above predates the row.
   "Not connected") moves under the label instead of squeezing it to an ellipsis.
 - Bottom nav: tab labels stop growing at 130% font scale (the bar and Add disc are fixed-size) and
   stay on one line; TalkBack still reads each tab's full label.
-- Google Drive Sync: tapping the row opens Connect (if not connected) or the connected status
-  screen (if connected). Connecting never happens implicitly — it always requires the explicit
-  OAuth consent flow.
+- Google Drive: the row opens one screen for the account, the profile copy and record sync. Nothing is sent before Continue with Google, and never by a switch alone while signed out.
 - Currency: single default applied to all entries; selector for common currencies. Tapping a currency only **stages** the pick (Save button disabled until it differs from the current selection); tapping Save opens a confirm dialog — title “Change home currency?”, body “New entries will use {currency name} ({code}) going forward. Existing records keep their original currency.”, actions Save / Cancel. The change only applies on confirm.
 - Data export: separate CSVs (expenses / events / loans / shared_costs) zipped into one file — nothing uploaded.
 - Clear data: selective — user picks what to wipe; each option requires a confirmation dialog; irreversible.
@@ -363,6 +381,8 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 #### ② Drive sync row
 
+> Replaced by REQ-SYNC-2: see "Annotations — Google Drive".
+
 - **State:** More
 - **Concern:** behaviour · privacy
 - **Requirement:** REQ-MORE-1 R4
@@ -393,6 +413,8 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Open question:** Q2.
 
 #### ⑤ Disconnect
+
+> Replaced by REQ-SYNC-2: see "Annotations — Google Drive".
 
 - **State:** More · Google Drive Sync
 - **Concern:** behaviour · failure
@@ -435,6 +457,8 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 #### ⑨ Syncing state
 
+> Replaced by REQ-SYNC-2: see "Annotations — Google Drive".
+
 - **State:** More · Sync · Syncing
 - **Concern:** state
 - **Requirement:** REQ-MORE-1 A1
@@ -444,6 +468,8 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Not shown in the design because:** Transient and background behaviour.
 
 #### ⑩ Sync failed
+
+> Replaced by REQ-SYNC-2: see "Annotations — Google Drive".
 
 - **State:** More · Sync · Failed
 - **Concern:** state · recovery
@@ -590,42 +616,74 @@ States, mockups and their tests: the first table under [States](#states).
 - **What happens:** When the file is not an image, is damaged or is over 25 MB → the message shows here and the picture stays as it was.
 - **Not shown in the design because:** the picture shows the message, not the causes.
 
-## REQ-SYNC-2 additions (draft — stage 2)
+## Annotations — Google Drive
 
-> One Google Drive screen, replaces "Google Drive Sync" above and the Google section of Your profile. Draft until the stage 3 approval; mockups are committed and mapped to their tests with the build. Canvas: "Pro Expense — One Google Drive connection (REQ-SYNC-2)".
+| Signed out | Both on | Access needed | Your profile |
+|---|---|---|---|
+| ![Signed out · annotated](../screenshots/screens/more-drive-start-annotated.png) | ![Both on · annotated](../screenshots/screens/more-drive-on-annotated.png) | ![Access needed · annotated](../screenshots/screens/more-drive-access-annotated.png) | ![Your profile · annotated](../screenshots/screens/more-profile-google-on-annotated.png) |
 
-| State | Shows when |
-|---|---|
-| Google Drive · Signed out | no Google account on the phone |
-| Google Drive · Signed out, nothing chosen | both switches are off |
-| Google Drive · Google is opening | after the tap |
-| Google Drive · Sign-in failed | no connection, no Google account on the phone, or Google refused |
-| Google Drive · Sign-in closed | the user closed Google's window |
-| Google Drive · Not read yet | a moment after opening |
-| Google Drive · Both on | signed in, last sync worked |
-| Google Drive · Working | after signing in, turning something on, or Sync now |
-| Google Drive · First sync done | records were on the phone and in Drive |
-| Google Drive · Only the profile | records are off |
-| Google Drive · Only the records | profile is off |
-| Google Drive · Turning records on | Google is asked for permission |
-| Google Drive · Drive access declined | the user said no in Google's window |
-| Google Drive · Signed in, nothing kept | both switches are off |
-| Google Drive · Drive access needed | Google no longer gives permission silently |
-| Google Drive · No connection | the last record sync found no connection |
-| Google Drive · Drive refused | Drive is full, busy or said no twice |
-| Google Drive · Written by a newer app | another phone has a newer version |
-| Google Drive · Copy unreadable | the copy in Drive is damaged |
-| Google Drive · Offline mode | the app's offline switch is on |
-| Google Drive · Remove asks first | Remove Google account was tapped |
-| Your profile · Copy is on | the profile copy is on |
-| Your profile · Signed in, no copy | signed in, profile switch off |
-| Your profile · Updating | the copy is being checked or sent |
-| Your profile · Access needed | Google asks for permission again |
-| Your profile · No connection | the last save could not be sent |
-| Your profile · Drive refused | Drive is full or busy |
-| Your profile · Newer app | the copy is from a newer version |
-| More row | signed out: Not connected · both off: Off · records off: Profile only · records on: Synced {time}, Syncing…, Allow access, Paused, Not synced · not read yet: empty · no Google on the phone: no row |
+### ① Continue with Google — one window
 
-- **Composition:** `ProFlatHeader`; account card; item card with two switch rows and a state line each; records card ("Sync automatically", "Wi-Fi only"); red text action; `ProButton` Primary Lg pinned at the bottom. Signed out: title, text, item card, note and the Google button pinned at the bottom.
-- **Overflow:** everything between the header and the bottom button scrolls.
-- **Navigation:** back → the screen it was opened from (More, or Your profile with its edits kept). The dialog closes first.
+- **Concern:** behaviour · privacy · **Requirement:** REQ-SYNC-2 R2, R5 (C3)
+- **What happens:** When tapped → Google's sign-in, then one Drive permission for everything that is on. When tapped twice → one window. When permission is declined → signed in, both switches off, a message says Drive access was not given. When the window is closed → nothing is stored.
+- **Not shown in the design because:** it happens in Google's own windows.
+
+### ② Switches before signing in
+
+- **Concern:** rule · **Requirement:** REQ-SYNC-2 R3, R4
+- **What happens:** When switched → only the choice changes; nothing is sent and Google is not called. When both are off → the button waits. When sign-in fails → the choices are kept, also after turning the phone.
+- **Not shown in the design because:** it happens over time.
+
+### ③ Account card — one account for the app
+
+- **Concern:** rule · **Requirement:** REQ-SYNC-2 R1, R2, R14 (C1, C14–C16)
+- **What happens:** When signed in at first launch, in Your profile or here → the same account everywhere. When the app is updated from a version with two accounts → the profile account stays; records stay on only if their address was the same.
+- **Not shown in the design because:** it depends on what was stored before.
+
+### ④ Profile switch
+
+- **Concern:** behaviour · failure · **Requirement:** REQ-SYNC-2 R3, R5 (C8)
+- **What happens:** When turned on → permission is asked only if Google requires it, then Drive is read before it is written. When declined → off again, message, records untouched. When Google cannot be reached → stays on, "No connection". When turned off → stops at once; the copy in Drive stays.
+- **Not shown in the design because:** the outcome depends on Google's answer.
+
+### ⑤ Records switch
+
+- **Concern:** behaviour · failure · **Requirement:** REQ-SYNC-2 R3, R5, R10, R11 (C2, C8, C9)
+- **What happens:** When turned on → as Profile, then the first sync starts at once. When turned off during a sync → the sync stops after the step that changes records on the phone, automatic sync goes off, no failure is shown.
+- **Not shown in the design because:** it happens over time.
+
+### ⑥ State line
+
+- **Concern:** state · **Requirement:** REQ-SYNC-2 R8, R15, R16 (C11, C17, C18)
+- **What happens:** When a new sync runs → the line says Syncing…, never off or a problem first. When one of the two has a problem → only its own line says so. When the state changes → TalkBack reads it politely. Off has no line.
+- **Not shown in the design because:** order of states.
+
+### ⑦ Sync automatically, Wi-Fi only
+
+- **Concern:** rule · **Requirement:** REQ-SYNC-2 R7, R10
+- **What happens:** When an automatic sync has no permission → it stops without opening a window; the row and More say access is needed. When records are turned off or the account is removed → automatic goes off and stays off until the user turns it on.
+- **Not shown in the design because:** background behaviour.
+
+### ⑧ Remove Google account
+
+- **Concern:** behaviour · privacy · **Requirement:** REQ-SYNC-2 R9 (C10)
+- **What happens:** When confirmed → a running or waiting sync stops, then the account, both choices and Google's hint are forgotten; the old address is never shown with both switches off. Profile, records and Drive files stay. When cancelled or back → nothing changes.
+- **Not shown in the design because:** what stays is not visible.
+
+### ⑨ Bottom button — also the retry
+
+- **Concern:** behaviour · **Requirement:** REQ-SYNC-2 R8
+- **What happens:** When something is on → updates everything that is on. When a problem is shown → the same button tries again. When working → it waits. When nothing is on → no button.
+- **Not shown in the design because:** the button looks the same after a problem.
+
+### ⑩ Access box
+
+- **Concern:** failure · recovery · **Requirement:** REQ-SYNC-2 R6, R7 (C4–C7)
+- **What happens:** When Google no longer gives permission without a window → this box. When Drive rejects the permission once → renewed silently, no box. When Allow access is declined → box and switches stay as they are.
+- **Not shown in the design because:** the silent path is invisible.
+
+### ⑪ Your profile card
+
+- **Concern:** behaviour · **Requirement:** REQ-SYNC-2 R2, R3
+- **What happens:** When tapped → Google Drive; back returns here with the unsaved name and picture. When signed out → the sign-in offer as before. When the app locks → the same screen is there after unlocking.
+- **Not shown in the design because:** it happens between screens.

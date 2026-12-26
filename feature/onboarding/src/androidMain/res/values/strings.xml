@@ -62,10 +62,8 @@
 <string name="google_profile_restored_line">From your copy in Google Drive</string>
 <string name="google_profile_no_access">Signed in, without a copy</string>
 <string name="google_profile_no_access_setup">Drive access was not given. You can also do this later in More.</string>
-<string name="google_profile_no_access_line">Drive access is not given. Your profile is safe on this phone.</string>
 <string name="google_profile_failed">Couldn’t reach Google Drive</string>
 <string name="google_profile_failed_setup">Nothing was lost. Try again now, or later in More.</string>
-<string name="google_profile_failed_line">Nothing was lost. The copy is updated when Drive can be reached.</string>
 <string name="google_profile_newer">Update the app to use your copy</string>
 <string name="google_profile_newer_line">It was saved by a newer version. It stays safe in Drive.</string>
 <string name="google_profile_turn_on">Turn on</string>
@@ -78,23 +76,10 @@
 <string name="google_profile_copy_on">It has no extra password, so Google could still open it. Your expenses are never included.</string>
 <string name="google_profile_copy_off">Your profile stays on this phone only.</string>
 <string name="google_profile_offline">No connection. Connect to the internet, or continue without Google.</string>
-<string name="google_profile_sign_in_failed">Couldn’t sign in. Nothing was changed. Check your internet or VPN, then try again.</string>
-<string name="google_profile_closed">Sign-in wasn’t finished. Nothing was changed.</string>
-<string name="google_profile_unreachable">Couldn’t reach Google. Nothing was changed. Check your internet or VPN, then try again.</string>
-<string name="google_profile_no_account">No Google account was found on this phone. Add one in the phone’s settings, then try again.</string>
-<string name="google_profile_play_services">Google sign-in isn’t working on this phone right now. Update Google Play services, then try again.</string>
-<string name="google_profile_not_kept">You signed in, but this phone couldn’t keep it. Nothing was changed. Please try again.</string>
 <string name="google_profile_refused">Couldn’t use Google Drive</string>
 <string name="google_profile_refused_line">Nothing was lost. Check that your Drive has free space, then try again.</string>
 <string name="google_profile_missed_offline">Saved on this phone. Your Drive copy follows when you’re online.</string>
 <string name="google_profile_missed">Saved on this phone, but not in Google Drive. See More, Your profile.</string>
-<string name="google_profile_continue">Continue with Google</string>
-<string name="google_profile_opening">Opening Google…</string>
 <string name="google_profile_not_now">Not now</string>
 <string name="google_profile_section">GOOGLE DRIVE</string>
-<string name="google_profile_remove">Remove Google account</string>
-<string name="google_profile_remove_title">Remove Google account?</string>
-<string name="google_profile_remove_body">Your name, picture and expenses stay on this phone. A copy already in Google Drive stays there too, but is no longer updated.</string>
-<string name="google_profile_remove_confirm">Remove account</string>
-<string name="google_profile_remove_cancel">Cancel</string>
 </resources>

@@ -83,4 +83,14 @@
     <string name="friend_field_clear_cd">Clear friend</string>
     <string name="fold_card_open">Open</string>
     <string name="fold_card_folded">Folded</string>
+
+    <!-- Google sign-in: the button Google prescribes and every way it can end -->
+    <string name="google_closed">Sign-in wasn’t finished. Nothing was changed.</string>
+    <string name="google_unreachable">Couldn’t reach Google. Nothing was changed. Check your internet or VPN, then try again.</string>
+    <string name="google_no_account">No Google account was found on this phone. Add one in the phone’s settings, then try again.</string>
+    <string name="google_play_services">Google sign-in isn’t working on this phone right now. Update Google Play services, then try again.</string>
+    <string name="google_not_kept">You signed in, but this phone couldn’t keep it. Nothing was changed. Please try again.</string>
+    <string name="google_sign_in_failed">Couldn’t sign in. Nothing was changed. Check your internet or VPN, then try again.</string>
+    <string name="google_continue">Continue with Google</string>
+    <string name="google_opening">Opening Google…</string>
 </resources>

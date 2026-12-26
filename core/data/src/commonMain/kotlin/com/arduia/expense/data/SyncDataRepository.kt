@@ -29,7 +29,9 @@ interface SyncDataRepository {
 
 enum class SyncFailureKind {
     OFFLINE,
-    SIGN_IN_EXPIRED,
+
+    /** Google gives no permission without asking the user (REQ-SYNC-2 R7). */
+    ACCESS_NEEDED,
     DRIVE_ERROR,
     UNREADABLE,
     NEWER_VERSION,
@@ -65,6 +67,6 @@ interface SyncStatusRepository {
         atEpochMillis: Long,
     )
 
-    /** Forgets the last result and the automatic switch — used on disconnect (R13). */
+    /** Forgets the last result and the automatic switch — used when the account is removed (R13). */
     fun reset()
 }

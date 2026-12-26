@@ -2,42 +2,35 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Composable fun MoreSyncScreen( state: SyncUiState, lastSyncedLabel: String?, onConnect: () -&gt; Unit, onSyncNow: () -&gt; Unit, onDisconnect: () -&gt; Unit, onAutoChange: (Boolean) -&gt; Unit, onWifiOnlyChange: (Boolean) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, isConnecting: Boolean = false, )</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Composable private fun ColumnScope.ConnectedBody( state: SyncUiState.Connected, lastSyncedLabel: String?, onSyncNow: () -&gt; Unit, onDisconnect: () -&gt; Unit, onAutoChange: (Boolean) -&gt; Unit, onWifiOnlyChange: (Boolean) -&gt; Unit, onReconnect: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Composable private fun ColumnScope.NotConnectedBody( onConnect: () -&gt; Unit, isConnecting: Boolean, )</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Composable private fun FailureBanner( failure: SyncFailureKind?, onTryAgain: () -&gt; Unit, onReconnect: () -&gt; Unit, syncing: Boolean, )</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Composable private fun IconTile(glyph: ProIconGlyph)</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Composable private fun InfoRow( glyph: ProIconGlyph, title: Int, subtitle: Int, )</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Composable private fun ResultCard(result: SyncResultSummary)</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Composable private fun ResultChip( glyph: ProIconGlyph, text: String, )</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Composable private fun SwitchRow( title: Int, subtitle: Int, checked: Boolean, onChange: (Boolean) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Composable private fun SyncPreview( state: SyncUiState, label: String? = "Last synced today 9:41 AM", )</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — auto on with result", widthDp = W, heightDp = H, showBackground = true) @Composable private fun AutoOnPreview()</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — first merge", widthDp = W, heightDp = H, showBackground = true) @Composable private fun FirstMergePreview()</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — idle", widthDp = W, heightDp = H, showBackground = true) @Composable private fun IdlePreview()</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — newer version", widthDp = W, heightDp = H, showBackground = true) @Composable private fun NewerVersionPreview()</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — not connected", widthDp = W, heightDp = H, showBackground = true) @Composable private fun NotConnectedPreview()</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — paused offline", widthDp = W, heightDp = H, showBackground = true) @Composable private fun PausedPreview()</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — reconnect", widthDp = W, heightDp = H, showBackground = true) @Composable private fun ReconnectPreview()</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — syncing", widthDp = W, heightDp = H, showBackground = true) @Composable private fun SyncingPreview()</ID>
-    <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — unreadable", widthDp = W, heightDp = H, showBackground = true) @Composable private fun UnreadablePreview()</ID>
-    <ID>FunctionNaming:SyncConnectFlow.kt$@Composable fun SyncConnectFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, controller: SyncController = koinInject(), )</ID>
-    <ID>FunctionNaming:SyncConnectFlow.kt$@androidx.compose.ui.tooling.preview.Preview( name = "Sync connect flow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SyncConnectFlowPreview()</ID>
-    <ID>FunctionNaming:SyncFeatureEntry.kt$SyncFeatureEntry$@Composable fun ConnectFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:GoogleDriveFlow.kt$@Composable fun GoogleDriveFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, controller: GoogleDriveController = koinInject(), )</ID>
+    <ID>FunctionNaming:GoogleDriveFlow.kt$@Composable fun RemoveAccountDialog( visible: Boolean, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:GoogleDriveFlow.kt$@Preview( name = "Google Drive — remove question", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun RemoveAccountPreview()</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable internal fun DriveItemsCard( profile: DriveItem, records: DriveItem, onProfile: (Boolean) -&gt; Unit, onRecords: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, lastSync: LastSync? = null, enabled: Boolean = true, )</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable internal fun RecordSettingsCard( autoEnabled: Boolean, wifiOnly: Boolean, onAuto: (Boolean) -&gt; Unit, onWifiOnly: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun ItemTile(glyph: ProIconGlyph)</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun RowDivider()</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun StateLine( line: DriveLine, text: String?, detail: String?, )</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun SwitchRow( @StringRes title: Int, @StringRes subtitle: Int, checked: Boolean, onChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, glyph: ProIconGlyph? = null, state: @Composable () -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Preview(name = "Drive items — every line", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun DriveItemsPreview()</ID>
+    <ID>FunctionNaming:GoogleDriveLinkCard.kt$@Composable fun GoogleDriveLinkCard( state: GoogleDriveUiState.SignedIn, onOpen: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:GoogleDriveLinkCard.kt$@Preview(name = "Google Drive link — every line", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun GoogleDriveLinkCardPreview()</ID>
+    <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable fun GoogleDriveScreen( state: GoogleDriveUiState, choice: DriveChoice, actions: GoogleDriveActions, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun BottomBar(content: @Composable () -&gt; Unit)</ID>
+    <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun Intro()</ID>
+    <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun Section( title: Int, note: Int? = null, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun SignedInBody( state: GoogleDriveUiState.SignedIn, actions: GoogleDriveActions, modifier: Modifier, )</ID>
+    <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun SignedOutBody( state: GoogleDriveUiState.SignedOut, choice: DriveChoice, actions: GoogleDriveActions, modifier: Modifier, )</ID>
+    <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun SyncButton( state: GoogleDriveUiState.SignedIn, actions: GoogleDriveActions, )</ID>
+    <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun WorkingRing()</ID>
+    <ID>FunctionNaming:GoogleDriveScreen.kt$@Preview( name = "Google Drive — nothing chosen (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun GoogleDriveNothingChosenPreview()</ID>
+    <ID>FunctionNaming:GoogleDriveScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun GoogleDriveScreenPreview( @PreviewParameter(DrivePreviewStates::class) state: GoogleDriveUiState, )</ID>
+    <ID>FunctionNaming:SyncFeatureEntry.kt$SyncFeatureEntry$@Composable fun GoogleDrive( onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>InjectDispatcher:SyncPlatformModule.kt$Default</ID>
-    <ID>LongMethod:MoreSyncScreen.kt$@Composable private fun ColumnScope.ConnectedBody( state: SyncUiState.Connected, lastSyncedLabel: String?, onSyncNow: () -&gt; Unit, onDisconnect: () -&gt; Unit, onAutoChange: (Boolean) -&gt; Unit, onWifiOnlyChange: (Boolean) -&gt; Unit, onReconnect: () -&gt; Unit, )</ID>
-    <ID>LongParameterList:MoreSyncScreen.kt$( state: SyncUiState, lastSyncedLabel: String?, onConnect: () -&gt; Unit, onSyncNow: () -&gt; Unit, onDisconnect: () -&gt; Unit, onAutoChange: (Boolean) -&gt; Unit, onWifiOnlyChange: (Boolean) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, isConnecting: Boolean = false, )</ID>
-    <ID>LongParameterList:MoreSyncScreen.kt$( state: SyncUiState.Connected, lastSyncedLabel: String?, onSyncNow: () -&gt; Unit, onDisconnect: () -&gt; Unit, onAutoChange: (Boolean) -&gt; Unit, onWifiOnlyChange: (Boolean) -&gt; Unit, onReconnect: () -&gt; Unit, )</ID>
-    <ID>MaxLineLength:MoreSyncScreen.kt$Row</ID>
-    <ID>MaxLineLength:MoreSyncScreen.kt$SyncFailureKind.DRIVE_ERROR -&gt; Triple(R.string.sync_paused_title, R.string.sync_failed_drive, R.string.sync_try_again)</ID>
-    <ID>MaxLineLength:MoreSyncScreen.kt$SyncFailureKind.OFFLINE -&gt; Triple(R.string.sync_paused_title, R.string.sync_paused_offline, R.string.sync_try_again)</ID>
-    <ID>MaxLineLength:MoreSyncScreen.kt$SyncFailureKind.UNREADABLE -&gt; Triple(R.string.sync_unreadable_title, R.string.sync_unreadable_body, R.string.sync_try_again)</ID>
-    <ID>MaxLineLength:MoreSyncScreen.kt$Text(stringResource(subtitle), style = ProExpenseTheme.typography.caption, color = ProExpenseTheme.colors.onSurfaceMuted)</ID>
-    <ID>MaxLineLength:MoreSyncScreen.kt$Text(stringResource(title), style = ProExpenseTheme.typography.bodySemiBold, color = ProExpenseTheme.colors.onSurface)</ID>
-    <ID>MaxLineLength:SyncConnectFlow.kt$private fun formatSyncTime(epochMillis: Long): String</ID>
+    <ID>LongParameterList:GoogleDriveItems.kt$( @StringRes title: Int, @StringRes subtitle: Int, checked: Boolean, onChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, glyph: ProIconGlyph? = null, state: @Composable () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:GoogleDriveItems.kt$( profile: DriveItem, records: DriveItem, onProfile: (Boolean) -&gt; Unit, onRecords: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, lastSync: LastSync? = null, enabled: Boolean = true, )</ID>
+    <ID>LongParameterList:GoogleDriveScreen.kt$GoogleDriveActions$( val onBack: () -&gt; Unit = {}, val onProfile: (Boolean) -&gt; Unit = {}, val onRecords: (Boolean) -&gt; Unit = {}, val onSignIn: () -&gt; Unit = {}, val onSyncNow: () -&gt; Unit = {}, val onAllowAccess: () -&gt; Unit = {}, val onAuto: (Boolean) -&gt; Unit = {}, val onWifiOnly: (Boolean) -&gt; Unit = {}, val onRemove: () -&gt; Unit = {}, )</ID>
     <ID>RedundantSuspendModifier:KtorGooglePhotoSource.kt$KtorGooglePhotoSource$suspend</ID>
     <ID>RedundantSuspendModifier:PlayGoogleAccess.kt$PlayGoogleAccess$suspend</ID>
-    <ID>TooManyFunctions:MoreSyncScreen.kt$com.arduia.expense.feature.sync.ui.MoreSyncScreen.kt</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$decode(payload)</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$decodeToString()</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$decoder</ID>
@@ -45,15 +38,10 @@
     <ID>UnreachableCode:GoogleAnswers.kt$val decoder = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$val json = runCatching { decoder.decode(payload).decodeToString() }.getOrNull()</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$val payload = idToken.split(".").getOrNull(1) ?: return null</ID>
-    <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — auto on with result", widthDp = W, heightDp = H, showBackground = true) @Composable private fun AutoOnPreview()</ID>
-    <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — first merge", widthDp = W, heightDp = H, showBackground = true) @Composable private fun FirstMergePreview()</ID>
-    <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — idle", widthDp = W, heightDp = H, showBackground = true) @Composable private fun IdlePreview()</ID>
-    <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — newer version", widthDp = W, heightDp = H, showBackground = true) @Composable private fun NewerVersionPreview()</ID>
-    <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — not connected", widthDp = W, heightDp = H, showBackground = true) @Composable private fun NotConnectedPreview()</ID>
-    <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — paused offline", widthDp = W, heightDp = H, showBackground = true) @Composable private fun PausedPreview()</ID>
-    <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — reconnect", widthDp = W, heightDp = H, showBackground = true) @Composable private fun ReconnectPreview()</ID>
-    <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — syncing", widthDp = W, heightDp = H, showBackground = true) @Composable private fun SyncingPreview()</ID>
-    <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — unreadable", widthDp = W, heightDp = H, showBackground = true) @Composable private fun UnreadablePreview()</ID>
-    <ID>UnusedPrivateMember:SyncConnectFlow.kt$@androidx.compose.ui.tooling.preview.Preview( name = "Sync connect flow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SyncConnectFlowPreview()</ID>
+    <ID>UnusedPrivateMember:GoogleDriveFlow.kt$@Preview( name = "Google Drive — remove question", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun RemoveAccountPreview()</ID>
+    <ID>UnusedPrivateMember:GoogleDriveItems.kt$@Preview(name = "Drive items — every line", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun DriveItemsPreview()</ID>
+    <ID>UnusedPrivateMember:GoogleDriveLinkCard.kt$@Preview(name = "Google Drive link — every line", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun GoogleDriveLinkCardPreview()</ID>
+    <ID>UnusedPrivateMember:GoogleDriveScreen.kt$@Preview( name = "Google Drive — nothing chosen (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun GoogleDriveNothingChosenPreview()</ID>
+    <ID>UnusedPrivateMember:GoogleDriveScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun GoogleDriveScreenPreview( @PreviewParameter(DrivePreviewStates::class) state: GoogleDriveUiState, )</ID>
   </CurrentIssues>
 </SmellBaseline>

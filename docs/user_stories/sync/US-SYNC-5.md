@@ -1,6 +1,6 @@
 # User Story
 
-> **ID:** US-SYNC-5 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive Sync
+> **ID:** US-SYNC-5 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive
 > **Priority:** 🔴 Must · **Status:** ✅ Implemented (REQ-SYNC-1) · **Persona:** 👫 Aiko (Cost Sharer)
 
 ## Title

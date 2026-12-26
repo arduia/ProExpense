@@ -5,9 +5,7 @@
     <ID>FunctionNaming:FirstLaunchFlow.kt$@Composable fun FirstLaunchFlow( profile: ProfileSetupDraft, onComplete: (currencyCode: String) -&gt; Unit, modifier: Modifier = Modifier, language: AppLanguage = AppLanguage.DEFAULT, themeMode: ThemeMode = ThemeMode.SYSTEM, onThemeModeChange: (ThemeMode) -&gt; Unit = {}, onLanguageChange: (AppLanguage) -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:FirstLaunchFlow.kt$@Preview( name = "First launch — onboarding", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun FirstLaunchOnboardingPreview()</ID>
     <ID>FunctionNaming:FirstLaunchFlow.kt$@Preview( name = "First launch — profile name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun FirstLaunchProfilePreview()</ID>
-    <ID>FunctionNaming:GoogleProfileCard.kt$@Composable fun GoogleProfileCard( google: GoogleProfileUi, modifier: Modifier = Modifier, duringSetup: Boolean = true, )</ID>
-    <ID>FunctionNaming:GoogleProfileCard.kt$@Composable private fun CardRow( mark: CardMark, title: String, line: String, modifier: Modifier = Modifier, trailing: @Composable () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:GoogleProfileCard.kt$@Composable private fun MarkTile(mark: CardMark)</ID>
+    <ID>FunctionNaming:GoogleProfileCard.kt$@Composable fun GoogleProfileCard( google: GoogleProfileUi, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:GoogleProfileCard.kt$@Composable private fun OfferCard( onClick: () -&gt; Unit, modifier: Modifier, )</ID>
     <ID>FunctionNaming:GoogleProfileCard.kt$@Composable private fun StatusCard( look: CardLook, onAction: () -&gt; Unit, modifier: Modifier, )</ID>
     <ID>FunctionNaming:GoogleProfileCard.kt$@Preview(name = "Google Drive card — every state", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun GoogleProfileCardPreview()</ID>
@@ -15,7 +13,6 @@
     <ID>FunctionNaming:GoogleProfileSheet.kt$@Composable private fun Fact(text: String)</ID>
     <ID>FunctionNaming:GoogleProfileSheet.kt$@Composable private fun GoogleSheetPreviewHost( state: GoogleProfileState.SignedOut, keepCopy: Boolean = true, online: Boolean = true, )</ID>
     <ID>FunctionNaming:GoogleProfileSheet.kt$@Composable private fun KeepCopyRow( keepCopy: Boolean, enabled: Boolean, onChange: (Boolean) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:GoogleProfileSheet.kt$@Composable private fun ProblemBox( text: String, isCalm: Boolean, )</ID>
     <ID>FunctionNaming:GoogleProfileSheet.kt$@Preview( name = "Google sheet — copy off", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun GoogleSheetCopyOffPreview()</ID>
     <ID>FunctionNaming:GoogleProfileSheet.kt$@Preview( name = "Google sheet — copy on", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun GoogleSheetPreview()</ID>
     <ID>FunctionNaming:GoogleProfileSheet.kt$@Preview( name = "Google sheet — failed", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun GoogleSheetFailedPreview()</ID>
@@ -23,7 +20,6 @@
     <ID>FunctionNaming:GoogleProfileSheet.kt$@Preview( name = "Google sheet — opening", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun GoogleSheetOpeningPreview()</ID>
     <ID>FunctionNaming:GoogleProfileSheet.kt$@Preview( name = "Google sheet — window closed", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun GoogleSheetClosedPreview()</ID>
     <ID>FunctionNaming:GoogleProfileSheet.kt$@Preview(name = "Google sheet — every message", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun GoogleSheetMessagesPreview()</ID>
-    <ID>FunctionNaming:GoogleSignInButton.kt$@Composable internal fun GoogleSignInButton( signingIn: Boolean, enabled: Boolean, onClick: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:IntroLanguageThemeControl.kt$@Composable fun IntroLanguageThemeControl( language: AppLanguage, themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -&gt; Unit, onLanguageChange: (AppLanguage) -&gt; Unit, open: Boolean, onOpenChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:IntroLanguageThemeControl.kt$@Preview( name = "Intro choice — closed", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun IntroChoiceClosedPreview()</ID>
     <ID>FunctionNaming:IntroLanguageThemeControl.kt$@Preview( name = "Intro choice — open", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun IntroChoiceOpenPreview()</ID>
@@ -58,12 +54,6 @@
     <ID>LongParameterList:OnboardingFeatureEntry.kt$OnboardingFeatureEntry$( profile: ProfileSetupDraft, onComplete: (currencyCode: String) -&gt; Unit, modifier: Modifier = Modifier, language: AppLanguage = AppLanguage.DEFAULT, themeMode: ThemeMode = ThemeMode.SYSTEM, onThemeModeChange: (ThemeMode) -&gt; Unit = {}, onLanguageChange: (AppLanguage) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:OnboardingScreen.kt$( onGetStarted: () -&gt; Unit, onSkip: () -&gt; Unit, modifier: Modifier = Modifier, initialPage: Int = 0, language: AppLanguage = AppLanguage.DEFAULT, themeMode: ThemeMode = ThemeMode.SYSTEM, onThemeModeChange: (ThemeMode) -&gt; Unit = {}, onLanguageChange: (AppLanguage) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:ProfileSetupScreen.kt$ProfileSetupActions$( val onNameChange: (String) -&gt; Unit = {}, val onOpenPicker: () -&gt; Unit = {}, val onClosePicker: () -&gt; Unit = {}, val onPickPhoto: () -&gt; Unit = {}, val onPickAvatar: (Int) -&gt; Unit = {}, val onRemovePicture: () -&gt; Unit = {}, val onCurrencySelected: (String) -&gt; Unit = {}, val onOpenCurrencySheet: () -&gt; Unit = {}, val onCloseCurrencySheet: () -&gt; Unit = {}, val onCurrencySearchChange: (String) -&gt; Unit = {}, val onStartTracking: () -&gt; Unit = {}, )</ID>
-    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Dark$0xFF131314</ID>
-    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Dark$0xFF8E918F</ID>
-    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Dark$0xFFE3E3E3</ID>
-    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Light$0xFF1F1F1F</ID>
-    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Light$0xFF747775</ID>
-    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Light$0xFFFFFFFF</ID>
     <ID>MatchingDeclarationName:OnboardingScreen.kt$OnboardingSlide</ID>
     <ID>TooManyFunctions:GoogleProfileSheet.kt$com.arduia.expense.feature.onboarding.ui.GoogleProfileSheet.kt</ID>
     <ID>TooManyFunctions:ProfileSetupScreen.kt$com.arduia.expense.feature.onboarding.ui.ProfileSetupScreen.kt</ID>

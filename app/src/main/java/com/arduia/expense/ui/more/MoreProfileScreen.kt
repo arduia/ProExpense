@@ -15,10 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -29,10 +25,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.R
-import com.arduia.expense.data.GoogleProfileState
-import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.feature.onboarding.ui.GoogleProfileSheet
 import com.arduia.expense.feature.onboarding.ui.GoogleProfileUi
+import com.arduia.expense.feature.sync.DriveLine
+import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.ui.design.ProAvatarBadge
 import com.arduia.expense.ui.design.ProAvatarEditSlot
 import com.arduia.expense.ui.design.ProAvatarSize
@@ -70,8 +66,9 @@ fun MoreProfileScreen(
     actions: ProfileActions,
     modifier: Modifier = Modifier,
     google: GoogleProfileUi = GoogleProfileUi(),
+    drive: GoogleDriveUiState = GoogleDriveUiState.Unavailable,
+    onOpenDrive: () -> Unit = {},
 ) {
-    var isRemoving by rememberSaveable { mutableStateOf(false) }
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     Box(modifier.fillMaxSize()) {
@@ -97,21 +94,13 @@ fun MoreProfileScreen(
             ) {
                 ProfileHero(state, currencyCode, actions.onPicture)
                 ProfileNameSection(state.name, actions.onName)
-                ProfileGoogleSection(google, onRemove = { isRemoving = true })
+                ProfileGoogleSection(google, drive, onOpenDrive)
             }
             ProfileSaveBar(state, actions.onSave)
         }
         // After the header: the newest back handler answers first, so back closes the sheet (R6).
         ProfilePictureSheet(state, actions)
         GoogleProfileSheet(google)
-        RemoveGoogleDialog(
-            visible = isRemoving,
-            onConfirm = {
-                isRemoving = false
-                google.actions.onRemove()
-            },
-            onDismiss = { isRemoving = false },
-        )
     }
 }
 
@@ -252,10 +241,10 @@ private fun ProfilePictureSheet(
 private fun ProfilePreviewHost(
     state: ProfileEditorState,
     darkTheme: Boolean = false,
-    google: GoogleProfileUi = GoogleProfileUi(),
+    drive: GoogleDriveUiState = GoogleDriveUiState.Unavailable,
 ) {
     ProExpenseTheme(darkTheme = darkTheme) {
-        MoreProfileScreen(state = state, currencyCode = "USD", actions = ProfileActions.None, google = google)
+        MoreProfileScreen(state = state, currencyCode = "USD", actions = ProfileActions.None, drive = drive)
     }
 }
 
@@ -344,8 +333,6 @@ private fun ProfileRefusedPreview() =
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
 )
 @Composable
-private fun ProfileGooglePreview() =
-    ProfilePreviewHost(
-        state = previewProfileOpened,
-        google = GoogleProfileUi(GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON)),
-    )
+private fun ProfileGooglePreview() {
+    ProfilePreviewHost(state = previewProfileOpened, drive = previewDrive(DriveLine.DONE))
+}

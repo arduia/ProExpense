@@ -99,7 +99,7 @@ class MoreSettingRowConsistencyTest {
                             MoreSettingRowUi(
                                 "sync",
                                 ProIconGlyph.Note,
-                                "Google Drive Sync",
+                                "Google Drive",
                                 "Not connected",
                                 MoreSettingKind.Nav,
                             ),
@@ -109,7 +109,7 @@ class MoreSettingRowConsistencyTest {
                 }
             }
         }
-        val label = rule.onNodeWithText("Google Drive Sync", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val label = rule.onNodeWithText("Google Drive", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val value = rule.onNodeWithText("Not connected", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertTrue("value top ${value.top} should be below label bottom ${label.bottom}", value.top >= label.bottom)
     }

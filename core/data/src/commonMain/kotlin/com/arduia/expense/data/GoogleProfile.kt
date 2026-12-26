@@ -77,8 +77,9 @@ data class ProfileChoices(
 )
 
 /**
- * Optional Google sign-in for the profile, with one encrypted copy of name, picture and home currency in
- * the user's own Drive (REQ-ONB-2). It never reads or writes an expense and never turns record sync on.
+ * Optional Google sign-in for the whole app (REQ-SYNC-2 R2), and, for the profile, one encrypted copy of name,
+ * picture and home currency in the user's own Drive (REQ-ONB-2). It never reads or writes an expense and never
+ * turns records on.
  */
 interface GoogleProfile {
     val state: StateFlow<GoogleProfileState>
@@ -97,7 +98,4 @@ interface GoogleProfile {
 
     /** The profile was saved on the phone: fills what is still empty and updates the copy when it is on. */
     fun profileSaved(choices: ProfileChoices = ProfileChoices())
-
-    /** Forgets the account on this phone. The profile and the copy in Drive stay. */
-    fun removeAccount()
 }

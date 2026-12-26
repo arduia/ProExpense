@@ -1,7 +1,6 @@
 package com.arduia.expense.feature.onboarding.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,22 +21,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.GoogleSignInProblem
 import com.arduia.expense.feature.onboarding.R
 import com.arduia.expense.ui.design.ProBottomSheetHost
+import com.arduia.expense.ui.design.ProGoogleSignInButton
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProNoteBox
 import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.shared.R as SharedR
 
 /** Says what Google is used for before Google is opened, and asks about the copy (REQ-ONB-2 R2, R3). */
 @Composable
@@ -74,9 +73,9 @@ fun GoogleProfileSheet(google: GoogleProfileUi) {
             KeepCopyRow(google.keepCopy, enabled = !signingIn, onChange = google.actions.onKeepCopy)
             val problem = signedOut?.problem.takeIf { !signingIn }
             problemText(google.online, problem)?.let {
-                ProblemBox(it, isCalm = google.online && problem == GoogleSignInProblem.CLOSED)
+                ProNoteBox(it, isCalm = google.online && problem == GoogleSignInProblem.CLOSED)
             }
-            GoogleSignInButton(signingIn = signingIn, enabled = google.online, onClick = google.actions.onSignIn)
+            ProGoogleSignInButton(signingIn = signingIn, enabled = google.online, onClick = google.actions.onSignIn)
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 ProTextAction(
                     text = stringResource(R.string.google_profile_not_now),
@@ -101,12 +100,12 @@ private fun problemText(
 private val GoogleSignInProblem.text: Int
     get() =
         when (this) {
-            GoogleSignInProblem.CLOSED -> R.string.google_profile_closed
-            GoogleSignInProblem.OFFLINE -> R.string.google_profile_unreachable
-            GoogleSignInProblem.NO_ACCOUNT -> R.string.google_profile_no_account
-            GoogleSignInProblem.PLAY_SERVICES -> R.string.google_profile_play_services
-            GoogleSignInProblem.NOT_KEPT -> R.string.google_profile_not_kept
-            GoogleSignInProblem.FAILED -> R.string.google_profile_sign_in_failed
+            GoogleSignInProblem.CLOSED -> SharedR.string.google_closed
+            GoogleSignInProblem.OFFLINE -> SharedR.string.google_unreachable
+            GoogleSignInProblem.NO_ACCOUNT -> SharedR.string.google_no_account
+            GoogleSignInProblem.PLAY_SERVICES -> SharedR.string.google_play_services
+            GoogleSignInProblem.NOT_KEPT -> SharedR.string.google_not_kept
+            GoogleSignInProblem.FAILED -> SharedR.string.google_sign_in_failed
         }
 
 @Composable
@@ -163,26 +162,6 @@ private fun KeepCopyRow(
         // Drawn as chosen while Google opens; greyed out, a switch that is on looks off.
         ProSwitch(checked = keepCopy)
     }
-}
-
-@Composable
-private fun ProblemBox(
-    text: String,
-    isCalm: Boolean,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    Text(
-        text = text,
-        style = ProExpenseTheme.typography.body,
-        color = if (isCalm) colors.onSurface else colors.warning,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(if (isCalm) colors.primaryTint else colors.warningTint, ProExpenseTheme.shapes.tile)
-                .padding(horizontal = dimens.space14, vertical = dimens.space12)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-    )
 }
 
 @Composable
@@ -259,7 +238,7 @@ private fun GoogleSheetMessagesPreview() {
             verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space12),
         ) {
             GoogleSignInProblem.entries.forEach {
-                ProblemBox(stringResource(it.text), isCalm = it == GoogleSignInProblem.CLOSED)
+                ProNoteBox(stringResource(it.text), isCalm = it == GoogleSignInProblem.CLOSED)
             }
         }
     }

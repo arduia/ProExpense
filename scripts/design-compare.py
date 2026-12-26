@@ -64,10 +64,14 @@ def parse_spec(path: Path) -> Spec:
     has_mapping = False
     lines = text.splitlines()
     in_states = False
+    mapped = False
     header: list[str] | None = None
     for line in lines:
         if line.startswith("## "):
             in_states = line.strip().lower() == "## states"
+            header = None
+            continue
+        if in_states and line.startswith("### "):
             header = None
             continue
         if not in_states or not line.lstrip().startswith("|"):
@@ -75,11 +79,12 @@ def parse_spec(path: Path) -> Spec:
         cells = split_row(line)
         if header is None:
             header = [c.lower() for c in cells]
-            has_mapping = "implementation" in header
+            mapped = "implementation" in header
+            has_mapping = has_mapping or mapped
             continue
         if all(set(c) <= set("-: ") for c in cells):
             continue
-        impl_index = header.index("implementation") if has_mapping else None
+        impl_index = header.index("implementation") if mapped else None
         impl = cells[impl_index] if impl_index is not None and impl_index < len(cells) else None
         mockups = [m for i, c in enumerate(cells) if i != impl_index for m in IMAGE.findall(c)]
         rows.append(StateRow(path.name, cells[0], mockups, impl))

@@ -56,10 +56,8 @@
 <string name="google_profile_restored_line">จากสำเนาของคุณใน Google Drive</string>
 <string name="google_profile_no_access">ลงชื่อเข้าใช้แล้ว แต่ยังไม่มีสำเนา</string>
 <string name="google_profile_no_access_setup">ยังไม่ได้อนุญาตให้ใช้ Drive คุณทำภายหลังได้ในเพิ่มเติม</string>
-<string name="google_profile_no_access_line">ยังไม่ได้อนุญาตให้ใช้ Drive โปรไฟล์ของคุณยังอยู่ในเครื่องนี้</string>
 <string name="google_profile_failed">ติดต่อ Google Drive ไม่ได้</string>
 <string name="google_profile_failed_setup">ไม่มีอะไรหายไป ลองใหม่ตอนนี้ หรือภายหลังในเพิ่มเติม</string>
-<string name="google_profile_failed_line">ไม่มีอะไรหายไป สำเนาจะอัปเดตเมื่อติดต่อ Drive ได้</string>
 <string name="google_profile_newer">อัปเดตแอปเพื่อใช้สำเนาของคุณ</string>
 <string name="google_profile_newer_line">บันทึกจากเวอร์ชันที่ใหม่กว่า และยังปลอดภัยใน Drive</string>
 <string name="google_profile_turn_on">เปิด</string>
@@ -72,23 +70,10 @@
 <string name="google_profile_copy_on">ไม่มีรหัสผ่านเพิ่ม Google จึงยังอาจเปิดได้ รายการใช้จ่ายของคุณไม่รวมอยู่ด้วย</string>
 <string name="google_profile_copy_off">โปรไฟล์ของคุณอยู่ในเครื่องนี้เท่านั้น</string>
 <string name="google_profile_offline">ไม่มีการเชื่อมต่อ เชื่อมต่ออินเทอร์เน็ต หรือทำต่อโดยไม่ใช้ Google</string>
-<string name="google_profile_sign_in_failed">ลงชื่อเข้าใช้ไม่ได้ ไม่มีอะไรเปลี่ยนแปลง ตรวจสอบอินเทอร์เน็ตหรือ VPN แล้วลองอีกครั้ง</string>
-<string name="google_profile_closed">การลงชื่อเข้าใช้ยังไม่เสร็จ ไม่มีอะไรเปลี่ยนแปลง</string>
-<string name="google_profile_unreachable">เชื่อมต่อ Google ไม่ได้ ไม่มีอะไรเปลี่ยนแปลง ตรวจสอบอินเทอร์เน็ตหรือ VPN แล้วลองอีกครั้ง</string>
-<string name="google_profile_no_account">ไม่พบบัญชี Google ในโทรศัพท์นี้ เพิ่มบัญชีในการตั้งค่าของโทรศัพท์ แล้วลองอีกครั้ง</string>
-<string name="google_profile_play_services">ตอนนี้ลงชื่อเข้าใช้ Google บนโทรศัพท์นี้ไม่ได้ อัปเดตบริการ Google Play แล้วลองอีกครั้ง</string>
-<string name="google_profile_not_kept">คุณลงชื่อเข้าใช้แล้ว แต่โทรศัพท์นี้เก็บข้อมูลไว้ไม่ได้ ไม่มีอะไรเปลี่ยนแปลง โปรดลองอีกครั้ง</string>
 <string name="google_profile_refused">ใช้ Google Drive ไม่ได้</string>
 <string name="google_profile_refused_line">ไม่มีอะไรหายไป ตรวจสอบว่า Drive ของคุณยังมีพื้นที่ว่าง แล้วลองอีกครั้ง</string>
 <string name="google_profile_missed_offline">บันทึกไว้ในโทรศัพท์นี้แล้ว สำเนาใน Drive จะตามไปเมื่อคุณออนไลน์</string>
 <string name="google_profile_missed">บันทึกไว้ในโทรศัพท์นี้แล้ว แต่ยังไม่อยู่ใน Google Drive ดูที่เพิ่มเติม โปรไฟล์ของคุณ</string>
-<string name="google_profile_continue">ดำเนินการต่อด้วย Google</string>
-<string name="google_profile_opening">กำลังเปิด Google…</string>
 <string name="google_profile_not_now">ไว้ก่อน</string>
 <string name="google_profile_section">GOOGLE DRIVE</string>
-<string name="google_profile_remove">นำบัญชี Google ออก</string>
-<string name="google_profile_remove_title">นำบัญชี Google ออกไหม</string>
-<string name="google_profile_remove_body">ชื่อ รูป และรายการใช้จ่ายของคุณยังอยู่ในเครื่องนี้ สำเนาที่มีอยู่แล้วใน Google Drive ก็ยังอยู่ที่นั่น แต่จะไม่อัปเดตอีก</string>
-<string name="google_profile_remove_confirm">นำบัญชีออก</string>
-<string name="google_profile_remove_cancel">ยกเลิก</string>
 </resources>

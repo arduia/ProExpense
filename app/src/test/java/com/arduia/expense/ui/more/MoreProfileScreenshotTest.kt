@@ -17,8 +17,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.data.GoogleProfileState
-import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.feature.onboarding.ui.GoogleProfileUi
+import com.arduia.expense.feature.sync.DriveLine
+import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.testing.testPhoto
@@ -84,11 +85,9 @@ class MoreProfileScreenshotTest {
         darkTheme: Boolean = false,
         fontScale: Float = 1f,
         google: GoogleProfileUi = GoogleProfileUi(),
-    ) = capture(darkTheme, fontScale) { MoreProfileScreen(state, "USD", ProfileActions.None, google = google) }
-
-    private fun account(copy: ProfileCopyStatus): GoogleProfileUi {
-        val state = GoogleProfileState.SignedIn("maya@example.com", copy)
-        return GoogleProfileUi(state)
+        drive: GoogleDriveUiState = GoogleDriveUiState.Unavailable,
+    ) = capture(darkTheme, fontScale) {
+        MoreProfileScreen(state, "USD", ProfileActions.None, google = google, drive = drive)
     }
 
     private val offer = GoogleProfileUi(GoogleProfileState.SignedOut())
@@ -222,51 +221,49 @@ class MoreProfileScreenshotTest {
     fun google_offer_dark() = profile(opened, google = offer, darkTheme = true)
 
     @Test
-    fun google_on() = profile(opened, google = account(ProfileCopyStatus.ON))
+    fun google_on() = profile(opened, drive = previewDrive(DriveLine.DONE))
 
     @Test
-    fun google_on_dark() = profile(opened, google = account(ProfileCopyStatus.ON), darkTheme = true)
+    fun google_on_dark() = profile(opened, drive = previewDrive(DriveLine.DONE), darkTheme = true)
 
     @Test
-    fun google_off() = profile(opened, google = account(ProfileCopyStatus.OFF))
+    fun google_checking() = profile(opened, drive = previewDrive(DriveLine.WORKING))
 
     @Test
-    fun google_off_dark() = profile(opened, google = account(ProfileCopyStatus.OFF), darkTheme = true)
+    fun google_checking_dark() = profile(opened, drive = previewDrive(DriveLine.WORKING), darkTheme = true)
 
     @Test
-    fun google_no_access() = profile(opened, google = account(ProfileCopyStatus.NEEDS_PERMISSION))
+    fun google_off() = profile(opened, drive = previewDrive(DriveLine.NONE))
 
     @Test
-    fun google_no_access_dark() {
-        profile(opened, google = account(ProfileCopyStatus.NEEDS_PERMISSION), darkTheme = true)
-    }
+    fun google_off_dark() = profile(opened, drive = previewDrive(DriveLine.NONE), darkTheme = true)
 
     @Test
-    fun google_failed() = profile(opened, google = account(ProfileCopyStatus.OFFLINE))
+    fun google_no_access() = profile(opened, drive = previewDrive(DriveLine.ACCESS_NEEDED))
 
     @Test
-    fun google_failed_dark() = profile(opened, google = account(ProfileCopyStatus.OFFLINE), darkTheme = true)
+    fun google_no_access_dark() = profile(opened, drive = previewDrive(DriveLine.ACCESS_NEEDED), darkTheme = true)
 
     @Test
-    fun google_newer() = profile(opened, google = account(ProfileCopyStatus.NEWER_VERSION))
+    fun google_failed() = profile(opened, drive = previewDrive(DriveLine.NO_CONNECTION))
 
     @Test
-    fun google_newer_dark() = profile(opened, google = account(ProfileCopyStatus.NEWER_VERSION), darkTheme = true)
-
-    private fun removeDialog(darkTheme: Boolean = false) =
-        capture(darkTheme) {
-            MoreProfileScreen(opened, "USD", ProfileActions.None, google = account(ProfileCopyStatus.ON))
-            RemoveGoogleDialog(visible = true, onConfirm = {}, onDismiss = {})
-        }
+    fun google_failed_dark() = profile(opened, drive = previewDrive(DriveLine.NO_CONNECTION), darkTheme = true)
 
     @Test
-    fun google_remove() = removeDialog()
+    fun google_refused() = profile(opened, drive = previewDrive(DriveLine.REFUSED))
 
     @Test
-    fun google_remove_dark() = removeDialog(darkTheme = true)
+    fun google_refused_dark() = profile(opened, drive = previewDrive(DriveLine.REFUSED), darkTheme = true)
 
     @Test
-    fun stress_google_font200() = profile(opened, fontScale = 2f, google = account(ProfileCopyStatus.NEEDS_PERMISSION))
+    fun google_newer() = profile(opened, drive = previewDrive(DriveLine.NEWER_APP))
+
+    @Test
+    fun google_newer_dark() = profile(opened, drive = previewDrive(DriveLine.NEWER_APP), darkTheme = true)
+
+    @Test
+    fun stress_google_font200() = profile(opened, fontScale = 2f, drive = previewDrive(DriveLine.ACCESS_NEEDED))
 
     @Test
     fun stress_profile_font200() {

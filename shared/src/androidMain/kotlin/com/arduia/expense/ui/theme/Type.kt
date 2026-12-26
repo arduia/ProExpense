@@ -148,6 +148,8 @@ data class ProTypography(
     val bodyCompact: TextStyle,
     val caption: TextStyle,
     val captionMedium: TextStyle,
+    /** The line in a row that says how it goes, e.g. "Synced today". */
+    val captionSemiBold: TextStyle,
     val chipLabel: TextStyle,
     val chipLabelSelected: TextStyle,
     val eyebrow: TextStyle,
@@ -388,6 +390,13 @@ val ProDefaultTypography =
                 fontSize = 12.sp,
                 lineHeight = proLineHeight(12f, 1.4f),
                 fontWeight = FontWeight.Medium,
+            ),
+        captionSemiBold =
+            TextStyle(
+                fontFamily = ManropeFamily,
+                fontSize = 12.sp,
+                lineHeight = proLineHeight(12f, 1.4f),
+                fontWeight = FontWeight.SemiBold,
             ),
         chipLabel =
             TextStyle(

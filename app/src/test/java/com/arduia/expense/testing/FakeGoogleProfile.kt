@@ -32,8 +32,4 @@ internal class FakeGoogleProfile(
     override fun profileSaved(choices: ProfileChoices) {
         saves += choices
     }
-
-    override fun removeAccount() {
-        state.value = GoogleProfileState.SignedOut()
-    }
 }

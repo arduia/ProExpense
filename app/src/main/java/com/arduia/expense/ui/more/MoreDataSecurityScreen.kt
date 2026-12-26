@@ -25,6 +25,9 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 sealed interface DriveDestinationUi {
     data object Loading : DriveDestinationUi
 
+    /** No Google on this phone, so it is not mentioned (REQ-SYNC-2 R12). */
+    data object Unavailable : DriveDestinationUi
+
     data object NotConnected : DriveDestinationUi
 
     data class Connected(
@@ -94,11 +97,13 @@ fun MoreDataSecurityScreen(
         ) {
             OnlineSwitchCard(offline = state.offline, onOfflineChange = onOfflineChange)
             StatusCard(state)
-            Text(
-                text = driveSub(state) + "\n" + stringResource(R.string.data_security_drive_pointer),
-                style = typography.caption,
-                color = colors.onSurfaceMuted,
-            )
+            if (state.drive != DriveDestinationUi.Unavailable) {
+                Text(
+                    text = driveSub(state) + "\n" + stringResource(R.string.data_security_drive_pointer),
+                    style = typography.caption,
+                    color = colors.onSurfaceMuted,
+                )
+            }
         }
     }
 }
@@ -110,7 +115,8 @@ private fun driveSub(state: DataSecurityUiState): String = stringResource(R.stri
 private fun driveStatus(state: DataSecurityUiState): String =
     when (val drive = state.drive) {
         DriveDestinationUi.Loading -> stringResource(R.string.data_security_drive_loading)
-        DriveDestinationUi.NotConnected -> stringResource(R.string.data_security_drive_not_connected)
+        DriveDestinationUi.NotConnected, DriveDestinationUi.Unavailable ->
+            stringResource(R.string.data_security_drive_not_connected)
         is DriveDestinationUi.Connected ->
             if (state.offline) {
                 stringResource(R.string.data_security_drive_paused, drive.email)

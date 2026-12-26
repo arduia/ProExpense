@@ -146,7 +146,7 @@
     <string name="data_security_drive_paused">หยุดชั่วคราวขณะออฟไลน์ · %1$s</string>
     <string name="data_security_drive_loading">กำลังตรวจสอบ…</string>
     <string name="data_security_drive_line">Google Drive: %1$s</string>
-    <string name="data_security_drive_pointer">เชื่อมต่อ Google Drive ที่ เพิ่มเติม → Google Drive Sync โหมดจะเปลี่ยนตามสิ่งที่คุณเชื่อมต่อ</string>
+    <string name="data_security_drive_pointer">เปิดรายการบันทึกที่ เพิ่มเติม → Google Drive โหมดจะเปลี่ยนตามสิ่งที่คุณเก็บไว้ที่นั่น</string>
     <string name="data_security_banner_loading_title">ความปลอดภัยของข้อมูล</string>
     <string name="data_security_banner_offline_desc">ออฟไลน์: หยุดซิงก์คลาวด์ชั่วคราว</string>
 

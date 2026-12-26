@@ -47,7 +47,11 @@ Use a phone with Google Play services and a test account.
 | 8 | Change the name after more than one hour | Saved without a window |
 | 9 | Remove the app's access at myaccount.google.com, then change the name | "Signed in, without a copy"; no window by itself |
 | 10 | Flight mode, change the name, flight mode off | "Couldn’t reach Google Drive", then on again |
-| 11 | More → Your profile → Remove Google account | Profile and expenses unchanged |
-| 12 | More → Google Drive Sync: connect and sync | Works as before (it uses the same sign-in code) |
+| 11 | More → Google Drive → Remove Google account | Signed out in Your profile too; profile and expenses unchanged |
+| 12 | Signed in with the profile only: More → Google Drive, turn Records on | No sign-in window; the first sync starts |
+| 13 | Signed out: More → Google Drive, Continue with both on | One sign-in and one Drive window; both start |
+| 14 | Sync now, and an automatic sync, more than one hour after signing in | Both work without a window |
+| 15 | Remove the app's access at myaccount.google.com, then Sync now | "Drive access is needed"; Allow access opens Google's window, then it syncs |
+| 16 | Decline Drive when turning Records on | Records stay off; the profile copy is unchanged |
 
 Before a release: Google's brand verification for the consent screen, and the privacy policy and Play data-safety form must mention the optional profile copy.

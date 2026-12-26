@@ -63,7 +63,10 @@ class MoreDataSecurityFlowTest {
             single { DisablePinUseCase(get()) }
             single<BudgetRepository> { FakeBudgetRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
-            single { fakeSyncController() }
+            single {
+                com.arduia.expense.testing
+                    .fakeGoogleDrive()
+            }
             single<com.arduia.expense.data.GoogleProfile> {
                 com.arduia.expense.testing
                     .FakeGoogleProfile()

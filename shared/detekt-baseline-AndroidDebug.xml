@@ -199,6 +199,8 @@
     <ID>FunctionNaming:FriendPicker.kt$@Composable fun ProPicturePickerSheet( visible: Boolean, title: String, onClose: () -&gt; Unit, picker: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:FriendPicker.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProPicturePickerPreview()</ID>
     <ID>FunctionNaming:GlitchText.kt$@Composable fun GlitchText( text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, playbackKey: Any? = Unit, )</ID>
+    <ID>FunctionNaming:GoogleSignInButton.kt$@Composable fun ProGoogleSignInButton( signingIn: Boolean, enabled: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:GoogleSignInButton.kt$@Preview( name = "Google button — ready, opening, off", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProGoogleSignInButtonPreview()</ID>
     <ID>FunctionNaming:GradientHeader.kt$@Composable fun ProGradientHeader( modifier: Modifier = Modifier, // Canvas's VBHeader takes a per-screen `pb` (padding-bottom, default 20, e.g. More overrides // to 26) rather than one fixed value — screens with more header content need more room below // it before the sheet starts. Defaults to the plain top-padding value for screens that don't // need extra room (matches the original fixed-padding behavior). bottomPadding: Dp = ProExpenseTheme.dimensions.space16, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:GradientHeader.kt$@Composable fun ProGradientHeaderTitle( title: String, modifier: Modifier = Modifier, eyebrow: String? = null, )</ID>
     <ID>FunctionNaming:GradientHeader.kt$@Composable fun ProSheetSurface( modifier: Modifier = Modifier, overlap: Dp = 14.dp, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
@@ -239,6 +241,9 @@
     <ID>FunctionNaming:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupFlatPreview()</ID>
     <ID>FunctionNaming:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupMixedIncomeExpensePreview()</ID>
     <ID>FunctionNaming:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupMixedRowKindsPreview()</ID>
+    <ID>FunctionNaming:MarkCard.kt$@Composable fun ProMarkCard( mark: ProMark, title: String, line: String, modifier: Modifier = Modifier, trailing: @Composable () -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:MarkCard.kt$@Composable private fun MarkTile(mark: ProMark)</ID>
+    <ID>FunctionNaming:MarkCard.kt$@Preview(name = "Mark card — every mark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProMarkCardPreview()</ID>
     <ID>FunctionNaming:MessageState.kt$@Composable fun ProMessageState( glyph: ProIconGlyph, title: String, body: String, modifier: Modifier = Modifier, primary: ProMessageAction? = null, secondary: ProMessageAction? = null, )</ID>
     <ID>FunctionNaming:MessageState.kt$@Preview(name = "Message only", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProMessageStatePlainPreview()</ID>
     <ID>FunctionNaming:MessageState.kt$@Preview(name = "Message with two actions", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProMessageStatePreview()</ID>
@@ -248,6 +253,8 @@
     <ID>FunctionNaming:MonthGrid.kt$@Preview(name = "Month grid", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun MonthGridPreview()</ID>
     <ID>FunctionNaming:MultilineField.kt$@Composable fun ProMultilineField( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, counter: String, maxLength: Int, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MultilineField.kt$@Preview(name = "Multiline field — empty, filled", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProMultilineFieldPreview()</ID>
+    <ID>FunctionNaming:NoteBox.kt$@Composable fun ProNoteBox( text: String, modifier: Modifier = Modifier, title: String? = null, isCalm: Boolean = false, )</ID>
+    <ID>FunctionNaming:NoteBox.kt$@Preview(name = "Note box — problem, titled, calm", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProNoteBoxPreview()</ID>
     <ID>FunctionNaming:NoticeBanner.kt$@Composable fun NoticeBanner( title: String, body: String, onClick: () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, icon: ProIconGlyph = ProIconGlyph.Fingerprint, dismissContentDescription: String = stringResource(R.string.close), )</ID>
     <ID>FunctionNaming:NoticeBanner.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun NoticeBannerPreview()</ID>
     <ID>FunctionNaming:NumericKeypad.kt$@Composable fun DigitKeypadGrid( onKey: (String) -&gt; Unit, onBackspace: () -&gt; Unit, modifier: Modifier = Modifier, // Currencies without a minor unit (JPY, KRW, VND) take whole amounts only. showDecimalKey: Boolean = true, fitHeight: Boolean = false, enabled: Boolean = true, )</ID>
@@ -762,6 +769,12 @@
     <ID>MagicNumber:EventBudgetCard.kt$10</ID>
     <ID>MagicNumber:GlitchText.kt$0xFF00E5FF</ID>
     <ID>MagicNumber:GlitchText.kt$0xFFFF3B5C</ID>
+    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Dark$0xFF131314</ID>
+    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Dark$0xFF8E918F</ID>
+    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Dark$0xFFE3E3E3</ID>
+    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Light$0xFF1F1F1F</ID>
+    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Light$0xFF747775</ID>
+    <ID>MagicNumber:GoogleSignInButton.kt$GoogleButtonColors.Light$0xFFFFFFFF</ID>
     <ID>MagicNumber:GradientHeader.kt$0.55f</ID>
     <ID>MagicNumber:ListRows.kt$0.05f</ID>
     <ID>MagicNumber:MonthGrid.kt$12</ID>
@@ -906,6 +919,7 @@
     <ID>MatchingDeclarationName:IconTileRow.kt$ProIconTile</ID>
     <ID>MatchingDeclarationName:Icons.kt$ProIconGlyph</ID>
     <ID>MatchingDeclarationName:InfoPill.kt$ProInfoPillTone</ID>
+    <ID>MatchingDeclarationName:MarkCard.kt$ProMark</ID>
     <ID>MatchingDeclarationName:MessageState.kt$ProMessageAction</ID>
     <ID>MatchingDeclarationName:Motion.kt$ProMotion</ID>
     <ID>MatchingDeclarationName:OnboardingIllustrations.kt$OnboardingIllustration</ID>
@@ -986,6 +1000,7 @@
     <ID>UnusedPrivateMember:FlatHeader.kt$@Preview( name = "ProFlatHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProFlatHeaderPreview()</ID>
     <ID>UnusedPrivateMember:FriendAvatarRow.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProFriendAvatarRowPreview()</ID>
     <ID>UnusedPrivateMember:FriendPicker.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProPicturePickerPreview()</ID>
+    <ID>UnusedPrivateMember:GoogleSignInButton.kt$@Preview( name = "Google button — ready, opening, off", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProGoogleSignInButtonPreview()</ID>
     <ID>UnusedPrivateMember:GradientHeader.kt$@Preview( name = "ProGradientHeader — dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 220, showBackground = true, ) @Composable private fun ProGradientHeaderDarkPreview()</ID>
     <ID>UnusedPrivateMember:GradientHeader.kt$@Preview( name = "ProGradientHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 220, showBackground = true, ) @Composable private fun ProGradientHeaderPreview()</ID>
     <ID>UnusedPrivateMember:GradientHeader.kt$@Preview( name = "ProSheetSurface", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 300, showBackground = true, ) @Composable private fun ProSheetSurfacePreview()</ID>
@@ -1002,10 +1017,12 @@
     <ID>UnusedPrivateMember:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupFlatPreview()</ID>
     <ID>UnusedPrivateMember:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupMixedIncomeExpensePreview()</ID>
     <ID>UnusedPrivateMember:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupMixedRowKindsPreview()</ID>
+    <ID>UnusedPrivateMember:MarkCard.kt$@Preview(name = "Mark card — every mark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProMarkCardPreview()</ID>
     <ID>UnusedPrivateMember:MessageState.kt$@Preview(name = "Message only", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProMessageStatePlainPreview()</ID>
     <ID>UnusedPrivateMember:MessageState.kt$@Preview(name = "Message with two actions", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProMessageStatePreview()</ID>
     <ID>UnusedPrivateMember:MonthGrid.kt$@Preview(name = "Month grid", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun MonthGridPreview()</ID>
     <ID>UnusedPrivateMember:MultilineField.kt$@Preview(name = "Multiline field — empty, filled", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProMultilineFieldPreview()</ID>
+    <ID>UnusedPrivateMember:NoteBox.kt$@Preview(name = "Note box — problem, titled, calm", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProNoteBoxPreview()</ID>
     <ID>UnusedPrivateMember:NoticeBanner.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun NoticeBannerPreview()</ID>
     <ID>UnusedPrivateMember:OnboardingIllustrations.kt$@Preview(widthDp = 280, heightDp = 1700, showBackground = true) @Composable private fun OnboardingIllustrationsPreview()</ID>
     <ID>UnusedPrivateMember:OnboardingPageIndicator.kt$@Preview(showBackground = true, widthDp = 120) @Composable private fun OnboardingPageIndicatorPreview()</ID>

@@ -16,6 +16,7 @@ import com.arduia.expense.data.ProfileCopyStatus.RESTORED
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.ProfilePicture
 import com.arduia.expense.feature.sync.DriveApiException
+import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DriveOfflineException
 import com.arduia.expense.feature.sync.DriveSignInExpiredException
 import kotlinx.coroutines.CompletableDeferred
@@ -45,6 +46,7 @@ class GoogleProfileControllerTest {
     private val accounts = FakeAccounts()
     private val phone = FakePhone()
     private val online = MutableStateFlow(true)
+    private lateinit var connection: DriveConnection
     private var photo: ByteArray? = null
     private var photoGate: CompletableDeferred<Unit>? = null
     private val backgroundJobs = mutableListOf<Job>()
@@ -54,11 +56,12 @@ class GoogleProfileControllerTest {
     private fun test(block: suspend TestScope.() -> Unit) = runTest { block() }
 
     /** Runs the controller in its own scope and keeps every state it passes through. */
-    private fun TestScope.controller(
+    private suspend fun TestScope.controller(
         access: FakeAccess = this@GoogleProfileControllerTest.access,
-        use: (GoogleProfileController) -> Unit,
+        use: suspend (GoogleProfileController) -> Unit,
     ) {
         val scope = this + Job() + UnconfinedTestDispatcher(testScheduler)
+        connection = scope.driveConnection(access, accounts, online, phone)
         val photos =
             GooglePhotoSource {
                 photoGate?.await()
@@ -67,9 +70,9 @@ class GoogleProfileControllerTest {
         val controller =
             GoogleProfileController(
                 scope,
-                GoogleServices(access, { folder }, photos, MarkingCipher, accounts),
+                connection,
+                GoogleServices({ folder }, photos, MarkingCipher),
                 LocalProfile(phone, phone),
-                online,
             )
         scope.launch { controller.state.toList(seen) }
         use(controller)
@@ -514,7 +517,7 @@ class GoogleProfileControllerTest {
             phone.finish("Maya", "USD")
             controller {
                 it.signIn(keepCopy = true)
-                it.removeAccount()
+                it.leave(connection::forget)
                 assertEquals(GoogleProfileState.SignedOut(), it.state.value)
                 assertNull(accounts.stored)
                 assertTrue(access.forgotten)
@@ -532,10 +535,67 @@ class GoogleProfileControllerTest {
             folder.listGate = CompletableDeferred()
             controller {
                 it.signIn(keepCopy = true)
-                it.removeAccount()
+                it.leave(connection::forget)
                 folder.listGate?.complete(Unit)
                 assertEquals(GoogleProfileState.SignedOut(), it.state.value)
                 assertEquals(listOf<ProfileCopyStatus>(CHECKING), copies)
+            }
+        }
+
+    // --- One account for the app (REQ-SYNC-2) ---
+
+    @Test
+    fun signInForTheProfile_neverTurnsRecordsOn() =
+        test {
+            controller {
+                it.signIn(keepCopy = true)
+                assertFalse(accounts.stored!!.recordsOn)
+            }
+        }
+
+    @Test
+    fun copyTurnedOff_stopsAtOnce_andKeepsAccountRecordsAndCopy() =
+        test {
+            accounts.stored = StoredGoogleAccount("maya@example.com", "1001", copyOn = true, recordsOn = true, checked = true)
+            phone.finish("Maya", "USD")
+            controller {
+                it.profileSaved()
+                folder.listGate = CompletableDeferred()
+                phone.name = "May"
+                it.profileSaved()
+                it.stopCopy()
+                folder.listGate?.complete(Unit)
+                assertEquals(OFF, it.copyStatus())
+                assertEquals("Maya", savedCopy()?.name)
+                assertFalse(accounts.stored!!.copyOn)
+                assertTrue(accounts.stored!!.recordsOn)
+            }
+        }
+
+    @Test
+    fun permissionDeclined_isStoredAsOff_soTheNextStartSaysOff() =
+        test {
+            access.standing = DriveAccessResult.NotGiven
+            controller {
+                it.signIn(keepCopy = true)
+                assertEquals(NEEDS_PERMISSION, it.copyStatus())
+                assertFalse(accounts.stored!!.copyOn)
+            }
+        }
+
+    @Test
+    fun noConnectionWhenTurningOn_staysOn_andFollowsLater() =
+        test {
+            accounts.stored = StoredGoogleAccount("maya@example.com", "1001", copyOn = false)
+            phone.finish("Maya", "USD")
+            online.value = false
+            controller {
+                it.turnOnCopy()
+                assertEquals(OFFLINE, it.copyStatus())
+                assertTrue(accounts.stored!!.copyOn)
+                online.value = true
+                assertEquals(ON, it.copyStatus())
+                assertEquals("Maya", savedCopy()?.name)
             }
         }
 

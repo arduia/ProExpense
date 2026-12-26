@@ -51,6 +51,9 @@ import com.arduia.expense.feature.notifications.NotificationToggleAction
 import com.arduia.expense.feature.notifications.NotificationsController
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.feature.onboarding.ui.rememberGoogleProfileUi
+import com.arduia.expense.feature.sync.GoogleDriveController
+import com.arduia.expense.feature.sync.GoogleDriveUiState
+import com.arduia.expense.feature.sync.ui.googleDriveRowValue
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
@@ -95,6 +98,7 @@ private fun moreAiRowValue(status: AiModelStatus): String =
 
 private enum class MoreStep {
     Hub,
+    Profile,
     Currency,
     Export,
     Import,
@@ -107,7 +111,6 @@ private enum class MoreStep {
     Theme,
     Language,
     OnDeviceAi,
-    Profile,
 }
 
 @Composable
@@ -151,8 +154,8 @@ fun MoreFlow(
     val disablePin: DisablePinUseCase = koinInject()
     val budgetRepository: BudgetRepository = koinInject()
     val defaultCategoryRepository: DefaultCategoryRepository = koinInject()
-    val syncController: com.arduia.expense.feature.sync.SyncController = koinInject()
-    val syncState by syncController.state.collectAsState()
+    val driveController: GoogleDriveController = koinInject()
+    val drive by driveController.state.collectAsState()
     val connectivity: ConnectivityModeRepository = koinInject()
     val offline by connectivity.offline.collectAsState()
     val googleProfile: GoogleProfile = koinInject()
@@ -167,7 +170,15 @@ fun MoreFlow(
     var step by rememberSaveable { mutableStateOf(MoreStep.Hub) }
     val profile by profileEditor.state.collectAsState()
     // The editor alone says whether Your profile is open: it outlives the PIN lock, this step does not.
-    val shownStep = if (profile.isOpen) MoreStep.Profile else step
+    // Google Drive opened from Your profile lies over it, so back finds the unsaved edits (REQ-SYNC-2 R9).
+    var isDriveOverProfile by rememberSaveable { mutableStateOf(false) }
+    val shownStep =
+        when {
+            !profile.isOpen -> step
+            isDriveOverProfile -> MoreStep.Sync
+            else -> MoreStep.Profile
+        }
+    LaunchedEffect(profile.isOpen) { if (!profile.isOpen) isDriveOverProfile = false }
     BackHandler(enabled = shownStep != MoreStep.Hub) { step = MoreStep.Hub }
     // R6: back from Your profile finds More where it was left.
     val hubScroll = rememberScrollState()
@@ -200,21 +211,14 @@ fun MoreFlow(
     fun showNote(textRes: Int) {
         toast = ProToastData(ProToastKind.Note, context.getString(textRes))
     }
-    val driveDestination =
-        when (val sync = syncState) {
-            com.arduia.expense.feature.sync.SyncUiState.Loading -> DriveDestinationUi.Loading
-            com.arduia.expense.feature.sync.SyncUiState.NotConnected -> DriveDestinationUi.NotConnected
-            is com.arduia.expense.feature.sync.SyncUiState.Connected -> DriveDestinationUi.Connected(sync.email)
-        }
-    val dataSecurity = DataSecurityUiState(offline = offline, drive = driveDestination)
+    val dataSecurity = DataSecurityUiState(offline = offline, drive = drive.asDestination())
     val dataSecurityOfflineFormat = stringResource(R.string.more_data_security_value_offline)
     val dataSecurityRowLabel = stringResource(R.string.more_data_security_row)
     val dataSecurityModeLabel = dataSecurity.mode?.let { dataSecurityModeLabel(it) }
     val dataSecurityRowValue =
         dataSecurityModeLabel?.let { if (offline) dataSecurityOfflineFormat.format(it) else it }
-    val syncRowValue =
-        com.arduia.expense.feature.sync.ui
-            .syncRowSummary(syncState)
+    val syncRowValue = googleDriveRowValue(drive)
+    val hasGoogleDrive = drive != GoogleDriveUiState.Unavailable
     // Mirrors the stored choice synchronously: setEnabled persists in a coroutine that can land after ON_RESUME.
     var notificationsStored by remember { mutableStateOf(notificationsController.isEnabled()) }
 
@@ -362,6 +366,7 @@ fun MoreFlow(
             themeMode,
             languageTag,
             syncRowValue,
+            hasGoogleDrive,
             dataSecurityRowValue,
             dataSecurityRowLabel,
             notificationsOn,
@@ -417,15 +422,12 @@ fun MoreFlow(
                                         kind = MoreSettingKind.Nav,
                                     ),
                                 )
-                            } else if (setting.id == "sync" && aiRowValue != null) {
-                                listOf(
-                                    setting,
-                                    MoreSettingRowUi(
-                                        MORE_AI_ROW_ID,
-                                        ProIconGlyph.Sparkle,
-                                        aiRowLabel,
-                                        value = aiRowValue,
-                                    ),
+                            } else if (setting.id == "sync") {
+                                listOfNotNull(
+                                    setting.takeIf { hasGoogleDrive },
+                                    aiRowValue?.let {
+                                        MoreSettingRowUi(MORE_AI_ROW_ID, ProIconGlyph.Sparkle, aiRowLabel, value = it)
+                                    },
                                 )
                             } else if (setting.id == "pin" && pinEnabled) {
                                 listOf(
@@ -601,6 +603,8 @@ fun MoreFlow(
                         currencyCode = selectedCurrency,
                         actions = profileActions,
                         google = google,
+                        drive = drive,
+                        onOpenDrive = { isDriveOverProfile = true },
                     )
                 MoreStep.Currency ->
                     features.currency.SettingsFlow(
@@ -631,8 +635,8 @@ fun MoreFlow(
                     )
                 MoreStep.OnDeviceAi -> OnDeviceAiRoute(onBack = { step = MoreStep.Hub })
                 MoreStep.Sync ->
-                    features.sync.ConnectFlow(
-                        onBack = { step = MoreStep.Hub },
+                    features.sync.GoogleDrive(
+                        onBack = { if (isDriveOverProfile) isDriveOverProfile = false else step = MoreStep.Hub },
                     )
                 MoreStep.DataSecurity ->
                     MoreDataSecurityScreen(
@@ -768,6 +772,16 @@ fun MoreFlow(
         ProToastHost(toast = toast, onDismiss = { toast = null })
     }
 }
+
+/** "Drive Cloud" means that records are kept there; a profile copy alone is not (REQ-SYNC-2 R13). */
+internal fun GoogleDriveUiState.asDestination(): DriveDestinationUi =
+    when (this) {
+        GoogleDriveUiState.Unavailable -> DriveDestinationUi.Unavailable
+        GoogleDriveUiState.Loading -> DriveDestinationUi.Loading
+        is GoogleDriveUiState.SignedOut -> DriveDestinationUi.NotConnected
+        is GoogleDriveUiState.SignedIn ->
+            if (hasRecordSettings) DriveDestinationUi.Connected(email) else DriveDestinationUi.NotConnected
+    }
 
 /** Change vs. disable choice for an already-enabled PIN (US-AUTH-7). */
 @Composable

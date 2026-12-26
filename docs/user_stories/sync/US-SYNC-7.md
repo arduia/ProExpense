@@ -1,6 +1,6 @@
 # User Story
 
-> **ID:** US-SYNC-7 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive Sync
+> **ID:** US-SYNC-7 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive
 > **Priority:** 🟡 Should · **Status:** ✅ Implemented (REQ-SYNC-1) · **Persona:** 🛒 Amara (Vendor)
 
 ## Title

@@ -56,7 +56,7 @@ account or deletes data.
 
 **Then**
 
-* The Data security row shows **Local** when no cloud is connected, **Drive Cloud** when Google Drive is connected, **Hybrid** when two clouds are connected and **Third-party Cloud** when only a third-party cloud is connected.
+* The Data security row shows **Local** when no cloud is connected, **Drive Cloud** when records are kept in Google Drive (a profile copy alone is still **Local**, REQ-SYNC-2 R13), **Hybrid** when two clouds are connected and **Third-party Cloud** when only a third-party cloud is connected.
 * Until the account has been read the row shows no mode (never "Local" first).
 
 ### Scenario 2 — Online by default

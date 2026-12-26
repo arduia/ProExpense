@@ -16,13 +16,16 @@ private class TokenData(
     override fun observeChangeToken(): Flow<Long> = token
 }
 
-private class CountingControl : AutoSyncControl {
+internal class CountingControl : AutoSyncControl {
     var scheduled = 0
+    val applied = mutableListOf<Boolean>()
 
     override fun apply(
         autoEnabled: Boolean,
         wifiOnly: Boolean,
-    ) = Unit
+    ) {
+        applied += autoEnabled
+    }
 
     override fun scheduleSoon(wifiOnly: Boolean) {
         scheduled++
@@ -35,10 +38,11 @@ class AutoSyncCoordinatorTest {
     private val data = TokenData()
     private val status = FakeStatus().also { it.setAuto(true) }
     private val control = CountingControl()
+    private var recordsOn = true
 
     private fun TestScope.coordinator(connectivity: FakeConnectivity): AutoSyncCoordinator {
-        val engine = SyncEngine(FakeDrive(), data, status, FakeAccount(), connectivity) { 0L }
-        return AutoSyncCoordinator(backgroundScope, data, status, FakeAccount(), engine, control, connectivity) { 0L }
+        val engine = SyncEngine({ FakeDrive() }, data, status, { recordsOn }, connectivity) { 0L }
+        return AutoSyncCoordinator(backgroundScope, data, status, { recordsOn }, engine, control, connectivity) { 0L }
     }
 
     @Test
@@ -70,5 +74,17 @@ class AutoSyncCoordinatorTest {
             data.token.value = 1L
 
             assertEquals(1, control.scheduled)
+        }
+
+    // REQ-SYNC-2 R10: automatic sync belongs to the records.
+    @Test
+    fun recordsOff_queuesNothing() =
+        runTest(UnconfinedTestDispatcher()) {
+            recordsOn = false
+            coordinator(FakeConnectivity(offline = false)).start()
+
+            data.token.value = 1L
+
+            assertEquals(0, control.scheduled)
         }
 }

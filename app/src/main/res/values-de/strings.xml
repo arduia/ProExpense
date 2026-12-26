@@ -252,7 +252,7 @@
     <string name="data_security_drive_paused">Pausiert im Offline-Modus · %1$s</string>
     <string name="data_security_drive_loading">Wird geprüft…</string>
     <string name="data_security_drive_line">Google Drive: %1$s</string>
-    <string name="data_security_drive_pointer">Verbinde Google Drive unter Mehr → Google Drive Sync. Der Modus folgt dem, was du verbindest.</string>
+    <string name="data_security_drive_pointer">Schalte „Records“ unter Mehr → Google Drive ein. Der Modus folgt dem, was du dort aufbewahrst.</string>
     <string name="data_security_banner_loading_title">Datensicherheit</string>
     <string name="data_security_banner_offline_desc">Offline: Cloud-Sync pausiert</string>
 

@@ -21,6 +21,29 @@ class GoogleAccountCodingTest {
         assertEquals(account, KeystoreGoogleAccountStore.decode(KeystoreGoogleAccountStore.encode(account)))
     }
 
+    // REQ-SYNC-2 R14: five flags are an account from before records had one of their own.
+    @Test
+    fun accountOfAnEarlierVersion_isReadAsNotConverted_andStaysSoUntilDecided() {
+        val old = KeystoreGoogleAccountStore.decode("1001\n11001\nmaya@example.com")
+        val expected =
+            StoredGoogleAccount(
+                email = "maya@example.com",
+                id = "1001",
+                copyOn = true,
+                checked = true,
+                choices = ProfileChoices(picture = true),
+                converted = false,
+            )
+        assertEquals(expected, old)
+        assertEquals(old, KeystoreGoogleAccountStore.decode(KeystoreGoogleAccountStore.encode(expected)))
+    }
+
+    @Test
+    fun recordsOn_isStored() {
+        val account = StoredGoogleAccount("maya@example.com", "1001", copyOn = false, recordsOn = true)
+        assertEquals(account, KeystoreGoogleAccountStore.decode(KeystoreGoogleAccountStore.encode(account)))
+    }
+
     @Test
     fun anythingElse_isNoAccount() {
         assertNull(KeystoreGoogleAccountStore.decode(""))

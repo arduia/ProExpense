@@ -146,7 +146,7 @@
     <string name="data_security_drive_paused">အော့ဖ်လိုင်းတွင် ခေတ္တရပ်ထားသည် · %1$s</string>
     <string name="data_security_drive_loading">စစ်ဆေးနေသည်…</string>
     <string name="data_security_drive_line">Google Drive: %1$s</string>
-    <string name="data_security_drive_pointer">နောက်ထပ် → Google Drive Sync တွင် Google Drive ကို ချိတ်ဆက်ပါ။ မုဒ်သည် သင်ချိတ်ဆက်သည့်အရာအတိုင်း ပြောင်းလဲသည်။</string>
+    <string name="data_security_drive_pointer">နောက်ထပ် → Google Drive တွင် မှတ်တမ်းများကို ဖွင့်ပါ။ မုဒ်သည် ထိုနေရာတွင် သင်ထားသည့်အရာအတိုင်း ပြောင်းလဲသည်။</string>
     <string name="data_security_banner_loading_title">ဒေတာ လုံခြုံရေး</string>
     <string name="data_security_banner_offline_desc">အော့ဖ်လိုင်း: ကလောဒ် ထပ်တူပြုမှု ရပ်ထားသည်</string>
 

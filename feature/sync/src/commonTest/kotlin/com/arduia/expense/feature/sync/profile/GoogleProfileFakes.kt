@@ -5,17 +5,23 @@ import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.ProfilePicture
+import com.arduia.expense.feature.sync.AccountConversion
+import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DriveRemoteDataSource
+import com.arduia.expense.feature.sync.LegacyConnection
 import com.arduia.expense.feature.sync.RemoteFile
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 internal class FakeAccess(
     override val available: Boolean = true,
 ) : GoogleAccess {
     var identity: IdentityResult = IdentityResult.Success(MAYA)
     var identityGate: CompletableDeferred<Unit>? = null
+    var askGate: CompletableDeferred<Unit>? = null
     var grants = ArrayDeque<DriveAccessResult>()
     var standing: DriveAccessResult = DriveAccessResult.Granted("token")
     val asked = mutableListOf<Boolean>()
@@ -30,6 +36,7 @@ internal class FakeAccess(
     override suspend fun identify(): IdentityResult {
         identifyCalls++
         identityGate?.await()
+        if (answersLater) delay(1)
         return identity
     }
 
@@ -39,6 +46,7 @@ internal class FakeAccess(
     ): DriveAccessResult {
         asked += mayAsk
         emails += email
+        askGate?.await()
         if (answersLater) delay(1)
         return grants.removeFirstOrNull() ?: standing
     }
@@ -63,6 +71,7 @@ internal class FakeFolder : DriveRemoteDataSource {
     var listGate: CompletableDeferred<Unit>? = null
     val listErrors = ArrayDeque<Throwable>()
     var uploadError: Throwable? = null
+    var beforeUpload: () -> Throwable? = { uploadError }
 
     override suspend fun listFiles(): Result<List<RemoteFile>> {
         requests++
@@ -78,7 +87,7 @@ internal class FakeFolder : DriveRemoteDataSource {
         existingFileId: String?,
         bytes: ByteArray,
     ): Result<RemoteFile> {
-        uploadError?.let { return Result.Error("upload", it) }
+        beforeUpload()?.let { return Result.Error("upload", it) }
         uploads += name
         files[name] = bytes
         return Result.Success(RemoteFile("id-$name", name))
@@ -109,9 +118,13 @@ internal object MarkingCipher : ProfileCipher {
 internal class FakeAccounts(
     var stored: StoredGoogleAccount? = null,
 ) : GoogleAccountStore {
-    override suspend fun read(): StoredGoogleAccount? = stored
-
+    var readGate: CompletableDeferred<Unit>? = null
     var writeFails = false
+
+    override suspend fun read(): StoredGoogleAccount? {
+        readGate?.await()
+        return stored
+    }
 
     override suspend fun write(account: StoredGoogleAccount): Result<Unit> {
         if (writeFails) return Result.Error("write")
@@ -173,3 +186,34 @@ internal class FakePhone(
         return Result.Success(Unit)
     }
 }
+
+/** Record sync's connection of an earlier version. */
+internal class FakeLegacy(
+    var stored: String? = null,
+) : LegacyConnection {
+    var readFails = false
+    var clears = 0
+
+    override suspend fun email(): Result<String?> = if (readFails) Result.Error("read") else Result.Success(stored)
+
+    override suspend fun clear() {
+        clears++
+        stored = null
+    }
+}
+
+internal fun CoroutineScope.driveConnection(
+    access: FakeAccess,
+    accounts: FakeAccounts,
+    online: StateFlow<Boolean> = MutableStateFlow(true),
+    phone: FakePhone = FakePhone(setUp = true),
+    legacy: FakeLegacy = FakeLegacy(),
+    onRecordsDropped: () -> Unit = {},
+) = DriveConnection(
+    scope = this,
+    access = access,
+    accounts = accounts,
+    online = online,
+    conversion = AccountConversion(accounts, legacy, onRecordsDropped),
+    isSetUp = LocalProfile(phone, phone)::isSetUp,
+)

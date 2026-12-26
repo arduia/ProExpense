@@ -80,4 +80,14 @@
     <string name="friend_field_clear_cd">သူငယ်ချင်းကို ဖယ်ပါ</string>
     <string name="fold_card_open">ဖွင့်ထားသည်</string>
     <string name="fold_card_folded">ခေါက်ထားသည်</string>
+
+    <!-- Google sign-in: the button Google prescribes and every way it can end -->
+    <string name="google_closed">ဝင်ခြင်း မပြီးသေးပါ။ ဘာမျှ မပြောင်းလဲပါ။</string>
+    <string name="google_unreachable">Google သို့ ချိတ်ဆက်၍ မရပါ။ ဘာမျှ မပြောင်းလဲပါ။ အင်တာနက် သို့မဟုတ် VPN ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="google_no_account">ဤဖုန်းတွင် Google အကောင့် မတွေ့ပါ။ ဖုန်း ဆက်တင်တွင် အကောင့် ထည့်ပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="google_play_services">ဤဖုန်းတွင် Google ဖြင့် ဝင်၍ မရသေးပါ။ Google Play services ကို အပ်ဒိတ်လုပ်ပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="google_not_kept">သင် ဝင်ပြီးပါပြီ၊ သို့သော် ဤဖုန်းက မသိမ်းနိုင်ပါ။ ဘာမျှ မပြောင်းလဲပါ။ ထပ်ကြိုးစားပါ။</string>
+    <string name="google_sign_in_failed">ဝင်၍ မရပါ။ ဘာမျှ မပြောင်းလဲပါ။ အင်တာနက် သို့မဟုတ် VPN ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="google_continue">Google ဖြင့် ဆက်လုပ်ရန်</string>
+    <string name="google_opening">Google ကို ဖွင့်နေသည်…</string>
 </resources>

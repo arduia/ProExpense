@@ -73,7 +73,7 @@ Everything stays optional: the app has no account of its own, and setup works wi
 
 ### Scenario 9 — Remove the account
 
-**Given** I am signed in, **When** I confirm "Remove Google account", **Then** the account is forgotten and my profile, expenses and Drive file stay.
+**Given** I am signed in, **When** I confirm "Remove Google account" on the Google Drive screen (More, or the card in Your profile), **Then** the account is forgotten and my profile, expenses and Drive file stay.
 
 ### Scenario 10 — A copy I cannot use
 

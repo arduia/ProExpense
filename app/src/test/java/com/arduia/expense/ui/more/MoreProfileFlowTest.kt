@@ -131,27 +131,6 @@ class MoreProfileFlowTest {
         google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.OFF)
         rule.waitForIdle()
         rule.onNodeWithTag("google-sign-in").assertDoesNotExist()
-        tapText("Turn on")
-        assertEquals(1, google.turnedOn)
-    }
-
-    // REQ-ONB-2 C14 (R14): removing asks first; back and Cancel change nothing.
-    @Test
-    fun removingTheAccount_asksFirst() {
-        google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON)
-        show()
-        openProfile()
-        rule.onNodeWithTag("google-remove").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        rule.onNodeWithText("Remove Google account?").assertIsDisplayed()
-        systemBack()
-        rule.onNodeWithText("Remove Google account?").assertDoesNotExist()
-        assertTrue(google.state.value is GoogleProfileState.SignedIn)
-
-        rule.onNodeWithTag("google-remove").performSemanticsAction(SemanticsActions.OnClick)
-        tapText("Remove account")
-        rule.waitForIdle()
-        assertEquals(GoogleProfileState.SignedOut(), google.state.value)
-        assertEquals("Maya", repo.name)
     }
 
     // REQ-ONB-2 C10 (R8): a saved change reaches the copy, with what the user changed.
