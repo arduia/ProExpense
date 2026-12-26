@@ -88,11 +88,15 @@ data class StoredGoogleAccount(
     val email: String,
     val id: String,
     val copyOn: Boolean,
+    /** Records are kept in Drive too. The user turns this on, never a sign-in for the profile (REQ-SYNC-2 R4). */
+    val recordsOn: Boolean = false,
     /** Drive was read once for this account. Until then nothing in Drive is replaced. */
     val checked: Boolean = false,
     /** The phone has something the copy does not have yet. */
     val pending: Boolean = false,
     val choices: ProfileChoices = ProfileChoices(),
+    /** False while a record connection of an earlier version may still have to be taken over (REQ-SYNC-2 R14). */
+    val converted: Boolean = true,
 )
 
 interface GoogleAccountStore {

@@ -6,6 +6,10 @@ import com.arduia.expense.data.FoundProfile
 import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.domain.ProfilePicture
+import com.arduia.expense.feature.loan.photo.PickedPhoto
+import com.arduia.expense.shared.CropFrame
+import com.arduia.expense.shared.CropSquare
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,9 +29,15 @@ import org.junit.Test
 /** REQ-MORE-3 R3–R7: the rules of the profile draft, and every state between an action and its result. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileEditorTest {
-    private val image = mockk<ImageBitmap>()
+    private val image =
+        mockk<ImageBitmap> {
+            every { width } returns 300
+            every { height } returns 400
+        }
     private val jpeg = byteArrayOf(1, 2, 3)
     private val repo = FakeProfileRepository()
+
+    private fun photo(cut: suspend (CropSquare) -> PhotoResult = { PhotoResult.Ready(jpeg) }) = PickedPhoto(image, cut)
 
     private val ProfileEditor.now get() = state.value
 
@@ -169,16 +179,101 @@ class ProfileEditorTest {
     fun theOldPictureStays_whileAPhotoIsPrepared() =
         check { editor, seen ->
             editor.pickAvatar(4)
-            val read = CompletableDeferred<PhotoResult>()
+            val read = CompletableDeferred<PickedPhoto?>()
             editor.photoPicked { read.await() }
             assertTrue(editor.now.processing)
             assertFalse(editor.now.canSave)
-            read.complete(PhotoResult.Ready(jpeg))
+            read.complete(photo())
+            assertEquals(4, editor.now.picture.avatarIndex)
+            editor.useCrop()
 
             assertSame(image, editor.now.picture.photo)
-            assertTrue(seen.filter { it.processing }.all { it.picture.avatarIndex == 4 })
+            assertTrue(seen.filter { it.processing || it.crop != null }.all { it.picture.avatarIndex == 4 })
             editor.save {}
             assertArrayEquals(jpeg, (repo.picture.value as ProfilePicture.Photo).jpeg)
+        }
+
+    // C15 (R7): the square starts as large as it can, and exactly the chosen part is cut.
+    @Test
+    fun c15_theChosenPart_becomesThePicture_onlyWhenItIsUsed() =
+        check { editor, seen ->
+            var cut: CropSquare? = null
+            val gate = CompletableDeferred<PhotoResult>()
+            editor.openPicker()
+            editor.photoPicked {
+                photo {
+                    cut = it
+                    gate.await()
+                }
+            }
+            val whole = CropFrame(image.height / image.width.toFloat()).largest()
+            assertEquals(whole, editor.now.crop?.square)
+            val part = CropSquare(0.1f, 0.2f, 0.5f)
+            editor.cropChanged(part)
+            editor.useCrop()
+            editor.useCrop()
+            editor.cropChanged(whole)
+            editor.closeCrop()
+            assertEquals(part, editor.now.crop?.square)
+            assertTrue(editor.now.crop!!.busy)
+
+            gate.complete(PhotoResult.Ready(jpeg))
+            assertEquals(part, cut)
+            assertNull(editor.now.crop)
+            assertFalse(editor.now.pickerOpen)
+            assertTrue(editor.now.chosen.picture)
+            assertTrue(seen.none { it.photoRefused })
+        }
+
+    // C16 (R7): back from the crop is back to the sheet, with nothing changed.
+    @Test
+    fun c16_leavingTheCrop_changesNothing() =
+        check { editor, _ ->
+            editor.pickAvatar(4)
+            editor.openPicker()
+            editor.photoPicked { photo() }
+            editor.closeCrop()
+            assertNull(editor.now.crop)
+            assertTrue(editor.now.pickerOpen)
+            assertEquals(4, editor.now.picture.avatarIndex)
+            editor.useCrop()
+            assertEquals(4, editor.now.picture.avatarIndex)
+        }
+
+    // C17 (R2): with Google the name is locked until the pencil; leaving locks it again.
+    @Test
+    fun c17_theName_opensOnPurpose_andIsLockedAgainNextTime() =
+        check { editor, _ ->
+            assertFalse(editor.now.isNameLocked(signedIn = false))
+            assertTrue(editor.now.isNameLocked(signedIn = true))
+            editor.unlockName()
+            assertFalse(editor.now.isNameLocked(signedIn = true))
+            editor.setName("")
+            assertFalse(editor.now.isNameLocked(signedIn = true))
+            editor.close()
+            editor.open("Maya")
+            assertEquals("Maya", editor.now.name)
+            assertTrue(editor.now.isNameLocked(signedIn = true))
+        }
+
+    // REQ-ONB-2 R6a: during setup only a name that came from Google is locked; typing is never interrupted.
+    @Test
+    fun duringSetup_onlyANameFromGoogle_isLocked() =
+        check { editor, seen ->
+            editor.open("")
+            assertFalse(editor.now.isNameLocked(signedIn = true))
+            editor.suggest(FoundProfile(name = "Maya"))
+            assertTrue(editor.now.isNameLocked(signedIn = true))
+            editor.unlockName()
+            editor.suggest(FoundProfile(name = "Maya T"))
+            assertEquals("Maya", editor.now.name)
+
+            editor.open("")
+            val typedFrom = seen.size
+            editor.setName("A")
+            editor.suggest(FoundProfile(name = "Maya"))
+            editor.setName("An")
+            assertTrue(seen.drop(typedFrom).none { it.isNameLocked(signedIn = true) })
         }
 
     // C9 (R7): an unreadable photo changes nothing and says why in the open sheet.
@@ -187,21 +282,28 @@ class ProfileEditorTest {
         check { editor, _ ->
             editor.pickAvatar(4)
             editor.openPicker()
-            editor.photoPicked { PhotoResult.Refused }
+            editor.photoPicked { null }
             assertEquals(4, editor.now.picture.avatarIndex)
             assertTrue(editor.now.pickerOpen && editor.now.photoRefused)
 
-            editor.photoPicked { PhotoResult.Ready(byteArrayOf()) }
-            assertTrue(editor.now.photoRefused)
+            listOf(PhotoResult.Refused, PhotoResult.Ready(byteArrayOf())).forEach { result ->
+                editor.openPicker()
+                editor.photoPicked { photo { result } }
+                assertFalse(editor.now.photoRefused)
+                editor.useCrop()
+                assertNull(editor.now.crop)
+                assertTrue(editor.now.pickerOpen && editor.now.photoRefused)
+                assertEquals(4, editor.now.picture.avatarIndex)
+            }
         }
 
     @Test
     fun aLatePhoto_doesNotReplaceANewerChoice() =
         check { editor, _ ->
-            val read = CompletableDeferred<PhotoResult>()
+            val read = CompletableDeferred<PickedPhoto?>()
             editor.photoPicked { read.await() }
             editor.pickAvatar(7)
-            read.complete(PhotoResult.Ready(jpeg))
+            read.complete(photo())
             assertEquals(7, editor.now.picture.avatarIndex)
             assertFalse(editor.now.processing)
         }
@@ -248,7 +350,8 @@ class ProfileEditorTest {
             assertEquals("Lin", restored.now.name)
             assertEquals(4, restored.now.picture.avatarIndex)
 
-            editor.photoPicked { PhotoResult.Ready(jpeg) }
+            editor.photoPicked { photo() }
+            editor.useCrop()
             val afterPhoto = saver.restore(with(saver) { scope.save(editor) }!!)!!
             assertNull(afterPhoto.now.draftPicture)
             assertEquals("Lin", afterPhoto.now.name)
@@ -295,10 +398,12 @@ class ProfileEditorTest {
     fun aSuggestion_duringPhotoPreparation_doesNotFlashIn() =
         check { editor, seen ->
             editor.open("")
-            val read = CompletableDeferred<PhotoResult>()
+            val read = CompletableDeferred<PickedPhoto?>()
             editor.photoPicked { read.await() }
             editor.suggest(FoundProfile(picture = ProfilePicture.Avatar(7)))
-            read.complete(PhotoResult.Ready(jpeg))
+            read.complete(photo())
+            editor.suggest(FoundProfile(picture = ProfilePicture.Avatar(7)))
+            editor.useCrop()
             assertTrue(seen.none { it.picture.avatarIndex == 7 })
             assertTrue((editor.draftPicture() as ProfilePicture.Photo).jpeg.contentEquals(jpeg))
         }
@@ -308,7 +413,8 @@ class ProfileEditorTest {
         check { editor, _ ->
             editor.open("")
             editor.setName("Ana")
-            editor.photoPicked { PhotoResult.Ready(jpeg) }
+            editor.photoPicked { photo() }
+            editor.useCrop()
             val saver = ProfileEditor.saver { ProfileEditor(this, repo, { image }, it) }
             val scope = SaverScope { true }
             val restored = saver.restore(with(saver) { scope.save(editor) }!!)!!

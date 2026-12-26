@@ -1,6 +1,6 @@
 # REQ-MORE-1 — More: switches first, tool grid, preferences, and its sub-screens
 
-> **Service:** `app` (More) · **Screens:** 13 More (hub, Currency, Language, Theme, Google Drive Sync, Import picked, Clear data) · **Priority:** 🔴 Must
+> **Service:** `app` (More) · **Screens:** 13 More (hub, Currency, Language, Theme, Google Drive, Import picked, Clear data) · **Priority:** 🔴 Must
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review
 > **Builds on:** US-MORE-1…4, REQ-NOTIF-1/2 (Notifications toggle), US-AUTH-1/6 (PIN), US-SYNC-1…7, US-IE-1/2
 > **Amended by REQ-UI-6:** a saved monthly budget is changed in two steps (Q4).
@@ -19,7 +19,7 @@ on the device unless sync is turned on. Each preference and tool opens a focused
 - Switch rows: PIN lock (opens PIN setup/verify), Google Drive sync (opens the Sync screen, not a bare
   switch), Notifications (REQ-NOTIF-1 toggle).
 - Tool tiles and their destinations; preference rows showing the current value.
-- Sub-screens: Currency, Language, Theme, Google Drive Sync, Import (file picked), Clear data.
+- Sub-screens: Currency, Language, Theme, Google Drive, Import (file picked), Clear data.
 
 **Out of scope**
 - Sync engine behaviour (US-SYNC-1…7), PIN internals (REQ-AUTH-1), notification delivery (REQ-NOTIF-1/2).
@@ -44,7 +44,7 @@ on the device unless sync is turned on. Each preference and tool opens a focused
 | R8 | Currency screen: searchable list, current currency checked, Save disabled until the selection changes; copy states it is the home currency applied to all entries. Saving changes the display currency only — stored amounts are not converted *(Q2)*. |
 | R9 | Language screen lists the available languages with native name and English name; Save applies the language to all screens without altering data. |
 | R10 | Theme screen offers Light, Dark, System (each with its description); System follows the phone; Save applies immediately and persists. |
-| R11 | Google Drive Sync screen: states the opt-in and privacy model, and shows account email, last-sync time ("Never synced yet" before the first sync), **Sync now** and **Disconnect** (US-SYNC-1/6). |
+| R11 | Google Drive screen: states the opt-in and privacy model, and shows account email, last-sync time ("Never synced yet" before the first sync), **Sync now** and **Disconnect** (US-SYNC-1/6). *Changed by [REQ-SYNC-2](../sync/REQ-SYNC-2.md): the screen is "Google Drive", with profile and records.* |
 | R12 | Import screen: after a file is chosen show its name and "N records found" and the action "Import N records"; the file is read on-device only; **Choose another file** replaces the selection (US-IE-2). |
 | R13 | Clear data: a confirmation screen listing what is removed (records, categories, events, loans, splits), stating it cannot be undone, offering **Export a backup** first, **Delete all data** (destructive) and **Cancel** (US-MORE-4). |
 | R14 | Every sub-screen has a back affordance returning to More with the hub's scroll position kept. |

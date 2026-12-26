@@ -29,7 +29,9 @@ interface SyncDataRepository {
 
 enum class SyncFailureKind {
     OFFLINE,
-    SIGN_IN_EXPIRED,
+
+    /** Google gives no permission without asking the user (REQ-SYNC-2 R7). */
+    ACCESS_NEEDED,
     DRIVE_ERROR,
     UNREADABLE,
     NEWER_VERSION,
@@ -37,8 +39,8 @@ enum class SyncFailureKind {
 
 /** Persisted result and settings of Drive sync, shown on the sync screen and the More row (R8, R9, R13). */
 data class SyncStatus(
-    val autoEnabled: Boolean = false,
-    val wifiOnly: Boolean = true,
+    val autoEnabled: Boolean = true,
+    val wifiOnly: Boolean = false,
     val lastSuccessAtEpochMillis: Long? = null,
     val lastSent: Int = 0,
     val lastReceived: Int = 0,
@@ -65,6 +67,9 @@ interface SyncStatusRepository {
         atEpochMillis: Long,
     )
 
-    /** Forgets the last result and the automatic switch — used on disconnect (R13). */
+    /** Forgets the last result and the settings — used when the account is removed (R13). */
     fun reset()
+
+    /** Someone who already syncs keeps the settings they saw, also those that were never changed (R14). */
+    fun keepEarlierDefaults()
 }

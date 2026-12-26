@@ -37,11 +37,14 @@ import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.feature.onboarding.R
 import com.arduia.expense.ui.design.CurrencyOption
 import com.arduia.expense.ui.design.CurrencyPickerContent
+import com.arduia.expense.ui.design.PictureCropActions
+import com.arduia.expense.ui.design.PictureCropUi
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProPictureCropHost
 import com.arduia.expense.ui.design.ProPicturePicker
 import com.arduia.expense.ui.design.ProPicturePickerSheet
 import com.arduia.expense.ui.design.ProSectionHeader
@@ -67,12 +70,14 @@ data class ProfileSetupPicture(
     val processing: Boolean = false,
     val pickerOpen: Boolean = false,
     val refused: Boolean = false,
+    val crop: PictureCropUi? = null,
 ) {
     val isEmpty: Boolean get() = avatarIndex == null && photo == null
 }
 
 data class ProfileSetupState(
     val name: String = "",
+    val nameLocked: Boolean = false,
     val picture: ProfileSetupPicture = ProfileSetupPicture(),
     val google: GoogleProfileUi = GoogleProfileUi(),
     val selectedCurrencyCode: String = "USD",
@@ -90,6 +95,8 @@ class ProfileSetupActions(
     val onPickPhoto: () -> Unit = {},
     val onPickAvatar: (Int) -> Unit = {},
     val onRemovePicture: () -> Unit = {},
+    val onEditName: () -> Unit = {},
+    val crop: PictureCropActions = PictureCropActions(),
     val onCurrencySelected: (String) -> Unit = {},
     val onOpenCurrencySheet: () -> Unit = {},
     val onCloseCurrencySheet: () -> Unit = {},
@@ -161,6 +168,8 @@ fun ProfileSetupScreenContent(
                         value = state.name,
                         onValueChange = actions.onNameChange,
                         placeholder = stringResource(R.string.profile_name_hint_optional),
+                        locked = state.nameLocked,
+                        onUnlock = actions.onEditName,
                     )
                 }
 
@@ -194,6 +203,7 @@ fun ProfileSetupScreenContent(
         CurrencySheet(state, actions, currencyOptions)
         PictureSheet(state, actions)
         GoogleProfileSheet(state.google)
+        ProPictureCropHost(state.picture.crop, actions.crop)
     }
 }
 
@@ -380,8 +390,11 @@ private fun MoreCurrenciesButton(
     }
 }
 
-private fun previewSignedIn(copy: ProfileCopyStatus): GoogleProfileUi {
-    val state = GoogleProfileState.SignedIn("maya@example.com", copy)
+private fun previewSignedIn(
+    copy: ProfileCopyStatus,
+    records: ProfileCopyStatus = copy,
+): GoogleProfileUi {
+    val state = GoogleProfileState.SignedIn("maya@example.com", copy, records)
     return GoogleProfileUi(state)
 }
 
@@ -432,14 +445,16 @@ private fun ProfileSetupCheckingPreview() =
     ProfileSetupPreviewHost(ProfileSetupState(name = "Maya", google = previewSignedIn(ProfileCopyStatus.CHECKING)))
 
 @Preview(
-    name = "Profile setup — profile found",
+    name = "Profile setup — data is back",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
     showBackground = true,
 )
 @Composable
 private fun ProfileSetupRestoredPreview() =
-    ProfileSetupPreviewHost(ProfileSetupState(name = "Maya", google = previewSignedIn(ProfileCopyStatus.RESTORED)))
+    ProfileSetupPreviewHost(
+        ProfileSetupState(name = "Maya", nameLocked = true, google = previewSignedIn(ProfileCopyStatus.RESTORED)),
+    )
 
 @Preview(
     name = "Profile setup — no Drive access",
@@ -472,3 +487,15 @@ private fun ProfileSetupPicturePreview() {
 )
 @Composable
 private fun ProfileSetupCurrencySheetPreview() = ProfileSetupPreviewHost(ProfileSetupState(showCurrencySheet = true))
+
+@Preview(
+    name = "Profile setup — records coming back",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun ProfileSetupRecordsPreview() {
+    val google = previewSignedIn(ProfileCopyStatus.RESTORED, records = ProfileCopyStatus.CHECKING)
+    ProfileSetupPreviewHost(ProfileSetupState(name = "Maya", nameLocked = true, google = google))
+}

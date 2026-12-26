@@ -16,7 +16,9 @@ import com.arduia.expense.feature.notifications.PushRegistration
 import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
+import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.testing.FakeGoogleProfile
+import com.arduia.expense.testing.fakeGoogleDrive
 import io.mockk.mockk
 import org.koin.dsl.module
 
@@ -25,6 +27,7 @@ internal fun moreFlowTestModule(
     profile: ProfileRepository = FakeProfileRepository(),
     google: GoogleProfile = FakeGoogleProfile(),
     budget: BudgetRepository = FakeBudgetRepository(),
+    drive: GoogleDriveController = fakeGoogleDrive(),
 ) = module {
     single<ProfileRepository> { profile }
     single<CurrencyRepository> { FakeCurrencyRepository() }
@@ -35,7 +38,7 @@ internal fun moreFlowTestModule(
     single { DisablePinUseCase(get()) }
     single<BudgetRepository> { budget }
     single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
-    single { fakeSyncController() }
+    single { drive }
     single<GoogleProfile> { google }
     single<com.arduia.expense.data.ConnectivityModeRepository> { fakeConnectivity }
     single {

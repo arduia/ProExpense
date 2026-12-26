@@ -83,4 +83,31 @@
     <string name="friend_field_clear_cd">Clear friend</string>
     <string name="fold_card_open">Open</string>
     <string name="fold_card_folded">Folded</string>
+
+    <!-- Google sign-in: the button Google prescribes and every way it can end -->
+    <string name="google_closed">Sign-in wasn’t finished. Nothing was changed.</string>
+    <string name="google_unreachable">Couldn’t reach Google. Nothing was changed. Check your internet or VPN, then try again.</string>
+    <string name="google_no_account">No Google account was found on this phone. Add one in the phone’s settings, then try again.</string>
+    <string name="google_play_services">Google sign-in isn’t working on this phone right now. Update Google Play services, then try again.</string>
+    <string name="google_not_kept">You signed in, but this phone couldn’t keep it. Nothing was changed. Please try again.</string>
+    <string name="google_sign_in_failed">Couldn’t sign in. Nothing was changed. Check your internet or VPN, then try again.</string>
+    <string name="google_continue">Continue with Google</string>
+    <string name="google_opening">Opening Google…</string>
+    <string name="profile_name_edit">Edit your name</string>
+    <string name="picture_crop_title">Crop your picture</string>
+    <string name="picture_crop_hint">Drag the square to move it. Drag a corner to resize it.</string>
+    <string name="picture_crop_use">Use this picture</string>
+    <string name="picture_crop_busy">Preparing…</string>
+    <string name="picture_crop_spoken">Your photo, with a square around the part to keep</string>
+    <string name="picture_crop_spoken_state">The square is %1$d%% of its largest size, %2$d%% from the left and %3$d%% from the top</string>
+    <string name="picture_crop_left">Move left</string>
+    <string name="picture_crop_right">Move right</string>
+    <string name="picture_crop_up">Move up</string>
+    <string name="picture_crop_down">Move down</string>
+    <string name="picture_crop_smaller">Make smaller</string>
+    <string name="picture_crop_larger">Make larger</string>
+    <string name="drive_item_profile">Profile</string>
+    <string name="drive_item_profile_line">Name, picture, home currency</string>
+    <string name="drive_item_records">Records</string>
+    <string name="drive_item_records_line">Expenses, friends and plans</string>
 </resources>

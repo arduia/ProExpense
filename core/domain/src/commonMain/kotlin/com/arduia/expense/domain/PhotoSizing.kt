@@ -1,5 +1,7 @@
 package com.arduia.expense.domain
 
+import com.arduia.expense.shared.CropSquare
+
 /** The centred square and the output edge for a picked photo (REQ-PRD-3 R10). */
 data class PhotoCrop(
     val left: Int,
@@ -33,5 +35,9 @@ sealed interface PhotoResult {
 
 /** Turns picked image bytes into a small square JPEG; implemented per platform. */
 interface PhotoProcessor {
-    suspend fun squareJpeg(bytes: ByteArray): PhotoResult
+    /** Without a [square] the largest one in the middle is taken. */
+    suspend fun squareJpeg(
+        bytes: ByteArray,
+        square: CropSquare? = null,
+    ): PhotoResult
 }

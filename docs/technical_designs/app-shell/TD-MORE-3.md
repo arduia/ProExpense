@@ -345,3 +345,23 @@ Early option A code kept outside the branch is reused where it fits, after revie
 - The greeting has no two-line cap: at 200% font the longest name needs three lines, and the page scrolls.
 - Leaving the More tab with the page open (a tapped notification) drops the edits, as back does (`ProfileInTheWholeAppTest`, on the real app shell).
 - The state tests sit in `ProfileEditorTest` and `MoreProfileFlowTest`; storage in `ProfilePictureStorageTest`. The lock and unreadable-photo cases are part of `MoreProfileFlowTest`, not separate files.
+
+## Second review: locked name and picture crop
+
+| Part | How |
+|------|-----|
+| Locked name | `ProfileEditorState.isNameLocked(signedIn)`: signed in, a name is there, and it was neither typed nor opened. `ProfileNameField(locked, onUnlock)` draws both forms in the same box, so nothing moves |
+| Rules of the square | `CropFrame` and `CropSquare` in `shared` (`commonMain`): moves, resizes and scales in photo widths; inside, square, at least 25% of the width |
+| Crop page | `ProPictureCropHost` in `ui/design`, placed last on both screens so back reaches it first; the corners opt out of the system back swipe |
+| Opening a photo | `AndroidPhotoProcessor.openPickedPhoto` reads the file once, turns it the right way up and gives a preview (`PickedPhoto`) |
+| Cutting | from the original, not the preview, by one matrix (rotation, cut, scale to at most 512 px); never enlarged; at most 16 megapixels are decoded |
+| Lock and rotation | the crop is part of `ProfileEditor`, above the PIN gate. It is not written to disk: after Android ends the app the photo is chosen again, as before |
+
+| Before | Trigger | While settling | After | Never shown |
+|--------|---------|----------------|-------|-------------|
+| Picture sheet | photo chosen | old picture, ring | crop page | the new photo as the picture |
+| Crop page | Use this picture | preparing | page with the new picture | the old picture without a ring; the sheet |
+| Crop page | back | — | picture sheet, old picture | the photo as the picture |
+| Name locked | pencil | — | field open, cursor at the end | an empty field |
+
+Proven by `CropFrameTest`, `PhotoCuttingTest`, `PictureCropGestureTest`, `ProfileEditorTest`, `MoreProfileFlowTest` and `MoreProfileScreenshotTest`. Friends keep the automatic middle crop.

@@ -2,11 +2,11 @@ package com.arduia.expense.feature.sync.entry
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.arduia.expense.feature.sync.ui.SyncConnectFlow
+import com.arduia.expense.feature.sync.ui.GoogleDriveFlow
 
 interface SyncFeatureEntry {
     @Composable
-    fun ConnectFlow(
+    fun GoogleDrive(
         onBack: () -> Unit,
         modifier: Modifier = Modifier,
     )
@@ -14,11 +14,11 @@ interface SyncFeatureEntry {
 
 internal class SyncFeatureEntryImpl : SyncFeatureEntry {
     @Composable
-    override fun ConnectFlow(
+    override fun GoogleDrive(
         onBack: () -> Unit,
         modifier: Modifier,
     ) {
-        SyncConnectFlow(onBack = onBack, modifier = modifier)
+        GoogleDriveFlow(onBack = onBack, modifier = modifier)
     }
 }
 

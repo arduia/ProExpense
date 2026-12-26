@@ -14,6 +14,9 @@ class DriveOfflineException(
 
 class DriveSignInExpiredException : Exception("Drive sign-in expired")
 
+/** Google gives no permission without asking the user (REQ-SYNC-2 R7). */
+class DriveAccessNeededException : Exception("Drive access needed")
+
 class DriveApiException(
     val status: Int,
 ) : Exception("Drive answered $status")

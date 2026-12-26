@@ -14,14 +14,7 @@ class AppMetaSyncRepository(
             SyncAccountState(
                 isConnected = snapshot.syncConnected,
                 connectedAccountEmail = snapshot.syncAccountEmail,
-                lastSyncAtEpochMillis = snapshot.syncLastSyncedAt,
             )
-        }
-
-    override suspend fun setConnected(accountEmail: String): Result<Unit> =
-        catchingResult {
-            store.update { it.copy(syncConnected = true, syncAccountEmail = accountEmail) }
-            Unit
         }
 
     // Disconnect only clears connection state — never touches finance_record/tombstone rows or
@@ -31,12 +24,6 @@ class AppMetaSyncRepository(
             store.update {
                 it.copy(syncConnected = false, syncAccountEmail = null, syncLastSyncedAt = null)
             }
-            Unit
-        }
-
-    override suspend fun setLastSyncAt(epochMillis: Long): Result<Unit> =
-        catchingResult {
-            store.update { it.copy(syncLastSyncedAt = epochMillis) }
             Unit
         }
 }

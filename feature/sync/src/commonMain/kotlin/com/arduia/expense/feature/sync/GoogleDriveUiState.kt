@@ -1,0 +1,176 @@
+package com.arduia.expense.feature.sync
+
+import com.arduia.expense.data.GoogleSignInProblem
+import com.arduia.expense.data.ProfileCopyStatus
+import com.arduia.expense.data.SyncFailureKind
+import com.arduia.expense.data.SyncStatus
+import com.arduia.expense.feature.sync.profile.copyStatusOf
+
+/** What the state line of the profile or the records says; one cause has one line for both (REQ-SYNC-2 R8). */
+enum class DriveLine {
+    NONE,
+    DONE,
+    NOT_YET,
+    ASKING,
+    WORKING,
+    ACCESS_NEEDED,
+    NO_CONNECTION,
+    REFUSED,
+    NEWER_APP,
+    UNREADABLE,
+    PAUSED,
+    ;
+
+    val isBusy: Boolean get() = this == ASKING || this == WORKING
+}
+
+data class DriveItem(
+    val on: Boolean,
+    val line: DriveLine,
+)
+
+/** The last sync that worked; it stays on screen while a new one runs or fails. */
+data class LastSync(
+    val atEpochMillis: Long,
+    val sent: Int,
+    val received: Int,
+    val isFirst: Boolean,
+)
+
+/** The one source for the Google Drive screen, the More row, Your profile's card and Data security. */
+sealed interface GoogleDriveUiState {
+    /** No Google on this phone or in this build: Google Drive is not mentioned anywhere (R12). */
+    data object Unavailable : GoogleDriveUiState
+
+    /** Not read yet, so neither "signed out" nor "off" may be shown (R15). */
+    data object Loading : GoogleDriveUiState
+
+    data class SignedOut(
+        val signingIn: Boolean = false,
+        val problem: GoogleSignInProblem? = null,
+    ) : GoogleDriveUiState
+
+    data class SignedIn(
+        val email: String,
+        val profile: DriveItem,
+        val records: DriveItem,
+        /** Records are kept in Drive, so their settings are shown. Not yet true while permission is asked for. */
+        val hasRecordSettings: Boolean = records.on,
+        val accessNeeded: Boolean = false,
+        val lastSync: LastSync? = null,
+        val autoEnabled: Boolean = true,
+        val wifiOnly: Boolean = false,
+        val offline: Boolean = false,
+    ) : GoogleDriveUiState {
+        val isAsking: Boolean get() = profile.line == DriveLine.ASKING || records.line == DriveLine.ASKING
+        val isWorking: Boolean get() = profile.line == DriveLine.WORKING || records.line == DriveLine.WORKING
+        val isOn: Boolean get() = profile.on || records.on
+    }
+}
+
+/** What the user's last tap is doing, while the stored choice does not say it yet. */
+internal enum class DriveStep { NONE, ASKING, STARTING, STOPPING }
+
+internal data class DriveSteps(
+    val profile: DriveStep = DriveStep.NONE,
+    val records: DriveStep = DriveStep.NONE,
+    /** Shown while the account is being removed, so it never appears with everything off. */
+    val frozen: GoogleDriveUiState.SignedIn? = null,
+)
+
+internal data class SyncNow(
+    val status: SyncStatus,
+    val isRunning: Boolean,
+    val offline: Boolean,
+)
+
+internal fun googleDriveUiState(
+    connection: DriveConnectionState,
+    copy: ProfileCopyStatus?,
+    steps: DriveSteps,
+    sync: SyncNow,
+): GoogleDriveUiState =
+    when (connection) {
+        DriveConnectionState.Unavailable -> GoogleDriveUiState.Unavailable
+        DriveConnectionState.Loading -> GoogleDriveUiState.Loading
+        is DriveConnectionState.SignedOut -> GoogleDriveUiState.SignedOut(connection.signingIn, connection.problem)
+        is DriveConnectionState.SignedIn -> steps.frozen ?: signedIn(connection, copy, steps, sync)
+    }
+
+private fun signedIn(
+    connection: DriveConnectionState.SignedIn,
+    copy: ProfileCopyStatus?,
+    steps: DriveSteps,
+    sync: SyncNow,
+): GoogleDriveUiState.SignedIn {
+    val account = connection.account
+    val profileSettled = profileLine(copyStatusOf(account, copy))
+    val recordsSettled = recordsLine(sync.status)
+    val recordsNow = if (sync.isRunning) DriveLine.WORKING else recordsSettled
+    val profile = item(account.copyOn, steps.profile, profileSettled, sync.offline)
+    val records = item(account.recordsOn, steps.records, recordsNow, sync.offline)
+    return GoogleDriveUiState.SignedIn(
+        email = account.email,
+        profile = profile,
+        records = records,
+        hasRecordSettings = records.on && account.recordsOn,
+        // Stays while Google is asked, because the answer may be no.
+        accessNeeded =
+            needsAccess(profile, account.copyOn, profileSettled) ||
+                needsAccess(records, account.recordsOn, recordsSettled),
+        lastSync =
+            sync.status.lastSuccessAtEpochMillis?.let {
+                LastSync(it, sync.status.lastSent, sync.status.lastReceived, sync.status.lastWasFirstSync)
+            },
+        autoEnabled = sync.status.autoEnabled,
+        wifiOnly = sync.status.wifiOnly,
+        offline = sync.offline,
+    )
+}
+
+private fun needsAccess(
+    item: DriveItem,
+    isStored: Boolean,
+    settled: DriveLine,
+): Boolean {
+    val isStillAsked = item.line == DriveLine.ACCESS_NEEDED || item.line == DriveLine.ASKING
+    return isStored && settled == DriveLine.ACCESS_NEEDED && isStillAsked
+}
+
+private fun item(
+    isStored: Boolean,
+    step: DriveStep,
+    settled: DriveLine,
+    offline: Boolean,
+): DriveItem {
+    val line =
+        when {
+            step == DriveStep.ASKING -> DriveLine.ASKING
+            step == DriveStep.STARTING || settled == DriveLine.WORKING -> DriveLine.WORKING
+            offline -> DriveLine.PAUSED
+            else -> settled
+        }
+    val isOn = step != DriveStep.STOPPING && (isStored || step != DriveStep.NONE)
+    return DriveItem(isOn, if (isOn) line else DriveLine.NONE)
+}
+
+private fun profileLine(copy: ProfileCopyStatus): DriveLine =
+    when (copy) {
+        ProfileCopyStatus.ON, ProfileCopyStatus.RESTORED -> DriveLine.DONE
+        // Off here means that turning on has only just been stored.
+        ProfileCopyStatus.CHECKING, ProfileCopyStatus.OFF -> DriveLine.WORKING
+        ProfileCopyStatus.NEEDS_PERMISSION -> DriveLine.ACCESS_NEEDED
+        ProfileCopyStatus.OFFLINE -> DriveLine.NO_CONNECTION
+        ProfileCopyStatus.FAILED -> DriveLine.REFUSED
+        ProfileCopyStatus.NEWER_VERSION -> DriveLine.NEWER_APP
+    }
+
+private fun recordsLine(status: SyncStatus): DriveLine =
+    when (status.lastFailure) {
+        SyncFailureKind.OFFLINE -> DriveLine.NO_CONNECTION
+        SyncFailureKind.ACCESS_NEEDED -> DriveLine.ACCESS_NEEDED
+        SyncFailureKind.DRIVE_ERROR -> DriveLine.REFUSED
+        SyncFailureKind.UNREADABLE -> DriveLine.UNREADABLE
+        SyncFailureKind.NEWER_VERSION -> DriveLine.NEWER_APP
+        null -> if (status.lastSuccessAtEpochMillis == null) DriveLine.NOT_YET else DriveLine.DONE
+    }

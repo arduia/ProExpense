@@ -88,6 +88,21 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("no Implementation column", out)
 
+    def test_a_second_table_without_the_column_does_not_unmap_the_first(self):
+        text = spec_md([ROW]).replace("## Behavior", "### More states\n\n| Other | Light |\n|---|---|\n| Old | - |\n\n## Behavior")
+        root = repo({"design-system-spec/screens/30-thing.md": text, **IMAGES, **BASELINE})
+        code, out = run(root, "--require", "30-thing.md")
+        self.assertEqual(code, 0, out)
+
+    def test_a_missing_baseline_in_a_second_table_is_found(self):
+        head = "| State | Requirement | Light | Dark | Implementation |\n|---|---|---|---|---|\n"
+        row = ROW.replace("| Detail |", "| Detail | R1 |").replace(".detail`", ".gone`")
+        text = spec_md([ROW]).replace("## Behavior", f"### More states\n\n{head}{row}\n\n## Behavior")
+        root = repo({"design-system-spec/screens/30-thing.md": text, **IMAGES, **BASELINE})
+        code, out = run(root)
+        self.assertEqual(code, 1)
+        self.assertIn("ThingScreenshotTest.gone", out)
+
     def test_the_compare_page_puts_each_mockup_beside_its_baseline(self):
         root = repo({"design-system-spec/screens/30-thing.md": spec_md([ROW]), **IMAGES, **BASELINE})
         page = root / "build" / "compare"

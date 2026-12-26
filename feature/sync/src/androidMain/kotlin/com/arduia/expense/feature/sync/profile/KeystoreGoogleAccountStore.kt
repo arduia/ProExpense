@@ -10,7 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.security.GeneralSecurityException
 
-/** The signed-in account, sealed with a Keystore key. No token is ever stored for the profile copy. */
+/** The signed-in account, sealed with a Keystore key. No token is ever stored. */
 class KeystoreGoogleAccountStore(
     context: Context,
     private val box: KeystoreBox = KeystoreBox(KEY_ALIAS),
@@ -49,26 +49,32 @@ class KeystoreGoogleAccountStore(
         const val PREFS_NAME = "proexpense_google_profile"
         const val KEY_ALIAS = "proexpense_google_profile_wrap"
         const val KEY_ACCOUNT = "account"
-        private const val FLAGS = 5
+
+        /** Before REQ-SYNC-2 there was no flag for the records. */
+        private const val FLAGS_UNCONVERTED = 5
+        private const val FLAGS = 6
         private const val LINES = 3
 
         fun encode(account: StoredGoogleAccount): String {
             val choices = account.choices
-            val flags = listOf(account.copyOn, account.checked, account.pending, choices.name, choices.picture)
+            val profile = listOf(account.copyOn, account.checked, account.pending, choices.name, choices.picture)
+            val flags = if (account.converted) profile + account.recordsOn else profile
             return listOf(account.id, flags.joinToString("") { if (it) "1" else "0" }, account.email).joinToString("\n")
         }
 
         fun decode(text: String): StoredGoogleAccount? {
             val lines = text.split("\n")
             val flags = lines.getOrNull(1)?.map { it == '1' }
-            return if (lines.size == LINES && flags?.size == FLAGS) {
+            return if (lines.size == LINES && (flags?.size == FLAGS || flags?.size == FLAGS_UNCONVERTED)) {
                 StoredGoogleAccount(
                     email = lines[2],
                     id = lines[0],
                     copyOn = flags[0],
+                    recordsOn = flags.size == FLAGS && flags.last(),
                     checked = flags[1],
                     pending = flags[2],
                     choices = ProfileChoices(name = flags[3], picture = flags[4]),
+                    converted = flags.size == FLAGS,
                 )
             } else {
                 null

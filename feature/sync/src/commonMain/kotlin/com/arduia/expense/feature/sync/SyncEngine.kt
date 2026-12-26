@@ -1,15 +1,25 @@
 package com.arduia.expense.feature.sync
 
 import com.arduia.expense.data.ConnectivityModeRepository
+import com.arduia.expense.data.MergeReport
 import com.arduia.expense.data.Result
-import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncDataRepository
 import com.arduia.expense.data.SyncFailureKind
 import com.arduia.expense.data.SyncStatusRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 enum class SyncTrigger { MANUAL, AUTO }
 
@@ -29,19 +39,20 @@ sealed interface SyncOutcome {
         val kind: SyncFailureKind,
     ) : SyncOutcome
 
-    /** Another sync was already running; nothing was started. */
+    /** Records are off, the app is offline, or another sync is running; also a sync that was stopped. */
     data object Skipped : SyncOutcome
 }
 
 /**
  * REQ-SYNC-1: one sync = pull the Drive copy, merge it per record, then upload only the files whose
  * text changed, `format.json` last. A newer remote format stops the run before anything changes (R6).
+ * Nothing runs unless records are on (REQ-SYNC-2 R10); [remote] is opened anew for every run.
  */
 class SyncEngine(
-    private val remote: DriveRemoteDataSource,
+    private val remote: () -> DriveRemoteDataSource,
     private val data: SyncDataRepository,
     private val status: SyncStatusRepository,
-    private val account: SyncAccountRepository,
+    private val isOn: suspend () -> Boolean,
     private val connectivity: ConnectivityModeRepository,
     private val now: () -> Long,
 ) {
@@ -49,35 +60,57 @@ class SyncEngine(
     private val mutablePhase = MutableStateFlow<SyncPhase>(SyncPhase.Idle)
     val phase: StateFlow<SyncPhase> = mutablePhase.asStateFlow()
 
+    private val running = MutableStateFlow<Deferred<SyncOutcome>?>(null)
+
     suspend fun sync(): SyncOutcome {
         // Master offline switch: nothing starts, nothing is recorded as a failure.
-        if (connectivity.offline.value) return SyncOutcome.Skipped
-        if (!lock.tryLock()) return SyncOutcome.Skipped
-        mutablePhase.value = SyncPhase.Running
+        val mayStart = !connectivity.offline.value && isOn()
+        if (!mayStart || !lock.tryLock()) return SyncOutcome.Skipped
         return try {
-            val outcome = run()
-            when (outcome) {
-                is SyncOutcome.Done -> {
-                    status.recordSuccess(outcome.sent, outcome.received, now())
-                    account.setLastSyncAt(now())
-                }
-                is SyncOutcome.Failed -> status.recordFailure(outcome.kind, now())
-                SyncOutcome.Skipped -> Unit
-            }
-            outcome
+            mutablePhase.value = SyncPhase.Running
+            stoppable().also(::record)
         } finally {
+            running.value = null
             mutablePhase.value = SyncPhase.Idle
             lock.unlock()
         }
     }
 
-    private suspend fun run(): SyncOutcome {
+    /** Ends a running sync and waits for it. Call it after records were turned off, so none starts again. */
+    suspend fun stop() {
+        running.value?.cancel()
+        lock.withLock { }
+    }
+
+    private suspend fun stoppable(): SyncOutcome =
+        coroutineScope {
+            val run = async(start = CoroutineStart.LAZY) { run(remote()) }
+            running.value = run
+            // Asked again: stop() may have come before there was a run to cancel.
+            if (!isOn()) run.cancel()
+            try {
+                run.await()
+            } catch (_: CancellationException) {
+                ensureActive()
+                SyncOutcome.Skipped
+            }
+        }
+
+    private fun record(outcome: SyncOutcome) {
+        when (outcome) {
+            is SyncOutcome.Done -> status.recordSuccess(outcome.sent, outcome.received, now())
+            is SyncOutcome.Failed -> status.recordFailure(outcome.kind, now())
+            SyncOutcome.Skipped -> Unit
+        }
+    }
+
+    private suspend fun run(remote: DriveRemoteDataSource): SyncOutcome {
         val remoteFiles =
             when (val listed = remote.listFiles()) {
                 is Result.Error -> return SyncOutcome.Failed(listed.kind())
                 is Result.Success -> listed.data.associateBy { it.name }
             }
-        val version = remoteFiles[FORMAT_FILE]?.let { readVersion(it) } ?: 1
+        val version = remoteFiles[FORMAT_FILE]?.let { readVersion(remote, it) } ?: 1
         if (version == UNREADABLE_VERSION) return SyncOutcome.Failed(SyncFailureKind.UNREADABLE)
         if (version > FORMAT_VERSION) return SyncOutcome.Failed(SyncFailureKind.NEWER_VERSION)
 
@@ -90,7 +123,7 @@ class SyncEngine(
             }
         }
         val report =
-            when (val merged = data.mergeRemote(remoteText)) {
+            when (val merged = mergeWhole(remoteText)) {
                 is Result.Error -> return SyncOutcome.Failed(SyncFailureKind.UNREADABLE)
                 is Result.Success -> merged.data
             }
@@ -111,7 +144,17 @@ class SyncEngine(
         return SyncOutcome.Done(sent = report.toSend, received = report.received)
     }
 
-    private suspend fun readVersion(file: RemoteFile): Int =
+    /** Rows are applied one by one, so a stop waits until all of them are in. */
+    private suspend fun mergeWhole(files: Map<String, String>): Result<MergeReport> {
+        val merged = withContext(NonCancellable) { data.mergeRemote(files) }
+        currentCoroutineContext().ensureActive()
+        return merged
+    }
+
+    private suspend fun readVersion(
+        remote: DriveRemoteDataSource,
+        file: RemoteFile,
+    ): Int =
         when (val bytes = remote.download(file.id)) {
             is Result.Error -> UNREADABLE_VERSION
             is Result.Success ->
@@ -125,7 +168,7 @@ class SyncEngine(
     private fun Result.Error.kind(): SyncFailureKind =
         when (cause) {
             is DriveOfflineException -> SyncFailureKind.OFFLINE
-            is DriveSignInExpiredException -> SyncFailureKind.SIGN_IN_EXPIRED
+            is DriveAccessNeededException -> SyncFailureKind.ACCESS_NEEDED
             else -> SyncFailureKind.DRIVE_ERROR
         }
 

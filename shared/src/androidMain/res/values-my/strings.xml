@@ -80,4 +80,31 @@
     <string name="friend_field_clear_cd">သူငယ်ချင်းကို ဖယ်ပါ</string>
     <string name="fold_card_open">ဖွင့်ထားသည်</string>
     <string name="fold_card_folded">ခေါက်ထားသည်</string>
+
+    <!-- Google sign-in: the button Google prescribes and every way it can end -->
+    <string name="google_closed">ဝင်ခြင်း မပြီးသေးပါ။ ဘာမျှ မပြောင်းလဲပါ။</string>
+    <string name="google_unreachable">Google သို့ ချိတ်ဆက်၍ မရပါ။ ဘာမျှ မပြောင်းလဲပါ။ အင်တာနက် သို့မဟုတ် VPN ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="google_no_account">ဤဖုန်းတွင် Google အကောင့် မတွေ့ပါ။ ဖုန်း ဆက်တင်တွင် အကောင့် ထည့်ပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="google_play_services">ဤဖုန်းတွင် Google ဖြင့် ဝင်၍ မရသေးပါ။ Google Play services ကို အပ်ဒိတ်လုပ်ပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="google_not_kept">သင် ဝင်ပြီးပါပြီ၊ သို့သော် ဤဖုန်းက မသိမ်းနိုင်ပါ။ ဘာမျှ မပြောင်းလဲပါ။ ထပ်ကြိုးစားပါ။</string>
+    <string name="google_sign_in_failed">ဝင်၍ မရပါ။ ဘာမျှ မပြောင်းလဲပါ။ အင်တာနက် သို့မဟုတ် VPN ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="google_continue">Google ဖြင့် ဆက်လုပ်ရန်</string>
+    <string name="google_opening">Google ကို ဖွင့်နေသည်…</string>
+    <string name="profile_name_edit">သင့်အမည်ကို ပြင်ရန်</string>
+    <string name="picture_crop_title">သင့်ပုံကို ဖြတ်ယူရန်</string>
+    <string name="picture_crop_hint">လေးထောင့်ကွက်ကို ဆွဲ၍ ရွှေ့ပါ။ ထောင့်ကို ဆွဲ၍ အရွယ်အစား ပြောင်းပါ။</string>
+    <string name="picture_crop_use">ဤပုံကို သုံးမည်</string>
+    <string name="picture_crop_busy">ပြင်ဆင်နေသည်…</string>
+    <string name="picture_crop_spoken">သင့်ဓာတ်ပုံနှင့် သုံးမည့်အပိုင်းကို ဝိုင်းထားသော လေးထောင့်ကွက်</string>
+    <string name="picture_crop_spoken_state">လေးထောင့်ကွက်သည် အကြီးဆုံးအရွယ်၏ %1$d%%၊ ဘယ်ဘက်မှ %2$d%%၊ အပေါ်မှ %3$d%% တွင် ရှိသည်</string>
+    <string name="picture_crop_left">ဘယ်ဘက်သို့ ရွှေ့ရန်</string>
+    <string name="picture_crop_right">ညာဘက်သို့ ရွှေ့ရန်</string>
+    <string name="picture_crop_up">အပေါ်သို့ ရွှေ့ရန်</string>
+    <string name="picture_crop_down">အောက်သို့ ရွှေ့ရန်</string>
+    <string name="picture_crop_smaller">သေးစေရန်</string>
+    <string name="picture_crop_larger">ကြီးစေရန်</string>
+    <string name="drive_item_profile">ပရိုဖိုင်</string>
+    <string name="drive_item_profile_line">အမည်၊ ပုံ၊ အခြေခံငွေကြေး</string>
+    <string name="drive_item_records">မှတ်တမ်းများ</string>
+    <string name="drive_item_records_line">အသုံးစရိတ်၊ သူငယ်ချင်းနှင့် အစီအစဉ်များ</string>
 </resources>

@@ -1,0 +1,1277 @@
+{
+  "title": "One Google Drive connection for the profile and the records",
+  "summary": "The app had two separate Google connections: one for the copy of your profile and one for syncing records. You signed in twice, could end up with two accounts, and record sync stopped working about an hour after connecting. Now there is one account, one permission and one Google Drive screen, with a switch for the profile and one for the records. First launch offers the same two switches, so a new phone gets everything back by itself. Your name can no longer be changed by a slip, and you choose the part of a photo to use.",
+  "overview": {
+    "not_included": "What the files in Drive contain, how they are merged and when they are uploaded. Those stay exactly as they were and are reviewed in the next step.",
+    "key_points": [
+      "Sign in once, at first launch or on the Google Drive screen, and it serves both the profile and the records.",
+      "At first launch the Profile and Records switches are both visible and on. Nothing is sent before Continue with Google, and Start tracking does not wait for the records.",
+      "New record connections sync automatically, on Wi-Fi and mobile data. People who already sync keep their settings.",
+      "With Google connected, your name is locked. A pencil opens it in place.",
+      "A chosen photo opens a crop page: move and resize a square, then use that part.",
+      "Sync keeps working after an hour: the app asks Google quietly for a fresh permission at each sync and no longer stores one.",
+      "If Google takes the permission back, the app says \"Drive access is needed\" and opens Google's window only after you tap Allow access.",
+      "One \"Remove Google account\" turns everything off. Your data and the files already in Drive stay."
+    ],
+    "risks": [
+      "Bringing records back also sends the ones on this phone, because record sync works both ways. A first sync may use mobile data.",
+      "Users who had connected only record sync have to sign in once after the update, because the old connection did not store which Google account it was.",
+      "The Thai and Burmese texts have not been read by a native speaker."
+    ],
+    "checked": "All automatic checks ran in the build environment, including turned and mirrored photos and dragging the crop square. Google's real sign-in windows, a sync more than one hour after signing in, access taken back, and photos from a real camera need a phone; the steps are in docs/google_sign_in.md (1 to 18)."
+  },
+  "impact": [
+    "Data security in More now says \"Drive Cloud\" only when records are on. A profile copy alone counts as \"Local\".",
+    "Without Google services or a client ID, More, Your profile and Data security no longer mention Google Drive.",
+    "The Google button, the card with a mark and the note box moved to shared components, so first launch and the Drive screen draw the same ones.",
+    "Friends' pictures still use the automatic middle crop, but run through the same rewritten photo code."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "The Google Drive screen is behind the PIN from both ways in, and the same screen comes back after unlocking (tested in the whole app)."
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "The Drive token is no longer written to the phone, and one stored by an earlier version is deleted. The account and the two choices stay in the encrypted account store. The original photo is never stored, only the cropped part."
+    },
+    "network": {
+      "status": "ok",
+      "note": "Same Drive scope (drive.appdata) and same files. Records can now be turned on at first launch: the switch is visible, on by default, and nothing is sent before Continue with Google. A rejected token is renewed once per run."
+    },
+    "permissions": {
+      "status": "ok",
+      "note": "No new Android permission. Google's window opens only after a tap, never from an automatic sync."
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "No address, name, token, photo or record is logged."
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-SYNC-2",
+        "title": "One Google Drive connection for the profile and the records",
+        "change": "added",
+        "source": "docs/product_requirements/sync/REQ-SYNC-2.md"
+      },
+      {
+        "id": "REQ-MORE-3",
+        "title": "Your profile: locked name and picture crop",
+        "change": "updated",
+        "source": "docs/product_requirements/app-shell/REQ-MORE-3.md"
+      },
+      {
+        "id": "REQ-ONB-2",
+        "title": "Google at first launch: records too, locked name, crop",
+        "change": "updated",
+        "source": "docs/product_requirements/onboarding/REQ-ONB-2.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-SYNC-2 / C1",
+        "scenario": "Signed in at first launch with records off, then opens Google Drive",
+        "verifies": "Records stay off when their switch was off",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.signInForTheProfile_neverTurnsRecordsOn",
+          "MoreFlowBackTest.driveCloud_meansThatRecordsAreKept"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C2",
+        "scenario": "Turns records on while signed in",
+        "verifies": "The first sync starts without a second sign-in and the profile is untouched",
+        "status": "pass",
+        "tests": [
+          "GoogleDriveControllerTest.recordsOn_startsTheFirstSync_withoutASignIn_andWithoutTouchingTheProfile"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C3",
+        "scenario": "Signs in with both on",
+        "verifies": "One sign-in and one Google window serve both; the screen never shows both off on the way",
+        "status": "pass",
+        "tests": [
+          "GoogleDriveControllerTest.signInWithBoth_isOneSignIn_oneWindow_andNeverBothOff"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C4",
+        "scenario": "Sync more than an hour after signing in",
+        "verifies": "Every sync uses the token Google gives at that moment, without a window",
+        "status": "pass",
+        "tests": [
+          "RenewingDriveRemoteTest.everySync_usesTheTokenGoogleGivesNow_withoutAWindow"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C5",
+        "scenario": "Drive rejects the token once",
+        "verifies": "The token is renewed once and the sync completes",
+        "status": "pass",
+        "tests": [
+          "RenewingDriveRemoteTest.rejectedToken_isRenewedOnce_andTheSyncCompletes",
+          "RenewingDriveRemoteTest.rejectionDuringTheUpload_repeatsOnlyThatFile"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C6",
+        "scenario": "Drive rejects the renewed token too",
+        "verifies": "The sync ends with one message instead of a loop",
+        "status": "pass",
+        "tests": [
+          "RenewingDriveRemoteTest.renewedTokenRejectedToo_endsTheSync_asADriveProblem"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C7",
+        "scenario": "Access taken back in the Google account",
+        "verifies": "It is said without a window; allowing it syncs again",
+        "status": "pass",
+        "tests": [
+          "GoogleDriveControllerTest.accessTakenBack_isSaidWithoutAWindow_andAllowingItSyncs",
+          "RenewingDriveRemoteTest.accessTakenBack_isAccessNeeded_withoutAWindow",
+          "GoogleProfileControllerTest.permissionTakenBackLater_isNoticedOnTheNextSave_withoutAScreen"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C8",
+        "scenario": "Declines Drive access for records",
+        "verifies": "Records go back to off; the account and the profile stay as they were",
+        "status": "pass",
+        "tests": [
+          "GoogleDriveControllerTest.recordsDeclined_goesBackToOff_andTheProfileIsUntouched",
+          "GoogleDriveFlowTest.aDeclinedPermission_saysWhatStaysOnThisPhone"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C9",
+        "scenario": "Turns records off while syncing",
+        "verifies": "It is off at once, no record is lost and nothing more is sent",
+        "status": "pass",
+        "tests": [
+          "GoogleDriveControllerTest.recordsOffWhileSyncing_isOffAtOnce_withoutAFailure",
+          "SyncEngineTest.stopDuringTheMerge_waitsForAllRecords_andSendsNothing"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C10",
+        "scenario": "Removes the account; back and the PIN lock",
+        "verifies": "Both stop, the account and Google's hint are forgotten, and back always leads where the user came from",
+        "status": "pass",
+        "tests": [
+          "GoogleDriveControllerTest.remove_stopsBoth_andNeverShowsTheAddressWithEverythingOff",
+          "DriveConnectionTest.forget_clearsAccountAndGooglesHint",
+          "MoreFlowBackTest.fromYourProfile_backKeepsTheEdits",
+          "ProfileInTheWholeAppTest.googleDriveOverTheProfile_isBehindTheLock_andBackStillLeadsToTheEdits",
+          "ProfileInTheWholeAppTest.googleDriveFromMore_isBehindTheLock_andBackLeadsToMore"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C11",
+        "scenario": "A problem with the records only",
+        "verifies": "The profile keeps its own state",
+        "status": "pass",
+        "tests": [
+          "GoogleDriveControllerTest.aProblemWithTheRecords_isNotAProblemWithTheProfile"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C12",
+        "scenario": "No Google services or client ID",
+        "verifies": "Nothing in More, Your profile or Data security mentions Google Drive",
+        "status": "pass",
+        "tests": [
+          "MoreFlowBackTest.withoutGoogle_moreDoesNotMentionIt",
+          "MoreFlowBackTest.withoutGoogle_theAiRowStays",
+          "DriveConnectionTest.withoutGoogle_isUnavailable_andTouchesNothing"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C13",
+        "scenario": "Only the profile copy is on",
+        "verifies": "Data security says Local",
+        "status": "pass",
+        "tests": [
+          "MoreFlowBackTest.driveCloud_meansThatRecordsAreKept"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C14",
+        "scenario": "Earlier version, same address in both",
+        "verifies": "Both choices are kept without a sign-in",
+        "status": "pass",
+        "tests": [
+          "DriveConnectionTest.sameAddressInBoth_keepsBothChoices"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C15",
+        "scenario": "Earlier version, two different accounts",
+        "verifies": "The profile's account stays and records are off",
+        "status": "pass",
+        "tests": [
+          "DriveConnectionTest.anotherAddress_keepsTheProfileAccount_withRecordsOff"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C16",
+        "scenario": "Earlier version, record sync only",
+        "verifies": "Signed out with records off, never half connected",
+        "status": "pass",
+        "tests": [
+          "DriveConnectionTest.onlyRecordsConnected_isSignedOut",
+          "DriveConnectionTest.interruptedConversion_neverTurnsRecordsOnLater"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C17",
+        "scenario": "Opens Google Drive",
+        "verifies": "Nothing is shown until the real state is known",
+        "status": "pass",
+        "tests": [
+          "GoogleDriveControllerTest.opening_isLoading_thenTheRealState",
+          "GoogleDriveFlowTest.notReadYet_showsNeitherSignedOutNorOff"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C18",
+        "scenario": "Offline switch on",
+        "verifies": "Both are paused and both choices are kept",
+        "status": "pass",
+        "tests": [
+          "GoogleDriveControllerTest.offlineSwitch_pausesBoth_andTheStateBeforeComesBack"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C19",
+        "scenario": "The same files in Drive as before",
+        "verifies": "The same files are uploaded in the same order, and an unchanged phone uploads nothing",
+        "status": "pass",
+        "tests": [
+          "SyncEngineTest.firstSync_uploadsFilesThenFormatJson",
+          "SyncEngineTest.repeatSync_uploadsNothing",
+          "SyncEngineTest.changedFile_isTheOnlyUpload"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C20",
+        "scenario": "First launch with both switches on",
+        "verifies": "One sign-in brings back profile and records; the card never says so too early",
+        "status": "pass",
+        "tests": [
+          "GoogleSetupTest.both_comeBack_withOneWindow_andNothingIsSaidToBeBackTooEarly",
+          "GoogleSetupInTheWholeAppTest.signingIn_fillsTheProfile_andStartSavesIt"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C21",
+        "scenario": "First launch with both switches off",
+        "verifies": "Only name and photo are filled in; Drive is not contacted",
+        "status": "pass",
+        "tests": [
+          "GoogleSetupTest.nothingChosen_onlyFillsTheProfile"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C22",
+        "scenario": "The records do not come back",
+        "verifies": "The profile stays and trying again repeats only the records",
+        "status": "pass",
+        "tests": [
+          "GoogleSetupTest.recordsThatFail_leaveTheProfileAlone_andCanBeTriedAgain"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C23",
+        "scenario": "Records turned on for the first time",
+        "verifies": "Automatic sync is on, on any network",
+        "status": "pass",
+        "tests": [
+          "GoogleDriveControllerTest.aNewConnection_syncsAutomatically_onAnyNetwork",
+          "KeyValueSyncStatusRepositoryTest.aNewConnection_syncsAutomatically_onAnyNetwork"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C24",
+        "scenario": "Records off and on again",
+        "verifies": "The choice for automatic sync is kept; nothing syncs while records are off",
+        "status": "pass",
+        "tests": [
+          "GoogleDriveControllerTest.automaticSyncTurnedOff_staysOff_whenRecordsComeBackOn",
+          "AutoSyncCoordinatorTest.recordsOff_queuesNothing"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / C25",
+        "scenario": "Updating the app",
+        "verifies": "People who already sync keep their settings",
+        "status": "pass",
+        "tests": [
+          "KeyValueSyncStatusRepositoryTest.someoneWhoAlreadySyncs_keepsTheEarlierDefaults",
+          "KeyValueSyncStatusRepositoryTest.someoneWhoAlreadySyncs_keepsTheirOwnChoices"
+        ]
+      },
+      {
+        "id": "REQ-SYNC-2 / Phone",
+        "scenario": "Real Google windows, sync after an hour, access taken back",
+        "verifies": "Needs a phone with a real client ID; docs/google_sign_in.md",
+        "status": "not-run",
+        "tests": [
+          "Manual phone checks 1–18"
+        ]
+      },
+      {
+        "id": "REQ-MORE-3 / C13",
+        "scenario": "The app locks while a photo is cropped",
+        "verifies": "Photo and square are there after the PIN, and nothing shows above the lock",
+        "status": "pass",
+        "tests": [
+          "MoreProfileFlowTest.c13_theLockKeepsTheDraft_andAPhotoFinishedBehindIt"
+        ]
+      },
+      {
+        "id": "REQ-MORE-3 / C15",
+        "scenario": "Choose the part of a photo",
+        "verifies": "The square follows the finger and exactly that part is kept, also for turned photos",
+        "status": "pass",
+        "tests": [
+          "CropFrameTest.everyCorner_keepsTheOppositeCornerInPlace",
+          "PictureCropGestureTest.aCornerResizes_theMiddleMoves_andTheEdgesHold",
+          "PhotoCuttingTest.thePartInTheSquare_isKept",
+          "PhotoCuttingTest.aSidewaysPhoto_isCutTheWayItIsShown",
+          "ProfileEditorTest.c15_theChosenPart_becomesThePicture_onlyWhenItIsUsed"
+        ]
+      },
+      {
+        "id": "REQ-MORE-3 / C16",
+        "scenario": "Back on the crop page",
+        "verifies": "Back to the picture sheet, then the page; the picture is unchanged",
+        "status": "pass",
+        "tests": [
+          "MoreProfileFlowTest.c16_backFromTheCrop_returnsToTheSheet_thenToThePage",
+          "ProfileEditorTest.c16_leavingTheCrop_changesNothing"
+        ]
+      },
+      {
+        "id": "REQ-MORE-3 / C17",
+        "scenario": "The name with Google connected",
+        "verifies": "Locked until the pencil, opened in place with the cursor at the end, locked again next time",
+        "status": "pass",
+        "tests": [
+          "MoreProfileFlowTest.c17_theNameIsLockedWithGoogle_untilThePencil",
+          "ProfileEditorTest.c17_theName_opensOnPurpose_andIsLockedAgainNextTime",
+          "MoreFlowBackTest.fromYourProfile_backKeepsTheEdits"
+        ]
+      },
+      {
+        "id": "REQ-ONB-2 / C29",
+        "scenario": "A name from Google at first launch",
+        "verifies": "Locked; the pencil opens it and what is typed is kept",
+        "status": "pass",
+        "tests": [
+          "GoogleSetupInTheWholeAppTest.aNameFromGoogle_opensWithThePencil"
+        ]
+      },
+      {
+        "id": "REQ-ONB-2 / C30",
+        "scenario": "Typing before Google answers",
+        "verifies": "The field stays open and keeps the text",
+        "status": "pass",
+        "tests": [
+          "ProfileEditorTest.duringSetup_onlyANameFromGoogle_isLocked",
+          "GoogleSetupInTheWholeAppTest.aLateAnswer_neverReplacesTheUsersOwnChoices"
+        ]
+      },
+      {
+        "id": "REQ-ONB-2 / C31",
+        "scenario": "Records arrive after the profile",
+        "verifies": "\"Your data is back\" only when both parts are",
+        "status": "pass",
+        "tests": [
+          "GoogleSetupTest.both_comeBack_withOneWindow_andNothingIsSaidToBeBackTooEarly"
+        ]
+      }
+    ]
+  },
+  "files": {
+    "app/detekt-baseline-DevDebug.xml": {},
+    "app/detekt-baseline-DevRelease.xml": {},
+    "app/detekt-baseline-ProductionDebug.xml": {},
+    "app/detekt-baseline-ProductionRelease.xml": {},
+    "app/detekt-baseline.xml": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Whether Google Drive is open is now kept above the PIN lock, beside the profile edits. Check that leaving the More tab clears it.",
+      "resolved": [
+        "After leaving the app and unlocking it, Google Drive did not come back. Its open state now lives above the lock, and three whole-app tests guard it."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreDataSecurityScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {
+      "critical": true,
+      "review": "Navigation: Google Drive lies over More or Your profile. Check the order of the three open states and that the row is hidden without Google."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreProfileScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/ProfileGoogleSection.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/testing/FakeGoogleDrive.kt": {},
+    "app/src/test/java/com/arduia/expense/testing/FakeGoogleProfile.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreDataSecurityFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowBackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowTestModule.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreProfileFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreProfileScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreSettingRowConsistencyTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/ProfileInTheWholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/GoogleWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sync/ConnectToastTest.kt": {
+      "critical": true,
+      "review": "Deleted: the sign-in problem is now written on the screen instead of a toast. GoogleDriveFlowTest.everyProblem_isSaidOnTheScreen covers it."
+    },
+    "app/src/test/java/com/arduia/expense/ui/sync/GoogleDriveFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sync/GoogleDriveScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sync/GoogleDriveWordingTest.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/GoogleProfile.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncAccountRepository.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncDataRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaSyncRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/KeyValueSyncStatusRepository.kt": {
+      "critical": true,
+      "review": "New defaults: automatic on, any network. Check that an existing record connection keeps the old ones."
+    },
+    "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/repository/KeyValueSyncStatusRepositoryTest.kt": {},
+    "design-system-spec/screens/13-more.md": {},
+    "docs/google_sign_in.md": {},
+    "docs/product_requirements/README.md": {},
+    "docs/product_requirements/app-shell/REQ-MORE-1.md": {},
+    "docs/product_requirements/app-shell/REQ-MORE-2.md": {},
+    "docs/product_requirements/onboarding/REQ-ONB-2.md": {},
+    "docs/product_requirements/sync/REQ-SYNC-1.md": {},
+    "docs/product_requirements/sync/REQ-SYNC-2.md": {},
+    "docs/product_requirements/sync/index.md": {},
+    "docs/technical_designs/sync/TD-SYNC-3.md": {},
+    "docs/technical_designs/sync/index.md": {},
+    "docs/user_stories/README.md": {},
+    "docs/user_stories/app-shell/US-MORE-5.md": {},
+    "docs/user_stories/onboarding/US-ONB-6.md": {},
+    "docs/user_stories/sync/US-SYNC-1.md": {},
+    "docs/user_stories/sync/US-SYNC-2.md": {},
+    "docs/user_stories/sync/US-SYNC-3.md": {},
+    "docs/user_stories/sync/US-SYNC-4.md": {},
+    "docs/user_stories/sync/US-SYNC-5.md": {},
+    "docs/user_stories/sync/US-SYNC-6.md": {},
+    "docs/user_stories/sync/US-SYNC-7.md": {},
+    "docs/user_stories/sync/user-stories.md": {},
+    "feature/onboarding/detekt-baseline-AndroidDebug.xml": {},
+    "feature/onboarding/detekt-baseline-AndroidRelease.xml": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/GoogleProfileCard.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/GoogleProfileSheet.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/GoogleProfileUi.kt": {},
+    "feature/onboarding/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "The Burmese text has not been read by a native speaker."
+      ]
+    },
+    "feature/onboarding/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "The Thai text has not been read by a native speaker."
+      ]
+    },
+    "feature/onboarding/src/androidMain/res/values/strings.xml": {},
+    "feature/sync/detekt-baseline-AndroidDebug.xml": {},
+    "feature/sync/detekt-baseline-AndroidRelease.xml": {},
+    "feature/sync/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/sync/detekt-baseline-MetadataMain.xml": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/AppMetaLegacyConnection.kt": {
+      "critical": true,
+      "review": "Reads the old record connection once and deletes the token stored by earlier versions."
+    },
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/DriveAuthManagerImpl.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/EncryptedSyncTokenStore.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/di/SyncPlatformModule.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/entry/SyncFeatureEntry.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/profile/KeystoreGoogleAccountStore.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveFlow.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveItems.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveLinkCard.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveRow.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveText.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/MoreSyncScreen.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/SyncConnectFlow.kt": {},
+    "feature/sync/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "The Burmese text has not been read by a native speaker."
+      ]
+    },
+    "feature/sync/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "The Thai text has not been read by a native speaker."
+      ]
+    },
+    "feature/sync/src/androidMain/res/values/strings.xml": {},
+    "feature/sync/src/androidUnitTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleAccountCodingTest.kt": {},
+    "feature/sync/src/androidUnitTest/kotlin/com/arduia/expense/feature/sync/ui/SyncTimeTest.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/AccountConversion.kt": {
+      "critical": true,
+      "review": "Runs once for every user who updates. Check that records stay on only when both old connections had the same address, and that an interrupted run never turns records on."
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/AutoSyncControl.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/AutoSyncCoordinator.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DriveAuthManager.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DriveConnection.kt": {
+      "critical": true,
+      "review": "The one place that holds the account. Check that Google is asked one question at a time and that removing the account always wins over a late answer."
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DriveRemoteDataSource.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/GoogleDriveController.kt": {
+      "critical": true,
+      "review": "The switches: check that turning one on or off never changes the other, and that off wins over a late yes from Google."
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/GoogleDriveUiState.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/RenewingDriveRemote.kt": {
+      "critical": true,
+      "review": "Check that a rejected token is renewed only once per run and that no window opens from an automatic sync."
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncController.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncEngine.kt": {
+      "critical": true,
+      "review": "Check the stop during a merge: all received records are applied first, then nothing is sent. The order of reading and writing Drive files is unchanged."
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncUiState.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncUseCases.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/di/SyncModule.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/profile/GoogleAccess.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileController.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/profile/ProfileCopyExchange.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/AutoSyncCoordinatorTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/DriveConnectionTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/GoogleDriveControllerTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/RenewingDriveRemoteTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncControllerTest.kt": {
+      "critical": true,
+      "review": "Deleted with the old controller. Its cases are in GoogleDriveControllerTest and DriveConnectionTest."
+    },
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncEngineTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncUseCasesTest.kt": {
+      "critical": true,
+      "review": "Deleted with the old connect and disconnect steps. Signing in and removing are in DriveConnectionTest and GoogleDriveControllerTest."
+    },
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileControllerTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileFakes.kt": {},
+    "scripts/design-compare.py": {},
+    "scripts/tests/test_design_compare.py": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {},
+    "shared/detekt-baseline-AndroidRelease.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/GoogleSignInButton.kt": {
+      "impact": [
+        "Shared by first launch and the Google Drive screen."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MarkCard.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/NoteBox.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {},
+    "shared/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "The Burmese text has not been read by a native speaker."
+      ]
+    },
+    "shared/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "The Thai text has not been read by a native speaker."
+      ]
+    },
+    "shared/src/androidMain/res/values/strings.xml": {},
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/screenshots/screens/*.png": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveScreen.kt": {
+      "concerns": [
+        "The text of a paused or disabled button is faint. It is the app's shared disabled button, the same as Save, so it was not changed here."
+      ]
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/GoogleSetup.kt": {
+      "critical": true,
+      "review": "Turns records on at first launch. Check that only the switches left on are kept, and that \"back\" needs both parts."
+    },
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/photo/AndroidPhotoProcessor.kt": {
+      "critical": true,
+      "review": "Rewritten and also used for friends' pictures. Check size limits, turned photos and that a failure is refused, not a crash."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/ProfileEditor.kt": {
+      "critical": true,
+      "review": "Holds the crop and the name lock. Check that the old picture stays until the new part is ready and that typing is never interrupted."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/ProfileSetupBinding.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/PhotoCuttingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/PictureCropGestureTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/ProfileEditorTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/GoogleSetupInTheWholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/ProfileSetupScreenshotTest.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PhotoSizing.kt": {},
+    "design-system-spec/screens/02P-profile-setup.md": {},
+    "docs/product_requirements/app-shell/REQ-MORE-3.md": {},
+    "docs/technical_designs/app-shell/TD-MORE-3.md": {},
+    "docs/technical_designs/onboarding/TD-ONB-3.md": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/photo/PickedPhoto.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/FirstLaunchFlow.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/ProfileSetupScreen.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/GoogleSetupTest.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Buttons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Fields.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/PictureCrop.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SwitchItems.kt": {},
+    "shared/src/commonMain/kotlin/com/arduia/expense/shared/CropSquare.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/shared/CropFrameTest.kt": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_without_google.png": {
+      "screen": "Data security",
+      "description": "Without Google on the phone, Drive is not mentioned."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.access.png": {
+      "screen": "Google Drive",
+      "description": "Drive access is needed: one box, both rows waiting, and Allow access."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.access_dark.png": {
+      "screen": "Google Drive",
+      "description": "Drive access is needed: one box, both rows waiting, and Allow access, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.asking.png": {
+      "screen": "Google Drive",
+      "description": "Google is asked for permission after a switch is turned on."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.asking_dark.png": {
+      "screen": "Google Drive",
+      "description": "Google is asked for permission after a switch is turned on, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.closed.png": {
+      "screen": "Google Drive",
+      "description": "Google's window was closed: nothing was changed."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.closed_dark.png": {
+      "screen": "Google Drive",
+      "description": "Google's window was closed: nothing was changed, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.declined.png": {
+      "screen": "Google Drive",
+      "description": "Access declined: records stay on this phone, said in a toast."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.declined_dark.png": {
+      "screen": "Google Drive",
+      "description": "Access declined: records stay on this phone, said in a toast, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.loading.png": {
+      "screen": "Google Drive",
+      "description": "Only the header until the real state is known."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.loading_dark.png": {
+      "screen": "Google Drive",
+      "description": "Only the header until the real state is known, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.merged.png": {
+      "screen": "Google Drive",
+      "description": "First sync finished: both sets were kept and merged."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.merged_dark.png": {
+      "screen": "Google Drive",
+      "description": "First sync finished: both sets were kept and merged, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.newer.png": {
+      "screen": "Google Drive",
+      "description": "The copy in Drive is from a newer app version."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.newer_dark.png": {
+      "screen": "Google Drive",
+      "description": "The copy in Drive is from a newer app version, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.none.png": {
+      "screen": "Google Drive",
+      "description": "Signed in with both switches off: nothing is sent."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.none_dark.png": {
+      "screen": "Google Drive",
+      "description": "Signed in with both switches off: nothing is sent, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.offline.png": {
+      "screen": "Google Drive",
+      "description": "No connection: both rows say nothing was lost."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.offline_dark.png": {
+      "screen": "Google Drive",
+      "description": "No connection: both rows say nothing was lost, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.on.png": {
+      "screen": "Google Drive",
+      "description": "Both on: account, two switches, last sync and record settings."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.on_dark.png": {
+      "screen": "Google Drive",
+      "description": "Both on: account, two switches, last sync and record settings, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.opening.png": {
+      "screen": "Google Drive",
+      "description": "Waiting while Google's window opens."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.opening_dark.png": {
+      "screen": "Google Drive",
+      "description": "Waiting while Google's window opens, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.paused.png": {
+      "screen": "Google Drive",
+      "description": "Paused by the app's offline switch."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.paused_dark.png": {
+      "screen": "Google Drive",
+      "description": "Paused by the app's offline switch, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.problem.png": {
+      "screen": "Google Drive",
+      "description": "Sign-in failed, with what to try, above the Google button."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.problem_dark.png": {
+      "screen": "Google Drive",
+      "description": "Sign-in failed, with what to try, above the Google button, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.profileOnly.png": {
+      "screen": "Google Drive",
+      "description": "Only the profile is kept in Drive."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.profileOnly_dark.png": {
+      "screen": "Google Drive",
+      "description": "Only the profile is kept in Drive, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.recordsOnly.png": {
+      "screen": "Google Drive",
+      "description": "Only the records are kept in Drive."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.recordsOnly_dark.png": {
+      "screen": "Google Drive",
+      "description": "Only the records are kept in Drive, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.refused.png": {
+      "screen": "Google Drive",
+      "description": "Google Drive refused, with a hint about free space."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.refused_dark.png": {
+      "screen": "Google Drive",
+      "description": "Google Drive refused, with a hint about free space, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.remove.png": {
+      "screen": "Google Drive",
+      "description": "The question before removing the Google account."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.remove_dark.png": {
+      "screen": "Google Drive",
+      "description": "The question before removing the Google account, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.row.png": {
+      "screen": "Google Drive",
+      "description": "Every value of the Google Drive row in More."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.row_dark.png": {
+      "screen": "Google Drive",
+      "description": "Every value of the Google Drive row in More, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.start.png": {
+      "screen": "Google Drive",
+      "description": "Before signing in: what is kept, chosen with two switches."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.start_dark.png": {
+      "screen": "Google Drive",
+      "description": "Before signing in: what is kept, chosen with two switches, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.startNone.png": {
+      "screen": "Google Drive",
+      "description": "Nothing chosen: the button waits."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.startNone_dark.png": {
+      "screen": "Google Drive",
+      "description": "Nothing chosen: the button waits, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.unreadable.png": {
+      "screen": "Google Drive",
+      "description": "The copy in Drive cannot be read; nothing was changed."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.unreadable_dark.png": {
+      "screen": "Google Drive",
+      "description": "The copy in Drive cannot be read; nothing was changed, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.working.png": {
+      "screen": "Google Drive",
+      "description": "Profile is checked while records sync."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.working_dark.png": {
+      "screen": "Google Drive",
+      "description": "Profile is checked while records sync, dark."
+    },
+    "app/src/test/screenshots/*GoogleDriveScreenshotTest.stress_*.png": {
+      "screen": "Google Drive",
+      "description": "Large text, a small phone and landscape: everything can be reached by scrolling."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_checking.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: the copy is being updated; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_checking_dark.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: the copy is being updated; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_failed.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: no connection; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_failed_dark.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: no connection; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_newer.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: the copy is from a newer app; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_newer_dark.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: the copy is from a newer app; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_no_access.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: Drive access is needed; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_no_access_dark.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: Drive access is needed; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_off.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: signed in without a profile copy; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_off_dark.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: signed in without a profile copy; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_on.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: the profile copy is on; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_on_dark.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: the profile copy is on; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_refused.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: Drive refused; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_refused_dark.png": {
+      "screen": "Your profile",
+      "description": "The Google card links to Google Drive: Drive refused; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_remove*.png": {
+      "screen": "Your profile",
+      "description": "Removed: the account is now removed on the Google Drive screen only."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.stress_google_font200.png": {
+      "screen": "Your profile",
+      "description": "The Google card at 200% text."
+    },
+    "app/src/test/screenshots/*MoreScreenshotTest.more_sync_*.png": {
+      "screen": "More",
+      "description": "Removed: the old Google Drive Sync screen is replaced by Google Drive."
+    },
+    "app/src/test/screenshots/*MoreScreenshotTest.more_data_security_*.png": {
+      "screen": "Data security",
+      "description": "New line on how to reach Drive Cloud: turn on Records in Google Drive."
+    },
+    "app/src/test/screenshots/*MoreScreenshotTest.more_hub*.png": {
+      "screen": "More",
+      "description": "The row is now called Google Drive."
+    },
+    "app/src/test/screenshots/*MoreScreenshotTest.edge_more_hub_pin_on.png": {
+      "screen": "More",
+      "description": "The row is now called Google Drive."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_offer.png": {
+      "screen": "Your profile",
+      "description": "The Google card now offers to bring back or fill in your data."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.google_offer_dark.png": {
+      "screen": "Your profile",
+      "description": "The Google card now offers to bring back or fill in your data."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.name_open.png": {
+      "screen": "Your profile",
+      "description": "After the pencil: the name can be typed in the same place."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.name_open_dark.png": {
+      "screen": "Your profile",
+      "description": "After the pencil: the name can be typed in the same place."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_open.png": {
+      "screen": "Crop your picture",
+      "description": "New: a chosen photo opens with the largest square in the middle."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_open_dark.png": {
+      "screen": "Crop your picture",
+      "description": "New: a chosen photo opens with the largest square in the middle."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_moved.png": {
+      "screen": "Crop your picture",
+      "description": "New: the square after moving and resizing it."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_moved_dark.png": {
+      "screen": "Crop your picture",
+      "description": "New: the square after moving and resizing it."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_busy.png": {
+      "screen": "Crop your picture",
+      "description": "New: the chosen part is being cut out."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_busy_dark.png": {
+      "screen": "Crop your picture",
+      "description": "New: the chosen part is being cut out."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_wide.png": {
+      "screen": "Crop your picture",
+      "description": "New: the photo shrinks to fit; hint and button stay whole."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_tall.png": {
+      "screen": "Crop your picture",
+      "description": "New: the photo shrinks to fit; hint and button stay whole."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_font200.png": {
+      "screen": "Crop your picture",
+      "description": "New: the photo shrinks to fit; hint and button stay whole."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_compact.png": {
+      "screen": "Crop your picture",
+      "description": "New: the photo shrinks to fit; hint and button stay whole."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_compact_font200.png": {
+      "screen": "Crop your picture",
+      "description": "New: the photo shrinks to fit; hint and button stay whole."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.crop_landscape.png": {
+      "screen": "Crop your picture",
+      "description": "New: the photo shrinks to fit; hint and button stay whole."
+    },
+    "app/src/test/screenshots/*MoreProfileScreenshotTest.name_locked_long_font200.png": {
+      "screen": "Your profile",
+      "description": "The longest name, locked, at 200% text."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.crop_open.png": {
+      "screen": "Profile at first launch",
+      "description": "New: the same crop page as in Your profile."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.crop_open_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "New: the same crop page as in Your profile."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_both_on.png": {
+      "screen": "Profile at first launch",
+      "description": "New: Profile and Records switches, both on."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_both_on_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "New: Profile and Records switches, both on."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_both_off.png": {
+      "screen": "Profile at first launch",
+      "description": "New: both switches off; Google only fills in name and photo."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_both_off_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "New: both switches off; Google only fills in name and photo."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_records_coming.png": {
+      "screen": "Profile at first launch",
+      "description": "New: the profile is there, the records are on their way."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_records_coming_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "New: the profile is there, the records are on their way."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_records_missing.png": {
+      "screen": "Profile at first launch",
+      "description": "New: the records did not come; Try again is offered."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_records_missing_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "New: the records did not come; Try again is offered."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_records_only.png": {
+      "screen": "Profile at first launch",
+      "description": "New: only the records were kept and are back."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_records_only_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "New: only the records were kept and are back."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_name_open.png": {
+      "screen": "Profile at first launch",
+      "description": "New: the name after the pencil was tapped."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_name_open_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "New: the name after the pencil was tapped."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.picture_none.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words behind the open page."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.picture_none_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words behind the open page."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.picture_photo.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words behind the open page."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.picture_photo_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words behind the open page."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.picture_refused.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words behind the open page."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.picture_refused_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words behind the open page."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_avatar.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_avatar_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_checking.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_checking_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_copyon.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_copyon_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_declined.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_declined_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_failed.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_failed_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_newer.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_newer_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_nophoto.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_nophoto_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_processing.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_processing_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_refused.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_refused_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_restored.png": {
+      "screen": "Profile at first launch",
+      "description": "\"Your data is back\" for both parts; the name is locked."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_restored_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "\"Your data is back\" for both parts; the name is locked."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_signedin.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_signedin_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_start.png": {
+      "screen": "Profile at first launch",
+      "description": "The card now offers to bring back or fill in your data."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.profile_start_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The card now offers to bring back or fill in your data."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_closed.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_closed_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_copy_off.png": {
+      "screen": "Profile at first launch",
+      "description": "Removed: replaced by the sheet with two switches."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_copy_off_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "Removed: replaced by the sheet with two switches."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_copy_on.png": {
+      "screen": "Profile at first launch",
+      "description": "Removed: replaced by the sheet with two switches."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_copy_on_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "Removed: replaced by the sheet with two switches."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_failed.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_failed_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_no_account.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_no_account_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_not_kept.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_not_kept_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_offline.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_offline_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_opening.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_opening_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_play_services.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_play_services_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_unreachable.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.sheet_unreachable_dark.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.stress_font200.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.stress_rtl.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words; the name is locked with a pencil."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.stress_sheet_burmese.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.stress_sheet_font200.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.stress_sheet_landscape.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.stress_sheet_message_font200.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.stress_sheet_small.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.stress_sheet_thai.png": {
+      "screen": "Profile at first launch",
+      "description": "The sheet now has Profile and Records switches; the message box is unchanged."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.stress_small.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words."
+    },
+    "app/src/test/screenshots/*ProfileSetupScreenshotTest.stress_thai.png": {
+      "screen": "Profile at first launch",
+      "description": "The Google card uses the new words."
+    }
+  }
+}

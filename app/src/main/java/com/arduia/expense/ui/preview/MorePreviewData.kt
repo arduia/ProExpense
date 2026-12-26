@@ -70,7 +70,7 @@ val previewMoreHub =
                 MoreSettingRowUi(
                     "sync",
                     ProIconGlyph.Note,
-                    "Google Drive Sync",
+                    "Google Drive",
                     value = "Not connected",
                     kind = MoreSettingKind.Nav,
                 ),

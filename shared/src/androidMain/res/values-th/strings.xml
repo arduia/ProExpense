@@ -80,4 +80,31 @@
     <string name="friend_field_clear_cd">ล้างเพื่อน</string>
     <string name="fold_card_open">เปิดอยู่</string>
     <string name="fold_card_folded">พับอยู่</string>
+
+    <!-- Google sign-in: the button Google prescribes and every way it can end -->
+    <string name="google_closed">การลงชื่อเข้าใช้ยังไม่เสร็จ ไม่มีอะไรเปลี่ยนแปลง</string>
+    <string name="google_unreachable">เชื่อมต่อ Google ไม่ได้ ไม่มีอะไรเปลี่ยนแปลง ตรวจสอบอินเทอร์เน็ตหรือ VPN แล้วลองอีกครั้ง</string>
+    <string name="google_no_account">ไม่พบบัญชี Google ในโทรศัพท์นี้ เพิ่มบัญชีในการตั้งค่าของโทรศัพท์ แล้วลองอีกครั้ง</string>
+    <string name="google_play_services">ตอนนี้ลงชื่อเข้าใช้ Google บนโทรศัพท์นี้ไม่ได้ อัปเดตบริการ Google Play แล้วลองอีกครั้ง</string>
+    <string name="google_not_kept">คุณลงชื่อเข้าใช้แล้ว แต่โทรศัพท์นี้เก็บข้อมูลไว้ไม่ได้ ไม่มีอะไรเปลี่ยนแปลง โปรดลองอีกครั้ง</string>
+    <string name="google_sign_in_failed">ลงชื่อเข้าใช้ไม่ได้ ไม่มีอะไรเปลี่ยนแปลง ตรวจสอบอินเทอร์เน็ตหรือ VPN แล้วลองอีกครั้ง</string>
+    <string name="google_continue">ดำเนินการต่อด้วย Google</string>
+    <string name="google_opening">กำลังเปิด Google…</string>
+    <string name="profile_name_edit">แก้ไขชื่อของคุณ</string>
+    <string name="picture_crop_title">ครอบตัดรูปของคุณ</string>
+    <string name="picture_crop_hint">ลากกรอบสี่เหลี่ยมเพื่อเลื่อน ลากที่มุมเพื่อปรับขนาด</string>
+    <string name="picture_crop_use">ใช้รูปนี้</string>
+    <string name="picture_crop_busy">กำลังเตรียมรูป…</string>
+    <string name="picture_crop_spoken">รูปถ่ายของคุณ พร้อมกรอบสี่เหลี่ยมรอบส่วนที่จะใช้</string>
+    <string name="picture_crop_spoken_state">กรอบมีขนาด %1$d%% ของขนาดใหญ่สุด ห่างจากซ้าย %2$d%% และจากด้านบน %3$d%%</string>
+    <string name="picture_crop_left">เลื่อนไปทางซ้าย</string>
+    <string name="picture_crop_right">เลื่อนไปทางขวา</string>
+    <string name="picture_crop_up">เลื่อนขึ้น</string>
+    <string name="picture_crop_down">เลื่อนลง</string>
+    <string name="picture_crop_smaller">ทำให้เล็กลง</string>
+    <string name="picture_crop_larger">ทำให้ใหญ่ขึ้น</string>
+    <string name="drive_item_profile">โปรไฟล์</string>
+    <string name="drive_item_profile_line">ชื่อ รูป สกุลเงินหลัก</string>
+    <string name="drive_item_records">รายการบันทึก</string>
+    <string name="drive_item_records_line">รายการใช้จ่าย เพื่อน และแผน</string>
 </resources>

@@ -6,49 +6,51 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.FRIEND_AVATAR_COUNT
 import com.arduia.expense.domain.ProfilePicture
 import com.arduia.expense.feature.sync.DriveApiException
+import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DriveOfflineException
 import com.arduia.expense.feature.sync.DriveRemoteDataSource
 import com.arduia.expense.feature.sync.DriveSignInExpiredException
-import kotlinx.coroutines.flow.StateFlow
 
 const val PROFILE_COPY_FILE = "profile.enc"
 
 /** One round with the encrypted copy in the person's own Drive: read it, then replace it if the phone differs. */
 internal class ProfileCopyExchange(
+    private val connection: DriveConnection,
     private val google: GoogleServices,
     private val local: LocalProfile,
-    private val account: StateFlow<StoredGoogleAccount?>,
+    private val onAllowed: suspend () -> Unit,
     private val onFirstRead: suspend (FoundProfile) -> Unit,
     private val onWritten: suspend () -> Unit,
 ) {
     /** A rejected token is dropped and asked for once more; that second answer is final. */
-    suspend fun update(mayAsk: Boolean): ProfileCopyStatus {
-        val answer = tryOnce(mayAsk) ?: tryOnce(mayAsk)
+    suspend fun update(): ProfileCopyStatus {
+        val answer = tryOnce() ?: tryOnce()
         return answer ?: ProfileCopyStatus.FAILED
     }
 
     /** Null when Drive did not accept the token Google gave. */
-    private suspend fun tryOnce(mayAsk: Boolean): ProfileCopyStatus? =
-        when (val answer = google.access.driveAccess(account.value?.email, mayAsk)) {
+    private suspend fun tryOnce(): ProfileCopyStatus? =
+        when (val answer = connection.access(mayAsk = false)) {
             DriveAccessResult.NotGiven -> ProfileCopyStatus.NEEDS_PERMISSION
             DriveAccessResult.Offline -> ProfileCopyStatus.OFFLINE
             DriveAccessResult.Failed -> ProfileCopyStatus.FAILED
             is DriveAccessResult.Granted -> {
+                onAllowed()
                 val done = exchange(google.drive.open(answer.token))
-                if (done == null) google.access.discard(answer.token)
+                if (done == null) connection.discard(answer.token)
                 done
             }
         }
 
     /** Null when Drive did not accept the token. */
     private suspend fun exchange(folder: DriveRemoteDataSource): ProfileCopyStatus? {
-        val accountId = account.value?.id ?: return ProfileCopyStatus.OFF
+        val accountId = connection.account?.id ?: return ProfileCopyStatus.OFF
         val stored = readCopy(folder, accountId)
         return when (stored) {
             is Stored.Problem -> stored.status
             Stored.Newer -> ProfileCopyStatus.NEWER_VERSION
             is Stored.Copy -> {
-                val firstCheck = account.value?.checked == false
+                val firstCheck = connection.account?.checked == false
                 if (firstCheck) {
                     onFirstRead(stored.profile)
                 }

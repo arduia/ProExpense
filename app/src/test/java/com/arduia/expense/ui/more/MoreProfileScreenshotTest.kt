@@ -17,15 +17,20 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.data.GoogleProfileState
-import com.arduia.expense.data.ProfileCopyStatus
+import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.feature.onboarding.ui.GoogleProfileUi
+import com.arduia.expense.feature.sync.DriveLine
+import com.arduia.expense.feature.sync.GoogleDriveUiState
+import com.arduia.expense.shared.CropSquare
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.testing.testPhoto
 import com.arduia.expense.ui.design.HomeNavTab
+import com.arduia.expense.ui.design.PictureCropUi
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
+import com.arduia.expense.ui.design.sampleCropPhoto
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -52,6 +57,8 @@ class MoreProfileScreenshotTest {
     private val opened = previewProfileOpened
     private val editing = opened.copy(name = "Maya T")
     private val picking = opened.copy(pickerOpen = true)
+    private val cropping = picking.copy(crop = PictureCropUi(sampleCropPhoto()))
+    private val part = CropSquare(0.2f, 0.42f, 0.59f)
     private val longName = "Maximiliana Montgomery-Harring"
 
     // Spinners start as an empty ring: stop the clock a little later, on a frame a person would see.
@@ -84,11 +91,9 @@ class MoreProfileScreenshotTest {
         darkTheme: Boolean = false,
         fontScale: Float = 1f,
         google: GoogleProfileUi = GoogleProfileUi(),
-    ) = capture(darkTheme, fontScale) { MoreProfileScreen(state, "USD", ProfileActions.None, google = google) }
-
-    private fun account(copy: ProfileCopyStatus): GoogleProfileUi {
-        val state = GoogleProfileState.SignedIn("maya@example.com", copy)
-        return GoogleProfileUi(state)
+        drive: GoogleDriveUiState = GoogleDriveUiState.Unavailable,
+    ) = capture(darkTheme, fontScale) {
+        MoreProfileScreen(state, "USD", ProfileActions.None, google = google, drive = drive)
     }
 
     private val offer = GoogleProfileUi(GoogleProfileState.SignedOut())
@@ -222,51 +227,106 @@ class MoreProfileScreenshotTest {
     fun google_offer_dark() = profile(opened, google = offer, darkTheme = true)
 
     @Test
-    fun google_on() = profile(opened, google = account(ProfileCopyStatus.ON))
+    fun google_on() = profile(opened, drive = previewDrive(DriveLine.DONE))
 
     @Test
-    fun google_on_dark() = profile(opened, google = account(ProfileCopyStatus.ON), darkTheme = true)
+    fun google_on_dark() = profile(opened, drive = previewDrive(DriveLine.DONE), darkTheme = true)
 
     @Test
-    fun google_off() = profile(opened, google = account(ProfileCopyStatus.OFF))
+    fun name_open() = profile(editing.copy(chosen = ProfileChoices(name = true)), drive = previewDrive(DriveLine.DONE))
 
     @Test
-    fun google_off_dark() = profile(opened, google = account(ProfileCopyStatus.OFF), darkTheme = true)
+    fun name_open_dark() =
+        profile(
+            editing.copy(chosen = ProfileChoices(name = true)),
+            drive = previewDrive(DriveLine.DONE),
+            darkTheme = true,
+        )
 
     @Test
-    fun google_no_access() = profile(opened, google = account(ProfileCopyStatus.NEEDS_PERMISSION))
-
-    @Test
-    fun google_no_access_dark() {
-        profile(opened, google = account(ProfileCopyStatus.NEEDS_PERMISSION), darkTheme = true)
+    fun name_locked_long_font200() {
+        profile(opened.copy(name = longName), drive = previewDrive(DriveLine.DONE), fontScale = 2f)
     }
 
     @Test
-    fun google_failed() = profile(opened, google = account(ProfileCopyStatus.OFFLINE))
+    fun crop_open() = profile(cropping)
 
     @Test
-    fun google_failed_dark() = profile(opened, google = account(ProfileCopyStatus.OFFLINE), darkTheme = true)
+    fun crop_open_dark() = profile(cropping, darkTheme = true)
 
     @Test
-    fun google_newer() = profile(opened, google = account(ProfileCopyStatus.NEWER_VERSION))
+    fun crop_moved() = profile(cropping.withCrop { it.copy(square = part) })
 
     @Test
-    fun google_newer_dark() = profile(opened, google = account(ProfileCopyStatus.NEWER_VERSION), darkTheme = true)
-
-    private fun removeDialog(darkTheme: Boolean = false) =
-        capture(darkTheme) {
-            MoreProfileScreen(opened, "USD", ProfileActions.None, google = account(ProfileCopyStatus.ON))
-            RemoveGoogleDialog(visible = true, onConfirm = {}, onDismiss = {})
-        }
+    fun crop_moved_dark() = profile(cropping.withCrop { it.copy(square = part) }, darkTheme = true)
 
     @Test
-    fun google_remove() = removeDialog()
+    fun crop_busy() = busy(cropping.withCrop { it.copy(square = part, busy = true) })
 
     @Test
-    fun google_remove_dark() = removeDialog(darkTheme = true)
+    fun crop_busy_dark() = busy(cropping.withCrop { it.copy(square = part, busy = true) }, darkTheme = true)
 
     @Test
-    fun stress_google_font200() = profile(opened, fontScale = 2f, google = account(ProfileCopyStatus.NEEDS_PERMISSION))
+    fun crop_wide() = profile(opened.copy(crop = PictureCropUi(sampleCropPhoto(WIDE, HIGH))))
+
+    @Test
+    fun crop_tall() = profile(opened.copy(crop = PictureCropUi(sampleCropPhoto(HIGH, WIDE))))
+
+    @Test
+    fun crop_font200() = profile(cropping, fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun crop_compact() = profile(cropping)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun crop_compact_font200() = profile(cropping, fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = "w844dp-h390dp")
+    fun crop_landscape() = profile(cropping)
+
+    private fun ProfileEditorState.withCrop(change: (PictureCropUi) -> PictureCropUi) = copy(crop = change(crop!!))
+
+    @Test
+    fun google_checking() = profile(opened, drive = previewDrive(DriveLine.WORKING))
+
+    @Test
+    fun google_checking_dark() = profile(opened, drive = previewDrive(DriveLine.WORKING), darkTheme = true)
+
+    @Test
+    fun google_off() = profile(opened, drive = previewDrive(DriveLine.NONE))
+
+    @Test
+    fun google_off_dark() = profile(opened, drive = previewDrive(DriveLine.NONE), darkTheme = true)
+
+    @Test
+    fun google_no_access() = profile(opened, drive = previewDrive(DriveLine.ACCESS_NEEDED))
+
+    @Test
+    fun google_no_access_dark() = profile(opened, drive = previewDrive(DriveLine.ACCESS_NEEDED), darkTheme = true)
+
+    @Test
+    fun google_failed() = profile(opened, drive = previewDrive(DriveLine.NO_CONNECTION))
+
+    @Test
+    fun google_failed_dark() = profile(opened, drive = previewDrive(DriveLine.NO_CONNECTION), darkTheme = true)
+
+    @Test
+    fun google_refused() = profile(opened, drive = previewDrive(DriveLine.REFUSED))
+
+    @Test
+    fun google_refused_dark() = profile(opened, drive = previewDrive(DriveLine.REFUSED), darkTheme = true)
+
+    @Test
+    fun google_newer() = profile(opened, drive = previewDrive(DriveLine.NEWER_APP))
+
+    @Test
+    fun google_newer_dark() = profile(opened, drive = previewDrive(DriveLine.NEWER_APP), darkTheme = true)
+
+    @Test
+    fun stress_google_font200() = profile(opened, fontScale = 2f, drive = previewDrive(DriveLine.ACCESS_NEEDED))
 
     @Test
     fun stress_profile_font200() {
@@ -304,5 +364,7 @@ class MoreProfileScreenshotTest {
 
     private companion object {
         const val BUSY_FRAME_MS = 900L
+        const val WIDE = 800
+        const val HIGH = 300
     }
 }

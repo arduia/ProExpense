@@ -2,11 +2,10 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:SyncEngine.kt$SyncEngine$private suspend fun run(): SyncOutcome</ID>
-    <ID>LongParameterList:AutoSyncCoordinator.kt$AutoSyncCoordinator$( private val scope: CoroutineScope, private val data: SyncDataRepository, private val status: SyncStatusRepository, private val account: SyncAccountRepository, private val engine: SyncEngine, private val control: AutoSyncControl, private val connectivity: ConnectivityModeRepository, private val now: () -&gt; Long, )</ID>
-    <ID>LongParameterList:SyncController.kt$SyncController$( private val scope: CoroutineScope, private val account: SyncAccountRepository, private val status: SyncStatusRepository, private val engine: SyncEngine, private val connectDrive: ConnectDriveAccountUseCase, private val disconnectDrive: DisconnectDriveAccountUseCase, private val autoControl: AutoSyncControl, private val connectivity: ConnectivityModeRepository, )</ID>
-    <ID>ReturnCount:SyncEngine.kt$SyncEngine$private suspend fun run(): SyncOutcome</ID>
-    <ID>ReturnCount:SyncEngine.kt$SyncEngine$suspend fun sync(): SyncOutcome</ID>
-    <ID>TooManyFunctions:GoogleProfileController.kt$GoogleProfileController : GoogleProfile</ID>
+    <ID>CyclomaticComplexMethod:SyncEngine.kt$SyncEngine$private suspend fun run(remote: DriveRemoteDataSource): SyncOutcome</ID>
+    <ID>LongParameterList:AutoSyncCoordinator.kt$AutoSyncCoordinator$( private val scope: CoroutineScope, private val data: SyncDataRepository, private val status: SyncStatusRepository, private val isOn: suspend () -&gt; Boolean, private val engine: SyncEngine, private val control: AutoSyncControl, private val connectivity: ConnectivityModeRepository, private val now: () -&gt; Long, )</ID>
+    <ID>ReturnCount:SyncEngine.kt$SyncEngine$private suspend fun run(remote: DriveRemoteDataSource): SyncOutcome</ID>
+    <ID>TooManyFunctions:GoogleDriveController.kt$GoogleDriveController</ID>
+    <ID>TooManyFunctions:GoogleProfileController.kt$GoogleProfileController : ProfileCopy</ID>
   </CurrentIssues>
 </SmellBaseline>

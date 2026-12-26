@@ -1,6 +1,6 @@
 # REQ-SYNC-1 — Sync engine: push and pull of expenses and people data
 
-> **Service:** `feature:sync` · **Screens:** 13 More → Google Drive Sync · **Priority:** 🔴 Must
+> **Service:** `feature:sync` · **Screens:** 13 More → Google Drive · **Priority:** 🔴 Must
 > **Status:** ✅ Approved (stage 1, option B) · closes [REQ-PRD-2](../product/REQ-PRD-2.md) R2 · supersedes the monthly-payload design of US-SYNC-2…5
 
 ## Summary
@@ -40,11 +40,11 @@ portable backup. Nothing leaves the phone until the user connects, and syncing s
 | R6 | When the Drive `format.json` version is above the app's, sync shall stop with "Your Drive copy is from a newer version of Pro Expense. Update the app to sync." and change nothing on either side. A missing version means 1 and is upgraded to 2 on the next push; an unreadable one stops sync as "Your Drive copy can't be read" and changes nothing. |
 | R7 | The first sync on a phone that already has data and finds a Drive copy shall merge both (R3); neither side is replaced. The result shows how many records were sent and received. |
 | R8 | A sync shall report its result on the sync screen — records sent, records received, time — and shows "Syncing…" while it runs. The last result and time stay after the screen is left. |
-| R9 | When sync fails (offline, sign-in expired, Drive error, unreadable file) the screen shall say what happened in plain words, that local records are safe, offer **Try again**, and keep the last successful time. Sign-in expired asks the user to reconnect. A failed sync never deletes or overwrites a local record, and a failed push never leaves Drive with a half-written file set (R2 order). |
-| R10 | Sync shall run only after the user has connected, on the user's tap or, when the user has turned **Sync automatically** on, after a local change; and only talks to Google Drive's `appDataFolder` with the narrow Drive scope. Tokens stay in encrypted storage; nothing in sync is logged with record content. |
-| R11 | Sync shall work behind the PIN lock (never draws above it), and all synced data is also in export and import. Disconnect keeps local and Drive data (US-SYNC-6). |
-| R12 | The sync screen and More row shall name what syncs ("Expenses and income", "People") and no longer claim less or more than R1. The Drive copy's privacy note is shown on connect: stored in the user's private app folder, readable by Google as any Drive file, not encrypted by the app. |
-| R13 | The sync screen shall offer **Sync automatically** (default off) and **Wi-Fi only** (default on, shown only while automatic is on). With automatic on, a local change to a synced record starts a sync about 30 seconds after the last change, only when connected to the allowed network; changes made meanwhile are carried by that run. It runs on app open too if the last sync is older than 1 hour. An automatic sync that fails shows "Sync paused" with the reason, retries only on the next change or app open, never notifies, and never blocks logging. Turning the switch off cancels a waiting sync. Disconnect turns it off. |
+| R9 | When sync fails (offline, sign-in expired, Drive error, unreadable file) the screen shall say what happened in plain words, that local records are safe, offer **Try again**, and keep the last successful time. Sign-in expired asks the user to reconnect. A failed sync never deletes or overwrites a local record, and a failed push never leaves Drive with a half-written file set (R2 order). *Changed by [REQ-SYNC-2](REQ-SYNC-2.md) R6–R8: access is renewed silently; "Allow access" replaces reconnecting, and **Sync now** is the retry.* |
+| R10 | Sync shall run only after the user has connected, on the user's tap or, when the user has turned **Sync automatically** on, after a local change; and only talks to Google Drive's `appDataFolder` with the narrow Drive scope. Tokens stay in encrypted storage; nothing in sync is logged with record content. *Changed by REQ-SYNC-2 R6: no Drive token is stored.* |
+| R11 | Sync shall work behind the PIN lock (never draws above it), and all synced data is also in export and import. Disconnect keeps local and Drive data (US-SYNC-6). *Changed by REQ-SYNC-2 R9, R10: Records off or Remove Google account replaces Disconnect.* |
+| R12 | The sync screen and More row shall name what syncs ("Expenses and income", "People") and no longer claim less or more than R1. The Drive copy's privacy note is shown on connect: stored in the user's private app folder, readable by Google as any Drive file, not encrypted by the app. *Changed by REQ-SYNC-2: the row is named "Google Drive".* |
+| R13 | The sync screen shall offer **Sync automatically** (default off) and **Wi-Fi only** (default on, shown only while automatic is on). With automatic on, a local change to a synced record starts a sync about 30 seconds after the last change, only when connected to the allowed network; changes made meanwhile are carried by that run. It runs on app open too if the last sync is older than 1 hour. An automatic sync that fails shows "Sync paused" with the reason, retries only on the next change or app open, never notifies, and never blocks logging. Turning the switch off cancels a waiting sync. Disconnect turns it off. *Changed by REQ-SYNC-2 R10, R11: for a new connection automatic is on and Wi-Fi only is off; existing connections keep their settings.* |
 | R14 | The superseded monthly-file sync shall be removed: its repository contract and implementation, the per-month bookkeeping table and queries, the monthly payload database and its file format code. Nothing in the app shall read or write them. The record-level `dirty` / `last_synced_at` columns stay for now (stage 1 option B). |
 | R15 | Removing them shall change nothing the user can see or any file Export, Import or sync reads or writes: sync, export, import, backup and the sync screen behave as before. |
 
@@ -91,7 +91,7 @@ portable backup. Nothing leaves the phone until the user connects, and syncing s
 
 ## Impact
 
-- **Screens:** 13 More → Google Drive Sync (changed), More row (subtitle states).  · **Modules:** `feature:sync`, `core:storage`, `core:data`, `core:domain`, `app`.  · **Other requirements:** REQ-PRD-2 R2 (closed), REQ-IE-1 (file format shared), US-SYNC-1…7 (updated).
+- **Screens:** 13 More → Google Drive (changed), More row (subtitle states).  · **Modules:** `feature:sync`, `core:storage`, `core:data`, `core:domain`, `app`.  · **Other requirements:** REQ-PRD-2 R2 (closed), REQ-IE-1 (file format shared), US-SYNC-1…7 (updated).
 - **Design:** needed — approved option: B (manual plus automatic and Wi-Fi-only switches, off by default).
 - **Stage 3 (technical design):** needed — storage schema, repository contracts and a new engine.
 

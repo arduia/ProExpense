@@ -50,18 +50,24 @@ class KeyValueSyncStatusRepository(
     override fun reset() {
         store.putString(KEY_SUCCESS, "")
         store.putString(KEY_FAILURE, "")
-        store.putBoolean(KEY_AUTO, false)
-        store.putBoolean(KEY_WIFI, true)
+        store.putBoolean(KEY_AUTO, defaults.autoEnabled)
+        store.putBoolean(KEY_WIFI, defaults.wifiOnly)
+        state.value = read()
+    }
+
+    override fun keepEarlierDefaults() {
+        store.putBoolean(KEY_AUTO, store.getBoolean(KEY_AUTO, false))
+        store.putBoolean(KEY_WIFI, store.getBoolean(KEY_WIFI, true))
         state.value = read()
     }
 
     private fun read(): SyncStatus {
         val success = store.getString(KEY_SUCCESS).orEmpty().split(",")
         val failure = store.getString(KEY_FAILURE).orEmpty().split(",")
-        val failureKind = failure.firstOrNull()?.let { name -> SyncFailureKind.entries.firstOrNull { it.name == name } }
+        val failureKind = failure.firstOrNull()?.let(::failureKindOf)
         return SyncStatus(
-            autoEnabled = store.getBoolean(KEY_AUTO, false),
-            wifiOnly = store.getBoolean(KEY_WIFI, true),
+            autoEnabled = store.getBoolean(KEY_AUTO, defaults.autoEnabled),
+            wifiOnly = store.getBoolean(KEY_WIFI, defaults.wifiOnly),
             lastSuccessAtEpochMillis = success.getOrNull(0)?.toLongOrNull(),
             lastSent = success.getOrNull(1)?.toIntOrNull() ?: 0,
             lastReceived = success.getOrNull(2)?.toIntOrNull() ?: 0,
@@ -71,7 +77,14 @@ class KeyValueSyncStatusRepository(
         )
     }
 
+    /** An earlier version called missing access an expired sign-in. */
+    private fun failureKindOf(name: String): SyncFailureKind? {
+        val current = if (name == "SIGN_IN_EXPIRED") SyncFailureKind.ACCESS_NEEDED.name else name
+        return SyncFailureKind.entries.firstOrNull { it.name == current }
+    }
+
     private companion object {
+        val defaults = SyncStatus()
         const val KEY_AUTO = "sync_auto"
         const val KEY_WIFI = "sync_wifi_only"
         const val KEY_SUCCESS = "sync_last_success"

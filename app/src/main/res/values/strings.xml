@@ -390,7 +390,7 @@
     <string name="data_security_drive_paused">Paused while offline · %1$s</string>
     <string name="data_security_drive_loading">Checking…</string>
     <string name="data_security_drive_line">Google Drive: %1$s</string>
-    <string name="data_security_drive_pointer">Connect Google Drive in More → Google Drive Sync. The mode follows what you connect.</string>
+    <string name="data_security_drive_pointer">Turn on Records in More → Google Drive. The mode follows what you keep there.</string>
     <string name="data_security_banner_loading_title">Data security</string>
     <string name="data_security_banner_offline_desc">Offline: cloud sync is paused</string>
 

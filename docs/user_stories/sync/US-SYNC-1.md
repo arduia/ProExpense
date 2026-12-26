@@ -1,7 +1,7 @@
 # User Story
 
-> **ID:** US-SYNC-1 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive Sync
-> **Priority:** 🔴 Must · **Status:** 🚧 In Progress (Phase 1: connect/disconnect UI) · **Persona:** ✈️ Carlos (Traveler)
+> **ID:** US-SYNC-1 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive
+> **Priority:** 🔴 Must · **Status:** 🚧 In Progress (REQ-SYNC-2: one connection) · **Persona:** ✈️ Carlos (Traveler)
 
 ## Title
 
@@ -31,93 +31,69 @@ identity system — the app still has no server-side auth of its own.
 
 **In Scope**
 
-* Google Sign-In / Credential Manager flow requesting the `drive.appdata` OAuth scope only.
-* Persisting the resulting connection state (connected flag, account email) and encrypted OAuth
-  tokens.
-* Settings row showing "Not connected" / "Connected as {email}".
-* Disclosure copy on the Connect screen: sync is optional, and the remote copy relies on Drive's
-  own encryption plus the private app-folder scope (no additional app-level encryption in v1 — see
-  [US-SYNC-6](US-SYNC-6.md) for what disconnecting does and does not do).
+* One Google account for the whole app: signing in at first launch, in Your profile or on the Google Drive screen is the same sign-in (REQ-SYNC-2).
+* An own choice for the profile and for the records, made before signing in and changeable any time.
+* The Drive permission (`drive.appdata` only), asked for when something is turned on, renewed silently at each sync, and asked for again only after a tap.
+* What the More row, Your profile and Data security say about it.
 
 **Out of Scope**
 
-* Actually pushing or pulling any record — covered by [US-SYNC-2](US-SYNC-2.md)/[US-SYNC-3](US-SYNC-3.md)/[US-SYNC-4](US-SYNC-4.md).
-* Disconnect flow — covered by [US-SYNC-6](US-SYNC-6.md).
+* What is pushed or pulled: [US-SYNC-2](US-SYNC-2.md), [US-SYNC-3](US-SYNC-3.md), [US-SYNC-4](US-SYNC-4.md).
+* Removing the account: [US-SYNC-6](US-SYNC-6.md).
 
 ---
 
 ## Acceptance Criteria
 
-### Scenario 1 — Connecting
+### Scenario 1 — Signing in on the Google Drive screen
 
-**Given**
+**Given** I am signed out and both choices are on, **When** I tap "Continue with Google" and allow Drive, **Then** I am signed in once, the profile copy and the first record sync both start, and the More row shows how it goes.
 
-* I am not connected to Google Drive.
+### Scenario 2 — Closing Google or saying no
 
-**When**
+**Given** I tapped "Continue with Google", **When** I close Google's window, **Then** I stay signed out and a calm note says that sign-in was not finished. **When** I sign in but decline Drive access, **Then** I am signed in with both choices off and a note says that everything stays on this phone.
 
-* I tap "More → Google Drive Sync" and complete the Google OAuth consent screen, granting
-  `drive.appdata` access.
+### Scenario 3 — I know what is sent before I continue
 
-**Then**
+**Given** I am signed out, **When** the screen opens, **Then** it says that Drive is optional, what each choice contains, that only Pro Expense uses the folder and that Google could still open it. Nothing is sent before I continue, and with nothing chosen the button waits.
 
-* The app stores the connection state and encrypted OAuth tokens locally.
-* The settings row updates to "Connected as {my email}".
+### Scenario 4 — Signing in does not work
 
-### Scenario 2 — Cancelling consent
+**Given** I tapped "Continue with Google", **When** Google cannot be reached, no Google account is on the phone, Google Play services cannot do it, or Google refuses, **Then** a message names that reason and what to do, and I stay signed out.
 
-**Given**
+### Scenario 5 — Already signed in for the profile
 
-* I open the Connect screen.
+**Given** I signed in at first launch or in Your profile with records turned off, **When** I open Google Drive, **Then** the same account is shown with records off. **When** I turn records on, **Then** no sign-in window opens and the first sync starts. If I decline Drive access, records stay off and the profile copy is unchanged.
 
-**When**
+### Scenario 6 — Permission lasts, and is asked for only after a tap
 
-* I back out of or cancel the Google OAuth consent screen.
+**Given** records are on, **When** a sync runs hours after signing in or Drive rejects a permission once, **Then** it is renewed without a window. **When** Google will not renew it, **Then** "Drive access is needed" with "Allow access" is shown, and no automatic sync opens a window.
 
-**Then**
+### Scenario 7 — No Google on this phone
 
-* The app remains in the "Not connected" state; no partial connection state or token is persisted.
-* A short note says that Google Drive is not connected, or that access was not given.
+**Given** Google services or the client ID are missing, **When** I open More, Your profile or Data security, **Then** Google Drive is not mentioned.
 
-### Scenario 3 — Disclosure is shown before connecting
+### Scenario 8 — After updating the app
 
-**Given**
+**Given** an earlier version was connected for record sync, **When** the profile uses the same address, **Then** both choices are kept without a sign-in. **When** the addresses differ or only record sync was connected, **Then** records are off, nothing is changed, and one sign-in restores them. My settings for automatic sync and Wi-Fi stay as they were.
 
-* I open the Connect screen.
+### Scenario 9 — A new phone brings everything back
 
-**When**
+**Given** my profile and records are in Drive, **When** I sign in at first launch and leave both switches on, **Then** my profile is filled in and my records come back by themselves while I can already start. **When** the records cannot be fetched, **Then** the card says so and offers Try again, and my profile stays.
 
-* The screen renders, before I tap "Connect".
+### Scenario 10 — Syncing by itself from the start
 
-**Then**
-
-* I see copy disclosing that sync is optional and that the remote copy is protected by Drive's own
-  encryption and a private app-only folder, not additional app-level encryption.
-
-### Scenario 4 — Connecting does not work
-
-**Given**
-
-* I tapped "Connect Google Drive".
-
-**When**
-
-* Google cannot be reached, no Google account is on the phone, Google Play services cannot do it, or
-  Google refuses.
-
-**Then**
-
-* A message names that reason and what to do, and the app stays "Not connected".
+**Given** I never synced records before, **When** I turn them on, **Then** automatic sync is on and Wi-Fi only is off, and I can change both.
 
 ---
 
 ## Functional Requirements
 
-* [ ] Connect flow requests only the `https://www.googleapis.com/auth/drive.appdata` OAuth scope.
-* [ ] OAuth tokens are stored via `androidx.security.crypto` (EncryptedSharedPreferences), not
-  plaintext.
-* [ ] Cancelling/failing the OAuth flow leaves no connection state or token behind.
-* [ ] The Settings row and Connect screen reflect the current connection state on every launch.
+* [ ] Only the `https://www.googleapis.com/auth/drive.appdata` scope is requested.
+* [ ] No Drive token is written to storage; one stored by an earlier version is deleted.
+* [ ] Closing or failing the sign-in leaves nothing behind.
+* [ ] The state is shown only after it was read: "signed out" or "off" never flashes first.
+* [ ] Turning one choice on or off never changes the other.
 
 ---
 
@@ -127,13 +103,13 @@ identity system — the app still has no server-side auth of its own.
   disclosed to the user in the Connect screen copy, not silently omitted. Revisit only if a
   user-managed recovery-key flow is explicitly requested (rejected for v1: no server exists to
   broker a shared key across the user's devices).
-* [ ] **Security** — OAuth tokens are Keystore-encrypted at rest on-device.
+* [ ] **Security** — the account is Keystore-encrypted at rest on-device; Drive tokens live in memory only.
 
 ---
 
 ## Business Rules
 
-* Sync is off by default for every install; connecting is the only way to turn it on.
+* Sync is off until the user signs in with Google; the switches show what will be kept before that.
 * Google Sign-In here grants Drive file access only — it is not used as an app login/identity
   mechanism (PIN remains the only local auth).
 
@@ -141,8 +117,7 @@ identity system — the app still has no server-side auth of its own.
 
 ## UI / UX Notes
 
-* **Design / Mockup:** extends [`13-more.md`](../../../design-system-spec/screens/13-more.md) with
-  a new "Google Drive Sync" row and Connect screen states.
+* **Design / Mockup:** [`13-more.md`](../../../design-system-spec/screens/13-more.md) → Google Drive (REQ-SYNC-2).
 
 ---
 
@@ -164,5 +139,4 @@ identity system — the app still has no server-side auth of its own.
 
 ## Notes
 
-* Phase 1 (this branch) implements this story fully; push/pull sync (US-SYNC-2..5) are explicit
-  follow-up phases, not implemented yet — `TriggerManualSyncUseCase` is a stub.
+* Requirement: `docs/product_requirements/sync/REQ-SYNC-2.md`; design: `docs/technical_designs/sync/TD-SYNC-3.md`.

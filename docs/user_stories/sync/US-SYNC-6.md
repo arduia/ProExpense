@@ -1,18 +1,18 @@
 # User Story
 
-> **ID:** US-SYNC-6 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive Sync
+> **ID:** US-SYNC-6 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive
 > **Priority:** 🔴 Must · **Status:** 🚧 In Progress (Phase 1) · **Persona:** ✈️ Carlos (Traveler)
 
 ## Title
 
-> Disconnect my Google Drive account
+> Turn sync off or remove my Google account
 
 ---
 
 ## User Story
 
 **As** Carlos ✈️
-**I want to** disconnect Google Drive sync at any time
+**I want to** turn record sync off or remove my Google account at any time
 **So that** I can turn sync off without worrying about losing data
 
 ---
@@ -22,7 +22,7 @@
 ### Background
 
 Data ownership is a non-negotiable product constraint (mirrors [US-IE-1](../importexport/US-IE-1.md)'s
-export story): disconnecting is a **local** action only. It must never delete the user's local
+export story): turning sync off and removing the account are **local** actions only. It must never delete the user's local
 records, and must never delete or touch their remote Drive files — the user's data stays exactly
 where it was on both sides; only this device's link between them is severed.
 
@@ -30,78 +30,47 @@ where it was on both sides; only this device's link between them is severed.
 
 **In Scope**
 
-* Clearing the locally-stored OAuth tokens and connection state.
-* Stopping any further sync activity from this device.
+* Turning records off on their own, with the profile copy going on.
+* Removing the Google account, which ends both (REQ-SYNC-2 R9).
 
 **Out of Scope**
 
-* Deleting local records — never happens as part of disconnect.
-* Deleting remote Drive files — never happens as part of disconnect (revoking Google's own account
-  permission, if the user wants that, happens in the user's Google Account settings, not this app).
+* Deleting local records or Drive files — never happens as part of either.
+* Taking back the app's permission in the Google Account settings.
 
 ---
 
 ## Acceptance Criteria
 
-### Scenario 1 — Disconnecting
+### Scenario 1 — Removing the account
 
-**Given**
-
-* I am connected to Google Drive.
-
-**When**
-
-* I tap "Disconnect" and confirm.
-
-**Then**
-
-* The locally-stored OAuth tokens and connection state are cleared, and the settings row reverts to
-  "Not connected."
+**Given** I am signed in, **When** I tap "Remove Google account" and confirm, **Then** both choices and automatic sync are off, a running sync stops, the account is forgotten everywhere in the app and the More row says "Not connected". Back and Cancel change nothing.
 
 ### Scenario 2 — Data is untouched
 
-**Given**
+**Given** I removed the account or turned a choice off, **When** I check my records, my profile and my Drive app folder, **Then** everything is still there, unchanged.
 
-* I disconnect.
+### Scenario 3 — Signing in again later
 
-**When**
+**Given** I removed the account, **When** I sign in again with the same or another account, **Then** it is a fresh start ([US-SYNC-1](US-SYNC-1.md)); nothing of the earlier account is reused.
 
-* I check my local record history and (separately) my Drive `appDataFolder`.
+### Scenario 4 — Only the records off
 
-**Then**
-
-* My local records are all still present, unchanged, and my Drive month files are still present,
-  unchanged — disconnect deleted neither.
-
-### Scenario 3 — Reconnecting later
-
-**Given**
-
-* I previously disconnected.
-
-**When**
-
-* I connect again (same or different Google account).
-
-**Then**
-
-* This behaves as a fresh connect ([US-SYNC-1](US-SYNC-1.md)/[US-SYNC-2](US-SYNC-2.md)) — no stale
-  token or state from the prior connection is reused.
+**Given** both choices are on, **When** I turn records off, even while syncing, **Then** the sync stops, none starts by itself, no record is lost, and the profile copy goes on. **When** I turn them on again, **Then** automatic sync is as I had left it.
 
 ---
 
 ## Functional Requirements
 
-* [ ] Disconnect clears local OAuth tokens and connection state only.
-* [ ] Disconnect never deletes local records.
-* [ ] Disconnect never deletes or modifies remote Drive files.
-* [ ] After disconnect, no further automatic or manual sync can run until the user reconnects.
+* [ ] Removing asks first and names both the profile and the records.
+* [ ] Removing or turning off never deletes local records or Drive files.
+* [ ] Afterwards no automatic or manual record sync runs until records are turned on again.
 
 ---
 
 ## Business Rules
 
-* Disconnect is reversible by reconnecting; it is not a data-loss operation on either side.
+* Both are reversible by turning records on or signing in again; it is not a data-loss operation on either side.
 
 ---
 
@@ -123,4 +92,4 @@ where it was on both sides; only this device's link between them is severed.
 
 ## Notes
 
-* Implemented in Phase 1 (this branch) alongside connect (US-SYNC-1).
+* Requirement: `docs/product_requirements/sync/REQ-SYNC-2.md`.

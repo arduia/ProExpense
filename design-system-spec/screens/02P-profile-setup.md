@@ -11,7 +11,12 @@
 |---|---|---|---|---|---|
 | Start | nothing typed, not signed in; the picture is the person icon | R1, R19 | ![Start · light](../screenshots/screens/profile-setup-start-light.png) | ![Start · dark](../screenshots/screens/profile-setup-start-dark.png) | `ProfileSetupScreenshotTest.profile_start` `ProfileSetupScreenshotTest.profile_start_dark` |
 | Looking | signed in, the copy is on and Drive has not answered yet | R8 | ![Looking · light](../screenshots/screens/profile-setup-checking-light.png) | ![Looking · dark](../screenshots/screens/profile-setup-checking-dark.png) | `ProfileSetupScreenshotTest.profile_checking` `ProfileSetupScreenshotTest.profile_checking_dark` |
-| Profile found | Drive held an earlier copy; the fields are filled in | R7, R8 | ![Profile found · light](../screenshots/screens/profile-setup-restored-light.png) | ![Profile found · dark](../screenshots/screens/profile-setup-restored-dark.png) | `ProfileSetupScreenshotTest.profile_restored` `ProfileSetupScreenshotTest.profile_restored_dark` |
+| Data found | both came back; the fields are filled in, the name is locked | R6a, R7, R8 | ![Data found · light](../screenshots/screens/profile-setup-restored-light.png) | ![Data found · dark](../screenshots/screens/profile-setup-restored-dark.png) | `ProfileSetupScreenshotTest.profile_restored` `ProfileSetupScreenshotTest.profile_restored_dark` |
+| Records on their way | the profile is there, the records are still being fetched | R8, REQ-SYNC-2 R4 | ![Records on their way · light](../screenshots/screens/profile-setup-records-coming-light.png) | ![Records on their way · dark](../screenshots/screens/profile-setup-records-coming-dark.png) | `ProfileSetupScreenshotTest.profile_records_coming` `ProfileSetupScreenshotTest.profile_records_coming_dark` |
+| Records not here yet | the profile came back, the records did not | REQ-SYNC-2 R8 | — | — | `ProfileSetupScreenshotTest.profile_records_missing` `ProfileSetupScreenshotTest.profile_records_missing_dark` |
+| Only records | the Profile switch was off; the records came back | REQ-SYNC-2 R3 | — | — | `ProfileSetupScreenshotTest.profile_records_only` `ProfileSetupScreenshotTest.profile_records_only_dark` |
+| Name open | the pencil was tapped | R6a | ![Name open · light](../screenshots/screens/profile-setup-name-open-light.png) | ![Name open · dark](../screenshots/screens/profile-setup-name-open-dark.png) | `ProfileSetupScreenshotTest.profile_name_open` `ProfileSetupScreenshotTest.profile_name_open_dark` |
+| Crop | a photo was chosen; the page is shared with Your profile (13-more.md) | R3a | ![Crop · light](../screenshots/screens/picture-crop-open-light.png) | ![Crop · dark](../screenshots/screens/picture-crop-open-dark.png) | `ProfileSetupScreenshotTest.crop_open` `ProfileSetupScreenshotTest.crop_open_dark` |
 | Copy on | the check finished and Drive held no copy | R7, R8 | ![Copy on · light](../screenshots/screens/profile-setup-copyon-light.png) | ![Copy on · dark](../screenshots/screens/profile-setup-copyon-dark.png) | `ProfileSetupScreenshotTest.profile_copyon` `ProfileSetupScreenshotTest.profile_copyon_dark` |
 | Signed in, copy off | the switch was turned off before continuing | R6 | ![Signed in, copy off · light](../screenshots/screens/profile-setup-signedin-light.png) | ![Signed in, copy off · dark](../screenshots/screens/profile-setup-signedin-dark.png) | `ProfileSetupScreenshotTest.profile_signedin` `ProfileSetupScreenshotTest.profile_signedin_dark` |
 | No Google photo | the account has no photo, or it could not be loaded | R19 | ![No Google photo · light](../screenshots/screens/profile-setup-nophoto-light.png) | ![No Google photo · dark](../screenshots/screens/profile-setup-nophoto-dark.png) | `ProfileSetupScreenshotTest.profile_nophoto` `ProfileSetupScreenshotTest.profile_nophoto_dark` |
@@ -21,11 +26,11 @@
 | Copy from a newer app | Drive holds a copy this version cannot read | R23 | ![Copy from a newer app · light](../screenshots/screens/profile-setup-newer-light.png) | ![Copy from a newer app · dark](../screenshots/screens/profile-setup-newer-dark.png) | `ProfileSetupScreenshotTest.profile_newer` `ProfileSetupScreenshotTest.profile_newer_dark` |
 | Avatar chosen | one of the 24 avatars is picked | R17 | ![Avatar chosen · light](../screenshots/screens/profile-setup-avatar-light.png) | ![Avatar chosen · dark](../screenshots/screens/profile-setup-avatar-dark.png) | `ProfileSetupScreenshotTest.profile_avatar` `ProfileSetupScreenshotTest.profile_avatar_dark` |
 | Without Google | Google services or the client ID are missing | R12 | ![Without Google · light](../screenshots/screens/profile-setup-hidden-light.png) | ![Without Google · dark](../screenshots/screens/profile-setup-hidden-dark.png) | `ProfileSetupScreenshotTest.profile_hidden` `ProfileSetupScreenshotTest.profile_hidden_dark` |
-| Google sheet · copy on | opened from the card | R2, R3, R16 | ![Google sheet · copy on · light](../screenshots/screens/profile-setup-sheet-copy-on-light.png) | ![Google sheet · copy on · dark](../screenshots/screens/profile-setup-sheet-copy-on-dark.png) | `ProfileSetupScreenshotTest.sheet_copy_on` `ProfileSetupScreenshotTest.sheet_copy_on_dark` |
-| Google sheet · copy off | the switch is turned off | R3 | ![Google sheet · copy off · light](../screenshots/screens/profile-setup-sheet-copy-off-light.png) | ![Google sheet · copy off · dark](../screenshots/screens/profile-setup-sheet-copy-off-dark.png) | `ProfileSetupScreenshotTest.sheet_copy_off` `ProfileSetupScreenshotTest.sheet_copy_off_dark` |
-| Google sheet · opening | "Continue with Google" was tapped | R4 | ![Google sheet · opening · light](../screenshots/screens/profile-setup-sheet-opening-light.png) | ![Google sheet · opening · dark](../screenshots/screens/profile-setup-sheet-opening-dark.png) | `ProfileSetupScreenshotTest.sheet_opening` `ProfileSetupScreenshotTest.sheet_opening_dark` |
-| Google sheet · no connection | the phone is offline | R11 | ![Google sheet · no connection · light](../screenshots/screens/profile-setup-sheet-offline-light.png) | ![Google sheet · no connection · dark](../screenshots/screens/profile-setup-sheet-offline-dark.png) | `ProfileSetupScreenshotTest.sheet_offline` `ProfileSetupScreenshotTest.sheet_offline_dark` |
-| Google sheet · failed | Google refused and gave no reason; the text is longer than in the mockup (see the note below) | R11 | ![Google sheet · failed · light](../screenshots/screens/profile-setup-sheet-failed-light.png) | ![Google sheet · failed · dark](../screenshots/screens/profile-setup-sheet-failed-dark.png) | `ProfileSetupScreenshotTest.sheet_failed` `ProfileSetupScreenshotTest.sheet_failed_dark` |
+| Google sheet · both on | opened from the card | R2, R3, R16 | ![Google sheet · both on · light](../screenshots/screens/profile-setup-sheet-both-on-light.png) | ![Google sheet · both on · dark](../screenshots/screens/profile-setup-sheet-both-on-dark.png) | `ProfileSetupScreenshotTest.sheet_both_on` `ProfileSetupScreenshotTest.sheet_both_on_dark` |
+| Google sheet · both off | both switches are turned off; Continue still signs in | R3, R6 | — | — | `ProfileSetupScreenshotTest.sheet_both_off` `ProfileSetupScreenshotTest.sheet_both_off_dark` |
+| Google sheet · opening | "Continue with Google" was tapped | R4 | — | — | `ProfileSetupScreenshotTest.sheet_opening` `ProfileSetupScreenshotTest.sheet_opening_dark` |
+| Google sheet · no connection | the phone is offline | R11 | — | — | `ProfileSetupScreenshotTest.sheet_offline` `ProfileSetupScreenshotTest.sheet_offline_dark` |
+| Google sheet · failed | Google refused and gave no reason | R11 | — | — | `ProfileSetupScreenshotTest.sheet_failed` `ProfileSetupScreenshotTest.sheet_failed_dark` |
 | Google sheet · window closed | Google's window was closed or interrupted; calm blue box, not a warning | R10, R24 | — | — | `ProfileSetupScreenshotTest.sheet_closed` `ProfileSetupScreenshotTest.sheet_closed_dark` |
 | Google sheet · Google not reached | the phone has a connection, Google does not answer | R24 | — | — | `ProfileSetupScreenshotTest.sheet_unreachable` `ProfileSetupScreenshotTest.sheet_unreachable_dark` |
 | Google sheet · no account | no Google account on the phone | R24 | — | — | `ProfileSetupScreenshotTest.sheet_no_account` `ProfileSetupScreenshotTest.sheet_no_account_dark` |
@@ -37,16 +42,19 @@
 | Preparing photo | a chosen photo is being prepared: ring on the picture, Start tracking off | R17 | — | — | `ProfileSetupScreenshotTest.profile_processing` `ProfileSetupScreenshotTest.profile_processing_dark` |
 | Currency picker | "More currencies" was tapped | REQ-ONB-1 R7 | ![Currency picker · light](../screenshots/screens/v2/Profile-Currency-light.png) | ![Currency picker · dark](../screenshots/screens/v2/Profile-Currency-dark.png) | `ProfileSetupScreenshotTest.profile_currency_sheet` `ProfileSetupScreenshotTest.profile_currency_sheet_dark` |
 
+**Older mockups:** Looking, Copy on, Signed in, No Google photo, Drive access not given, Drive not reached and Copy from a newer app were drawn before the name was locked and before the records joined; the name field and the words follow Data found and the wording in REQ-ONB-2.
+
 **Messages without a mockup (added after the design was approved):** they use the approved message box and card unchanged, only with other words. The one visual addition is the calm box (`primaryTint`, `onSurface` text) for a window the user closed.
 
 ## Behavior & interactions
 
 - **Identity card** (top) is a live preview: picture, "Hi, {name}" ("Hi there" when empty) and "Tracking in … · CODE". The picture opens the picture sheet.
 - **Google Drive card** opens the sheet. After sign-in the same card shows the result; its action is "Turn on" or "Try again".
-- **Name** is optional. **Start tracking** never waits for Google; it is off only while a chosen photo is being prepared.
+- **Google sheet**: two switch rows, Profile and Records, as on the Google Drive screen, both on.
+- **Name** is optional. One that came from Google or Drive is locked; the pencil opens it in place. **Start tracking** never waits for Google; it is off only while a chosen photo is being prepared.
 - **Home currency**: a 2×2 grid; **More currencies** opens the searchable list.
 - **Scroll:** everything scrolls together; Start tracking stays pinned. Both sheets scroll.
-- **Back:** system back closes an open sheet first; otherwise it leaves the app, as before.
+- **Back:** system back closes the crop page first, then an open sheet; otherwise it leaves the app, as before.
 
 ## Component composition
 
@@ -54,7 +62,9 @@
 |---|---|
 | `ProfileIdentityCard` + `ProfileCardPicture` | live preview with a 56 dp picture, camera badge and a 48 dp or larger target |
 | `GoogleProfileCard` | offer and result of the Google sign-in; the same card is used in Your profile |
-| `GoogleProfileSheet` + `GoogleSignInButton` | what is used, the copy switch, Google's button in Google's own colours |
+| `GoogleProfileSheet` + `GoogleSignInButton` | what is used, the Profile and Records switches (`ProDriveChoiceCard`), Google's button in Google's own colours |
+| `ProfileNameField` | open or locked with a pencil; shared with Your profile |
+| `ProPictureCropHost` | choose the part of a photo; shared with Your profile |
 | `ProPicturePickerSheet` + `ProPicturePicker` | photo or avatar; shared with Friends and Your profile |
 | `ProBottomSheetHost`, `ProSwitch`, `ProButton`, `ProTextAction` | shared primitives |
 

@@ -250,7 +250,7 @@
     <string name="data_security_drive_paused">离线时已暂停 · %1$s</string>
     <string name="data_security_drive_loading">检查中…</string>
     <string name="data_security_drive_line">Google Drive：%1$s</string>
-    <string name="data_security_drive_pointer">请在 更多 → Google Drive Sync 中连接 Google Drive。模式会随你连接的内容而变化。</string>
+    <string name="data_security_drive_pointer">请在 更多 → Google Drive 中打开“Records”。模式会随你在那里保存的内容而变化。</string>
     <string name="data_security_banner_loading_title">数据安全</string>
     <string name="data_security_banner_offline_desc">离线：云同步已暂停</string>
 

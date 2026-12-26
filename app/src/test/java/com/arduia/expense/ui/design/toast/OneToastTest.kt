@@ -39,7 +39,7 @@ class OneToastTest {
                 "QuickLogFlow.kt",
                 "OnDeviceAiRoute.kt",
                 "SharedCostsFlow.kt",
-                "SyncConnectFlow.kt",
+                "GoogleDriveFlow.kt",
                 "ExportSettingsFlow.kt",
                 "ReportHandover.kt",
                 "DownloadSheet.kt",

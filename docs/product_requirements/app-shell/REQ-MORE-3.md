@@ -36,12 +36,12 @@ no sign-in, no network.
 | ID | Requirement |
 |----|-------------|
 | R1 | The corner of More shall be a button of at least 48 dp that opens Your profile and announces "Open your profile" with the name when there is one. |
-| R2 | Your profile shall show the saved name in an editable field and the home currency as read-only text; the greeting on the screen updates as the user types. |
+| R2 | Your profile shall show the saved name in an editable field and the home currency as read-only text; the greeting on the screen updates as the user types. While a Google account is signed in and there is a name, the field is locked and has a pencil button; the pencil opens the field in place with the cursor at the end and the keyboard up. A tap on the text of a locked field does nothing. Leaving the page locks it again. |
 | R3 | A name shall be 0–30 characters after trimming; the input refuses more, as in REQ-ONB-1 R8. An empty name is allowed: the greeting becomes "Hi there" and Home greets without a name. |
 | R4 | **Save** shall be enabled only when something differs from what is saved. Saving stores the change, returns to More and confirms with "Profile saved"; More and the Home greeting show it at once, without a restart. |
 | R5 | If saving fails, the screen shall stay open with the typed text kept and say "Couldn't save your profile. Try again."; nothing shown elsewhere changes. |
-| R6 | The on-screen back and system back shall both return to More without saving, at the same scroll position. An open picture sheet closes first. A notification that opens another tab also drops the edits. |
-| R7 | The picture shall be none (the initial), one of the 24 avatars, or a photo from the system photo picker, chosen in the same sheet as a friend's picture. No storage or camera permission is requested. A photo is cropped, scaled and refused by the rules of REQ-PRD-3 R10. |
+| R6 | The on-screen back and system back shall both return to More without saving, at the same scroll position. The crop page closes first, then an open picture sheet. A notification that opens another tab also drops the edits. |
+| R7 | The picture shall be none (the initial), one of the 24 avatars, or a photo from the system photo picker, chosen in the same sheet as a friend's picture. No storage or camera permission is requested. A chosen photo opens **Crop your picture**: the whole photo with a square on it, at first as large as it can be and centred. The square is moved by dragging, resized at its corners, stays square and inside the photo, and is never smaller than a quarter of the photo's width. **Use this picture** takes exactly that part, the way the photo is shown; back changes nothing. The same can be done with a screen reader. The part is scaled and refused by the rules of REQ-PRD-3 R10. Friends' pictures are still cropped to the middle. |
 | R8 | The picture shall appear in the corner of More and on Your profile. While a photo loads or if it cannot be read, the initial shows, or a person icon when there is no name — never a blank or broken image. |
 | R9 | The photo shall be kept only in the app's encrypted database, excluded from Android cloud backup and device transfer, and deleted when removed or replaced and with **Delete all data**. The only way it leaves the phone is the encrypted profile copy, when the user turned it on (REQ-ONB-2). |
 | R10 | The profile shall make no network call unless the user signed in with Google (REQ-ONB-2) and shall not be visible while the app is locked. |
@@ -64,6 +64,9 @@ no sign-in, no network.
 | C12 | Back while the picture sheet is open | Only the sheet closes | R6 |
 | C13 | With a PIN set, choose a photo (the app locks behind the system picker), unlock | Your profile is still open with the typed name and the chosen photo | R7, R10 |
 | C14 | Delete all data | The picture is gone; the initial shows | R9 |
+| C15 | Choose a photo, move and resize the square, Use this picture | Exactly that part is the picture, also for a photo taken sideways | R7 |
+| C16 | Back on the crop page | The picture sheet is there again; the picture is unchanged | R6, R7 |
+| C17 | Signed in with Google, tap the name, then the pencil | Nothing at first; then the field is open in place, ready to type; locked again next time | R2 |
 
 ## Wording
 
@@ -74,6 +77,8 @@ no sign-in, no network.
 | Profile saved | It worked |
 | Couldn't save your profile. Try again. | Nothing is lost; I can repeat it |
 | Your picture · Change your picture | The picture is mine to choose |
+| Edit your name (pencil, spoken) | My name is safe from a slip; this is how I change it |
+| Crop your picture · Use this picture | I decide which part is shown |
 
 Thai, Burmese, German, Russian and Chinese versions ship too and need a native-speaker review.
 
@@ -84,7 +89,7 @@ Thai, Burmese, German, Russian and Chinese versions ship too and need a native-s
 
 ## Required verification
 
-- Unit/Compose tests for C1–C14.
+- Unit/Compose tests for C1–C17.
 - State matrix: every transition tested with its in-between states; the old name never flashes after a save.
 - Roborazzi per designed state, light and dark, long name and 200 % font; UI audit; touch targets.
 - Back stack test: on-screen and system back, and nothing above the PIN lock.

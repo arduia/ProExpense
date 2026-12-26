@@ -7,7 +7,8 @@
 
 ```mermaid
 classDiagram
-  class GoogleProfile { <<interface, core data>> state found online signIn() turnOnCopy() profileSaved() removeAccount() }
+  class GoogleProfile { <<interface, core data>> state found online signIn() tryAgain() profileSaved() }
+  class GoogleSetup { <<feature sync, common: profile and records together>> }
   class GoogleProfileController { <<feature sync, common>> }
   class ProfileCopyExchange { <<one round with Drive>> }
   class GoogleAccess { <<interface>> identify() driveAccess() discard() forgetSignIn() }
@@ -16,7 +17,8 @@ classDiagram
   class AesProfileCipher { <<Android>> }
   class DriveAuthManagerImpl { <<record sync, now reuses GoogleAccess>> }
   class ProfileEditor { <<app: name and picture draft>> }
-  GoogleProfile <|.. GoogleProfileController
+  GoogleProfile <|.. GoogleSetup
+  GoogleSetup --> GoogleProfileController
   GoogleProfileController --> ProfileCopyExchange
   GoogleProfileController --> GoogleAccess
   ProfileCopyExchange --> GoogleAccess
@@ -35,7 +37,7 @@ Onboarding and Your profile see only the `core:data` contract, so no feature dep
 
 | Situation | Detected by | Result |
 |-----------|-------------|--------|
-| Copy off | — | permission is never requested |
+| Both switches off | — | permission is never requested |
 | Permission stands | silent authorization returns a token with the scope | read, then write |
 | First time | authorization needs a window, a screen is open and the user started it | Google's window |
 | Needs a window, but the app is working by itself | `mayAsk = false` | "Without a copy"; no window |
@@ -74,7 +76,7 @@ sequenceDiagram
   participant C as GoogleProfileController
   participant G as Google
   participant D as User's Drive
-  P->>C: signIn(keepCopy)
+  P->>C: signIn(keepProfile, keepRecords)
   C->>G: sign in
   G-->>C: name, email address, photo address
   C-->>P: name; later the photo
@@ -111,7 +113,7 @@ Proven by `GoogleProfileControllerTest` (every emitted state) and `GoogleSetupIn
 | Decision | Why | Alternative |
 |----------|-----|-------------|
 | Key from the account id | works on a new phone with nothing to remember | password: safer against Google, lost with the password |
-| Account managed in Your profile | the copy is about the profile; record sync keeps its own screen | Google Drive Sync screen |
+| Account managed on the Google Drive screen | one account for profile and records ([TD-SYNC-3](../sync/TD-SYNC-3.md)) | Your profile |
 | Currency from the copy only on the profile step | a home currency must not change under the user | apply any time |
 | Client ID read from `local.properties` or the environment | the repository is public; without one the card is hidden | commit it |
 | "Delete all data" and a reset PIN keep the account | same as record sync; nothing is uploaded by them | forget the account too |
@@ -120,3 +122,5 @@ Proven by `GoogleProfileControllerTest` (every emitted state) and `GoogleSetupIn
 
 - Google sign-in, permission windows and Drive itself cannot run in tests here: `PlayGoogleAccess` is checked on a phone with [this list](../../google_sign_in.md).
 - When Android ends the app in the middle of setup, a name and an avatar are kept; a chosen or offered photo has to be chosen again.
+
+The records at first launch, the locked name and the crop page: [TD-SYNC-3](../sync/TD-SYNC-3.md) and [TD-MORE-3](../app-shell/TD-MORE-3.md), "Second review".

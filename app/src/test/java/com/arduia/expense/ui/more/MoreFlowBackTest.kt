@@ -2,22 +2,34 @@ package com.arduia.expense.ui.more
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
-import com.arduia.expense.data.BudgetRepository
-import com.arduia.expense.data.Result
-import com.arduia.expense.domain.Amount
-import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Money
+import androidx.compose.ui.test.performTextReplacement
+import com.arduia.expense.R
+import com.arduia.expense.data.GoogleProfileState
+import com.arduia.expense.data.ProfileCopyStatus
+import com.arduia.expense.feature.logging.capture.AiModelStatus
+import com.arduia.expense.feature.sync.DriveItem
+import com.arduia.expense.feature.sync.DriveLine
+import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeGoogleProfile
+import com.arduia.expense.testing.fakeGoogleDrive
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -27,7 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-NAV-1 C2 (R3, R4): back from a More sub-screen returns to the More hub, not Home. */
+/** Google Drive in More: its two ways in, the way back from each, and what More says about it (REQ-SYNC-2). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -39,88 +51,122 @@ class MoreFlowBackTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun systemBack() = rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+    private val repo = FakeProfileRepository()
+    private val google = FakeGoogleProfile(GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON))
+    private val on = DriveItem(on = true, line = DriveLine.DONE)
+    private val off = DriveItem(on = false, line = DriveLine.NONE)
+    private val profileOnly = GoogleDriveUiState.SignedIn("maya@example.com", on, off)
+    private val drive = MutableStateFlow<GoogleDriveUiState>(profileOnly)
 
-    private var tabChanges = 0
-
-    private fun setMore(budget: BudgetRepository = FakeBudgetRepository()) {
+    private fun show(ai: AiModelStatus? = null) {
+        repo.name = "Maya"
+        val fakes = moreFlowTestModule(repo, google, drive = fakeGoogleDrive(drive))
         rule.setContent {
-            KoinApplication(application = { modules(moreFlowTestModule(budget = budget)) }) {
+            KoinApplication(application = { modules(fakes) }) {
                 ProExpenseTheme {
                     MoreFlow(
                         features = FeatureUiRegistry(),
                         selectedTab = HomeNavTab.More,
-                        onTabSelected = { tabChanges++ },
+                        onTabSelected = { error("must stay on More") },
                         onAddClick = {},
                         onLoanClick = {},
                         onSharedClick = {},
                         pinConfigured = false,
+                        initialDisplayName = "Maya",
+                        aiModelStatus = ai,
                     )
                 }
             }
         }
-    }
-
-    private fun open(row: String) {
-        rule.onNodeWithText(row).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
     }
 
-    @Test
-    fun c2_languageStep_systemBack_returnsToHub() {
-        setMore()
-        open("Language")
-        rule.onNodeWithText("ไทย").assertIsDisplayed()
-
-        systemBack()
+    private fun systemBack() {
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
-
-        rule.onNodeWithText("ไทย").assertDoesNotExist()
-        rule.onNodeWithText("Language").assertIsDisplayed()
-        assert(tabChanges == 0) { "back from a sub-step must not switch tabs" }
     }
 
-    // REQ-UI-6 C13, C14: back leaves the keypad first, then the budget, then nothing of it is left behind.
+    private fun headerBack() {
+        rule.onNodeWithContentDescription("Back").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+    }
+
+    private fun assertOnMore() = rule.onNodeWithContentDescription("Open your profile, Maya").assertExists()
+
+    // C10 (R1): from the row, both backs lead to More.
     @Test
-    fun budget_editStep_backReturnsToTheAmount_andThenToHub() {
-        setMore()
-        open("Monthly budget")
-        listOf("9", "0", "0", "Save").forEach {
-            rule.onNodeWithText(it).performClick()
+    fun fromTheRow_backLeadsToMore() {
+        show()
+        listOf(::systemBack, ::headerBack).forEach { back ->
+            rule.onNodeWithText("Google Drive").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
             rule.waitForIdle()
+            rule.onNodeWithTag("drive-profile").assertIsDisplayed()
+            back()
+            rule.onNodeWithTag("drive-profile").assertDoesNotExist()
+            assertOnMore()
         }
-        rule.onNodeWithText("$900.00").assertIsDisplayed()
-        rule.onNodeWithText("Edit budget").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithText("7").assertIsDisplayed()
-
-        systemBack()
-        rule.waitForIdle()
-        rule.onNodeWithText("7").assertDoesNotExist()
-        rule.onNodeWithText("$900.00").assertIsDisplayed()
-
-        systemBack()
-        rule.waitForIdle()
-        rule.onNodeWithText("Edit budget").assertDoesNotExist()
-        rule.onNodeWithText("Language").assertIsDisplayed()
-        assert(tabChanges == 0) { "back from the budget must not switch tabs" }
     }
 
-    // REQ-UI-6 C24: a budget that could not be read is read again when its screen opens, never taken for "off".
+    // C10 (R9): from Your profile, both backs lead to Your profile with the unsaved name, then to More.
     @Test
-    fun budget_thatCouldNotBeRead_isReadAgainWhenItsScreenOpens() {
-        val saved = Money(Amount(250_000), CurrencyCode("USD"))
-        val answers = ArrayDeque(listOf(Result.Error("unreadable"), Result.Success(saved)))
-        setMore(
-            object : BudgetRepository {
-                override suspend fun getMonthlyBudget(): Result<Money?> = answers.removeFirst()
-
-                override suspend fun setMonthlyBudget(money: Money?): Result<Unit> = Result.Success(Unit)
-            },
-        )
+    fun fromYourProfile_backKeepsTheEdits() {
+        show()
+        rule.onNodeWithContentDescription("Open your profile, Maya").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
-        open("Monthly budget")
-        rule.onNodeWithText("$2,500.00").assertIsDisplayed()
-        rule.onNodeWithText("Edit budget").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Edit your name").performClick()
+        rule.waitForIdle()
+        rule.onNode(hasSetTextAction()).performTextReplacement("Lin")
+        listOf(::systemBack, ::headerBack).forEach { back ->
+            rule.onNodeWithTag("google-card").performScrollTo().performClick()
+            rule.waitForIdle()
+            rule.onNodeWithTag("drive-profile").assertIsDisplayed()
+            back()
+            rule.onNodeWithText("Hi, Lin").assertExists()
+        }
+        systemBack()
+        assertOnMore()
+        rule.onNodeWithTag("drive-profile").assertDoesNotExist()
+        assertEquals(0, repo.saves)
+    }
+
+    // C12 (R12): without Google nothing in More mentions it.
+    @Test
+    fun withoutGoogle_moreDoesNotMentionIt() {
+        drive.value = GoogleDriveUiState.Unavailable
+        google.state.value = GoogleProfileState.Unavailable
+        show()
+        rule.onNodeWithText("Google Drive").assertDoesNotExist()
+        rule.onNodeWithText("App version").assertExists()
+        rule.onNodeWithTag(DATA_SECURITY_BANNER_TAG).performClick()
+        rule.waitForIdle()
+        rule.onAllNodesWithText("Google Drive", substring = true).assertCountEquals(0)
+    }
+
+    // C12 (R12): the row below Google Drive's stays when Google Drive's is not there.
+    @Test
+    fun withoutGoogle_theAiRowStays() {
+        val aiRow = rule.activity.getString(R.string.more_ai_row)
+        show(AiModelStatus.Unsupported)
+        rule.onNodeWithText(aiRow).assertExists()
+        drive.value = GoogleDriveUiState.Unavailable
+        rule.waitForIdle()
+        rule.onNodeWithText("Google Drive").assertDoesNotExist()
+        rule.onNodeWithText(aiRow).assertExists()
+    }
+
+    // C13, C15 (R13, R15): the mode is "Drive Cloud" only with records, and unsaid until the account is read.
+    @Test
+    fun driveCloud_meansThatRecordsAreKept() {
+        drive.value = GoogleDriveUiState.Loading
+        show()
+        rule.onAllNodesWithText("Local").assertCountEquals(0)
+        rule.onAllNodesWithText("Not connected").assertCountEquals(0)
+        drive.value = profileOnly
+        rule.waitForIdle()
+        rule.onAllNodesWithText("Local").assertCountEquals(2)
+        rule.onNodeWithText("Profile only").assertExists()
+        drive.value = profileOnly.copy(records = on, hasRecordSettings = true)
+        rule.waitForIdle()
+        rule.onAllNodesWithText("Drive Cloud").assertCountEquals(2)
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -18,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,8 +27,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -37,45 +44,62 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.shared.R
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
+/**
+ * The user's name. [locked], it is only shown, and the pencil opens it for typing in the same place: a name that
+ * came with the Google account is not changed by accident (REQ-MORE-3 R2, REQ-ONB-2 R6a).
+ */
 @Composable
 fun ProfileNameField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    locked: Boolean = false,
+    onUnlock: () -> Unit = {},
 ) {
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    var field by remember { mutableStateOf(TextFieldValue(value)) }
+    var isUnlocking by remember { mutableStateOf(false) }
+    if (locked) {
+        LockedName(
+            value = value,
+            onEdit = {
+                field = TextFieldValue(value, TextRange(value.length))
+                isUnlocking = true
+                onUnlock()
+            },
+            modifier = modifier,
+        )
+        return
+    }
+    LaunchedEffect(isUnlocking) {
+        if (isUnlocking) {
+            focusRequester.requestFocus()
+            keyboard?.show()
+            isUnlocking = false
+        }
+    }
     val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
+        // The text always comes from the caller, which may refuse a letter; only the cursor is kept here.
+        value = field.copy(text = value),
+        onValueChange = {
+            field = it
+            if (it.text != value) onValueChange(it.text)
+        },
+        modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
         textStyle = typography.bodyMedium.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         singleLine = true,
         decorationBox = { inner ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                // Drawn inside the field, so a tap anywhere in the box starts typing.
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(ProExpenseTheme.shapes.searchField)
-                        .border(BorderStroke(1.dp, colors.primary), ProExpenseTheme.shapes.searchField)
-                        .background(colors.surface)
-                        .padding(horizontal = dimens.space14, vertical = dimens.space12),
-            ) {
-                ProIcon(
-                    glyph = ProIconGlyph.User,
-                    contentDescription = null,
-                    tint = colors.primary,
-                    size = dimens.iconNav,
-                )
-                Box(modifier = Modifier.padding(start = dimens.space8)) {
+            // Drawn inside the field, so a tap anywhere in the box starts typing.
+            NameBox(border = colors.primary, fill = colors.surface, icon = colors.primary) {
+                Box(modifier = Modifier.weight(1f)) {
                     if (value.isEmpty()) {
                         Text(text = placeholder, style = typography.body, color = colors.muted)
                     }
@@ -84,6 +108,65 @@ fun ProfileNameField(
             }
         },
     )
+}
+
+@Composable
+private fun LockedName(
+    value: String,
+    onEdit: () -> Unit,
+    modifier: Modifier,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    NameBox(border = colors.line, fill = colors.paperAlt, icon = colors.muted, modifier = modifier) {
+        Text(
+            text = value,
+            style = ProExpenseTheme.typography.bodyMedium,
+            color = colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        ProIcon(
+            glyph = ProIconGlyph.Edit,
+            contentDescription = stringResource(R.string.profile_name_edit),
+            tint = colors.primaryText,
+            size = dimens.iconFact,
+            modifier =
+                Modifier
+                    .testTag("profile-name-edit")
+                    .proOverflowTarget()
+                    .clip(CircleShape)
+                    .proCircularRippleClickable(onClick = onEdit, role = Role.Button)
+                    .wrapContentSize(),
+        )
+    }
+}
+
+@Composable
+private fun NameBox(
+    border: Color,
+    fill: Color,
+    icon: Color,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val shape = ProExpenseTheme.shapes.searchField
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .border(BorderStroke(1.dp, border), shape)
+                .background(fill)
+                .padding(horizontal = dimens.space14, vertical = dimens.space12),
+    ) {
+        ProIcon(glyph = ProIconGlyph.User, contentDescription = null, tint = icon, size = dimens.iconNav)
+        content()
+    }
 }
 
 @Composable

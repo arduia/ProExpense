@@ -17,7 +17,8 @@ data class GoogleProfileUi(
     val state: GoogleProfileState = GoogleProfileState.Unavailable,
     val online: Boolean = true,
     val sheetOpen: Boolean = false,
-    val keepCopy: Boolean = true,
+    val keepProfile: Boolean = true,
+    val keepRecords: Boolean = true,
     val actions: GoogleProfileActions = GoogleProfileActions(),
 ) {
     val isOffered: Boolean get() = state != GoogleProfileState.Unavailable
@@ -26,10 +27,10 @@ data class GoogleProfileUi(
 class GoogleProfileActions(
     val onOpenSheet: () -> Unit = {},
     val onCloseSheet: () -> Unit = {},
-    val onKeepCopy: (Boolean) -> Unit = {},
+    val onKeepProfile: (Boolean) -> Unit = {},
+    val onKeepRecords: (Boolean) -> Unit = {},
     val onSignIn: () -> Unit = {},
-    val onTurnOnCopy: () -> Unit = {},
-    val onRemove: () -> Unit = {},
+    val onTryAgain: () -> Unit = {},
 )
 
 @Composable
@@ -37,7 +38,8 @@ fun rememberGoogleProfileUi(profile: GoogleProfile): GoogleProfileUi {
     val state by profile.state.collectAsState()
     val online by profile.online.collectAsState()
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
-    var keepCopy by rememberSaveable { mutableStateOf(true) }
+    var keepProfile by rememberSaveable { mutableStateOf(true) }
+    var keepRecords by rememberSaveable { mutableStateOf(true) }
     val isSignedOut = state is GoogleProfileState.SignedOut
     var isMessageSeen by rememberSaveable { mutableStateOf(false) }
     var wasSigningIn by remember { mutableStateOf(false) }
@@ -53,7 +55,8 @@ fun rememberGoogleProfileUi(profile: GoogleProfile): GoogleProfileUi {
         state = if (isMessageSeen) state.withoutProblem() else state,
         online = online,
         sheetOpen = sheetOpen && isSignedOut,
-        keepCopy = keepCopy,
+        keepProfile = keepProfile,
+        keepRecords = keepRecords,
         actions =
             GoogleProfileActions(
                 onOpenSheet = {
@@ -61,13 +64,13 @@ fun rememberGoogleProfileUi(profile: GoogleProfile): GoogleProfileUi {
                     sheetOpen = true
                 },
                 onCloseSheet = { sheetOpen = false },
-                onKeepCopy = { keepCopy = it },
+                onKeepProfile = { keepProfile = it },
+                onKeepRecords = { keepRecords = it },
                 onSignIn = {
                     isMessageSeen = false
-                    profile.signIn(keepCopy)
+                    profile.signIn(keepProfile, keepRecords)
                 },
-                onTurnOnCopy = profile::turnOnCopy,
-                onRemove = profile::removeAccount,
+                onTryAgain = profile::tryAgain,
             ),
     )
 }

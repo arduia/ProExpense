@@ -37,17 +37,23 @@ Use a phone with Google Play services and a test account.
 
 | # | Do | Expect |
 |---|----|--------|
-| 1 | Fresh install, profile step, card, Continue, allow Drive | Name and photo; "Looking…" then "Profile copy in Drive is on" |
-| 2 | Same with the switch off | No Drive window; "no copy in Google Drive" |
+| 1 | Fresh install, profile step, card, Continue, allow Drive | Name and photo; "Looking…" then "Google Drive is on" |
+| 2 | Same with both switches off | No Drive window; "nothing kept in Google Drive" |
 | 3 | Close Google's sign-in window | Back on the sheet, no error |
-| 4 | Decline Drive, or leave its box unticked | "Signed in, without a copy"; Turn on asks again |
+| 4 | Decline Drive, or leave its box unticked | "Signed in, without Google Drive"; Turn on asks again |
 | 5 | Turn the phone while Google's window is open | No crash; the card settles |
 | 6 | Two Google accounts on the phone, sign in with the second | Drive's window names the second account |
-| 7 | Start tracking, then install on a second phone and sign in | "Your profile is back" with name, picture and currency |
+| 7 | Start tracking, then install on a second phone and sign in | "Bringing your records back…", then "Your data is back" with name, picture, currency and records |
 | 8 | Change the name after more than one hour | Saved without a window |
-| 9 | Remove the app's access at myaccount.google.com, then change the name | "Signed in, without a copy"; no window by itself |
+| 9 | Remove the app's access at myaccount.google.com, then change the name | "Drive access is needed" in Your profile; no window by itself |
 | 10 | Flight mode, change the name, flight mode off | "Couldn’t reach Google Drive", then on again |
-| 11 | More → Your profile → Remove Google account | Profile and expenses unchanged |
-| 12 | More → Google Drive Sync: connect and sync | Works as before (it uses the same sign-in code) |
+| 11 | More → Google Drive → Remove Google account | Signed out in Your profile too; profile and expenses unchanged |
+| 12 | Signed in with the profile only: More → Google Drive, turn Records on | No sign-in window; the first sync starts |
+| 13 | Signed out: More → Google Drive, Continue with both on | One sign-in and one Drive window; both start |
+| 14 | Sync now, and an automatic sync, more than one hour after signing in | Both work without a window |
+| 15 | Remove the app's access at myaccount.google.com, then Sync now | "Drive access is needed"; Allow access opens Google's window, then it syncs |
+| 16 | Decline Drive when turning Records on | Records stay off; the profile copy is unchanged |
+| 17 | Choose a photo taken upright and one taken sideways, move and resize the square | The picture is the part inside the square |
+| 18 | Update from a version that synced records with automatic off | Automatic is still off |
 
 Before a release: Google's brand verification for the consent screen, and the privacy policy and Play data-safety form must mention the optional profile copy.
