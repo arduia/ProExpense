@@ -326,6 +326,8 @@
         <item quantity="other">%1$d entries</item>
     </plurals>
     <string name="more_budget_save">Save</string>
+    <string name="more_budget_edit">Edit budget</string>
+    <string name="more_budget_not_saved">Couldn’t save your budget. Try again.</string>
     <string name="more_tools">TOOLS</string>
     <string name="more_privacy_note">Your data stays on this device unless you turn sync on.</string>
     <string name="home_due_log">Log</string>
@@ -472,9 +474,7 @@
     <string name="home_customize">Customize Home</string>
     <string name="home_loan_attention">Loans, one is late</string>
     <string name="customize_card_title">Main card opens on</string>
-    <string name="customize_card_automatic">Automatic</string>
     <string name="customize_card_plan">Current plan</string>
-    <string name="customize_card_automatic_line">Automatic: a trip or plan while it runs, then your month</string>
     <string name="customize_card_month_line">My month: your budget, or what you spent today</string>
     <string name="customize_card_plan_line">Current plan: your trip or plan, or your month when none is running</string>
     <string name="customize_hidden">Hidden</string>
@@ -504,30 +504,6 @@
     <string name="shortcut_categories_line">Add or edit categories</string>
     <string name="shortcut_search_line">Find an entry</string>
     <string name="shortcut_full">Up to 4 shortcuts fit on Home</string>
-    <string name="money_owed">You are owed</string>
-    <string name="money_owe">You owe</string>
-    <string name="money_owe_nothing">You owe nothing</string>
-    <string name="money_owed_nothing">Nothing is owed to you</string>
-    <string name="money_and">and %1$s</string>
-    <string name="money_also_owe">You owe %1$s</string>
-    <string name="money_lent_today">Lent today</string>
-    <plurals name="money_lent_days">
-        <item quantity="one">Lent %1$d day ago</item>
-        <item quantity="other">Lent %1$d days ago</item>
-    </plurals>
-    <string name="money_borrowed_today">You borrowed today</string>
-    <plurals name="money_borrowed_days">
-        <item quantity="one">You borrowed %1$d day ago</item>
-        <item quantity="other">You borrowed %1$d days ago</item>
-    </plurals>
-    <string name="money_line_owe">you owe %1$s</string>
-    <plurals name="money_more">
-        <item quantity="one">%1$d more in See all</item>
-        <item quantity="other">%1$d more in See all</item>
-    </plurals>
-    <string name="money_open_loans">Open loans</string>
-    <string name="money_none">None</string>
-    <string name="money_none_loans">Money you lend or borrow will show here</string>
     <string name="more_profile_title">Your profile</string>
     <string name="more_profile_open">Open your profile</string>
     <string name="more_profile_open_named">Open your profile, %1$s</string>

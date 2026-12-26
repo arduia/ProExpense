@@ -24,28 +24,10 @@ CategoryListScreenshotTest|Pet color
 CategoryListScreenshotTest|Shopping color
 CategoryListScreenshotTest|Transport color
 CategoryListScreenshotTest|[field] #/#
-LoanScreenshotTest|May #
-LoanScreenshotTest|None
-LoanScreenshotTest|[field] #/#
-LoanScreenshotTest|[field] USD
 FollowUpScreenshotTest|Dec #
-FollowUpScreenshotTest|May #
-FollowUpScreenshotTest|None
 FollowUpScreenshotTest|[field] 
-FollowUpScreenshotTest|[field] #/#
-FollowUpScreenshotTest|[field] USD
-FollowUpStressScreenshotTest|Also record as expense/income, Counts this record toward your spend/income totals, same as a regular entry
 FollowUpStressScreenshotTest|Dec #
-FollowUpStressScreenshotTest|May #
-FollowUpStressScreenshotTest|None
 FollowUpStressScreenshotTest|[field] 
-FollowUpStressScreenshotTest|[field] #/#
-FollowUpStressScreenshotTest|[field] USD
-FriendsScreenshotTest|May #
-FriendsScreenshotTest|None
-FriendsScreenshotTest|[field] 
-FriendsScreenshotTest|[field] USD
-MoreScreenshotTest|Monthly budget, Resets automatically on the #st of each month
 PeopleScreenshotTest|[field] 
 PickerScreenshotTest|Change to next month
 PickerScreenshotTest|Change to previous month

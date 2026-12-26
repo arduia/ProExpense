@@ -55,19 +55,7 @@ R19: Share shows the exact text, editable, then hands it to the phone's share sh
 
 * Nothing is sent (C23).
 
-### Scenario — Late loan nudge on Home (REQ-PRD-2 R3)
-
-**Given**
-
-* Someone owes me and the loan is 30+ days old (or past its due date)
-
-**When**
-
-* I open Home
-
-**Then**
-
-* The People card shows one banner for the oldest late loan with a **Remind** action (opens the share summary) and a "+N more" line; nothing shows when no loan is late.
+> **Changed (REQ-PRD-3 R20, REQ-HOME-4 A4):** a person's summary is not opened from any screen now. Its code stays, so these scenarios hold again when it returns. A late loan is a badge on Friends: [US-HOME-11](../app-shell/US-HOME-11.md) Scenario 6.
 
 ---
 

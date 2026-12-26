@@ -42,6 +42,9 @@ enum class ProButtonVariant {
     Warning,
     Dark,
     Secondary,
+
+    /** [Secondary] with a coloured label: the one action of a card. */
+    SecondaryAccent,
     Ghost,
 }
 
@@ -309,7 +312,8 @@ fun ProButton(
                 )
             }
         }
-        ProButtonVariant.Secondary -> {
+        ProButtonVariant.Secondary, ProButtonVariant.SecondaryAccent -> {
+            val label = if (variant == ProButtonVariant.Secondary) colors.onSurface else colors.primaryText
             OutlinedButton(
                 onClick = onClick,
                 modifier = scaledModifier,
@@ -319,8 +323,8 @@ fun ProButton(
                 colors =
                     ButtonDefaults.outlinedButtonColors(
                         containerColor = Color.Transparent,
-                        contentColor = colors.onSurface,
-                        disabledContentColor = colors.onSurface.copy(alpha = motion.disabledOpacity),
+                        contentColor = label,
+                        disabledContentColor = label.copy(alpha = motion.disabledOpacity),
                     ),
                 contentPadding = contentPadding,
                 interactionSource = interactionSource,

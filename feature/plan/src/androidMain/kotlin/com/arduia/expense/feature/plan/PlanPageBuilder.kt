@@ -20,7 +20,6 @@ import com.arduia.expense.feature.plan.ui.detail.PlanExpenseUi
 import com.arduia.expense.feature.plan.ui.detail.PlanFriendUi
 import com.arduia.expense.feature.plan.ui.detail.PlanFundUi
 import com.arduia.expense.feature.plan.ui.detail.PlanPageUi
-import com.arduia.expense.feature.plan.ui.detail.PlanPillTone
 import com.arduia.expense.feature.plan.ui.detail.PlanRateFieldUi
 import com.arduia.expense.feature.plan.ui.detail.PlanRateUi
 import com.arduia.expense.feature.plan.ui.detail.PlanSummaryUi
@@ -34,6 +33,7 @@ import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.EventBudgetTone
 import com.arduia.expense.ui.design.PlatformDateFormatter
+import com.arduia.expense.ui.design.ProInfoPillTone
 import com.arduia.expense.ui.design.expenseCategoryLabel
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
@@ -450,7 +450,7 @@ internal class PlanPageBuilder(
                                     title = title(record),
                                     categoryId = record.categoryId.value,
                                     pill = null,
-                                    pillTone = PlanPillTone.Info,
+                                    pillTone = ProInfoPillTone.Info,
                                     meta = text(R.string.plan_fund_row_paid, dayLabel(record.recordedAtEpochMillis)),
                                     amount = row.cents?.let { "-" + money(it) } ?: original(record),
                                 ),
@@ -523,11 +523,11 @@ internal class PlanPageBuilder(
             val date = dayLabel(record.recordedAtEpochMillis)
             val (pill, tone) =
                 when {
-                    counted == null -> text(R.string.plan_pill_no_rate) to PlanPillTone.Warning
-                    item != null -> text(R.string.plan_pill_for, item.title) to PlanPillTone.Info
-                    id in paidIds -> text(R.string.plan_pill_from_fund) to PlanPillTone.Info
-                    plan.type == PlanType.GROUP -> text(R.string.plan_pill_paid_by_you) to PlanPillTone.Neutral
-                    else -> null to PlanPillTone.Neutral
+                    counted == null -> text(R.string.plan_pill_no_rate) to ProInfoPillTone.Warning
+                    item != null -> text(R.string.plan_pill_for, item.title) to ProInfoPillTone.Info
+                    id in paidIds -> text(R.string.plan_pill_from_fund) to ProInfoPillTone.Info
+                    plan.type == PlanType.GROUP -> text(R.string.plan_pill_paid_by_you) to ProInfoPillTone.Neutral
+                    else -> null to ProInfoPillTone.Neutral
                 }
             val foreign = record.money.currency != plan.currency
             return PlanExpenseUi(

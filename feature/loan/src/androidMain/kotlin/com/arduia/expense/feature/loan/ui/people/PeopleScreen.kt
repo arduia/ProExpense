@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,8 +15,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +48,8 @@ import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProHeaderIconButton
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProInfoPill
+import com.arduia.expense.ui.design.ProInfoPillTone
 import com.arduia.expense.ui.design.SearchField
 import com.arduia.expense.ui.design.SegmentedToggle
 import com.arduia.expense.ui.design.proClickable
@@ -62,7 +68,6 @@ fun PeopleScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onAddFriend: () -> Unit = {},
-    onRemind: (LateLoanUi) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -111,7 +116,6 @@ fun PeopleScreen(
         ) {
             // Nothing below the toggle until the data has settled, so empty never shows for data still loading.
             if (!state.isLoading) {
-                state.lateLoan?.let { LateLoanReminder(it, onRemind = { onRemind(it) }) }
                 PeopleBody(state, onQueryChange, onPersonClick, onSplitBill, onRecordLoan, onReviewPair)
             }
         }
@@ -190,7 +194,7 @@ private fun PeopleTotals(
                     style = typography.eyebrow,
                     color = colors.onSurfaceMuted,
                 )
-                Text(owedToYou, style = typography.summaryAmount, color = colors.success)
+                TotalAmount(owedToYou, colors.success)
             }
             Column(
                 modifier = Modifier.weight(1f),
@@ -202,10 +206,30 @@ private fun PeopleTotals(
                     style = typography.eyebrow,
                     color = colors.onSurfaceMuted,
                 )
-                Text(youOwe, style = typography.summaryAmount, color = colors.danger)
+                TotalAmount(youOwe, colors.danger)
             }
         }
     }
+}
+
+/** Shrinks instead of breaking the amount over two lines. */
+@Composable
+private fun TotalAmount(
+    text: String,
+    color: Color,
+) {
+    val typography = ProExpenseTheme.typography
+    BasicText(
+        text = text,
+        style = typography.summaryAmount.copy(color = color),
+        maxLines = 1,
+        softWrap = false,
+        autoSize =
+            TextAutoSize.StepBased(
+                minFontSize = typography.listAmount.fontSize,
+                maxFontSize = typography.summaryAmount.fontSize,
+            ),
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -254,14 +278,25 @@ internal fun PersonRow(
                     verticalArrangement = Arrangement.spacedBy(dimens.space2),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        row.name,
-                        style = typography.bodyMedium,
-                        color = colors.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                    // A badge that does not fit goes under the name, so the amount keeps its place at the end.
+                    FlowRow(
                         modifier = Modifier.weight(1f),
-                    )
+                        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+                        verticalArrangement = Arrangement.spacedBy(dimens.space2),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            row.name,
+                            style = typography.bodyMedium,
+                            color = colors.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        row.lateBadge?.let {
+                            // Its whole width counts, so the amount moves down before the words are cut.
+                            ProInfoPill(it, ProInfoPillTone.Warning, Modifier.width(IntrinsicSize.Max))
+                        }
+                    }
                     if (row.amountText.isNotEmpty()) Text(row.amountText, style = typography.listAmount, color = accent)
                 }
                 if (row.subtitle.isNotEmpty()) {

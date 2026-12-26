@@ -17,13 +17,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -57,10 +58,12 @@ fun AmountDisplay(
     val typography = ProExpenseTheme.typography
     val motion = ProExpenseTheme.motion
     val shakeOffset = remember { Animatable(0f) }
+    val fontScale = LocalDensity.current.fontScale
     val amountAutoSize =
-        remember(amountStyle.fontSize) {
+        remember(amountStyle.fontSize, fontScale) {
             TextAutoSize.StepBased(
-                minFontSize = 28.sp,
+                // Large text may not push the last digits out of view, so the floor does not grow with it.
+                minFontSize = 28.sp / fontScale.coerceAtLeast(1f),
                 maxFontSize = amountStyle.fontSize,
                 stepSize = 0.5.sp,
             )
@@ -114,7 +117,6 @@ fun AmountDisplay(
                         currencySymbol = currencySymbol,
                         amountText = amountText,
                         isZero = isZero,
-                        symbolSize = amountStyle.fontSize * AMOUNT_SYMBOL_SCALE,
                         amountColor =
                             when {
                                 isZero -> colors.muted2
@@ -163,16 +165,15 @@ fun AmountDisplay(
     }
 }
 
-// Canvas's Add Expense amount (VBAddAmount) renders the currency symbol at roughly 45% of the
-// digit size (26sp symbol on a 58sp amount) — matched here rather than left same-size-as-digits.
-private const val AMOUNT_SYMBOL_SCALE = 0.45f
+// Canvas's Add Expense amount (VBAddAmount) renders the currency symbol at roughly 45% of the digit size
+// (26sp symbol on a 58sp amount). Used in em, so the symbol shrinks with the digits.
+private const val AMOUNT_SYMBOL_SCALE = 0.45
 
 @Composable
 private fun buildAmountLine(
     currencySymbol: String,
     amountText: String,
     isZero: Boolean,
-    symbolSize: TextUnit,
     amountColor: Color,
 ) = buildAnnotatedString {
     val colors = ProExpenseTheme.colors
@@ -182,7 +183,7 @@ private fun buildAmountLine(
         SpanStyle(
             color = colors.primary,
             fontFamily = amountFamily,
-            fontSize = symbolSize,
+            fontSize = AMOUNT_SYMBOL_SCALE.em,
         ),
     ) {
         append(currencySymbol)

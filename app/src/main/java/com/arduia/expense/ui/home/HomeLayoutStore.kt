@@ -16,12 +16,14 @@ class HomeLayoutStore(
             hidden = names(KEY_SECTION_HIDDEN),
             shortcuts = names(KEY_SHORTCUTS) ?: legacyShortcuts(),
             mainCard = prefs.getString(KEY_MAIN_CARD, null),
+            isOldOrder = prefs.getInt(KEY_ORDER_VERSION, 0) < ORDER_VERSION,
         )
 
     fun save(layout: HomeLayout) {
         prefs
             .edit()
             .putString(KEY_SECTION_ORDER, layout.sections.joinToString(SEPARATOR) { it.name })
+            .putInt(KEY_ORDER_VERSION, ORDER_VERSION)
             .putString(KEY_SECTION_HIDDEN, layout.hiddenSections.joinToString(SEPARATOR) { it.name })
             .putString(KEY_SHORTCUTS, layout.shortcuts.joinToString(SEPARATOR) { it.name })
             .putString(KEY_MAIN_CARD, layout.mainCard.name)
@@ -29,7 +31,7 @@ class HomeLayoutStore(
             .apply()
     }
 
-    /** Late loans the user has already seen in the Loan sheet (R25). */
+    /** Late loans the user has already seen by opening Loans (R25). */
     fun loadSeenLateLoans(): Set<String> = prefs.getStringSet(KEY_SEEN_LATE_LOANS, null).orEmpty().toSet()
 
     fun saveSeenLateLoans(ids: Set<String>) {
@@ -52,9 +54,13 @@ class HomeLayoutStore(
         const val KEY_SHORTCUTS = "tile_order"
         const val KEY_LEGACY_VISIBLE = "visible_tiles"
         const val KEY_SECTION_ORDER = "section_order"
+        const val KEY_ORDER_VERSION = "section_order_version"
         const val KEY_SECTION_HIDDEN = "section_hidden"
         const val KEY_MAIN_CARD = "main_card"
         const val KEY_SEEN_LATE_LOANS = "seen_late_loans"
         const val SEPARATOR = ","
+
+        /** Two since Week stands above Today (REQ-UI-6 R2). */
+        const val ORDER_VERSION = 2
     }
 }

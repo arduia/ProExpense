@@ -3,6 +3,7 @@ package com.arduia.expense.feature.reports.ui
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,7 +26,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.feature.reports.PreparingDates
 import com.arduia.expense.feature.reports.R
+import com.arduia.expense.feature.reports.ReportChip
 import com.arduia.expense.feature.reports.ReportTab
 import com.arduia.expense.feature.reports.ReportsPage
 import com.arduia.expense.feature.reports.ReportsUiState
@@ -35,11 +38,15 @@ import com.arduia.expense.feature.reports.words.ReportWords
 import com.arduia.expense.feature.reports.words.rows
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProLoadingMessage
 import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 
 /** The vocabulary of the page in the app's language. */
 @Composable
@@ -64,7 +71,7 @@ data class ReportsPageSetup(
     val isMonthReadyOn: Boolean? = null,
 )
 
-/** The Reports page (REQ-REP-2) in every state, without its data sources. */
+/** The Reports page (REQ-REP-2) once it has settled, without its data sources; [ReportsLoading] comes before it. */
 @Composable
 fun ReportsPageContent(
     state: ReportsUiState,
@@ -93,14 +100,55 @@ fun ReportsPageContent(
                     page != null -> SettledPage(state, page, setup, onEvent)
                     else -> {
                         ReportDatesRow(state.chip, null, onEvent)
-                        when {
-                            state.hasFailed -> ReportMessageBlock(errorMessage(), onEvent)
-                            state.isLoading -> ReportLoading(state.tab, onEvent)
-                        }
+                        if (state.hasFailed) ReportMessageBlock(errorMessage(), onEvent)
                     }
                 }
             }
         }
+    }
+}
+
+/** All there is until the first page is complete (REQ-UI-6 R11): what is coming, and the way back. */
+@Composable
+internal fun ReportsLoading(
+    dates: PreparingDates?,
+    onEvent: (ReportEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    Column(modifier.fillMaxSize().background(ProExpenseTheme.colors.paper).statusBarsPadding()) {
+        ReportsHeader(canDownload = false, isOffered = false, onEvent = onEvent)
+        BoxWithConstraints(Modifier.navigationBarsPadding()) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = maxHeight)
+                        .padding(dimens.space24),
+                contentAlignment = Alignment.Center,
+            ) {
+                ProLoadingMessage(
+                    title = stringResource(R.string.reports_loading),
+                    detail = dates?.let { openingDates(it) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun openingDates(dates: PreparingDates): String? {
+    val chip = dates.chip
+    val period = dates.period
+    return when {
+        chip != null -> stringResource(chip.label)
+        // The report's own "today" is not read yet; it only decides whether the year is said.
+        period != null -> {
+            val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+            rememberReportWords(today).period(period)
+        }
+        else -> null
     }
 }
 
@@ -230,7 +278,7 @@ private fun ReportsPlansPreview() = PagePreview(ReportSample.state(tab = ReportT
 private fun ReportsOtherStatesPreview() {
     ProExpenseTheme {
         Column {
-            listOf(ReportsUiState(isLoading = true), ReportsUiState(hasFailed = true), ReportSample.firstUse()).forEach {
+            listOf(ReportsUiState(hasFailed = true), ReportSample.firstUse()).forEach {
                 ReportsPageContent(it, ReportsPageSetup(), {}, Modifier.weight(1f))
             }
         }
@@ -240,4 +288,10 @@ private fun ReportsOtherStatesPreview() {
 @Composable
 private fun PagePreview(state: ReportsUiState) {
     ProExpenseTheme { ReportsPageContent(state, ReportsPageSetup(isMonthReadyOn = false), {}) }
+}
+
+@Preview(name = "Reports — loading", widthDp = 360, heightDp = 800)
+@Composable
+private fun ReportsLoadingPreview() {
+    ProExpenseTheme { ReportsLoading(PreparingDates(ReportChip.ThisMonth), {}) }
 }

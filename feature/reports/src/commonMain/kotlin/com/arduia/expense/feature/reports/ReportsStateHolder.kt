@@ -36,7 +36,9 @@ data class ReportsUiState(
     val isFirstUse: Boolean = false,
     /** The first page is being prepared; true from the start, so the page is never blank. */
     val isLoading: Boolean = false,
-    /** What the loading overlay names; until it is gone, [page] holds the dates before, or nothing yet. */
+    /** What the loading state names while there is no page. */
+    val opening: PreparingDates? = null,
+    /** What the overlay names while other dates are prepared; until it is gone, [page] holds the dates before. */
     val preparing: PreparingDates? = null,
     val hasFailed: Boolean = false,
     /** The quick choice waiting for the first page; afterwards the page's own [ReportsPage.chip] counts. */
@@ -61,6 +63,9 @@ data class ReportsPlace(
     val chip: ReportChip? = null,
 )
 
+private fun ReportsPlace?.opening() =
+    if (this == null) PreparingDates(ReportChip.ThisMonth) else PreparingDates(chip, period.takeIf { chip == null })
+
 /** Where the page gets its data; [refresh] asks again for what cannot be observed. */
 class ReportsSource(
     val inputs: () -> Flow<Result<ReportInputs>>,
@@ -80,6 +85,8 @@ class ReportsStateHolder(
     place: ReportsPlace? = null,
     firstTab: ReportTab = ReportTab.Spending,
     private val onTabChosen: (ReportTab) -> Unit = {},
+    /** What the first page also waits for, such as the categories' names. */
+    private val firstPageNeeds: suspend () -> Unit = {},
     private val worker: CoroutineDispatcher = Dispatchers.Default,
 ) {
     private val _state =
@@ -89,6 +96,7 @@ class ReportsStateHolder(
                 selectedDay = place?.day,
                 figure = place?.figure,
                 isLoading = true,
+                opening = place.opening(),
                 waitingChip = if (place == null) ReportChip.ThisMonth else place.chip,
             ),
         )
@@ -104,27 +112,46 @@ class ReportsStateHolder(
     private var readJob: Job? = null
     private var buildJob: Job? = null
     private var preparingJob: Job? = null
-    private var shownJob: Job? = null
+
+    /** The loading state is there from the first frame, before anything is read; it stays long enough to be seen. */
+    private var shownJob: Job? = showForAMoment()
+    private var hasStarted = false
     private var hasReadStopped = false
 
+    /** Reading begins once the page is in place, so it never competes with the way in (REQ-UI-6 R12). */
     fun start() {
+        if (hasStarted) return
+        hasStarted = true
+        read()
+    }
+
+    private fun read() {
         readJob?.cancel()
+        buildJob?.cancel()
         hasReadStopped = false
-        if (_state.value.page == null) tellWhenSlow(PreparingDates(_state.value.waitingChip))
         readJob = scope.launch { source.inputs().collect(::receive) }
     }
 
     fun retry() {
-        _state.update { it.copy(hasFailed = false, isLoading = true) }
-        start()
+        _state.update {
+            it.copy(
+                hasFailed = false,
+                isLoading = true,
+                opening = PreparingDates(wantedChip, wanted.takeIf { wantedChip == null }),
+            )
+        }
+        shownJob = showForAMoment()
+        read()
     }
+
+    private fun showForAMoment() = scope.launch { delay(SHOWN_MILLIS) }
 
     /** Back in front: the budget may have changed elsewhere, and "today" may have moved on. */
     fun resume() {
-        if (hasReadStopped) {
-            if (!_state.value.hasFailed) start()
-        } else {
-            source.refresh()
+        when {
+            !hasStarted -> Unit
+            !hasReadStopped -> source.refresh()
+            !_state.value.hasFailed -> read()
         }
     }
 
@@ -144,14 +171,14 @@ class ReportsStateHolder(
 
     /** Only for dates the user asked for: a change made elsewhere arrives without a sign. */
     private fun tellWhenSlow(dates: PreparingDates) {
-        // Nothing is being read then; only Try again starts it.
-        if (_state.value.hasFailed) return
+        // Without a page the loading state is already there, or an error that only Try again leaves.
+        if (_state.value.page == null) return
         preparingJob?.cancel()
         preparingJob =
             scope.launch {
                 delay(PREPARING_AFTER_MILLIS)
                 _state.update { it.copy(preparing = dates) }
-                shownJob = scope.launch { delay(SHOWN_MILLIS) }
+                shownJob = showForAMoment()
             }
     }
 
@@ -226,8 +253,16 @@ class ReportsStateHolder(
             is Result.Error -> {
                 hasReadStopped = true
                 buildJob?.cancel()
-                stopTelling()
-                _state.update { it.copy(hasFailed = it.page == null, isLoading = false, preparing = null) }
+                if (_state.value.page == null) {
+                    buildJob =
+                        scope.launch {
+                            shownJob?.join()
+                            _state.update { it.copy(hasFailed = true, isLoading = false, opening = null) }
+                        }
+                } else {
+                    stopTelling()
+                    _state.update { it.copy(preparing = null) }
+                }
             }
             is Result.Success -> {
                 _inputs.value = result.data
@@ -246,7 +281,8 @@ class ReportsStateHolder(
             scope.launch {
                 val page = withContext(worker) { page(from, next) }
                 preparingJob?.cancel()
-                // Once shown, the overlay stays long enough not to flicker.
+                if (_state.value.page == null) firstPageNeeds()
+                // Once shown, a loading sign stays long enough not to flicker.
                 shownJob?.join()
                 _state.update {
                     it.copy(
@@ -254,6 +290,7 @@ class ReportsStateHolder(
                         selectedDay = day?.takeIf { chosen -> chosen in next.start..next.end },
                         isFirstUse = from.isBlank,
                         isLoading = false,
+                        opening = null,
                         preparing = null,
                         hasFailed = false,
                     )

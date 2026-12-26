@@ -9,7 +9,7 @@
 ## User Story
 
 **As a** person who lends money or shares costs
-**I want to** open a short list of what is owed from Home
+**I want to** open what is owed from Home in one tap
 **So that** I know where I stand without others seeing it on my first screen
 
 ---
@@ -18,64 +18,67 @@
 
 ### Background
 
-Home shows no names or balances. Loan opens a sheet over it, Split starts a new split, and a dot on Loan says that a loan is late.
+Home shows no names or balances. Loans opens its screen, Split starts a new split, and a dot on Loan says that a loan is late.
 
 ### Scope
 
 **In Scope**
 
-* Loan sheet, Split opening a new split, the dot on Loan, the reminder on Friends
+* Loans opening its screen, Split opening a new split, the dot on Loan, the badge on Friends
 
 **Out of Scope**
 
-* Settling up inside a sheet
+* Settling up from Home
 * Adding different currencies together
 
 ---
 
 ## Acceptance Criteria
 
-### Scenario 1 — Totals and people (C26)
+### Scenario 1 — Loans opens as a screen (REQ-HOME-4 A3)
 
-**Given** I am owed €120.00 and $40.00 and I owe €35.00, with four people
-**When** I tap **Loans**
-**Then** a sheet shows each currency's total on its own, three people with the oldest loan first, and "1 more in See all"
+**Given** I have open loans
+**When** I tap **Loans** on Home
+**Then** the full Loans screen opens, with no sheet in between; back returns to Home
 
 ### Scenario 2 — Nothing open
 
-**Given** no open loan
+**Given** no loan
 **When** I tap **Loans**
-**Then** the sheet says so and offers **Record a loan**
+**Then** the screen says nothing is owed and offers **New loan**
 
-### Scenario 3 — No false "None" (C29)
+### Scenario 3 — No false "nothing" (C29)
 
 **Given** the loans are still being read
-**When** the sheet opens
-**Then** a placeholder shows until they are read
+**When** the Loans screen opens
+**Then** nothing is claimed until they are read
 
-### Scenario 4 — Go on from there
+### Scenario 4 — I only borrowed
 
-**Given** the sheet is open
-**When** I tap a person, **See all** or the button
-**Then** that friend's page, the full screen or the form opens; back returns to Home
+**Given** my only open loans are ones I owe
+**When** I tap **Loans**
+**Then** the screen opens on **I Owe**, not on an empty **I Lent**
 
 ### Scenario 5 — A late loan (C27)
 
 **Given** a loan reaches its due date or 30 days
 **When** I view Home
-**Then** Loan has an amber dot with no name or amount; opening the sheet clears it until another loan is late
+**Then** Loan has an amber dot with no name or amount; opening the Loans screen clears it until another loan is late
 
-### Scenario 6 — Reminder on Friends
+### Scenario 6 — A badge by the name on Friends (REQ-HOME-4 A4)
 
-**Given** a loan is late
+**Given** friends whose loans are late
 **When** I open Friends
-**Then** its line with **Remind** is at the top; it leaves when the loan is settled
+**Then** each of them has a small badge beside the name: **Overdue**, **Due today**, or **Open 32 days** when no date was agreed. There is no reminder card above the list, and the badge leaves when the loan is settled
+
+* Several late loans with one friend show one badge: overdue first, then due today, then how long the oldest loan is open
+* No badge on a friend I owe more than they owe me
 
 ### Scenario 7 — Locked (C28)
 
-**Given** a sheet is open
+**Given** the Loans screen is open
 **When** the app locks
-**Then** the sheet closes and nothing shows above the PIN screen
+**Then** nothing of it shows above the PIN screen
 
 ### Scenario 8 — Split starts at once (REQ-HOME-4 A2)
 
@@ -87,11 +90,10 @@ Home shows no names or balances. Loan opens a sheet over it, Split starts a new 
 
 ## Functional Requirements
 
-* [x] A person who owes me and whom I owe has one row for each direction, so the rows add up to the totals.
-* [x] The Loan sheet counts open loans only.
+* [x] Home shows no loan name or amount; they are on the Loans screen only.
 
 ---
 
 ## UI / UX Notes
 
-* **Design / Mockup:** [`27-home-for-each-person.md`](../../../design-system-spec/screens/27-home-for-each-person.md)
+* **Design / Mockup:** [`27-home-for-each-person.md`](../../../design-system-spec/screens/27-home-for-each-person.md), [`09-loans.md`](../../../design-system-spec/screens/09-loans.md)

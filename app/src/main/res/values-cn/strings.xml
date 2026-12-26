@@ -178,6 +178,8 @@
         <item quantity="other">%1$d 条记录</item>
     </plurals>
     <string name="more_budget_save">保存</string>
+    <string name="more_budget_edit">编辑预算</string>
+    <string name="more_budget_not_saved">预算未能保存，请重试。</string>
     <string name="more_tools">工具</string>
     <string name="more_privacy_note">除非开启同步，你的数据只保存在这台设备上。</string>
     <string name="quick_access_on_home">首页显示</string>
@@ -328,9 +330,7 @@
     <string name="home_customize">自定义首页</string>
     <string name="home_loan_attention">借款，有一笔逾期</string>
     <string name="customize_card_title">主卡片默认显示</string>
-    <string name="customize_card_automatic">自动</string>
     <string name="customize_card_plan">当前计划</string>
-    <string name="customize_card_automatic_line">自动：进行中的旅行或计划，之后是你的本月</string>
     <string name="customize_card_month_line">我的本月：你的预算，或今天的支出</string>
     <string name="customize_card_plan_line">当前计划：你的旅行或计划，没有时显示你的本月</string>
     <string name="customize_hidden">已隐藏</string>
@@ -360,27 +360,6 @@
     <string name="shortcut_categories_line">添加或编辑类别</string>
     <string name="shortcut_search_line">查找一条记录</string>
     <string name="shortcut_full">首页最多可放 4 个快捷方式</string>
-    <string name="money_owed">别人欠你</string>
-    <string name="money_owe">你欠别人</string>
-    <string name="money_owe_nothing">你没有欠款</string>
-    <string name="money_owed_nothing">没有人欠你</string>
-    <string name="money_and">以及 %1$s</string>
-    <string name="money_also_owe">你欠 %1$s</string>
-    <string name="money_lent_today">今天借出</string>
-    <plurals name="money_lent_days">
-        <item quantity="other">%1$d 天前借出</item>
-    </plurals>
-    <string name="money_borrowed_today">你今天借入</string>
-    <plurals name="money_borrowed_days">
-        <item quantity="other">你 %1$d 天前借入</item>
-    </plurals>
-    <string name="money_line_owe">你欠 %1$s</string>
-    <plurals name="money_more">
-        <item quantity="other">“查看全部”中还有 %1$d 项</item>
-    </plurals>
-    <string name="money_open_loans">未结清的借款</string>
-    <string name="money_none">无</string>
-    <string name="money_none_loans">你借出或借入的钱会显示在这里</string>
     <string name="home_greeting_prefix">"你好，"</string>
     <string name="quick_access_section">快捷入口</string>
     <string name="home_pin_banner_title">用 PIN 码保护你的记录</string>

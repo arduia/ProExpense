@@ -2,6 +2,8 @@ package com.arduia.expense.ui.home
 
 import com.arduia.expense.data.DeleteWithUndo
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.domain.HomeLayout
+import com.arduia.expense.domain.HomeMainCardChoice
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.SafeToSpend
 import com.arduia.expense.feature.logging.DeleteRecordUseCase
@@ -32,6 +34,7 @@ import org.junit.Test
 class HomeModelTransitionTest {
     private val now = at(25)
     private val view = HomeView(now)
+    private val onPlan = view.copy(layout = HomeLayout(mainCard = HomeMainCardChoice.CurrentPlan))
     private val records: FinanceRecordRepository = mockk(relaxed = true)
 
     private fun List<HomeInputs>.models(viewAt: (Int) -> HomeView = { view }): List<HomeModel> {
@@ -61,7 +64,7 @@ class HomeModelTransitionTest {
                 { it.copy(budget = full.budget) },
             )
         permutations(arrivals).forEach { order ->
-            val seen = order.runningFold(HomeInputs()) { inputs, arrive -> arrive(inputs) }.models()
+            val seen = order.runningFold(HomeInputs()) { inputs, arrive -> arrive(inputs) }.models { onPlan }
             seen.dropLast(1).forEach { model ->
                 assertFalse("month card before the trip card", model.card is HomeCard.Budget)
                 assertFalse("Set a budget before the budget is read", model.card is HomeCard.NoBudget)
@@ -73,11 +76,22 @@ class HomeModelTransitionTest {
         }
     }
 
+    // REQ-UI-6 R3
+    @Test
+    fun open_onMyMonth_aRunningPlanNeverTakesTheCard() {
+        val full = loadedInputs().copy(plans = listOf(testTrip()))
+        listOf(full.copy(plans = null), full.copy(records = null)).forEach { first ->
+            val seen = listOf(HomeInputs(), first, full).models()
+            assertTrue(seen.none { it.card is HomeCard.RunningPlan || it.card is HomeCard.NoBudget })
+            assertTrue(seen.last().card is HomeCard.Budget)
+        }
+    }
+
     @Test
     fun switchLabel() {
         val inputs = loadedInputs().copy(plans = listOf(testTrip()))
         val seen =
-            List(3) { inputs }.models { step -> view.copy(cardLabel = listOf(null, HOME_MONTH_LABEL, "bali")[step]) }
+            List(3) { inputs }.models { step -> onPlan.copy(cardLabel = listOf(null, HOME_MONTH_LABEL, "bali")[step]) }
         assertEquals(
             listOf(HomeCard.RunningPlan::class, HomeCard.Budget::class, HomeCard.RunningPlan::class),
             seen.map { it.card::class },
@@ -262,7 +276,7 @@ class HomeModelTransitionTest {
                     },
             )
         val none = running.copy(plans = emptyList())
-        val seen = listOf(running, oneClosed, none).models { view.copy(cardLabel = "wedding") }
+        val seen = listOf(running, oneClosed, none).models { onPlan.copy(cardLabel = "wedding") }
         assertEquals(listOf("wedding", "bali", HOME_MONTH_LABEL), seen.map { it.selectedLabel })
         assertTrue(seen.none { it.card is HomeCard.Loading })
     }

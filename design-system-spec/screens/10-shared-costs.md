@@ -39,7 +39,7 @@
 | Stress · Details, longest content: amounts shrink to stay on one line and are never cut; names end in "…" | `SplitTwoStepScreenshotTest.stress_details_long` | ![](../screenshots/screens/10-split-details-long.png) | |
 | Stress · Choose friends, 200% text: list scrolls; result line and Done stay visible | `SplitTwoStepScreenshotTest.stress_pick_font200` | ![](../screenshots/screens/10-split-pick-font200.png) | |
 | Stress · Edit person, 360×640: the people list scrolls; friends, name and buttons stay visible | `SplitTwoStepScreenshotTest.stress_edit_compact` | ![](../screenshots/screens/10-split-edit-compact.png) | |
-| History | `SharedCostsScreenshotTest.shared_history` | ![](../screenshots/screens/shared-history.png) | |
+| History | `SharedCostsScreenshotTest.shared_history`, `SharedCostsScreenshotTest.shared_history_dark` | ![](../screenshots/screens/10-shared-history-light.png) | ![](../screenshots/screens/10-shared-history-dark.png) |
 
 ## Behavior & interactions
 
@@ -388,7 +388,7 @@ Navigation edges: back with the More sheet or a dialog open closes that first; t
 ## Annotations
 
 1. **Archive tile** (History header) — When tapped → opens the Archived list, whether or not anything is archived; it never shows a count, badge or dot; screen-reader label "Archived splits" (REQ-SHC-2 R4, C3).
-2. **New split** (History header) — When the font scale is 1.5 or more → it shows only "+" (label stays as its accessibility label) so the title keeps its width; at lower scales it keeps its label (stage 4 decision).
+2. **New split** (History header) — When the font scale is 1.5 or more → it shows only "+" (label stays as its accessibility label) so the title keeps its width; at lower scales it keeps its label (stage 4 decision). The button is `ProHeaderAddButton`, shared with New loan (REQ-UI-6 R7).
 3. **Undo toast** — When a split is archived → the toast stays 5 s with Undo; Undo restores the split at its original date position; archiving another split replaces the toast (the earlier Undo is gone); leaving the screen or process death drops the toast, the split stays archived and can still be restored from Archived (R3, C2).
 4. **Archived list skeleton** — When the list has not arrived yet → three skeleton rows; "Nothing archived" appears only after the list has arrived empty, and never while other archived splits exist (R9, C11).
 5. **Archived row** — When tapped → opens the read-only summary; the row has no swipe or long-press action, so a stray drag changes nothing (R5, R6).

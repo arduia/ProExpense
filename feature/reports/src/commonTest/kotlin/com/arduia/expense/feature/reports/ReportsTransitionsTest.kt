@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -29,10 +30,13 @@ class ReportsTransitionsTest {
         private val test: TestScope,
         place: ReportsPlace? = null,
         firstTab: ReportTab = ReportTab.Spending,
+        isJustOpened: Boolean = false,
+        firstPageNeeds: suspend () -> Unit = {},
     ) {
         val inputs = MutableSharedFlow<Result<ReportInputs>>(extraBufferCapacity = 8)
         var gate: CompletableDeferred<Unit>? = null
         var refreshes = 0
+        var reads = 0
         val savedTabs = mutableListOf<ReportTab>()
         private val dispatcher = UnconfinedTestDispatcher(test.testScheduler)
         private val scope = CoroutineScope(dispatcher)
@@ -41,7 +45,7 @@ class ReportsTransitionsTest {
                 scope = scope,
                 source =
                     ReportsSource(
-                        inputs = { inputs },
+                        inputs = { inputs.onStart { reads++ } },
                         refresh = { refreshes++ },
                         build = { from, period ->
                             gate?.await()
@@ -52,6 +56,7 @@ class ReportsTransitionsTest {
                 place = place,
                 firstTab = firstTab,
                 onTabChosen = savedTabs::add,
+                firstPageNeeds = firstPageNeeds,
                 worker = dispatcher,
             )
         val seen = mutableListOf<ReportsUiState>()
@@ -59,7 +64,11 @@ class ReportsTransitionsTest {
 
         init {
             scope.launch { holder.state.collect(seen::add) }
-            holder.start()
+            if (!isJustOpened) {
+                holder.start()
+                // The loading state has had its time; what follows is about the page.
+                pass(ReportsStateHolder.SHOWN_MILLIS)
+            }
         }
 
         fun send(
@@ -86,53 +95,112 @@ class ReportsTransitionsTest {
     private fun desk(
         place: ReportsPlace? = null,
         firstTab: ReportTab = ReportTab.Spending,
+        isJustOpened: Boolean = false,
+        firstPageNeeds: suspend () -> Unit = {},
         block: Desk.() -> Unit,
     ) = runTest {
-        Desk(this, place, firstTab).run {
+        Desk(this, place, firstTab, isJustOpened, firstPageNeeds).run {
             block()
             close()
         }
     }
 
+    // REQ-UI-6 R11, C17: one loading state, never an overlay on top of it.
     @Test
-    fun open_showsLoadingFromTheStart_thenTheMonth_andNeverAnEmptyState() =
-        desk {
+    fun open_showsLoadingFromTheStart_thenTheMonth_andNothingInBetween() =
+        desk(isJustOpened = true) {
             assertTrue(state.isLoading)
-            assertNull(state.preparing)
-            pass(101)
-            assertEquals(PreparingDates(ReportChip.ThisMonth), state.preparing)
+            assertEquals(PreparingDates(ReportChip.ThisMonth), state.opening)
+            holder.start()
             pass(5_000)
             assertTrue(state.isLoading)
             send(may)
 
             assertEquals(ReportPeriod.month(day("2026-05-01")), state.page?.report?.period)
             assertEquals(ReportChip.ThisMonth, state.page?.chip)
-            assertFalse(state.isLoading)
-            assertTrue(seen.none { it.isFirstUse || it.hasFailed || it.page?.report?.isEmpty == true })
-            assertTrue(seen.none { it.page == null && !it.isLoading })
-            assertNull(state.preparing)
+            assertEquals(listOf(true, false), seen.map { it.isLoading })
+            assertTrue(seen.none { it.isFirstUse || it.hasFailed || it.preparing != null })
+            assertTrue(seen.none { it.page?.report?.isEmpty == true })
+            assertNull(state.opening)
+        }
+
+    // REQ-UI-6 R12, C17
+    @Test
+    fun open_readsNothingBeforeThePageIsInPlace_andThenOnce() =
+        desk(isJustOpened = true) {
+            holder.resume()
+            pass(5_000)
+            assertEquals(0, reads + refreshes)
+            holder.start()
+            holder.start()
+            pass(0)
+            assertEquals(1, reads)
         }
 
     @Test
-    fun open_whenQuick_neverShowsTheOverlay() =
-        desk {
-            pass(90)
+    fun open_whenQuick_keepsLoadingLongEnoughToBeSeen() =
+        desk(isJustOpened = true) {
+            holder.start()
+            send(may)
+            pass(299)
+            assertTrue(state.isLoading)
+            assertNull(state.page)
+            pass(1)
+            assertNotNull(state.page)
+            assertEquals(2, seen.size)
+        }
+
+    @Test
+    fun open_waitsForWhatThePageIsShownWith() {
+        val names = CompletableDeferred<Unit>()
+        desk(isJustOpened = true, firstPageNeeds = names::await) {
+            holder.start()
             send(may)
             pass(5_000)
-            assertTrue(seen.none { it.preparing != null })
+            assertTrue(state.isLoading)
+            assertNull(state.page)
+            names.complete(Unit)
+            pass(0)
+            assertNotNull(state.page)
         }
+    }
+
+    // REQ-UI-6 C19
+    @Test
+    fun open_thatFailsAtOnce_isStillSeenLoadingFirst() =
+        desk(isJustOpened = true) {
+            holder.start()
+            fail()
+            pass(299)
+            assertTrue(state.isLoading)
+            assertFalse(state.hasFailed)
+            pass(1)
+            assertTrue(state.hasFailed)
+            assertFalse(state.isLoading)
+        }
+
+    @Test
+    fun open_onChosenDates_namesThem() {
+        val april = ReportPeriod.month(day("2026-04-01"))
+        desk(place = ReportsPlace(april, ReportTab.Spending, null, null), isJustOpened = true) {
+            assertEquals(PreparingDates(period = april), state.opening)
+        }
+    }
 
     @Test
     fun overlay_onceShown_staysLongEnoughNotToFlicker() =
         desk {
-            pass(110)
             send(may)
-            assertNull(state.page)
+            gate = CompletableDeferred()
+            holder.show(ReportChip.LastMonth)
+            pass(110)
+            gate?.complete(Unit)
             pass(280)
             assertNotNull(state.preparing)
+            assertEquals(ReportChip.ThisMonth, state.page?.chip)
             pass(20)
             assertNull(state.preparing)
-            assertNotNull(state.page)
+            assertEquals(ReportChip.LastMonth, state.page?.chip)
         }
 
     @Test
@@ -220,8 +288,10 @@ class ReportsTransitionsTest {
             assertTrue(state.hasFailed)
             assertNull(state.preparing)
             holder.retry()
+            assertTrue(state.isLoading)
+            assertEquals(PreparingDates(ReportChip.LastMonth), state.opening)
             pass(200)
-            assertEquals(PreparingDates(ReportChip.LastMonth), state.preparing)
+            assertNull(state.preparing)
         }
 
     @Test
@@ -336,6 +406,7 @@ class ReportsTransitionsTest {
             seen.clear()
             holder.retry()
             send(may)
+            pass(ReportsStateHolder.SHOWN_MILLIS)
             assertEquals(listOf(true, false), seen.map { it.isLoading })
             assertTrue(seen.none { it.hasFailed || it.isFirstUse })
             assertNotNull(state.page)

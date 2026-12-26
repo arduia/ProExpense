@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -67,7 +68,7 @@ import com.arduia.expense.feature.loan.ui.people.SettleProblem
 import com.arduia.expense.feature.loan.ui.people.SettleUi
 import com.arduia.expense.feature.loan.ui.people.SettleUpSheet
 import com.arduia.expense.feature.loan.ui.people.ShareSummarySheet
-import com.arduia.expense.feature.loan.ui.people.lateLoanUi
+import com.arduia.expense.feature.loan.ui.people.lateLoanBadge
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.DatePickerScreen
 import com.arduia.expense.ui.design.PlatformDateFormatter
@@ -146,7 +147,6 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val startedOnDetail = remember { initialPersonKey != null }
 
         val data = dataOrNull
-        var shareRequested by rememberSaveable { mutableStateOf(false) }
         val detailBalance =
             data?.let { d ->
                 selected?.let { k ->
@@ -195,18 +195,6 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                         emptyList(),
                     )
                 }
-        // Remind (REQ-PRD-2 R3) lands on the person with the editable summary already open, once.
-        LaunchedEffect(sheetBalance, shareRequested) {
-            if (shareRequested && sheetBalance != null) {
-                shareRequested = false
-                shareText =
-                    buildSummaryText(
-                        context,
-                        sheetBalance,
-                        symbolFor(sheetBalance, homeCurrencySymbol, homeCurrencyCode),
-                    )
-            }
-        }
         val personPlans = selected?.let { plansOf(it) }.orEmpty()
         if (sheetBalance != null) {
             val symbol = symbolFor(sheetBalance, homeCurrencySymbol, homeCurrencyCode)
@@ -313,11 +301,6 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 onAddFriend = {
                     addSession++
                     addOpen = true
-                },
-                onRemind = {
-                    selected = it.personKey
-                    selectedCurrency = it.currencyCode
-                    shareRequested = true
                 },
             )
             val pair = data?.pendingPairs?.firstOrNull()
@@ -532,13 +515,12 @@ private fun peopleState(
         openTab = openTab,
         owedToYouLabel = money(totals.owedToYou, homeSymbol),
         youOweLabel = money(totals.youOwe, homeSymbol),
-        rows = shown.map { it.toRowUi(context, homeSymbol, homeCode, eventNames) },
+        rows = shown.map { it.toRowUi(context, homeSymbol, homeCode, eventNames, now) },
         totalInTab = all.size,
         query = query,
         showSearch = all.size > SEARCH_THRESHOLD,
         pendingPair = data.pendingPairs.firstOrNull()?.let { (a, b) -> displayName(data, a) to displayName(data, b) },
         highlightKey = highlightKey,
-        lateLoan = if (openTab) lateLoanUi(context.resources, data.ledger, now) else null,
     )
 }
 
@@ -547,16 +529,11 @@ private fun PeopleRow.toRowUi(
     homeSymbol: String,
     homeCode: String,
     eventNames: Map<String, String>,
+    nowMillis: Long,
 ): PersonRowUi {
-    val res = context.resources
-    val parts = mutableListOf<String>()
-    if (openSplits > 0) parts += res.getQuantityString(R.plurals.people_row_splits, openSplits, openSplits)
-    if (openLoans > 0) parts += res.getQuantityString(R.plurals.people_row_loans, openLoans, openLoans)
-    eventId?.let { eventNames[it.value] }?.let { parts += it }
-    val warn = (oldestOpenLoanAgeDays ?: 0) >= LOAN_AGE_WARN_DAYS
-    if (warn && oldestOpenLoanAgeDays != null) {
-        parts += res.getQuantityString(R.plurals.people_age_days, oldestOpenLoanAgeDays, oldestOpenLoanAgeDays)
-    }
+    val lateBadge = lateLoanBadge(context.resources, balance, nowMillis)
+    // The badge already says it; without one, an old loan still shows its age here.
+    val warnAgeDays = oldestOpenLoanAgeDays?.takeIf { lateBadge == null && it >= LOAN_AGE_WARN_DAYS }
     val symbol = symbolFor(balance, homeSymbol, homeCode)
     val amount = money(balance.net, symbol)
     val settled = balance.openItems.isEmpty()
@@ -570,13 +547,14 @@ private fun PeopleRow.toRowUi(
         avatarIndex = friend?.avatarIndex,
         hasPhoto = friend?.hasPhoto == true,
         noRecords = noRecords,
+        lateBadge = lateBadge,
         subtitle =
             when {
                 noRecords -> context.getString(R.string.friends_no_records)
                 settled -> ""
-                else -> parts.joinToString(" · ")
+                else -> openItemsLine(context.resources, eventNames, warnAgeDays)
             },
-        subtitleWarn = warn,
+        subtitleWarn = warnAgeDays != null,
         amountText =
             when {
                 noRecords -> ""
@@ -587,6 +565,18 @@ private fun PeopleRow.toRowUi(
         owedToYou = balance.isOwedToYou,
     )
 }
+
+private fun PeopleRow.openItemsLine(
+    res: Resources,
+    eventNames: Map<String, String>,
+    ageDays: Int?,
+): String =
+    listOfNotNull(
+        openSplits.takeIf { it > 0 }?.let { res.getQuantityString(R.plurals.people_row_splits, it, it) },
+        openLoans.takeIf { it > 0 }?.let { res.getQuantityString(R.plurals.people_row_loans, it, it) },
+        eventId?.let { eventNames[it.value] },
+        ageDays?.let { res.getQuantityString(R.plurals.people_age_days, it, it) },
+    ).joinToString(" · ")
 
 private const val LOAN_AGE_WARN_DAYS = 30
 
@@ -750,7 +740,8 @@ private fun pickedToPaidOn(
     return minOf(at, now)
 }
 
-private fun buildSummaryText(
+/** Kept with its sheet but not opened from any screen (REQ-PRD-3 R20). */
+internal fun buildSummaryText(
     context: Context,
     balance: PersonBalance,
     symbol: String,

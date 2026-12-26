@@ -203,6 +203,9 @@
     <ID>FunctionNaming:GradientHeader.kt$@Preview( name = "ProGradientHeader — dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 220, showBackground = true, ) @Composable private fun ProGradientHeaderDarkPreview()</ID>
     <ID>FunctionNaming:GradientHeader.kt$@Preview( name = "ProGradientHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 220, showBackground = true, ) @Composable private fun ProGradientHeaderPreview()</ID>
     <ID>FunctionNaming:GradientHeader.kt$@Preview( name = "ProSheetSurface", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 300, showBackground = true, ) @Composable private fun ProSheetSurfacePreview()</ID>
+    <ID>FunctionNaming:HeaderAddButton.kt$@Composable fun ProHeaderAddButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:HeaderAddButton.kt$@Preview(name = "ProHeaderAddButton — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProHeaderAddButtonLargeTextPreview()</ID>
+    <ID>FunctionNaming:HeaderAddButton.kt$@Preview(name = "ProHeaderAddButton", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProHeaderAddButtonPreview()</ID>
     <ID>FunctionNaming:HeroGreeting.kt$@Composable fun HeroGreeting( name: String, modifier: Modifier = Modifier, prefix: String = "Hi, ", // Both default to the paper-surface pairing (prefix ink, name primary-accented). Screens // that render this over the hero gradient (Home) pass a single white for both instead — // Blue Banking never recolors the name when it's already on a colored surface. prefixColor: Color = ProExpenseTheme.colors.onSurface, emphasisColor: Color = ProExpenseTheme.colors.primary, )</ID>
     <ID>FunctionNaming:HeroGreeting.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun HeroGreetingPreview()</ID>
     <ID>FunctionNaming:HomeBottomNav.kt$@Composable fun HomeBottomNav( selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -214,6 +217,8 @@
     <ID>FunctionNaming:IconTileRow.kt$@Composable fun ProIconTileRow( tiles: List&lt;ProIconTile&gt;, selectedIndex: Int, onSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:IconTileRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProIconTileRowPreview()</ID>
     <ID>FunctionNaming:Icons.kt$@Composable fun ProIcon( glyph: ProIconGlyph, contentDescription: String?, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, size: Dp = ProExpenseTheme.dimensions.iconNav, )</ID>
+    <ID>FunctionNaming:InfoPill.kt$@Composable fun ProInfoPill( text: String, tone: ProInfoPillTone, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:InfoPill.kt$@Preview(showBackground = true) @Composable private fun ProInfoPillPreview()</ID>
     <ID>FunctionNaming:Interaction.kt$@Composable fun ProInlineTextAction( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
     <ID>FunctionNaming:Interaction.kt$@Composable fun ProTextAction( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, style: TextStyle = ProExpenseTheme.typography.navAction, color: Color = ProExpenseTheme.colors.onSurface, enabled: Boolean = true, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:Interaction.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProTextActionPreview()</ID>
@@ -285,9 +290,11 @@
     <ID>FunctionNaming:ProFoldCard.kt$@Composable fun ProFoldCard( title: String, summary: String, open: Boolean, onToggle: (() -&gt; Unit)?, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ProFoldCard.kt$@Composable fun ProFoldCardSample(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:ProFoldCard.kt$@Preview(name = "Fold card — open, folded, always open", widthDp = 360, showBackground = true) @Composable private fun ProFoldCardPreview()</ID>
+    <ID>FunctionNaming:ProLoadingMessage.kt$@Composable fun ProLoadingMessage( title: String, detail: String?, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ProLoadingMessage.kt$@Composable fun ProLoadingRing(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:ProLoadingMessage.kt$@Preview(name = "Loading message", widthDp = 360, showBackground = true) @Composable private fun ProLoadingMessagePreview()</ID>
     <ID>FunctionNaming:ProLoadingOverlay.kt$@Composable fun ProLoadingOverlay( visible: Boolean, title: String, detail: String?, cancelLabel: String, onCancel: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ProLoadingOverlay.kt$@Composable private fun OverlayCard( title: String, detail: String?, cancelLabel: String, onCancel: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ProLoadingOverlay.kt$@Composable private fun TurningRing()</ID>
     <ID>FunctionNaming:ProLoadingOverlay.kt$@Preview(name = "Loading overlay", widthDp = 360, heightDp = 640, showBackground = true) @Composable private fun ProLoadingOverlayPreview()</ID>
     <ID>FunctionNaming:ProSwitch.kt$@Composable fun ProSwitch( checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
     <ID>FunctionNaming:ProSwitch.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSwitchRowPreview()</ID>
@@ -894,6 +901,7 @@
     <ID>MatchingDeclarationName:HomeBottomNav.kt$HomeNavTab</ID>
     <ID>MatchingDeclarationName:IconTileRow.kt$ProIconTile</ID>
     <ID>MatchingDeclarationName:Icons.kt$ProIconGlyph</ID>
+    <ID>MatchingDeclarationName:InfoPill.kt$ProInfoPillTone</ID>
     <ID>MatchingDeclarationName:MessageState.kt$ProMessageAction</ID>
     <ID>MatchingDeclarationName:Motion.kt$ProMotion</ID>
     <ID>MatchingDeclarationName:OnboardingIllustrations.kt$OnboardingIllustration</ID>
@@ -976,11 +984,13 @@
     <ID>UnusedPrivateMember:GradientHeader.kt$@Preview( name = "ProGradientHeader — dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 220, showBackground = true, ) @Composable private fun ProGradientHeaderDarkPreview()</ID>
     <ID>UnusedPrivateMember:GradientHeader.kt$@Preview( name = "ProGradientHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 220, showBackground = true, ) @Composable private fun ProGradientHeaderPreview()</ID>
     <ID>UnusedPrivateMember:GradientHeader.kt$@Preview( name = "ProSheetSurface", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 300, showBackground = true, ) @Composable private fun ProSheetSurfacePreview()</ID>
+    <ID>UnusedPrivateMember:HeaderAddButton.kt$@Preview(name = "ProHeaderAddButton — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProHeaderAddButtonLargeTextPreview()</ID>
     <ID>UnusedPrivateMember:HeroGreeting.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun HeroGreetingPreview()</ID>
     <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, fontScale = 2f, ) @Composable private fun HomeBottomNavLargeTextPreview()</ID>
     <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Home active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavHomeActivePreview()</ID>
     <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Journal active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavJournalActivePreview()</ID>
     <ID>UnusedPrivateMember:IconTileRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProIconTileRowPreview()</ID>
+    <ID>UnusedPrivateMember:InfoPill.kt$@Preview(showBackground = true) @Composable private fun ProInfoPillPreview()</ID>
     <ID>UnusedPrivateMember:Interaction.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProTextActionPreview()</ID>
     <ID>UnusedPrivateMember:LabeledField.kt$@Preview(name = "Labeled field — text and password", widthDp = 320, showBackground = true) @Composable private fun ProLabeledFieldPreview()</ID>
     <ID>UnusedPrivateMember:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupCardPreview()</ID>
@@ -1004,6 +1014,7 @@
     <ID>UnusedPrivateMember:ProCheckbox.kt$@Preview(name = "Check mark — on, part, off, nothing to tick", widthDp = 160, showBackground = true) @Composable private fun ProCheckMarkPreview()</ID>
     <ID>UnusedPrivateMember:ProCheckbox.kt$@Preview(name = "Checkbox — checked and not", widthDp = 160, showBackground = true) @Composable private fun ProCheckboxPreview()</ID>
     <ID>UnusedPrivateMember:ProFoldCard.kt$@Preview(name = "Fold card — open, folded, always open", widthDp = 360, showBackground = true) @Composable private fun ProFoldCardPreview()</ID>
+    <ID>UnusedPrivateMember:ProLoadingMessage.kt$@Preview(name = "Loading message", widthDp = 360, showBackground = true) @Composable private fun ProLoadingMessagePreview()</ID>
     <ID>UnusedPrivateMember:ProLoadingOverlay.kt$@Preview(name = "Loading overlay", widthDp = 360, heightDp = 640, showBackground = true) @Composable private fun ProLoadingOverlayPreview()</ID>
     <ID>UnusedPrivateMember:ProSwitch.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSwitchRowPreview()</ID>
     <ID>UnusedPrivateMember:ProTopicTabs.kt$@Preview(name = "Topic tabs — text at 200%", widthDp = 328, showBackground = true, fontScale = 2f) @Composable private fun ProTopicTabsLargePreview()</ID>

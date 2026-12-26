@@ -39,7 +39,7 @@ itself (a maintainer action); any new product feature.
 |----|-------------|
 | R1 | Every backup zip shall carry a `format.json` with `{"version": 2}`. A reader shall treat a zip without it as version 1 and import it unchanged; a version above 2 shall be refused with "This backup is from a newer version of Pro Expense." and nothing imported. (PRD-1 R23, version part) |
 | R2 | When people data (loans, splits, settlements, same-person answers) becomes part of Drive sync, it shall use the same file set and `format.json` version as export. Until the sync engine exists, sync carries no people data and the sync screen shall not claim it does. (PRD-1 R23, sync part: deferred, recorded) |
-| R3 | The People card shall show, on a loan with no due date unsettled for 30 days or a loan reaching its due date, a nudge line with a **Remind <name>** action that opens the share sheet with the editable balance summary (PRD-1 R19). The nudge appears with Reminders off; it is independent of notifications. (PRD-1 R18) |
+| R3 | The People card shall show, on a loan with no due date unsettled for 30 days or a loan reaching its due date, a nudge line with a **Remind <name>** action that opens the share sheet with the editable balance summary (PRD-1 R19). The nudge appears with Reminders off; it is independent of notifications. (PRD-1 R18) *(Replaced by REQ-HOME-4 A4: a badge beside the name on Friends, no card and no Remind.)* |
 | R4 | When notifications are blocked at system level and the user turns Reminders on, the switch shall return to off and the row shall show "Notifications are off for Pro Expense" with **Open settings**, which opens the app's notification settings. The row returns to normal once notifications are allowed. (PRD-1 R22) |
 | R5 | Recording a loan shall check the typed name against existing people as the user leaves the Person field; a close name shall show "Same person as <name>?" with **Same person** and **Different people** before Save, and the answer shall be remembered. Nothing is asked when the name matches exactly or no name is close. (PRD-1 R17) |
 | R6 | Settle up shall show a **Paid on** date, defaulting to today and not later than today, and the settlement shall be recorded with that date. Oldest-first allocation is unchanged. (PRD-1 R16) |
@@ -57,7 +57,7 @@ itself (a maintainer action); any new product feature.
 |----|------|--------|
 | C1 | Export, then import the zip: `format.json` has version 2 and all people files round-trip | R1 |
 | C2 | A zip with no `format.json` imports as before; a zip with version 3 is refused with nothing imported | R1 |
-| C3 | Loan to Dewi, 30 days, no due date, Reminders off: the People card shows the nudge and **Remind Dewi** opens the editable summary; cancelling sends nothing | R3, R9 |
+| C3 | Loan to Dewi, 30 days, no due date, Reminders off: the People card shows the nudge and **Remind Dewi** opens the editable summary; cancelling sends nothing *(Replaced by REQ-HOME-4 A4: a badge beside the name on Friends, no card and no Remind.)* | R3, R9 |
 | C4 | A loan reaches its due date today: the nudge shows "Due today" | R3 |
 | C5 | A settled loan or a loan under 30 days shows no nudge | R3 |
 | C6 | Reminders on, notifications blocked: the switch ends off, the row shows the blocked line and **Open settings**; allowing notifications and returning clears the line | R4 |

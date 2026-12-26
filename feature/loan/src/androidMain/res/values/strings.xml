@@ -3,7 +3,6 @@
 <string name="loan_tracker_title">Loans</string>
 <string name="loan_lent">Lent</string>
 <string name="loan_owe">Owe</string>
-<string name="loan_add">Add record</string>
 <string name="loan_add_title">New loan</string>
 <string name="loan_person_hint">Friend name</string>
 <string name="loan_due_hint">Due date</string>
@@ -12,8 +11,6 @@
 <string name="loan_mark_settled">Mark settled</string>
 <string name="loan_delete_settled">Delete record</string>
 <string name="loan_settled_label">Settled</string>
-<string name="loan_empty_title">No loans yet</string>
-<string name="loan_empty_subtitle">Track money you lent or owe with a quick record.</string>
 <string name="loan_due_preview">Due in 30 days</string>
 <string name="loan_save_anyway">Save anyway</string>
 <string name="loan_title">Loans</string>
@@ -42,7 +39,6 @@
 <string name="loan_edit">Edit</string>
 <string name="loan_mark_as_settled">Mark as settled</string>
 <string name="loan_close">Close</string>
-<string name="loan_new_record">New record</string>
 <string name="loan_edit_record">Edit record</string>
 <string name="loan_person_label">FRIEND</string>
 <string name="loan_amount_label">AMOUNT</string>
@@ -54,7 +50,6 @@
 <string name="loan_note_placeholder">Add a note</string>
 <string name="loan_record_as_transaction_label">Also record as expense/income</string>
 <string name="loan_record_as_transaction_caption">Counts this record toward your spend/income totals, same as a regular entry</string>
-<string name="loan_person_counter">%1$d/%2$d</string>
 <string name="loan_currency_usd">USD</string>
 <string name="loan_save_record">Save record</string>
 <string name="loan_conflict_title">%1$s already has a record</string>
@@ -208,15 +203,13 @@
         <item quantity="other">%1$s. %2$s\'s info stays while those plans have it. Take %2$s out of them first if you want to delete the info.</item>
     </plurals>
     <!-- REQ-HOME-4 R26: the late loan line, moved here from Home -->
-    <plurals name="friends_late_days">
-        <item quantity="one">%1$s hasn\'t paid back %2$s in %3$d day</item>
-        <item quantity="other">%1$s hasn\'t paid back %2$s in %3$d days</item>
+    <string name="friends_late_due_today">Due today</string>
+    <string name="friends_late_overdue">Overdue</string>
+    <plurals name="friends_late_open_days">
+        <item quantity="one">Open %d day</item>
+        <item quantity="other">Open %d days</item>
     </plurals>
-    <string name="friends_late_due_today">%1$s hasn\'t paid back %2$s — due today</string>
-    <string name="friends_late_overdue">%1$s hasn\'t paid back %2$s — overdue</string>
-    <plurals name="friends_late_more">
-        <item quantity="one">+%d more loan to follow up</item>
-        <item quantity="other">+%d more loans to follow up</item>
-    </plurals>
-    <string name="friends_late_remind">Remind</string>
+    <string name="loan_none_lent">Nothing is owed to you</string>
+    <string name="loan_none_owe">You owe nothing</string>
+    <string name="loan_none_line">Money you lend or borrow will show here</string>
 </resources>

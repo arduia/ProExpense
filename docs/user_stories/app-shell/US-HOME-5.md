@@ -106,7 +106,7 @@ selected day. These rules make the numbers predictable and testable.
 
 **Given** no monthly budget is set
 **When** I tap **Set a budget**
-**Then** the Monthly budget screen opens, and saving returns to Home with safe to spend
+**Then** the keypad opens at once; saving shows the saved budget, and Back returns to Home with safe to spend
 
 ### Scenario 12 — No invitation on the first day (C17)
 

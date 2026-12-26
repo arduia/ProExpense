@@ -1,11 +1,16 @@
 package com.arduia.expense.ui.more
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -16,6 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,95 +37,253 @@ import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.AmountDisplay
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.NumericKeypad
+import com.arduia.expense.ui.design.ProButton
+import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProIcon
+import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSwitch
+import com.arduia.expense.ui.design.ProToastData
+import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
+import com.arduia.expense.ui.theme.stepTransition
+import kotlinx.coroutines.launch
 
+/** "Not read yet" and "no budget" look different on this screen, so they are different values (REQ-UI-6 C24). */
+sealed interface BudgetOnScreen {
+    data object Reading : BudgetOnScreen
+
+    data class Known(
+        val money: Money?,
+    ) : BudgetOnScreen
+}
+
+/**
+ * The monthly budget in two steps (REQ-UI-6 R8–R10): the saved amount, then a keypad to change it. Without a
+ * budget it opens on the keypad. [onSave] with null removes the budget; it answers whether it was saved, and
+ * must finish even when this screen is left meanwhile.
+ */
 @Composable
 fun MoreBudgetScreen(
-    currentAmount: String?,
+    budget: BudgetOnScreen,
     homeCurrency: CurrencyCode,
-    onSave: (Money?) -> Unit,
+    onSave: suspend (Money?) -> Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val fractionDigits = CurrencyCatalog.fractionDigitsFor(homeCurrency.code)
-    var budgetEnabled by remember { mutableStateOf(currentAmount != null) }
-    var rawAmount by remember {
-        mutableStateOf(currentAmount?.filter { it.isDigit() || it == '.' } ?: "")
+    Box(modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
+        when (budget) {
+            BudgetOnScreen.Reading -> BudgetPage(stringResource(R.string.more_monthly_budget), onBack) {}
+            is BudgetOnScreen.Known -> BudgetSteps(budget.money, homeCurrency, onSave, onBack)
+        }
     }
-    val displayAmount = AmountInput.formatDisplay(rawAmount.ifEmpty { "0" })
-    val canProceed = AmountInput.canProceed(rawAmount)
+}
 
+private enum class BudgetStep { Amount, Keypad }
+
+@Composable
+private fun BudgetSteps(
+    saved: Money?,
+    homeCurrency: CurrencyCode,
+    onSave: suspend (Money?) -> Boolean,
+    onBack: () -> Unit,
+) {
+    val motion = ProExpenseTheme.motion
+    val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
+    val scope = rememberCoroutineScope()
+    val save by rememberUpdatedState(onSave)
+    var step by rememberSaveable { mutableStateOf(if (saved == null) BudgetStep.Keypad else BudgetStep.Amount) }
+    // Opened without a budget, the keypad is the first step and Back leaves the screen.
+    var hasAmountStep by rememberSaveable { mutableStateOf(saved != null) }
+    // Decided when the keypad opens, so its title stays while a saved first budget slides away.
+    var isFirstBudget by rememberSaveable { mutableStateOf(saved == null) }
+    var typed by rememberSaveable { mutableStateOf("") }
+    var isTurningOff by remember { mutableStateOf(false) }
+    var isSaving by remember { mutableStateOf(false) }
+    var toast by remember { mutableStateOf<ProToastData?>(null) }
+    val notSaved = ProToastData(ProToastKind.Problem, stringResource(R.string.more_budget_not_saved))
+
+    fun openKeypad() {
+        isFirstBudget = saved == null
+        typed = saved?.let { AmountInput.formatMoney(it.amount.valueInCents).replace(",", "") }.orEmpty()
+        hasAmountStep = true
+        step = BudgetStep.Keypad
+    }
+
+    fun store(money: Money?) {
+        if (isSaving) return
+        isSaving = true
+        isTurningOff = money == null
+        toast = null
+        scope.launch {
+            if (save(money)) {
+                hasAmountStep = true
+                step = BudgetStep.Amount
+            } else {
+                toast = notSaved
+            }
+            isTurningOff = false
+            isSaving = false
+        }
+    }
+
+    val back = { if (step == BudgetStep.Keypad && hasAmountStep) step = BudgetStep.Amount else onBack() }
+    BackHandler(onBack = back)
+    AnimatedContent(
+        targetState = step,
+        transitionSpec = { motion.stepTransition(initialState.ordinal, targetState.ordinal, reduceMotion, rtl) },
+        label = "budgetStep",
+    ) { shown ->
+        when (shown) {
+            BudgetStep.Amount ->
+                AmountStep(
+                    saved = saved.takeUnless { isTurningOff },
+                    homeCurrency = homeCurrency,
+                    onSwitch = { on -> if (on) openKeypad() else store(null) },
+                    onEdit = ::openKeypad,
+                    onBack = back,
+                )
+            BudgetStep.Keypad ->
+                KeypadStep(
+                    typed = typed,
+                    isFirstBudget = isFirstBudget,
+                    homeCurrency = homeCurrency,
+                    onType = { typed = it },
+                    onSave = ::store,
+                    onBack = back,
+                )
+        }
+    }
+    ProToastHost(toast = toast, onDismiss = { toast = null })
+}
+
+@Composable
+private fun BudgetPage(
+    title: String,
+    onBack: () -> Unit,
+    systemBack: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val dimens = ProExpenseTheme.dimensions
     Column(
         modifier =
-            modifier
+            Modifier
                 .fillMaxSize()
-                .background(colors.paper)
+                .background(ProExpenseTheme.colors.paper)
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = dimens.screenPadding),
     ) {
-        ProFlatHeader(
-            title = stringResource(R.string.more_monthly_budget),
-            onBack = onBack,
-            outerInset = dimens.screenPadding,
-        )
+        ProFlatHeader(title = title, onBack = onBack, outerInset = dimens.screenPadding, systemBack = systemBack)
+        content()
+    }
+}
 
+@Composable
+private fun AmountStep(
+    saved: Money?,
+    homeCurrency: CurrencyCode,
+    onSwitch: (Boolean) -> Unit,
+    onEdit: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    BudgetPage(stringResource(R.string.more_monthly_budget), onBack, systemBack = false) {
         MoreBudgetToggleRow(
-            checked = budgetEnabled,
-            onCheckedChange = { on ->
-                budgetEnabled = on
-                // Turning the switch off is the disable action itself — mirrors the old
-                // "Turn Off" button's immediate-save behavior instead of a separate confirm step.
-                if (!on) onSave(null)
-            },
-            modifier =
-                Modifier
-                    .padding(top = dimens.space8, bottom = dimens.space8),
+            checked = saved != null,
+            onCheckedChange = onSwitch,
+            modifier = Modifier.padding(vertical = dimens.space4),
         )
+        if (saved != null) {
+            ProCard(Modifier.fillMaxWidth().padding(top = dimens.space8, bottom = dimens.space16)) {
+                Column(verticalArrangement = Arrangement.spacedBy(dimens.space16)) {
+                    AmountDisplay(
+                        amountText = saved.fullAmount(homeCurrency),
+                        currencySymbol = currencySymbol(homeCurrency.code),
+                        currencyCode = homeCurrency.code,
+                        isZero = false,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    ProButton(
+                        text = stringResource(R.string.more_budget_edit),
+                        onClick = onEdit,
+                        variant = ProButtonVariant.SecondaryAccent,
+                        fillMaxWidth = true,
+                        leading = {
+                            ProIcon(
+                                glyph = ProIconGlyph.Edit,
+                                contentDescription = null,
+                                tint = ProExpenseTheme.colors.primaryText,
+                                size = dimens.iconInline,
+                            )
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
 
-        if (budgetEnabled) {
-            AmountDisplay(
-                amountText = displayAmount,
-                currencySymbol = currencySymbol(homeCurrency.code),
-                currencyCode = homeCurrency.code,
-                isZero = !canProceed,
-                showZeroValidation = false,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = dimens.space8, bottom = dimens.space16),
-            )
+private const val CENTS = 100L
 
-            NumericKeypad(
-                actionsEnabled = true,
-                onKey = { key -> rawAmount = AmountInput.applyKey(rawAmount, key, fractionDigits) },
-                onBackspace = { rawAmount = AmountInput.applyBackspace(rawAmount) },
-                // showSaveAction = false renders only the "Next"-slot button, so the real save
-                // logic goes there — leaving it on onSave left a second, dead "Next" button visible.
-                onSave = {},
-                onNext = {
-                    if (canProceed) {
-                        // parseOrNull rounds to the cent; a double × 100 truncated 0.29 to 0.28.
-                        Amount.parseOrNull(rawAmount)?.let { onSave(Money(it, homeCurrency)) }
-                    }
-                },
-                nextLabel = stringResource(R.string.more_budget_save),
-                showSaveAction = false,
-                showDecimalKey = fractionDigits > 0,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = dimens.space16),
+/** With its cents, as the design shows a saved amount; [AmountInput.formatMoney] leaves out ".00". */
+private fun Money.fullAmount(homeCurrency: CurrencyCode): String {
+    val text = AmountInput.formatMoney(amount.valueInCents)
+    val isWhole = amount.valueInCents % CENTS == 0L
+    return if (isWhole && CurrencyCatalog.fractionDigitsFor(homeCurrency.code) > 0) "$text.00" else text
+}
+
+@Composable
+private fun KeypadStep(
+    typed: String,
+    isFirstBudget: Boolean,
+    homeCurrency: CurrencyCode,
+    onType: (String) -> Unit,
+    onSave: (Money) -> Unit,
+    onBack: () -> Unit,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val fractionDigits = CurrencyCatalog.fractionDigitsFor(homeCurrency.code)
+    val canSave = AmountInput.canProceed(typed)
+    val title = if (isFirstBudget) R.string.home_card_set_budget else R.string.more_budget_edit
+    BudgetPage(stringResource(title), onBack, systemBack = false) {
+        AmountDisplay(
+            amountText = AmountInput.formatDisplay(typed),
+            currencySymbol = currencySymbol(homeCurrency.code),
+            currencyCode = homeCurrency.code,
+            isZero = !canSave,
+            modifier = Modifier.fillMaxWidth().padding(top = dimens.space18),
+        )
+        if (isFirstBudget) {
+            Text(
+                text = stringResource(R.string.more_budget_toggle_caption),
+                style = ProExpenseTheme.typography.caption,
+                color = ProExpenseTheme.colors.onSurfaceMuted,
+                modifier = Modifier.padding(top = dimens.space8),
             )
         }
+        NumericKeypad(
+            actionsEnabled = canSave,
+            onKey = { key -> onType(AmountInput.applyKey(typed, key, fractionDigits)) },
+            onBackspace = { onType(AmountInput.applyBackspace(typed)) },
+            onSave = {},
+            // parseOrNull rounds to the cent; a double × 100 truncated 0.29 to 0.28.
+            onNext = { Amount.parseOrNull(typed)?.let { onSave(Money(it, homeCurrency)) } },
+            // One action only: the "Next" slot carries the save.
+            nextLabel = stringResource(R.string.more_budget_save),
+            showSaveAction = false,
+            showDecimalKey = fractionDigits > 0,
+            modifier = Modifier.fillMaxWidth().padding(vertical = dimens.space16),
+        )
     }
 }
 
@@ -132,7 +298,11 @@ private fun MoreBudgetToggleRow(
     val typography = ProExpenseTheme.typography
 
     Row(
-        modifier = modifier.fillMaxWidth().proSwitchRow(checked = checked, onCheckedChange = onCheckedChange),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .proSwitchRow(checked = checked, onCheckedChange = onCheckedChange)
+                .heightIn(min = dimens.touchTargetMin),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
@@ -155,55 +325,67 @@ private fun MoreBudgetToggleRow(
 }
 
 @Preview(
-    name = "More budget — empty",
+    name = "Budget — saved amount",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
 )
 @Composable
-private fun MoreBudgetEmptyPreview() {
+private fun BudgetSavedPreview() = BudgetPreview(BudgetOnScreen.Known(previewBudget))
+
+@Preview(
+    name = "Budget — saved amount (dark)",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun BudgetSavedDarkPreview() = BudgetPreview(BudgetOnScreen.Known(previewBudget), darkTheme = true)
+
+@Preview(
+    name = "Budget — first budget",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun BudgetFirstPreview() = BudgetPreview(BudgetOnScreen.Known(null))
+
+@Preview(
+    name = "Budget — edit",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun BudgetEditPreview() {
     ProExpenseTheme {
-        MoreBudgetScreen(
-            currentAmount = null,
-            homeCurrency = CurrencyCode("USD"),
-            onSave = {},
-            onBack = {},
-        )
+        KeypadStep("2750", isFirstBudget = false, CurrencyCode("USD"), onType = {}, onSave = {}, onBack = {})
     }
 }
 
 @Preview(
-    name = "More budget — empty (dark)",
+    name = "Budget — off",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
 )
 @Composable
-private fun MoreBudgetEmptyDarkPreview() {
-    ProExpenseTheme(darkTheme = true) {
-        MoreBudgetScreen(
-            currentAmount = null,
-            homeCurrency = CurrencyCode("USD"),
-            onSave = {},
-            onBack = {},
-        )
-    }
+private fun BudgetOffPreview() {
+    ProExpenseTheme { AmountStep(null, CurrencyCode("USD"), onSwitch = {}, onEdit = {}, onBack = {}) }
 }
 
 @Preview(
-    name = "More budget — set",
+    name = "Budget — not read yet",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
 )
 @Composable
-private fun MoreBudgetSetPreview() {
-    ProExpenseTheme {
-        MoreBudgetScreen(
-            currentAmount = "$2,500.00",
-            homeCurrency = CurrencyCode("USD"),
-            onSave = {},
-            onBack = {},
-        )
+private fun BudgetReadingPreview() = BudgetPreview(BudgetOnScreen.Reading)
+
+private val previewBudget = Money(Amount(250_000L), CurrencyCode("USD"))
+
+@Composable
+private fun BudgetPreview(
+    budget: BudgetOnScreen,
+    darkTheme: Boolean = false,
+) {
+    ProExpenseTheme(darkTheme = darkTheme) {
+        MoreBudgetScreen(budget, CurrencyCode("USD"), onSave = { true }, onBack = {})
     }
 }

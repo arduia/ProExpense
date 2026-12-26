@@ -3,7 +3,7 @@ package com.arduia.expense.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// REQ-HOME-4 R16, R20–R24.
+// REQ-HOME-4 R16, R20–R24; REQ-UI-6 R2–R6.
 class HomeLayoutTest {
     private val standard = HomeLayout()
 
@@ -12,7 +12,8 @@ class HomeLayoutTest {
         hidden: List<String>? = null,
         shortcuts: List<String>? = null,
         mainCard: String? = null,
-    ) = HomeLayout.fromNames(order, hidden, shortcuts, mainCard)
+        isOldOrder: Boolean = false,
+    ) = HomeLayout.fromNames(order, hidden, shortcuts, mainCard, isOldOrder)
 
     @Test
     fun `never saved means the standard Home`() {
@@ -22,16 +23,47 @@ class HomeLayoutTest {
                 HomeSection.QuickAccess,
                 HomeSection.Bills,
                 HomeSection.Capture,
-                HomeSection.Today,
                 HomeSection.Week,
+                HomeSection.Today,
             ),
             standard.sections,
         )
+        assertEquals(HomeMainCardChoice.MyMonth, standard.mainCard)
+    }
+
+    private val oldOrder = listOf("QuickAccess", "Bills", "Capture", "Today", "Week")
+
+    @Test
+    fun `UI-6 R5 an untouched old order becomes the new one`() {
+        assertEquals(standard.sections, saved(order = oldOrder, isOldOrder = true).sections)
+    }
+
+    @Test
+    fun `UI-6 R5 an untouched old order with hidden sections keeps them hidden`() {
+        val layout = saved(order = oldOrder - "Bills", hidden = listOf("Bills"), isOldOrder = true)
+        assertEquals(standard.sections - HomeSection.Bills, layout.sections)
+    }
+
+    @Test
+    fun `UI-6 R5 an order the user arranged is kept`() {
+        val arranged = listOf("Today", "QuickAccess", "Bills", "Capture", "Week")
+        assertEquals(arranged, saved(order = arranged, isOldOrder = true).sections.map { it.name })
+    }
+
+    @Test
+    fun `UI-6 R5 Today put back above Week after the update stays there`() {
+        assertEquals(oldOrder, saved(order = oldOrder, isOldOrder = false).sections.map { it.name })
+    }
+
+    @Test
+    fun `UI-6 R4 a saved Automatic opens on My month and a chosen plan is kept`() {
+        assertEquals(HomeMainCardChoice.MyMonth, saved(mainCard = "Automatic").mainCard)
+        assertEquals(HomeMainCardChoice.CurrentPlan, saved(mainCard = "CurrentPlan").mainCard)
     }
 
     @Test
     fun `C20 a moved section keeps its place through saving`() {
-        val moved = standard.moveSection(3, 0)
+        val moved = standard.moveSection(4, 0)
         assertEquals(HomeSection.Today, moved.sections.first())
         assertEquals(moved, saved(order = moved.sections.map { it.name }))
     }
@@ -61,7 +93,7 @@ class HomeLayoutTest {
             listOf(HomeSection.Week, HomeSection.QuickAccess, HomeSection.Bills, HomeSection.Today),
             layout.sections,
         )
-        assertEquals(HomeMainCardChoice.Automatic, saved(mainCard = "Nope").mainCard)
+        assertEquals(HomeMainCardChoice.MyMonth, saved(mainCard = "Nope").mainCard)
         assertEquals(HomeLayout.standardShortcuts, saved(shortcuts = listOf("Nope")).shortcuts)
     }
 

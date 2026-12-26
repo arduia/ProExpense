@@ -98,18 +98,16 @@ import com.arduia.expense.ui.home.HomeDeleteRecordDialog
 import com.arduia.expense.ui.home.HomeDeletedToast
 import com.arduia.expense.ui.home.HomeInputs
 import com.arduia.expense.ui.home.HomeModelBuilder
-import com.arduia.expense.ui.home.HomeMoneySheetHost
 import com.arduia.expense.ui.home.HomePageActions
 import com.arduia.expense.ui.home.HomeRowActions
-import com.arduia.expense.ui.home.HomeSheetClosesOnLock
 import com.arduia.expense.ui.home.HomeShell
 import com.arduia.expense.ui.home.HomeSkippedToast
 import com.arduia.expense.ui.home.HomeView
 import com.arduia.expense.ui.home.HomeWeekActions
 import com.arduia.expense.ui.home.HomeWeekControl
-import com.arduia.expense.ui.home.MoneySheetActions
 import com.arduia.expense.ui.home.QuickAccessScreen
 import com.arduia.expense.ui.home.ReadState
+import com.arduia.expense.ui.home.WeekMenuClosesOnLock
 import com.arduia.expense.ui.home.isRetrying
 import com.arduia.expense.ui.home.lateLoanIds
 import com.arduia.expense.ui.home.rememberHomeCaptureController
@@ -119,6 +117,7 @@ import com.arduia.expense.ui.home.rememberJournalRepeatBridge
 import com.arduia.expense.ui.home.rememberRead
 import com.arduia.expense.ui.home.savedToast
 import com.arduia.expense.ui.home.toToast
+import com.arduia.expense.ui.more.BudgetOnScreen
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.more.rememberProfileEditor
@@ -138,6 +137,7 @@ import com.arduia.expense.ui.shell.ShellNavDisplay
 import com.arduia.expense.ui.shell.ShellRoute
 import com.arduia.expense.ui.shell.allowsHomeOverlays
 import com.arduia.expense.ui.shell.recordRouteView
+import com.arduia.expense.ui.shell.rememberRouteArrived
 import com.arduia.expense.ui.shell.rememberShellBackStack
 import com.arduia.expense.ui.shell.shellGate
 import com.arduia.expense.ui.splash.SplashScreen
@@ -147,6 +147,7 @@ import com.arduia.expense.widget.CaptureWidget
 import com.arduia.expense.widget.WidgetLaunchTarget
 import com.arduia.expense.widget.widgetLaunchTarget
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -542,6 +543,10 @@ fun ExpenseApp(
             homeWeekEntryId = null
         }
     }
+    val openLoans = {
+        homeHost.sawLateLoans(lateLoanIds(peopleLedger, homeNow))
+        shellStack.open(ShellRoute.Loan)
+    }
     val recordLoan = {
         loanStartWithAdd = true
         shellStack.open(ShellRoute.Loan)
@@ -642,7 +647,7 @@ fun ExpenseApp(
             override fun onShortcut(shortcut: HomeShortcut) {
                 when (shortcut) {
                     HomeShortcut.Reports -> shellStack.open(ShellRoute.Reports)
-                    HomeShortcut.Debt -> homeHost.isLoanSheetOpen = true
+                    HomeShortcut.Debt -> openLoans()
                     HomeShortcut.Split -> {
                         sharedCostStartAtNewSplit = true
                         shellStack.open(ShellRoute.SharedCosts)
@@ -664,28 +669,6 @@ fun ExpenseApp(
             override fun onCustomize() = shellStack.open(ShellRoute.CustomizeHome)
 
             override fun onLogFirstExpense() = shellStack.open(ShellRoute.QuickLog)
-        }
-    val moneySheetActions =
-        object : MoneySheetActions {
-            override fun onClose() {
-                homeHost.isLoanSheetOpen = false
-            }
-
-            override fun onSeeAll() {
-                onClose()
-                shellStack.open(ShellRoute.Loan)
-            }
-
-            override fun onPerson(personKey: String) {
-                onClose()
-                peopleInitialKey = personKey
-                shellStack.open(ShellRoute.People)
-            }
-
-            override fun onAdd() {
-                onClose()
-                recordLoan()
-            }
         }
     // The same actions as on Home, for any entry the Journal lists.
     val journalEntryActions =
@@ -795,7 +778,7 @@ fun ExpenseApp(
             unlocked = unlocked,
         )
     val motion = ProExpenseTheme.motion
-    HomeSheetClosesOnLock(homeHost, gate)
+    WeekMenuClosesOnLock(homeHost, gate)
 
     // REQ-PRD-1 R10/R24: a widget tap starts its capture only once the shell is unlocked and the model
     // status is known; a removed model opens On-device AI instead.
@@ -1034,7 +1017,7 @@ fun ExpenseApp(
                                                 selectedTab = tab,
                                                 onTabSelected = onTabSelected,
                                                 onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                                onLoanClick = { shellStack.open(ShellRoute.Loan) },
+                                                onLoanClick = openLoans,
                                                 onSharedClick = { shellStack.open(ShellRoute.SharedCosts) },
                                                 onPeopleClick = {
                                                     peopleInitialKey = null
@@ -1223,6 +1206,7 @@ fun ExpenseApp(
                         ShellRoute.Reports ->
                             features.reports.ReportsFlow(
                                 session = reportsSession,
+                                isArrived = rememberRouteArrived(),
                                 links =
                                     ReportsLinks(
                                         onBack = { shellStack.close(ShellRoute.Reports) },
@@ -1249,14 +1233,21 @@ fun ExpenseApp(
                             )
                         ShellRoute.HomeBudget ->
                             MoreBudgetScreen(
-                                currentAmount = monthlyBudget?.let { AmountInput.formatMoney(it.amount.valueInCents) },
+                                budget =
+                                    if (budgetRead.value == null) {
+                                        BudgetOnScreen.Reading
+                                    } else {
+                                        BudgetOnScreen.Known(monthlyBudget)
+                                    },
                                 homeCurrency = CurrencyCode(homeCurrencyCode),
                                 onSave = { money ->
-                                    coroutineScope.launch {
-                                        budgetRepository.setMonthlyBudget(money)
-                                        monthlyBudget = money
-                                        if (money != null) shellStack.close(ShellRoute.HomeBudget)
-                                    }
+                                    // On the shell's scope: leaving the screen must not stop a save half-way.
+                                    coroutineScope
+                                        .async {
+                                            val isSaved = budgetRepository.setMonthlyBudget(money) is Result.Success
+                                            if (isSaved) monthlyBudget = money
+                                            isSaved
+                                        }.await()
                                 },
                                 onBack = { shellStack.close(ShellRoute.HomeBudget) },
                             )
@@ -1341,13 +1332,6 @@ fun ExpenseApp(
                 target = homeDeleteTarget,
                 onConfirm = { homeCapture.confirmDelete(it) },
                 onDismiss = { homeCapture.dismissDelete() },
-            )
-            HomeMoneySheetHost(
-                host = homeHost,
-                ledger = peopleLedger,
-                homeCurrency = CurrencyCode(homeCurrencyCode),
-                now = homeNow,
-                actions = moneySheetActions,
             )
             CaptureHost(
                 mode = captureMode,

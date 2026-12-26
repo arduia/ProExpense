@@ -109,6 +109,17 @@ class HomeForEachPersonScreenshotTest {
         capture(dark = true) { Home(previewHomeTrip) }
     }
 
+    // REQ-UI-6 R3: the card opens on My month while a trip runs.
+    @Test
+    fun my_month_while_a_trip_runs() {
+        capture { Home(previewHomeMonthWithTrip) }
+    }
+
+    @Test
+    fun my_month_while_a_trip_runs_dark() {
+        capture(dark = true) { Home(previewHomeMonthWithTrip) }
+    }
+
     @Test
     fun trip_limit() {
         capture { Home(previewHomeTripLimit) }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -21,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.sharedcost.R
@@ -29,16 +27,13 @@ import com.arduia.expense.feature.sharedcost.ui.components.SharedCostHistoryRow
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedHistoryItems
 import com.arduia.expense.ui.design.EmptyStateContent
-import com.arduia.expense.ui.design.ProButton
-import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProHeaderAddButton
 import com.arduia.expense.ui.design.ProHeaderIconButton
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
-
-private const val NEW_SPLIT_ICON_ONLY_FONT_SCALE = 1.5f
 
 @Composable
 fun SharedCostsHistoryScreen(
@@ -70,10 +65,6 @@ fun SharedCostsHistoryScreen(
             onBack = onBack,
             systemBack = false,
             trailing = {
-                // Header slot never shrinks, so at very large text the "New split" label gives way
-                // to its plus glyph (kept as the accessibility label) to leave the title its width.
-                val iconOnly = LocalDensity.current.fontScale >= NEW_SPLIT_ICON_ONLY_FONT_SCALE
-                val newSplitLabel = stringResource(R.string.shared_new_split)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(dimens.space8),
@@ -84,20 +75,7 @@ fun SharedCostsHistoryScreen(
                         contentDescription = stringResource(R.string.shared_archived_cd),
                         framed = false,
                     )
-                    ProButton(
-                        text = if (iconOnly) "" else newSplitLabel,
-                        onClick = onNewSplit,
-                        modifier = Modifier.heightIn(min = dimens.backTileSize),
-                        size = ProButtonSize.Sm,
-                        leading = {
-                            ProIcon(
-                                glyph = ProIconGlyph.Plus,
-                                contentDescription = if (iconOnly) newSplitLabel else null,
-                                tint = ProExpenseTheme.colors.onPrimaryWarm,
-                                size = dimens.iconInline,
-                            )
-                        },
-                    )
+                    ProHeaderAddButton(text = stringResource(R.string.shared_new_split), onClick = onNewSplit)
                 }
             },
         )

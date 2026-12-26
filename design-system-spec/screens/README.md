@@ -42,11 +42,11 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 04 | [Add Expense](04-add-expense.md) | Quick Log · core | 6 |
 | 05 | [Journal](05-journal.md) | Browse history | 23 |
 | 06 | [Journal Detail](06-journal-detail.md) | Browse history | 2 |
-| 09 | [Loans](09-loans.md) | Loans | 7 |
+| 09 | [Loans](09-loans.md) | Loans | 8 |
 | 10 | [Shared Costs](10-shared-costs.md) | Bill splitting | 5 |
 | 11 | [Category List](11-category-list.md) | More · management | 2 |
-| 12 | [Reports](12-reports.md) | Home, More · insight | 22 |
-| 13 | [More / Settings](13-more.md) | Hub | 4 |
+| 12 | [Reports](12-reports.md) | Home, More · insight | 23 |
+| 13 | [More / Settings](13-more.md) | Hub | 9 |
 | 14 | [PIN Setup](14-pin-setup.md) | Security | 4 |
 | 15 | [PIN Entry](15-pin-entry.md) | Security | 3 |
 | 16 | [Notifications](16-notifications.md) | Home · inbox | 2 (× light/dark) |
@@ -60,7 +60,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 24 | [Plan · Trip](24-plan-trip.md) | Plans | 9 |
 | 25 | [Plan · Group cost](25-plan-group.md) | Plans | 11 |
 | 26 | [Date range picker](26-date-range-picker.md) | Plans, Journal | 16 |
-| 27 | [Home for each kind of user](27-home-for-each-person.md) | Central hub · replaces the layout of 03 | 32 |
+| 27 | [Home for each kind of user](27-home-for-each-person.md) | Central hub · replaces the layout of 03 | 34 |
 | 28 | [Toast messages](28-toast-messages.md) | Cross-screen | 10 |
 | 29 | [Week chart](29-week-chart.md) | Home, Reports | 16 |
 | 30 | [Choose dates](30-choose-dates.md) | Reports | 4 |

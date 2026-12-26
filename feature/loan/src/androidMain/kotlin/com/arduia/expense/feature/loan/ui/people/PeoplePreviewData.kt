@@ -1,5 +1,7 @@
 package com.arduia.expense.feature.loan.ui.people
 
+private val previewDewi = PersonRowUi("dewi", "USD", "Dewi", "1 loan", false, "owes you $30.00", true)
+
 val previewPeopleList =
     PeopleUiState(
         owedToYouLabel = "$75.00",
@@ -7,15 +9,34 @@ val previewPeopleList =
         totalInTab = 3,
         rows =
             listOf(
-                PersonRowUi("dewi", "USD", "Dewi", "1 loan · 30 days old", true, "owes you $30.00", true),
+                previewDewi.copy(lateBadge = "Open 30 days"),
                 PersonRowUi("aiko", "USD", "Aiko", "2 splits · Trip to Bali", false, "owes you $45.00", true),
                 PersonRowUi("sam", "USD", "Sam", "1 split · Dinner", false, "you owe $12.50", false),
             ),
     )
 
-val previewLateLoan = LateLoanUi("dewi", "USD", "Dewi hasn't paid back $30 in 32 days")
-
-val previewPeopleLateLoan = previewPeopleList.copy(lateLoan = previewLateLoan)
+val previewPeopleLateLoan =
+    previewPeopleList.copy(
+        owedToYouLabel = "$1,410.00",
+        totalInTab = 5,
+        rows =
+            listOf(
+                previewDewi.copy(lateBadge = "Open 32 days"),
+                PersonRowUi(
+                    "alex",
+                    "USD",
+                    "Alexandria Montgomery",
+                    "2 loans · 1 split",
+                    false,
+                    "owes you $1,300.00",
+                    true,
+                    lateBadge = "Overdue",
+                ),
+                PersonRowUi("maya", "USD", "Maya", "1 loan", false, "owes you $35.00", true, lateBadge = "Due today"),
+                PersonRowUi("aiko", "USD", "Aiko", "2 splits · Trip to Bali", false, "owes you $45.00", true),
+                PersonRowUi("sam", "USD", "Sam", "1 split · Dinner", false, "you owe $12.50", false),
+            ),
+    )
 
 val previewPeopleListPictures =
     previewPeopleList.copy(
