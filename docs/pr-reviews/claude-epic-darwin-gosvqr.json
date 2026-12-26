@@ -189,6 +189,15 @@
         ]
       },
       {
+        "id": "US-ONB-6 / Scenario 12",
+        "scenario": "Google refuses the sign-in",
+        "verifies": "A refused account shows a message; a window the user closed shows none",
+        "status": "pass",
+        "tests": [
+          "GoogleAnswersTest.refusedAccount_isAFailure_butAClosedWindowIsNot"
+        ]
+      },
+      {
         "id": "US-ONB-6 / Scenario phone",
         "scenario": "Real Google sign-in, permission windows and Drive",
         "verifies": "Needs a phone and a client ID; checklist in docs/google_sign_in.md",
@@ -371,7 +380,11 @@
       "critical": true,
       "review": "Sign-in and permission: every outcome, the account named in the request, and what happens when the screen closes. Not covered by automated tests.",
       "concerns": [
-        "Google's windows cannot run in automated tests; do the phone checklist in docs/google_sign_in.md before release."
+        "Google's windows cannot run in automated tests; do the phone checklist in docs/google_sign_in.md before release.",
+        "On the first real phone Google refused the sign-in (\"Account reauth failed\"). Key, package and client ID match, so the cause is still open."
+      ],
+      "resolved": [
+        "Google's \"Account reauth failed\" arrived as a cancel, so the app showed nothing. It now shows the sign-in message."
       ]
     },
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/SyncConnectFlow.kt": {},

@@ -25,6 +25,15 @@ class GoogleAnswersTest {
         assertIs<DriveAccessResult.Failed>(driveAccessProblem(CommonStatusCodes.DEVELOPER_ERROR))
     }
 
+    /** US-ONB-6 Scenario 12. */
+    @Test
+    fun refusedAccount_isAFailure_butAClosedWindowIsNot() {
+        assertIs<IdentityResult.Failed>(signInCancelled("[16] Account reauth failed."))
+        assertIs<IdentityResult.Cancelled>(signInCancelled("activity is cancelled by the user."))
+        assertIs<IdentityResult.Cancelled>(signInCancelled("[16] Cancelled by user."))
+        assertIs<IdentityResult.Cancelled>(signInCancelled(null))
+    }
+
     @Test
     fun accountId_comesFromTheTokenPayload() {
         val payload = Base64.UrlSafe.encode("""{"iss":"x","sub":"10769150350006150715113082367"}""".encodeToByteArray())

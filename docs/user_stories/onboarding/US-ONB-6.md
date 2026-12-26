@@ -83,6 +83,10 @@ Everything stays optional: the app has no account of its own, and setup works wi
 
 **Given** the phone has no Google services, **When** I set up the app, **Then** nothing about Google is shown and setup works as before.
 
+### Scenario 12 — Google refuses the sign-in
+
+**Given** Google cannot confirm my account, **When** it reports this as a closed window, **Then** the app says that signing in did not work; **When** I closed the window myself, **Then** no error is shown.
+
 ---
 
 ## Functional Requirements

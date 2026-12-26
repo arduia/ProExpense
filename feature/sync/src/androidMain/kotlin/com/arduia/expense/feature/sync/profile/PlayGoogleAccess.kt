@@ -111,8 +111,8 @@ class PlayGoogleAccess(
                 credential is CustomCredential &&
                     credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
             if (isGoogle) GoogleIdTokenCredential.createFrom(credential.data).toIdentity() else IdentityResult.Failed
-        } catch (_: GetCredentialCancellationException) {
-            IdentityResult.Cancelled
+        } catch (e: GetCredentialCancellationException) {
+            signInCancelled(e.errorMessage)
         } catch (_: GetCredentialException) {
             IdentityResult.Failed
         } catch (_: GoogleIdTokenParsingException) {

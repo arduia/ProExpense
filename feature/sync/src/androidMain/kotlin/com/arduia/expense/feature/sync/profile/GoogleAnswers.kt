@@ -6,6 +6,7 @@ import kotlin.io.encoding.Base64
 internal const val DRIVE_APP_FOLDER_SCOPE = "https://www.googleapis.com/auth/drive.appdata"
 internal const val CLIENT_ID_PLACEHOLDER = "REPLACE_WITH_GOOGLE_CLOUD_OAUTH_WEB_CLIENT_ID"
 
+private const val REFUSED_ACCOUNT = "reauth failed"
 private val ACCOUNT_ID = Regex("\"sub\"\\s*:\\s*\"(\\d+)\"")
 
 /** Google may sign the user in and still leave Drive out, so the granted list decides, not the token. */
@@ -17,6 +18,14 @@ internal fun driveAccessFrom(
         DRIVE_APP_FOLDER_SCOPE !in grantedScopes -> DriveAccessResult.NotGiven
         token.isNullOrBlank() -> DriveAccessResult.Failed
         else -> DriveAccessResult.Granted(token)
+    }
+
+/** Play services reports a refused account as a cancel too; only its text tells it from a closed window. */
+internal fun signInCancelled(message: CharSequence?): IdentityResult =
+    if (message?.contains(REFUSED_ACCOUNT, ignoreCase = true) == true) {
+        IdentityResult.Failed
+    } else {
+        IdentityResult.Cancelled
     }
 
 internal fun driveAccessProblem(statusCode: Int): DriveAccessResult =
