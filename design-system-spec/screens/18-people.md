@@ -163,3 +163,28 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 2. When the friend is renamed → plans, fund history and rows show the new name.
 3. When an amount is too long for its place → it shrinks to fit on one line; it is never cut or wrapped (R10, max 999,999,999.99).
 4. When font scale is 150 % or more, or the width is under 360 dp → the ring sits above its amount, and a row's second column moves under the name (stage 4 stress).
+
+---
+
+## REQ-PRD-4 — All friends, with a filter (draft, stage 2)
+
+> Option A. Replaces the Open / Settled control and the empty states above. Images move to `../screenshots/screens/` and the states table gets its `Implementation` column at stage 4. `## Annotations` follow there too.
+
+### Friends list states
+
+- **Everyone** — All chosen: open balances, then settled, then no splits or loans (R1, R2).
+- **Owes you / You owe / Settled** — totals stay, list narrows (R4–R6).
+- **Filter with no match** — message and **Show all friends** (R10).
+- **Everyone settled** — no totals card (R6).
+- **Searching / no match** — more than 10 friends; under a filter the message offers **Search all friends** (R7).
+- **Just added** — All, new row on `primaryTint`, above the toast (R12).
+- **No friends yet** — message with **Split a bill** and **Record a loan**; no filter (R9).
+- **Loading** — header only (R13).
+
+### Friends list layout and behaviour
+
+- Order: same-friend question when there is one, totals, chips, search, count, rows. Everything below the header scrolls together.
+- Chips: `ProChoiceChips`, 36dp high, `space6` apart. The row scrolls sideways edge to edge with `horizontalFadingEdge`; the chosen chip is brought into view.
+- Rows: `PersonRow` in a lazy list with `proListRowShape`. "settled" and "even" use `onSurfaceMuted`.
+- Messages: `ProMessageState` inside the scrolling list.
+- The chosen filter is kept on the phone (R11); choosing one returns the list to its top.
