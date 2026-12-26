@@ -589,3 +589,43 @@ States, mockups and their tests: the first table under [States](#states).
 - **Concern:** failure · **Requirement:** R7 (C9)
 - **What happens:** When the file is not an image, is damaged or is over 25 MB → the message shows here and the picture stays as it was.
 - **Not shown in the design because:** the picture shows the message, not the causes.
+
+## REQ-SYNC-2 additions (draft — stage 2)
+
+> One Google Drive screen, replaces "Google Drive Sync" above and the Google section of Your profile. Draft until the stage 3 approval; mockups are committed and mapped to their tests with the build. Canvas: "Pro Expense — One Google Drive connection (REQ-SYNC-2)".
+
+| State | Shows when |
+|---|---|
+| Google Drive · Signed out | no Google account on the phone |
+| Google Drive · Signed out, nothing chosen | both switches are off |
+| Google Drive · Google is opening | after the tap |
+| Google Drive · Sign-in failed | no connection, no Google account on the phone, or Google refused |
+| Google Drive · Sign-in closed | the user closed Google's window |
+| Google Drive · Not read yet | a moment after opening |
+| Google Drive · Both on | signed in, last sync worked |
+| Google Drive · Working | after signing in, turning something on, or Sync now |
+| Google Drive · First sync done | records were on the phone and in Drive |
+| Google Drive · Only the profile | records are off |
+| Google Drive · Only the records | profile is off |
+| Google Drive · Turning records on | Google is asked for permission |
+| Google Drive · Drive access declined | the user said no in Google's window |
+| Google Drive · Signed in, nothing kept | both switches are off |
+| Google Drive · Drive access needed | Google no longer gives permission silently |
+| Google Drive · No connection | the last record sync found no connection |
+| Google Drive · Drive refused | Drive is full, busy or said no twice |
+| Google Drive · Written by a newer app | another phone has a newer version |
+| Google Drive · Copy unreadable | the copy in Drive is damaged |
+| Google Drive · Offline mode | the app's offline switch is on |
+| Google Drive · Remove asks first | Remove Google account was tapped |
+| Your profile · Copy is on | the profile copy is on |
+| Your profile · Signed in, no copy | signed in, profile switch off |
+| Your profile · Updating | the copy is being checked or sent |
+| Your profile · Access needed | Google asks for permission again |
+| Your profile · No connection | the last save could not be sent |
+| Your profile · Drive refused | Drive is full or busy |
+| Your profile · Newer app | the copy is from a newer version |
+| More row | signed out: Not connected · both off: Off · records off: Profile only · records on: Synced {time}, Syncing…, Allow access, Paused, Not synced · not read yet: empty · no Google on the phone: no row |
+
+- **Composition:** `ProFlatHeader`; account card; item card with two switch rows and a state line each; records card ("Sync automatically", "Wi-Fi only"); red text action; `ProButton` Primary Lg pinned at the bottom. Signed out: title, text, item card, note and the Google button pinned at the bottom.
+- **Overflow:** everything between the header and the bottom button scrolls.
+- **Navigation:** back → the screen it was opened from (More, or Your profile with its edits kept). The dialog closes first.

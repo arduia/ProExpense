@@ -34,7 +34,7 @@ The profile step gains a picture and an optional Google sign-in. Google fills in
 | R11 | Offline, the sheet shall say so and disable the Google button. A failed sign-in says nothing was changed. When Drive cannot be reached, "Try again" is offered, the profile on the phone is untouched and the copy is sent later without a window. A damaged file is replaced by the profile of this phone. |
 | R12 | Without Google services or a configured client ID, card and section shall not be shown. |
 | R13 | An expired permission shall be renewed without a window, once per attempt. Permission taken back in the Google account shall lead to "Signed in, without a copy", never to an unexpected window. |
-| R14 | Your profile shall show the account with the copy's state, "Turn on" or "Try again" where it helps, and "Remove Google account". Removing asks first and keeps the profile, the expenses and the file in Drive. |
+| R14 | Your profile shall show the account with the copy's state, "Turn on" or "Try again" where it helps, and "Remove Google account". Removing asks first and keeps the profile, the expenses and the file in Drive. *Changed by [REQ-SYNC-2](../sync/REQ-SYNC-2.md) R9: Your profile shows the state and opens Google Drive, where the copy is switched and the account is removed.* |
 | R15 | Name, email address, picture address and token shall not be written to the device log. |
 | R16 | The Google button shall follow Google's branding rules in light and dark. |
 | R17 | The picture on the card shall open the picture sheet of Your profile (REQ-MORE-3 R7) with the same rules; its target is at least 48 dp. |

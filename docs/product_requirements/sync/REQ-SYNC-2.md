@@ -1,7 +1,7 @@
 # REQ-SYNC-2 — One Google Drive connection for the profile and the records
 
 > **Service:** `feature:sync`, `app` · **Screens:** 13 More → Google Drive, 13 More → Your profile, More row · **Priority:** 🔴 Must
-> **Status:** 📝 Proposed · **Builds on:** [REQ-SYNC-1](REQ-SYNC-1.md) (record sync), [REQ-ONB-2](../onboarding/REQ-ONB-2.md) (Google sign-in, profile copy)
+> **Status:** ✅ Approved (stage 1, option A) · **Builds on:** [REQ-SYNC-1](REQ-SYNC-1.md) (record sync), [REQ-ONB-2](../onboarding/REQ-ONB-2.md) (Google sign-in, profile copy)
 
 ## Summary
 
@@ -113,8 +113,8 @@ Thai and Burmese keep the same calm tone and need a native reader.
 
 - **Screens:** 13 More → Google Drive (was Google Drive Sync), Your profile, More row, Data security text · **Modules:** `feature:sync`, `core:data`, `core:storage`, `app`
 - **Other requirements, updated on approval:** REQ-SYNC-1 R9–R12, REQ-ONB-2 R14, REQ-MORE-1 R11, US-SYNC-1, US-SYNC-6, US-MORE-5
-- **Design:** needed · approved option: pending, canvas "Pro Expense — One Google Drive connection (REQ-SYNC-2)"
-- **Stage 3 (technical design):** needed — repository contracts, stored account data and security handling change
+- **Design:** needed · approved option: A, one Google Drive screen; canvas "Pro Expense — One Google Drive connection (REQ-SYNC-2)"
+- **Stage 3 (technical design):** needed — [TD-SYNC-3](../../technical_designs/sync/TD-SYNC-3.md)
 
 ## Assumptions & sources
 
@@ -125,9 +125,9 @@ Thai and Burmese keep the same calm tone and need a native reader.
 | The profile account is the one to keep, because it holds the Google account id its file key needs | `StoredGoogleAccount`, TD-ONB-3 |
 | Records stay off until the user turns them on | `docs/project_philosophy.md`, belief 4 |
 
-## Open questions
+## Settled questions
 
-| Question | Proposed default |
+| Question | Answer, approved with stage 1 |
 |----------|------------------|
 | Start the first sync when records are turned on? | Yes (R11) |
 | Are both switches on before a first sign-in on the Google Drive screen? | Yes; both are visible, and nothing is sent before "Continue with Google" |

@@ -5,4 +5,4 @@
 | ID | Title | Priority | Status |
 |----|-------|----------|--------|
 | [REQ-SYNC-1](REQ-SYNC-1.md) | Sync engine: push and pull of expenses and people data | 🔴 Must | ✅ Approved |
-| [REQ-SYNC-2](REQ-SYNC-2.md) | One Google Drive connection for the profile and the records | 🔴 Must | 📝 Proposed |
+| [REQ-SYNC-2](REQ-SYNC-2.md) | One Google Drive connection for the profile and the records | 🔴 Must | ✅ Approved |
