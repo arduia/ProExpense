@@ -32,8 +32,8 @@ The week card on Home shows the average per day, the change from the week before
 
 | ID | Requirement |
 |----|-------------|
-| R1 | The card shall show the average per day as its largest text: the week's expenses ÷ 7, or ÷ the days up to and including today for the current week, rounded down to the cent. |
-| R2 | Below it: "{total} spent", then the difference from the week before as "{amount} more than" or "less than the week before", or "same as the week before". For the current week, the comparison covers the same number of days of the week before: "less than by Thu last week". It is left out when no entry exists before the shown week. |
+| R1 | The card shall show the average per day as its largest text: the week's expenses ÷ 7, or ÷ the days up to and including today for the current week, rounded down to the cent. *(REQ-MORE-4)* The week and its days so far count from the chosen first day. |
+| R2 | Below it: "{total} spent", then the difference from the week before as "{amount} more than" or "less than the week before", or "same as the week before". For the current week, the comparison covers the same number of days of the week before: "less than by Thu last week". It is left out when no entry exists before the shown week. *(REQ-MORE-4)* The week before starts on the same chosen day. |
 | R3 | Each day up to today shall have a bar from zero, scaled to the week's biggest day, with its amount above it, rounded to the nearest whole unit: "$36". Over 0 and under 1 shows "<$1". An amount that does not fit takes the short form of REQ-HOME-2 R18, rounded down: "$13.7K". |
 | R4 | A past day without spending shall show a 2dp mark and no amount. A day after today shall show only its letter. |
 | R5 | The strip shall show up to three categories, largest first, and **Other** for the rest. With only one category there is no strip and no category can be chosen. The user's own "Other" category always counts in Other. Equal amounts are ordered by name. |
@@ -57,7 +57,7 @@ The week card on Home shows the average per day, the change from the week before
 
 | ID | Requirement |
 |----|-------------|
-| R16 | The week's name shall open a menu of all weeks from the current one back to the week of the first entry, each with its total, weeks without spending included. |
+| R16 | The week's name shall open a menu of all weeks from the current one back to the week of the first entry, each with its total, weeks without spending included. *(REQ-MORE-4)* All listed weeks start on the chosen day. |
 | R17 | Choosing a week shall show it with the same weekday selected; choosing This week selects today. The chosen category stays if the new week shows it, else everything is shown. |
 | R18 | The menu shall close when a week is chosen, on a tap outside, on back, and when the app locks. |
 

@@ -14,6 +14,7 @@ One bottom sheet for choosing a start and an end day. Opened from the Dates row 
 | Across two months | ![](../screenshots/screens/range-months-light.png) | ![](../screenshots/screens/range-months-dark.png) | `DateRangePickerSheetScreenshotTest.range_months_light` `DateRangePickerSheetScreenshotTest.range_months_dark` |
 | Keyboard shown | ![](../screenshots/screens/range-keyboard-light.png) | ![](../screenshots/screens/range-keyboard-dark.png) | `DateRangePickerSheetScreenshotTest.range_keyboard_light` `DateRangePickerSheetScreenshotTest.range_keyboard_dark` |
 | Journal, saved dates | ![](../screenshots/screens/range-journal-light.png) | ![](../screenshots/screens/range-journal-dark.png) | `DateRangePickerSheetScreenshotTest.range_journal_light` `DateRangePickerSheetScreenshotTest.range_journal_dark` |
+| This month, from another day (REQ-MORE-4) | ![](../screenshots/screens/calendar-start-picker-this-month-light.png) | ![](../screenshots/screens/calendar-start-picker-this-month-dark.png) | `CalendarStartScreenshotTest.picker_this_month` `CalendarStartScreenshotTest.picker_this_month_dark` |
 | Today, not chosen | — no mockup, rendered from the build | — same tokens as the states above | `DateRangePickerSheetScreenshotTest.range_today_not_chosen` |
 | Small phone 360×640, two years | — no mockup, rendered from the build | — same tokens as the states above | `DateRangePickerSheetScreenshotTest.range_stress_compact` |
 | Text 130% | — no mockup, rendered from the build | — same tokens as the states above | `DateRangePickerSheetScreenshotTest.range_stress_font130` |
@@ -62,13 +63,13 @@ Side padding 20dp; gaps 10dp. The month area swipes edge to edge.
 ### ② Quick choices — fill, do not close
 
 - **Concern:** behaviour · rule · **Requirement:** R6
-- **What happens:** When one is tapped → both dates are set and the calendar moves; Use is still needed. On a Sunday "This weekend" is that Sunday only.
+- **What happens:** When one is tapped → both dates are set and the calendar moves; Use is still needed. On a Sunday "This weekend" is that Sunday only. This month and Last month run from the chosen day of the month (REQ-MORE-4).
 - **Not shown in the design because:** depends on today's date.
 
 ### ③ Month — where it opens
 
 - **Concern:** rule · **Requirement:** R7
-- **What happens:** When dates are saved → a plan opens on the start's month, the Journal on the end's month but never later than today's month. When the phone asks for reduced motion → the month changes without sliding. The week starts on the day used in the phone's region.
+- **What happens:** When dates are saved → a plan opens on the start's month, the Journal on the end's month but never later than today's month. When the phone asks for reduced motion → the month changes without sliding. The week starts on the chosen day, else on the one used in the phone's region (REQ-MORE-4).
 - **Not shown in the design because:** data-dependent.
 
 ### ④ Days — read out loud

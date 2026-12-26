@@ -10,12 +10,13 @@
 | Week | Week is chosen; weeks from today back to the first entry | ![](../screenshots/screens/30-choose-dates-week-light.png) | ![](../screenshots/screens/30-choose-dates-week-dark.png) | `ReportsScreenshotTest.dates_week` |
 | Month | Month is chosen | ![](../screenshots/screens/30-choose-dates-month-light.png) | ![](../screenshots/screens/30-choose-dates-month-dark.png) | `ReportsScreenshotTest.dates_month` |
 | Year | Year is chosen | ![](../screenshots/screens/30-choose-dates-year-light.png) | ![](../screenshots/screens/30-choose-dates-year-dark.png) | `ReportsScreenshotTest.dates_year` |
+| Month from another day | the month starts on another day than the 1st (REQ-MORE-4) | ![](../screenshots/screens/calendar-start-dates-month-light.png) | ![](../screenshots/screens/calendar-start-dates-month-dark.png) | `CalendarStartScreenshotTest.dates_month` `CalendarStartScreenshotTest.dates_month_dark` |
 | Custom | Custom is chosen | ![](../screenshots/screens/30-choose-dates-custom-light.png) | ![](../screenshots/screens/30-choose-dates-custom-dark.png) | `ReportsScreenshotTest.dates_custom` |
 
 ## Behavior & interactions
 
 - **Week:** Tap a week, then Show May 10 – 16 → Reports on that week
-- **Month:** Tap a month, then Show May 2026 → that month; Arrows → another year
+- **Month:** Tap a month, then Show May 2026 → that month; Arrows → another year. With another first day (REQ-MORE-4) a tile is the month that starts in it, and the button names its dates
 - **Year:** Tap a year, then Show 2026 → that year
 - **Custom:** Tap Start or End, then a day; Show 21 days → the range
 

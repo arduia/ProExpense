@@ -32,9 +32,12 @@
 | Right-to-left | the app runs in a right-to-left layout | ![](../screenshots/screens/12-reports-rtl-light.png) | ![](../screenshots/screens/12-reports-rtl-dark.png) | `ReportsScreenshotTest.rtl` |
 | Saved | the file was copied to the chosen place; with a PIN, after unlocking | ![](../screenshots/screens/12-reports-saved-light.png) | ![](../screenshots/screens/12-reports-saved-dark.png) | `ReportHandoverScreenshotTest.saved` |
 | Not saved | the place was full or missing | ![](../screenshots/screens/12-reports-not-saved-light.png) | ![](../screenshots/screens/12-reports-not-saved-dark.png) | `ReportHandoverScreenshotTest.not_saved` |
+| Month from another day | the month starts on another day than the 1st (REQ-MORE-4) | ![](../screenshots/screens/calendar-start-reports-month-light.png) | ![](../screenshots/screens/calendar-start-reports-month-dark.png) | `CalendarStartScreenshotTest.reports_month` `CalendarStartScreenshotTest.reports_month_dark` |
+| Month ready, from another day | the switch on Plans names the day (REQ-MORE-4) | ![](../screenshots/screens/calendar-start-reports-ready-light.png) | ![](../screenshots/screens/calendar-start-reports-ready-dark.png) | `CalendarStartScreenshotTest.reports_ready` `CalendarStartScreenshotTest.reports_ready_dark` |
 
 ## Behavior & interactions
 
+- **Month from another day (REQ-MORE-4):** This month and Last month run from the chosen day and are named by their dates; swiping moves one such month. The calendar covers both calendar months, with their names on the first tile of each. A year stays January to December, and a month opened from it is the calendar month.
 - **Spending (opens first):** Tap a chip or swipe the card → other dates; the old figures stay until the new ones are ready; Tap a tab → its figure, marks and details; Tap a day → that day’s entries; Tap a row → the entries behind the figure
 - **Money:** Tap Budget → the budget screen; Tap another row → its entries
 - **People:** Tap a person → that person’s page; Tap your part → the shared bills
@@ -179,3 +182,19 @@
 | Header, message, switch, small arrows | drawn for this page | the app's shared `ProFlatHeader` (with its line below), `ProToast`, `ProSwitch` and chevron | one look across the app |
 | Plan with costs outside the dates | spent in the dates only | the whole amount against the limit is in the small line, with a bar | the limit belongs to the whole plan |
 | Swipe | — | the card slides like the week card on Home | one direction rule |
+
+### Month from another day (REQ-MORE-4)
+
+![](../screenshots/screens/calendar-start-reports-month-annotated.png)
+
+#### REQ-MORE-4 ① Heading and figure — named by dates
+
+- **Concern:** rule · **Requirement:** REQ-MORE-4 R11, R14, C12, C13
+- **What happens:** The comparison names the days it covers ("$72 less than Apr 15 – 21"). A month tapped in the year view is the calendar month, equal to its tile.
+- **Not shown in the design because:** data-dependent.
+
+#### REQ-MORE-4 ② Calendar — while the day is changed
+
+- **Concern:** state change · **Requirement:** REQ-MORE-4 R6, C15
+- **What happens:** When the day changes while a report is open, the old report stays whole until the new one is ready; a chosen past month becomes the new month around the same start.
+- **Not shown in the design because:** happens in between.

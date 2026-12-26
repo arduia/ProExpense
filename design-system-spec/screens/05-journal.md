@@ -11,7 +11,19 @@
 
 ![Date-grouped](../screenshots/screens/journal-list.png)
 
+### Week and month from other days (REQ-MORE-4)
+
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| Weeks from Sunday, months from day 15 | another start of the week or month is chosen | ![](../screenshots/screens/calendar-start-journal-day15-light.png) | ![](../screenshots/screens/calendar-start-journal-day15-dark.png) | `CalendarStartScreenshotTest.journal_day15` `CalendarStartScreenshotTest.journal_day15_dark` |
+
+Long dates: ![](../screenshots/screens/calendar-start-journal-day15-long.png)
+
+Built differently from the image: the day spinner keeps the selected day in the centre (REQ-HIS-2 R14), so its seven days are not the seven of the week; the image drew them as Sunday to Saturday. The dates above it are the week.
+
 ## Behavior & interactions
+
+- **Start of the week and month (REQ-MORE-4):** the week above the days and the top line's month follow the chosen days; a month that starts on another day is named by its dates.
 
 - Entries grouped by expense date (days always expanded — no collapsing). Within a day, newest-created first.
 - Each day header shows a Inter date + mono daily total.
@@ -377,6 +389,22 @@ Shared components keep the form they have on other screens: the delete dialog (l
 ### Shared components
 
 `ProTintHeader`, `ProWeekStepperHeader` (with a summary line), `ProThisWeekPill`, `ProFilterButton` (new), `FilterChip`, `DayHeader` (with income), `TransactionRow`, `ProSwipeActionsRow`, `ProMessageState` (new), `ProFilterChoice` (new), `ProBottomSheetHost`, `ProToastHost` (`bar`), `SearchField`.
+
+## Annotations — Start of the week and month (REQ-MORE-4)
+
+![](../screenshots/screens/calendar-start-journal-day15-annotated.png)
+
+### ① Top line — the month of the week's last shown day
+
+- **Concern:** rule · **Requirement:** REQ-MORE-4 R10, R14
+- **What happens:** It is the chosen month that holds that day, so it can change in the middle of a calendar month.
+- **Not shown in the design because:** data-dependent.
+
+### ② Week card — a new first day
+
+- **Concern:** state change · **Requirement:** REQ-MORE-4 R8, C15
+- **What happens:** The selected day stays. The old week, its total and its entries stay until the new week is read; the empty message never shows in between. If it cannot be read, the old week stays with Try again.
+- **Not shown in the design because:** happens in between.
 
 ## Annotations
 

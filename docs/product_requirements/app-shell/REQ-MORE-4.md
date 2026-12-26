@@ -1,7 +1,7 @@
 # REQ-MORE-4 — Choose the day the week and the month start on
 
 > **Service:** `app` (More, Home, reminders) + `feature:history` + `feature:reports` + shared date components · **Screens:** 03 Home, 05 Journal, 12 Reports, 13 More (hub, Monthly budget), 26 Date range picker, 30 Choose dates · **Priority:** 🟡 Should
-> **Status:** ✅ Approved — option A, approved by the requester 2026-12-26
+> **Status:** ✅ Implemented — option A, approved by the requester 2026-12-26
 
 ## Summary
 
@@ -106,7 +106,7 @@ agree.
 ## Impact
 
 - **Screens:** More hub, Monthly budget, Home, Journal, Reports, Choose dates, date range picker · **Modules:** `app`, `shared`, `core:domain`, `core:data`, `core:storage`, `feature:history`, `feature:reports`, `feature:notifications`
-- **Other requirements, amended when built:** REQ-HOME-2 (R5), REQ-HOME-5 (R1, R2, R16), REQ-HIS-1, REQ-HIS-2, REQ-UI-4 (R6, R7), REQ-REP-2 (R1, R4, R9, R14), REQ-MORE-1 (R7), REQ-NOTIF-2
+- **Other requirements, amended when built:** REQ-HOME-2 (R5), REQ-HOME-5 (R1, R2, R16), REQ-HIS-1, REQ-HIS-2, REQ-UI-4 (R6, R7), REQ-REP-2 (R1, R4, R9, R14), REQ-MORE-1 (R7). REQ-NOTIF-2 stays as it is: it covers push messages, and the month-ready reminder is REQ-REP-2 R14
 - **Design:** needed · approved option: **A — two rows, each opens a sheet** · canvas: "Pro Expense — Start of the week and month (REQ-MORE-4)"
 - **Stage 3 (technical design):** needed — stored data changes, and a rule shared by several features and money figures
 

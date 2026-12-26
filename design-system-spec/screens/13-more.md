@@ -40,6 +40,35 @@
 | Google · Drive refused | Drive is full or busy | REQ-SYNC-2 R8 | ![Google · Drive refused · light](../screenshots/screens/more-profile-google-refused-light.png) | ![Google · Drive refused · dark](../screenshots/screens/more-profile-google-refused-dark.png) | `MoreProfileScreenshotTest.google_refused` `MoreProfileScreenshotTest.google_refused_dark` |
 | Google · copy from a newer app | this version cannot read the copy | REQ-ONB-2 R23 | ![Google · copy from a newer app · light](../screenshots/screens/more-profile-google-newer-light.png) | ![Google · copy from a newer app · dark](../screenshots/screens/more-profile-google-newer-dark.png) | `MoreProfileScreenshotTest.google_newer` `MoreProfileScreenshotTest.google_newer_dark` |
 
+### Start of the week and month (REQ-MORE-4)
+
+Two rows in Settings after Monthly budget; each opens a sheet.
+
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| Rows · nothing chosen | first use, or after Clear all data | ![](../screenshots/screens/calendar-start-more-default-light.png) | ![](../screenshots/screens/calendar-start-more-default-dark.png) | `CalendarStartScreenshotTest.more_default` `CalendarStartScreenshotTest.more_default_dark` |
+| Rows · chosen | a choice was saved | ![](../screenshots/screens/calendar-start-more-chosen-light.png) | ![](../screenshots/screens/calendar-start-more-chosen-dark.png) | `CalendarStartScreenshotTest.more_chosen` `CalendarStartScreenshotTest.more_chosen_dark` |
+| Week starts on | opened; follows the phone | ![](../screenshots/screens/calendar-start-week-default-light.png) | ![](../screenshots/screens/calendar-start-week-default-dark.png) | `CalendarStartScreenshotTest.week_default` `CalendarStartScreenshotTest.week_default_dark` |
+| Week starts on · Sunday | Sunday is the saved choice | ![](../screenshots/screens/calendar-start-week-chosen-light.png) | ![](../screenshots/screens/calendar-start-week-chosen-dark.png) | `CalendarStartScreenshotTest.week_chosen` `CalendarStartScreenshotTest.week_chosen_dark` |
+| Month starts on · unchanged | the picked day is the saved one; Save disabled | ![](../screenshots/screens/calendar-start-month-default-light.png) | ![](../screenshots/screens/calendar-start-month-default-dark.png) | `CalendarStartScreenshotTest.month_default` `CalendarStartScreenshotTest.month_default_dark` |
+| Month starts on · another day | a day was picked, its dates are shown; Save enabled | ![](../screenshots/screens/calendar-start-month-day15-light.png) | ![](../screenshots/screens/calendar-start-month-day15-dark.png) | `CalendarStartScreenshotTest.month_day15` `CalendarStartScreenshotTest.month_day15_dark` |
+| Month starts on · after 28 | the picked day is missing in shorter months | ![](../screenshots/screens/calendar-start-month-day31-light.png) | ![](../screenshots/screens/calendar-start-month-day31-dark.png) | `CalendarStartScreenshotTest.month_day31` `CalendarStartScreenshotTest.month_day31_dark` |
+| Month starts on · saving | Save was tapped: spinner in Save, days locked | — standard button spinner, no mockup | — same | `CalendarStartScreenshotTest.month_saving` `CalendarStartScreenshotTest.month_saving_dark` |
+| Month starts on · not saved | saving failed: the pick stays, a message says so | ![](../screenshots/screens/calendar-start-month-not-saved-light.png) | ![](../screenshots/screens/calendar-start-month-not-saved-dark.png) | `CalendarStartScreenshotTest.month_not_saved` `CalendarStartScreenshotTest.month_not_saved_dark` |
+
+| Stress | Image | Implementation |
+|---|---|---|
+| Month sheet · 360×640 | ![](../screenshots/screens/calendar-start-month-day15-compact.png) | `CalendarStartScreenshotTest.month_day15_compact` |
+| Month sheet · 200% text | ![](../screenshots/screens/calendar-start-month-day15-font200.png) | `CalendarStartScreenshotTest.month_day31_font200` |
+| Month sheet · short window | ![](../screenshots/screens/calendar-start-month-day15-landscape.png) | `CalendarStartScreenshotTest.month_day15_landscape` |
+| Month sheet · 130% text | — no mockup, rendered from the build | `CalendarStartScreenshotTest.month_day15_font130` |
+| Week sheet · 360×640 | ![](../screenshots/screens/calendar-start-week-chosen-compact.png) | `CalendarStartScreenshotTest.week_chosen_compact` |
+| Week sheet · 200% text | ![](../screenshots/screens/calendar-start-week-chosen-font200.png) | `CalendarStartScreenshotTest.week_chosen_font200` |
+| Week sheet · short window | — no mockup, rendered from the build | `CalendarStartScreenshotTest.week_chosen_landscape` |
+
+- **Composition:** settings rows with the calendar icon and the value in the mono style; `ProBottomSheet`; four `ProOptionRow`s (the first with a second line, "Now Monday"); `ProDayOfMonthGrid` (seven columns, 44dp high, no weekday names); a tinted box with this month's dates; `ProButton` Primary Lg.
+- **Overflow:** caption, days and dates box scroll with a faded edge; the title and Save stay. The week sheet scrolls as a whole.
+
 ### Monthly budget (REQ-UI-6 R8–R10)
 
 | State | Shows when | Light | Dark | Implementation |
@@ -49,6 +78,8 @@
 | Edit budget · zero | the typed amount is zero; Save disabled | ![](../screenshots/screens/13-budget-zero-light.png) | ![](../screenshots/screens/13-budget-zero-dark.png) | `BudgetScreenshotTest.budget_edit_zero` |
 | Set a budget | no budget is saved, or the switch was turned on | ![](../screenshots/screens/13-budget-first-light.png) | ![](../screenshots/screens/13-budget-first-dark.png) | `BudgetScreenshotTest.budget_first` |
 | Switched off | the switch was turned off on this visit | ![](../screenshots/screens/13-budget-off-light.png) | ![](../screenshots/screens/13-budget-off-dark.png) | `BudgetScreenshotTest.budget_off` |
+| Month row · day 1 | the month starts on day 1 | ![](../screenshots/screens/calendar-start-budget-day1-light.png) | ![](../screenshots/screens/calendar-start-budget-day1-dark.png) | `BudgetScreenshotTest.budget_view` |
+| Month row · another day | the month starts on another day: its dates in the row, the day in the reset line | ![](../screenshots/screens/calendar-start-budget-day15-light.png) | ![](../screenshots/screens/calendar-start-budget-day15-dark.png) | `BudgetScreenshotTest.month_day15` `BudgetScreenshotTest.month_day15_dark` |
 | Not read yet | the saved budget is still being read: title only | — | — | `BudgetScreenshotTest.budget_reading` |
 | Stress · 360×640, 200% text: the step scrolls | large text, small phone | ![](../screenshots/screens/13-budget-edit-font200.png) |  | `BudgetScreenshotTest.budget_edit_compact_font200` |
 | Stress · longest amount, 200% text: digits shrink, never cut | $999,999,999.99 | ![](../screenshots/screens/13-budget-view-long-font200.png) |  | `BudgetScreenshotTest.budget_view_longest_font200` |
@@ -133,7 +164,7 @@ Stress: [200% text, failed sign-in](../screenshots/screens/more-drive-start-prob
 ## Behavior & interactions
 
 - Feature links: Loans, Shared Costs, Reports, Category List.
-- Settings: PIN auth, Biometric (greyed until PIN on), Currency, Monthly budget (drives Budget-Planner header; resets on the 1st), Default category, Language, Theme (Light/Dark/System), Data export, Clear data, Google Drive (opt-in, off by default), App version.
+- Settings: PIN auth, Biometric (greyed until PIN on), Currency, Monthly budget (drives Budget-Planner header; resets on the day the month starts on, REQ-MORE-4), Default category, Language, Theme (Light/Dark/System), Data export, Clear data, Google Drive (opt-in, off by default), App version.
 - Notifications (REQ-NOTIF-1): a Toggle row (`ProIconGlyph.Bell`, "Notifications") directly after
   Theme, **off by default**. Reuses the existing Toggle row (same as Biometric unlock); no new
   component or token. The whole row is the switch's touch target (`toggleable`, role Switch), so a
@@ -149,6 +180,7 @@ Stress: [200% text, failed sign-in](../screenshots/screens/more-drive-start-prob
 - Clear data: selective — user picks what to wipe; each option requires a confirmation dialog; irreversible.
 - Biometric tap while PIN off → “Please enable PIN first to use biometric authentication.”
 
+- Start of the week and month: a tap on a week choice saves it and closes the sheet; a month day is picked first, then saved, because it moves the budget. Back, close and a tap outside leave the saved day. Monthly budget opens the same month sheet. Behaviour: see "Annotations — Start of the week and month".
 - Monthly budget: the saved amount first, then **Edit budget** opens the keypad with that amount; Save stays on the
   screen and shows the new amount. The first budget is typed directly. The switch removes the budget at once.
   Parts: `AmountDisplay` in a `ProCard`, `ProButton` (SecondaryAccent, pencil), `NumericKeypad`.
@@ -335,6 +367,33 @@ Notifications row (REQ-NOTIF-1). Markers on `more-hub-notifications-annotated.pn
 
 <!-- v2-redesign:start -->
 
+## Annotations — Start of the week and month
+
+![](../screenshots/screens/calendar-start-more-calendar-annotated.png) ![](../screenshots/screens/calendar-start-month-day15-annotated.png)
+
+### ① Week row — "Phone's region" is a rule, not a day
+
+- **Concern:** rule · data · **Requirement:** REQ-MORE-4 R1, R2, C2
+- **What happens:** While nothing is chosen the row shows the day the phone's region gives, and follows the phone when its region changes. When the value is not read yet the row is there without a value.
+- **Not shown in the design because:** depends on the phone.
+
+### ② Month row — two ways in
+
+- **Concern:** navigation · **Requirement:** REQ-MORE-4 R1, R12
+- **What happens:** The same sheet opens from here and from Monthly budget; back and close return to the page it was opened from. If the app locks meanwhile, the picked day is still there after unlocking.
+- **Not shown in the design because:** happens after the tap.
+
+### ③ Days — a choice, nothing is saved yet
+
+- **Concern:** behaviour · edge case · **Requirement:** REQ-MORE-4 R3–R5, C8, C11
+- **What happens:** Each tap updates the dates of the current month. After 28 the note about shorter months appears. TalkBack reads "Day 15", selected or not. Closing the sheet drops the pick.
+- **Not shown in the design because:** happens after the tap.
+
+### ④ Save — once, and it can fail
+
+- **Concern:** failure · state change · **Requirement:** REQ-MORE-4 R6, C17
+- **What happens:** A second tap while saving does nothing. When it works the sheet closes and every screen counts with the new dates at once; entries are not changed. When it fails the sheet stays with the pick and says "Couldn’t save the day. Try again."
+- **Not shown in the design because:** failure and timing.
 ## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
 
 > Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
@@ -567,7 +626,6 @@ States, mockups and their tests: the first table under [States](#states).
 - **Name with Google:** grey field with a muted person icon and a 48 dp pencil button; the pencil turns it into the usual field in the same place. Google states drawn before this (updating, copy off, no Drive access, not reached, refused, newer app) show the open field; the locked one of "Google · copy on" applies to all of them.
 - **Crop your picture:** `ProPictureCropHost` over the page: `ProFlatHeader`, the photo with the square (white border, four round handles in white and `primary`, dimmed outside, dashed circle as the picture will look), hint `body`, `ProButton` Primary Lg pinned at the bottom. The photo shrinks before anything is cut.
 - **Google Drive section (REQ-ONB-2):** under the name, `GoogleProfileCard` as on the profile step, then the email address where the card does not show it, and "Remove Google account". Hidden without Google services. Removing asks first and keeps name, picture and the copy in Drive.
-
 ## Annotations — Your profile
 
 | Corner | Your profile | Picture sheet |

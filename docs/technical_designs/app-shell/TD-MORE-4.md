@@ -381,4 +381,12 @@ Root rule: tab → Home → exit, unchanged. PIN lock: covers both sheets; the u
 | Changing the day in the middle of a month: count the new month from its real start? | Yes: entries from its first day count at once |
 | Send "month ready" for a month that already ended when the day is changed? | No |
 
-## As-built notes *(filled at stage 7)*
+## As-built notes
+
+- The rule reaches Compose screens through `LocalCalendarStart`, set once in `ExpenseApp`; it is not passed through every screen's parameters.
+- `CalendarStartEditor` holds the open sheet and the unsaved pick. `ExpenseApp` hosts both sheets once, for More and Monthly budget alike, so a pick survives the app lock.
+- `ReportDates` carries the rule with the page. A month opened from the year view that is not one of the user's months is kept as a custom range from the 1st to the last day.
+- The Journal holder takes the rule as a value and is told through `calendarStartChanged`.
+- On the first day of a month from another day Home shows the full budget; on the last one the card says "Last day of your month".
+- The message about a failed save sits above Save, so Save stays reachable.
+- Home rounds a day's average down and Reports to the nearest cent, as before; the two can differ by one cent.
