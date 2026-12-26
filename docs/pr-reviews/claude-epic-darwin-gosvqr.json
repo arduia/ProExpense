@@ -420,7 +420,23 @@
     ".github/workflows/build-apk.yml": {
       "critical": true,
       "review": "The APK build reads the repository variable GOOGLE_WEB_CLIENT_ID; without it the APK hides Google sign-in. Check that you want the client ID in the APKs this workflow releases publicly."
-    }
+    },
+    ".claude/hooks/cloud-approval.py": {
+      "critical": true,
+      "review": "Which Google Cloud commands pass without a question. Check the read-only list; unknown commands must ask.",
+      "concerns": [
+        "The check reads the command text, so a script that hides a command gets past it. The service account's roles are the real limit; keep it on Viewer."
+      ]
+    },
+    ".claude/settings.json": {
+      "critical": true,
+      "review": "The hook runs before every Bash and Firebase tool call, and the ask rules are the second layer.",
+      "impact": [
+        "Every Claude Code session on this repository now asks before a Google Cloud or Firebase change, in auto mode too. Cursor follows only the AGENTS.md rule."
+      ]
+    },
+    "scripts/tests/test_cloud_approval.py": {},
+    "docs/google_cloud_access.md": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.catalog.UiCatalogScreenshotTest.catalog_index.png": {
