@@ -9,6 +9,7 @@ import com.arduia.expense.feature.notifications.Reminder
 import com.arduia.expense.feature.notifications.ReminderKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -50,5 +51,18 @@ class MonthReadyNotificationTest {
         val june = Reminder(ReminderKind.MONTH_READY, "2026-06", emptySet())
         val english = wordsIn("en")
         assertEquals(may.toNotification(english, firstOfMonth).displayId, june.toNotification(english, firstOfMonth).displayId)
+    }
+
+    // REQ-MORE-4 R14, C14: a month of other dates is named by them.
+    @Test
+    fun moreC14_aMonthFromDay15_isNamedByItsDates_inEveryLanguage() {
+        val ended = Reminder(ReminderKind.MONTH_READY, "2026-04-15", emptySet())
+        val from15 = CalendarStart(firstDayOfWeek = 1, monthDay = 15)
+        assertEquals("Your Apr 15 – May 14 report is ready", ended.toNotification(wordsIn("en"), from15).title)
+        listOf("cn", "de", "my", "ru", "th").forEach { tag ->
+            val title = ended.toNotification(wordsIn(tag), from15).title
+            assertFalse(tag, "%" in title)
+            assertTrue("$tag $title", title.any { it.isDigit() })
+        }
     }
 }

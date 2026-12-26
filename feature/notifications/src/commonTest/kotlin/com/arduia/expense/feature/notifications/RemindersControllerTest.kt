@@ -144,4 +144,18 @@ class RemindersControllerTest {
         val next = facts.copy(endedMonth = MonthFact("2026-06", hasEntries = true))
         assertEquals(listOf(ReminderKind.MONTH_READY), controller.pending(next, permitted = true).map { it.kind })
     }
+
+    // REQ-MORE-4 R13: moving the start of the month announces no month that was over already.
+    @Test
+    fun `a new month start marks the ended month as looked at only while the switch is on`() {
+        val months = FakeMonths()
+        val controller = RemindersController(FakeStore(), FakeScheduler(), months)
+        controller.monthStartChanged("2026-04-15")
+        assertFalse(months.on)
+        assertEquals(null, months.checked)
+        controller.setMonthReady(true, "2026-04")
+        controller.monthStartChanged("2026-04-15")
+        assertTrue(months.on)
+        assertEquals("2026-04-15", months.checked)
+    }
 }

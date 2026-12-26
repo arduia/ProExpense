@@ -22,6 +22,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** REQ-HIS-2 R3: the Journal, Home and Reports give one answer for the same entries (US-HIS-1 Scenario 4). */
@@ -74,7 +75,8 @@ class SpendingTotalsAgreeTest {
             val homeWeek = buildHomeWeek(records, "$", now)
             assertEquals(week.totalCents, journal.totals.spentCents)
             assertEquals(AmountInput.formatMoney(week.totalCents, "$"), homeWeek.weekTotalLabel)
-            assertEquals(week.averageCents, homeWeek.averageCents)
+            // Home rounds its average down (REQ-HOME-5 R1), Reports to the nearest cent.
+            assertTrue(week.averageCents - homeWeek.averageCents in 0..1)
             assertEquals(shownDays.map { week.perTile[it] ?: 0L }, homeWeek.days.map { it.totalCents })
             assertEquals(
                 shownDays.associateWith { week.perTile[it] ?: 0L }.filterValues { it > 0 },

@@ -41,9 +41,11 @@ import com.arduia.expense.feature.reports.downloadContent
 import com.arduia.expense.feature.reports.words.CENTS
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
 
 /** month day category dollars plan baht note — the entries behind the approved designs, so previews show true sums. */
 private const val ENTRIES = """
@@ -212,6 +214,15 @@ object ReportSample {
         day: LocalDate? = null,
         sources: ReportSources = this.sources,
     ) = ReportsUiState(tab = tab, page = page(period, sources), selectedDay = day)
+
+    /** REQ-MORE-4: months from day 15, seen on May 21. */
+    fun fromDay15(tab: ReportTab = ReportTab.Spending): ReportsUiState {
+        val today = LocalDate(2026, 5, 21)
+        val start = CalendarStart(SUNDAY, monthDay = 15)
+        val soFar = sources.copy(records = sources.records.filter { it.recordedAtEpochMillis < noon(today.plus(1, DateTimeUnit.DAY)) })
+        val month = ReportPeriod.month(today, start.monthDay)
+        return ReportsUiState(tab = tab, page = page(month, soFar, today, start))
+    }
 
     fun download(
         options: ReportOptions = ReportOptions(),

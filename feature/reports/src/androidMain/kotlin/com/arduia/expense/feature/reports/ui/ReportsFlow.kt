@@ -303,6 +303,10 @@ private fun ReportsFlowFigurePreview() = FlowPreview(ReportSample.state().copy(f
 @Composable
 private fun ReportsFlowDatesPreview() = FlowPreview(ReportSample.state(), isChoosing = true)
 
+@Preview(name = "Reports flow — choosing a month from day 15", widthDp = 360, heightDp = 800)
+@Composable
+private fun ReportsFlowDatesFromDay15Preview() = FlowPreview(ReportSample.fromDay15(), isChoosing = true)
+
 @Preview(name = "Reports flow — opening", widthDp = 360, heightDp = 800)
 @Composable
 private fun ReportsFlowOpeningPreview() {

@@ -13,12 +13,14 @@ import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.feature.notifications.MonthFact
+import com.arduia.expense.feature.notifications.ReminderFacts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
+import java.util.TimeZone
 
 // REQ-PRD-1 R18/R21: what the daily check reads from storage before the pure policy decides.
 class ReminderFactsBuilderTest {
@@ -88,5 +90,51 @@ class ReminderFactsBuilderTest {
         assertEquals(MonthFact("2026-11", hasEntries = false), fact(Calendar.DECEMBER, 1))
         val endOfJanuary = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 31) }
         assertEquals("2025-12", ReminderFactsBuilder.endedMonth(endOfJanuary, firstOfMonth))
+    }
+
+    // REQ-MORE-4 R13, C14: the budget and the ended month follow the chosen day.
+    @Test
+    fun `a month from day 15 counts its own days and is named by its first`() {
+        fun facts(day: Int): ReminderFacts {
+            val at = (now.clone() as Calendar).apply { set(2026, Calendar.DECEMBER, day) }
+            val spent = listOf(entryOn(Calendar.NOVEMBER, 14), entryOn(Calendar.NOVEMBER, 15), entryOn(Calendar.DECEMBER, 14))
+            val ledger = PersonLedger.build(emptyList(), emptyList(), emptyList())
+            return ReminderFactsBuilder.build(at, emptyList(), ledger, spent, 50_000, CalendarStart(1, monthDay = 15))
+        }
+        assertEquals(2_000L, facts(day = 14).budget?.spentCents)
+        assertEquals("2026-11-15", facts(day = 14).budget?.monthKey)
+        assertEquals(MonthFact("2026-10-15", hasEntries = true), facts(day = 14).endedMonth)
+        assertEquals(0L, facts(day = 15).budget?.spentCents)
+        assertEquals(MonthFact("2026-11-15", hasEntries = true), facts(day = 15).endedMonth)
+    }
+
+    // REQ-MORE-4: a month that holds a clock change starts and ends at midnight, not an hour off.
+    @Test
+    fun `a clock change moves no entry to another month`() {
+        val phone = TimeZone.getDefault()
+        try {
+            listOf("Europe/London", "America/New_York").forEach { zone ->
+                TimeZone.setDefault(TimeZone.getTimeZone(zone))
+                val at = Calendar.getInstance().apply { set(2026, Calendar.APRIL, 14, 12, 0, 0) }
+                val edges =
+                    listOf(Triple(Calendar.MARCH, 14, 23), Triple(Calendar.MARCH, 15, 0), Triple(Calendar.APRIL, 14, 23))
+                        .map { (month, day, hour) -> entryOn(month, day, hour) }
+                val ledger = PersonLedger.build(emptyList(), emptyList(), emptyList())
+                val facts = ReminderFactsBuilder.build(at, emptyList(), ledger, edges, 50_000, CalendarStart(1, monthDay = 15))
+                assertEquals(zone, 2_000L, facts.budget?.spentCents)
+            }
+        } finally {
+            TimeZone.setDefault(phone)
+        }
+    }
+
+    private fun entryOn(
+        month: Int,
+        day: Int,
+        hour: Int = 12,
+    ): FinanceRecord {
+        val at = Calendar.getInstance().apply { set(2026, month, day, hour, 30, 0) }.timeInMillis
+        val cost = Money(Amount(1_000), usd)
+        return FinanceRecord(RecordId("$month-$day-$hour"), cost, cost, CategoryId("food"), RecordType.EXPENSE, null, at)
     }
 }

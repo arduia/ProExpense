@@ -67,7 +67,7 @@ private fun RowScope.DayCell(
                 .weight(1f)
                 .heightIn(min = dimens.space44)
                 .clip(shape)
-                .background(if (isSelected) colors.primary else colors.paperAlt)
+                .background(if (isSelected) colors.primary else colors.paper)
                 .proClickable(onClick = onClick, shape = shape, enabled = enabled, role = Role.RadioButton)
                 .semantics {
                     selected = isSelected

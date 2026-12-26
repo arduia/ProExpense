@@ -280,6 +280,10 @@ private fun ReportsPeoplePreview() = PagePreview(ReportSample.state(tab = Report
 @Composable
 private fun ReportsPlansPreview() = PagePreview(ReportSample.state(tab = ReportTab.Plans))
 
+@Preview(name = "Reports — month from day 15", widthDp = 360, heightDp = 1040)
+@Composable
+private fun ReportsFromDay15Preview() = PagePreview(ReportSample.fromDay15())
+
 @Preview(name = "Reports — loading, error, first use", widthDp = 360, heightDp = 2700)
 @Composable
 private fun ReportsOtherStatesPreview() {

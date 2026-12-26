@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,7 @@ import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import com.arduia.expense.shared.R as SharedR
 
 /** "Not read yet" and "no budget" look different on this screen, so they are different values (REQ-UI-6 C24). */
@@ -84,12 +86,12 @@ fun MoreBudgetScreen(
     onSave: suspend (Money?) -> Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onMonthStart: () -> Unit = {},
+    month: BudgetMonth = BudgetMonth(rememberToday()),
 ) {
     Box(modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
         when (budget) {
             BudgetOnScreen.Reading -> BudgetPage(stringResource(R.string.more_monthly_budget), onBack) {}
-            is BudgetOnScreen.Known -> BudgetSteps(budget.money, homeCurrency, onSave, onMonthStart, onBack)
+            is BudgetOnScreen.Known -> BudgetSteps(budget.money, homeCurrency, onSave, month, onBack)
         }
     }
 }
@@ -101,7 +103,7 @@ private fun BudgetSteps(
     saved: Money?,
     homeCurrency: CurrencyCode,
     onSave: suspend (Money?) -> Boolean,
-    onMonthStart: () -> Unit,
+    month: BudgetMonth,
     onBack: () -> Unit,
 ) {
     val motion = ProExpenseTheme.motion
@@ -158,7 +160,7 @@ private fun BudgetSteps(
                     homeCurrency = homeCurrency,
                     onSwitch = { on -> if (on) openKeypad() else store(null) },
                     onEdit = ::openKeypad,
-                    onMonthStart = onMonthStart,
+                    month = month,
                     onBack = back,
                 )
             BudgetStep.Keypad ->
@@ -204,7 +206,7 @@ private fun AmountStep(
     homeCurrency: CurrencyCode,
     onSwitch: (Boolean) -> Unit,
     onEdit: () -> Unit,
-    onMonthStart: () -> Unit,
+    month: BudgetMonth,
     onBack: () -> Unit,
 ) {
     val dimens = ProExpenseTheme.dimensions
@@ -240,16 +242,23 @@ private fun AmountStep(
                     )
                 }
             }
-            MonthStartRow(onMonthStart)
+            MonthStartRow(month)
         }
     }
 }
 
+/** The day the budget's month is counted from, and the way to its start. */
+@Immutable
+data class BudgetMonth(
+    val today: LocalDate,
+    val onChangeStart: () -> Unit = {},
+)
+
 /** REQ-MORE-4 R12: the budget's own month, and the way to change it. */
 @Composable
-private fun MonthStartRow(onClick: () -> Unit) {
+private fun MonthStartRow(month: BudgetMonth) {
     val calendarStart = LocalCalendarStart.current
-    val today = rememberToday()
+    val today = month.today
     val dates = rememberDateRangeText(today.year).monthDates(calendarStart.month(today), today)
     val row =
         MoreSettingRowUi(
@@ -260,7 +269,7 @@ private fun MonthStartRow(onClick: () -> Unit) {
             detail = stringResource(R.string.more_budget_this_month, dates),
         )
     MoreGroupCard(listOf(row), Modifier.padding(bottom = ProExpenseTheme.dimensions.space16)) {
-        MoreSettingRow(setting = it, onClick = onClick, onToggle = {})
+        MoreSettingRow(setting = it, onClick = month.onChangeStart, onToggle = {})
     }
 }
 
@@ -409,7 +418,7 @@ private fun BudgetEditPreview() {
 )
 @Composable
 private fun BudgetOffPreview() {
-    ProExpenseTheme { AmountStep(null, CurrencyCode("USD"), onSwitch = {}, onEdit = {}, onMonthStart = {}, onBack = {}) }
+    ProExpenseTheme { AmountStep(null, CurrencyCode("USD"), onSwitch = {}, onEdit = {}, month = BudgetMonth(previewToday), onBack = {}) }
 }
 
 @Preview(
@@ -432,6 +441,7 @@ private fun BudgetMonthFromDay15Preview() {
     }
 }
 
+private val previewToday = LocalDate(2026, 5, 21)
 private val previewBudget = Money(Amount(250_000L), CurrencyCode("USD"))
 
 @Composable

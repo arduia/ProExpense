@@ -692,7 +692,7 @@ fun MoreFlow(
                                     isSaved
                                 }.await()
                         },
-                        onMonthStart = calendarStart::openMonth,
+                        month = BudgetMonth(rememberToday(), calendarStart::openMonth),
                         onBack = { step = MoreStep.Hub },
                     )
             }

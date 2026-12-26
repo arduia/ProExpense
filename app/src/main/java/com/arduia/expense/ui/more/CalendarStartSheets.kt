@@ -39,7 +39,9 @@ import com.arduia.expense.ui.design.ProDayOfMonthGrid
 import com.arduia.expense.ui.design.ProOptionRow
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastKind
+import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.design.rememberDateRangeText
+import com.arduia.expense.ui.design.verticalFadingEdge
 import com.arduia.expense.ui.home.toLocalDate
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -94,7 +96,11 @@ internal fun WeekStartContent(
     onSelect: (WeekStart) -> Unit,
 ) {
     val dimens = ProExpenseTheme.dimensions
-    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(dimens.space12)) {
+    val scroll = rememberScrollState()
+    Column(
+        Modifier.verticalFadingEdge(scroll).verticalScroll(scroll),
+        verticalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
         SheetCaption(stringResource(R.string.week_starts_caption))
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(dimens.space6)) {
             WeekStart.entries.forEach { week ->
@@ -131,9 +137,10 @@ internal fun MonthStartContent(
     onSave: () -> Unit,
 ) {
     val dimens = ProExpenseTheme.dimensions
+    val scroll = rememberScrollState()
     Column(verticalArrangement = Arrangement.spacedBy(dimens.space14)) {
         Column(
-            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            modifier = Modifier.weight(1f, fill = false).verticalFadingEdge(scroll).verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(dimens.space12),
         ) {
             SheetCaption(stringResource(R.string.month_starts_caption))
@@ -143,6 +150,7 @@ internal fun MonthStartContent(
         ProButton(
             text = stringResource(R.string.more_budget_save),
             onClick = onSave,
+            modifier = Modifier.proToastFloor(),
             size = ProButtonSize.Lg,
             enabled = state.canSave || state.isSaving,
             loading = state.isSaving,

@@ -498,4 +498,84 @@ class ReportsTransitionsTest {
             send(may)
             assertEquals(ReportTab.Plans, state.tab)
         }
+
+    private val from15 = CalendarStart(SUNDAY, monthDay = 15)
+
+    // REQ-MORE-4 C15: the old report stays whole, dates and figures together, until the new one is ready.
+    @Test
+    fun moreC15_aNewMonthStart_swapsTheWholeReport_andNothingInBetween() =
+        desk {
+            send(may, today = "2026-05-21")
+            val before = state
+            seen.clear()
+            gate = CompletableDeferred()
+            holder.calendarStartChanged(from15)
+            pass(5_000)
+            assertEquals(before.page, state.page)
+            gate?.complete(Unit)
+            pass(0)
+
+            val shown = assertNotNull(state.page)
+            assertEquals(ReportPeriod.month(day("2026-05-21"), startsOn = 15), shown.report.period)
+            assertEquals(ReportChip.ThisMonth, shown.chip)
+            assertEquals(from15, shown.dates.calendarStart)
+            assertTrue(seen.all { it.page == before.page || it.page == shown })
+            assertTrue(seen.none { it.isLoading || it.hasFailed || it.isFirstUse || it.preparing != null })
+        }
+
+    // REQ-MORE-4 C15: a month chosen by hand becomes the new month that starts in it.
+    @Test
+    fun moreC15_aPastMonth_isReadUnderTheNewStart() =
+        desk {
+            send(may, today = "2026-05-31")
+            holder.show(ReportPeriod.month(day("2026-04-10")))
+            pass(5_000)
+            holder.calendarStartChanged(from15)
+            pass(5_000)
+            assertEquals(
+                day("2026-04-15"),
+                state.page
+                    ?.report
+                    ?.period
+                    ?.start,
+            )
+            assertEquals(
+                day("2026-05-14"),
+                state.page
+                    ?.report
+                    ?.period
+                    ?.end,
+            )
+        }
+
+    // REQ-MORE-4 R15, C13: a year's month is one of the calendar.
+    @Test
+    fun moreC13_aMonthOfTheYear_opensItsCalendarDays() =
+        desk {
+            holder.calendarStartChanged(from15)
+            send(may, today = "2026-05-31")
+            holder.show(ReportPeriod.month(day("2026-05-01")))
+            pass(5_000)
+            assertEquals(
+                day("2026-05-01"),
+                state.page
+                    ?.report
+                    ?.period
+                    ?.start,
+            )
+            assertEquals(
+                day("2026-05-31"),
+                state.page
+                    ?.report
+                    ?.period
+                    ?.end,
+            )
+            assertEquals(
+                ReportPeriodKind.Custom,
+                state.page
+                    ?.report
+                    ?.period
+                    ?.kind,
+            )
+        }
 }

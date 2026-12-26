@@ -21,7 +21,12 @@ class JournalLoaderTest {
     @Test
     fun aDayIsWholeAndLocal_eitherSideOfUtc() =
         runTest {
-            listOf(TimeZone.of("Asia/Bangkok"), TimeZone.of("America/Los_Angeles"), TimeZone.of("Pacific/Auckland")).forEach { zone ->
+            listOf(
+                TimeZone.of("Asia/Bangkok"),
+                TimeZone.of("America/Los_Angeles"),
+                TimeZone.of("Pacific/Auckland"),
+                TimeZone.of("Europe/London"),
+            ).forEach { zone ->
                 val history =
                     FakeJournalHistory(
                         entry("before", at(LocalDate(2026, 5, 19), 23, 59, zone)),

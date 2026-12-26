@@ -113,6 +113,7 @@ import com.arduia.expense.ui.home.rememberJournalRepeatBridge
 import com.arduia.expense.ui.home.rememberRead
 import com.arduia.expense.ui.home.savedToast
 import com.arduia.expense.ui.home.toToast
+import com.arduia.expense.ui.more.BudgetMonth
 import com.arduia.expense.ui.more.BudgetOnScreen
 import com.arduia.expense.ui.more.CalendarStartSheets
 import com.arduia.expense.ui.more.MoreBudgetScreen
@@ -120,6 +121,7 @@ import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.more.copyMissedToast
 import com.arduia.expense.ui.more.rememberCalendarStartEditor
 import com.arduia.expense.ui.more.rememberProfileEditor
+import com.arduia.expense.ui.more.rememberToday
 import com.arduia.expense.ui.more.toSetupDraft
 import com.arduia.expense.ui.notifications.NotificationRouteHost
 import com.arduia.expense.ui.notifications.NotificationsScreen
@@ -1265,7 +1267,7 @@ fun ExpenseApp(
                                         }.await()
                                 },
                                 onBack = { shellStack.close(ShellRoute.HomeBudget) },
-                                onMonthStart = calendarStartEditor::openMonth,
+                                month = BudgetMonth(rememberToday(), calendarStartEditor::openMonth),
                             )
                         ShellRoute.Notifications ->
                             NotificationsScreen(
