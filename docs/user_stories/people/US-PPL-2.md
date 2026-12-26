@@ -39,7 +39,7 @@ R15/R16: a person's detail lists open items oldest first; Settle up prefills the
 
 **Then**
 
-* All her items close and she moves to Settled (C13).
+* All her items close and she is listed as settled, no longer under Owes you (C13).
 
 ### Scenario 2 — Part payment
 

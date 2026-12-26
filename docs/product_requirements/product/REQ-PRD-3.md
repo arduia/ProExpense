@@ -42,11 +42,11 @@ an edit action and the friend's info are added to them.
 |----|-------------|
 | R1 | The area shall be named **Friends** ("Friend" for one) on the Home card, More row, list title, detail eyebrow, empty and search texts, counts, sheet titles, share summary, notifications and export file and column names; the line above the list title, "Money with people", becomes **Splits & loans**. No user-visible "People"/"Person" remains in any shipped language. |
 | R2 | A **friend** shall have: an id; a **name** (required, 1–30 characters after trimming); a **picture** — none (coloured initial, as today), avatar (one of 24 ids) or photo; and optional **phone** (up to 20 characters: digits, spaces, `+ - ( )`), **email** (up to 80 characters, must contain one `@` with text on both sides and a dot after it) and **note** (up to 200 characters). Two friends may not have the same name ignoring capitals and surrounding spaces. |
-| R3 | **Add friend** shall be offered as a `+` action in the Friends list header and opens the **New friend** sheet over the list: picture slot and name field (focused, keyboard up), a **+ Add phone, email or note** action that reveals those three fields in the sheet, and **Save friend**, enabled once the name is valid. Saving closes the sheet and the friend is in the list. A friend with no splits or loans is listed in the **Settled** tab with "No splits or loans yet". |
+| R3 | **Add friend** shall be offered as a `+` action in the Friends list header and opens the **New friend** sheet over the list: picture slot and name field (focused, keyboard up), a **+ Add phone, email or note** action that reveals those three fields in the sheet, and **Save friend**, enabled once the name is valid. Saving closes the sheet and the friend is in the list. A friend with no splits or loans is listed under **All** with "No splits or loans yet" (REQ-PRD-4 R5). |
 | R4 | Friend detail shall keep its current layout and add: the friend's picture beside the name in the header, an **Edit** button and an **Info** button (in that order, Edit first). It shows money only — net balance, open and settled items, Settle up — and never the friend's phone, email or note (R17). The share-summary action is no longer shown on this screen (R20). *(Amended: the Info card is replaced by R17–R19.)* |
 | R5 | **Edit info** shall be a full-screen form (picture, name, phone, email, note, all visible), prefilled; saving updates the friend everywhere at once (list, detail, Home card, splits, loans, share summary). Renaming to a name another friend has is refused with "You already have a friend called <name>." |
 | R6 | **Delete info** (in Edit info) shall be allowed only when the friend has no splits, loans or settlements; otherwise it is not offered and Edit says "Info stays while <name> has splits or loans." Tapping it asks once — "Delete <name>'s info?" — and removes the saved name, picture and contact info from this phone. The wording never says "delete friend" and never implies the person is removed (philosophy belief 8; AGENTS.md "User-facing wording"). |
-| R7 | The person field of **Record a loan** and each participant of **New split** shall link to a friend: as the user types, matching saved friends are listed with their picture (most recent first, up to 5); tapping one selects that friend. When the typed name matches no friend, the list ends with **Add "<name>" as a friend**, and saving the loan or split with that name creates the friend (name only) — no extra step, so logging stays as fast as today. |
+| R7 | The person field of **Record a loan** and each participant of **New split** shall link to a friend: as the user types, matching saved friends are listed with their picture (most recent first, up to 5); tapping one selects that friend. When the typed name matches no friend, the list ends with **Add "<name>" as a friend**, and saving the loan or split with that name creates the friend (name only) — no extra step, so logging stays as fast as today. *(Amended: Choose friends of a split opens the New friend form for a new name, REQ-SHC-1 P25.)* |
 | R8 | The "same person?" prompt (PRD-1 R17) shall compare a newly typed name with saved friends: **Same person** links the record to that friend; **Different people** creates a new friend. The answer is no longer stored as a name pair. |
 | R9 | On first launch after the update, the app shall create one friend per person the ledger shows today (after applying stored same-person answers), named with the most recently used spelling, and link every split participant, loan and settlement to it. Balances, open and settled items and the Home card shall be identical before and after. The step runs once, inside one database transaction; if it fails, nothing changes and it retries on next launch. |
 | R10 | The picture slot on Add/Edit friend shall open the **picture picker** sheet: the first tile **Photo** opens the system photo picker (no storage or camera permission requested); the next tiles are 24 built-in avatars drawn in the app; **Remove picture** returns to the initial. A chosen photo is centre-cropped square, scaled to at most 512 px and stored as JPEG quality 85 in app-private storage; the original is not kept. An unreadable image (not an image, corrupt, over 25 MB) is refused with "Couldn't use that photo. Try another." and nothing changes. |
@@ -61,13 +61,14 @@ an edit action and the friend's info are added to them.
 | R19 | The sheet dismisses with back, scrim tap or swipe down to Friend detail; **Edit info** / **Add contact info** close it and open the Edit form, whose back returns to Friend detail. The sheet is not shown while the app is locked (R15). |
 | R20 | The share-summary button is removed from Friend detail's header. The share-summary code and its sheet stay in the app, unreachable from the UI, so it can return later without rework. |
 | R21 | Every new or changed string in this requirement (en, th, my) shall mean the same calm thing in each language and follow AGENTS.md "User-facing wording"; the wording table is reviewed with the design. |
+| R22 | Everyone listed in Friends shall have **Edit** and **Info** on their page, also someone a split lists without a typed name ("Person 2"). Nothing is saved about them until **Save changes** in Edit info; then they become a friend, and a new name follows to their splits as in R5. |
 
 ## Cases
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
 | C1 | Update the app with Aiko (2 splits), Dewi (1 loan), and "Dewi A." answered same person as Dewi | Friends Aiko and Dewi; every item linked; balances unchanged | R9 |
-| C2 | Friends → `+` → "Ken", phone "+66 81 234 5678" → Save | Ken in Settled tab, "No splits or loans yet"; detail shows Info card | R2, R3, R4 |
+| C2 | Friends → `+` → "Ken", phone "+66 81 234 5678" → Save | Ken in the list under All, "No splits or loans yet"; detail shows Info card | R2, R3, R4 |
 | C3 | Add friend named " aiko " | "You already have a friend called Aiko."; Save disabled | R2, R5 |
 | C4 | Email "ken@mail" | Refused: email needs a dot after the `@` | R2 |
 | C5 | Record a loan, type "Ai" | Suggestion "Aiko" with picture; tap selects her; loan links to Aiko | R7 |
@@ -88,6 +89,7 @@ an edit action and the friend's info are added to them.
 | C22 | In Contact info tap the phone | Dialer opens with the number; no call, no permission | R12, R18 |
 | C23 | Open Ken's detail (no info), tap Info | "Nothing added yet"; Add contact info opens Edit info | R18 |
 | C24 | Info → Edit info → back | Sheet and Edit close, Friend detail shows again with the same balance | R19 |
+| C25 | Save a split with "Person 2", open them in Friends | Edit and Info show; Info says "Nothing added yet". Edit to "Mir" and save: the page, the list and the split say Mir; leaving Edit without saving stores nobody | R22 |
 | C18 | PIN on, app locked; a loan reminder fires | No name, picture or info in the notification | R15 |
 | C19 | 200% font, 360×640 | Form and picker scroll; Save reachable | R16 |
 
@@ -129,7 +131,7 @@ an edit action and the friend's info are added to them.
 
 | Question | Proposed default |
 |----------|------------------|
-| Q1 Where does a friend with no splits or loans show | Settled tab, "No splits or loans yet" |
+| Q1 Where does a friend with no splits or loans show | Under All, "No splits or loans yet" (REQ-PRD-4; was the Settled tab) |
 | Q2 Delete a friend who has records | Not allowed (R6); archive is post-MVP |
 | Q3 Avatar style | Simple illustrated faces and animals, 24 |
 | Q4 Photo in Drive sync | Never (R14) |

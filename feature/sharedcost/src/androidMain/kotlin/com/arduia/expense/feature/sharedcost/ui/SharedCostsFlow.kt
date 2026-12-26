@@ -44,6 +44,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
+import kotlin.random.Random
 
 private enum class SharedCostStep {
     // Deep-link placeholder while initialViewingId's detail is still loading — a distinct step
@@ -64,6 +65,8 @@ fun SharedCostsFlow(
     // Null while they load; nothing then claims the user has no friends.
     friends: List<Friend>? = emptyList(),
     recentFriendKeys: List<String> = emptyList(),
+    // Another feature owns the form, so the app hands it in.
+    newFriendForm: @Composable (NewFriendRequest) -> Unit = {},
     history: List<SharedCostHistoryItemUi> = previewSharedHistoryItems,
     archivedHistory: List<SharedCostHistoryItemUi> = emptyList(),
     isLoading: Boolean = false,
@@ -160,6 +163,11 @@ fun SharedCostsFlow(
     var friendsSheetVisible by rememberSaveable { mutableStateOf(false) }
     // A new number per opening, so ticks from a sheet that was closed without Done never come back.
     var friendsSheetOpening by rememberSaveable { mutableIntStateOf(0) }
+    val choosing = rememberChooseFriendsState(friendsSheetOpening)
+    var newFriendVisible by rememberSaveable { mutableStateOf(false) }
+    // Starts anywhere, so a form left over from an earlier split is never mistaken for this one's.
+    var newFriendOpening by rememberSaveable { mutableIntStateOf(Random.nextInt()) }
+    var newFriendName by rememberSaveable { mutableStateOf("") }
     val defaultSplitTitle = stringResource(R.string.shared_split_default_title)
 
     val currentStep = SharedCostStep.valueOf(step)
@@ -423,9 +431,27 @@ fun SharedCostsFlow(
                         draft = draft.withFriends(ticked, unticked, defaults)
                         friendsSheetVisible = false
                     },
+                    state = choosing,
+                    onAddNew = { name ->
+                        newFriendName = name
+                        newFriendOpening++
+                        newFriendVisible = true
+                    },
                 )
             }
         }
+        newFriendForm(
+            NewFriendRequest(
+                visible = newFriendVisible,
+                opening = newFriendOpening,
+                name = newFriendName,
+                onSaved = { friend ->
+                    choosing.addSaved(friend)
+                    newFriendVisible = false
+                },
+                onClose = { newFriendVisible = false },
+            ),
+        )
 
         ProBottomSheetHost(
             visible = editSheetVisible,

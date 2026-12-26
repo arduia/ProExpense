@@ -110,7 +110,7 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 | R11 | The app shall show one net balance per person across open splits and unsettled loans: positive when they owe the user, negative when the user owes them. People are the same when their names match ignoring capitals and surrounding spaces. |
 | R12 | A split shall record who paid (the user by default) and which participants have settled. Existing splits are migrated with the user as payer; archived splits become settled, others stay open. |
 | R13 | The People card on Home shall appear only with at least one open balance, show up to 3 people sorted by their oldest open item, and offer **See all**. |
-| R14 | The People screen shall have Open and Settled tabs, the totals owed to the user and owed by the user, one row per person, search when there are more than 10 people, and an empty state "No one owes anything right now" with **Split a bill** and **Record a loan**. |
+| R14 | *(Tabs, empty state and search rule replaced by REQ-PRD-4.)* The People screen shall have Open and Settled tabs, the totals owed to the user and owed by the user, one row per person, search when there are more than 10 people, and an empty state "No one owes anything right now" with **Split a bill** and **Record a loan**. |
 | R15 | Person detail shall show the net balance, open items oldest first, settled items, **Settle up** and **Share**. |
 | R16 | Settle up shall prefill the open total. A smaller amount is a part payment: items close oldest first and the rest stays open. An amount above the open total shall be refused with "More than is open. The most you can record is <amount>."; zero, negative and amounts over 999,999,999.99 are refused. |
 | R17 | When a new name is close to an existing person (one name starts with the other, or they differ by at most 1 letter when a name is under 5 letters, else 2 — as built, `SimilarName`), the app shall ask "Same person as <name>?" with **Same person** and **Different people**, and remember a "different" answer. |
@@ -154,7 +154,7 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 | C19 | PIN on, phone shows the widget and a reminder | Widget shows buttons only; reminder has no names or amounts; tapping asks for the PIN | R10, R18, R24 |
 | C20 | Export, then import on another phone | People balances, settlements and repeat rules restored | R23 |
 | C21 | Import a backup from before this change | Imports; splits get the user as payer, archived ones settled | R12, R23 |
-| C22 | No open balances | No People card; People screen shows the empty state | R13, R14 |
+| C22 | No open balances | No People card; the Friends list shows everyone as settled, without totals (REQ-PRD-4 R1, R6) | R13, R14 |
 | C23 | User edits the share preview, then cancels | Nothing is sent | R19 |
 | C24 | Airplane mode | Every feature in this requirement works | R2 |
 | C25 | Draft or settlement above 999,999,999.99 | Refused | R6, R16 |

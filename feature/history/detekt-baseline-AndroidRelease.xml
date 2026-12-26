@@ -35,7 +35,6 @@
     <ID>FunctionNaming:JournalFlow.kt$@Composable private fun ReloadFailedToast( failed: Boolean, onRetry: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:JournalFlow.kt$@Preview( name = "Journal flow — list", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun JournalFlowPreview()</ID>
     <ID>FunctionNaming:JournalListScreen.kt$@Composable fun JournalListScreen( state: JournalListUi, actions: JournalListActions, rowActions: JournalRowActions, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, modifier: Modifier = Modifier, listState: LazyListState = rememberLazyListState(), swipeGroup: ProSwipeGroupState = rememberProSwipeGroupState(), )</ID>
-    <ID>FunctionNaming:JournalListScreen.kt$@Composable internal fun JournalChip( label: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:JournalListScreen.kt$@Composable internal fun JournalFailed(onRetry: () -&gt; Unit)</ID>
     <ID>FunctionNaming:JournalListScreen.kt$@Composable private fun JournalCard( state: JournalListUi, actions: JournalListActions, flat: Boolean, )</ID>
     <ID>FunctionNaming:JournalListScreen.kt$@Composable private fun JournalChipRow( state: JournalListUi, actions: JournalListActions, modifier: Modifier = Modifier, )</ID>

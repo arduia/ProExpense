@@ -31,7 +31,7 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 
 **Given** the Friends list is open
 **When** I tap `+`, type a name and tap **Save friend**
-**Then** the friend is in the list (Settled tab, "No splits or loans yet") and the list highlights them.
+**Then** the list shows All with the new friend highlighted and in view ("No splits or loans yet"); the filter I chose before returns the next time I open Friends (REQ-PRD-4 R12).
 
 ### Scenario 2 — Names are checked (R2)
 
@@ -61,7 +61,7 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 
 **Given** friends exist
 **When** I type in the person field of a loan, or a participant name of a split
-**Then** up to 5 matching friends show, most recent first; picking one links the record; a new name saved creates the friend with no extra step.
+**Then** up to 5 matching friends show, most recent first; picking one links the record; a new name saved creates the friend with no extra step. In a split's Choose friends, a new name opens the New friend form instead (US-SHC-1 Scenario 11).
 
 ### Scenario 7 — Existing names become friends (R9)
 
@@ -81,6 +81,12 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 **When** I open their detail
 **Then** I see the balance and items only, with Edit and Info in the header and no Share button; Info opens a sheet with the three values (phone dials, email opens mail, hold copies) and Edit info; for a friend with no info the sheet says "Nothing added yet" and offers Add contact info.
 
+### Scenario 10 — Someone a split lists without a name (R22)
+
+**Given** a split saved with "Person 2"
+**When** I open Person 2 in Friends
+**Then** Edit and Info are there as for everyone else; saving a name, picture or contact info makes them a friend and the split shows the new name; leaving without saving stores nobody.
+
 ---
 
 ## Functional Requirements
@@ -91,6 +97,7 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 - [x] R6 delete rule, R7 person field, R9 link existing names
 - [x] R10 photo processing, R11 one shared avatar, R12 dial and mail hand-off
 - [x] R17–R20 detail shows money only, Info sheet, Share hidden
+- [x] R22 Edit and Info for everyone listed, saved as a friend only on save
 - [x] R13 export/import, R14 sync without photos
 - [ ] R8 same-person answer links to a friend — the existing prompt and stored answer are kept; see decision D4 in the pipeline log
 
@@ -105,4 +112,5 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 | 5 | `PhotoSizingTest`, `FriendFormControllerTest` |
 | 6 | `FriendMatcherTest`, `PeopleUseCasesTest` |
 | 9 | `FriendDetailInfoTest`, `FriendsScreenshotTest` |
+| 10 | `FriendFromSplitTest`, `FriendFormControllerTest` |
 | 8 | `FriendSyncAndExportTest`, `SyncEngineTest`, `ExportImportZipRoundTripTest` |

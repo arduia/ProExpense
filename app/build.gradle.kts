@@ -72,6 +72,8 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all {
+                // The whole suite shares one process; Gradle's default 512m leaves it collecting garbage.
+                it.maxHeapSize = "2g"
                 it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
             }
         }

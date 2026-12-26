@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.arduia.expense.feature.loan.ui.people.FriendEditScreen
 import com.arduia.expense.feature.loan.ui.people.FriendFormActions
+import com.arduia.expense.feature.loan.ui.people.PeopleActions
 import com.arduia.expense.feature.loan.ui.people.PeopleScreen
 import com.arduia.expense.feature.loan.ui.people.previewFriendFilled
 import com.arduia.expense.feature.loan.ui.people.previewPeopleLateLoan
@@ -100,7 +101,7 @@ class FriendsInteractionTest {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 1.3f)) {
                 ProExpenseTheme {
-                    PeopleScreen(previewPeopleLateLoan, {}, {}, {}, {}, {}, {}, {})
+                    PeopleScreen(previewPeopleLateLoan, PeopleActions())
                 }
             }
         }

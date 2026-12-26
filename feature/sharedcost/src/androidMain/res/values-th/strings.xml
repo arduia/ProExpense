@@ -89,7 +89,8 @@
     <string name="shared_friend_caption">เพื่อน</string>
     <string name="shared_friend_recent_caption">ล่าสุด</string>
     <string name="shared_friend_add_new">เพิ่ม “%1$s” เป็นเพื่อน</string>
-    <string name="shared_friend_add_hint">จะเพิ่มเป็นเพื่อนเมื่อคุณบันทึก</string>
+    <string name="shared_friend_add_hint">เพิ่มรูปและข้อมูลติดต่อได้ด้วย</string>
+    <string name="shared_friend_added">เพิ่มเป็นเพื่อนแล้ว</string>
     <string name="shared_friend_already_in">“%1$s” อยู่ในการหารนี้แล้ว</string>
     <string name="shared_friends_empty_title">ยังไม่มีเพื่อน</string>
     <string name="shared_friends_empty_body">พิมพ์ชื่อเพื่อเพิ่มใครสักคน ครั้งหน้าจะอยู่ที่นี่</string>

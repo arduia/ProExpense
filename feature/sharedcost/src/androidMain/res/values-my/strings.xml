@@ -89,7 +89,8 @@
     <string name="shared_friend_caption">သူငယ်ချင်း</string>
     <string name="shared_friend_recent_caption">မကြာသေးမီ</string>
     <string name="shared_friend_add_new">“%1$s” ကို သူငယ်ချင်းအဖြစ် ထည့်ပါ</string>
-    <string name="shared_friend_add_hint">သိမ်းသည့်အခါ သူငယ်ချင်းစာရင်းသို့ ထည့်မည်</string>
+    <string name="shared_friend_add_hint">ပုံနှင့် ဆက်သွယ်ရန် အချက်အလက်ကိုလည်း ထည့်နိုင်သည်</string>
+    <string name="shared_friend_added">သူငယ်ချင်းစာရင်းသို့ ထည့်ပြီးပါပြီ</string>
     <string name="shared_friend_already_in">“%1$s” သည် ဤခွဲဝေမှုတွင် ပါပြီးသားဖြစ်သည်</string>
     <string name="shared_friends_empty_title">သူငယ်ချင်း မရှိသေးပါ</string>
     <string name="shared_friends_empty_body">တစ်ဦးဦး ထည့်ရန် အမည် ရိုက်ပါ။ နောက်တစ်ကြိမ် ခွဲသည့်အခါ ဤနေရာတွင် ရှိပါမည်။</string>

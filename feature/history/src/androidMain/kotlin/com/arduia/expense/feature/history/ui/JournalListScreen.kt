@@ -61,7 +61,6 @@ import com.arduia.expense.feature.history.ui.preview.previewJournalLoading
 import com.arduia.expense.feature.history.ui.preview.previewJournalPastWeek
 import com.arduia.expense.feature.history.ui.preview.previewJournalRange
 import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
-import com.arduia.expense.ui.design.FilterChip
 import com.arduia.expense.ui.design.HomeBottomNav
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProFilterButton
@@ -70,6 +69,8 @@ import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProMessageAction
 import com.arduia.expense.ui.design.ProMessageState
+import com.arduia.expense.ui.design.ProRevealChosenChip
+import com.arduia.expense.ui.design.ProSurfaceChip
 import com.arduia.expense.ui.design.ProSwipeGroupState
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.ProTintHeader
@@ -344,12 +345,7 @@ private fun JournalChipRow(
     val firstChosen = state.categories.firstOrNull { it.id in chosen }?.id
     var chosenX by remember { mutableIntStateOf(0) }
     var rowWidth by remember { mutableIntStateOf(0) }
-    val edge = with(LocalDensity.current) { dimens.space44.roundToPx() * 2 }
-    LaunchedEffect(firstChosen, chosenX, rowWidth) {
-        // Chips keep their order; a chosen one that is out of sight is brought into view instead.
-        val isHidden = chosenX < scroll.value || chosenX > scroll.value + rowWidth - edge
-        if (firstChosen != null && rowWidth > 0 && isHidden) scroll.animateScrollTo((chosenX - edge).coerceAtLeast(0))
-    }
+    ProRevealChosenChip(firstChosen, chosenX, rowWidth, scroll)
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         // The button stays while the chips scroll. Its 48dp target reaches 6dp past its circle on each side.
         Spacer(Modifier.width(dimens.screenPadding - dimens.space6))
@@ -364,13 +360,13 @@ private fun JournalChipRow(
             horizontalArrangement = Arrangement.spacedBy(dimens.space6),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            JournalChip(
+            ProSurfaceChip(
                 label = stringResource(R.string.journal_filter_all),
                 selected = !state.filter.isActive,
                 onClick = { actions.onCategory(null) },
             )
             state.categories.forEach { category ->
-                JournalChip(
+                ProSurfaceChip(
                     label = category.label,
                     selected = category.id in chosen,
                     onClick = { actions.onCategory(category.id) },
@@ -400,21 +396,6 @@ private fun JournalFilterButton(
             pluralStringResource(R.plurals.journal_filter_open_count, count, count)
         },
     onClick = onClick,
-)
-
-@Composable
-internal fun JournalChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) = FilterChip(
-    label = label,
-    selected = selected,
-    onClick = onClick,
-    modifier = modifier,
-    containerColor = ProExpenseTheme.colors.surface,
-    minHeight = ProExpenseTheme.dimensions.chipButtonHeight,
 )
 
 @Composable

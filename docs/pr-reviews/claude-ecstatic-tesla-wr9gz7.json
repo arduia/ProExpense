@@ -1,0 +1,597 @@
+{
+  "title": "Friends list: every friend in one list, with a separate filter, and the same New friend form in a split",
+  "summary": "The Friends screen now shows everyone by default: friends with money open, settled friends and friends without records. The Open and Settled tabs are gone. Four chips above the list narrow it to All, Owes you, You owe or Settled, and the last chip chosen is kept on the phone. While splitting a bill, adding someone new opens the same New friend form as the Friends screen, so a picture and contact info can be added there too. Someone a split lists only as \"Person 2\" can now be edited in Friends like everyone else.",
+  "overview": {
+    "not_included": "Sorting, groups, more filters and an iOS screen. Home, Reports, backup and the database are unchanged. Typing a new name in Edit person still saves just the name.",
+    "key_points": [
+      "Every friend is in one list: open balances first, then settled, then friends without records.",
+      "The last chosen filter returns the next time Friends is opened, also after the app is closed.",
+      "A search that finds no one under a filter says which filter is on and offers to search all friends.",
+      "Adding a friend shows the whole list with the new friend highlighted, without replacing the kept filter.",
+      "A friend's page also lists settled items in other currencies, so no history is hidden.",
+      "In a split, adding a new name opens the New friend form. The friend is saved at once and comes back ticked; the split changes only with Done.",
+      "\"Person 2\" from a split has Edit and Info on their page. They are saved as a friend only when Edit info is saved, and the split then shows the new name."
+    ],
+    "risks": [
+      "Thai and Burmese wording has not been read by a native speaker.",
+      "Friends counts every \"Person 2\" as one person, so naming them changes all splits that list a \"Person 2\"."
+    ],
+    "checked": "Unit, whole-app and screenshot tests on the build machine. Not yet tried on a real phone or with TalkBack."
+  },
+  "impact": [
+    "Journal's filter chips and row outline moved into the shared design components; Journal's own screenshots are unchanged.",
+    "The New friend form is now one piece used by Friends and by splits. The app passes it to the split, so the two feature modules still do not depend on each other."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "An open split and its New friend form are now kept in memory behind the lock, so choosing a photo does not lose them. The lock still covers everything and nothing shows before the PIN."
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "One new app preference holds the chosen filter's id. No name or amount, and it is not in backup, export or sync."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "No new library. The loan module now also uses core-ktx and koin-android, already used by the app."
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "US-PPL-1",
+        "title": "See who owes whom, with every friend in one list",
+        "change": "updated",
+        "source": "docs/user_stories/people/US-PPL-1.md"
+      },
+      {
+        "id": "US-PPL-5",
+        "title": "Save friends",
+        "change": "updated",
+        "source": "docs/user_stories/people/US-PPL-5.md"
+      },
+      {
+        "id": "US-PPL-2",
+        "title": "Settle up with a friend",
+        "change": "updated",
+        "source": "docs/user_stories/people/US-PPL-2.md"
+      },
+      {
+        "id": "US-SHC-1",
+        "title": "Split a bill quickly",
+        "change": "updated",
+        "source": "docs/user_stories/sharedcost/US-SHC-1.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "US-PPL-1 / Scenario 3",
+        "requirement": "US-PPL-1",
+        "scenario": "No friends yet",
+        "verifies": "Says no friends yet, offers both actions, hides the filter and totals",
+        "tests": [
+          "FriendsFilterTest.c9_noFriends_saysSo_withoutFilterOrTotals",
+          "FriendsListScreenshotTest.list_none"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PPL-1 / Scenario 4",
+        "requirement": "US-PPL-1",
+        "scenario": "Everyone in one list",
+        "verifies": "Order of friends, one row per open currency, totals hidden when all is settled",
+        "tests": [
+          "FriendsListModelTest.c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "FriendsFilterTest.c7_everyoneSettled_hidesTheTotals",
+          "FriendsListScreenshotTest.list_all"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PPL-1 / Scenario 5",
+        "requirement": "US-PPL-1",
+        "scenario": "Filter",
+        "verifies": "Each chip shows its friends at once with no message or old rows between; an empty filter leads back to All",
+        "tests": [
+          "FriendsFilterTest.c1_c2_c6_eachChipShowsItsFriendsAtOnce_andTheTotalsStay",
+          "FriendsFilterTest.c10_aFilterWithNoMatch_offersAllFriends_whichIsThenKept",
+          "FriendsFilterTest.chips_shareOneHeight"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PPL-1 / Scenario 6",
+        "requirement": "US-PPL-1",
+        "scenario": "The last filter is kept",
+        "verifies": "The kept filter returns after a friend, a new visit and a restart, and All never shows first",
+        "tests": [
+          "FriendsFilterTest.c11_theKeptFilterReturns_fromAFriend_andOnTheNextVisit",
+          "FriendsFilterTest.c11_c13_withSlowData_onlyTheHeaderShows_thenTheKeptFilter_neverAllFirst",
+          "SharedPrefsFriendFilterStoreTest",
+          "FriendFilterChoiceTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PPL-1 / Scenario 7",
+        "requirement": "US-PPL-1",
+        "scenario": "Search inside the filter",
+        "verifies": "Search stays in the filter, can be widened with the text kept, and is absent for ten friends or fewer",
+        "tests": [
+          "FriendsFilterTest.c8_c14_searchStaysInsideTheFilter_andCanBeWidenedKeepingTheText",
+          "FriendsFilterTest.clearSearch_keepsTheFilter",
+          "FriendsFilterTest.tenFriendsOrFewer_haveNoSearch"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PPL-1 / Scenario 8",
+        "requirement": "US-PPL-1",
+        "scenario": "History in settled currencies",
+        "verifies": "Settled items in another currency are on the friend's page, in their own currency",
+        "tests": [
+          "PersonLedgerTest",
+          "FriendsFilterTest.c3_c15_aSettledCurrencyHasNoRow_andItsItemsAreOnTheFriendsPage"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PPL-5 / Scenario 1",
+        "requirement": "US-PPL-5",
+        "scenario": "Add a friend",
+        "verifies": "The new friend shows under All, clear of the message at the bottom, and the kept filter returns later",
+        "tests": [
+          "FriendsAddTest.c12_theNewFriendShowsUnderAll_aboveTheToast_andTheKeptFilterReturns",
+          "FriendsAddTest.view_opensTheFriend_andBackReturnsToAll"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PPL-2 / Scenario 1",
+        "requirement": "US-PPL-2",
+        "scenario": "Full settlement",
+        "verifies": "After settling, the friend leaves Owes you",
+        "tests": [
+          "FriendsFilterTest.settlingOnTheFriendsPage_movesThemOutOfOwesYou"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-SHC-1 / Scenario 11",
+        "requirement": "US-SHC-1",
+        "scenario": "Add a new friend while choosing friends",
+        "verifies": "The form saves picture and phone and ticks the friend; Back closes one sheet at a time; the split survives the PIN lock; no empty message in between",
+        "tests": [
+          "SplitNewFriendTest.aNewFriendIsSavedWithPictureAndContact_andTicked",
+          "SplitNewFriendTest.back_closesOneSheetAtATime",
+          "SplitNewFriendTest.aTakenNameIsRefused_andTheNextFormStartsAfresh",
+          "SplitNewFriendTest.choosingAPhoto_locksTheApp_andTheSplitAndTheFormAreThereAfterThePin",
+          "SplitFriendsTest.noFriends_saysSo_andTakesATypedName",
+          "SplitFriendsTest.closingTheForm_keepsTheTypedNameAndTicks",
+          "SplitFriendsTest.newFriend_withoutDone_leavesTheSplitAlone",
+          "SplitTwoStepScreenshotTest.pick_new_friend"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PPL-5 / Scenario 10",
+        "requirement": "US-PPL-5",
+        "scenario": "Someone a split lists without a name",
+        "verifies": "Edit and Info show; leaving saves nobody; saving makes a friend, renames the split and stays on their page in every frame",
+        "tests": [
+          "FriendFromSplitTest.infoAndEditOpen_andLeavingThemSavesNobody",
+          "FriendFromSplitTest.savingANameAndPhone_makesThemAFriend_andTheSplitFollows",
+          "FriendFromSplitTest.renamingASavedFriend_staysOnTheirPage",
+          "FriendFormControllerTest.someone only a split names becomes a friend when saved, not before"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "app/build.gradle.kts": {
+      "critical": true,
+      "review": "The app test process now gets 2 GB instead of the 512 MB default, for local runs and CI.",
+      "impact": [
+        "Without it the longer test suite ran out of memory and nearly stopped."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
+    "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsAddTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsFilterTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsInteractionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsListScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsListTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/PeopleScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/SharedPrefsFriendFilterStoreTest.kt": {},
+    "app/src/test/screenshots/*.png": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PersonLedger.kt": {
+      "critical": true,
+      "review": "Check which balance a friend's page opens on and which settled items it adds; the settle amount must stay in one currency."
+    },
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/PersonLedgerTest.kt": {},
+    "design-system-spec/screens/18-people.md": {},
+    "design-system-spec/screens/README.md": {},
+    "design-system-spec/screenshots/screens/18-friends-*.png": {},
+    "docs/product_requirements/product/REQ-PRD-1.md": {},
+    "docs/product_requirements/product/REQ-PRD-3.md": {},
+    "docs/product_requirements/product/REQ-PRD-4.md": {},
+    "docs/product_requirements/product/index.md": {},
+    "docs/technical_designs/product/TD-PRD-4.md": {},
+    "docs/technical_designs/product/index.md": {},
+    "docs/user_stories/people/US-PPL-1.md": {},
+    "docs/user_stories/people/US-PPL-2.md": {},
+    "docs/user_stories/people/US-PPL-5.md": {},
+    "feature/history/detekt-baseline-AndroidDebug.xml": {},
+    "feature/history/detekt-baseline-AndroidRelease.xml": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalListScreen.kt": {
+      "impact": [
+        "Journal now draws its chips from the shared component; its screenshots did not change."
+      ]
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalRows.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalSearchScreen.kt": {},
+    "feature/loan/build.gradle.kts": {},
+    "feature/loan/detekt-baseline-AndroidDebug.xml": {},
+    "feature/loan/detekt-baseline-AndroidRelease.xml": {},
+    "feature/loan/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/SharedPrefsFriendFilterStore.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/di/LoanPlatformModule.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/entry/PeopleFeatureEntry.kt": {
+      "critical": true,
+      "review": "Check that only the user's own choice is kept, and that the balance settled on the friend's page is the currency shown.",
+      "concerns": [
+        "Opened from Home, a friend with two open currencies shows one of them; after settling it the page moves on to the other. Sensible, but not in the requirement."
+      ],
+      "resolved": [
+        "Renaming a friend could close their page and return to the list, because the new name arrived after the save; Edit now stays until the page has it."
+      ]
+    },
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/PeoplePreviewData.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/PeopleScreen.kt": {
+      "resolved": [
+        "The last friend could not be scrolled clear of the message shown after adding one: the list now leaves room for it.",
+        "With large text a long subtitle was squeezed into a narrow column beside the amount: it now takes the full width."
+      ]
+    },
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/PeopleUiModels.kt": {},
+    "feature/loan/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "New Burmese texts have not been read by a native speaker."
+      ]
+    },
+    "feature/loan/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "New Thai texts have not been read by a native speaker."
+      ]
+    },
+    "feature/loan/src/androidMain/res/values/strings.xml": {},
+    "feature/loan/src/commonMain/kotlin/com/arduia/expense/feature/loan/FriendFilter.kt": {},
+    "feature/loan/src/commonMain/kotlin/com/arduia/expense/feature/loan/PeopleUseCases.kt": {
+      "critical": true,
+      "review": "Check which friends each filter keeps and their order, above all for friends with more than one currency."
+    },
+    "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/FriendFilterChoiceTest.kt": {},
+    "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/FriendsListModelTest.kt": {},
+    "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/PeopleUseCasesTest.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {},
+    "shared/detekt-baseline-AndroidRelease.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ChoiceChips.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ListRowShape.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MessageState.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Check that the kept split is dropped when the split closes, and that nothing of it shows while the app is locked.",
+      "resolved": [
+        "With a PIN set, choosing a photo locked the app and lost the bill, the new friend and the photo: all three are now there after the PIN."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitFriendsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitNewFriendTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitTwoStepScreenshotTest.kt": {},
+    "design-system-spec/screens/10-shared-costs.md": {},
+    "design-system-spec/screenshots/screens/10-split-*.png": {},
+    "docs/product_requirements/sharedcost/REQ-SHC-1.md": {},
+    "docs/technical_designs/sharedcost/TD-SHC-2.md": {},
+    "docs/user_stories/sharedcost/US-SHC-1.md": {},
+    "feature/sharedcost/detekt-baseline-AndroidDebug.xml": {},
+    "feature/sharedcost/detekt-baseline-AndroidRelease.xml": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/entry/FriendFormHost.kt": {
+      "critical": true,
+      "review": "Moved out of the Friends screen, not rewritten. Check that adding and editing a friend in Friends still handles photos as before.",
+      "concerns": [
+        "In Friends itself, choosing a photo with a PIN set still closes the form, as before this PR. The same fix can be applied there."
+      ]
+    },
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/FriendForm.kt": {
+      "resolved": [
+        "The cursor started before a name that was already filled in: typing now goes on after it, on the Edit info form too."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/entry/SharedCostFeatureEntry.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/ChooseFriendsSheet.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/ChooseFriendsState.kt": {
+      "resolved": [
+        "After saving the first friend, \"No friends yet\" could have shown until the list updated: the new friend is now held on the sheet until then."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {},
+    "feature/sharedcost/src/androidMain/res/values/strings.xml": {},
+    "feature/sharedcost/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "Two new Thai texts have not been read by a native speaker."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "Two new Burmese texts have not been read by a native speaker."
+      ]
+    },
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/entry/FriendFormSession.kt": {},
+    "docs/technical_designs/product/TD-PRD-3.md": {},
+    "feature/loan/src/commonMain/kotlin/com/arduia/expense/feature/loan/FriendFormController.kt": {},
+    "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/FriendFormControllerTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendFromSplitTest.kt": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_added.png": {
+      "screen": "Friends list",
+      "description": "A new friend highlighted above the message."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_added_dark.png": {
+      "screen": "Friends list",
+      "description": "A new friend highlighted above the message (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_all.png": {
+      "screen": "Friends list",
+      "description": "Every friend in one list under the new filter chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_allSettled.png": {
+      "screen": "Friends list",
+      "description": "Everyone settled: the totals are hidden."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_allSettled_dark.png": {
+      "screen": "Friends list",
+      "description": "Everyone settled: the totals are hidden (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_all_compact.png": {
+      "screen": "Friends list",
+      "description": "Every friend in one list under the new filter chips (small phone)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_all_dark.png": {
+      "screen": "Friends list",
+      "description": "Every friend in one list under the new filter chips (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_all_expanded.png": {
+      "screen": "Friends list",
+      "description": "Every friend in one list under the new filter chips (tablet)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_all_font130.png": {
+      "screen": "Friends list",
+      "description": "Every friend in one list under the new filter chips (130% text)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_all_font200.png": {
+      "screen": "Friends list",
+      "description": "Every friend in one list under the new filter chips (200% text)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_all_landscape.png": {
+      "screen": "Friends list",
+      "description": "Every friend in one list under the new filter chips (short window)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_filterEmpty.png": {
+      "screen": "Friends list",
+      "description": "A filter with no friends offers to show everyone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_filterEmpty_burmese.png": {
+      "screen": "Friends list",
+      "description": "A filter with no friends offers to show everyone (Burmese)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_filterEmpty_dark.png": {
+      "screen": "Friends list",
+      "description": "A filter with no friends offers to show everyone (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_filterEmpty_font200.png": {
+      "screen": "Friends list",
+      "description": "A filter with no friends offers to show everyone (200% text)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_loading.png": {
+      "screen": "Friends list",
+      "description": "Only the header until the list is ready."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_loading_dark.png": {
+      "screen": "Friends list",
+      "description": "Only the header until the list is ready (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_longest.png": {
+      "screen": "Friends list",
+      "description": "Longest name, largest amount and a balance that is even."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_none.png": {
+      "screen": "Friends list",
+      "description": "No friends yet, with two ways to start."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_none_compact.png": {
+      "screen": "Friends list",
+      "description": "No friends yet, with two ways to start (small phone)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_none_dark.png": {
+      "screen": "Friends list",
+      "description": "No friends yet, with two ways to start (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_none_landscape.png": {
+      "screen": "Friends list",
+      "description": "No friends yet, with two ways to start (short window)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_owesYou.png": {
+      "screen": "Friends list",
+      "description": "Only friends who owe you."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_owesYou_dark.png": {
+      "screen": "Friends list",
+      "description": "Only friends who owe you (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_question.png": {
+      "screen": "Friends list",
+      "description": "The same-friend question above the list."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_search.png": {
+      "screen": "Friends list",
+      "description": "Search inside the filter, with the count."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_searchEmpty.png": {
+      "screen": "Friends list",
+      "description": "No match under a filter: offers to search all friends."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_searchEmpty_all.png": {
+      "screen": "Friends list",
+      "description": "No match under a filter: offers to search all friends (under All)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_searchEmpty_burmese.png": {
+      "screen": "Friends list",
+      "description": "No match under a filter: offers to search all friends (Burmese)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_searchEmpty_compact.png": {
+      "screen": "Friends list",
+      "description": "No match under a filter: offers to search all friends (small phone)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_searchEmpty_dark.png": {
+      "screen": "Friends list",
+      "description": "No match under a filter: offers to search all friends (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_searchEmpty_thai.png": {
+      "screen": "Friends list",
+      "description": "No match under a filter: offers to search all friends (Thai)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_search_dark.png": {
+      "screen": "Friends list",
+      "description": "Search inside the filter, with the count (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_settled.png": {
+      "screen": "Friends list",
+      "description": "Only settled friends."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_settled_dark.png": {
+      "screen": "Friends list",
+      "description": "Only settled friends (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_youOwe.png": {
+      "screen": "Friends list",
+      "description": "Only friends you owe."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_youOwe_dark.png": {
+      "screen": "Friends list",
+      "description": "Only friends you owe (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friends_list_pictures.png": {
+      "screen": "Friends list, pictures",
+      "description": "Friends' pictures in the new list under the filter chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friends_list_pictures_dark.png": {
+      "screen": "Friends list, pictures",
+      "description": "Friends' pictures in the new list under the filter chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friends_list_pictures_font200.png": {
+      "screen": "Friends list, pictures",
+      "description": "Friends' pictures in the new list under the filter chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_empty.png": {
+      "screen": "Friends list (old tabs)",
+      "description": "Removed with the Open and Settled tabs; the new list has its own images."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_late_loan.png": {
+      "screen": "Friends list, late loans",
+      "description": "The late badge and amount in the new list under the filter chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_late_loan_compact.png": {
+      "screen": "Friends list, late loans",
+      "description": "The late badge and amount in the new list under the filter chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_late_loan_compact_font130.png": {
+      "screen": "Friends list, late loans",
+      "description": "The late badge and amount in the new list under the filter chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_late_loan_dark.png": {
+      "screen": "Friends list, late loans",
+      "description": "The late badge and amount in the new list under the filter chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_late_loan_font200.png": {
+      "screen": "Friends list, late loans",
+      "description": "The late badge and amount in the new list under the filter chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list.png": {
+      "screen": "Friends list (old tabs)",
+      "description": "Removed with the Open and Settled tabs; the new list has its own images."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list_dark.png": {
+      "screen": "Friends list (old tabs)",
+      "description": "Removed with the Open and Settled tabs; the new list has its own images."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list_font130.png": {
+      "screen": "Friends list (old tabs)",
+      "description": "Removed with the Open and Settled tabs; the new list has its own images."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list_font200.png": {
+      "screen": "Friends list (old tabs)",
+      "description": "Removed with the Open and Settled tabs; the new list has its own images."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_searchEmpty.png": {
+      "screen": "Friends list (old tabs)",
+      "description": "Removed with the Open and Settled tabs; the new list has its own images."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_settledTab.png": {
+      "screen": "Friends list (old tabs)",
+      "description": "Removed with the Open and Settled tabs; the new list has its own images."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_search.png": {
+      "description": "The line under a new name says a picture and contact info can be added too"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_search_dark.png": {
+      "description": "The line under a new name says a picture and contact info can be added too (dark)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_new_friend.png": {
+      "description": "New friend form over Choose friends, with the typed name filled in"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_new_friend_dark.png": {
+      "description": "New friend form over Choose friends, with the typed name filled in (dark)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_added.png": {
+      "description": "The new friend is first in Choose friends, ticked and marked as added"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_added_dark.png": {
+      "description": "The new friend is first in Choose friends, ticked and marked as added (dark)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.stress_pick_new_friend_compact.png": {
+      "description": "New friend form in a split on a small phone"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.stress_pick_new_friend_font200.png": {
+      "description": "New friend form in a split at 200% text"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_new_sheet.png": {
+      "description": "The cursor now stands after the name instead of before it"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_new_sheet_expanded_errors.png": {
+      "description": "The cursor now stands after the name instead of before it"
+    }
+  }
+}
