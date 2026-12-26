@@ -1,7 +1,7 @@
 # REQ-MORE-4 — Choose the day the week and the month start on
 
 > **Service:** `app` (More, Home, reminders) + `feature:history` + `feature:reports` + shared date components · **Screens:** 03 Home, 05 Journal, 12 Reports, 13 More (hub, Monthly budget), 26 Date range picker, 30 Choose dates · **Priority:** 🟡 Should
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved — option A, approved by the requester 2026-12-26
 
 ## Summary
 
@@ -61,7 +61,7 @@ agree.
 | R10 | The Journal's month total, and **This month** and **Last month** in the date picker, shall use the chosen month. |
 | R11 | Reports **This month**, **Last month**, the Month choice, swiping, comparison, budget use and downloads shall use the chosen month. The calendar shows its days, with the month's name on the first day and on the 1st. |
 | R12 | The monthly budget shall start again on the chosen day. The budget screen states that day and opens the same setting. |
-| R13 | Budget reminders shall count the chosen month, and at most one of each kind is sent per month. "Month ready" shall be sent on the first daily check after a chosen month ends. |
+| R13 | Budget reminders shall count the chosen month, and at most one of each kind is sent per month. "Month ready" shall be sent on the first daily check after a chosen month ends. Changing the start day never sends one for a month that had already ended. |
 | R14 | When the month starts on day 1 it is named as today ("May"). Otherwise it is named by its dates ("May 15 – Jun 14") on every screen and in the month-ready reminder. In Choose dates, a month tile stands for the month that starts in it, and the button states the dates. |
 | R15 | A year stays January to December, with calendar months as its tiles. Tapping one opens exactly those calendar days, so the figures agree. |
 
@@ -84,6 +84,7 @@ agree.
 | C13 | Day 15, Reports › year, tap May | May 1 – 31, equal to the tile | R15 |
 | C14 | Day 15, month-ready reminder on | Sent on the 15th, names Apr 15 – May 14, opens those dates | R13, R14 |
 | C15 | Change the setting while on a past week or a report | The screen reads the new dates; no empty state or old total under new dates | R6 |
+| C17 | Saving a choice fails | The sheet stays open with the pick kept and says "Couldn’t save the day. Try again."; the old value still applies | R6 |
 | C16 | The setting cannot be read | Defaults are used; no error is shown | R2, R3 |
 
 ## Non-functional constraints
@@ -106,7 +107,7 @@ agree.
 
 - **Screens:** More hub, Monthly budget, Home, Journal, Reports, Choose dates, date range picker · **Modules:** `app`, `shared`, `core:domain`, `core:data`, `core:storage`, `feature:history`, `feature:reports`, `feature:notifications`
 - **Other requirements, amended when built:** REQ-HOME-2 (R5), REQ-HOME-5 (R1, R2, R16), REQ-HIS-1, REQ-HIS-2, REQ-UI-4 (R6, R7), REQ-REP-2 (R1, R4, R9, R14), REQ-MORE-1 (R7), REQ-NOTIF-2
-- **Design:** needed · approved option: *(filled on approval)* · canvas: "Pro Expense — Start of the week and month (REQ-MORE-4)"
+- **Design:** needed · approved option: **A — two rows, each opens a sheet** · canvas: "Pro Expense — Start of the week and month (REQ-MORE-4)"
 - **Stage 3 (technical design):** needed — stored data changes, and a rule shared by several features and money figures
 
 ## Assumptions & sources
