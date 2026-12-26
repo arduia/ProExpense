@@ -24,7 +24,10 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
-/** One selectable option (language, theme): tinted and checked when selected, at least 48dp tall. [detail] is a second, muted line. */
+/**
+ * One selectable option (language, theme): tinted and checked when selected, at least 48dp tall.
+ * [detail] is a second, muted line.
+ */
 @Composable
 fun ProOptionRow(
     label: String,

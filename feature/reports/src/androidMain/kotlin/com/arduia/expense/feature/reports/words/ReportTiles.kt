@@ -66,7 +66,10 @@ class ReportTiles(
 
     fun months(): List<ProCalendarTile> = report.period.months().map { month(it) }
 
-    /** Seven a row from [firstDayOfWeek]: a month starts after a gap, dates over two months after the pale days before them. */
+    /**
+     * Seven a row from [firstDayOfWeek]: a month starts after a gap,
+     * dates over two months after the pale days before them.
+     */
     fun days(firstDayOfWeek: Int): List<LocalDate?> {
         val period = report.period
         val before = ReportPeriod.week(period.start, firstDayOfWeek).start

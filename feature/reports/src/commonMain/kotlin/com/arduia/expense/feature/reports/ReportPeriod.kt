@@ -54,12 +54,14 @@ data class ReportPeriod(
     /** What this period is measured against (R9): the one before, or as many of its days as have passed here. */
     fun comparedWith(today: LocalDate): DateSpan {
         val passed = soFar(today).days
-        if (kind == ReportPeriodKind.Custom) {
-            return DateSpan(start.minus(passed, DateTimeUnit.DAY), start.minus(1, DateTimeUnit.DAY))
-        }
         val before = previous().span
-        if (!isUnfinished(today)) return before
-        return DateSpan(before.start, minOf(before.start.plus(passed - 1, DateTimeUnit.DAY), before.end))
+        return when {
+            kind == ReportPeriodKind.Custom ->
+                DateSpan(start.minus(passed, DateTimeUnit.DAY), start.minus(1, DateTimeUnit.DAY))
+            isUnfinished(today) ->
+                DateSpan(before.start, minOf(before.start.plus(passed - 1, DateTimeUnit.DAY), before.end))
+            else -> before
+        }
     }
 
     /** The first day of every month the period touches. */
@@ -97,7 +99,10 @@ data class ReportPeriod(
         fun month(
             day: LocalDate,
             startsOn: Int = CalendarStart.FIRST_DAY,
-        ): ReportPeriod = ReportPeriod(ReportPeriodKind.Month, CalendarStart(MONDAY, startsOn).month(day), monthStartsOn = startsOn)
+        ): ReportPeriod {
+            val span = CalendarStart(MONDAY, startsOn).month(day)
+            return ReportPeriod(ReportPeriodKind.Month, span, monthStartsOn = startsOn)
+        }
 
         /** The month whose first day falls in calendar month [month]: a tile of Choose dates (REQ-MORE-4 R14). */
         fun monthStartingIn(

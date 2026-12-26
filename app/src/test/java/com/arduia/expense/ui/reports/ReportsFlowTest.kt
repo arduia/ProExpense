@@ -132,10 +132,11 @@ class ReportsFlowTest {
             }
             ProExpenseTheme {
                 if (isOpen) {
-                    val holder = session.visit(ReportSample.SundayFirst).holder
+                    val visit = session.visit(ReportSample.SundayFirst)
+                    val holder = visit.holder
                     LaunchedEffect(holder) { holder.start() }
                     val state by holder.state.collectAsState()
-                    ReportsFlow(state, ReportsPageSetup(), holder, session.visit(ReportSample.SundayFirst).download, links)
+                    ReportsFlow(state, ReportsPageSetup(), holder, visit.download, links)
                 }
             }
         }

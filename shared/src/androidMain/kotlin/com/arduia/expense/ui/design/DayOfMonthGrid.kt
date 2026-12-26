@@ -39,8 +39,9 @@ fun ProDayOfMonthGrid(
     enabled: Boolean = true,
 ) {
     val gap = ProExpenseTheme.dimensions.space4
+    val rows = (CalendarStart.FIRST_DAY..CalendarStart.LAST_DAY).chunked(COLUMNS)
     Column(modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(gap)) {
-        (CalendarStart.FIRST_DAY..CalendarStart.LAST_DAY).chunked(COLUMNS).forEach { days ->
+        rows.forEach { days ->
             Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                 days.forEach { day -> DayCell(day, isSelected = day == selected, enabled) { onSelect(day) } }
                 repeat(COLUMNS - days.size) { Spacer(Modifier.weight(1f)) }

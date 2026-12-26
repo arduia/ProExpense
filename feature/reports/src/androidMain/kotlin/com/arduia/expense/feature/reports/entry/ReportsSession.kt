@@ -10,13 +10,13 @@ import com.arduia.expense.feature.reports.ReportDownloadHolder
 import com.arduia.expense.feature.reports.ReportFigure
 import com.arduia.expense.feature.reports.ReportMaker
 import com.arduia.expense.feature.reports.ReportPeriod
-import com.arduia.expense.feature.reports.ReportPeriodKind
 import com.arduia.expense.feature.reports.ReportTab
 import com.arduia.expense.feature.reports.ReportsPlace
 import com.arduia.expense.feature.reports.ReportsSource
 import com.arduia.expense.feature.reports.ReportsStateHolder
+import com.arduia.expense.feature.reports.ui.periodOf
+import com.arduia.expense.feature.reports.ui.wordsOf
 import com.arduia.expense.feature.reports.words.ReportCategoryLook
-import com.arduia.expense.ui.design.DateSpan
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -111,21 +111,20 @@ object ReportsPlaceWords {
         } else {
             with(place) {
                 val key = (figure as? ReportFigure.Category)?.key.orEmpty()
-                val period = with(period) { listOf(kind.name, start.toString(), end.toString(), monthStartsOn.toString()) }
-                ArrayList(period + listOf(tab.name, day?.toString().orEmpty(), chip?.name.orEmpty(), nameOf(figure) + key))
+                val rest = listOf(tab.name, day?.toString().orEmpty(), chip?.name.orEmpty(), nameOf(figure) + key)
+                ArrayList(wordsOf(period) + rest)
             }
         }
 
     fun restore(words: List<String>): ReportsPlace? {
         if (words.size != SIZE) return null
-        val (kind, start, end, monthStartsOn) = words
-        val (tab, day, chip, figure) = words.takeLast(SIZE / 2)
-        val span = DateSpan(LocalDate.parse(start), LocalDate.parse(end))
+        val period = words.take(SIZE / 2)
+        val (tab, day, chip) = words.drop(SIZE / 2)
         return ReportsPlace(
-            period = ReportPeriod(ReportPeriodKind.valueOf(kind), span, monthStartsOn.toInt()),
+            period = periodOf(period),
             tab = ReportTab.valueOf(tab),
             day = day.takeIf(String::isNotEmpty)?.let(LocalDate::parse),
-            figure = figureOf(figure),
+            figure = figureOf(words.last()),
             chip = ReportChip.entries.firstOrNull { it.name == chip },
         )
     }

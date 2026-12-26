@@ -88,7 +88,8 @@ internal fun ReportWords.comparedWith(report: Report): String {
     return when (period.kind) {
         ReportPeriodKind.Week ->
             text(if (isUnfinished) R.string.reports_same_days_before else R.string.reports_week_before)
-        ReportPeriodKind.Month -> if (isUnfinished || period.isMonthByDates) dates.range(before) else dates.monthName(before.start)
+        ReportPeriodKind.Month ->
+            if (isUnfinished || period.isMonthByDates) dates.range(before) else dates.monthName(before.start)
         ReportPeriodKind.Year ->
             before.start.year.toString().let {
                 if (isUnfinished) text(R.string.reports_same_days_of, it) else text(R.string.reports_year_name, it)

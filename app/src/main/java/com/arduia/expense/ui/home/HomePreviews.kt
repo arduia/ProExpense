@@ -208,7 +208,8 @@ private fun homeFromDay15(
     week: HomeWeekState = weekFromSunday(17, entriesToday = 3, listOf(1_200, 3_200, 1_960, 1_800, 5_840)),
 ) = HomeUiState("Siti", dateLabel, HomeModel(card = card, bills = emptyList(), today = familyToday, week = week))
 
-val previewHomeBudgetFromDay15 = homeFromDay15(budgetCard(140_000, 21_430, 65_999, daysAfterToday = 24, period = fromDay15))
+val previewHomeBudgetFromDay15 =
+    homeFromDay15(budgetCard(140_000, 21_430, 65_999, daysAfterToday = 24, period = fromDay15))
 val previewHomeNoBudgetFromDay15 = homeFromDay15(noBudgetCard(5_790, 2_900, 21_430, period = fromDay15))
 
 /** Day 15 itself: a new month with nothing spent. */

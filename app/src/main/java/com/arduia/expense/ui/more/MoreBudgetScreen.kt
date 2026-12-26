@@ -418,7 +418,8 @@ private fun BudgetEditPreview() {
 )
 @Composable
 private fun BudgetOffPreview() {
-    ProExpenseTheme { AmountStep(null, CurrencyCode("USD"), onSwitch = {}, onEdit = {}, month = BudgetMonth(previewToday), onBack = {}) }
+    val month = BudgetMonth(previewToday)
+    ProExpenseTheme { AmountStep(null, CurrencyCode("USD"), onSwitch = {}, onEdit = {}, month = month, onBack = {}) }
 }
 
 @Preview(

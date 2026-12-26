@@ -125,7 +125,10 @@ internal fun Reminder.toNotification(
     )
 }
 
-/** Names the month, or its dates, and nothing else (REQ-REP-2 R14, REQ-MORE-4 R14). A newer month takes the place of an unread one. */
+/**
+ * Names the month, or its dates, and nothing else (REQ-REP-2 R14, REQ-MORE-4 R14).
+ * A newer month takes the place of an unread one.
+ */
 private fun Reminder.monthReady(
     context: Context,
     calendarStart: CalendarStart,

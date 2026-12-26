@@ -35,7 +35,9 @@ class CalendarStartWordingTest {
 
     private fun texts(folder: String): Map<String, String> {
         val file = File(root, "app/src/main/res/$folder/strings.xml").readText()
-        return Regex("<string name=\"([^\"]+)\">(.*?)</string>").findAll(file).associate { it.groupValues[1] to it.groupValues[2] }
+        return Regex("<string name=\"([^\"]+)\">(.*?)</string>")
+            .findAll(file)
+            .associate { it.groupValues[1] to it.groupValues[2] }
     }
 
     @Test

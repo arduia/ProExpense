@@ -219,7 +219,8 @@ object ReportSample {
     fun fromDay15(tab: ReportTab = ReportTab.Spending): ReportsUiState {
         val today = LocalDate(2026, 5, 21)
         val start = CalendarStart(SUNDAY, monthDay = 15)
-        val soFar = sources.copy(records = sources.records.filter { it.recordedAtEpochMillis < noon(today.plus(1, DateTimeUnit.DAY)) })
+        val tomorrow = noon(today.plus(1, DateTimeUnit.DAY))
+        val soFar = sources.copy(records = sources.records.filter { it.recordedAtEpochMillis < tomorrow })
         val month = ReportPeriod.month(today, start.monthDay)
         return ReportsUiState(tab = tab, page = page(month, soFar, today, start))
     }

@@ -51,7 +51,10 @@ internal fun isRetrying(
     reads: List<ReadState<*>>,
 ): Boolean = reads.any { it.failed } && reads.filter { it.failed }.all { it.attempt != attempt }
 
-/** The time Home counts from, in weeks from [firstDayOfWeek] (ISO): it moves on at midnight and whenever the app comes back. */
+/**
+ * The time Home counts from, in weeks from [firstDayOfWeek] (ISO).
+ * It moves on at midnight and whenever the app comes back.
+ */
 @Composable
 internal fun rememberHomeNow(firstDayOfWeek: Int): Calendar {
     var millis by remember { mutableLongStateOf(System.currentTimeMillis()) }

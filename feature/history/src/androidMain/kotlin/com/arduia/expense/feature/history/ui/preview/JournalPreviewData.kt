@@ -205,7 +205,11 @@ val previewJournalFromDay15 =
     previewJournalWeek.copy(
         eyebrow = "May 15 – Jun 14 · $214.30 spent",
         week =
-            thisWeek.copy(weekStart = LocalDate(2026, 5, 17), total = "$139.50", daysWithEntries = mayDays(17, 18, 19, 20, 21)),
+            thisWeek.copy(
+                weekStart = LocalDate(2026, 5, 17),
+                total = "$139.50",
+                daysWithEntries = mayDays(17, 18, 19, 20, 21),
+            ),
         previousWeek = JournalPreviousWeekUi(dates = "May 10 – 16", entryCount = 5, total = "$145.70"),
     )
 

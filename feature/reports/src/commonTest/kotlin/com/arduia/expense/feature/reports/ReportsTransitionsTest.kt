@@ -2,6 +2,7 @@ package com.arduia.expense.feature.reports
 
 import com.arduia.expense.data.Result
 import com.arduia.expense.date.CalendarStart
+import com.arduia.expense.ui.design.DateSpan
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -479,6 +480,24 @@ class ReportsTransitionsTest {
         desk(place = place) {
             send(may, today = "2026-06-01")
             assertEquals(ReportPeriod.month(day("2026-06-01")), state.page?.report?.period)
+        }
+    }
+
+    // REQ-MORE-4 C14: what the reminder opens is the month that ended by the chosen day.
+    @Test
+    fun place_onLastMonth_isTheMonthThatEndedByTheChosenDay() {
+        val anyMonth = ReportPeriod.month(day("1970-01-01"))
+        val place = ReportsPlace(anyMonth, ReportTab.Spending, null, null, ReportChip.LastMonth)
+        desk(place = place) {
+            holder.calendarStartChanged(CalendarStart(SUNDAY, monthDay = 15))
+            send(may, today = "2026-06-15")
+            assertEquals(
+                DateSpan(day("2026-05-15"), day("2026-06-14")),
+                state.page
+                    ?.report
+                    ?.period
+                    ?.span,
+            )
         }
     }
 

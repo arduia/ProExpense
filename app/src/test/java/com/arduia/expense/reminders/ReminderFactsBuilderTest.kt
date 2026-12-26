@@ -42,10 +42,16 @@ class ReminderFactsBuilderTest {
         recordedAtEpochMillis = 1_000L,
     )
 
+    private val noLedger = PersonLedger.build(emptyList(), emptyList(), emptyList())
+    private val fromDay15 = CalendarStart(firstDayOfWeek = 1, monthDay = 15)
+
     private fun build(
         loans: List<Loan>,
         budget: Long?,
-    ) = ReminderFactsBuilder.build(now, loans, PersonLedger.build(emptyList(), loans, emptyList()), emptyList(), budget, firstOfMonth)
+    ): ReminderFacts {
+        val ledger = PersonLedger.build(emptyList(), loans, emptyList())
+        return ReminderFactsBuilder.build(now, loans, ledger, emptyList(), budget, firstOfMonth)
+    }
 
     @Test
     fun `an open loan is not settled and a settled one is`() {
@@ -83,7 +89,7 @@ class ReminderFactsBuilderTest {
             val cost = Money(Amount(1_000), usd)
             val lunch = FinanceRecord(RecordId("r"), cost, cost, CategoryId("food"), RecordType.EXPENSE, null, at)
             return ReminderFactsBuilder
-                .build(now, emptyList(), PersonLedger.build(emptyList(), emptyList(), emptyList()), listOf(lunch), null, firstOfMonth)
+                .build(now, emptyList(), noLedger, listOf(lunch), null, firstOfMonth)
                 .endedMonth
         }
         assertEquals(MonthFact("2026-11", hasEntries = true), fact(Calendar.NOVEMBER, 30))
@@ -97,9 +103,13 @@ class ReminderFactsBuilderTest {
     fun `a month from day 15 counts its own days and is named by its first`() {
         fun facts(day: Int): ReminderFacts {
             val at = (now.clone() as Calendar).apply { set(2026, Calendar.DECEMBER, day) }
-            val spent = listOf(entryOn(Calendar.NOVEMBER, 14), entryOn(Calendar.NOVEMBER, 15), entryOn(Calendar.DECEMBER, 14))
-            val ledger = PersonLedger.build(emptyList(), emptyList(), emptyList())
-            return ReminderFactsBuilder.build(at, emptyList(), ledger, spent, 50_000, CalendarStart(1, monthDay = 15))
+            val spent =
+                listOf(
+                    entryOn(Calendar.NOVEMBER, 14),
+                    entryOn(Calendar.NOVEMBER, 15),
+                    entryOn(Calendar.DECEMBER, 14),
+                )
+            return ReminderFactsBuilder.build(at, emptyList(), noLedger, spent, 50_000, fromDay15)
         }
         assertEquals(2_000L, facts(day = 14).budget?.spentCents)
         assertEquals("2026-11-15", facts(day = 14).budget?.monthKey)
@@ -117,10 +127,12 @@ class ReminderFactsBuilderTest {
                 TimeZone.setDefault(TimeZone.getTimeZone(zone))
                 val at = Calendar.getInstance().apply { set(2026, Calendar.APRIL, 14, 12, 0, 0) }
                 val edges =
-                    listOf(Triple(Calendar.MARCH, 14, 23), Triple(Calendar.MARCH, 15, 0), Triple(Calendar.APRIL, 14, 23))
-                        .map { (month, day, hour) -> entryOn(month, day, hour) }
-                val ledger = PersonLedger.build(emptyList(), emptyList(), emptyList())
-                val facts = ReminderFactsBuilder.build(at, emptyList(), ledger, edges, 50_000, CalendarStart(1, monthDay = 15))
+                    listOf(
+                        entryOn(Calendar.MARCH, 14, hour = 23),
+                        entryOn(Calendar.MARCH, 15, hour = 0),
+                        entryOn(Calendar.APRIL, 14, hour = 23),
+                    )
+                val facts = ReminderFactsBuilder.build(at, emptyList(), noLedger, edges, 50_000, fromDay15)
                 assertEquals(zone, 2_000L, facts.budget?.spentCents)
             }
         } finally {
@@ -135,6 +147,7 @@ class ReminderFactsBuilderTest {
     ): FinanceRecord {
         val at = Calendar.getInstance().apply { set(2026, month, day, hour, 30, 0) }.timeInMillis
         val cost = Money(Amount(1_000), usd)
-        return FinanceRecord(RecordId("$month-$day-$hour"), cost, cost, CategoryId("food"), RecordType.EXPENSE, null, at)
+        val id = RecordId("$month-$day-$hour")
+        return FinanceRecord(id, cost, cost, CategoryId("food"), RecordType.EXPENSE, null, at)
     }
 }

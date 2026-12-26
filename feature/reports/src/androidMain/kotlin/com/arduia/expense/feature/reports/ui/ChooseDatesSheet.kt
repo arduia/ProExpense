@@ -64,13 +64,16 @@ private const val YEAR_COLUMNS = 3
 private const val MONTHS = 12
 
 internal val ReportPeriodSaver =
-    listSaver<ReportPeriod, String>(
-        save = { listOf(it.kind.name, it.start.toString(), it.end.toString(), it.monthStartsOn.toString()) },
-        restore = { (kind, start, end, monthStartsOn) ->
-            val span = DateSpan(LocalDate.parse(start), LocalDate.parse(end))
-            ReportPeriod(ReportPeriodKind.valueOf(kind), span, monthStartsOn.toInt())
-        },
-    )
+    listSaver<ReportPeriod, String>(save = { wordsOf(it) }, restore = { periodOf(it) })
+
+internal fun wordsOf(period: ReportPeriod): List<String> =
+    with(period) { listOf(kind.name, start.toString(), end.toString(), monthStartsOn.toString()) }
+
+internal fun periodOf(words: List<String>): ReportPeriod {
+    val (kind, start, end) = words
+    val span = DateSpan(LocalDate.parse(start), LocalDate.parse(end))
+    return ReportPeriod(ReportPeriodKind.valueOf(kind), span, words.last().toInt())
+}
 
 /** Week, month, year or a range of days (R2); nothing changes before the button, which names the choice. */
 @Composable

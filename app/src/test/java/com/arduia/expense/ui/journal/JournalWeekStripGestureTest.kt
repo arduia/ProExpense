@@ -72,7 +72,12 @@ class JournalWeekStripGestureTest {
     private var answers = true
 
     private fun wholeWeek(centre: LocalDate) =
-        JournalWeekUi(weekStart = JournalWeek.weekStart(centre, firstDayOfWeek = 1), centre = centre, today = today, total = "$10.00")
+        JournalWeekUi(
+            weekStart = JournalWeek.weekStart(centre, firstDayOfWeek = 1),
+            centre = centre,
+            today = today,
+            total = "$10.00",
+        )
 
     private fun oneDay(day: LocalDate) = wholeWeek(day).copy(selectedDay = day)
 

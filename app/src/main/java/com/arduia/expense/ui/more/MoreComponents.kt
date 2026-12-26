@@ -190,6 +190,13 @@ fun MoreFeatureRow(
 }
 
 @Composable
+private fun RowDetail(text: String?) {
+    if (text != null) {
+        Text(text = text, style = ProExpenseTheme.typography.caption, color = ProExpenseTheme.colors.onSurfaceMuted)
+    }
+}
+
+@Composable
 fun MoreSettingRow(
     setting: MoreSettingRowUi,
     onClick: () -> Unit,
@@ -252,9 +259,7 @@ fun MoreSettingRow(
                 maxLines = LABEL_MAX_LINES,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (setting.detail != null) {
-                Text(text = setting.detail, style = typography.caption, color = colors.onSurfaceMuted)
-            }
+            RowDetail(setting.detail)
             if (stackValue && setting.value != null) {
                 Text(
                     text = setting.value,

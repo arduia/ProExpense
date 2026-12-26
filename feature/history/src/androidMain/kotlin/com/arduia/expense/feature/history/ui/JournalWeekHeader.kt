@@ -164,7 +164,8 @@ private fun rememberHeaderRoom(
             val beside = Constraints(maxWidth = (width - dimens.touchTargetMin * 2).roundToPx().coerceAtLeast(0))
             val labels =
                 (1..MONTHS_IN_YEAR).map { month ->
-                    JournalLabels.week(JournalWeek.weekStart(LocalDate(today.year - 1, month, 1), firstDayOfWeek), today)
+                    val start = JournalWeek.weekStart(LocalDate(today.year - 1, month, 1), firstDayOfWeek)
+                    JournalLabels.week(start, today)
                 }
             val dates = labels.maxOf { measurer.measure(it, figures, softWrap = false).size.width }
             val pillStyle = caption.copy(fontWeight = FontWeight.SemiBold)

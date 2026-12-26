@@ -142,7 +142,13 @@ class CalendarStartScreenshotTest {
 
     @Composable
     private fun Home(state: HomeUiState) =
-        HomeShell(state = state, selectedTab = HomeNavTab.Home, onTabSelected = {}, onAddClick = {}, actions = HomeActions())
+        HomeShell(
+            state = state,
+            selectedTab = HomeNavTab.Home,
+            onTabSelected = {},
+            onAddClick = {},
+            actions = HomeActions(),
+        )
 
     @Composable
     private fun Journal() =

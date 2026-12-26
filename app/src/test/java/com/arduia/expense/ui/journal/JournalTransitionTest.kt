@@ -2,10 +2,15 @@ package com.arduia.expense.ui.journal
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -13,7 +18,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.feature.history.JournalWeek
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.DATE_RANGE_USE_TAG
 import com.arduia.expense.ui.theme.ProArtboard
@@ -25,6 +32,8 @@ import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 /**
  * TD-HIS-1 state matrix on the real screen, frame by frame: whatever is asked for, the old entries stay
@@ -44,6 +53,9 @@ class JournalTransitionTest {
     }
 
     private fun isShown(text: String) = rule.onNodeWithText(text).assertExists()
+
+    private fun SemanticsNode.textMatches(label: Regex) =
+        config.getOrNull(SemanticsProperties.Text).orEmpty().any { label.matches(it.text) }
 
     private fun isGone(text: String) = rule.onAllNodesWithText(text).assertCountEquals(0)
 
@@ -77,6 +89,28 @@ class JournalTransitionTest {
 
         isShown("Train ticket")
         isGone("Sushi dinner")
+    }
+
+    // REQ-MORE-4 C15
+    @Test
+    fun choosingAnotherFirstDay_keepsTheOldEntriesUntilTheNewWeekIsRead() {
+        val journal = open(journalRecord("r1", "Sushi dinner"))
+
+        fun isWeekFrom(firstDay: Int) {
+            val start = JournalWeek.weekStart(journalToday, firstDay)
+            val month = SimpleDateFormat("MMM", Locale.getDefault()).format(java.sql.Date.valueOf(start.toString()))
+            val label = Regex("$month 0?${start.dayOfMonth} – .*")
+            val matches = SemanticsMatcher("text matches $label") { it.textMatches(label) }
+            rule.onAllNodes(matches, useUnmergedTree = true).onFirst().assertExists()
+        }
+
+        journal.acting(whileWaiting = {
+            isShown("Sushi dinner")
+            isWeekFrom(firstDay = 1)
+        }) { journal.calendarStart = CalendarStart(firstDayOfWeek = 3) }
+
+        isShown("Sushi dinner")
+        isWeekFrom(firstDay = 3)
     }
 
     // REQ-HIS-2 C19: the days run ahead, the list follows in one step.

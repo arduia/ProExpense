@@ -65,7 +65,8 @@ class SpendingTotalsAgreeTest {
             val journal = loader.week(span.start, JournalFilter(), today, calendarStart)
             val inputs = ReportInputs(ReportSources(records = records), today, zone)
 
-            val month = ReportBuilder.build(inputs, ReportPeriod.month(minOf(span.end, today), calendarStart.monthDay)).spending
+            val period = ReportPeriod.month(minOf(span.end, today), calendarStart.monthDay)
+            val month = ReportBuilder.build(inputs, period).spending
             val now = homeCalendar(calendarStart.firstDayOfWeek).apply { timeInMillis = today.start() }
             assertEquals(monthExpenseCents(records, now, calendarStart.month(today)), journal.monthSpentCents)
             assertEquals(month.totalCents, journal.monthSpentCents)

@@ -49,9 +49,13 @@ internal object ReminderFactsBuilder {
         val inMonth = month.millis(now)
         val spent =
             records
-                .filter { it.countsAsPersonal() && it.type == RecordType.EXPENSE && it.recordedAtEpochMillis in inMonth }
+                .filter { it.countsAsPersonal() && it.type == RecordType.EXPENSE }
+                .filter { it.recordedAtEpochMillis in inMonth }
                 .sumOf { it.homeCurrencyMoney.amount.valueInCents }
-        val budget = budgetCents?.takeIf { it > 0 }?.let { BudgetFact(spent, it, monthKey(month.start, calendarStart)) }
+        val budget =
+            budgetCents
+                ?.takeIf { it > 0 }
+                ?.let { BudgetFact(spent, it, monthKey(month.start, calendarStart)) }
         val lastMonth = monthBefore(now, calendarStart)
         val inLastMonth = lastMonth.millis(now)
         val ended =

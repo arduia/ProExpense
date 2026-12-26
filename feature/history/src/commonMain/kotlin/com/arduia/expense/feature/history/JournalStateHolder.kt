@@ -171,7 +171,14 @@ class JournalStateHolder(
                 range != null && !range.endReached ->
                     (
                         {
-                            val next = loader.range(range.start, range.end, range.filter, current.calendarStart, range.days.nextSize())
+                            val next =
+                                loader.range(
+                                    range.start,
+                                    range.end,
+                                    range.filter,
+                                    current.calendarStart,
+                                    range.days.nextSize(),
+                                )
                             _state.update { if (it.content === range) it.copy(content = next) else it }
                         }
                     )

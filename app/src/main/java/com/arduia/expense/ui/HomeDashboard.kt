@@ -55,8 +55,8 @@ private fun LocalDate.startMillis(now: Calendar): Long {
 }
 
 /**
- * REQ-HOME-5: the week [weekOffset] weeks from the current one (it starts on the first day of the week of [now]) with its days, average,
- * change from the week before, categories and the list of weeks the menu offers.
+ * REQ-HOME-5: the week [weekOffset] weeks from the current one (it starts on the first day of the week of [now])
+ * with its days, average, change from the week before, categories and the list of weeks the menu offers.
  */
 internal fun buildHomeWeek(
     records: List<FinanceRecord>,

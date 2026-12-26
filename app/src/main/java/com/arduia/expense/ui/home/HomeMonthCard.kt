@@ -45,7 +45,8 @@ internal fun HomeNoBudgetBody(
     HomeCardEyebrow(stringResource(R.string.home_today_section))
     HomeCardFigure(homeMoney(card.todayCents, card.symbol))
     if (!card.hasEntries) {
-        HomeCardLine(stringResource(if (isByDates) R.string.home_card_dates_nothing else R.string.home_card_month_nothing, month))
+        val nothing = if (isByDates) R.string.home_card_dates_nothing else R.string.home_card_month_nothing
+        HomeCardLine(stringResource(nothing, month))
         return
     }
     card.usualDayCents?.let {

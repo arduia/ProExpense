@@ -50,7 +50,8 @@ class MonthReadyNotificationTest {
     fun aNewerMonth_takesThePlaceOfTheLast() {
         val june = Reminder(ReminderKind.MONTH_READY, "2026-06", emptySet())
         val english = wordsIn("en")
-        assertEquals(may.toNotification(english, firstOfMonth).displayId, june.toNotification(english, firstOfMonth).displayId)
+        val shown = may.toNotification(english, firstOfMonth)
+        assertEquals(shown.displayId, june.toNotification(english, firstOfMonth).displayId)
     }
 
     // REQ-MORE-4 R14, C14: a month of other dates is named by them.

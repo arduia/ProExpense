@@ -239,7 +239,9 @@ private fun WeekRegionPreview() = SheetPreview(R.string.week_starts_on) { WeekSt
 
 @Preview(name = "Week starts on — Sunday (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable
-private fun WeekSundayPreview() = SheetPreview(R.string.week_starts_on, darkTheme = true) { WeekStartContent(WeekStart.SUNDAY, 1) {} }
+private fun WeekSundayPreview() {
+    SheetPreview(R.string.week_starts_on, darkTheme = true) { WeekStartContent(WeekStart.SUNDAY, 1) {} }
+}
 
 @Preview(name = "Month starts on — unchanged", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable
