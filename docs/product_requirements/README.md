@@ -20,7 +20,7 @@ story is updated when the REQ is approved (AGENTS.md Step 4.5).
 | reports | [REQ-REP-2](reports/REQ-REP-2.md) (replaces [REQ-REP-1](reports/REQ-REP-1.md)) | Reports, choose dates, download report, entries behind a figure |
 | auth | [REQ-AUTH-1](auth/REQ-AUTH-1.md) | PIN |
 | importexport | [REQ-IE-1](importexport/REQ-IE-1.md) | Export / import |
-| sync | [REQ-SYNC-1](sync/REQ-SYNC-1.md) | Google Drive sync engine |
+| sync | [REQ-SYNC-1](sync/REQ-SYNC-1.md), [REQ-SYNC-2](sync/REQ-SYNC-2.md) | Google Drive sync engine, one Drive connection |
 | product | [REQ-PRD-1](product/REQ-PRD-1.md) | Product direction: capture, people, on-device AI (Home, More, People, widget) |
 
 Status: 📝 Draft until the user approves each; then ✅ Approved and the design specification
