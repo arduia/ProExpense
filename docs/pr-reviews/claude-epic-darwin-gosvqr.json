@@ -512,7 +512,6 @@
     },
     "scripts/tests/test_cloud_approval.py": {},
     "docs/google_cloud_access.md": {},
-    "docs/pr-reviews/claude-epic-darwin-gosvqr.json": {},
     "docs/user_stories/sync/US-SYNC-1.md": {},
     "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DriveAuthManager.kt": {},
     "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncUseCasesTest.kt": {},
