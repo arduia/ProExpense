@@ -139,7 +139,8 @@ private fun ReportWords.people(report: Report): FigureWords {
 
 private fun ReportWords.plans(report: Report): FigureWords =
     FigureWords(
-        label = text(
+        label =
+            text(
                 if (report.period.isMonthByDates) R.string.reports_plans_dates else R.string.reports_plans_in,
                 periodInSentence(report.period),
             ),

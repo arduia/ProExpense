@@ -4,8 +4,10 @@ import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,6 +38,7 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.HomeShortcut
@@ -73,6 +76,7 @@ import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.design.HomeNavTab
+import com.arduia.expense.ui.design.LocalCalendarStart
 import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
@@ -99,6 +103,7 @@ import com.arduia.expense.ui.home.HomeWeekControl
 import com.arduia.expense.ui.home.QuickAccessScreen
 import com.arduia.expense.ui.home.ReadState
 import com.arduia.expense.ui.home.WeekMenuClosesOnLock
+import com.arduia.expense.ui.home.homeCalendar
 import com.arduia.expense.ui.home.isRetrying
 import com.arduia.expense.ui.home.lateLoanIds
 import com.arduia.expense.ui.home.rememberHomeCaptureController
@@ -109,9 +114,11 @@ import com.arduia.expense.ui.home.rememberRead
 import com.arduia.expense.ui.home.savedToast
 import com.arduia.expense.ui.home.toToast
 import com.arduia.expense.ui.more.BudgetOnScreen
+import com.arduia.expense.ui.more.CalendarStartSheets
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.more.copyMissedToast
+import com.arduia.expense.ui.more.rememberCalendarStartEditor
 import com.arduia.expense.ui.more.rememberProfileEditor
 import com.arduia.expense.ui.more.toSetupDraft
 import com.arduia.expense.ui.notifications.NotificationRouteHost
@@ -253,7 +260,12 @@ fun ExpenseApp(
     }
     val homeSettling by homeCapture.settling.collectAsState()
     val homeHost = rememberHomeHost()
-    val homeNow = rememberHomeNow()
+    // Null until read, so Home never shows the figures of another week or month first (REQ-MORE-4 C15).
+    val calendarStartEditor = rememberCalendarStartEditor()
+    val calendarStart = calendarStartEditor.current
+    val shownCalendarStart = calendarStart ?: LocalCalendarStart.current
+    val firstDayOfWeek = shownCalendarStart.firstDayOfWeek
+    val homeNow = rememberHomeNow(firstDayOfWeek)
     val homeLastSkip by homeCapture.lastSkip.collectAsState()
     val homeDeleteTarget by homeCapture.deleteTarget.collectAsState()
     val homeLastDelete by homeCapture.lastDelete.collectAsState()
@@ -265,7 +277,7 @@ fun ExpenseApp(
     var pendingItemRecord by remember { mutableStateOf<com.arduia.expense.feature.plan.PlanItemRecordRequest?>(null) }
     // Hoisted above tab switching (same reason as spentByEvent below) — Journal's loaded pages
     // and filters live here so reselecting the tab resumes instantly instead of reloading.
-    val journalTabState = features.history.rememberJournalTabState()
+    val journalTabState = features.history.rememberJournalTabState(shownCalendarStart)
     val reportsSession = features.reports.rememberReportsSession()
     val reportHandover = rememberReportHandover(onSaveEnded = reportsSession::closeDownload)
     val isReportsOpen = ShellRoute.Reports in shellStack
@@ -370,13 +382,13 @@ fun ExpenseApp(
         }
     }
 
-    val homeWeekOffset = HomeWeekNavigation.weekOffsetOf(homeSelectedDayMillis, Calendar.getInstance())
+    val homeWeekOffset = HomeWeekNavigation.weekOffsetOf(homeSelectedDayMillis, homeCalendar(firstDayOfWeek))
     val oldestRecordMillis = remember(records) { records.minOfOrNull { it.recordedAtEpochMillis } }
     val homeWeekControl =
         HomeWeekControl(
-            selectedIndex = HomeWeekNavigation.dayIndexOf(homeSelectedDayMillis, Calendar.getInstance()),
+            selectedIndex = HomeWeekNavigation.dayIndexOf(homeSelectedDayMillis, homeCalendar(firstDayOfWeek)),
             onSelectDay = { index ->
-                homeSelectedDayMillis = HomeWeekNavigation.dayAt(homeWeekOffset, index, Calendar.getInstance())
+                homeSelectedDayMillis = HomeWeekNavigation.dayAt(homeWeekOffset, index, homeCalendar(firstDayOfWeek))
             },
             actions =
                 HomeWeekActions(
@@ -385,7 +397,7 @@ fun ExpenseApp(
                             HomeWeekNavigation.stepDay(
                                 homeSelectedDayMillis,
                                 direction,
-                                Calendar.getInstance(),
+                                homeCalendar(firstDayOfWeek),
                                 oldestRecordMillis,
                             )
                     },
@@ -398,14 +410,14 @@ fun ExpenseApp(
                                 HomeWeekNavigation.shiftWeek(
                                     homeSelectedDayMillis,
                                     offset - homeWeekOffset,
-                                    Calendar.getInstance(),
+                                    homeCalendar(firstDayOfWeek),
                                     oldestRecordMillis,
                                 )
                             }
                     },
                     onOpenEntry = { id -> homeWeekEntryId = id },
                     onOpenDay = { index ->
-                        val now = Calendar.getInstance()
+                        val now = homeCalendar(firstDayOfWeek)
                         val day = HomeWeekNavigation.dayAt(homeWeekOffset, index, now) ?: now.timeInMillis
                         val (year, month, dayOfMonth) = HomeWeekNavigation.calendarDate(day, now)
                         journalTabState.showDay(year, month, dayOfMonth)
@@ -442,6 +454,7 @@ fun ExpenseApp(
             plans = eventsOrNull,
             rates = ratesRead.value,
             budget = budgetRead.value?.let { HomeBudget(monthlyBudget) },
+            calendarStart = calendarStart,
             homeCurrency = CurrencyCode(homeCurrencyCode),
             failed = homeReads.any { it.failed },
             retrying = isRetrying(homeHost.attempt, homeReads),
@@ -462,7 +475,7 @@ fun ExpenseApp(
     val pinSetupSuccessMessage = stringResource(com.arduia.expense.feature.auth.R.string.pin_setup_success)
     var actionToast by remember { mutableStateOf<ProToastData?>(null) }
     LaunchedEffect(Unit) { googleProfile.copyMissed.collect { actionToast = copyMissedToast(context, it) } }
-    val monthReady = rememberMonthReadySwitch(onBlocked = { actionToast = it })
+    val monthReady = rememberMonthReadySwitch(shownCalendarStart, onBlocked = { actionToast = it })
 
     val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { saved ->
         shellStack.close(ShellRoute.QuickLog)
@@ -791,7 +804,7 @@ fun ExpenseApp(
         }
     }
 
-    Box(modifier.fillMaxSize()) {
+    ShellBox(shownCalendarStart, modifier) {
         when (gate) {
             ShellGate.Splash -> SplashScreen()
             ShellGate.Onboarding -> {
@@ -1029,6 +1042,7 @@ fun ExpenseApp(
                                                 onDisplayNameChanged = { userName = it },
                                                 profileEditor = profileEditor,
                                                 googleDriveOpen = googleDriveOpen,
+                                                calendarStart = calendarStartEditor,
                                             )
                                         else ->
                                             HomeShell(
@@ -1251,6 +1265,7 @@ fun ExpenseApp(
                                         }.await()
                                 },
                                 onBack = { shellStack.close(ShellRoute.HomeBudget) },
+                                onMonthStart = calendarStartEditor::openMonth,
                             )
                         ShellRoute.Notifications ->
                             NotificationsScreen(
@@ -1315,6 +1330,7 @@ fun ExpenseApp(
 
         // R24, REQ-UI-5 R11: the delete dialog and every toast exist only inside the unlocked shell.
         if (gate.allowsHomeOverlays()) {
+            CalendarStartSheets(calendarStartEditor, onNotSaved = { actionToast = it })
             ProToastHost(toast = actionToast, onDismiss = { actionToast = null })
             ReportHandoverToast(reportHandover)
             HomeSkippedToast(
@@ -1333,6 +1349,18 @@ fun ExpenseApp(
                 onDismiss = { homeCapture.dismissDelete() },
             )
         }
+    }
+}
+
+/** The user's week and month for every screen below, dialogs and sheets included (REQ-MORE-4 R7). */
+@Composable
+private fun ShellBox(
+    calendarStart: CalendarStart,
+    modifier: Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    CompositionLocalProvider(LocalCalendarStart provides calendarStart) {
+        Box(modifier.fillMaxSize(), content = content)
     }
 }
 

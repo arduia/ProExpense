@@ -34,11 +34,11 @@ class ReportDateWords(
     fun monthShort(day: LocalDate): String = text.format(day, R.string.reports_pattern_month_short)
 
     /** A month by its name, or by its dates when it starts on another day than the 1st (REQ-MORE-4 R14). */
-    fun month(period: ReportPeriod): String = if (period.isMonthByDates) range(period.span) else monthName(period.start)
+    fun month(period: ReportPeriod): String = if (period.isMonthByDates) text.monthDates(period.span, today) else monthName(period.start)
 
     /** On a button: "May 2026", "May 15 – Jun 14". */
     fun monthToShow(period: ReportPeriod): String =
-        if (period.isMonthByDates) range(period.span) else monthYear(period.start)
+        if (period.isMonthByDates) text.monthDates(period.span, today) else monthYear(period.start)
 
     /** In a file's name, which outlives the year. */
     fun monthWithYear(period: ReportPeriod): String =
@@ -87,7 +87,7 @@ class ReportDateWords(
         when (period.kind) {
             ReportPeriodKind.Month ->
                 if (period.isMonthByDates) {
-                    range(period.span)
+                    text.monthDates(period.span, today)
                 } else {
                     text.format(period.start, R.string.reports_pattern_month_short_year)
                 }

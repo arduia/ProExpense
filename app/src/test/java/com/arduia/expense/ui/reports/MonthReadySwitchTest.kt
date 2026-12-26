@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
 import androidx.test.core.app.ApplicationProvider
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.feature.notifications.SharedPrefsReminderStore
@@ -25,7 +26,7 @@ class MonthReadySwitchTest {
     private val reminders = newController()
     private val said = mutableListOf<String>()
     private val switch =
-        MonthReadySwitch(app, reminders).apply {
+        MonthReadySwitch(app, reminders) { CalendarStart(firstDayOfWeek = 1) }.apply {
             onAsk = { said += "ask" }
             onBlocked = { said += "blocked" }
         }

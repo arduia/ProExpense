@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.arduia.expense.data.BudgetRepository
+import com.arduia.expense.data.CalendarStartRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.ProfileRepository
@@ -25,6 +26,7 @@ import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeCalendarStartRepository
 import com.arduia.expense.testing.fakeGoogleDrive
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
@@ -66,6 +68,7 @@ class MoreBiometricGatingTest {
             single<CurrencyRepository> { FakeCurrencyRepository() }
             single { SaveHomeCurrencyUseCase(get()) }
             single<ThemeRepository> { FakeThemeRepository() }
+            single<CalendarStartRepository> { FakeCalendarStartRepository() }
             single<LocaleRepository> { FakeLocaleRepository() }
             single<PinAuthRepository> { FakeGatingPinAuthRepository(pinConfigured = pinConfigured) }
             single { DisablePinUseCase(get()) }

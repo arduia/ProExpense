@@ -9,11 +9,13 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.arduia.expense.R
 import com.arduia.expense.data.BudgetRepository
+import com.arduia.expense.data.CalendarStartRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.PersonAliasRepository
 import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.PersonAlias
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.feature.notifications.NotificationCategory
@@ -28,6 +30,10 @@ import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.storage.repository.peekLanguageTag
 import com.arduia.expense.ui.design.AppLanguage
+import com.arduia.expense.ui.design.DateRangeText
+import com.arduia.expense.ui.design.regionFirstDayOfWeek
+import kotlinx.coroutines.flow.first
+import kotlinx.datetime.LocalDate
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.text.SimpleDateFormat
@@ -49,20 +55,22 @@ class ReminderWorker(
     private val aliases: PersonAliasRepository by inject()
     private val records: FinanceRecordRepository by inject()
     private val budget: BudgetRepository by inject()
+    private val calendarStarts: CalendarStartRepository by inject()
 
     override suspend fun doWork(): Result {
         val poster = NotificationPoster(context)
         val words = context.inAppLanguage()
+        val calendarStart = calendarStarts.observe().first().resolve(regionFirstDayOfWeek())
         RunRemindersUseCase(
             controller = controller,
-            loadFacts = ::loadFacts,
+            loadFacts = { loadFacts(calendarStart) },
             isPermitted = { NotificationPermission.isGranted(context) },
-            post = { poster.post(it.toNotification(words)) },
+            post = { poster.post(it.toNotification(words, calendarStart)) },
         )()
         return Result.success()
     }
 
-    private suspend fun loadFacts(): ReminderFacts {
+    private suspend fun loadFacts(calendarStart: CalendarStart): ReminderFacts {
         val loanList = loans.getAll().dataOrNull().orEmpty()
         val ledger =
             PersonLedger.build(
@@ -81,6 +89,7 @@ class ReminderWorker(
                 .dataOrNull()
                 ?.amount
                 ?.valueInCents,
+            calendarStart,
         )
     }
 
@@ -93,8 +102,11 @@ private fun Context.inAppLanguage(): Context {
     return createConfigurationContext(Configuration(resources.configuration).apply { setLocale(locale) })
 }
 
-internal fun Reminder.toNotification(context: Context): PushNotification {
-    if (kind == ReminderKind.MONTH_READY) return monthReady(context)
+internal fun Reminder.toNotification(
+    context: Context,
+    calendarStart: CalendarStart,
+): PushNotification {
+    if (kind == ReminderKind.MONTH_READY) return monthReady(context, calendarStart)
     val (body, category) =
         when (kind) {
             ReminderKind.LOAN_30_DAYS -> R.string.reminder_loan_30_days to NotificationCategory.Reminder
@@ -113,14 +125,24 @@ internal fun Reminder.toNotification(context: Context): PushNotification {
     )
 }
 
-/** Names the month and nothing else (REQ-REP-2 R14). A newer month takes the place of an unread one. */
-private fun Reminder.monthReady(context: Context): PushNotification {
+/** Names the month, or its dates, and nothing else (REQ-REP-2 R14, REQ-MORE-4 R14). A newer month takes the place of an unread one. */
+private fun Reminder.monthReady(
+    context: Context,
+    calendarStart: CalendarStart,
+): PushNotification {
     val locale = context.resources.configuration.locales[0]
-    val firstDay = checkNotNull(SimpleDateFormat("yyyy-MM", Locale.ROOT).parse(key))
-    val month = SimpleDateFormat("LLLL", locale).format(firstDay)
+    val title =
+        if (calendarStart.isCalendarMonth) {
+            val firstDay = checkNotNull(SimpleDateFormat("yyyy-MM", Locale.ROOT).parse(key))
+            context.getString(R.string.reminder_month_ready, SimpleDateFormat("LLLL", locale).format(firstDay))
+        } else {
+            val month = calendarStart.month(LocalDate.parse(key))
+            val dates = DateRangeText(context.resources, locale, month.end.year).monthDates(month, today = month.end)
+            context.getString(R.string.reminder_month_ready_dates, dates)
+        }
     return PushNotification(
         id = key,
-        title = context.getString(R.string.reminder_month_ready, month),
+        title = title,
         body = context.getString(R.string.reminder_month_ready_body),
         category = NotificationCategory.Reminder,
         destination = NotificationDestination.Reports,

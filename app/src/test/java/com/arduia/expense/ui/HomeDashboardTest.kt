@@ -7,8 +7,10 @@ import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.ui.design.DateSpan
 import com.arduia.expense.ui.design.weekBarLabels
 import com.arduia.expense.ui.preview.HOME_WEEK_OTHER
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -19,6 +21,8 @@ import java.util.Locale
 
 /** US-HOME-5 (REQ-HOME-2): the week chart on Home. */
 class HomeDashboardTest {
+    private val may = DateSpan(LocalDate(2022, 5, 1), LocalDate(2022, 5, 31))
+
     private fun at(
         day: Int,
         hour: Int = 12,
@@ -48,8 +52,8 @@ class HomeDashboardTest {
     // Scenario 2 (FR2): last day of the month has no days remaining after today
     @Test
     fun daysRemaining_isZeroOnLastDay() {
-        assertEquals(0, daysRemainingAfterToday(at(31)))
-        assertEquals(6, daysRemainingAfterToday(at(25)))
+        assertEquals(0, daysRemainingAfterToday(LocalDate(2022, 5, 31), may))
+        assertEquals(6, daysRemainingAfterToday(LocalDate(2022, 5, 25), may))
     }
 
     // Scenario 9

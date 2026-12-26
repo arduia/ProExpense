@@ -45,7 +45,7 @@ private fun noBudgetCard(
     usualDayCents: Long?,
     monthCents: Long,
     hasEntries: Boolean = true,
-) = HomeCard.NoBudget(todayCents, usualDayCents, monthCents, hasEntries, may25, "$")
+) = HomeCard.NoBudget(todayCents, usualDayCents, monthCents, hasEntries, may25, symbol = "$")
 
 private fun entry(
     id: String,

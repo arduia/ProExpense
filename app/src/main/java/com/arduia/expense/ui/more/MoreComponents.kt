@@ -252,6 +252,9 @@ fun MoreSettingRow(
                 maxLines = LABEL_MAX_LINES,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (setting.detail != null) {
+                Text(text = setting.detail, style = typography.caption, color = colors.onSurfaceMuted)
+            }
             if (stackValue && setting.value != null) {
                 Text(
                     text = setting.value,

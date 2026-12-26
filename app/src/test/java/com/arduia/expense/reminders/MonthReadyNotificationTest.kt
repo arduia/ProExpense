@@ -3,6 +3,7 @@ package com.arduia.expense.reminders
 import android.content.Context
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.feature.notifications.Reminder
 import com.arduia.expense.feature.notifications.ReminderKind
@@ -18,6 +19,7 @@ import java.util.Locale
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class MonthReadyNotificationTest {
+    private val firstOfMonth = CalendarStart(firstDayOfWeek = 1)
     private val may = Reminder(ReminderKind.MONTH_READY, "2026-05", emptySet())
 
     private fun wordsIn(tag: String): Context {
@@ -28,7 +30,7 @@ class MonthReadyNotificationTest {
 
     @Test
     fun namesTheMonth_andOpensReports() {
-        val shown = may.toNotification(wordsIn("en"))
+        val shown = may.toNotification(wordsIn("en"), firstOfMonth)
         assertEquals("Your May report is ready", shown.title)
         assertEquals("Tap to open it after unlocking", shown.body)
         assertEquals(NotificationDestination.Reports, shown.destination)
@@ -37,7 +39,7 @@ class MonthReadyNotificationTest {
     @Test
     fun everyLanguage_namesTheMonth_withoutAmounts() {
         listOf("cn", "de", "my", "ru", "th").forEach { tag ->
-            val shown = may.toNotification(wordsIn(tag))
+            val shown = may.toNotification(wordsIn(tag), firstOfMonth)
             assertFalse(tag, "%" in shown.title)
             assertFalse(tag, shown.title.any { it.isDigit() } && tag != "cn")
         }
@@ -47,6 +49,6 @@ class MonthReadyNotificationTest {
     fun aNewerMonth_takesThePlaceOfTheLast() {
         val june = Reminder(ReminderKind.MONTH_READY, "2026-06", emptySet())
         val english = wordsIn("en")
-        assertEquals(may.toNotification(english).displayId, june.toNotification(english).displayId)
+        assertEquals(may.toNotification(english, firstOfMonth).displayId, june.toNotification(english, firstOfMonth).displayId)
     }
 }

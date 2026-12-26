@@ -2,6 +2,7 @@ package com.arduia.expense.ui.journal
 
 import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.Result
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.feature.history.JournalFilter
 import com.arduia.expense.feature.history.JournalLoader
@@ -12,6 +13,7 @@ import com.arduia.expense.feature.reports.ReportPeriod
 import com.arduia.expense.feature.reports.ReportSources
 import com.arduia.expense.ui.buildHomeWeek
 import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.home.homeCalendar
 import com.arduia.expense.ui.monthExpenseCents
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -21,7 +23,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.util.Calendar
 
 /** REQ-HIS-2 R3: the Journal, Home and Reports give one answer for the same entries (US-HIS-1 Scenario 4). */
 class SpendingTotalsAgreeTest {
@@ -43,26 +44,41 @@ class SpendingTotalsAgreeTest {
     private fun LocalDate.start() = atStartOfDayIn(zone).toEpochMilliseconds()
 
     @Test
-    fun monthWeekAndDayTotals_areTheSameInJournalHomeAndReports() =
+    fun monthWeekAndDayTotals_areTheSameInJournalHomeAndReports() = assertAgree(CalendarStart(firstDayOfWeek = 1))
+
+    // REQ-MORE-4 R8–R11: also when the user moved the start of the week and the month.
+    @Test
+    fun moreR8_theyAgreeForEveryChoice() =
+        listOf(1, 6, 7).forEach { week ->
+            listOf(1, 15, 20, 31).forEach { day -> assertAgree(CalendarStart(week, day)) }
+        }
+
+    private fun assertAgree(calendarStart: CalendarStart) =
         runTest {
+            val today = LocalDate(2026, 5, 24)
+            val span = calendarStart.week(today)
+            val shownDays = JournalWeek.days(span.start)
             val loans = mockk<LoanRepository>()
             coEvery { loans.getAll() } returns Result.Success(emptyList())
             val loader = JournalLoader(FakeJournalRecords(*records.toTypedArray()), loans, zone)
-            val journal = loader.week(monday, JournalFilter(), today = days.last())
-            val inputs = ReportInputs(ReportSources(records = records), days.last(), zone)
+            val journal = loader.week(span.start, JournalFilter(), today, calendarStart)
+            val inputs = ReportInputs(ReportSources(records = records), today, zone)
 
-            val month = ReportBuilder.build(inputs, ReportPeriod.month(monday)).spending
-            val now = Calendar.getInstance().apply { timeInMillis = days.last().start() }
-            assertEquals(monthExpenseCents(records, now), journal.monthSpentCents)
+            val month = ReportBuilder.build(inputs, ReportPeriod.month(minOf(span.end, today), calendarStart.monthDay)).spending
+            val now = homeCalendar(calendarStart.firstDayOfWeek).apply { timeInMillis = today.start() }
+            assertEquals(monthExpenseCents(records, now, calendarStart.month(today)), journal.monthSpentCents)
             assertEquals(month.totalCents, journal.monthSpentCents)
 
             // REQ-HOME-5 R7, C22: the week card says what Reports says.
-            val week = ReportBuilder.build(inputs, ReportPeriod.week(monday, 1)).spending
-            now.firstDayOfWeek = Calendar.MONDAY
+            val week = ReportBuilder.build(inputs, ReportPeriod.week(today, calendarStart.firstDayOfWeek)).spending
             val homeWeek = buildHomeWeek(records, "$", now)
             assertEquals(week.totalCents, journal.totals.spentCents)
             assertEquals(AmountInput.formatMoney(week.totalCents, "$"), homeWeek.weekTotalLabel)
             assertEquals(week.averageCents, homeWeek.averageCents)
-            assertEquals(days.map { week.perTile[it] ?: 0L }, journal.days.map { it.spentCents }.reversed())
+            assertEquals(shownDays.map { week.perTile[it] ?: 0L }, homeWeek.days.map { it.totalCents })
+            assertEquals(
+                shownDays.associateWith { week.perTile[it] ?: 0L }.filterValues { it > 0 },
+                journal.days.associate { it.date to it.spentCents }.filterValues { it > 0 },
+            )
         }
 }

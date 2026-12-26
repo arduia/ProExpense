@@ -51,17 +51,23 @@ internal fun isRetrying(
     reads: List<ReadState<*>>,
 ): Boolean = reads.any { it.failed } && reads.filter { it.failed }.all { it.attempt != attempt }
 
-/** The time Home counts from: it moves on at midnight and whenever the app comes back. */
+/** The time Home counts from, in weeks from [firstDayOfWeek] (ISO): it moves on at midnight and whenever the app comes back. */
 @Composable
-internal fun rememberHomeNow(): Calendar {
+internal fun rememberHomeNow(firstDayOfWeek: Int): Calendar {
     var millis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { millis = System.currentTimeMillis() }
     LaunchedEffect(millis) {
         delay(millisToNextDay(System.currentTimeMillis()))
         millis = System.currentTimeMillis()
     }
-    return remember(millis) { Calendar.getInstance().apply { timeInMillis = millis } }
+    return remember(millis, firstDayOfWeek) { homeCalendar(firstDayOfWeek).apply { timeInMillis = millis } }
 }
+
+/** Now, with its weeks starting on the ISO day [firstDayOfWeek]; `Calendar` counts from Sunday 1. */
+internal fun homeCalendar(firstDayOfWeek: Int): Calendar =
+    Calendar.getInstance().apply { this.firstDayOfWeek = firstDayOfWeek % DAYS_IN_WEEK + 1 }
+
+private const val DAYS_IN_WEEK = 7
 
 internal fun millisToNextDay(nowMillis: Long): Long {
     val tomorrow = Calendar.getInstance()

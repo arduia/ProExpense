@@ -1,5 +1,6 @@
 package com.arduia.expense.reminders
 
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
@@ -21,6 +22,7 @@ import java.util.Calendar
 
 // REQ-PRD-1 R18/R21: what the daily check reads from storage before the pure policy decides.
 class ReminderFactsBuilderTest {
+    private val firstOfMonth = CalendarStart(firstDayOfWeek = 1)
     private val usd = CurrencyCode("USD")
     private val now = Calendar.getInstance().apply { set(2026, Calendar.DECEMBER, 12, 10, 30, 0) }
 
@@ -41,7 +43,7 @@ class ReminderFactsBuilderTest {
     private fun build(
         loans: List<Loan>,
         budget: Long?,
-    ) = ReminderFactsBuilder.build(now, loans, PersonLedger.build(emptyList(), loans, emptyList()), emptyList(), budget)
+    ) = ReminderFactsBuilder.build(now, loans, PersonLedger.build(emptyList(), loans, emptyList()), emptyList(), budget, firstOfMonth)
 
     @Test
     fun `an open loan is not settled and a settled one is`() {
@@ -79,12 +81,12 @@ class ReminderFactsBuilderTest {
             val cost = Money(Amount(1_000), usd)
             val lunch = FinanceRecord(RecordId("r"), cost, cost, CategoryId("food"), RecordType.EXPENSE, null, at)
             return ReminderFactsBuilder
-                .build(now, emptyList(), PersonLedger.build(emptyList(), emptyList(), emptyList()), listOf(lunch), null)
+                .build(now, emptyList(), PersonLedger.build(emptyList(), emptyList(), emptyList()), listOf(lunch), null, firstOfMonth)
                 .endedMonth
         }
         assertEquals(MonthFact("2026-11", hasEntries = true), fact(Calendar.NOVEMBER, 30))
         assertEquals(MonthFact("2026-11", hasEntries = false), fact(Calendar.DECEMBER, 1))
         val endOfJanuary = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 31) }
-        assertEquals("2025-12", ReminderFactsBuilder.endedMonth(endOfJanuary))
+        assertEquals("2025-12", ReminderFactsBuilder.endedMonth(endOfJanuary, firstOfMonth))
     }
 }

@@ -97,8 +97,7 @@ data class ReportPeriod(
         fun month(
             day: LocalDate,
             startsOn: Int = CalendarStart.FIRST_DAY,
-        ): ReportPeriod =
-            ReportPeriod(ReportPeriodKind.Month, CalendarStart(MONDAY, startsOn).month(day), monthStartsOn = startsOn)
+        ): ReportPeriod = ReportPeriod(ReportPeriodKind.Month, CalendarStart(MONDAY, startsOn).month(day), monthStartsOn = startsOn)
 
         /** The month whose first day falls in calendar month [month]: a tile of Choose dates (REQ-MORE-4 R14). */
         fun monthStartingIn(

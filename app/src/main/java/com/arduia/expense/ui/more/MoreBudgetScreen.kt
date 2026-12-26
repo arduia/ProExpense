@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,12 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.R
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Money
 import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.AmountDisplay
 import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.design.LocalCalendarStart
 import com.arduia.expense.ui.design.NumericKeypad
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -49,12 +52,16 @@ import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.proSwitchRow
+import com.arduia.expense.ui.design.rememberDateRangeText
+import com.arduia.expense.ui.preview.MONTH_START_ROW_ID
+import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
 import kotlinx.coroutines.launch
+import com.arduia.expense.shared.R as SharedR
 
 /** "Not read yet" and "no budget" look different on this screen, so they are different values (REQ-UI-6 C24). */
 sealed interface BudgetOnScreen {
@@ -77,11 +84,12 @@ fun MoreBudgetScreen(
     onSave: suspend (Money?) -> Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onMonthStart: () -> Unit = {},
 ) {
     Box(modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
         when (budget) {
             BudgetOnScreen.Reading -> BudgetPage(stringResource(R.string.more_monthly_budget), onBack) {}
-            is BudgetOnScreen.Known -> BudgetSteps(budget.money, homeCurrency, onSave, onBack)
+            is BudgetOnScreen.Known -> BudgetSteps(budget.money, homeCurrency, onSave, onMonthStart, onBack)
         }
     }
 }
@@ -93,6 +101,7 @@ private fun BudgetSteps(
     saved: Money?,
     homeCurrency: CurrencyCode,
     onSave: suspend (Money?) -> Boolean,
+    onMonthStart: () -> Unit,
     onBack: () -> Unit,
 ) {
     val motion = ProExpenseTheme.motion
@@ -149,6 +158,7 @@ private fun BudgetSteps(
                     homeCurrency = homeCurrency,
                     onSwitch = { on -> if (on) openKeypad() else store(null) },
                     onEdit = ::openKeypad,
+                    onMonthStart = onMonthStart,
                     onBack = back,
                 )
             BudgetStep.Keypad ->
@@ -194,6 +204,7 @@ private fun AmountStep(
     homeCurrency: CurrencyCode,
     onSwitch: (Boolean) -> Unit,
     onEdit: () -> Unit,
+    onMonthStart: () -> Unit,
     onBack: () -> Unit,
 ) {
     val dimens = ProExpenseTheme.dimensions
@@ -204,7 +215,7 @@ private fun AmountStep(
             modifier = Modifier.padding(vertical = dimens.space4),
         )
         if (saved != null) {
-            ProCard(Modifier.fillMaxWidth().padding(top = dimens.space8, bottom = dimens.space16)) {
+            ProCard(Modifier.fillMaxWidth().padding(top = dimens.space8, bottom = dimens.space10)) {
                 Column(verticalArrangement = Arrangement.spacedBy(dimens.space16)) {
                     AmountDisplay(
                         amountText = saved.fullAmount(homeCurrency),
@@ -229,7 +240,38 @@ private fun AmountStep(
                     )
                 }
             }
+            MonthStartRow(onMonthStart)
         }
+    }
+}
+
+/** REQ-MORE-4 R12: the budget's own month, and the way to change it. */
+@Composable
+private fun MonthStartRow(onClick: () -> Unit) {
+    val calendarStart = LocalCalendarStart.current
+    val today = rememberToday()
+    val dates = rememberDateRangeText(today.year).monthDates(calendarStart.month(today), today)
+    val row =
+        MoreSettingRowUi(
+            id = MONTH_START_ROW_ID,
+            icon = ProIconGlyph.Calendar,
+            label = stringResource(R.string.month_starts_on),
+            value = stringResource(SharedR.string.day_of_month, calendarStart.monthDay),
+            detail = stringResource(R.string.more_budget_this_month, dates),
+        )
+    MoreGroupCard(listOf(row), Modifier.padding(bottom = ProExpenseTheme.dimensions.space16)) {
+        MoreSettingRow(setting = it, onClick = onClick, onToggle = {})
+    }
+}
+
+@Composable
+private fun budgetResetText(): String {
+    val calendarStart = LocalCalendarStart.current
+    val day = calendarStart.monthDay
+    return when {
+        calendarStart.isCalendarMonth -> stringResource(R.string.more_budget_toggle_caption)
+        day > CalendarStart.LAST_DAY_IN_EVERY_MONTH -> stringResource(R.string.more_budget_caption_last_day, day)
+        else -> stringResource(R.string.more_budget_caption_day, day)
     }
 }
 
@@ -265,7 +307,7 @@ private fun KeypadStep(
         )
         if (isFirstBudget) {
             Text(
-                text = stringResource(R.string.more_budget_toggle_caption),
+                text = budgetResetText(),
                 style = ProExpenseTheme.typography.caption,
                 color = ProExpenseTheme.colors.onSurfaceMuted,
                 modifier = Modifier.padding(top = dimens.space8),
@@ -313,7 +355,7 @@ private fun MoreBudgetToggleRow(
                 color = colors.onSurface,
             )
             Text(
-                text = stringResource(R.string.more_budget_toggle_caption),
+                text = budgetResetText(),
                 style = typography.caption,
                 color = colors.onSurfaceMuted,
             )
@@ -367,7 +409,7 @@ private fun BudgetEditPreview() {
 )
 @Composable
 private fun BudgetOffPreview() {
-    ProExpenseTheme { AmountStep(null, CurrencyCode("USD"), onSwitch = {}, onEdit = {}, onBack = {}) }
+    ProExpenseTheme { AmountStep(null, CurrencyCode("USD"), onSwitch = {}, onEdit = {}, onMonthStart = {}, onBack = {}) }
 }
 
 @Preview(
@@ -377,6 +419,18 @@ private fun BudgetOffPreview() {
 )
 @Composable
 private fun BudgetReadingPreview() = BudgetPreview(BudgetOnScreen.Reading)
+
+@Preview(
+    name = "Budget — month from day 15",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun BudgetMonthFromDay15Preview() {
+    CompositionLocalProvider(LocalCalendarStart provides CalendarStart(firstDayOfWeek = 1, monthDay = 15)) {
+        BudgetPreview(BudgetOnScreen.Known(previewBudget))
+    }
+}
 
 private val previewBudget = Money(Amount(250_000L), CurrencyCode("USD"))
 

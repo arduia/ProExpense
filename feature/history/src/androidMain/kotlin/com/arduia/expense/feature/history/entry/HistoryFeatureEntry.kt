@@ -15,6 +15,7 @@ import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.RecentSearchRepository
 import com.arduia.expense.data.Result
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.Category
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Loan
@@ -89,8 +90,9 @@ interface HistoryFeatureEntry {
         modifier: Modifier,
     )
 
+    /** [calendarStart] is where the user's week and month start; the shown week follows a change of it. */
     @Composable
-    fun rememberJournalTabState(): JournalTabState
+    fun rememberJournalTabState(calendarStart: CalendarStart): JournalTabState
 
     @Composable
     fun JournalTab(
@@ -182,19 +184,22 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
     }
 
     @Composable
-    override fun rememberJournalTabState(): JournalTabState {
+    override fun rememberJournalTabState(calendarStart: CalendarStart): JournalTabState {
         val loader: JournalLoader = koinInject()
         val recentSearches: RecentSearchRepository = koinInject()
         val history: HistoryRepository = koinInject()
         val loans: LoanRepository = koinInject()
         val scope = rememberCoroutineScope()
-        return remember {
-            JournalTabStateImpl(
-                scope = scope,
-                holder = JournalStateHolder(scope, loader, recentSearches),
-                changes = listOf(history.observeChangeSignal(), loans.observeAll()),
-            )
-        }
+        val state =
+            remember {
+                JournalTabStateImpl(
+                    scope = scope,
+                    holder = JournalStateHolder(scope, loader, recentSearches, calendarStart),
+                    changes = listOf(history.observeChangeSignal(), loans.observeAll()),
+                )
+            }
+        LaunchedEffect(state, calendarStart) { state.holder.calendarStartChanged(calendarStart) }
+        return state
     }
 
     @Composable

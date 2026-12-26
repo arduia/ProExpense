@@ -1,9 +1,9 @@
 package com.arduia.expense.ui.design
 
 import com.arduia.expense.date.CalendarStart
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.datetime.LocalDate
 
 // REQ-UI-4 R6, R7: quick choices and the month the picker opens on.
 class DateRangePresetTest {

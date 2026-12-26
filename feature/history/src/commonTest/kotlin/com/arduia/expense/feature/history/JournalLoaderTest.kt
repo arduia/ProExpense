@@ -1,7 +1,9 @@
 package com.arduia.expense.feature.history
 
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.ui.design.DateSpan
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -27,7 +29,7 @@ class JournalLoaderTest {
                         entry("late", at(today, 23, 55, zone)),
                         entry("after", at(LocalDate(2026, 5, 21), 0, 0, zone)),
                     )
-                val day = JournalLoader(history, FakeLoans(), zone).range(today, today, JournalFilter())
+                val day = JournalLoader(history, FakeLoans(), zone).range(today, today, JournalFilter(), monday)
                 assertEquals(listOf("late", "early"), day.days.ids(), zone.id)
             }
         }
@@ -37,7 +39,7 @@ class JournalLoaderTest {
     fun aRangeIncludesItsLastDay() =
         runTest {
             val history = FakeJournalHistory(entry("last", at(LocalDate(2026, 5, 17), 21)))
-            val range = JournalLoader(history, FakeLoans(), bangkok).range(lastWeek, LocalDate(2026, 5, 17), JournalFilter())
+            val range = JournalLoader(history, FakeLoans(), bangkok).range(lastWeek, LocalDate(2026, 5, 17), JournalFilter(), monday)
             assertEquals(listOf("last"), range.days.ids())
         }
 
@@ -50,7 +52,7 @@ class JournalLoaderTest {
                     entry("lunch", at(today), 1_800),
                     entry("salary", at(today, 9), 240_000, type = RecordType.INCOME),
                 )
-            val week = JournalLoader(history, FakeLoans(), bangkok).week(thisWeek, JournalFilter(), today)
+            val week = JournalLoader(history, FakeLoans(), bangkok).week(thisWeek, JournalFilter(), today, monday)
             assertEquals(1_800L to 240_000L, week.days.single().let { it.spentCents to it.incomeCents })
             assertEquals(1_800, week.totals.spentCents)
             assertEquals(1_800, week.monthSpentCents)
@@ -65,10 +67,10 @@ class JournalLoaderTest {
             val history = FakeJournalHistory(*many.toTypedArray(), june)
             val week =
                 JournalLoader(history, FakeLoans(), bangkok)
-                    .week(LocalDate(2026, 5, 25), JournalFilter(), today = LocalDate(2026, 6, 20))
+                    .week(LocalDate(2026, 5, 25), JournalFilter(), today = LocalDate(2026, 6, 20), calendarStart = monday)
             assertEquals(60, week.totals.count)
             assertEquals(6_000, week.totals.spentCents)
-            assertEquals(LocalDate(2026, 5, 1), week.month)
+            assertEquals(DateSpan(LocalDate(2026, 5, 1), LocalDate(2026, 5, 31)), week.month)
             assertEquals(6_000, week.monthSpentCents)
         }
 
@@ -85,7 +87,12 @@ class JournalLoaderTest {
                     entry("tooLate", at(LocalDate(2026, 5, 28), 0, 0), 160),
                 )
             val loans = FakeLoans(loan("lent", at(LocalDate(2026, 5, 16))))
-            val week = JournalLoader(history, loans, bangkok).week(thisWeek, JournalFilter(), today = LocalDate(2026, 6, 20))
+            val week =
+                JournalLoader(
+                    history,
+                    loans,
+                    bangkok,
+                ).week(thisWeek, JournalFilter(), today = LocalDate(2026, 6, 20), calendarStart = monday)
             assertEquals(setOf(15, 16, 20, 27), week.daysWithEntries.map { it.dayOfMonth }.toSet())
             assertEquals(listOf("inWeek"), week.days.ids())
             assertEquals(400L to 1, week.totals.spentCents to week.totals.count)
@@ -98,16 +105,18 @@ class JournalLoaderTest {
             val old = LocalDate(2026, 4, 3)
             val loader = JournalLoader(FakeJournalHistory(entry("old", at(old))), FakeLoans(), bangkok)
 
-            val empty = loader.week(thisWeek, JournalFilter(), today)
+            val empty = loader.week(thisWeek, JournalFilter(), today, monday)
             assertEquals(old, empty.latestBefore)
             assertEquals(JournalWeekSummary(lastWeek, 0, 0), empty.previousWeek)
             assertFalse(empty.isJournalEmpty)
 
-            val beforeFirst = loader.week(LocalDate(2026, 3, 23), JournalFilter(), today)
+            val beforeFirst = loader.week(LocalDate(2026, 3, 23), JournalFilter(), today, monday)
             assertNull(beforeFirst.latestBefore)
             assertNull(beforeFirst.previousWeek)
             assertFalse(beforeFirst.isJournalEmpty)
-            assertTrue(JournalLoader(FakeJournalHistory(), FakeLoans(), bangkok).week(thisWeek, JournalFilter(), today).isJournalEmpty)
+            assertTrue(
+                JournalLoader(FakeJournalHistory(), FakeLoans(), bangkok).week(thisWeek, JournalFilter(), today, monday).isJournalEmpty,
+            )
         }
 
     // A loan kept out of the records is listed and counted, and never part of a total.
@@ -117,7 +126,7 @@ class JournalLoaderTest {
             val loans = FakeLoans(loan("open", at(today)), loan("recorded", at(today), recorded = true))
             val loader = JournalLoader(FakeJournalHistory(), loans, bangkok)
 
-            val week = loader.week(thisWeek, JournalFilter(), today)
+            val week = loader.week(thisWeek, JournalFilter(), today, monday)
             assertEquals(listOf("open"), week.days.ids())
             assertEquals(1, week.totals.count)
             assertEquals(0, week.totals.spentCents)
@@ -140,7 +149,7 @@ class JournalLoaderTest {
                 )
             val loader = JournalLoader(history, FakeLoans(), bangkok)
             val filter = JournalFilter(RecordKindFilter.SPENT, setOf("food", "transport"), "THB")
-            val week = loader.week(thisWeek, filter, today)
+            val week = loader.week(thisWeek, filter, today, monday)
             assertEquals(setOf("food", "taxi"), week.days.ids().toSet())
             assertEquals(2, loader.count(filter, thisWeek..JournalLoader.weekEnd(thisWeek)))
             assertEquals(4, filter.activeCount)
@@ -197,4 +206,28 @@ class JournalLoaderTest {
         assertEquals(listOf(0..2, 8..10), JournalSearchText.matches("Tea and tea", " TEA "))
         assertTrue(JournalSearchText.matches("Tea", " ").isEmpty())
     }
+
+    // REQ-MORE-4 R10, C5: the month total counts the user's month, over the end of the calendar one.
+    @Test
+    fun moreR10_monthTotalRunsFromTheChosenDay() =
+        runTest {
+            val history =
+                FakeJournalHistory(
+                    entry("before", at(LocalDate(2026, 5, 14), 23, 59), 700),
+                    entry("first", at(LocalDate(2026, 5, 15), 0), 1_000),
+                    entry("last", at(LocalDate(2026, 6, 14), 23, 59), 2_000),
+                    entry("after", at(LocalDate(2026, 6, 15), 0), 90_000),
+                )
+            val loader = JournalLoader(history, FakeLoans(), bangkok)
+            val payday = CalendarStart(firstDayOfWeek = 7, monthDay = 15)
+            val month = DateSpan(LocalDate(2026, 5, 15), LocalDate(2026, 6, 14))
+
+            val week = loader.week(LocalDate(2026, 5, 17), JournalFilter(), today, payday)
+            assertEquals(month, week.month)
+            assertEquals(3_000, week.monthSpentCents)
+
+            val range = loader.range(LocalDate(2026, 5, 1), LocalDate(2026, 6, 3), JournalFilter(), payday)
+            assertEquals(month, range.month)
+            assertEquals(3_000, range.monthSpentCents)
+        }
 }

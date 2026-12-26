@@ -19,6 +19,7 @@ import com.arduia.expense.data.RecentSearchRepository
 import com.arduia.expense.data.RecordChangeSignal
 import com.arduia.expense.data.RecordPageCursor
 import com.arduia.expense.data.Result
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.Category
 import com.arduia.expense.domain.CategoryId
@@ -88,7 +89,7 @@ internal fun journalRecord(
 
 /** The Monday of last week: always a past week, whatever day the tests run on. */
 internal val lastWeekMonday: LocalDate
-    get() = JournalWeek.weekStart(journalToday).minus(7, DateTimeUnit.DAY)
+    get() = JournalWeek.weekStart(journalToday, firstDayOfWeek = 1).minus(7, DateTimeUnit.DAY)
 
 /** Entries kept in memory; [gate] holds every read open so the state in between can be looked at. */
 internal class FakeJournalRecords(
@@ -178,6 +179,7 @@ internal class JournalTabHarness(
     lateinit var state: JournalTabState
         private set
     var visible by mutableStateOf(true)
+    var calendarStart by mutableStateOf(CalendarStart(firstDayOfWeek = 1))
     var tab: HomeNavTab? = null
         private set
     val edited = mutableListOf<String>()
@@ -243,7 +245,7 @@ internal class JournalTabHarness(
         rule.setContent {
             KoinApplication(application = { modules(testModule) }) {
                 ProExpenseTheme {
-                    state = HistoryFeatureUi.rememberJournalTabState()
+                    state = HistoryFeatureUi.rememberJournalTabState(calendarStart)
                     content()
                 }
             }
