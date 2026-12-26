@@ -13,10 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -61,36 +57,23 @@ fun ChooseFriendsSheetContent(
     onDone: (ticked: List<String>, unticked: Set<String>) -> Unit,
     modifier: Modifier = Modifier,
     recentFriendKeys: List<String> = emptyList(),
-    initialQuery: String = "",
+    state: ChooseFriendsState = rememberChooseFriendsState(),
+    onAddNew: (name: String) -> Unit = {},
 ) {
     val dimens = ProExpenseTheme.dimensions
     val inSplit = names.drop(1).map { PersonKey.of(it) }
-    var query by rememberSaveable { mutableStateOf(initialQuery) }
-    var ticked by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    var unticked by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    // Names typed here stay listed after an untick, so a slip can be undone.
-    var typedNames by rememberSaveable { mutableStateOf(emptyList<String>()) }
-
-    fun isTicked(name: String): Boolean {
-        val key = PersonKey.of(name)
-        return key !in unticked && (key in inSplit || ticked.any { PersonKey.of(it) == key })
-    }
-
-    fun toggle(name: String) {
-        val key = PersonKey.of(name)
-        when {
-            key in inSplit -> unticked = if (key in unticked) unticked - key else unticked + key
-            isTicked(name) -> ticked = ticked.filter { PersonKey.of(it) != key }
-            else -> ticked = ticked + name
-        }
-    }
-
-    val result = resultOf(ticked, unticked.toSet())
-    val typedAsFriends = typedNames.map { Friend(id = "new:${PersonKey.of(it)}", name = it) }
+    val query = state.query
+    val ticked = state.ticked
+    val unticked = state.unticked.toSet()
+    val result = resultOf(ticked, unticked)
+    val addedKeys = state.added.map { it.key }
+    val saved = friends.orEmpty()
+    val added = state.added.map { new -> saved.firstOrNull { it.key == new.key } ?: new }
+    val everyone = added + saved.filter { it.key !in addedKeys }
     val rows =
-        SharedCostFriendSlots.ordered(typedAsFriends, query = query) +
-            SharedCostFriendSlots.ordered(friends.orEmpty(), recentFriendKeys, query)
-    val known = friends.orEmpty().map { it.key } + typedNames.map { PersonKey.of(it) }
+        SharedCostFriendSlots.ordered(added, query = query) +
+            SharedCostFriendSlots.ordered(everyone.drop(added.size), recentFriendKeys, query)
+    val known = everyone.map { it.key }
     val typed = query.trim()
     val typedIsInSplit = PersonKey.of(typed).let { it.isNotEmpty() && it !in known && it in names.map(PersonKey::of) }
     val canAddTyped =
@@ -103,7 +86,7 @@ fun ChooseFriendsSheetContent(
     Column(modifier = modifier.fillMaxWidth().fillMaxHeight()) {
         SearchField(
             value = query,
-            onValueChange = { query = it },
+            onValueChange = { state.query = it },
             placeholder =
                 stringResource(
                     if (friends?.isEmpty() == true) {
@@ -121,53 +104,43 @@ fun ChooseFriendsSheetContent(
         ) {
             if (canAddTyped) {
                 item(key = "add") {
-                    AddFriendRow(typed, enabled = result.canAddMore) {
-                        typedNames = typedNames + typed
-                        ticked = ticked + typed
-                        query = ""
-                    }
+                    AddFriendRow(typed, enabled = result.canAddMore) { onAddNew(typed) }
                 }
             }
             if (typedIsInSplit) item(key = "in-split") { AlreadyInSplit(typed) }
             items(rows, key = { it.id }) { friend ->
-                val selected = isTicked(friend.name)
+                val selected = state.isTicked(friend.name, inSplit)
                 FriendPickRow(
                     friend = friend,
-                    caption = friendCaption(friend, recentFriendKeys, typedNames),
+                    caption = friendCaption(friend, recentFriendKeys, addedKeys),
                     selected = selected,
                     enabled = selected || result.canAddMore,
-                    onClick = { toggle(friend.name) },
+                    onClick = { state.toggle(friend.name, inSplit) },
                 )
             }
-            if (friends?.isEmpty() == true && rows.isEmpty() && typed.isEmpty()) {
+            if (friends?.isEmpty() == true && everyone.isEmpty() && typed.isEmpty()) {
                 item(key = "empty") { NoFriendsYet() }
             }
         }
-        ResultLine(result, friendCount = countTicked(friends.orEmpty(), typedNames, ::isTicked))
+        ResultLine(result, friendCount = everyone.count { state.isTicked(it.name, inSplit) })
         ProButton(
             text = stringResource(R.string.shared_done),
-            onClick = { onDone(ticked, unticked.toSet()) },
+            onClick = { onDone(ticked, unticked) },
             size = ProButtonSize.Lg,
             fillMaxWidth = true,
         )
     }
 }
 
-private fun countTicked(
-    friends: List<Friend>,
-    typedNames: List<String>,
-    isTicked: (String) -> Boolean,
-): Int = friends.count { isTicked(it.name) } + typedNames.count { isTicked(it) }
-
 @Composable
 private fun friendCaption(
     friend: Friend,
     recentFriendKeys: List<String>,
-    typedNames: List<String>,
+    addedKeys: List<String>,
 ): String =
     stringResource(
         when {
-            friend.name in typedNames -> R.string.shared_friend_add_hint
+            friend.key in addedKeys -> R.string.shared_friend_added
             friend.key in recentFriendKeys -> R.string.shared_friend_recent_caption
             else -> R.string.shared_friend_caption
         },
@@ -301,7 +274,7 @@ private val previewFriendList = listOf("Ben", "Carlos", "Dee", "Mia").map { Frie
 private fun ChooseFriendsPreview(
     friends: List<Friend>?,
     names: List<String> = listOf("You", "Ben", "Carlos", "Person 4"),
-    query: String = "",
+    state: ChooseFriendsState = ChooseFriendsState(),
 ) {
     ProExpenseTheme {
         ChooseFriendsSheetContent(
@@ -310,7 +283,7 @@ private fun ChooseFriendsPreview(
             resultOf = { _, _ -> FriendsResultUi(peopleCount = 4, each = "$30", canAddMore = true) },
             onDone = { _, _ -> },
             recentFriendKeys = listOf("ben", "carlos"),
-            initialQuery = query,
+            state = state,
             modifier =
                 Modifier
                     .background(ProExpenseTheme.colors.paper)
@@ -325,7 +298,15 @@ private fun ChooseFriendsSheetPreview() = ChooseFriendsPreview(previewFriendList
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 640)
 @Composable
-private fun ChooseFriendsSheetNewNamePreview() = ChooseFriendsPreview(previewFriendList, query = "Mir")
+private fun ChooseFriendsSheetNewNamePreview() = ChooseFriendsPreview(previewFriendList, state = ChooseFriendsState(query = "Mir"))
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 640)
+@Composable
+private fun ChooseFriendsSheetAddedPreview() =
+    ChooseFriendsPreview(
+        friends = previewFriendList,
+        state = ChooseFriendsState().apply { addSaved(Friend("mir", "Mir", avatarIndex = 3)) },
+    )
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 640)
 @Composable

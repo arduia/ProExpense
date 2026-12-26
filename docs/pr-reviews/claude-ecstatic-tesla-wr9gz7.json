@@ -1,14 +1,15 @@
 {
-  "title": "Friends list: every friend in one list, with a separate filter",
-  "summary": "The Friends screen now shows everyone by default: friends with money open, settled friends and friends without records. The Open and Settled tabs are gone. Four chips above the list narrow it to All, Owes you, You owe or Settled, and the last chip chosen is kept on the phone.",
+  "title": "Friends list: every friend in one list, with a separate filter, and the same New friend form in a split",
+  "summary": "The Friends screen now shows everyone by default: friends with money open, settled friends and friends without records. The Open and Settled tabs are gone. Four chips above the list narrow it to All, Owes you, You owe or Settled, and the last chip chosen is kept on the phone. While splitting a bill, adding someone new opens the same New friend form as the Friends screen, so a picture and contact info can be added there too.",
   "overview": {
-    "not_included": "Sorting, groups, more filters and an iOS screen. Home, Reports, backup and the database are unchanged.",
+    "not_included": "Sorting, groups, more filters and an iOS screen. Home, Reports, backup and the database are unchanged. Typing a new name in Edit person still saves just the name.",
     "key_points": [
       "Every friend is in one list: open balances first, then settled, then friends without records.",
       "The last chosen filter returns the next time Friends is opened, also after the app is closed.",
       "A search that finds no one under a filter says which filter is on and offers to search all friends.",
       "Adding a friend shows the whole list with the new friend highlighted, without replacing the kept filter.",
-      "A friend's page also lists settled items in other currencies, so no history is hidden."
+      "A friend's page also lists settled items in other currencies, so no history is hidden.",
+      "In a split, adding a new name opens the New friend form. The friend is saved at once and comes back ticked; the split changes only with Done."
     ],
     "risks": [
       "Thai and Burmese wording has not been read by a native speaker."
@@ -16,12 +17,13 @@
     "checked": "Unit, whole-app and screenshot tests on the build machine. Not yet tried on a real phone or with TalkBack."
   },
   "impact": [
-    "Journal's filter chips and row outline moved into the shared design components; Journal's own screenshots are unchanged."
+    "Journal's filter chips and row outline moved into the shared design components; Journal's own screenshots are unchanged.",
+    "The New friend form is now one piece used by Friends and by splits. The app passes it to the split, so the two feature modules still do not depend on each other."
   ],
   "security": {
     "pin-lock": {
       "status": "ok",
-      "note": "The screen stays behind the PIN lock as before; no route or overlay changed."
+      "note": "An open split and its New friend form are now kept in memory behind the lock, so choosing a photo does not lose them. The lock still covers everything and nothing shows before the PIN."
     },
     "data-export": {
       "status": "untouched"
@@ -66,6 +68,12 @@
         "title": "Settle up with a friend",
         "change": "updated",
         "source": "docs/user_stories/people/US-PPL-2.md"
+      },
+      {
+        "id": "US-SHC-1",
+        "title": "Split a bill quickly",
+        "change": "updated",
+        "source": "docs/user_stories/sharedcost/US-SHC-1.md"
       }
     ],
     "scenarios": [
@@ -164,6 +172,23 @@
           "FriendsFilterTest.settlingOnTheFriendsPage_movesThemOutOfOwesYou"
         ],
         "status": "pass"
+      },
+      {
+        "id": "US-SHC-1 / Scenario 11",
+        "requirement": "US-SHC-1",
+        "scenario": "Add a new friend while choosing friends",
+        "verifies": "The form saves picture and phone and ticks the friend; Back closes one sheet at a time; the split survives the PIN lock; no empty message in between",
+        "tests": [
+          "SplitNewFriendTest.aNewFriendIsSavedWithPictureAndContact_andTicked",
+          "SplitNewFriendTest.back_closesOneSheetAtATime",
+          "SplitNewFriendTest.aTakenNameIsRefused_andTheNextFormStartsAfresh",
+          "SplitNewFriendTest.choosingAPhoto_locksTheApp_andTheSplitAndTheFormAreThereAfterThePin",
+          "SplitFriendsTest.noFriends_saysSo_andTakesATypedName",
+          "SplitFriendsTest.closingTheForm_keepsTheTypedNameAndTicks",
+          "SplitFriendsTest.newFriend_withoutDone_leavesTheSplitAlone",
+          "SplitTwoStepScreenshotTest.pick_new_friend"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -256,7 +281,56 @@
     "shared/detekt-baseline-AndroidRelease.xml": {},
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ChoiceChips.kt": {},
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ListRowShape.kt": {},
-    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MessageState.kt": {}
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MessageState.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Check that the kept split is dropped when the split closes, and that nothing of it shows while the app is locked.",
+      "resolved": [
+        "With a PIN set, choosing a photo locked the app and lost the bill, the new friend and the photo: all three are now there after the PIN."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitFriendsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitNewFriendTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitTwoStepScreenshotTest.kt": {},
+    "design-system-spec/screens/10-shared-costs.md": {},
+    "design-system-spec/screenshots/screens/10-split-*.png": {},
+    "docs/product_requirements/sharedcost/REQ-SHC-1.md": {},
+    "docs/technical_designs/sharedcost/TD-SHC-2.md": {},
+    "docs/user_stories/sharedcost/US-SHC-1.md": {},
+    "feature/sharedcost/detekt-baseline-AndroidDebug.xml": {},
+    "feature/sharedcost/detekt-baseline-AndroidRelease.xml": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/entry/FriendFormHost.kt": {
+      "critical": true,
+      "review": "Moved out of the Friends screen, not rewritten. Check that adding and editing a friend in Friends still handles photos as before.",
+      "concerns": [
+        "In Friends itself, choosing a photo with a PIN set still closes the form, as before this PR. The same fix can be applied there."
+      ]
+    },
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/FriendForm.kt": {
+      "resolved": [
+        "The cursor started before a name that was already filled in: typing now goes on after it, on the Edit info form too."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/entry/SharedCostFeatureEntry.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/ChooseFriendsSheet.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/ChooseFriendsState.kt": {
+      "resolved": [
+        "After saving the first friend, \"No friends yet\" could have shown until the list updated: the new friend is now held on the sheet until then."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {},
+    "feature/sharedcost/src/androidMain/res/values/strings.xml": {},
+    "feature/sharedcost/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "Two new Thai texts have not been read by a native speaker."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "Two new Burmese texts have not been read by a native speaker."
+      ]
+    },
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/entry/FriendFormSession.kt": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsListScreenshotTest.list_added.png": {
@@ -466,6 +540,36 @@
     "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_settledTab.png": {
       "screen": "Friends list (old tabs)",
       "description": "Removed with the Open and Settled tabs; the new list has its own images."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_search.png": {
+      "description": "The line under a new name says a picture and contact info can be added too"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_search_dark.png": {
+      "description": "The line under a new name says a picture and contact info can be added too (dark)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_new_friend.png": {
+      "description": "New friend form over Choose friends, with the typed name filled in"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_new_friend_dark.png": {
+      "description": "New friend form over Choose friends, with the typed name filled in (dark)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_added.png": {
+      "description": "The new friend is first in Choose friends, ticked and marked as added"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_added_dark.png": {
+      "description": "The new friend is first in Choose friends, ticked and marked as added (dark)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.stress_pick_new_friend_compact.png": {
+      "description": "New friend form in a split on a small phone"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.stress_pick_new_friend_font200.png": {
+      "description": "New friend form in a split at 200% text"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_new_sheet.png": {
+      "description": "The cursor now stands after the name instead of before it"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_new_sheet_expanded_errors.png": {
+      "description": "The cursor now stands after the name instead of before it"
     }
   }
 }

@@ -61,7 +61,7 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 
 **Given** friends exist
 **When** I type in the person field of a loan, or a participant name of a split
-**Then** up to 5 matching friends show, most recent first; picking one links the record; a new name saved creates the friend with no extra step.
+**Then** up to 5 matching friends show, most recent first; picking one links the record; a new name saved creates the friend with no extra step. In a split's Choose friends, a new name opens the New friend form instead (US-SHC-1 Scenario 11).
 
 ### Scenario 7 — Existing names become friends (R9)
 

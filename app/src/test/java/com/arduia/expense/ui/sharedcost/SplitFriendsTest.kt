@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.feature.sharedcost.ui.NewFriendRequest
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsFlow
 import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
 import com.arduia.expense.testing.ComposeUiTests
@@ -47,6 +48,7 @@ class SplitFriendsTest {
     private var friends by mutableStateOf<List<Friend>?>(splitFriends)
     private var savedNames = emptyList<String>()
     private var savedPayer = -1
+    private var newFriend: NewFriendRequest? = null
 
     private fun open(people: Int = 4) {
         rule.setContent {
@@ -55,6 +57,7 @@ class SplitFriendsTest {
                     onDismiss = {},
                     friends = friends,
                     recentFriendKeys = recentSplitKeys,
+                    newFriendForm = { newFriend = it },
                     newSplitPrefill = SplitPrefill("120", people, "Dinner"),
                     onSaveSplit = { _, _, _, names, _, _, split ->
                         savedNames = names
@@ -174,7 +177,71 @@ class SplitFriendsTest {
         rule.onNodeWithText("No friends yet").assertExists()
         search("Mir")
         rule.onNodeWithText("No friends yet").assertDoesNotExist()
-        rule.onNodeWithText("Add “Mir” as a friend").performClick()
+        addAsFriend("Mir")
+        assertEquals("Mir", newFriend?.name)
+        // The saved list is still empty here, as it is for a moment on the phone.
+        rule.mainClock.autoAdvance = false
+        rule.runOnUiThread { newFriend?.onSaved?.invoke(Friend("mir", "Mir")) }
+        rule.onEveryFrame { rule.onAllNodesWithText("No friends yet").assertCountEquals(0) }
+        friends = listOf(Friend("mir", "Mir", avatarIndex = 3))
+        rule.onEveryFrame { rule.onAllNodesWithText("No friends yet").assertCountEquals(0) }
+        rule.mainClock.autoAdvance = true
+        rule.onAllNodes(hasText("Mir") and inFriendList).assertCountEquals(1)
+        rule.onNodeWithText("Added to your friends").assertExists()
+        rule.onNodeWithText("You and 1 friend · 4 people, $30 each").assertExists()
+        done()
+        save()
+        assertEquals("Mir", savedNames[1])
+    }
+
+    private val inFriendList =
+        androidx.compose.ui.test
+            .hasAnyAncestor(hasTestTag("friend-list"))
+
+    private fun addAsFriend(name: String) {
+        rule.onNodeWithText("Add “$name” as a friend").performClick()
+        rule.waitForIdle()
+    }
+
+    // PC37: leaving the form adds nobody and keeps what was typed and ticked.
+    @Test
+    fun closingTheForm_keepsTheTypedNameAndTicks() {
+        open()
+        openSheet()
+        tick("Ben")
+        search("Mir")
+        addAsFriend("Mir")
+        assertEquals(true, newFriend?.visible)
+        rule.runOnUiThread { newFriend?.onClose?.invoke() }
+        rule.waitForIdle()
+        assertEquals(false, newFriend?.visible)
+        rule.onNodeWithText("Add “Mir” as a friend").assertExists()
+        rule.onNodeWithText("You and 1 friend · 4 people, $30 each").assertExists()
+        done()
+        save()
+        assertEquals(listOf("You", "Ben", "Person 3", "Person 4"), savedNames)
+    }
+
+    // PC38: the friend is saved, but the split changes only with Done.
+    @Test
+    fun newFriend_withoutDone_leavesTheSplitAlone() {
+        open()
+        openSheet()
+        search("Mir")
+        addAsFriend("Mir")
+        rule.runOnUiThread {
+            newFriend?.onSaved?.invoke(Friend("mir", "Mir"))
+            friends = splitFriends + Friend("mir", "Mir")
+        }
+        rule.waitForIdle()
+        assertEquals(false, newFriend?.visible)
+        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        openSheet()
+        rule.onNodeWithText("4 people, $30 each").assertExists()
+        rule.onNodeWithText("Added to your friends").assertDoesNotExist()
+        inList("Ben").assertExists()
+        tick("Mir")
         done()
         save()
         assertEquals("Mir", savedNames[1])
