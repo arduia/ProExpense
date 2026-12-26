@@ -22,6 +22,7 @@ import com.arduia.expense.feature.loan.ui.people.ContactInfoSheet
 import com.arduia.expense.feature.loan.ui.people.FriendEditScreen
 import com.arduia.expense.feature.loan.ui.people.FriendFormActions
 import com.arduia.expense.feature.loan.ui.people.NewFriendContent
+import com.arduia.expense.feature.loan.ui.people.PeopleActions
 import com.arduia.expense.feature.loan.ui.people.PeopleScreen
 import com.arduia.expense.feature.loan.ui.people.PersonDetailScreen
 import com.arduia.expense.feature.loan.ui.people.PersonDetailUi
@@ -77,17 +78,7 @@ class FriendsScreenshotTest {
     }
 
     @Composable
-    private fun List() =
-        PeopleScreen(
-            state = previewPeopleListPictures,
-            onTabChange = {},
-            onQueryChange = {},
-            onPersonClick = {},
-            onSplitBill = {},
-            onRecordLoan = {},
-            onReviewPair = {},
-            onBack = {},
-        )
+    private fun List() = PeopleScreen(previewPeopleListPictures, PeopleActions())
 
     @Composable
     private fun Sheet(content: @Composable () -> Unit) =

@@ -11,15 +11,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
+import com.arduia.expense.feature.loan.ui.people.PeopleActions
 import com.arduia.expense.feature.loan.ui.people.PeopleScreen
 import com.arduia.expense.feature.loan.ui.people.PeopleUiState
 import com.arduia.expense.feature.loan.ui.people.PersonDetailScreen
 import com.arduia.expense.feature.loan.ui.people.SettleUpSheet
-import com.arduia.expense.feature.loan.ui.people.previewPeopleEmpty
 import com.arduia.expense.feature.loan.ui.people.previewPeopleLateLoan
-import com.arduia.expense.feature.loan.ui.people.previewPeopleList
-import com.arduia.expense.feature.loan.ui.people.previewPeopleSearchEmpty
-import com.arduia.expense.feature.loan.ui.people.previewPeopleSettled
 import com.arduia.expense.feature.loan.ui.people.previewPersonDetail
 import com.arduia.expense.feature.loan.ui.people.previewPersonDetailYouOwe
 import com.arduia.expense.feature.loan.ui.people.previewSettleFull
@@ -37,7 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-PRD-1 phase C — People list, person detail and settle up (spec 18). */
+/** REQ-PRD-1 phase C — late loans in the list, person detail and settle up (spec 18). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -66,29 +63,7 @@ class PeopleScreenshotTest {
     }
 
     @Composable
-    private fun People(state: PeopleUiState) =
-        PeopleScreen(
-            state = state,
-            onTabChange = {},
-            onQueryChange = {},
-            onPersonClick = {},
-            onSplitBill = {},
-            onRecordLoan = {},
-            onReviewPair = {},
-            onBack = {},
-        )
-
-    @Test
-    fun people_list() = capture { People(previewPeopleList) }
-
-    @Test
-    fun people_list_dark() = capture(darkTheme = true) { People(previewPeopleList) }
-
-    @Test
-    fun people_list_font130() = capture(fontScale = 1.3f) { People(previewPeopleList) }
-
-    @Test
-    fun people_list_font200() = capture(fontScale = 2f) { People(previewPeopleList) }
+    private fun People(state: PeopleUiState) = PeopleScreen(state, PeopleActions())
 
     @Test
     fun people_late_loan() = capture { People(previewPeopleLateLoan) }
@@ -106,15 +81,6 @@ class PeopleScreenshotTest {
 
     @Test
     fun people_late_loan_font200() = capture(fontScale = 2f) { People(previewPeopleLateLoan) }
-
-    @Test
-    fun people_empty() = capture { People(previewPeopleEmpty) }
-
-    @Test
-    fun people_settledTab() = capture { People(previewPeopleSettled) }
-
-    @Test
-    fun people_searchEmpty() = capture { People(previewPeopleSearchEmpty) }
 
     @Test
     fun personDetail_owesYou() {

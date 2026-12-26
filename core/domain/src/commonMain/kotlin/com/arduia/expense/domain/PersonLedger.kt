@@ -80,6 +80,27 @@ class PersonLedger private constructor(
 
     fun balancesFor(personKey: String): List<PersonBalance> = balances.filter { it.personKey == personKey }
 
+    /** What a person's page opens on: the asked currency, else one that is still open, else any. */
+    fun mainBalance(
+        personKey: String,
+        currencyCode: String?,
+    ): PersonBalance? {
+        val mine = balancesFor(personKey)
+        return mine.firstOrNull { it.currency.code == currencyCode }
+            ?: mine.firstOrNull { it.openItems.isNotEmpty() }
+            ?: mine.firstOrNull()
+    }
+
+    /** Settled items in currencies with nothing open, newest first, so no history is out of reach (REQ-PRD-4 R14). */
+    fun otherSettled(
+        personKey: String,
+        shown: CurrencyCode,
+    ): List<LedgerItem> =
+        balancesFor(personKey)
+            .filter { it.currency != shown && it.openItems.isEmpty() }
+            .flatMap { it.settledItems }
+            .sortedByDescending { it.atEpochMillis }
+
     fun totals(currency: CurrencyCode): LedgerTotals {
         val mine = balances.filter { it.currency == currency }
         return LedgerTotals(

@@ -21,6 +21,7 @@ import com.arduia.expense.feature.currency.di.currencyModule
 import com.arduia.expense.feature.history.di.historyModule
 import com.arduia.expense.feature.importexport.di.importExportModule
 import com.arduia.expense.feature.loan.di.loanModule
+import com.arduia.expense.feature.loan.di.loanPlatformModule
 import com.arduia.expense.feature.loan.photo.AndroidPhotoProcessor
 import com.arduia.expense.feature.logging.di.loggingModule
 import com.arduia.expense.feature.logging.di.loggingPlatformModule
@@ -138,6 +139,7 @@ abstract class WholeAppTest {
                 reportsModule,
                 reportsPlatformModule,
                 loanModule,
+                loanPlatformModule,
                 sharedCostModule,
                 categoriesModule,
                 importExportModule,

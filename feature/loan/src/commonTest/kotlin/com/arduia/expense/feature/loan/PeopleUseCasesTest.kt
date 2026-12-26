@@ -75,34 +75,6 @@ class PeopleUseCasesTest {
     ) = ObservePeopleUseCase(flowOf(emptyList()), loans, flowOf(emptyList()), aliases, flowOf(emptyList()))
 
     @Test
-    fun `open rows list the oldest open item first and settled people leave the open tab`() =
-        runTest {
-            val data =
-                people(
-                    flowOf(
-                        listOf(
-                            loan("Sam", 1_250, at = 9_000, dir = LoanDirection.I_OWE),
-                            loan("Dewi", 3_000, at = 1_000),
-                            Loan(LoanId("x"), "Aiko", Money(Amount(500), usd), LoanDirection.OWED_TO_ME, isSettled = true),
-                        ),
-                    ),
-                )().toList().single()
-            val open = PeopleModel.rows(data.ledger, PeopleTab.OPEN, nowEpochMillis = 30L * 86_400_000L + 1_000)
-            assertEquals(listOf("Dewi", "Sam"), open.map { it.balance.displayName })
-            assertEquals(30, open.first().oldestOpenLoanAgeDays)
-            assertEquals(listOf("Aiko"), PeopleModel.rows(data.ledger, PeopleTab.SETTLED, 0).map { it.balance.displayName })
-        }
-
-    @Test
-    fun `search narrows rows by name ignoring case`() =
-        runTest {
-            val data = people(flowOf(listOf(loan("Dewi", 100), loan("Sam", 100))))().toList().single()
-            val rows = PeopleModel.rows(data.ledger, PeopleTab.OPEN, 0)
-            assertEquals(listOf("Sam"), PeopleModel.filterByName(rows, " sA ").map { it.balance.displayName })
-            assertTrue(PeopleModel.filterByName(rows, "zzz").isEmpty())
-        }
-
-    @Test
     fun `nothing is emitted until every source has loaded so no empty flash`() =
         runTest {
             val gate = CompletableDeferred<Unit>()
@@ -236,25 +208,6 @@ class PeopleUseCasesTest {
             assertEquals(listOf(1L, 2L), summary.lines.map { it.atEpochMillis })
             assertEquals(4_000, summary.net.amount.valueInCents)
             assertIs<Boolean>(summary.isOwedToYou)
-        }
-
-    @Test
-    fun `a friend with no records shows in Settled and never in Open`() =
-        runTest {
-            val data = people(flowOf(listOf(loan("Dewi", 100))))().toList().single()
-            val ken = Friend("k", "Ken")
-            val settled = PeopleModel.rows(data.ledger, PeopleTab.SETTLED, 0, friends = listOf(ken, Friend("d", "Dewi")))
-            assertEquals(listOf("Ken"), settled.map { it.balance.displayName })
-            assertTrue(
-                settled
-                    .single()
-                    .balance.items
-                    .isEmpty(),
-            )
-            assertEquals(ken, settled.single().friend)
-            val open = PeopleModel.rows(data.ledger, PeopleTab.OPEN, 0, friends = listOf(ken, Friend("d", "Dewi")))
-            assertEquals(listOf("Dewi"), open.map { it.balance.displayName })
-            assertEquals("d", open.single().friend?.id)
         }
 
     @Test

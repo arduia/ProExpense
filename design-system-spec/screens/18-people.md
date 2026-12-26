@@ -166,25 +166,49 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 
 ---
 
-## REQ-PRD-4 — All friends, with a filter (draft, stage 2)
+## REQ-PRD-4 — All friends, with a filter (approved)
 
-> Option A. Replaces the Open / Settled control and the empty states above. Images move to `../screenshots/screens/` and the states table gets its `Implementation` column at stage 4. `## Annotations` follow there too.
+> Option A. Replaces the Open / Settled control and the friends list states above; where they conflict, this section wins.
 
-### Friends list states
+## States
 
-- **Everyone** — All chosen: open balances, then settled, then no splits or loans (R1, R2).
-- **Owes you / You owe / Settled** — totals stay, list narrows (R4–R6).
-- **Filter with no match** — message and **Show all friends** (R10).
-- **Everyone settled** — no totals card (R6).
-- **Searching / no match** — more than 10 friends; under a filter the message offers **Search all friends** (R7).
-- **Just added** — All, new row on `primaryTint`, above the toast (R12).
-- **No friends yet** — message with **Split a bill** and **Record a loan**; no filter (R9).
-- **Loading** — header only (R13).
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| Everyone | All chosen, friends exist (R1, R2) | [light](../screenshots/screens/18-friends-all-light.png) · [dark](../screenshots/screens/18-friends-all-dark.png) | `FriendsListScreenshotTest.list_all` `FriendsListScreenshotTest.list_all_dark` |
+| Owes you | that filter chosen (R5, R6) | [light](../screenshots/screens/18-friends-owes-you-light.png) · [dark](../screenshots/screens/18-friends-owes-you-dark.png) | `FriendsListScreenshotTest.list_owesYou` `FriendsListScreenshotTest.list_owesYou_dark` |
+| You owe | that filter chosen (R5, R6) | [light](../screenshots/screens/18-friends-you-owe-light.png) · [dark](../screenshots/screens/18-friends-you-owe-dark.png) | `FriendsListScreenshotTest.list_youOwe` `FriendsListScreenshotTest.list_youOwe_dark` |
+| Settled | that filter chosen (R5, R8) | [light](../screenshots/screens/18-friends-settled-light.png) · [dark](../screenshots/screens/18-friends-settled-dark.png) | `FriendsListScreenshotTest.list_settled` `FriendsListScreenshotTest.list_settled_dark` |
+| Filter with no match | friends exist, none under the filter, no search (R10) | [light](../screenshots/screens/18-friends-filter-empty-light.png) · [dark](../screenshots/screens/18-friends-filter-empty-dark.png) | `FriendsListScreenshotTest.list_filterEmpty` `FriendsListScreenshotTest.list_filterEmpty_dark` |
+| Everyone settled | nothing open with anyone (R6) | [light](../screenshots/screens/18-friends-all-settled-light.png) · [dark](../screenshots/screens/18-friends-all-settled-dark.png) | `FriendsListScreenshotTest.list_allSettled` `FriendsListScreenshotTest.list_allSettled_dark` |
+| Searching | more than 10 friends, text typed (R7) | [light](../screenshots/screens/18-friends-search-light.png) · [dark](../screenshots/screens/18-friends-search-dark.png) | `FriendsListScreenshotTest.list_search` `FriendsListScreenshotTest.list_search_dark` |
+| Search with no match | text typed, no name matches under the filter (R7) | [light](../screenshots/screens/18-friends-search-empty-light.png) · [dark](../screenshots/screens/18-friends-search-empty-dark.png) | `FriendsListScreenshotTest.list_searchEmpty` `FriendsListScreenshotTest.list_searchEmpty_dark` |
+| Just added | a friend was just saved (R12) | [light](../screenshots/screens/18-friends-added-light.png) · [dark](../screenshots/screens/18-friends-added-dark.png) | `FriendsListScreenshotTest.list_added` `FriendsListScreenshotTest.list_added_dark` |
+| No friends yet | loaded, no friend at all (R9) | [light](../screenshots/screens/18-friends-none-light.png) · [dark](../screenshots/screens/18-friends-none-dark.png) | `FriendsListScreenshotTest.list_none` `FriendsListScreenshotTest.list_none_dark` |
+| Loading | data not read yet (R13) | [light](../screenshots/screens/18-friends-loading-light.png) · [dark](../screenshots/screens/18-friends-loading-dark.png) | `FriendsListScreenshotTest.list_loading` `FriendsListScreenshotTest.list_loading_dark` |
 
-### Friends list layout and behaviour
+### Friends list layout
 
-- Order: same-friend question when there is one, totals, chips, search, count, rows. Everything below the header scrolls together.
-- Chips: `ProChoiceChips`, 36dp high, `space6` apart. The row scrolls sideways edge to edge with `horizontalFadingEdge`; the chosen chip is brought into view.
+- Order: same-friend question when there is one, totals, chips, search, count, rows. Everything below the header scrolls together, on every size.
+- Chips: `ProChoiceChips`, 36dp high, `space6` apart, edge to edge with `horizontalFadingEdge`; the chosen chip is brought into view.
 - Rows: `PersonRow` in a lazy list with `proListRowShape`. "settled" and "even" use `onSurfaceMuted`.
 - Messages: `ProMessageState` inside the scrolling list.
-- The chosen filter is kept on the phone (R11); choosing one returns the list to its top.
+- Totals shrink to one line; a row's amount moves under the name when it does not fit, and is never cut.
+
+| Variant | Images |
+|---------|--------|
+| 360×640 | ![](../screenshots/screens/18-friends-all-compact.png) ![](../screenshots/screens/18-friends-search-empty-compact.png) ![](../screenshots/screens/18-friends-none-compact.png) |
+| Landscape, expanded | ![](../screenshots/screens/18-friends-all-landscape.png) ![](../screenshots/screens/18-friends-none-landscape.png) ![](../screenshots/screens/18-friends-all-expanded.png) |
+| Text 130% and 200% | ![](../screenshots/screens/18-friends-all-font130.png) ![](../screenshots/screens/18-friends-all-font200.png) ![](../screenshots/screens/18-friends-filter-empty-font200.png) |
+| Longest content | ![](../screenshots/screens/18-friends-all-long.png) |
+
+### Annotations — REQ-PRD-4
+
+![](../screenshots/screens/18-friends-all-annotated.png) ![](../screenshots/screens/18-friends-search-empty-annotated.png) ![](../screenshots/screens/18-friends-added-annotated.png)
+
+- **① Filter** (state · R11, R13, C11): When a chip is tapped → the list changes at once, returns to its top, and the choice is kept on the phone. When Friends opens again, or the app was closed → the kept filter is chosen from the first frame. When the kept value is not known → All.
+- **② List** (rule · R2, R3, C3–C5): When a friend is open in two currencies → one row each. When a currency is settled while another is open → no row for it; its items are on the friend's page. When what both owe cancels out → "even", listed under Owes you and under You owe.
+- **③ Back from a friend** (behaviour · R11): When returning → same filter and search. When the friend was settled meanwhile → they are no longer under Owes you or You owe.
+- **④ Search** (edge case · R7, C8): When there are 10 friends or fewer → no search field, and text typed before is not applied. When a filter is chosen → the typed text stays.
+- **⑤ No match under a filter** (behaviour · R7, C14): When **Search all friends** is tapped → All is chosen and kept, the text stays. When **Clear search** is tapped → the filter stays.
+- **⑥ New friend** (behaviour · R12, C12): When saved under any filter → All shows, the row is tinted for a moment and scrolled above the toast. When Friends opens again, or another chip was never tapped → the kept filter returns.
+- **⑦ Toast** (behaviour · R12): When **View** is tapped → the friend's page; back returns to All.

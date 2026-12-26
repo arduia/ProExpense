@@ -31,7 +31,7 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 
 **Given** the Friends list is open
 **When** I tap `+`, type a name and tap **Save friend**
-**Then** the friend is in the list (Settled tab, "No splits or loans yet") and the list highlights them.
+**Then** the list shows All with the new friend highlighted and in view ("No splits or loans yet"); the filter I chose before returns the next time I open Friends (REQ-PRD-4 R12).
 
 ### Scenario 2 — Names are checked (R2)
 

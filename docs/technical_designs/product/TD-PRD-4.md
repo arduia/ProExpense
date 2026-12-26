@@ -1,7 +1,7 @@
 # TD-PRD-4 — Friends list: all friends, kept filter
 
 > **Service:** `feature:loan` · **Requirements:** REQ-PRD-4 · **Screens:** 18 Friends list
-> **Status:** 📝 Proposed
+> **Status:** ✅ Implemented
 
 ## Scope
 
@@ -210,14 +210,14 @@ Detekt baselines of `feature:loan` name the changed signatures and are regenerat
 
 | Item | Test | Location |
 |------|------|----------|
-| R2–R5, R7, C1–C8 | unit | `PeopleUseCasesTest` |
+| R2–R5, R7, C1–C8 | unit | `FriendsListModelTest` |
 | R11, R12 rules | unit with fake store | `FriendFilterChoiceTest` |
 | R11 restart, unknown value | Robolectric | `SharedPrefsFriendFilterStoreTest` |
 | R4, R7, R9–R13, C9–C14, state matrix | whole-app interaction | `FriendsFilterTest`, `FriendsAddTest` |
 | R14, C15 | unit and interaction | `PersonLedgerTest`, `FriendsFilterTest` |
 | Navigation rows | interaction | `FriendsFilterTest` |
 | Same chip and row on Friends and Journal | bounds | `FriendsFilterTest` |
-| R6, R8, every state | Roborazzi light, dark, 200% font, 360 dp | `PeopleScreenshotTest` |
+| R6, R8, every state | Roborazzi light, dark, 200% font, 360 dp | `FriendsListScreenshotTest` |
 
 **Cannot test in-session:** TalkBack on a real device. Manual check: chips announce "selected".
 
@@ -242,4 +242,12 @@ Detekt baselines of `feature:loan` name the changed signatures and are regenerat
 | Does **Clear all data** reset the filter? | No, as with Home's layout |
 | What does a balance that cancels out say? | "even", in the muted colour |
 
-## As-built notes *(filled at stage 7)*
+## As-built notes
+
+- List tests and baselines have their own classes, `FriendsListModelTest` and `FriendsListScreenshotTest`; `PeopleScreenshotTest` keeps the friend's page.
+- The end of the list leaves room for the toast, so the last friend can be scrolled clear of it.
+- When the amount does not fit beside the name it moves under it; a long subtitle takes the full width instead of being squeezed.
+- A friend's page opened without a currency (toast **View**, links) opens on an open balance first.
+- A balance that cancels out says "even" on the friend's page too.
+- The app's test process has 2 GB of memory; the longer suite ran out of Gradle's default 512 MB.
+- The list keeps its position when a friend is closed, and starts at the top after a filter change.

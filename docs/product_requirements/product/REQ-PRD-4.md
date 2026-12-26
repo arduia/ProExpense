@@ -1,7 +1,7 @@
 # REQ-PRD-4 — Friends list: every friend in one list, with a separate filter
 
 > **Service:** product-wide, in `feature:loan` and `app` · **Screens:** 18 Friends list · **Priority:** 🟡 Should
-> **Status:** ✅ Approved (option A) · amends [REQ-PRD-1](REQ-PRD-1.md) R14 (Open and Settled tabs, empty state) and [REQ-PRD-3](REQ-PRD-3.md) R3 (where a friend without records is listed)
+> **Status:** ✅ Implemented (option A) · amends [REQ-PRD-1](REQ-PRD-1.md) R14 (Open and Settled tabs, empty state) and [REQ-PRD-3](REQ-PRD-3.md) R3 (where a friend without records is listed)
 
 ## Summary
 

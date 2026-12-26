@@ -34,7 +34,7 @@ class ProMessageAction(
 fun ProMessageState(
     glyph: ProIconGlyph,
     title: String,
-    body: String,
+    body: String?,
     modifier: Modifier = Modifier,
     primary: ProMessageAction? = null,
     secondary: ProMessageAction? = null,
@@ -64,13 +64,15 @@ fun ProMessageState(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = dimens.space16).semantics { heading() },
         )
-        Text(
-            text = body,
-            style = typography.body,
-            color = colors.onSurfaceMuted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = dimens.space6),
-        )
+        if (body != null) {
+            Text(
+                text = body,
+                style = typography.body,
+                color = colors.onSurfaceMuted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = dimens.space6),
+            )
+        }
         if (primary != null) {
             ProPillButton(
                 text = primary.label,

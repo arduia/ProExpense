@@ -1,6 +1,10 @@
 package com.arduia.expense.feature.loan.ui.people
 
 import androidx.compose.runtime.Immutable
+import com.arduia.expense.feature.loan.FriendFilter
+
+/** Neutral: nothing to pay either way, so not in the colour of money owed. */
+enum class PersonTone { OwesYou, YouOwe, Neutral }
 
 @Immutable
 data class PersonRowUi(
@@ -10,27 +14,41 @@ data class PersonRowUi(
     val subtitle: String,
     val subtitleWarn: Boolean,
     val amountText: String,
-    val owedToYou: Boolean,
+    val tone: PersonTone,
     val friendId: String? = null,
     val initial: String = "",
     val avatarIndex: Int? = null,
     val hasPhoto: Boolean = false,
-    val noRecords: Boolean = false,
     val lateBadge: String? = null,
 )
 
 @Immutable
 data class PeopleUiState(
     val isLoading: Boolean = false,
-    val openTab: Boolean = true,
+    val filter: FriendFilter = FriendFilter.ALL,
+    /** Whether there is any friend at all, under any filter. */
+    val hasFriends: Boolean = false,
+    val showTotals: Boolean = false,
     val owedToYouLabel: String = "",
     val youOweLabel: String = "",
     val rows: List<PersonRowUi> = emptyList(),
-    val totalInTab: Int = 0,
+    val totalInFilter: Int = 0,
     val query: String = "",
     val showSearch: Boolean = false,
     val pendingPair: Pair<String, String>? = null,
     val highlightKey: String? = null,
+)
+
+@Immutable
+data class PeopleActions(
+    val onFilter: (FriendFilter) -> Unit = {},
+    val onQueryChange: (String) -> Unit = {},
+    val onPersonClick: (PersonRowUi) -> Unit = {},
+    val onSplitBill: () -> Unit = {},
+    val onRecordLoan: () -> Unit = {},
+    val onReviewPair: () -> Unit = {},
+    val onBack: () -> Unit = {},
+    val onAddFriend: () -> Unit = {},
 )
 
 @Immutable
