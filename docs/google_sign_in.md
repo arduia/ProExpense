@@ -16,6 +16,12 @@ GOOGLE_WEB_CLIENT_ID=<number>-<text>.apps.googleusercontent.com
 
 A client ID is not a password, but it belongs to one project, so it is not in this public repository.
 
+## The card does not show
+
+1. The build has no client ID. Gradle then prints "Google sign-in is hidden in this build". Set it as in step 5, **build again** and reinstall.
+2. The phone or emulator has no Google Play services, or an outdated one. Use an emulator image with "Google Play".
+3. The APK comes from GitHub ("Build APK"). Add the ID as a repository **variable** named `GOOGLE_WEB_CLIENT_ID` (Settings → Secrets and variables → Actions → Variables). An APK from GitHub is signed with that machine's debug key, not yours, and the key can change. If the card shows but sign-in fails, register the SHA-1 of that APK (`apksigner verify --print-certs app.apk`) as in step 3.
+
 ## Phone check
 
 Use a phone with Google Play services and a test account.

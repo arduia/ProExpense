@@ -84,7 +84,10 @@ jobs:
       - name: Install Android toolchain and download dependencies
         run: bash scripts/setup-android-toolchain.sh
 
+      # Without this repository variable the APK hides Google sign-in (docs/google_sign_in.md).
       - name: Build dev debug APK
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
         run: ./gradlew --no-daemon --stacktrace :app:assembleDevDebug
 
       - name: Resolve APK path

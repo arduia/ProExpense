@@ -61,14 +61,19 @@ kotlin {
 
 // Not a secret, but this public repository only holds a placeholder: without a real ID the app hides Google sign-in.
 // Set GOOGLE_WEB_CLIENT_ID in local.properties or the environment (docs/google_sign_in.md).
-val googleWebClientId: String =
-    providers.environmentVariable("GOOGLE_WEB_CLIENT_ID").orNull
-        ?: providers
-            .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
-            .asText
-            .orNull
-            ?.let { text -> Properties().apply { load(text.reader()) }.getProperty("GOOGLE_WEB_CLIENT_ID") }
-        ?: "REPLACE_WITH_GOOGLE_CLOUD_OAUTH_WEB_CLIENT_ID"
+val googleWebClientId: String? =
+    (
+        providers.environmentVariable("GOOGLE_WEB_CLIENT_ID").orNull?.takeIf(String::isNotBlank)
+            ?: providers
+                .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+                .asText
+                .orNull
+                ?.let { text -> Properties().apply { load(text.reader()) }.getProperty("GOOGLE_WEB_CLIENT_ID") }
+    )?.trim()?.takeIf(String::isNotEmpty)
+
+if (googleWebClientId == null) {
+    logger.lifecycle("Google sign-in is hidden in this build: GOOGLE_WEB_CLIENT_ID is not set (docs/google_sign_in.md).")
+}
 
 android {
     namespace = "com.arduia.expense.feature.sync"
@@ -82,7 +87,7 @@ android {
             libs.versions.minSdk
                 .get()
                 .toInt()
-        resValue("string", "sync_google_oauth_client_id", googleWebClientId)
+        resValue("string", "sync_google_oauth_client_id", googleWebClientId ?: "REPLACE_WITH_GOOGLE_CLOUD_OAUTH_WEB_CLIENT_ID")
     }
 
     buildFeatures {
