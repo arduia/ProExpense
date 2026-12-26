@@ -4,11 +4,13 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -16,11 +18,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.arduia.expense.feature.loan.ui.people.FriendEditScreen
 import com.arduia.expense.feature.loan.ui.people.FriendFormActions
-import com.arduia.expense.feature.loan.ui.people.LateLoanUi
 import com.arduia.expense.feature.loan.ui.people.PeopleScreen
 import com.arduia.expense.feature.loan.ui.people.previewFriendFilled
 import com.arduia.expense.feature.loan.ui.people.previewPeopleLateLoan
@@ -29,6 +33,7 @@ import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProAvatarSize
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -87,31 +92,24 @@ class FriendsInteractionTest {
         assertEquals(2, backs)
     }
 
-    /** REQ-HOME-4 R26: the reminder that used to be on Home is on Friends, and only while a loan is late. */
+    /** US-HOME-11 Scenario 6: at 360dp and 130% text the badge moves the amount down instead of losing its words. */
     @Test
-    fun lateLoan_remindReportsThatLoan_andLeavesWithIt() {
-        val reminded = mutableListOf<LateLoanUi>()
-        var state by mutableStateOf(previewPeopleLateLoan)
+    @Config(qualifiers = "w360dp-h640dp")
+    fun lateBadge_isNeverCut_onASmallPhoneWithLargerText() {
         rule.setContent {
-            ProExpenseTheme {
-                PeopleScreen(
-                    state = state,
-                    onTabChange = {},
-                    onQueryChange = {},
-                    onPersonClick = {},
-                    onSplitBill = {},
-                    onRecordLoan = {},
-                    onReviewPair = {},
-                    onBack = {},
-                    onRemind = { reminded += it },
-                )
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 1.3f)) {
+                ProExpenseTheme {
+                    PeopleScreen(previewPeopleLateLoan, {}, {}, {}, {}, {}, {}, {})
+                }
             }
         }
-        rule.onNodeWithText("Remind").performClick()
-        assertEquals(listOf(previewPeopleLateLoan.lateLoan), reminded.toList<LateLoanUi?>())
-
-        state = previewPeopleLateLoan.copy(lateLoan = null)
-        rule.waitForIdle()
-        rule.onNodeWithTag("friends_late_loan").assertDoesNotExist()
+        previewPeopleLateLoan.rows.mapNotNull { it.lateBadge }.forEach { badge ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            rule
+                .onNodeWithText(badge, useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertFalse(badge, layouts.single().isLineEllipsized(0))
+        }
     }
 }

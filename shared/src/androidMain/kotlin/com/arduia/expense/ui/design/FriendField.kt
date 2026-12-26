@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -116,18 +117,27 @@ fun ProFriendField(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clip(shape)
-                        .border(BorderStroke(1.dp, colors.lineStrong), shape)
-                        .background(colors.surface)
-                        .proOptionRowPadding()
                         .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                         .testTag("friend-field-input"),
                 textStyle = typography.fieldValue.copy(color = colors.onSurface),
                 cursorBrush = SolidColor(colors.primary),
                 singleLine = true,
                 decorationBox = { inner ->
-                    if (text.isEmpty()) Text(placeholder, style = typography.fieldValue, color = colors.muted)
-                    inner()
+                    // The box is drawn inside the field, so a tap anywhere in it starts typing.
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = dimens.touchTargetMin)
+                                .clip(shape)
+                                .border(BorderStroke(1.dp, colors.lineStrong), shape)
+                                .background(colors.surface)
+                                .proOptionRowPadding(),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (text.isEmpty()) Text(placeholder, style = typography.fieldValue, color = colors.muted)
+                        inner()
+                    }
                 },
             )
             suggestions.forEach { option ->

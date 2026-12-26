@@ -4,7 +4,9 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +28,7 @@ import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.feature.loan.R
 import com.arduia.expense.feature.loan.ui.preview.LOAN_NOTE_MAX
 import com.arduia.expense.feature.loan.ui.preview.LoanAddFormState
+import com.arduia.expense.feature.loan.ui.preview.LoanAddFormStateSaver
 import com.arduia.expense.feature.loan.ui.preview.LoanDetailUiState
 import com.arduia.expense.feature.loan.ui.preview.LoanListUiState
 import com.arduia.expense.feature.loan.ui.preview.LoanRecordUi
@@ -36,7 +39,6 @@ import com.arduia.expense.ui.design.DatePickerScreen
 import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProAlertDialog
-import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.theme.ProArtboard
@@ -90,36 +92,43 @@ fun LoanFlow(
     val rtl = rememberProRtl()
     val scope = rememberCoroutineScope()
 
-    var side by remember { mutableStateOf(LoanSide.Lent) }
-    var selectedRecordId by remember { mutableStateOf(initialSelectedRecordId) }
-    // `side` always started as Lent, so a deep link into an Owe record (Recents/Journal tapping a
-    // Loan-kind row) searched the wrong list in detailStateFor and rendered a blank detail. Once
-    // the target record's real side is known — lentState/oweState load asynchronously — snap
-    // `side` to it, once, without fighting the user's own tab taps afterward.
-    var hasAppliedInitialSide by rememberSaveable { mutableStateOf(false) }
+    var selectedRecordId by rememberSaveable { mutableStateOf(initialSelectedRecordId) }
+    // Null until the loans are read or a side is picked. Working it out while drawing keeps the wrong
+    // side from showing first; keeping it then stops the side from changing when a loan is settled.
+    var pickedSide by rememberSaveable { mutableStateOf<LoanSide?>(null) }
+    val side = pickedSide ?: openingSide(initialSelectedRecordId, lentState, oweState)
     LaunchedEffect(initialSelectedRecordId, lentState, oweState) {
-        if (hasAppliedInitialSide || initialSelectedRecordId == null) return@LaunchedEffect
-        val isOwe = (oweState.active + oweState.settled).any { it.id == initialSelectedRecordId }
-        val isLent = (lentState.active + lentState.settled).any { it.id == initialSelectedRecordId }
-        if (isOwe || isLent) {
-            side = if (isOwe) LoanSide.Owe else LoanSide.Lent
-            hasAppliedInitialSide = true
-        }
+        val isRead = !lentState.isLoading && !oweState.isLoading
+        val isFound = initialSelectedRecordId?.let { lentState.holds(it) || oweState.holds(it) } ?: true
+        if (pickedSide == null && isRead && isFound) pickedSide = side
     }
-    var showAdd by remember { mutableStateOf(startWithAdd) }
+    var showForm by rememberSaveable { mutableStateOf(startWithAdd) }
     // Until a loan is saved, closing the form that opened the screen also leaves the screen.
-    var leavesWithForm by remember { mutableStateOf(startWithAdd) }
-    var addForm by remember { mutableStateOf(LoanAddFormState()) }
-    var showDuePicker by remember { mutableStateOf(false) }
+    var leavesWithForm by rememberSaveable { mutableStateOf(startWithAdd) }
+    var addForm by rememberSaveable(stateSaver = LoanAddFormStateSaver) { mutableStateOf(LoanAddFormState()) }
+    var showDuePicker by rememberSaveable { mutableStateOf(false) }
     var conflictPerson by remember { mutableStateOf<String?>(null) }
-    var pickedFriendId by remember { mutableStateOf<String?>(null) }
-    var pickedNew by remember { mutableStateOf(false) }
-    var samePersonAnswer by remember { mutableStateOf<Triple<String, String, Boolean>?>(null) }
+    var pickedFriendId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pickedNew by rememberSaveable { mutableStateOf(false) }
+    var samePersonAnswer by rememberSaveable { mutableStateOf<Triple<String, String, Boolean>?>(null) }
     var deleteTarget by remember { mutableStateOf<LoanRecordUi?>(null) }
+    // The side whose first loan was just saved: it is not called empty while that loan is on its way.
+    var savedSide by remember { mutableStateOf<LoanSide?>(null) }
+    val listScroll = rememberScrollState()
 
     val listState = if (side == LoanSide.Lent) lentState else oweState
+    LaunchedEffect(listState) {
+        if (savedSide == side && !listState.hasNone) savedSide = null
+    }
+
+    fun closeForm() {
+        // Leaving with the form keeps it drawn, so the list never shows while the screen closes.
+        if (leavesWithForm) onDismiss() else showForm = false
+    }
 
     fun commitRecord() {
+        // The form can still be tapped while it slides away: a second tap must not save again.
+        if (!showForm) return
         val editingId = addForm.editingId
         val note = addForm.note.trim()
         if (editingId != null) {
@@ -141,8 +150,9 @@ fun LoanFlow(
                 addForm.recordAsTransaction,
             )
         }
-        side = addForm.side
-        showAdd = false
+        if (editingId == null) savedSide = addForm.side
+        pickedSide = addForm.side
+        showForm = false
         leavesWithForm = false
     }
 
@@ -153,26 +163,63 @@ fun LoanFlow(
                 .background(colors.paper),
     ) {
         AnimatedContent(
-            targetState = selectedRecordId,
+            targetState = LoanStep(selectedRecordId, showForm),
             transitionSpec = {
                 motion.stepTransition(
-                    fromIndex = if (initialState == null) 0 else 1,
-                    toIndex = if (targetState == null) 0 else 1,
+                    fromIndex = initialState.index,
+                    toIndex = targetState.index,
                     reduceMotion = reduceMotion,
                     rtl = rtl,
                 )
             },
             label = "loanStep",
-        ) { recordId ->
-            if (recordId == null) {
+        ) { step ->
+            val recordId = step.recordId
+            if (step.isForm) {
+                LoanFormStep(
+                    form = addForm,
+                    onFormChange = { change -> addForm = addForm.change() },
+                    friends = friends,
+                    recentFriendKeys = recentFriendKeys,
+                    pick = LoanFriendPick(pickedFriendId, pickedNew),
+                    onPick = {
+                        pickedFriendId = it.friendId
+                        pickedNew = it.isNew
+                    },
+                    samePersonAnswer = samePersonAnswer,
+                    findSimilarPerson = findSimilarPerson,
+                    onAnswerSamePerson = { typed, existing, same ->
+                        samePersonAnswer = Triple(typed, existing, same)
+                        onAnswerSamePerson(typed, existing, same)
+                    },
+                    onPickDue = { showDuePicker = true },
+                    onBack = ::closeForm,
+                    onSave = {
+                        val person = addForm.person.trim()
+                        if (addForm.editingId != null) {
+                            // Editing an already-committed record isn't a new conflict to warn about.
+                            commitRecord()
+                        } else {
+                            scope.launch {
+                                if (person.isNotBlank() && onCheckConflict(person, addForm.side)) {
+                                    if (showForm) conflictPerson = person
+                                } else {
+                                    commitRecord()
+                                }
+                            }
+                        }
+                    },
+                )
+            } else if (recordId == null) {
                 LoanListScreen(
-                    state = listState,
-                    onSideSelected = { side = it },
+                    state = if (savedSide == side && listState.hasNone) listState.copy(isLoading = true) else listState,
+                    scrollState = listScroll,
+                    onSideSelected = { pickedSide = it },
                     onAddRecord = {
                         addForm = LoanAddFormState(side = side)
                         pickedFriendId = null
                         pickedNew = false
-                        showAdd = true
+                        showForm = true
                     },
                     onRecordClick = { id ->
                         val record = listState.settled.firstOrNull { it.id == id }
@@ -228,6 +275,7 @@ fun LoanFlow(
                                         } else {
                                             String.format(java.util.Locale.US, "%.2f", record.amountCents / 100.0)
                                         },
+                                    dateLabel = record.recordedLabel(),
                                     dueLabel = record.dueEpochMillis?.let { PlatformDateFormatter.shortDateLabel(it) },
                                     editingId = record.id,
                                     dueEpochMillis = record.dueEpochMillis,
@@ -237,7 +285,7 @@ fun LoanFlow(
                             val key = PersonKey.of(record.name)
                             pickedFriendId = friends.firstOrNull { it.key == key }?.id
                             pickedNew = false
-                            showAdd = true
+                            showForm = true
                         }
                     },
                     onMarkSettled = {
@@ -246,85 +294,6 @@ fun LoanFlow(
                     },
                 )
             }
-        }
-
-        ProBottomSheetHost(
-            visible = showAdd,
-            title =
-                stringResource(
-                    if (addForm.editingId != null) R.string.loan_edit_record else R.string.loan_new_record,
-                ),
-            onClose = {
-                showAdd = false
-                if (leavesWithForm) onDismiss()
-            },
-            // Person, amount, date, due date, note, and the record-as-transaction toggle already
-            // fill almost the whole default cap (see LoanScreenshotTest.loan_add) — fullHeight
-            // gives it the same room as Shared Cost's custom split sheet instead of leaving no
-            // slack before the keyboard forces the whole form into a scroll.
-            fullHeight = true,
-        ) {
-            val typed = addForm.person.trim()
-            val answered = samePersonAnswer?.takeIf { it.first == typed }
-            val similar =
-                if (addForm.editingId == null && typed.isNotEmpty()) {
-                    answered?.second ?: findSimilarPerson(typed)
-                } else {
-                    null
-                }
-            val picked = friends.firstOrNull { it.id == pickedFriendId }
-            val matches = FriendMatcher.suggest(addForm.person, friends, recentFriendKeys)
-            val friendField =
-                LoanFriendFieldState(
-                    suggestions = matches.friends.map { it.toOption() },
-                    addNewName = typed.takeIf { matches.canAddNew },
-                    selected = picked?.toOption(),
-                    selectedIsNew = pickedNew,
-                    onPick = {
-                        pickedFriendId = it.id
-                        pickedNew = false
-                        addForm = addForm.copy(person = it.name)
-                    },
-                    onAddNew = { pickedNew = true },
-                    onClear = {
-                        pickedFriendId = null
-                        pickedNew = false
-                    },
-                )
-            LoanAddSheetContent(
-                friendField = friendField,
-                similarPerson = if (picked != null || pickedNew) null else similar,
-                samePersonAnswer = answered?.third,
-                onSamePersonAnswer = { same ->
-                    similar?.let {
-                        samePersonAnswer = Triple(typed, it, same)
-                        onAnswerSamePerson(typed, it, same)
-                    }
-                },
-                form = addForm,
-                onSideSelected = { addForm = addForm.copy(side = it) },
-                onPersonChange = { addForm = addForm.copy(person = it) },
-                onAmountChange = { addForm = addForm.copy(amountRaw = it) },
-                onPickDate = {},
-                onPickDue = { showDuePicker = true },
-                onNoteChange = { addForm = addForm.copy(note = it.take(LOAN_NOTE_MAX)) },
-                onRecordAsTransactionChange = { addForm = addForm.copy(recordAsTransaction = it) },
-                onSave = {
-                    val person = addForm.person.trim()
-                    if (addForm.editingId != null) {
-                        // Editing an already-committed record isn't a new conflict to warn about.
-                        commitRecord()
-                    } else {
-                        scope.launch {
-                            if (person.isNotBlank() && onCheckConflict(person, addForm.side)) {
-                                conflictPerson = person
-                            } else {
-                                commitRecord()
-                            }
-                        }
-                    }
-                },
-            )
         }
 
         DatePickerScreen(
@@ -385,6 +354,104 @@ fun LoanFlow(
     }
 }
 
+/** What the flow shows: the form lies over a loan (edit) or the list (new). */
+@Immutable
+private data class LoanStep(
+    val recordId: String?,
+    val isForm: Boolean,
+) {
+    val index: Int get() =
+        if (isForm) {
+            2
+        } else if (recordId != null) {
+            1
+        } else {
+            0
+        }
+}
+
+@Immutable
+private data class LoanFriendPick(
+    val friendId: String?,
+    val isNew: Boolean,
+)
+
+private fun LoanListUiState.holds(id: String): Boolean = (active + settled).any { it.id == id }
+
+private fun LoanRecordUi.recordedLabel(): String =
+    if (recordedAtEpochMillis > 0L) PlatformDateFormatter.shortDateLabel(recordedAtEpochMillis) else ""
+
+/** The opened loan's own side, else the only side with open loans (REQ-LOAN-1 R13). */
+private fun openingSide(
+    openedId: String?,
+    lent: LoanListUiState,
+    owe: LoanListUiState,
+): LoanSide =
+    when {
+        openedId != null && owe.holds(openedId) -> LoanSide.Owe
+        openedId != null && lent.holds(openedId) -> LoanSide.Lent
+        lent.active.isEmpty() && owe.active.isNotEmpty() -> LoanSide.Owe
+        else -> LoanSide.Lent
+    }
+
+@Composable
+private fun LoanFormStep(
+    form: LoanAddFormState,
+    onFormChange: (LoanAddFormState.() -> LoanAddFormState) -> Unit,
+    friends: List<Friend>,
+    recentFriendKeys: List<String>,
+    pick: LoanFriendPick,
+    onPick: (LoanFriendPick) -> Unit,
+    samePersonAnswer: Triple<String, String, Boolean>?,
+    findSimilarPerson: (typed: String) -> String?,
+    onAnswerSamePerson: (typed: String, existing: String, same: Boolean) -> Unit,
+    onPickDue: () -> Unit,
+    onBack: () -> Unit,
+    onSave: () -> Unit,
+) {
+    val typed = form.person.trim()
+    val answered = samePersonAnswer?.takeIf { it.first == typed }
+    val picked = friends.firstOrNull { it.id == pick.friendId }
+    val isLooseName = typed.isNotEmpty() && picked == null && !pick.isNew
+    val similar =
+        if (form.editingId == null && isLooseName) {
+            answered?.second ?: findSimilarPerson(typed)
+        } else {
+            null
+        }
+    val matches = FriendMatcher.suggest(form.person, friends, recentFriendKeys)
+    LoanFormScreen(
+        form = form,
+        similarPerson = similar,
+        samePersonAnswer = answered?.third,
+        friendField =
+            LoanFriendFieldState(
+                suggestions = matches.friends.map { it.toOption() },
+                addNewName = typed.takeIf { matches.canAddNew },
+                selected = picked?.toOption(),
+                selectedIsNew = pick.isNew,
+                onPick = {
+                    onPick(LoanFriendPick(it.id, isNew = false))
+                    onFormChange { copy(person = it.name) }
+                },
+                onAddNew = { onPick(pick.copy(isNew = true)) },
+                onClear = { onPick(LoanFriendPick(null, isNew = false)) },
+            ),
+        actions =
+            LoanFormActions(
+                onBack = onBack,
+                onSideSelected = { onFormChange { copy(side = it) } },
+                onPersonChange = { onFormChange { copy(person = it) } },
+                onAmountChange = { onFormChange { copy(amountRaw = it) } },
+                onPickDue = onPickDue,
+                onNoteChange = { onFormChange { copy(note = it.take(LOAN_NOTE_MAX)) } },
+                onRecordAsTransactionChange = { onFormChange { copy(recordAsTransaction = it) } },
+                onSave = onSave,
+                onSamePersonAnswer = { same -> similar?.let { onAnswerSamePerson(typed, it, same) } },
+            ),
+    )
+}
+
 @Composable
 private fun conflictBody(
     person: String,
@@ -435,12 +502,7 @@ private fun detailStateFor(
         side = side,
         name = record?.name.orEmpty(),
         amountLabel = record?.amountLabel.orEmpty(),
-        dateRecordedLabel =
-            record
-                ?.recordedAtEpochMillis
-                ?.takeIf { it > 0L }
-                ?.let { PlatformDateFormatter.shortDateLabel(it) }
-                .orEmpty(),
+        dateRecordedLabel = record?.recordedLabel().orEmpty(),
         dueLabel = record?.dueEpochMillis?.let { PlatformDateFormatter.shortDateLabel(it) } ?: "No due date",
         statusLabel = if (record?.settled == true) "Settled" else "Active",
         settled = record?.settled ?: false,
@@ -458,6 +520,19 @@ private fun detailStateFor(
 private fun LoanFlowPreview() {
     ProExpenseTheme {
         LoanFlow(onDismiss = {})
+    }
+}
+
+@Preview(
+    name = "Loan flow — form opened from Home",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun LoanFlowFormPreview() {
+    ProExpenseTheme {
+        LoanFlow(onDismiss = {}, startWithAdd = true)
     }
 }
 

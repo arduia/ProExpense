@@ -40,6 +40,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
+import com.arduia.expense.ui.theme.tabTransition
 
 /** The page, the lists behind its figures and the Choose dates sheet, as one place with one way back. */
 @Composable
@@ -54,7 +55,7 @@ fun ReportsFlow(
     var isChoosing by rememberSaveable { mutableStateOf(false) }
     val onEvent: (ReportEvent) -> Unit = { event ->
         when (event) {
-            ReportEvent.Back -> if (!holder.stepBack()) links.onBack()
+            ReportEvent.Back -> holder.backOr(links.onBack)
             ReportEvent.ChooseDates -> isChoosing = state.page != null
             ReportEvent.Download -> state.page?.let { download.open(it.report.period) }
             ReportEvent.StopPreparing -> holder.stopPreparingOr(links.onBack)
@@ -119,6 +120,11 @@ private fun ReportDownloadHolder.on(
     }
 }
 
+/** Without a page there is nothing inside to leave, even when a list was restored. */
+private fun ReportsStateHolder.backOr(leave: () -> Unit) {
+    if (state.value.page == null || !stepBack()) leave()
+}
+
 /** Cancel on the loading overlay: back to the dates before, or out of Reports when there are none yet. */
 private fun ReportsStateHolder.stopPreparingOr(leave: () -> Unit) {
     if (!stopPreparing()) leave()
@@ -179,26 +185,58 @@ fun ReportsFlowContent(
     modifier: Modifier = Modifier,
 ) {
     val motion = ProExpenseTheme.motion
+    val page = state.page
+    Box(modifier.fillMaxSize()) {
+        // The whole page takes the loading state's place at once; the one leaving keeps its own content.
+        AnimatedContent(
+            targetState = state.isOpening,
+            transitionSpec = { motion.tabTransition() },
+            label = "reportsOpening",
+        ) { isOpening ->
+            val own = rememberOwn(state) { it.isOpening == isOpening }
+            if (isOpening) ReportsLoading(own.opening, onEvent) else ReportsSteps(own, setup, onEvent)
+        }
+        if (page != null) ChooseDatesHost(page, setup, isChoosing, onChosen)
+        PreparingOverlay(state, setup) { onEvent(ReportEvent.StopPreparing) }
+    }
+}
+
+private val ReportsUiState.isOpening get() = page == null && isLoading
+
+/** The newest [state] that [isOwn], so content on its way out does not change. */
+@Composable
+private fun rememberOwn(
+    state: ReportsUiState,
+    isOwn: (ReportsUiState) -> Boolean,
+): ReportsUiState {
+    val last = remember { arrayOf(state) }
+    if (isOwn(state)) last[0] = state
+    return last[0]
+}
+
+/** The page and the lists behind its figures. */
+@Composable
+private fun ReportsSteps(
+    state: ReportsUiState,
+    setup: ReportsPageSetup,
+    onEvent: (ReportEvent) -> Unit,
+) {
+    val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
     val rtl = rememberProRtl()
     val scroll = rememberScrollState()
     val page = state.page
-    val shown = if (page == null) null else state.figure
-    Box(modifier.fillMaxSize()) {
-        AnimatedContent(
-            targetState = shown,
-            transitionSpec = { motion.stepTransition(initialState.depth, targetState.depth, reduceMotion, rtl) },
-            label = "reportsStep",
-        ) { figure ->
-            if (figure == null || page == null) {
-                ReportsPageContent(state, setup, onEvent, scroll = scroll)
-            } else {
-                val words = rememberReportWords(page.report.today, page.report.homeCurrency, setup.categories)
-                ReportEntriesScreen(figure, page.report, words, onEvent)
-            }
+    AnimatedContent(
+        targetState = if (page == null) null else state.figure,
+        transitionSpec = { motion.stepTransition(initialState.depth, targetState.depth, reduceMotion, rtl) },
+        label = "reportsStep",
+    ) { figure ->
+        if (figure == null || page == null) {
+            ReportsPageContent(state, setup, onEvent, scroll = scroll)
+        } else {
+            val words = rememberReportWords(page.report.today, page.report.homeCurrency, setup.categories)
+            ReportEntriesScreen(figure, page.report, words, onEvent)
         }
-        if (page != null) ChooseDatesHost(page, setup, isChoosing, onChosen)
-        PreparingOverlay(state, setup) { onEvent(ReportEvent.StopPreparing) }
     }
 }
 
@@ -270,7 +308,7 @@ private fun ReportsFlowDatesPreview() = FlowPreview(ReportSample.state(), isChoo
 @Composable
 private fun ReportsFlowOpeningPreview() {
     val dates = PreparingDates(ReportChip.ThisMonth)
-    FlowPreview(ReportsUiState(isLoading = true, preparing = dates))
+    FlowPreview(ReportsUiState(isLoading = true, opening = dates))
 }
 
 @Preview(name = "Reports flow — other dates being prepared", widthDp = 360, heightDp = 1040)

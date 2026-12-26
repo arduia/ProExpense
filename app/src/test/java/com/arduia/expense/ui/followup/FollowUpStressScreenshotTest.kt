@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -12,8 +11,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
-import com.arduia.expense.feature.loan.ui.LoanAddSheetContent
+import com.arduia.expense.feature.loan.ui.LoanFormActions
+import com.arduia.expense.feature.loan.ui.LoanFormScreen
 import com.arduia.expense.feature.loan.ui.people.SettleUi
 import com.arduia.expense.feature.loan.ui.people.SettleUpSheet
 import com.arduia.expense.feature.loan.ui.preview.previewLoanAddLent
@@ -71,19 +70,11 @@ class FollowUpStressScreenshotTest {
 
     @Composable
     private fun Prompt() =
-        LoanAddSheetContent(
+        LoanFormScreen(
             form = previewLoanAddLent.copy(person = "Dewi A."),
             similarPerson = "Dewi",
             samePersonAnswer = null,
-            onSideSelected = {},
-            onPersonChange = {},
-            onAmountChange = {},
-            onPickDate = {},
-            onPickDue = {},
-            onNoteChange = {},
-            onRecordAsTransactionChange = {},
-            onSave = {},
-            modifier = Modifier.padding(16.dp),
+            actions = LoanFormActions(),
         )
 
     @Composable

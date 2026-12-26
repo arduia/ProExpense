@@ -69,6 +69,34 @@ correct side so the user never has to manually pick the type when adding.
 
 * Active records are on top (colored by type) and Settled records are below (greyed).
 
+### Scenario 3 — Nothing on this side
+
+**Given**
+
+* The loans are read and this side has none.
+
+**When**
+
+* I view it.
+
+**Then**
+
+* It says nothing is owed and offers **New loan**. Before the loans are read, nothing is said.
+
+### Scenario 4 — Opens where the loans are
+
+**Given**
+
+* I have open loans I owe and none I lent.
+
+**When**
+
+* Loans opens.
+
+**Then**
+
+* **I Owe** is shown first; the side I pick afterwards stays.
+
 ### Scenario — Same person on the loan form (REQ-PRD-2 R5)
 
 **Given**

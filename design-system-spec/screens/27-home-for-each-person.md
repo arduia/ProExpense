@@ -2,6 +2,7 @@
 
 > Technical design: TD-HOME-5. The approved mockups are the images below.
 > **Amendment (REQ-HOME-4 R23):** the fourth shortcut is **Friends** with the people icon, in place of Plans, which is in the bottom bar. The images below still show Plans there; the Roborazzi baselines show the current shortcut.
+> **Amendment (REQ-UI-6 R2, R3):** This week stands before Today, the main card opens on My month, and the main card choice has two values, My month and Current plan (Automatic is gone). Images of other states were drawn before this; the Roborazzi baselines show the current order and choice.
 > This replaces the layout in `03-home.md` and the sheet in `03a-home-quick-access-customize.md`.
 
 ## States
@@ -13,6 +14,7 @@
 | Home · month without a budget | no budget (R9) | ![](../screenshots/screens/27-home-nobudget-light.png) | ![](../screenshots/screens/27-home-nobudget-dark.png) | `HomeForEachPersonScreenshotTest.no_budget` |
 | Home · trip | running trip showing (R5) | ![](../screenshots/screens/27-home-trip-light.png) | ![](../screenshots/screens/27-home-trip-dark.png) | `HomeForEachPersonScreenshotTest.trip` |
 | Home · trip (with a limit) | running trip showing (R5) | ![](../screenshots/screens/27-card-trip-limit-light.png) | ![](../screenshots/screens/27-card-trip-limit-dark.png) | `HomeForEachPersonScreenshotTest.trip_limit` |
+| Home · my month while a trip runs | a plan runs and My month is the setting (REQ-UI-6 R2, R3) | ![](../screenshots/screens/27-home-month-trip-light.png) | ![](../screenshots/screens/27-home-month-trip-dark.png) | `HomeForEachPersonScreenshotTest.my_month_while_a_trip_runs` |
 | Home · event | running event showing (R6) | ![](../screenshots/screens/27-home-event-light.png) | ![](../screenshots/screens/27-home-event-dark.png) | `HomeForEachPersonScreenshotTest.event` |
 | Home · event (two plans) | running event showing (R6) | ![](../screenshots/screens/27-card-two-plans-light.png) | ![](../screenshots/screens/27-card-two-plans-dark.png) | `HomeForEachPersonScreenshotTest.two_plans` |
 | Home · group cost | running group cost showing (R6) | ![](../screenshots/screens/27-home-group-light.png) | ![](../screenshots/screens/27-home-group-dark.png) | `HomeForEachPersonScreenshotTest.group` |
@@ -28,16 +30,14 @@
 | Card · over budget | spent > budget (R12) | ![](../screenshots/screens/27-card-over-light.png) | ![](../screenshots/screens/27-card-over-dark.png) | `HomeForEachPersonScreenshotTest.card_over` |
 | Card · last day | no day left after today (R11) | ![](../screenshots/screens/27-card-last-day-light.png) | ![](../screenshots/screens/27-card-last-day-dark.png) | `HomeForEachPersonScreenshotTest.card_last_day` |
 | Card · cannot read | reading the month failed (R28) | ![](../screenshots/screens/27-card-error-light.png) | ![](../screenshots/screens/27-card-error-dark.png) | `HomeForEachPersonScreenshotTest.card_error` |
-| Loan sheet | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-light.png) | ![](../screenshots/screens/27-sheet-debt-dark.png) | `MoneySheetScreenshotTest.loan` |
-| Loan sheet (both ways) | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-both-light.png) | ![](../screenshots/screens/27-sheet-debt-both-dark.png) | `MoneySheetScreenshotTest.loan_both_ways` |
-| Loan sheet · empty | loaded, no open loan (R25) | ![](../screenshots/screens/27-sheet-debt-empty-light.png) | ![](../screenshots/screens/27-sheet-debt-empty-dark.png) | `MoneySheetScreenshotTest.loan_empty` |
 | Customize Home | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-light.png) | ![](../screenshots/screens/27-customize-dark.png) | `CustomizeHomeScreenshotTest.customize` |
+| Customize Home (Current plan chosen) | the card opens on the running plan (REQ-UI-6 R4) | ![](../screenshots/screens/27-customize-plan-light.png) | ![](../screenshots/screens/27-customize-plan-dark.png) | `CustomizeHomeScreenshotTest.customize_plan` |
 | Customize Home (changed) | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-changed-light.png) | ![](../screenshots/screens/27-customize-changed-dark.png) | `CustomizeHomeScreenshotTest.customize_changed` |
 | Customize Home (reset question) | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-reset-light.png) | ![](../screenshots/screens/27-customize-reset-dark.png) | `CustomizeHomeScreenshotTest.customize_reset` |
 | Quick access | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-light.png) | ![](../screenshots/screens/27-quickaccess-dark.png) | `CustomizeHomeScreenshotTest.quick_access` |
 | Quick access (fifth tapped) | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-full-light.png) | ![](../screenshots/screens/27-quickaccess-full-dark.png) | `CustomizeHomeScreenshotTest.quick_access_full` |
 | Quick access (one left) | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-one-light.png) | ![](../screenshots/screens/27-quickaccess-one-dark.png) | `CustomizeHomeScreenshotTest.quick_access_one_left` |
-| Friends · late loan | a loan is due or 30 days old (R26) | ![](../screenshots/screens/27-friends-loan-light.png) | ![](../screenshots/screens/27-friends-loan-dark.png) | `PeopleScreenshotTest.people_late_loan` |
+| Friends · late loan | friends with a loan that is due or 30 days old have a badge by the name (R26, A4; images are of the build, no mockup was drawn) | ![](../screenshots/screens/27-friends-loan-light.png) | ![](../screenshots/screens/27-friends-loan-dark.png) | `PeopleScreenshotTest.people_late_loan` |
 
 ## Composition
 
@@ -56,11 +56,10 @@
 | Today | `TransactionRow` in one card |
 | This week | `HomeWeekCard` without the pace line and "Why?" |
 | Customize Home link | `ProTextAction`, centred; shown once the sections have loaded |
-| Sheets | `ProBottomSheetHost` with **See all** as `headerAction`; `ProAvatar` rows; `ProButton` |
 | Customize screens | `ProFlatHeader`; `ProSelectRow` (extracted from the current sheet): check or plus · badge · title and line · Edit · handle |
-| Main card choice | `FilterChip` × 3, blue when chosen (`ProChoicePill` is a drop-down) |
+| Main card choice | `FilterChip` × 2, blue when chosen (`ProChoicePill` is a drop-down) |
 | Reset question | `ProAlertDialog`: Keep mine, Reset |
-| Friends reminder | `ProAlertBanner` (warn) with Remind, moved from the Home Friends card |
+| Friends late badge | `ProInfoPill` (Warning) beside the name, under it when the row is too narrow; not tappable, read with the row |
 
 ## Behaviour
 
@@ -69,8 +68,8 @@
 - A label switch changes the card only. If the chosen plan stops running, the card follows the setting again.
 - Holding any shortcut opens Customize Home with a haptic; TalkBack offers "Customize Home" as an action on each.
 - Drag starts from the handle at once, or by holding the row. TalkBack: Move up, Move down, Move to top.
-- Nothing on this screen or its sheets draws while the app is locked; a sheet closes on lock.
-- Every column can grow; the page, sheets and both Customize screens scroll.
+- Nothing on this screen draws while the app is locked. **Loans** and **Split** open their screens, with no sheet (REQ-HOME-4 A2, A3).
+- Every column can grow; the page and both Customize screens scroll.
 
 ## Tokens
 
@@ -81,7 +80,6 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
 | Area | When the content outgrows the space |
 |------|-------------------------------------|
 | Home, Customize Home, Quick access, Friends | the page scrolls; the last item clears the bottom bar |
-| Sheets | height is capped; the total, people and button scroll together |
 | Three budget figures | when one does not fit a third of the width, all go one per line, name left and amount right |
 | Shortcuts | when one name does not fit a quarter of the width, all go two per row; names are never cut |
 | Card labels | one line, at most 200dp, then "…"; labels that do not fit scroll with a faded edge |
@@ -90,19 +88,24 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
 
 | Variant | Images |
 |---------|--------|
-| 360×640 | ![](../screenshots/screens/27-customize-compact.png) ![](../screenshots/screens/27-home-budget-compact.png) ![](../screenshots/screens/27-home-first-compact.png) ![](../screenshots/screens/27-home-trip-compact.png) ![](../screenshots/screens/27-home-wide-compact.png) ![](../screenshots/screens/27-quickaccess-compact.png) ![](../screenshots/screens/27-sheet-debt-both-compact.png) ![](../screenshots/screens/27-sheet-debt-compact.png) |
-| Landscape, expanded | ![](../screenshots/screens/27-customize-landscape.png) ![](../screenshots/screens/27-customize-reset-landscape.png) ![](../screenshots/screens/27-home-budget-expanded.png) ![](../screenshots/screens/27-home-budget-landscape.png) ![](../screenshots/screens/27-home-first-landscape.png) ![](../screenshots/screens/27-sheet-debt-landscape.png) |
-| Text 130% and 200% | ![](../screenshots/screens/27-customize-font130.png) ![](../screenshots/screens/27-customize-font200.png) ![](../screenshots/screens/27-customize-reset-font200.png) ![](../screenshots/screens/27-friends-loan-font200.png) ![](../screenshots/screens/27-home-budget-font130.png) ![](../screenshots/screens/27-quickaccess-font200.png) ![](../screenshots/screens/27-sheet-debt-font200.png) |
-| Longest content | ![](../screenshots/screens/27-friends-loan-long.png) ![](../screenshots/screens/27-home-budget-long.png) ![](../screenshots/screens/27-home-trip-long.png) ![](../screenshots/screens/27-sheet-debt-long.png) |
+| 360×640 | ![](../screenshots/screens/27-customize-compact.png) ![](../screenshots/screens/27-home-budget-compact.png) ![](../screenshots/screens/27-home-first-compact.png) ![](../screenshots/screens/27-home-trip-compact.png) ![](../screenshots/screens/27-home-wide-compact.png) ![](../screenshots/screens/27-quickaccess-compact.png) |
+| Landscape, expanded | ![](../screenshots/screens/27-customize-landscape.png) ![](../screenshots/screens/27-customize-reset-landscape.png) ![](../screenshots/screens/27-home-budget-expanded.png) ![](../screenshots/screens/27-home-budget-landscape.png) ![](../screenshots/screens/27-home-first-landscape.png) |
+| Text 130% and 200% | ![](../screenshots/screens/27-customize-font130.png) ![](../screenshots/screens/27-customize-font200.png) ![](../screenshots/screens/27-customize-reset-font200.png) ![](../screenshots/screens/27-friends-loan-font200.png) ![](../screenshots/screens/27-home-budget-font130.png) ![](../screenshots/screens/27-quickaccess-font200.png) |
+| Longest content | ![](../screenshots/screens/27-friends-loan-compact.png) ![](../screenshots/screens/27-home-budget-long.png) ![](../screenshots/screens/27-home-trip-long.png) |
 
 ## Annotations
 
-![](../screenshots/screens/27-customize-changed-annotated.png) ![](../screenshots/screens/27-home-budget-annotated.png) ![](../screenshots/screens/27-home-trip-annotated.png) ![](../screenshots/screens/27-quickaccess-full-annotated.png) ![](../screenshots/screens/27-sheet-debt-annotated.png)
+![](../screenshots/screens/27-customize-changed-annotated.png) ![](../screenshots/screens/27-home-budget-annotated.png) ![](../screenshots/screens/27-home-trip-annotated.png) ![](../screenshots/screens/27-quickaccess-full-annotated.png)
 
 ### Home
 
+![](../screenshots/screens/27-home-month-trip-annotated.png)
+
+- **① Card labels** (rule · REQ-UI-6 R3, C3–C5): When a plan starts running → its label joins, and the card stays on My month unless Current plan is the setting. When the app starts again → the card opens on the setting.
+- **② This week** (rule · REQ-UI-6 R2, C1, C2): When Home's order was never changed, or still is the old standard one → This week stands before Today after the update. When the person ordered the sections → their order stays.
+
 1. **Main card figure** (rule, state · R10–R12, R27, C1–C9): When any of expenses, budget, bills, plans or rates is not loaded → the placeholder stays. When a bill is logged → the old figures stay until the bill has moved from Bills to Spent. When the day changes while Home is open → everything is worked out again.
-2. **Shortcuts** (behaviour · R22, R23, R25): When held → Customize Home, with a haptic. When Split is tapped → a new split opens on its total, with no sheet; back returns to Home. When Loan has a late loan → an orange dot, read out as "Loans, one is late". When the Loan sheet opens → the dot clears.
+2. **Shortcuts** (behaviour · R22, R23, R25): When held → Customize Home, with a haptic. When Split is tapped → a new split opens on its total, with no sheet; back returns to Home. When Loan has a late loan → an orange dot, read out as "Loans, one is late". When Loans is tapped → the Loans screen opens and the dot clears.
 3. **Log** (state · R17): When saved → the bill leaves the list and the card counts it as spent. When Add is closed without saving → nothing changes. When skipped → Undo, as today.
 4. **Voice and photo** (edge case · R18): When the phone cannot do it → the section is absent. When it can but is off → one Turn on row. When only one of the two works → only that row.
 
@@ -110,12 +113,6 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
 
 1. **Labels** (behaviour · R1–R3): When tapped → only the card changes. When the plan ends, is closed or deleted → the card follows the setting. When the app starts again → the choice is forgotten.
 2. **Add button** (rule · R7): When tapped → Add opens with the plan and the currency of its latest expense, or the plan's currency. "in IDR" shows only when it differs from the plan's currency.
-
-### Sheets
-
-1. **Total** (rule · R25): When amounts are in several currencies → the home currency is large, others follow in the line below; they are never added. When loading → placeholder, never "None". When the app locks → the sheet closes.
-2. **Person** (rule · R25): When someone owes and is owed → one row each way. Rows are ordered by the oldest open item. When tapped → the sheet closes, the person opens, and back returns to Home.
-3. **Button** (behaviour · R25): When tapped → a new loan opens; closing it returns to Home.
 
 ### Customize Home
 

@@ -35,6 +35,20 @@
 | Google · copy from a newer app | this version cannot read the copy | REQ-ONB-2 R23 | ![Google · copy from a newer app · light](../screenshots/screens/more-profile-google-newer-light.png) | ![Google · copy from a newer app · dark](../screenshots/screens/more-profile-google-newer-dark.png) | `MoreProfileScreenshotTest.google_newer` `MoreProfileScreenshotTest.google_newer_dark` |
 | Google · remove | "Remove Google account" was tapped | REQ-ONB-2 R14 | ![Google · remove · light](../screenshots/screens/more-profile-google-remove-light.png) | ![Google · remove · dark](../screenshots/screens/more-profile-google-remove-dark.png) | `MoreProfileScreenshotTest.google_remove` `MoreProfileScreenshotTest.google_remove_dark` |
 
+### Monthly budget (REQ-UI-6 R8–R10)
+
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| Saved amount | a budget is saved; the first step | ![](../screenshots/screens/13-budget-view-light.png) | ![](../screenshots/screens/13-budget-view-dark.png) | `BudgetScreenshotTest.budget_view` |
+| Edit budget | Edit budget was tapped | ![](../screenshots/screens/13-budget-edit-light.png) | ![](../screenshots/screens/13-budget-edit-dark.png) | `BudgetScreenshotTest.budget_edit` |
+| Edit budget · zero | the typed amount is zero; Save disabled | ![](../screenshots/screens/13-budget-zero-light.png) | ![](../screenshots/screens/13-budget-zero-dark.png) | `BudgetScreenshotTest.budget_edit_zero` |
+| Set a budget | no budget is saved, or the switch was turned on | ![](../screenshots/screens/13-budget-first-light.png) | ![](../screenshots/screens/13-budget-first-dark.png) | `BudgetScreenshotTest.budget_first` |
+| Switched off | the switch was turned off on this visit | ![](../screenshots/screens/13-budget-off-light.png) | ![](../screenshots/screens/13-budget-off-dark.png) | `BudgetScreenshotTest.budget_off` |
+| Not read yet | the saved budget is still being read: title only | — | — | `BudgetScreenshotTest.budget_reading` |
+| Stress · 360×640, 200% text: the step scrolls | large text, small phone | ![](../screenshots/screens/13-budget-edit-font200.png) |  | `BudgetScreenshotTest.budget_edit_compact_font200` |
+| Stress · longest amount, 200% text: digits shrink, never cut | $999,999,999.99 | ![](../screenshots/screens/13-budget-view-long-font200.png) |  | `BudgetScreenshotTest.budget_view_longest_font200` |
+| Stress · short window 844×390: the step scrolls | landscape or split screen | ![](../screenshots/screens/13-budget-edit-landscape.png) |  | `BudgetScreenshotTest.budget_edit_landscape` |
+
 ### More hub
 
 ![More hub](../screenshots/screens/more-hub.png)
@@ -112,6 +126,10 @@ visible); the older `more-hub.png` above predates the row.
 - Data export: separate CSVs (expenses / events / loans / shared_costs) zipped into one file — nothing uploaded.
 - Clear data: selective — user picks what to wipe; each option requires a confirmation dialog; irreversible.
 - Biometric tap while PIN off → “Please enable PIN first to use biometric authentication.”
+
+- Monthly budget: the saved amount first, then **Edit budget** opens the keypad with that amount; Save stays on the
+  screen and shows the new amount. The first budget is typed directly. The switch removes the budget at once.
+  Parts: `AmountDisplay` in a `ProCard`, `ProButton` (SecondaryAccent, pencil), `NumericKeypad`.
 
 ## Component composition · M3 mapping
 
@@ -236,6 +254,22 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
 
 ## Annotations
+
+### Monthly budget (REQ-UI-6)
+
+![](../screenshots/screens/13-budget-view-annotated.png) ![](../screenshots/screens/13-budget-edit-annotated.png)
+
+Saved amount:
+
+- **① Switch** (behaviour, failure · R10, C22, C23): When turned off → the budget is removed at once; if that fails the switch goes back on with a message. When turned on → the keypad opens empty; Back leaves it off.
+- **② Amount** (state · C24): When the budget is still being read → only the title shows, never a zero or a keypad.
+- **③ Edit budget** (behaviour · R8, C12): When tapped → the keypad opens with the saved amount.
+
+Edit budget:
+
+- **① Typed amount** (state · C13, C14): When Android closes the app in between → the typed amount is still there. When Back is tapped → it is dropped and the saved amount shows.
+- **② Save** (rule, failure · R9, C13, C15, C23): When the amount is zero → disabled. When tapped twice → saved once. When it fails → the keypad stays with the amount and a message.
+- **③ Back** (behaviour · C14, C16): When a budget is saved → the saved amount. When this is the first budget → the screen it was opened from.
 
 Notifications row (REQ-NOTIF-1). Markers on `more-hub-notifications-annotated.png`.
 

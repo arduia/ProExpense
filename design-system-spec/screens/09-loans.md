@@ -7,13 +7,36 @@
 
 ## States
 
-The images were drawn when the screen was called Debt; the built screen says Loans.
+The images were drawn when the screen was called Debt; the built screen says Loans. Those older images
+still show the round plus; the header now has **New loan** (REQ-UI-6 R7).
+
+The form was a sheet and is now a screen (REQ-LOAN-1 R12). Its images, and those of an empty side, are taken
+from the built app: the requester asked for the change in words, so no separate mockup was drawn. The v2
+`Debt-Add` images below still show the sheet.
 
 | State | Image | Implementation |
 |---|---|---|
+| I Lent, with New loan (REQ-UI-6) · light | ![](../screenshots/screens/09-loans-light.png) | `LoanScreenshotTest.loan_lent` |
+| I Lent, with New loan (REQ-UI-6) · dark | ![](../screenshots/screens/09-loans-dark.png) | `LoanScreenshotTest.loan_lent_dark` |
+| Stress · 360×640, 130% text | ![](../screenshots/screens/09-loans-compact-font130.png) | `LoanScreenshotTest.loan_lent_compact_font130` |
+| Stress · 360×640, 200% text: only the plus shows | ![](../screenshots/screens/09-loans-font200.png) | `LoanScreenshotTest.loan_lent_font200` |
+| Stress · Burmese, 360×640 | ![](../screenshots/screens/09-loans-burmese.png) | `LoanScreenshotTest.loan_lent_burmese` |
+| Stress · Thai, 360×640 | ![](../screenshots/screens/09-loans-thai.png) | `LoanScreenshotTest.loan_lent_thai` |
 | I Lent | ![](../screenshots/screens/debt-lent.png) | `LoanScreenshotTest.loan_lent` |
 | I Owe | ![](../screenshots/screens/debt-owe.png) | `LoanScreenshotTest.loan_owe` |
-| Add record | ![](../screenshots/screens/debt-add.png) | `LoanScreenshotTest.loan_add` |
+| Nothing on this side · light | ![](../screenshots/screens/09-loans-none-light.png) | `LoanScreenshotTest.loan_none_lent` |
+| Nothing on this side · dark | ![](../screenshots/screens/09-loans-none-dark.png) | `LoanScreenshotTest.loan_none_lent_dark` |
+| Nothing on I Owe | ![](../screenshots/screens/09-loans-none-owe.png) | `LoanScreenshotTest.loan_none_owe` |
+| Nothing · 360×640, 200% text | ![](../screenshots/screens/09-loans-none-font200.png) | `LoanScreenshotTest.loan_none_font200` |
+| New loan · light | ![](../screenshots/screens/09-loan-form-light.png) | `LoanScreenshotTest.loan_form_new` |
+| New loan · dark | ![](../screenshots/screens/09-loan-form-dark.png) | `LoanScreenshotTest.loan_form_new_dark` |
+| New loan · blank, Save off | ![](../screenshots/screens/09-loan-form-blank.png) | `LoanScreenshotTest.loan_form_blank` |
+| Edit · light | ![](../screenshots/screens/09-loan-form-edit-light.png) | `LoanScreenshotTest.loan_form_edit` |
+| Edit · dark | ![](../screenshots/screens/09-loan-form-edit-dark.png) | `LoanScreenshotTest.loan_form_edit_dark` |
+| New loan · 360×640, 130% text | ![](../screenshots/screens/09-loan-form-compact-font130.png) | `LoanScreenshotTest.loan_form_new_compact_font130` |
+| New loan · 360×640, 200% text | ![](../screenshots/screens/09-loan-form-font200.png) | `LoanScreenshotTest.loan_form_new_font200` |
+| New loan · landscape | ![](../screenshots/screens/09-loan-form-landscape.png) | `LoanScreenshotTest.loan_form_new_landscape` |
+| New loan · Burmese | ![](../screenshots/screens/09-loan-form-burmese.png) | `LoanScreenshotTest.loan_form_new_burmese` |
 | Detail · Lent | ![](../screenshots/screens/debt-lent-detail.png) | `LoanScreenshotTest.loan_lent_detail` |
 | Detail · Owe | ![](../screenshots/screens/debt-owe-detail.png) | `LoanScreenshotTest.loan_owe_detail` |
 | Duplicate person | ![](../screenshots/screens/v2/Debt-Conflict-light.png) | `LoanScreenshotTest.edge_loan_conflict` |
@@ -22,7 +45,10 @@ The images were drawn when the screen was called Debt; the built screen says Loa
 
 ## Behavior & interactions
 
-- I Lent / I Owe toggle switches the list view; the “+” in the header opens Add Record pre-set to the current side.
+- I Lent / I Owe toggle switches the list view; **New loan** in the header (`ProHeaderAddButton`, the same button as New split) opens the form pre-set to the current side.
+- The screen opens on the side with open loans when the other has none; a side without loans says so and offers **New loan**, only after the loans are read (REQ-LOAN-1 R13).
+- The form is a full screen with **Save record** always in view. Back, on screen or by gesture, returns to where it was opened from: the list, the loan being edited, or Home for its **Record a loan** shortcut. Turning the phone keeps what was typed.
+- When editing, the header names the side and there is no switch: the side is fixed when a loan is saved. The date is shown, not picked.
 - Add Record: person (req, ≤ 30), amount (req, > $0), date (today default), optional due date (reference only — no reminders in MVP), optional note (≤ 200), optional @-linked expense.
 - List: Active records on top (colored by type), Settled below (greyed).
 - Record actions sheet: Edit & Mark-as-settled for Active; Delete for Settled (with confirm); Cancel always.
@@ -30,8 +56,21 @@ The images were drawn when the screen was called Debt; the built screen says Loa
 - Detail shows person, amount, dates, status, note, and any linked expense reference.
 - **Deep-link back navigation (new):** opened via a Split/Loan row tap in Journal or Home's
   Recents list → Detail's back button returns in one tap straight to that origin ("Journals" /
-  "Home" label), skipping the Loans list. Opened via Loans (More, or Home's own Loan
-  quick-access tile) → unchanged, back label reads "Loans" and returns to the list first.
+  "Home" label), skipping the Loans list. Opened via Loans (More, or Home's own Loans
+  shortcut) → unchanged, back label reads "Loans" and returns to the list first.
+
+## Annotations
+
+![](../screenshots/screens/09-loans-annotated.png)
+
+### ① New loan — the side it opens on
+
+- **Concern:** behaviour · edge case
+- **Requirement:** REQ-UI-6 R7, C11
+- **What happens:**
+  - When tapped on I Lent → the form opens for money lent; on I Owe → for money owed.
+  - When the text size is 150% or more → only the plus shows, and the words are read aloud.
+- **Not shown in the design because:** it depends on the chosen side and the phone's text size
 
 ## Component composition · M3 mapping
 
@@ -40,7 +79,8 @@ The images were drawn when the screen was called Debt; the built screen says Loa
 | Segmented toggle | I Lent / I Owe | `SegmentedButton` |
 | Loan summary card | Net lent/owed + count | `Card` |
 | Loan record row | Avatar · name · date · amount | `custom Row` |
-| Bottom sheet — Add / Actions | Create + edit/settle/delete | `ModalBottomSheet` |
+| Form screen | Create and edit | `LoanFormScreen`: `ProFlatHeader`, scrolling fields, pinned `ProButton` |
+| Empty side | Nothing lent or owed | `EmptyStateContent` |
 | Confirm dialog | Delete settled guard | `AlertDialog` |
 
 ## Tokens applied
@@ -262,7 +302,7 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 ## REQ-PRD-2 additions (built)
 
-### Record a loan (sheet) — same person (R5, R8)
+### Loan form — same person (R5, R8)
 
 - After the Person field loses focus, a `ProAlertBanner` (warn tone) appears under it: "Same person as <name>? You already have a loan with <name>." with **Same person** and **Different people** chips. The answered state shows a one-line "Same person as <name> · will be counted together".
 - The prompt is never shown for an exact match or when no name is close; Save is allowed without an answer.

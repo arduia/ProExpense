@@ -180,6 +180,8 @@
         <item quantity="other">%1$d Einträge</item>
     </plurals>
     <string name="more_budget_save">Speichern</string>
+    <string name="more_budget_edit">Budget bearbeiten</string>
+    <string name="more_budget_not_saved">Dein Budget konnte nicht gespeichert werden. Versuch es noch einmal.</string>
     <string name="more_tools">WERKZEUGE</string>
     <string name="more_privacy_note">Deine Daten bleiben auf diesem Gerät, solange du Google Drive nicht nutzt.</string>
     <string name="quick_access_on_home">AUF DER STARTSEITE</string>
@@ -334,9 +336,7 @@
     <string name="home_customize">Startseite anpassen</string>
     <string name="home_loan_attention">Leihgaben, eine ist überfällig</string>
     <string name="customize_card_title">Hauptkarte zeigt</string>
-    <string name="customize_card_automatic">Automatisch</string>
     <string name="customize_card_plan">Aktueller Plan</string>
-    <string name="customize_card_automatic_line">Automatisch: eine Reise oder ein Plan, solange er läuft, sonst dein Monat</string>
     <string name="customize_card_month_line">Mein Monat: dein Budget oder die Ausgaben von heute</string>
     <string name="customize_card_plan_line">Aktueller Plan: deine Reise oder dein Plan, sonst dein Monat</string>
     <string name="customize_hidden">Ausgeblendet</string>
@@ -366,30 +366,6 @@
     <string name="shortcut_categories_line">Kategorien hinzufügen oder ändern</string>
     <string name="shortcut_search_line">Einen Eintrag finden</string>
     <string name="shortcut_full">Bis zu 4 Kurzbefehle passen auf die Startseite</string>
-    <string name="money_owed">Du bekommst</string>
-    <string name="money_owe">Du schuldest</string>
-    <string name="money_owe_nothing">Du schuldest nichts</string>
-    <string name="money_owed_nothing">Dir steht nichts aus</string>
-    <string name="money_and">und %1$s</string>
-    <string name="money_also_owe">Du schuldest %1$s</string>
-    <string name="money_lent_today">Heute verliehen</string>
-    <plurals name="money_lent_days">
-        <item quantity="one">Vor %1$d Tag verliehen</item>
-        <item quantity="other">Vor %1$d Tagen verliehen</item>
-    </plurals>
-    <string name="money_borrowed_today">Heute geliehen</string>
-    <plurals name="money_borrowed_days">
-        <item quantity="one">Vor %1$d Tag geliehen</item>
-        <item quantity="other">Vor %1$d Tagen geliehen</item>
-    </plurals>
-    <string name="money_line_owe">du schuldest %1$s</string>
-    <plurals name="money_more">
-        <item quantity="one">%1$d weiterer unter „Alle ansehen“</item>
-        <item quantity="other">%1$d weitere unter „Alle ansehen“</item>
-    </plurals>
-    <string name="money_open_loans">Offene Leihgaben</string>
-    <string name="money_none">Keine</string>
-    <string name="money_none_loans">Geld, das du verleihst oder leihst, erscheint hier</string>
     <string name="home_greeting_prefix">"Hallo, "</string>
     <string name="quick_access_section">SCHNELLZUGRIFF</string>
     <string name="home_pin_banner_title">Schütze deine Einträge mit einer PIN</string>

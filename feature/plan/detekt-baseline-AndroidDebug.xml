@@ -87,7 +87,6 @@
     <ID>FunctionNaming:PlanParts.kt$@Composable internal fun PlanDivider()</ID>
     <ID>FunctionNaming:PlanParts.kt$@Composable internal fun PlanExpenseRow( expense: PlanExpenseUi, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:PlanParts.kt$@Composable internal fun PlanLink( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, plus: Boolean = false, )</ID>
-    <ID>FunctionNaming:PlanParts.kt$@Composable internal fun PlanPill( text: String, tone: PlanPillTone, )</ID>
     <ID>FunctionNaming:PlanParts.kt$@Preview(name = "Plan expense rows", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun PlanExpenseRowPreview()</ID>
     <ID>FunctionNaming:PlanPickers.kt$@Composable fun NewFriendNameSheet( visible: Boolean, name: String, friends: List&lt;FriendOption&gt;, onNameChange: (String) -&gt; Unit, onSave: (name: String, existing: FriendOption?) -&gt; Unit, onClose: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:PlanPickers.kt$@Composable fun PlanCurrencyScreen( selectedCode: String, recentCodes: List&lt;String&gt;, eyebrow: String, onUse: (String) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, initialQuery: String = "", title: String = stringResource(R.string.trip_currency_title), )</ID>

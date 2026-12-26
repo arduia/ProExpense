@@ -1,9 +1,10 @@
 # REQ-HOME-4 — Home answers each person's question first
 
-> **Service:** `app` (Home) · **Screens:** Home, Loan sheet, Customize Home, Quick access, Friends · **Priority:** 🔴 Must
+> **Service:** `app` (Home) · **Screens:** Home, Loans, Customize Home, Quick access, Friends · **Priority:** 🔴 Must
 > **Status:** ✅ Implemented (approved 2026-12-23) · Amendments A1 (R6, R7, C13) approved 2026-12-23, A2 (R25) approved 2026-12-25
 
 > **Amended by REQ-HOME-5:** the week section follows the new week chart rules (R19).
+> **Amended by REQ-UI-6:** This week stands before Today (R16); the main card opens on My month and Automatic is removed (R20); Reset restores these (R24).
 
 ## Problem statement
 
@@ -19,7 +20,7 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 - Main card in five situations; safe to spend with bills set aside; the usual day figure
 - Running plans on Home with or without a limit; Add with the plan and its currency chosen
 - Quick access, Bills and Add by voice or photo as three separate sections
-- Loan sheet, Split opening a new split *(A2)*, the dot on Loan, the reminder line on Friends
+- Loans opening its screen *(A3)*, Split opening a new split *(A2)*, the dot on Loan, the reminder line on Friends
 - Customize Home and the Quick access screen, with 3 more shortcuts
 
 **Out of scope**
@@ -87,8 +88,8 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 
 | ID | Requirement |
 |----|-------------|
-| R25 | Tapping **Loans** shall open a sheet over Home with what the user is owed and owes, one total per currency, up to 3 people with the oldest open item first, and **Record a loan**. It counts open loans. Tapping **Split** shall open a new split on its total, with no sheet; back returns to Home *(A2)*. Tapping a person opens their page; **See all** opens the full screen. With nothing open it says so. |
-| R26 | Loan shall show an amber dot when a loan reaches its due date or is 30 days old (REQ-PRD-1 R18). It shows no name, amount or count, and clears when the sheet is opened, until another loan reaches that point. The loan's line shows at the top of the Friends screen. |
+| R25 | Tapping **Loans** shall open the Loans screen, with no sheet in between; back returns to Home *(A3)*. Tapping **Split** shall open a new split on its total, with no sheet; back returns to Home *(A2)*. |
+| R26 | Loan shall show an amber dot when a loan reaches its due date or is 30 days old (REQ-PRD-1 R18). It shows no name, amount or count, and clears when the Loans screen is opened from its shortcut or from More, until another loan reaches that point. On the Friends screen each friend with a late loan has a small badge beside the name: Overdue, Due today, or Open 32 days (not "32 days old", which beside a name reads as the person's age). No card is shown above the list. |
 
 **Loading and errors**
 
@@ -126,9 +127,9 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 | C23 | One shortcut left, tap its check | It stays, with the caption | R23 |
 | C24 | Reset, then confirm | Standard Home; entries untouched | R24 |
 | C25 | Saved order Split, Reports from today's version | Same order after the update | R23 |
-| C26 | Owed €120.00 and $40.00, owe €35.00, 4 people | Totals per currency, 3 people, "1 more in See all" | R25 |
-| C27 | Loan reaches 30 days; the user opens the sheet | The dot shows, then clears; it returns only for another loan | R26 |
-| C28 | App locks with a sheet open | The sheet closes; nothing shows above the PIN screen | R25 |
+| C26 | Loans tapped with open loans, with none, and with only borrowed ones | The Loans screen; its empty message with **New loan**; the I Owe side | R25 |
+| C27 | Loan reaches 30 days; the user opens Loans | The dot shows, then clears; it returns only for another loan | R26 |
+| C28 | App locks with Loans open | Nothing shows above the PIN screen | R25 |
 | C29 | Slow data, or switching the card label | Placeholder or previous content; never a false $0 or empty message | R4, R27 |
 | C30 | Reading the month fails | Error with Try again; Bills and Today still work | R28 |
 | C31 | Text at 200% | Amounts stack, shortcuts two per row, nothing cut off | R8, R23 |
@@ -200,3 +201,5 @@ None.
 |----|--------|-----|--------|
 | A1 | R6, C13: a group cost shows the group's budget, not "your share" and "your limit". R7: a trip's Add currency comes from its latest expense. | REQ-PLN-4 S5 and S8 removed a person's share, the limit on it and "Paid by", so the app has no such figure. A plan stores one currency only. | ✅ Approved 2026-12-23 |
 | A2 | R25: Split opens a new split instead of a sheet of open shares. | The requester asked for it: starting a split is what the shortcut is for, and the sheet added a tap. Open shares stay in Friends and in More, Shared Costs. | ✅ Approved 2026-12-25 |
+| A3 | R25, R26, C26–C28: Loans opens the Loans screen instead of a sheet over Home. The totals per currency and the three people of the sheet are gone; the screen lists every loan. | The requester asked for a separate screen instead of a sheet. | ✅ Requested 2026-12-25 |
+| A4 | R26: the late loan's card with **Remind** at the top of Friends is gone; a badge beside each late friend's name takes its place. **Remind** was the last way to a person's share summary, which now opens from no screen (REQ-PRD-3 R20 keeps its code). | The requester asked for a badge near the name instead of the card. | ✅ Requested 2026-12-25 |

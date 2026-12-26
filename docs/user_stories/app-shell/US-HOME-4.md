@@ -46,7 +46,7 @@ bottom navigation and raised `Add` button, keep every top-level destination with
 
 **Given** Home
 **When** I tap a shortcut
-**Then** Reports, Friends, Record a loan, Categories or Search Journal open directly; Split opens a new split and Loan opens its sheet ([US-HOME-11](US-HOME-11.md))
+**Then** Reports, Friends, Record a loan, Categories or Search Journal open directly; Split opens a new split and Loans opens its screen ([US-HOME-11](US-HOME-11.md))
 
 ### Scenario 2 — Persistent navigation
 

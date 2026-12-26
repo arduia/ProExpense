@@ -58,11 +58,12 @@
 
 **When** I open Reports
 
-**Then** I see the shape of the page, then the loading overlay; Cancel or Back leaves Reports
+**Then** I see one loading message with the dates from the first moment, then the whole page at once; Back leaves Reports (REQ-UI-6 C17–C20)
 
 ---
 
 ## Functional Requirements
 
 * [x] An empty message shows only after the data has loaded and is really empty.
-* [x] The loading shape shows from the first moment; the overlay follows after 100 ms and then stays at least 300 ms.
+* [x] The loading message shows from the first moment and stays at least 300 ms; no overlay, chip or tab shows before the page.
+* [x] The report is read only after the screen has come to rest; coming back from an entry shows the page as it was (REQ-UI-6 R12, R13).

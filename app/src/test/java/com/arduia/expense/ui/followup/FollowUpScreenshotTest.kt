@@ -14,7 +14,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.arduia.expense.feature.loan.ui.LoanAddSheetContent
+import com.arduia.expense.feature.loan.ui.LoanFormActions
+import com.arduia.expense.feature.loan.ui.LoanFormScreen
 import com.arduia.expense.feature.loan.ui.SamePersonPrompt
 import com.arduia.expense.feature.loan.ui.people.SettleProblem
 import com.arduia.expense.feature.loan.ui.people.SettleUi
@@ -70,19 +71,11 @@ class FollowUpScreenshotTest {
     @Test
     fun loan_same_person_prompt() =
         capture {
-            LoanAddSheetContent(
+            LoanFormScreen(
                 form = previewLoanAddLent.copy(person = "Dewi A."),
                 similarPerson = "Dewi",
                 samePersonAnswer = null,
-                onSideSelected = {},
-                onPersonChange = {},
-                onAmountChange = {},
-                onPickDate = {},
-                onPickDue = {},
-                onNoteChange = {},
-                onRecordAsTransactionChange = {},
-                onSave = {},
-                modifier = Modifier.padding(16.dp),
+                actions = LoanFormActions(),
             )
         }
 

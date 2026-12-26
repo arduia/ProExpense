@@ -45,12 +45,15 @@ import com.arduia.expense.feature.importexport.ui.MoreClearScreen
 import com.arduia.expense.feature.importexport.ui.MoreExportScreen
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreClearOptions
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreExportFiles
-import com.arduia.expense.feature.loan.ui.LoanAddSheetContent
 import com.arduia.expense.feature.loan.ui.LoanDetailScreen
+import com.arduia.expense.feature.loan.ui.LoanFormActions
+import com.arduia.expense.feature.loan.ui.LoanFormScreen
 import com.arduia.expense.feature.loan.ui.LoanListScreen
 import com.arduia.expense.feature.loan.ui.preview.previewLoanAddLent
+import com.arduia.expense.feature.loan.ui.preview.previewLoanEditOwe
 import com.arduia.expense.feature.loan.ui.preview.previewLoanLent
 import com.arduia.expense.feature.loan.ui.preview.previewLoanLentDetail
+import com.arduia.expense.feature.loan.ui.preview.previewLoanNone
 import com.arduia.expense.feature.loan.ui.preview.previewLoanOwe
 import com.arduia.expense.feature.loan.ui.preview.previewLoanOweDetail
 import com.arduia.expense.feature.loan.ui.preview.previewLoanSettled
@@ -101,8 +104,6 @@ import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.home.CustomizeHomeScreen
 import com.arduia.expense.ui.home.HomeActions
 import com.arduia.expense.ui.home.HomeShell
-import com.arduia.expense.ui.home.MoneySheet
-import com.arduia.expense.ui.home.MoneySheetActions
 import com.arduia.expense.ui.home.QuickAccessScreen
 import com.arduia.expense.ui.home.previewHomeBudget
 import com.arduia.expense.ui.home.previewHomeError
@@ -112,7 +113,6 @@ import com.arduia.expense.ui.home.previewHomeGroup
 import com.arduia.expense.ui.home.previewHomeLoading
 import com.arduia.expense.ui.home.previewHomeNoBudget
 import com.arduia.expense.ui.home.previewHomeTrip
-import com.arduia.expense.ui.home.previewLoanSheet
 import com.arduia.expense.ui.more.MoreHubScreen
 import com.arduia.expense.ui.more.MoreProfileScreen
 import com.arduia.expense.ui.more.ProfileActions
@@ -253,9 +253,6 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                     },
                     UiCatalogEntry("home_quick_access", "Quick access") {
                         QuickAccessScreen(HomeLayout(), onChange = {}, onBack = {})
-                    },
-                    UiCatalogEntry("home_loan_sheet", "Loans sheet") {
-                        MoneySheet(true, previewLoanSheet, object : MoneySheetActions {})
                     },
                 ),
         ),
@@ -484,27 +481,14 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                     UiCatalogEntry("loan_owe", "I owe") {
                         LoanListScreen(previewLoanOwe, {}, {}, {}, {})
                     },
-                    UiCatalogEntry("loan_add", "Add record sheet") {
-                        Box(Modifier.fillMaxSize()) {
-                            LoanListScreen(previewLoanLent, {}, {}, {}, {})
-                            ProBottomSheetHost(
-                                visible = true,
-                                title = stringResource(LoanR.string.loan_new_record),
-                                onClose = {},
-                            ) {
-                                LoanAddSheetContent(
-                                    form = previewLoanAddLent,
-                                    onSideSelected = {},
-                                    onPersonChange = {},
-                                    onAmountChange = {},
-                                    onPickDate = {},
-                                    onPickDue = {},
-                                    onNoteChange = {},
-                                    onRecordAsTransactionChange = {},
-                                    onSave = {},
-                                )
-                            }
-                        }
+                    UiCatalogEntry("loan_none", "Nothing on this side") {
+                        LoanListScreen(previewLoanNone, {}, {}, {}, {})
+                    },
+                    UiCatalogEntry("loan_add", "New loan") {
+                        LoanFormScreen(previewLoanAddLent, LoanFormActions())
+                    },
+                    UiCatalogEntry("loan_edit", "Edit loan") {
+                        LoanFormScreen(previewLoanEditOwe, LoanFormActions())
                     },
                     UiCatalogEntry("loan_lent_detail", "Detail · lent") {
                         LoanDetailScreen(previewLoanLentDetail, {}, {}, {}, {}, {})

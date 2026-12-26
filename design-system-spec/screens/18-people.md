@@ -1,6 +1,6 @@
 # 18 · People and Person detail (draft — REQ-PRD-1)
 
-> **Changed (2026-12, REQ-HOME-4):** the Friends card is no longer on Home. Its late-loan line is at the top of this screen; see [`27-home-for-each-person.md`](27-home-for-each-person.md).
+> **Changed (2026-12, REQ-HOME-4):** the Friends card is no longer on Home. A late loan is a badge beside the name on this screen, with no card above the list; see [`27-home-for-each-person.md`](27-home-for-each-person.md).
 
 **Flow:** Money with people
 **Purpose:** One balance per person across splits and loans; settle up, share a summary.
@@ -68,6 +68,8 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 
 ### Home People card — loan nudge (R3)
 
+> **Replaced (2026-12, REQ-HOME-4 A4):** the banner and **Remind** are gone; see the late badge in [`27-home-for-each-person.md`](27-home-for-each-person.md).
+
 - A single `ProAlertBanner` (warn tone) sits above the rows: "<name> hasn't paid back <amount> in 30 days" or "… — due today". It names the oldest late unsettled loan; with more, a second line reads "+N more loan(s) to follow up · See all".
 - **Remind** (`ProTextAction`, 48dp target; content description "Remind <name> about <amount>") opens the editable share summary (R19). It shows with Reminders on or off; nothing is sent until the user shares.
 - No banner when no loan is 30 days old with no due date or at its due date.
@@ -75,7 +77,7 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 
 ### REQ-PRD-2 annotations
 
-1. **Nudge banner (Home People card)** — When a loan others owe me is 30+ days old, or past its due date → one banner for the oldest, "+N more" for the rest; nothing shows otherwise. When **Remind** is tapped → the person's editable share summary opens; back returns to Home (R3; `LoanNudgeTest`, `FollowUpInteractionTest`).
+1. **Nudge banner (Home People card)** *(replaced, see above)* — When a loan others owe me is 30+ days old, or past its due date → one banner for the oldest, "+N more" for the rest; nothing shows otherwise. When **Remind** is tapped → the person's editable share summary opens; back returns to Home (R3; `LoanNudgeTest`, `FollowUpInteractionTest`).
 2. **Paid on** — When a future date is picked or typed → refused with the future-date message; today records the current time; a past date is kept as picked (R6; `PeopleUseCasesTest`).
 3. **Stress** — At 200% font the banner action wraps under the text; at 360×640 and landscape the settle sheet scrolls so Record payment stays reachable (`FollowUpStressScreenshotTest`).
 

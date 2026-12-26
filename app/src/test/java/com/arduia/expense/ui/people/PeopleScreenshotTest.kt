@@ -75,7 +75,6 @@ class PeopleScreenshotTest {
             onSplitBill = {},
             onRecordLoan = {},
             onReviewPair = {},
-            onRemind = {},
             onBack = {},
         )
 
@@ -96,6 +95,14 @@ class PeopleScreenshotTest {
 
     @Test
     fun people_late_loan_dark() = capture(darkTheme = true) { People(previewPeopleLateLoan) }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun people_late_loan_compact() = capture { People(previewPeopleLateLoan) }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun people_late_loan_compact_font130() = capture(fontScale = 1.3f) { People(previewPeopleLateLoan) }
 
     @Test
     fun people_late_loan_font200() = capture(fontScale = 2f) { People(previewPeopleLateLoan) }

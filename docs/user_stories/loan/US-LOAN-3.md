@@ -120,7 +120,7 @@ completeness.
 
 * **Gap fix (2026-07):** Scenario 1's "Edit" action was wired to a no-op (`onEdit = {}`). Added
   `UpdateLoanUseCase` (same `amount > 0` guard as create) and wired `LoanDetailScreen`'s Edit tap to
-  prefill the Add-Record sheet from the tapped record — including converting the persisted
+  prefill the loan form from the tapped record — including converting the persisted
   `amountCents` back to the whole-dollar string the amount field expects
   (`(record.amountCents / 100).toString()`, matching `Amount.parseOrNull`'s cents conversion) — and
   route Save through `UpdateLoanUseCase` instead of creating a duplicate record. Covered by

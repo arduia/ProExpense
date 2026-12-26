@@ -25,12 +25,19 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.view.drawToBitmap
 import androidx.test.core.app.ApplicationProvider
+import com.arduia.expense.domain.Amount
+import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.Money
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.more.BudgetOnScreen
+import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.stepTransition
@@ -412,6 +419,44 @@ class ShellNavDisplayTest {
                 androidx.compose.ui.test
                     .hasText("quick-log:12.50"),
             ).assertIsDisplayed()
+    }
+
+    // REQ-UI-6 R9: opened from Home or from Reports, back leaves the budget's keypad before the budget itself.
+    @Test
+    fun budgetKeypad_backReturnsToTheAmount_thenToWhereItWasOpenedFrom() {
+        listOf(ShellRoute.Tabs, ShellRoute.Reports).forEachIndexed { turn, opener ->
+            if (turn == 0) {
+                setShell { route ->
+                    if (route == ShellRoute.HomeBudget) {
+                        MoreBudgetScreen(
+                            budget = BudgetOnScreen.Known(Money(Amount(250_000), CurrencyCode("USD"))),
+                            homeCurrency = CurrencyCode("USD"),
+                            onSave = { true },
+                            onBack = { stack.close(ShellRoute.HomeBudget) },
+                        )
+                    } else {
+                        Screen(route)
+                    }
+                }
+            }
+            rule.runOnUiThread {
+                if (opener != ShellRoute.Tabs) stack.open(opener)
+                stack.open(ShellRoute.HomeBudget)
+            }
+            rule.onNodeWithText("Edit budget").performClick()
+            rule.onNodeWithText("7").assertIsDisplayed()
+
+            systemBack()
+            rule.waitForIdle()
+            assertEquals(ShellRoute.HomeBudget, stack.entries.last())
+            rule.onNodeWithText("7").assertDoesNotExist()
+            rule.onNodeWithText("Edit budget").assertIsDisplayed()
+
+            systemBack()
+            rule.waitForIdle()
+            assertEquals(opener, stack.entries.last())
+            rule.onNodeWithText("Edit budget").assertDoesNotExist()
+        }
     }
 
     private companion object {

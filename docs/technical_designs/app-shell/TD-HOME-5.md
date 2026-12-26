@@ -438,3 +438,5 @@ New fixed routes: `CustomizeHome`, `QuickAccess`. Root rule: tab → Home → ex
 ## Changed after delivery
 
 - **Split shortcut (REQ-HOME-4 A2):** it opens a new split on its total. The Split variant of the sheet and its strings are gone; where this document says "Debt and Split sheets", only Debt is left.
+- **Loans shortcut (REQ-HOME-4 A3):** it opens the Loans route. The money sheet, `LedgerSummary` and their tests are gone; every row above that names the Debt sheet no longer applies. The dot clears in `HomeHost.sawLateLoans`, when Loans opens from its shortcut or from More.
+- **Late loan on Friends (REQ-HOME-4 A4):** `LateLoanReminder` and `LoanNudge.of` are gone; `LoanNudge.markFor` gives each balance one mark, and the row shows it in `ProInfoPill`, shared with the plan page. Where this document says "reminder line", "Late loan line" or "Friends line", read the badge.

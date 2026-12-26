@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -96,7 +97,7 @@ class CustomizeHomeTest {
     @Test
     fun c20_draggingToday_savesTheOrderOnceWhenLetGo() {
         render()
-        drag(HomeSection.Today, rows = -3.4f)
+        drag(HomeSection.Today, rows = -5.4f)
         assertEquals(1, saved.size)
         assertEquals(HomeSection.Today, layout.sections.first())
         assertEverySectionOnce()
@@ -105,7 +106,7 @@ class CustomizeHomeTest {
     @Test
     fun droppingOutsideTheList_keepsTheSavedOrder() {
         render()
-        drag(HomeSection.Today, rows = -3.4f, letGo = false)
+        drag(HomeSection.Today, rows = -5.4f, letGo = false)
         assertEquals(emptyList<HomeLayout>(), saved)
         val tops = HomeSection.entries.map { rule.onNodeWithTag(selectRowTag(it.name)).getUnclippedBoundsInRoot().top }
         assertEquals(tops.sorted(), tops)
@@ -158,6 +159,11 @@ class CustomizeHomeTest {
     @Test
     fun c32_mainCardChoice_andEditOpensQuickAccess() {
         render()
+        rule.onNodeWithText("Automatic").assertDoesNotExist()
+        rule.onNodeWithText("My month").assertIsSelected()
+        rule.onNodeWithText("Current plan").performClick()
+        rule.waitForIdle()
+        assertEquals(HomeMainCardChoice.CurrentPlan, layout.mainCard)
         rule.onNodeWithText("My month").performClick()
         rule.waitForIdle()
         assertEquals(HomeMainCardChoice.MyMonth, layout.mainCard)

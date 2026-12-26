@@ -24,6 +24,7 @@ import org.koin.dsl.module
 internal fun moreFlowTestModule(
     profile: ProfileRepository = FakeProfileRepository(),
     google: GoogleProfile = FakeGoogleProfile(),
+    budget: BudgetRepository = FakeBudgetRepository(),
 ) = module {
     single<ProfileRepository> { profile }
     single<CurrencyRepository> { FakeCurrencyRepository() }
@@ -32,7 +33,7 @@ internal fun moreFlowTestModule(
     single<LocaleRepository> { FakeLocaleRepository() }
     single<PinAuthRepository> { FakeGatingPinAuthRepository(pinConfigured = false) }
     single { DisablePinUseCase(get()) }
-    single<BudgetRepository> { FakeBudgetRepository() }
+    single<BudgetRepository> { budget }
     single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
     single { fakeSyncController() }
     single<GoogleProfile> { google }

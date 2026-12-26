@@ -1,6 +1,7 @@
 package com.arduia.expense.ui.reports
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,11 +41,13 @@ import com.arduia.expense.feature.reports.ui.ReportsFlow
 import com.arduia.expense.feature.reports.ui.ReportsFlowContent
 import com.arduia.expense.feature.reports.ui.ReportsPageSetup
 import com.arduia.expense.feature.reports.ui.preview.ReportSample
+import com.arduia.expense.feature.reports.words.ReportCategoryLook
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -125,11 +128,12 @@ class ReportsFlowTest {
             val scope = rememberCoroutineScope() + StandardTestDispatcher(clock)
             if (!::session.isInitialized) {
                 val maker = ReportMaker(mockk(), mockk())
-                session = ReportsSession(scope, { source }, choices, { maker })
+                session = ReportsSession(scope, { source }, { flowOf(ReportCategoryLook()) }, choices, { maker })
             }
             ProExpenseTheme {
                 if (isOpen) {
                     val holder = session.visit(ReportSample.SUNDAY).holder
+                    LaunchedEffect(holder) { holder.start() }
                     val state by holder.state.collectAsState()
                     ReportsFlow(state, ReportsPageSetup(), holder, session.visit(ReportSample.SUNDAY).download, links)
                 }
@@ -283,7 +287,10 @@ class ReportsFlowTest {
         waitForDates(LocalDate(2026, 4, 1))
         tap("Plans")
 
+        isOpen = false
+        rule.waitForIdle()
         rule.runOnUiThread { session.leave() }
+        isOpen = true
         rule.waitForIdle()
         rule.waitUntil(WAIT) { state().page != null }
 

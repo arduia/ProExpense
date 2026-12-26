@@ -7,6 +7,7 @@ import com.arduia.expense.feature.plan.ui.groupcosts.GroupDetailUi
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.plan.ui.trips.CategoryPlanFieldUi
 import com.arduia.expense.ui.design.EventBudgetTone
+import com.arduia.expense.ui.design.ProInfoPillTone
 
 /** Everything one plan page draws (REQ-PLN-5), already worded and formatted. */
 data class PlanPageUi(
@@ -121,14 +122,12 @@ data class PlanFriendUi(
     val putIn: String?,
 )
 
-enum class PlanPillTone { Info, Neutral, Warning }
-
 data class PlanExpenseUi(
     val id: String,
     val title: String,
     val categoryId: String,
     val pill: String?,
-    val pillTone: PlanPillTone,
+    val pillTone: ProInfoPillTone,
     val meta: String,
     val amount: String,
     val secondAmount: String? = null,

@@ -14,11 +14,17 @@ import com.arduia.expense.feature.reports.ReportTab
 import com.arduia.expense.feature.reports.ReportsPlace
 import com.arduia.expense.feature.reports.ReportsSource
 import com.arduia.expense.feature.reports.ReportsStateHolder
+import com.arduia.expense.feature.reports.words.ReportCategoryLook
 import com.arduia.expense.ui.design.DateSpan
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.datetime.LocalDate
 
@@ -26,6 +32,8 @@ class ReportsVisit internal constructor(
     internal val scope: CoroutineScope,
     val holder: ReportsStateHolder,
     val download: ReportDownloadHolder,
+    /** Kept with the visit, so the page comes back whole. Always there once the holder has a page. */
+    val categories: StateFlow<ReportCategoryLook?>,
 )
 
 /**
@@ -35,6 +43,7 @@ class ReportsVisit internal constructor(
 class ReportsSession(
     private val scope: CoroutineScope,
     private val source: () -> ReportsSource,
+    private val categories: () -> Flow<ReportCategoryLook>,
     private val choices: ReportChoicesStore,
     private val maker: () -> ReportMaker,
     private var place: ReportsPlace? = null,
@@ -50,6 +59,7 @@ class ReportsSession(
 
     private fun begin(firstDayOfWeek: Int): ReportsVisit {
         val visitScope = scope + SupervisorJob(scope.coroutineContext[Job])
+        val look = MutableStateFlow<ReportCategoryLook?>(null)
         val holder =
             ReportsStateHolder(
                 scope = visitScope,
@@ -58,10 +68,12 @@ class ReportsSession(
                 place = place,
                 firstTab = choices.lastTab,
                 onTabChosen = { choices.lastTab = it },
+                // Names and figures appear together, never a category's id first.
+                firstPageNeeds = { look.first { it != null } },
             )
-        holder.start()
+        visitScope.launch { categories().collect { look.value = it } }
         val download = ReportDownloadHolder(visitScope, holder.inputs, choices, firstDayOfWeek, maker())
-        return ReportsVisit(visitScope, holder, download)
+        return ReportsVisit(visitScope, holder, download, look)
     }
 
     /** The page is closed: the next visit starts with this month again (R1). */

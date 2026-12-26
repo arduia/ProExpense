@@ -36,7 +36,6 @@ import com.arduia.expense.feature.plan.ui.detail.PlanFriendUi
 import com.arduia.expense.feature.plan.ui.detail.PlanFundUi
 import com.arduia.expense.feature.plan.ui.detail.PlanPageActions
 import com.arduia.expense.feature.plan.ui.detail.PlanPageUi
-import com.arduia.expense.feature.plan.ui.detail.PlanPillTone
 import com.arduia.expense.feature.plan.ui.detail.PlanRateFieldUi
 import com.arduia.expense.feature.plan.ui.detail.PlanRateUi
 import com.arduia.expense.feature.plan.ui.detail.PlanSummaryUi
@@ -54,6 +53,7 @@ import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.EventBudgetTone
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProInfoPillTone
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -404,7 +404,7 @@ private fun expense(
     meta: String,
     amount: String,
     pill: String? = null,
-    tone: PlanPillTone = PlanPillTone.Info,
+    tone: ProInfoPillTone = ProInfoPillTone.Info,
     second: String? = null,
 ) = PlanExpenseUi(id, title, category, pill, tone, meta, amount, second)
 
@@ -658,7 +658,7 @@ private val tripNoRate =
             ),
         expenses =
             listOf(
-                expense("1", "Travel SIM", "shopping", "Not counted", "$20", "No rate", PlanPillTone.Warning),
+                expense("1", "Travel SIM", "shopping", "Not counted", "$20", "No rate", ProInfoPillTone.Warning),
                 expense("2", "Khao soi", "food", "Food · Dec 20", "฿180"),
                 expense("3", "Train tickets", "transport", "Transport · Dec 20", "฿720"),
             ),
@@ -667,7 +667,7 @@ private val tripNoRate =
 private val groupExpenses =
     listOf(
         expense("1", "Seafood dinner", "food", "Jun 7", "$150", "From the fund"),
-        expense("2", "Drinks", "food", "Jun 7", "$30", "Paid by you", PlanPillTone.Neutral),
+        expense("2", "Drinks", "food", "Jun 7", "$30", "Paid by you", ProInfoPillTone.Neutral),
     )
 
 private val fund =

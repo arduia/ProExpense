@@ -1,30 +1,23 @@
 package com.arduia.expense.feature.reports.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.reports.R
 import com.arduia.expense.feature.reports.ReportPeriod
 import com.arduia.expense.feature.reports.ReportTab
@@ -33,16 +26,9 @@ import com.arduia.expense.feature.reports.words.ReportTarget
 import com.arduia.expense.feature.reports.words.ReportWords
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
-import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.theme.ProExpenseTheme
-
-private const val SKELETON_WEEKS = 5
-private const val DAYS_IN_WEEK = 7
-private const val SKELETON_ROWS = 3
-private val SkeletonLabel = 90.dp
-private val SkeletonAmount = 140.dp
 
 internal data class ReportMessage(
     val title: String,
@@ -168,59 +154,8 @@ private fun ReportWords.elsewhere(
     )
 }
 
-/** Grey shapes where the figures will stand, until the first page is ready (state matrix: loading). */
-@Composable
-internal fun ReportLoading(
-    tab: ReportTab,
-    onEvent: (ReportEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val dimens = ProExpenseTheme.dimensions
-    val description = stringResource(R.string.reports_loading)
-    Column(
-        modifier = modifier.semantics { contentDescription = description },
-        verticalArrangement = Arrangement.spacedBy(dimens.space10),
-    ) {
-        ReportCardFrame(tab, onEvent) {
-            Shape(dimens.space12, SkeletonLabel)
-            Shape(dimens.space28, SkeletonAmount)
-            repeat(SKELETON_WEEKS) {
-                Row(horizontalArrangement = Arrangement.spacedBy(dimens.space4)) {
-                    repeat(DAYS_IN_WEEK) { Shape(dimens.space38, null, Modifier.weight(1f)) }
-                }
-            }
-        }
-        ProCard(Modifier.fillMaxWidth(), padding = dimens.space14) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
-                repeat(SKELETON_ROWS) { Shape(dimens.space38, null, Modifier.fillMaxWidth()) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Shape(
-    height: Dp,
-    width: Dp?,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier
-            .then(if (width != null) Modifier.width(width) else Modifier)
-            .height(height)
-            .background(ProExpenseTheme.colors.lineStrong, ProExpenseTheme.shapes.calendarTile)
-            .clearAndSetSemantics {},
-    )
-}
-
 @Preview(name = "Report message", widthDp = 360, showBackground = true)
 @Composable
 private fun ReportMessagePreview() {
     ProExpenseTheme { ReportMessageBlock(firstUseMessage(), {}) }
-}
-
-@Preview(name = "Report loading", widthDp = 328, showBackground = true)
-@Composable
-private fun ReportLoadingPreview() {
-    ProExpenseTheme { ReportLoading(ReportTab.Spending, {}) }
 }

@@ -10,11 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.domain.LateLoanDot
-import com.arduia.expense.domain.LedgerSource
-import com.arduia.expense.domain.LedgerSummary
 import com.arduia.expense.domain.LoanNudge
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.ui.shell.ShellGate
@@ -25,15 +22,12 @@ import java.util.Calendar
 internal class HomeHost(
     private val store: HomeLayoutStore,
     cardLabel: MutableState<String?>,
-    isLoanSheetOpen: MutableState<Boolean>,
 ) {
     /** The label tapped since the app started (REQ-HOME-4 R4). */
     var cardLabel by cardLabel
 
-    /** The week card's list of weeks; it floats above the page, so it closes with the sheets on lock. */
+    /** The week card's list of weeks; it floats above the page, so it closes on lock. */
     var isWeekMenuOpen by mutableStateOf(false)
-
-    var isLoanSheetOpen by isLoanSheetOpen
 
     var layout by mutableStateOf(store.load())
         private set
@@ -56,7 +50,9 @@ internal class HomeHost(
 
     fun showsLoanDot(lateLoanIds: Set<String>): Boolean = LateLoanDot.isOn(lateLoanIds, seenLateLoans)
 
-    fun sawLateLoans(lateLoanIds: Set<String>) {
+    /** Opening the Loans screen shows them, so the dot goes out; null while they are still being read. */
+    fun sawLateLoans(lateLoanIds: Set<String>?) {
+        if (lateLoanIds == null) return
         seenLateLoans = LateLoanDot.seenAfterOpening(lateLoanIds)
         store.saveSeenLateLoans(seenLateLoans)
     }
@@ -66,21 +62,17 @@ internal class HomeHost(
 internal fun rememberHomeHost(): HomeHost {
     val context = LocalContext.current
     val cardLabel = rememberSaveable { mutableStateOf<String?>(null) }
-    val isLoanSheetOpen = rememberSaveable { mutableStateOf(false) }
-    return remember { HomeHost(HomeLayoutStore(context), cardLabel, isLoanSheetOpen) }
+    return remember { HomeHost(HomeLayoutStore(context), cardLabel) }
 }
 
-/** A sheet never comes back by itself after the app was locked (REQ-HOME-4 R25). */
+/** The list of weeks never comes back by itself after the app was locked (REQ-HOME-5 C17). */
 @Composable
-internal fun HomeSheetClosesOnLock(
+internal fun WeekMenuClosesOnLock(
     host: HomeHost,
     gate: ShellGate,
 ) {
     LaunchedEffect(gate) {
-        if (!gate.allowsHomeOverlays()) {
-            host.isLoanSheetOpen = false
-            host.isWeekMenuOpen = false
-        }
+        if (!gate.allowsHomeOverlays()) host.isWeekMenuOpen = false
     }
 }
 
@@ -93,26 +85,3 @@ internal fun lateLoanIds(
         val dayEnd = now.timeInMillis + millisToNextDay(now.timeInMillis)
         LoanNudge.late(it, now.timeInMillis, dayEnd).map { loan -> loan.loanId }.toSet()
     }
-
-/** The Loan sheet. Compose it inside the unlocked shell only, so a lock closes it. */
-@Composable
-internal fun HomeMoneySheetHost(
-    host: HomeHost,
-    ledger: PersonLedger?,
-    homeCurrency: CurrencyCode,
-    now: Calendar,
-    actions: MoneySheetActions,
-) {
-    val open = host.isLoanSheetOpen
-    val late = remember(ledger, now) { lateLoanIds(ledger, now) }
-    LaunchedEffect(open, late) {
-        if (open && late != null) host.sawLateLoans(late)
-    }
-    val summary =
-        remember(ledger, homeCurrency) { ledger?.let { LedgerSummary.of(it, LedgerSource.LOAN, homeCurrency) } }
-    MoneySheet(
-        visible = open,
-        state = MoneySheetState(summary, now.timeInMillis),
-        actions = actions,
-    )
-}

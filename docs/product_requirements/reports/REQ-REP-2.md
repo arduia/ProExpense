@@ -2,6 +2,7 @@
 
 > **Service:** `feature:reports` · **Screens:** 12, 30, 31, 32 · **Priority:** 🟡 Should
 > **Status:** ✅ Implemented — approved by the requester · **Replaces:** [REQ-REP-1](REQ-REP-1.md) (draft) · **Design:** [TD-REP-1](../../technical_designs/reports/TD-REP-1.md)
+> **Amended by REQ-UI-6:** opening Reports shows one full-page loading state; the overlay of R26 stays for choosing other dates.
 
 ## Problem statement
 

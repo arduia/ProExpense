@@ -16,6 +16,7 @@ data class PersonRowUi(
     val avatarIndex: Int? = null,
     val hasPhoto: Boolean = false,
     val noRecords: Boolean = false,
+    val lateBadge: String? = null,
 )
 
 @Immutable
@@ -30,7 +31,6 @@ data class PeopleUiState(
     val showSearch: Boolean = false,
     val pendingPair: Pair<String, String>? = null,
     val highlightKey: String? = null,
-    val lateLoan: LateLoanUi? = null,
 )
 
 @Immutable

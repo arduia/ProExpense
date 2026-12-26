@@ -74,6 +74,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import com.arduia.expense.feature.auth.R as AuthR
@@ -181,9 +182,13 @@ fun MoreFlow(
     var showDisablePinConfirm by remember { mutableStateOf(false) }
     var showDisablePinVerify by remember { mutableStateOf(false) }
     var showPinChangeFlow by remember { mutableStateOf(false) }
-    var monthlyBudgetLabel by remember { mutableStateOf("Off") }
+    var budget by remember { mutableStateOf<BudgetOnScreen>(BudgetOnScreen.Reading) }
     var appVersion by remember { mutableStateOf("1.0.0") }
     var homeCurrencyCode by remember { mutableStateOf(CurrencyCode("USD")) }
+    val monthlyBudgetLabel =
+        (budget as? BudgetOnScreen.Known)?.money?.let {
+            AmountInput.formatMoney(it.amount.valueInCents, currencySymbol(homeCurrencyCode.code))
+        } ?: "Off"
     var biometricEnrolled by remember { mutableStateOf(false) }
     var stayUnlockedInBackground by remember { mutableStateOf(false) }
     val biometricCapable = activity != null && BiometricAuthenticator.isAvailable(activity)
@@ -278,6 +283,14 @@ fun MoreFlow(
         if (!initialDisplayName.isNullOrBlank()) displayName = initialDisplayName
     }
 
+    // Until it is known, opening the budget reads it again: a failed read is not "no budget".
+    LaunchedEffect(step) {
+        if (budget != BudgetOnScreen.Reading) return@LaunchedEffect
+        when (val result = budgetRepository.getMonthlyBudget()) {
+            is Result.Success -> budget = BudgetOnScreen.Known(result.data)
+            is Result.Error -> Unit
+        }
+    }
     LaunchedEffect(Unit) {
         // Load display name
         when (val result = profileRepository.getDisplayName()) {
@@ -306,17 +319,6 @@ fun MoreFlow(
         when (val result = pinAuthRepository.isStayUnlockedInBackgroundEnabled()) {
             is Result.Success -> stayUnlockedInBackground = result.data
             is Result.Error -> Unit
-        }
-        // Load monthly budget
-        when (val result = budgetRepository.getMonthlyBudget()) {
-            is Result.Success -> {
-                result.data?.let { budget ->
-                    monthlyBudgetLabel = AmountInput.formatMoney(budget.amount.valueInCents, currencySymbol(homeCurrencyCode.code))
-                } ?: run {
-                    monthlyBudgetLabel = "Off"
-                }
-            }
-            is Result.Error -> monthlyBudgetLabel = "Off"
         }
         // Load default category
         when (val result = defaultCategoryRepository.getDefaultCategoryId()) {
@@ -680,24 +682,19 @@ fun MoreFlow(
                     )
                 MoreStep.Budget ->
                     MoreBudgetScreen(
-                        currentAmount = monthlyBudgetLabel.takeIf { it != "Off" },
+                        budget = budget,
                         homeCurrency = homeCurrencyCode,
                         onSave = { money ->
-                            scope.launch {
-                                budgetRepository.setMonthlyBudget(money)
-                                monthlyBudgetLabel =
-                                    if (money != null) {
-                                        AmountInput.formatMoney(money.amount.valueInCents, currencySymbol(homeCurrencyCode.code))
-                                    } else {
-                                        "Off"
+                            // On this flow's scope: leaving the screen must not stop a save half-way.
+                            scope
+                                .async {
+                                    val isSaved = budgetRepository.setMonthlyBudget(money) is Result.Success
+                                    if (isSaved) {
+                                        budget = BudgetOnScreen.Known(money)
+                                        onBudgetChanged(money)
                                     }
-                                onBudgetChanged(money)
-                                // A null money is the switch-off action, not an explicit amount
-                                // save (MoreBudgetScreen's switch toggle calls onSave(null)
-                                // directly) — only an explicit Save should navigate back to Hub,
-                                // switching off should leave the user on this screen.
-                                if (money != null) step = MoreStep.Hub
-                            }
+                                    isSaved
+                                }.await()
                         },
                         onBack = { step = MoreStep.Hub },
                     )

@@ -323,7 +323,10 @@
     "feature/onboarding/src/commonTest/kotlin/com/arduia/expense/feature/onboarding/OnboardingUseCasesTest.kt": {},
     "feature/sync/build.gradle.kts": {
       "critical": true,
-      "review": "Where the client ID comes from and the placeholder without one."
+      "review": "Where the client ID comes from and the placeholder without one.",
+      "resolved": [
+        "A build without a client ID hid Google sign-in without a word; Gradle now prints why, and a blank value counts as not set."
+      ]
     },
     "feature/sync/detekt-baseline-AndroidDebug.xml": {
       "critical": true,
@@ -413,7 +416,11 @@
     "shared/src/androidMain/res/drawable/ic_brand_google.xml": {},
     "shared/src/androidMain/res/drawable/ic_brand_google_drive.xml": {},
     "app/src/test/screenshots/*.png": {},
-    "design-system-spec/screenshots/screens/*.png": {}
+    "design-system-spec/screenshots/screens/*.png": {},
+    ".github/workflows/build-apk.yml": {
+      "critical": true,
+      "review": "The APK build reads the repository variable GOOGLE_WEB_CLIENT_ID; without it the APK hides Google sign-in. Check that you want the client ID in the APKs this workflow releases publicly."
+    }
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.catalog.UiCatalogScreenshotTest.catalog_index.png": {

@@ -184,6 +184,8 @@
         <item quantity="other">%1$d записи</item>
     </plurals>
     <string name="more_budget_save">Сохранить</string>
+    <string name="more_budget_edit">Изменить бюджет</string>
+    <string name="more_budget_not_saved">Не удалось сохранить бюджет. Попробуйте ещё раз.</string>
     <string name="more_tools">ИНСТРУМЕНТЫ</string>
     <string name="more_privacy_note">Данные хранятся только на этом устройстве, пока вы не используете Google Drive.</string>
     <string name="quick_access_on_home">НА ГЛАВНОМ</string>
@@ -346,9 +348,7 @@
     <string name="home_customize">Настроить главную</string>
     <string name="home_loan_attention">Займы, один просрочен</string>
     <string name="customize_card_title">Главная карточка показывает</string>
-    <string name="customize_card_automatic">Автоматически</string>
     <string name="customize_card_plan">Текущий план</string>
-    <string name="customize_card_automatic_line">Автоматически: поездка или план, пока идёт, затем ваш месяц</string>
     <string name="customize_card_month_line">Мой месяц: бюджет или расходы за сегодня</string>
     <string name="customize_card_plan_line">Текущий план: поездка или план, а если их нет, ваш месяц</string>
     <string name="customize_hidden">Скрыто</string>
@@ -378,36 +378,6 @@
     <string name="shortcut_categories_line">Добавить или изменить категории</string>
     <string name="shortcut_search_line">Найти запись</string>
     <string name="shortcut_full">На главной помещается до 4 ярлыков</string>
-    <string name="money_owed">Вам должны</string>
-    <string name="money_owe">Вы должны</string>
-    <string name="money_owe_nothing">Вы ничего не должны</string>
-    <string name="money_owed_nothing">Вам ничего не должны</string>
-    <string name="money_and">и %1$s</string>
-    <string name="money_also_owe">Вы должны %1$s</string>
-    <string name="money_lent_today">Вы дали сегодня</string>
-    <plurals name="money_lent_days">
-        <item quantity="one">Вы дали %1$d день назад</item>
-        <item quantity="few">Вы дали %1$d дня назад</item>
-        <item quantity="many">Вы дали %1$d дней назад</item>
-        <item quantity="other">Вы дали %1$d дня назад</item>
-    </plurals>
-    <string name="money_borrowed_today">Вы взяли сегодня</string>
-    <plurals name="money_borrowed_days">
-        <item quantity="one">Вы взяли %1$d день назад</item>
-        <item quantity="few">Вы взяли %1$d дня назад</item>
-        <item quantity="many">Вы взяли %1$d дней назад</item>
-        <item quantity="other">Вы взяли %1$d дня назад</item>
-    </plurals>
-    <string name="money_line_owe">вы должны %1$s</string>
-    <plurals name="money_more">
-        <item quantity="one">Ещё %1$d в «Показать все»</item>
-        <item quantity="few">Ещё %1$d в «Показать все»</item>
-        <item quantity="many">Ещё %1$d в «Показать все»</item>
-        <item quantity="other">Ещё %1$d в «Показать все»</item>
-    </plurals>
-    <string name="money_open_loans">Открытые займы</string>
-    <string name="money_none">Нет</string>
-    <string name="money_none_loans">Здесь появятся деньги, что вы дали или взяли</string>
     <string name="home_greeting_prefix">"Привет, "</string>
     <string name="quick_access_section">БЫСТРЫЙ ДОСТУП</string>
     <string name="home_pin_banner_title">Защитите записи PIN-кодом</string>
