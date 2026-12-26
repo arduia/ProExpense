@@ -12,6 +12,7 @@ import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonAlias
 import com.arduia.expense.domain.PersonBalance
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.domain.SettleCheck
 import com.arduia.expense.domain.Settlement
@@ -28,7 +29,23 @@ data class PeopleData(
     val pendingPairs: List<Pair<String, String>>,
     val answeredPairKeys: Set<String> = emptySet(),
     val friends: List<Friend> = emptyList(),
-)
+) {
+    fun friend(personKey: String): Friend? = friends.firstOrNull { it.key == personKey }
+
+    /** True once a saved name has reached both the friends and, for someone with records, the ledger. */
+    fun shows(
+        personKey: String,
+        withRecords: Boolean,
+    ): Boolean = friend(personKey) != null && (!withRecords || ledger.balancesFor(personKey).isNotEmpty())
+
+    /** Someone a split or loan names who has no saved friend yet, such as "Person 2" (REQ-PRD-3 R22). */
+    fun unsavedFriend(personKey: String): Friend? {
+        val name = ledger.balancesFor(personKey).firstOrNull()?.displayName
+        if (name == null || friend(personKey) != null) return null
+        // After a "same person" answer the shown spelling can belong to the other name.
+        return Friend(id = "", name = if (PersonKey.of(name) == personKey) name else personKey)
+    }
+}
 
 /**
  * Emits only once splits, loans, settlements and answers have all loaded, so a screen never shows

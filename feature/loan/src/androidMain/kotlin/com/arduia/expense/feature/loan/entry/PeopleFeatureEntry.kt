@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -73,7 +74,9 @@ import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
 
 private const val SEARCH_THRESHOLD = 10
@@ -183,14 +186,21 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             data?.let { d ->
                 selected?.let { d.ledger.mainBalance(it, selectedCurrency) }
             }
-        val selectedFriend = data?.friends?.firstOrNull { it.key == selected }
+        val selectedFriend = selected?.let { data?.friend(it) }
+        val unsavedFriend = selected?.let { data?.unsavedFriend(it) }
+        val editable = selectedFriend ?: unsavedFriend
         // A person who disappears (their last item removed and no saved friend) leaves the detail rather than showing a blank one.
-        LaunchedEffect(data, selected) {
+        LaunchedEffect(data, selected, editing) {
+            // A new name reaches the ledger and the friends one after the other; Edit covers that moment.
+            if (editing) return@LaunchedEffect
             if (data != null && selected != null && detailBalance == null && selectedFriend == null) selected = null
         }
         val editController =
-            remember(selectedFriend?.id, editing) {
-                if (editing && selectedFriend != null) FriendFormController(friendRepo, selectedFriend) else null
+            remember(selected, editable != null, editing) {
+                if (!editing || editable == null) return@remember null
+                val saved = selectedFriend != null
+                val records = if (saved) 0 else detailBalance?.items?.size ?: 0
+                FriendFormController(friendRepo, editable, recordCount = records, saved = saved)
             }
         LaunchedEffect(data?.friends, editController) { data?.friends?.let { editController?.updateFriends(it) } }
 
@@ -235,8 +245,8 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             }
             PersonDetailScreen(
                 detail = detailUi,
-                onEdit = if (selectedFriend != null) ({ editing = true }) else null,
-                onInfo = if (selectedFriend != null) ({ infoOpen = true }) else null,
+                onEdit = if (editable != null) ({ editing = true }) else null,
+                onInfo = if (editable != null) ({ infoOpen = true }) else null,
                 onSettleUp = {
                     paidOnMillis = null
                     settleRaw = plainAmount(sheetBalance.net.amount.valueInCents)
@@ -247,7 +257,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 onOpenPlan = onOpenPlan,
             )
             ContactInfoSheet(
-                visible = infoOpen && selectedFriend != null && !editing,
+                visible = infoOpen && editable != null && !editing,
                 detail = detailUi,
                 onPhone = onPhone,
                 onEmail = onEmail,
@@ -344,8 +354,8 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val editForm = editController?.state?.collectAsState()?.value
         val editUi =
             editForm
-                ?.toUi(context, selectedFriend, selectedFriend?.id)
-                ?.blockedByPlans(context, selectedFriend?.name.orEmpty(), personPlans)
+                ?.toUi(context, editable, selectedFriend?.id)
+                ?.blockedByPlans(context, editable?.name.orEmpty(), personPlans)
         val editPhoto = remember(editForm?.newPhoto) { editForm?.newPhoto?.toBitmap() }
 
         if (editing && editController != null && editUi != null) {
@@ -363,7 +373,12 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                             scope.launch {
                                 val out = editController.save()
                                 if (out is FriendFormOutcome.Saved) {
-                                    selected = out.friend.key
+                                    val key = out.friend.key
+                                    val hadRecords = detailBalance != null
+                                    withTimeoutOrNull(RENAME_WAIT_MILLIS) {
+                                        snapshotFlow { dataOrNull }.first { it?.shows(key, hadRecords) == true }
+                                    }
+                                    selected = key
                                     editing = false
                                 }
                             }
@@ -762,6 +777,7 @@ internal fun sendText(
 }
 
 private const val HIGHLIGHT_MILLIS = 2_500L
+private const val RENAME_WAIT_MILLIS = 1_000L
 
 private fun startSafely(
     context: Context,

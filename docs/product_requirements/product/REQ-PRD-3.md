@@ -61,6 +61,7 @@ an edit action and the friend's info are added to them.
 | R19 | The sheet dismisses with back, scrim tap or swipe down to Friend detail; **Edit info** / **Add contact info** close it and open the Edit form, whose back returns to Friend detail. The sheet is not shown while the app is locked (R15). |
 | R20 | The share-summary button is removed from Friend detail's header. The share-summary code and its sheet stay in the app, unreachable from the UI, so it can return later without rework. |
 | R21 | Every new or changed string in this requirement (en, th, my) shall mean the same calm thing in each language and follow AGENTS.md "User-facing wording"; the wording table is reviewed with the design. |
+| R22 | Everyone listed in Friends shall have **Edit** and **Info** on their page, also someone a split lists without a typed name ("Person 2"). Nothing is saved about them until **Save changes** in Edit info; then they become a friend, and a new name follows to their splits as in R5. |
 
 ## Cases
 
@@ -88,6 +89,7 @@ an edit action and the friend's info are added to them.
 | C22 | In Contact info tap the phone | Dialer opens with the number; no call, no permission | R12, R18 |
 | C23 | Open Ken's detail (no info), tap Info | "Nothing added yet"; Add contact info opens Edit info | R18 |
 | C24 | Info → Edit info → back | Sheet and Edit close, Friend detail shows again with the same balance | R19 |
+| C25 | Save a split with "Person 2", open them in Friends | Edit and Info show; Info says "Nothing added yet". Edit to "Mir" and save: the page, the list and the split say Mir; leaving Edit without saving stores nobody | R22 |
 | C18 | PIN on, app locked; a loan reminder fires | No name, picture or info in the notification | R15 |
 | C19 | 200% font, 360×640 | Form and picker scroll; Save reachable | R16 |
 
