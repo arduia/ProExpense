@@ -113,6 +113,8 @@ class MoreFlowBackTest {
         show()
         rule.onNodeWithContentDescription("Open your profile, Maya").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
+        rule.onNodeWithContentDescription("Edit your name").performClick()
+        rule.waitForIdle()
         rule.onNode(hasSetTextAction()).performTextReplacement("Lin")
         listOf(::systemBack, ::headerBack).forEach { back ->
             rule.onNodeWithTag("google-card").performScrollTo().performClick()
