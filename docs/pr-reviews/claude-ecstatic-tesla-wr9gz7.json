@@ -349,7 +349,6 @@
       ]
     },
     "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/entry/FriendFormSession.kt": {},
-    "docs/pr-reviews/claude-ecstatic-tesla-wr9gz7.json": {},
     "docs/technical_designs/product/TD-PRD-3.md": {},
     "feature/loan/src/commonMain/kotlin/com/arduia/expense/feature/loan/FriendFormController.kt": {},
     "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/FriendFormControllerTest.kt": {},
