@@ -58,8 +58,8 @@ sealed interface GoogleDriveUiState {
         val hasRecordSettings: Boolean = records.on,
         val accessNeeded: Boolean = false,
         val lastSync: LastSync? = null,
-        val autoEnabled: Boolean = false,
-        val wifiOnly: Boolean = true,
+        val autoEnabled: Boolean = true,
+        val wifiOnly: Boolean = false,
         val offline: Boolean = false,
     ) : GoogleDriveUiState {
         val isAsking: Boolean get() = profile.line == DriveLine.ASKING || records.line == DriveLine.ASKING

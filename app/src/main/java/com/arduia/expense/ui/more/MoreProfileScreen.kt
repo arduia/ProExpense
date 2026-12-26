@@ -25,20 +25,25 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.R
+import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.feature.onboarding.ui.GoogleProfileSheet
 import com.arduia.expense.feature.onboarding.ui.GoogleProfileUi
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
+import com.arduia.expense.ui.design.PictureCropActions
+import com.arduia.expense.ui.design.PictureCropUi
 import com.arduia.expense.ui.design.ProAvatarBadge
 import com.arduia.expense.ui.design.ProAvatarEditSlot
 import com.arduia.expense.ui.design.ProAvatarSize
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProPictureCropHost
 import com.arduia.expense.ui.design.ProPicturePicker
 import com.arduia.expense.ui.design.ProPicturePickerSheet
 import com.arduia.expense.ui.design.ProfileNameField
 import com.arduia.expense.ui.design.defaultCurrencyOptions
+import com.arduia.expense.ui.design.sampleCropPhoto
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.feature.onboarding.R as OnboardingR
@@ -52,6 +57,8 @@ class ProfileActions(
     val onClosePicker: () -> Unit,
     val onSave: () -> Unit,
     val onBack: () -> Unit,
+    val onEditName: () -> Unit = {},
+    val crop: PictureCropActions = PictureCropActions(),
 ) {
     companion object {
         val None = ProfileActions({}, {}, {}, {}, {}, {}, {}, {})
@@ -93,7 +100,8 @@ fun MoreProfileScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 ProfileHero(state, currencyCode, actions.onPicture)
-                ProfileNameSection(state.name, actions.onName)
+                val isSignedIn = google.state is GoogleProfileState.SignedIn || drive is GoogleDriveUiState.SignedIn
+                ProfileNameSection(state.name, state.isNameLocked(isSignedIn), actions)
                 ProfileGoogleSection(google, drive, onOpenDrive)
             }
             ProfileSaveBar(state, actions.onSave)
@@ -101,6 +109,7 @@ fun MoreProfileScreen(
         // After the header: the newest back handler answers first, so back closes the sheet (R6).
         ProfilePictureSheet(state, actions)
         GoogleProfileSheet(google)
+        ProPictureCropHost(state.crop, actions.crop)
     }
 }
 
@@ -154,7 +163,8 @@ private fun ProfileHero(
 @Composable
 private fun ProfileNameSection(
     name: String,
-    onName: (String) -> Unit,
+    isLocked: Boolean,
+    actions: ProfileActions,
 ) {
     val colors = ProExpenseTheme.colors
     val typography = ProExpenseTheme.typography
@@ -169,9 +179,11 @@ private fun ProfileNameSection(
         }
         ProfileNameField(
             value = name,
-            onValueChange = onName,
+            onValueChange = actions.onName,
             placeholder = stringResource(OnboardingR.string.profile_name_hint),
             modifier = Modifier.testTag("profile-name"),
+            locked = isLocked,
+            onUnlock = actions.onEditName,
         )
         Text(
             text = stringResource(R.string.more_profile_name_helper),
@@ -335,4 +347,14 @@ private fun ProfileRefusedPreview() =
 @Composable
 private fun ProfileGooglePreview() {
     ProfilePreviewHost(state = previewProfileOpened, drive = previewDrive(DriveLine.DONE))
+}
+
+@Preview(
+    name = "Profile — cropping a photo",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun ProfileCropPreview() {
+    ProfilePreviewHost(previewProfileOpened.copy(pickerOpen = true, crop = PictureCropUi(sampleCropPhoto())))
 }

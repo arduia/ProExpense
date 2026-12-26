@@ -296,7 +296,7 @@ class GoogleDriveControllerTest {
             assertEquals(DriveLine.WORKING, recordLines[recordLines.size - 2])
             assertEquals(DriveItem(false, DriveLine.NONE), controller.now.records)
             assertFalse(accounts.stored!!.recordsOn)
-            assertFalse(status.status.value.autoEnabled)
+            assertTrue(status.status.value.autoEnabled, "the choice waits for the records")
             assertEquals(false, auto.applied.last())
             assertNull(status.failure)
             assertTrue(drive.uploads.isEmpty())
@@ -330,6 +330,34 @@ class GoogleDriveControllerTest {
             controller.setRecords(true)
             settle()
             assertEquals(DriveItem(true, DriveLine.DONE), controller.now.records)
+            assertEquals(listOf(false, true), auto.applied)
+        }
+
+    // R10
+    @Test
+    fun aNewConnection_syncsAutomatically_onAnyNetwork() =
+        test {
+            val controller = controller()
+            controller.signIn(keepProfile = true, keepRecords = true)
+            settle()
+            assertTrue(controller.now.autoEnabled)
+            assertFalse(controller.now.wifiOnly)
+            assertEquals(listOf(true), auto.applied)
+        }
+
+    // R10
+    @Test
+    fun automaticSyncTurnedOff_staysOff_whenRecordsComeBackOn() =
+        test {
+            accounts.stored = bothOn
+            val controller = controller()
+            controller.setAuto(false)
+            controller.setRecords(false)
+            settle()
+            controller.setRecords(true)
+            settle()
+            assertFalse(controller.now.autoEnabled)
+            assertEquals(false, auto.applied.last())
         }
 
     // T6 / C7
@@ -393,7 +421,7 @@ class GoogleDriveControllerTest {
             assertTrue(signedIn.all { it.profile.on && it.records.on && it.lastSync != null })
             assertNull(accounts.stored)
             assertTrue(access.forgotten)
-            assertFalse(status.status.value.autoEnabled)
+            assertEquals(false, auto.applied.last())
             assertNull(status.status.value.lastSuccessAtEpochMillis)
             assertEquals("Maya", phone.name)
             assertTrue(drive.uploads.isEmpty())

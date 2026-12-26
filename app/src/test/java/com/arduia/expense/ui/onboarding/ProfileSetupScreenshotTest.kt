@@ -24,6 +24,8 @@ import com.arduia.expense.feature.onboarding.ui.ProfileSetupState
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.testing.testPhoto
+import com.arduia.expense.ui.design.PictureCropUi
+import com.arduia.expense.ui.design.sampleCropPhoto
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
@@ -52,20 +54,27 @@ class ProfileSetupScreenshotTest {
     private val offer = GoogleProfileUi(GoogleProfileState.SignedOut())
     private val photo by lazy { ProfileSetupPicture(photo = testPhoto()) }
 
+    private val cropping by lazy {
+        ProfileSetupPicture(pickerOpen = true, crop = PictureCropUi(sampleCropPhoto()))
+    }
+
     private fun signedIn(
         copy: ProfileCopyStatus,
         picture: ProfileSetupPicture = photo,
+        records: ProfileCopyStatus = copy,
     ) = ProfileSetupState(
         name = "Maya",
+        nameLocked = true,
         picture = picture,
-        google = GoogleProfileUi(GoogleProfileState.SignedIn("maya@example.com", copy)),
+        google = GoogleProfileUi(GoogleProfileState.SignedIn("maya@example.com", copy, records)),
     )
 
     private fun sheet(
         state: GoogleProfileState.SignedOut = GoogleProfileState.SignedOut(),
-        keepCopy: Boolean = true,
+        keepProfile: Boolean = true,
+        keepRecords: Boolean = true,
         online: Boolean = true,
-    ) = ProfileSetupState(google = GoogleProfileUi(state, online = online, sheetOpen = true, keepCopy = keepCopy))
+    ) = ProfileSetupState(google = GoogleProfileUi(state, online, sheetOpen = true, keepProfile, keepRecords))
 
     private fun show(
         state: ProfileSetupState,
@@ -77,7 +86,10 @@ class ProfileSetupScreenshotTest {
         val isBusy =
             state.picture.processing ||
                 (state.google.state as? GoogleProfileState.SignedOut)?.signingIn == true ||
-                (state.google.state as? GoogleProfileState.SignedIn)?.copy == ProfileCopyStatus.CHECKING
+                (state.google.state as? GoogleProfileState.SignedIn)?.let {
+                    ProfileCopyStatus.CHECKING in listOf(it.copy, it.records)
+                } == true ||
+                state.picture.crop?.busy == true
         composeTestRule.mainClock.autoAdvance = !isBusy
         composeTestRule.setContent {
             CompositionLocalProvider(
@@ -112,6 +124,42 @@ class ProfileSetupScreenshotTest {
 
     @Test
     fun profile_restored_dark() = show(signedIn(ProfileCopyStatus.RESTORED), darkTheme = true)
+
+    @Test
+    fun profile_records_coming() = show(signedIn(ProfileCopyStatus.RESTORED, records = ProfileCopyStatus.CHECKING))
+
+    @Test
+    fun profile_records_coming_dark() {
+        show(signedIn(ProfileCopyStatus.RESTORED, records = ProfileCopyStatus.CHECKING), darkTheme = true)
+    }
+
+    @Test
+    fun profile_records_missing() = show(signedIn(ProfileCopyStatus.RESTORED, records = ProfileCopyStatus.OFFLINE))
+
+    @Test
+    fun profile_records_missing_dark() {
+        show(signedIn(ProfileCopyStatus.RESTORED, records = ProfileCopyStatus.OFFLINE), darkTheme = true)
+    }
+
+    @Test
+    fun profile_records_only() = show(signedIn(ProfileCopyStatus.OFF, records = ProfileCopyStatus.RESTORED))
+
+    @Test
+    fun profile_records_only_dark() {
+        show(signedIn(ProfileCopyStatus.OFF, records = ProfileCopyStatus.RESTORED), darkTheme = true)
+    }
+
+    @Test
+    fun profile_name_open() = show(signedIn(ProfileCopyStatus.RESTORED).copy(nameLocked = false))
+
+    @Test
+    fun profile_name_open_dark() = show(signedIn(ProfileCopyStatus.RESTORED).copy(nameLocked = false), darkTheme = true)
+
+    @Test
+    fun crop_open() = show(ProfileSetupState(picture = cropping))
+
+    @Test
+    fun crop_open_dark() = show(ProfileSetupState(picture = cropping), darkTheme = true)
 
     @Test
     fun profile_copyon() = show(signedIn(ProfileCopyStatus.ON))
@@ -194,16 +242,16 @@ class ProfileSetupScreenshotTest {
     }
 
     @Test
-    fun sheet_copy_on() = show(sheet())
+    fun sheet_both_on() = show(sheet())
 
     @Test
-    fun sheet_copy_on_dark() = show(sheet(), darkTheme = true)
+    fun sheet_both_on_dark() = show(sheet(), darkTheme = true)
 
     @Test
-    fun sheet_copy_off() = show(sheet(keepCopy = false))
+    fun sheet_both_off() = show(sheet(keepProfile = false, keepRecords = false))
 
     @Test
-    fun sheet_copy_off_dark() = show(sheet(keepCopy = false), darkTheme = true)
+    fun sheet_both_off_dark() = show(sheet(keepProfile = false, keepRecords = false), darkTheme = true)
 
     @Test
     fun sheet_opening() = show(sheet(GoogleProfileState.SignedOut(signingIn = true)))

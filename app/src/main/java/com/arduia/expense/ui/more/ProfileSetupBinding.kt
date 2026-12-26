@@ -1,6 +1,7 @@
 package com.arduia.expense.ui.more
 
 import com.arduia.expense.data.FoundProfile
+import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.feature.onboarding.ui.GoogleProfileUi
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupActions
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupDraft
@@ -14,6 +15,7 @@ internal fun ProfileEditor.toSetupDraft(
 ): ProfileSetupDraft =
     ProfileSetupDraft(
         name = state.name,
+        nameLocked = state.isNameLocked(google.state is GoogleProfileState.SignedIn),
         picture =
             ProfileSetupPicture(
                 avatarIndex = state.picture.avatarIndex,
@@ -21,6 +23,7 @@ internal fun ProfileEditor.toSetupDraft(
                 processing = state.processing,
                 pickerOpen = state.pickerOpen,
                 refused = state.photoRefused,
+                crop = state.crop,
             ),
         google = google,
         suggestedCurrency = found.currencyCode,
@@ -32,5 +35,7 @@ internal fun ProfileEditor.toSetupDraft(
                 onPickPhoto = { launchPhotoPicker() },
                 onPickAvatar = ::pickAvatar,
                 onRemovePicture = ::removePicture,
+                onEditName = ::unlockName,
+                crop = cropActions(),
             ),
     )

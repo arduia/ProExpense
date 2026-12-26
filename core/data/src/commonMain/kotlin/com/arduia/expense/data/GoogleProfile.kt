@@ -23,7 +23,7 @@ enum class GoogleSignInProblem {
     FAILED,
 }
 
-/** Where the encrypted copy of the profile in the user's own Google Drive stands (REQ-ONB-2 R7–R11). */
+/** Where the profile or the records in the user's own Google Drive stand (REQ-ONB-2 R7–R11, REQ-SYNC-2 R4). */
 enum class ProfileCopyStatus {
     /** Signed in, nothing is kept in Drive. */
     OFF,
@@ -31,7 +31,7 @@ enum class ProfileCopyStatus {
     /** Drive is being read; the result is not known yet. */
     CHECKING,
 
-    /** On, and an earlier profile was found. */
+    /** On, and something from before was found. */
     RESTORED,
     ON,
 
@@ -60,6 +60,7 @@ sealed interface GoogleProfileState {
     data class SignedIn(
         val email: String,
         val copy: ProfileCopyStatus,
+        val records: ProfileCopyStatus = ProfileCopyStatus.OFF,
     ) : GoogleProfileState
 }
 
@@ -77,9 +78,8 @@ data class ProfileChoices(
 )
 
 /**
- * Optional Google sign-in for the whole app (REQ-SYNC-2 R2), and, for the profile, one encrypted copy of name,
- * picture and home currency in the user's own Drive (REQ-ONB-2). It never reads or writes an expense and never
- * turns records on.
+ * Optional Google sign-in as the profile step offers it: fills in the profile, and keeps the profile and the
+ * records in the user's own Drive when they are chosen (REQ-ONB-2, REQ-SYNC-2 R4).
  */
 interface GoogleProfile {
     val state: StateFlow<GoogleProfileState>
@@ -91,10 +91,14 @@ interface GoogleProfile {
     /** A profile was saved on the phone and its copy newly failed to reach Drive (REQ-ONB-2 R25). */
     val copyMissed: SharedFlow<ProfileCopyStatus>
 
-    fun signIn(keepCopy: Boolean)
+    /** With neither chosen it only fills in the name and the picture. */
+    fun signIn(
+        keepProfile: Boolean,
+        keepRecords: Boolean,
+    )
 
-    /** Turns the copy on or tries again; may show Google's Drive permission. */
-    fun turnOnCopy()
+    /** Tries again whatever did not work; may show Google's Drive permission. */
+    fun tryAgain()
 
     /** The profile was saved on the phone: fills what is still empty and updates the copy when it is on. */
     fun profileSaved(choices: ProfileChoices = ProfileChoices())

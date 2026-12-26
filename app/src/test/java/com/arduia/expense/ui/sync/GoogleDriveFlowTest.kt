@@ -154,7 +154,7 @@ class GoogleDriveFlowTest {
         tap("drive-auto")
         verify(exactly = 1) { controller.setAuto(false) }
         tap("drive-wifi")
-        verify(exactly = 1) { controller.setWifiOnly(false) }
+        verify(exactly = 1) { controller.setWifiOnly(true) }
     }
 
     // R10: record settings are there only while records are kept; Wi-Fi only says when automatic sync may run.

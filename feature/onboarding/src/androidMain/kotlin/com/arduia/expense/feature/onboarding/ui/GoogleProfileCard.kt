@@ -45,62 +45,86 @@ fun GoogleProfileCard(
         GoogleProfileState.Unavailable -> Unit
         is GoogleProfileState.SignedOut -> OfferCard(google.actions.onOpenSheet, modifier)
         is GoogleProfileState.SignedIn ->
-            StatusCard(lookOf(state), google.actions.onTurnOnCopy, modifier)
+            StatusCard(lookOf(state), google.actions.onTryAgain, modifier)
     }
 }
 
+/** While anything is under way the card says so; then a problem; "back" only once both parts have settled. */
 @Composable
-private fun lookOf(state: GoogleProfileState.SignedIn): CardLook =
-    when (state.copy) {
-        ProfileCopyStatus.OFF ->
-            CardLook(
-                mark = ProMark.Done,
-                title = stringResource(R.string.google_profile_signed_in),
-                line = stringResource(R.string.google_profile_signed_in_line, state.email),
-            )
-        ProfileCopyStatus.CHECKING ->
-            CardLook(
-                mark = ProMark.Busy,
-                title = stringResource(R.string.google_profile_checking),
-                line = stringResource(R.string.google_profile_checking_line),
-            )
-        ProfileCopyStatus.RESTORED ->
-            CardLook(
-                mark = ProMark.Done,
-                title = stringResource(R.string.google_profile_restored),
-                line = stringResource(R.string.google_profile_restored_line),
-            )
-        ProfileCopyStatus.ON ->
-            CardLook(mark = ProMark.Done, title = stringResource(R.string.google_profile_on), line = state.email)
-        ProfileCopyStatus.NEEDS_PERMISSION ->
+private fun lookOf(state: GoogleProfileState.SignedIn): CardLook {
+    val parts = listOf(state.copy, state.records)
+    return when {
+        ProfileCopyStatus.CHECKING in parts -> busyLook(isProfile = state.copy == ProfileCopyStatus.CHECKING)
+        ProfileCopyStatus.NEEDS_PERMISSION in parts ->
             CardLook(
                 mark = ProMark.Warning,
                 title = stringResource(R.string.google_profile_no_access),
                 line = stringResource(R.string.google_profile_no_access_setup),
                 action = R.string.google_profile_turn_on,
             )
-        ProfileCopyStatus.FAILED ->
-            retryLook(R.string.google_profile_refused, R.string.google_profile_refused_line)
-        ProfileCopyStatus.OFFLINE ->
-            retryLook(R.string.google_profile_failed, R.string.google_profile_failed_setup)
-        ProfileCopyStatus.NEWER_VERSION ->
+        ProfileCopyStatus.NEWER_VERSION in parts ->
             CardLook(
                 mark = ProMark.Warning,
                 title = stringResource(R.string.google_profile_newer),
                 line = stringResource(R.string.google_profile_newer_line),
             )
+        parts.any { it in RETRY } -> retryLook(state)
+        else -> settledLook(state)
     }
+}
+
+private val RETRY = setOf(ProfileCopyStatus.FAILED, ProfileCopyStatus.OFFLINE)
 
 @Composable
-private fun retryLook(
-    title: Int,
-    line: Int,
-) = CardLook(
-    mark = ProMark.Warning,
-    title = stringResource(title),
-    line = stringResource(line),
-    action = R.string.google_profile_try_again,
-)
+private fun busyLook(isProfile: Boolean) =
+    CardLook(
+        mark = ProMark.Busy,
+        title = stringResource(if (isProfile) R.string.google_profile_checking else R.string.google_records_checking),
+        line = stringResource(R.string.google_profile_checking_line),
+    )
+
+@Composable
+private fun retryLook(state: GoogleProfileState.SignedIn): CardLook {
+    val isRefused = state.copy == ProfileCopyStatus.FAILED || state.records == ProfileCopyStatus.FAILED
+    val title =
+        when {
+            state.copy !in RETRY -> R.string.google_records_missing
+            isRefused -> R.string.google_profile_refused
+            else -> R.string.google_profile_failed
+        }
+    return CardLook(
+        mark = ProMark.Warning,
+        title = stringResource(title),
+        line =
+            stringResource(
+                if (isRefused) R.string.google_profile_refused_line else R.string.google_profile_failed_setup,
+            ),
+        action = R.string.google_profile_try_again,
+    )
+}
+
+@Composable
+private fun settledLook(state: GoogleProfileState.SignedIn): CardLook {
+    val isProfileBack = state.copy == ProfileCopyStatus.RESTORED
+    val areRecordsBack = state.records == ProfileCopyStatus.RESTORED
+    val isKept = state.copy != ProfileCopyStatus.OFF || state.records != ProfileCopyStatus.OFF
+    val title =
+        when {
+            isProfileBack && areRecordsBack -> R.string.google_all_restored
+            isProfileBack -> R.string.google_profile_restored
+            areRecordsBack -> R.string.google_records_restored
+            isKept -> R.string.google_profile_on
+            else -> R.string.google_profile_signed_in
+        }
+    val line =
+        when {
+            isProfileBack && areRecordsBack -> stringResource(R.string.google_all_restored_line)
+            isProfileBack || areRecordsBack -> stringResource(R.string.google_profile_restored_line)
+            isKept -> state.email
+            else -> stringResource(R.string.google_profile_signed_in_line, state.email)
+        }
+    return CardLook(mark = ProMark.Done, title = stringResource(title), line = line)
+}
 
 @Composable
 private fun OfferCard(
@@ -149,7 +173,11 @@ private fun GoogleProfileCardPreview() {
         ) {
             GoogleProfileCard(GoogleProfileUi(GoogleProfileState.SignedOut()))
             ProfileCopyStatus.entries.forEach {
-                GoogleProfileCard(GoogleProfileUi(GoogleProfileState.SignedIn("maya@example.com", it)))
+                GoogleProfileCard(GoogleProfileUi(GoogleProfileState.SignedIn("maya@example.com", it, it)))
+            }
+            listOf(ProfileCopyStatus.CHECKING, ProfileCopyStatus.OFFLINE, ProfileCopyStatus.ON).forEach {
+                val state = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.RESTORED, it)
+                GoogleProfileCard(GoogleProfileUi(state))
             }
         }
     }

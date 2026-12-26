@@ -292,3 +292,22 @@ Your profile's open state belongs to `ProfileEditor`; one saved "Google Drive is
 | Question | Proposed default |
 |----------|------------------|
 | Drop the unused database columns now? | No; with the next schema change |
+
+## Second review: records at first launch, new defaults
+
+| Part | How |
+|------|-----|
+| One sign-in with both choices | `GoogleSetup` implements `GoogleProfile` for first launch and Your profile: `signIn(keepProfile, keepRecords)` runs the same path as the Google Drive screen (`GoogleDriveController.signIn`), and its state joins the profile copy and the records (`SignedIn.records`) |
+| Try again | `tryAgain()` repeats only what is missing; the user tapped it, so Google may ask |
+| Records coming back | the ordinary first sync. It merges in both directions, so what is logged meanwhile is kept and sent |
+| Defaults | `SyncStatus`: automatic on, Wi-Fi only off |
+| Existing connections | `keepEarlierDefaults()` writes down the old defaults (off, on) once when an earlier record connection is found without a stored choice, so an update changes nothing for them (`RecordSettings` in `AccountConversion`) |
+| Records off | `AutoSyncCoordinator` runs only while records are on; the automatic choice itself is kept |
+
+| Before | Trigger | While settling | After | Never shown |
+|--------|---------|----------------|-------|-------------|
+| Signed out | Continue, both on | opening, looking, records on their way | data is back | "data is back" with one part missing |
+| Records on their way | sync fails | records on their way | records not here yet, profile filled in | an empty profile |
+| Signed out | Continue, both off | opening | signed in | looking; a Drive request |
+
+Proven by `GoogleSetupTest`, `GoogleDriveControllerTest`, `AutoSyncCoordinatorTest`, `KeyValueSyncStatusRepositoryTest` and `GoogleSetupInTheWholeAppTest`. Database, backup file and Drive contents are unchanged.

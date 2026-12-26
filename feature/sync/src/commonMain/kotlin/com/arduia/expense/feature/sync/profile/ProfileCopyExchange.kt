@@ -23,14 +23,14 @@ internal class ProfileCopyExchange(
     private val onWritten: suspend () -> Unit,
 ) {
     /** A rejected token is dropped and asked for once more; that second answer is final. */
-    suspend fun update(mayAsk: Boolean): ProfileCopyStatus {
-        val answer = tryOnce(mayAsk) ?: tryOnce(mayAsk)
+    suspend fun update(): ProfileCopyStatus {
+        val answer = tryOnce() ?: tryOnce()
         return answer ?: ProfileCopyStatus.FAILED
     }
 
     /** Null when Drive did not accept the token Google gave. */
-    private suspend fun tryOnce(mayAsk: Boolean): ProfileCopyStatus? =
-        when (val answer = connection.access(mayAsk)) {
+    private suspend fun tryOnce(): ProfileCopyStatus? =
+        when (val answer = connection.access(mayAsk = false)) {
             DriveAccessResult.NotGiven -> ProfileCopyStatus.NEEDS_PERMISSION
             DriveAccessResult.Offline -> ProfileCopyStatus.OFFLINE
             DriveAccessResult.Failed -> ProfileCopyStatus.FAILED

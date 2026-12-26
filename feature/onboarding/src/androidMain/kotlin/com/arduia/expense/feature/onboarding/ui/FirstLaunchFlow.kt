@@ -25,6 +25,7 @@ enum class FirstLaunchStep {
 /** The name, picture and Google side of the profile step, which the app holds so nothing typed is lost. */
 class ProfileSetupDraft(
     val name: String = "",
+    val nameLocked: Boolean = false,
     val picture: ProfileSetupPicture = ProfileSetupPicture(),
     val google: GoogleProfileUi = GoogleProfileUi(),
     /** The home currency Drive remembered; the user's own pick always wins. */
@@ -57,6 +58,7 @@ fun FirstLaunchFlow(
     val profileState =
         ProfileSetupState(
             name = profile.name,
+            nameLocked = profile.nameLocked,
             picture = profile.picture,
             google = profile.google,
             selectedCurrencyCode = selectedCurrencyCode,
@@ -104,6 +106,8 @@ fun FirstLaunchFlow(
                             onPickPhoto = profile.actions.onPickPhoto,
                             onPickAvatar = profile.actions.onPickAvatar,
                             onRemovePicture = profile.actions.onRemovePicture,
+                            onEditName = profile.actions.onEditName,
+                            crop = profile.actions.crop,
                             onCurrencySelected = { chosenCurrency = it },
                             onOpenCurrencySheet = { showCurrencySheet = true },
                             onCloseCurrencySheet = {

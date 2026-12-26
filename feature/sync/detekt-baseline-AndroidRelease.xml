@@ -7,10 +7,7 @@
     <ID>FunctionNaming:GoogleDriveFlow.kt$@Preview( name = "Google Drive — remove question", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun RemoveAccountPreview()</ID>
     <ID>FunctionNaming:GoogleDriveItems.kt$@Composable internal fun DriveItemsCard( profile: DriveItem, records: DriveItem, onProfile: (Boolean) -&gt; Unit, onRecords: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, lastSync: LastSync? = null, enabled: Boolean = true, )</ID>
     <ID>FunctionNaming:GoogleDriveItems.kt$@Composable internal fun RecordSettingsCard( autoEnabled: Boolean, wifiOnly: Boolean, onAuto: (Boolean) -&gt; Unit, onWifiOnly: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun ItemTile(glyph: ProIconGlyph)</ID>
-    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun RowDivider()</ID>
     <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun StateLine( line: DriveLine, text: String?, detail: String?, )</ID>
-    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun SwitchRow( @StringRes title: Int, @StringRes subtitle: Int, checked: Boolean, onChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, glyph: ProIconGlyph? = null, state: @Composable () -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:GoogleDriveItems.kt$@Preview(name = "Drive items — every line", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun DriveItemsPreview()</ID>
     <ID>FunctionNaming:GoogleDriveLinkCard.kt$@Composable fun GoogleDriveLinkCard( state: GoogleDriveUiState.SignedIn, onOpen: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:GoogleDriveLinkCard.kt$@Preview(name = "Google Drive link — every line", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun GoogleDriveLinkCardPreview()</ID>
@@ -21,12 +18,10 @@
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun SignedInBody( state: GoogleDriveUiState.SignedIn, actions: GoogleDriveActions, modifier: Modifier, )</ID>
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun SignedOutBody( state: GoogleDriveUiState.SignedOut, choice: DriveChoice, actions: GoogleDriveActions, modifier: Modifier, )</ID>
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun SyncButton( state: GoogleDriveUiState.SignedIn, actions: GoogleDriveActions, )</ID>
-    <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun WorkingRing()</ID>
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Preview( name = "Google Drive — nothing chosen (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun GoogleDriveNothingChosenPreview()</ID>
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun GoogleDriveScreenPreview( @PreviewParameter(DrivePreviewStates::class) state: GoogleDriveUiState, )</ID>
     <ID>FunctionNaming:SyncFeatureEntry.kt$SyncFeatureEntry$@Composable fun GoogleDrive( onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>InjectDispatcher:SyncPlatformModule.kt$Default</ID>
-    <ID>LongParameterList:GoogleDriveItems.kt$( @StringRes title: Int, @StringRes subtitle: Int, checked: Boolean, onChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, glyph: ProIconGlyph? = null, state: @Composable () -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:GoogleDriveItems.kt$( profile: DriveItem, records: DriveItem, onProfile: (Boolean) -&gt; Unit, onRecords: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, lastSync: LastSync? = null, enabled: Boolean = true, )</ID>
     <ID>LongParameterList:GoogleDriveScreen.kt$GoogleDriveActions$( val onBack: () -&gt; Unit = {}, val onProfile: (Boolean) -&gt; Unit = {}, val onRecords: (Boolean) -&gt; Unit = {}, val onSignIn: () -&gt; Unit = {}, val onSyncNow: () -&gt; Unit = {}, val onAllowAccess: () -&gt; Unit = {}, val onAuto: (Boolean) -&gt; Unit = {}, val onWifiOnly: (Boolean) -&gt; Unit = {}, val onRemove: () -&gt; Unit = {}, )</ID>
     <ID>RedundantSuspendModifier:KtorGooglePhotoSource.kt$KtorGooglePhotoSource$suspend</ID>

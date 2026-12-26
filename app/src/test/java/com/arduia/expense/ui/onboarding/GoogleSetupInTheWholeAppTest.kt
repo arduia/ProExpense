@@ -71,12 +71,15 @@ class GoogleSetupInTheWholeAppTest : WholeAppTest() {
         rule.onNodeWithTag("google-card").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitUntilExactlyOneExists(hasTestTag("google-sign-in"), WAIT_MILLIS)
         rule.onNodeWithTag("google-sign-in").performSemanticsAction(SemanticsActions.OnClick)
-        assertEquals(listOf(true), google.signIns)
+        assertEquals(listOf(true to true), google.signIns)
 
         google.found.value = FoundProfile("Maya", ProfilePicture.Avatar(3), "EUR")
-        google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.RESTORED)
+        google.state.value =
+            GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.RESTORED, ProfileCopyStatus.CHECKING)
         waitFor("Hi, Maya")
         waitFor("Tracking in Euro · EUR")
+        waitFor("Bringing your records back…")
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
         assertEquals("", saved().name)
 
         tap("Start tracking")
@@ -84,6 +87,25 @@ class GoogleSetupInTheWholeAppTest : WholeAppTest() {
         waitFor("Hi, Maya")
         assertEquals(FoundProfile("Maya", ProfilePicture.Avatar(3), "EUR"), saved())
         assertEquals(listOf(ProfileChoices()), google.saves)
+    }
+
+    // R6a: the pencil opens a name that came from Google; what is then typed is the user's own.
+    @Test
+    fun aNameFromGoogle_opensWithThePencil() {
+        openProfileStep(GoogleProfileState.SignedOut())
+        google.found.value = FoundProfile("Maya")
+        google.state.value =
+            GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.RESTORED, ProfileCopyStatus.RESTORED)
+        waitFor("Your data is back")
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
+        rule.onNodeWithTag("profile-name-edit").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitUntilExactlyOneExists(hasSetTextAction(), WAIT_MILLIS)
+        rule.onNode(hasSetTextAction()).performTextReplacement("May")
+        google.found.value = FoundProfile("Maya T")
+        waitFor("Hi, May")
+        tap("Start tracking")
+        waitForHome()
+        assertEquals("May", saved().name)
     }
 
     // C4 (R6, R7): what was typed and picked stays when Google answers later.

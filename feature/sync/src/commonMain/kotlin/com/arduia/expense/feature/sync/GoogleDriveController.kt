@@ -63,21 +63,46 @@ class GoogleDriveController(
     ) {
         if (!keepProfile && !keepRecords) return
         scope.launch {
-            connection.signIn(keepProfile) { identity ->
-                setSteps(DriveStep.ASKING, keepProfile, keepRecords)
-                profile.prepare(identity, keepProfile)
-            } ?: return@launch
-            try {
-                if (isAllowed()) {
-                    if (keepRecords) connection.setRecordsOn(true)
-                    run(keepProfile, keepRecords)
-                } else {
-                    if (keepProfile) profile.stopCopy()
-                    tellDeclined(keepProfile, keepRecords)
-                }
-            } finally {
-                setSteps(DriveStep.NONE, keepProfile, keepRecords)
+            signIn(keepProfile, keepRecords, fill = keepProfile) {
+                if (keepProfile) profile.stopCopy()
+                tellDeclined(keepProfile, keepRecords)
             }
+        }
+    }
+
+    /**
+     * Returns once everything chosen has settled. With [fill] Google's name and picture are offered to the profile;
+     * [onRefused] runs when Drive access was not given.
+     */
+    internal suspend fun signIn(
+        keepProfile: Boolean,
+        keepRecords: Boolean,
+        fill: Boolean,
+        onRefused: suspend () -> Unit,
+    ) {
+        connection.signIn(keepProfile) { identity ->
+            setSteps(DriveStep.ASKING, keepProfile, keepRecords)
+            profile.prepare(identity, keepProfile, fill)
+        } ?: return
+        if (keepProfile || keepRecords) keep(keepProfile, keepRecords, onRefused)
+    }
+
+    /** Asks for Drive access when it is needed, then turns on what is asked for. */
+    internal suspend fun keep(
+        keepProfile: Boolean,
+        keepRecords: Boolean,
+        onRefused: suspend () -> Unit,
+    ) {
+        try {
+            setSteps(DriveStep.ASKING, keepProfile, keepRecords)
+            if (isAllowed()) {
+                if (keepRecords) startRecords()
+                run(keepProfile, keepRecords)
+            } else {
+                onRefused()
+            }
+        } finally {
+            setSteps(DriveStep.NONE, keepProfile, keepRecords)
         }
     }
 
@@ -85,7 +110,7 @@ class GoogleDriveController(
         profileJob.takeOver { previous ->
             if (on) {
                 previous?.join()
-                turnOn(isProfile = true) { }
+                turnOn(isProfile = true)
             } else {
                 stopping(isProfile = true) {
                     previous?.cancelAndJoin()
@@ -98,7 +123,7 @@ class GoogleDriveController(
         recordsJob.takeOver { previous ->
             if (on) {
                 previous?.join()
-                turnOn(isProfile = false) { connection.setRecordsOn(true) }
+                turnOn(isProfile = false)
             } else {
                 stopping(isProfile = false) {
                     previous?.cancelAndJoin()
@@ -142,22 +167,7 @@ class GoogleDriveController(
         }
     }
 
-    private suspend fun turnOn(
-        isProfile: Boolean,
-        store: suspend () -> Unit,
-    ) {
-        try {
-            setSteps(DriveStep.ASKING, isProfile, !isProfile)
-            if (isAllowed()) {
-                store()
-                run(isProfile, !isProfile)
-            } else {
-                tellDeclined(isProfile, !isProfile)
-            }
-        } finally {
-            setSteps(DriveStep.NONE, isProfile, !isProfile)
-        }
-    }
+    private suspend fun turnOn(isProfile: Boolean) = keep(isProfile, !isProfile) { tellDeclined(isProfile, !isProfile) }
 
     private suspend fun stopping(
         isProfile: Boolean,
@@ -168,10 +178,16 @@ class GoogleDriveController(
         steps.update { if (isProfile) it.copy(profile = DriveStep.NONE) else it.copy(records = DriveStep.NONE) }
     }
 
+    /** The settings are kept while records are off, so they apply again from here. */
+    private suspend fun startRecords() {
+        connection.setRecordsOn(true)
+        records.status.status.value
+            .let { records.auto.apply(it.autoEnabled, it.wifiOnly) }
+    }
+
     /** Off is stored first, so that no other sync starts in between. */
     private suspend fun stopRecords() {
         connection.setRecordsOn(false)
-        records.status.setAuto(false)
         records.auto.apply(false, records.status.status.value.wifiOnly)
         records.engine.stop()
     }
@@ -197,7 +213,7 @@ class GoogleDriveController(
         coroutineScope {
             if (keepProfile) {
                 launch {
-                    profile.startCopy(mayAsk = false)
+                    profile.startCopy()
                     setSteps(DriveStep.NONE, keepProfile = true, keepRecords = false)
                 }
             }

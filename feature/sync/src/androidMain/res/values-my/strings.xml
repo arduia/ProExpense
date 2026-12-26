@@ -3,10 +3,6 @@
     <string name="drive_heading">သင့် Drive တွင် မိတ္တူ ထားပါ</string>
     <string name="drive_intro">မလုပ်လည်း ရပါသည်။ တစ်ကြိမ်သာ ဝင်ပြီး ဘာထားမည်ကို ရွေးပါ။ ဖုန်းအသစ်တွင် သင့်ဒေတာ ပြန်ရပါမည်။</string>
     <string name="drive_section_choose">ဘာ ထားမလဲ</string>
-    <string name="drive_item_profile">ပရိုဖိုင်</string>
-    <string name="drive_item_profile_line">အမည်၊ ပုံ၊ အခြေခံငွေကြေး</string>
-    <string name="drive_item_records">မှတ်တမ်းများ</string>
-    <string name="drive_item_records_line">အသုံးစရိတ်၊ သူငယ်ချင်းနှင့် အစီအစဉ်များ</string>
     <string name="drive_folder_note">Pro Expense သာ သုံးသော သီးသန့်ဖိုင်တွဲတွင် ထားပါသည်။ ထပ်ဆောင်း စကားဝှက် မရှိသဖြင့် Google က ဖွင့်နိုင်ပါသေးသည်။</string>
     <string name="drive_before">သင် ဆက်မလုပ်မီ ဘာမျှ မပို့ပါ။</string>
     <string name="drive_choose_one">ဆက်လုပ်ရန် အနည်းဆုံး တစ်ခု ဖွင့်ပါ။</string>

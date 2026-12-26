@@ -1,13 +1,9 @@
 package com.arduia.expense.feature.sync.ui
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,10 +24,9 @@ import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.LastSync
 import com.arduia.expense.feature.sync.R
 import com.arduia.expense.ui.design.ProCard
-import com.arduia.expense.ui.design.ProIcon
-import com.arduia.expense.ui.design.ProIconGlyph
-import com.arduia.expense.ui.design.ProSwitch
-import com.arduia.expense.ui.design.proSwitchRow
+import com.arduia.expense.ui.design.ProDriveChoiceCard
+import com.arduia.expense.ui.design.ProItemDivider
+import com.arduia.expense.ui.design.ProSwitchItem
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -46,29 +41,18 @@ internal fun DriveItemsCard(
     lastSync: LastSync? = null,
     enabled: Boolean = true,
 ) {
-    ProCard(modifier = modifier.fillMaxWidth(), padding = 0.dp) {
-        Column {
-            SwitchRow(
-                title = R.string.drive_item_profile,
-                subtitle = R.string.drive_item_profile_line,
-                checked = profile.on,
-                onChange = onProfile,
-                enabled = enabled,
-                glyph = ProIconGlyph.User,
-                modifier = Modifier.testTag("drive-profile"),
-            ) { StateLine(profile.line, profileLineText(profile.line), detail = null) }
-            RowDivider()
-            SwitchRow(
-                title = R.string.drive_item_records,
-                subtitle = R.string.drive_item_records_line,
-                checked = records.on,
-                onChange = onRecords,
-                enabled = enabled,
-                glyph = ProIconGlyph.Journal,
-                modifier = Modifier.testTag("drive-records"),
-            ) { StateLine(records.line, recordsLineText(records.line, lastSync), recordsDetailText(records, lastSync)) }
-        }
-    }
+    ProDriveChoiceCard(
+        profile = profile.on,
+        records = records.on,
+        onProfile = onProfile,
+        onRecords = onRecords,
+        modifier = modifier,
+        enabled = enabled,
+        profileState = { StateLine(profile.line, profileLineText(profile.line), detail = null) },
+        recordsState = {
+            StateLine(records.line, recordsLineText(records.line, lastSync), recordsDetailText(records, lastSync))
+        },
+    )
 }
 
 /** When records are sent; only shown while records are kept in Drive. */
@@ -82,79 +66,24 @@ internal fun RecordSettingsCard(
 ) {
     ProCard(modifier = modifier.fillMaxWidth(), padding = 0.dp) {
         Column {
-            SwitchRow(
-                title = R.string.drive_auto,
-                subtitle = R.string.drive_auto_line,
+            ProSwitchItem(
+                title = stringResource(R.string.drive_auto),
+                subtitle = stringResource(R.string.drive_auto_line),
                 checked = autoEnabled,
                 onChange = onAuto,
                 modifier = Modifier.testTag("drive-auto"),
             )
             if (autoEnabled) {
-                RowDivider()
-                SwitchRow(
-                    title = R.string.drive_wifi,
-                    subtitle = R.string.drive_wifi_line,
+                ProItemDivider()
+                ProSwitchItem(
+                    title = stringResource(R.string.drive_wifi),
+                    subtitle = stringResource(R.string.drive_wifi_line),
                     checked = wifiOnly,
                     onChange = onWifiOnly,
                     modifier = Modifier.testTag("drive-wifi"),
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun RowDivider() {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(ProExpenseTheme.colors.line),
-    )
-}
-
-@Composable
-private fun SwitchRow(
-    @StringRes title: Int,
-    @StringRes subtitle: Int,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    glyph: ProIconGlyph? = null,
-    state: @Composable () -> Unit = {},
-) {
-    val dimens = ProExpenseTheme.dimensions
-    val colors = ProExpenseTheme.colors
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .proSwitchRow(checked = checked, onCheckedChange = onChange, enabled = enabled)
-                .padding(dimens.space14),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
-    ) {
-        glyph?.let { ItemTile(it) }
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(title), style = ProExpenseTheme.typography.bodySemiBold, color = colors.onSurface)
-            Text(stringResource(subtitle), style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
-            state()
-        }
-        // Drawn as chosen while Google opens; greyed out, a switch that is on looks off.
-        ProSwitch(checked = checked)
-    }
-}
-
-@Composable
-private fun ItemTile(glyph: ProIconGlyph) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    Box(
-        modifier = Modifier.size(dimens.cardIconTile).background(colors.primaryTint, ProExpenseTheme.shapes.tileSmall),
-        contentAlignment = Alignment.Center,
-    ) {
-        ProIcon(glyph = glyph, contentDescription = null, tint = colors.onPrimaryTint, size = dimens.iconBrand)
     }
 }
 

@@ -62,11 +62,34 @@ class KeyValueSyncStatusRepositoryTest {
         assertNull(status().lastFailure)
     }
 
+    // R10: automatic sync starts on, on any network.
     @Test
-    fun reset_forgetsEverything() {
+    fun aNewConnection_syncsAutomatically_onAnyNetwork() {
+        assertEquals(true to false, status().run { autoEnabled to wifiOnly })
+    }
+
+    // R14: settings that were never touched stay as they were shown before the update.
+    @Test
+    fun someoneWhoAlreadySyncs_keepsTheEarlierDefaults() {
+        KeyValueSyncStatusRepository(store).keepEarlierDefaults()
+        assertEquals(false to true, status().run { autoEnabled to wifiOnly })
+    }
+
+    @Test
+    fun someoneWhoAlreadySyncs_keepsTheirOwnChoices() {
         KeyValueSyncStatusRepository(store).run {
             setAuto(true)
             setWifiOnly(false)
+            keepEarlierDefaults()
+        }
+        assertEquals(true to false, status().run { autoEnabled to wifiOnly })
+    }
+
+    @Test
+    fun reset_forgetsEverything() {
+        KeyValueSyncStatusRepository(store).run {
+            setAuto(false)
+            setWifiOnly(true)
             recordSuccess(sent = 3, received = 2, atEpochMillis = 1_000)
             reset()
         }

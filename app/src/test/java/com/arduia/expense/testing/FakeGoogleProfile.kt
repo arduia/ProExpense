@@ -16,17 +16,21 @@ internal class FakeGoogleProfile(
     override val found = MutableStateFlow(FoundProfile())
     override val online = MutableStateFlow(true)
     override val copyMissed = MutableSharedFlow<ProfileCopyStatus>(extraBufferCapacity = 1)
-    val signIns = mutableListOf<Boolean>()
+    val signIns = mutableListOf<Pair<Boolean, Boolean>>()
     val saves = mutableListOf<ProfileChoices>()
-    var turnedOn = 0
+    var tries = 0
 
-    override fun signIn(keepCopy: Boolean) {
-        signIns += keepCopy
+    /** What to keep each time: the profile, the records. */
+    override fun signIn(
+        keepProfile: Boolean,
+        keepRecords: Boolean,
+    ) {
+        signIns += keepProfile to keepRecords
         state.value = GoogleProfileState.SignedOut(signingIn = true)
     }
 
-    override fun turnOnCopy() {
-        turnedOn++
+    override fun tryAgain() {
+        tries++
     }
 
     override fun profileSaved(choices: ProfileChoices) {

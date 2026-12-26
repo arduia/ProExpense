@@ -17,16 +17,20 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.data.GoogleProfileState
+import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.feature.onboarding.ui.GoogleProfileUi
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
+import com.arduia.expense.shared.CropSquare
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.testing.testPhoto
 import com.arduia.expense.ui.design.HomeNavTab
+import com.arduia.expense.ui.design.PictureCropUi
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
+import com.arduia.expense.ui.design.sampleCropPhoto
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -53,6 +57,8 @@ class MoreProfileScreenshotTest {
     private val opened = previewProfileOpened
     private val editing = opened.copy(name = "Maya T")
     private val picking = opened.copy(pickerOpen = true)
+    private val cropping = picking.copy(crop = PictureCropUi(sampleCropPhoto()))
+    private val part = CropSquare(0.2f, 0.42f, 0.59f)
     private val longName = "Maximiliana Montgomery-Harring"
 
     // Spinners start as an empty ring: stop the clock a little later, on a frame a person would see.
@@ -227,6 +233,63 @@ class MoreProfileScreenshotTest {
     fun google_on_dark() = profile(opened, drive = previewDrive(DriveLine.DONE), darkTheme = true)
 
     @Test
+    fun name_open() = profile(editing.copy(chosen = ProfileChoices(name = true)), drive = previewDrive(DriveLine.DONE))
+
+    @Test
+    fun name_open_dark() =
+        profile(
+            editing.copy(chosen = ProfileChoices(name = true)),
+            drive = previewDrive(DriveLine.DONE),
+            darkTheme = true,
+        )
+
+    @Test
+    fun name_locked_long_font200() {
+        profile(opened.copy(name = longName), drive = previewDrive(DriveLine.DONE), fontScale = 2f)
+    }
+
+    @Test
+    fun crop_open() = profile(cropping)
+
+    @Test
+    fun crop_open_dark() = profile(cropping, darkTheme = true)
+
+    @Test
+    fun crop_moved() = profile(cropping.withCrop { it.copy(square = part) })
+
+    @Test
+    fun crop_moved_dark() = profile(cropping.withCrop { it.copy(square = part) }, darkTheme = true)
+
+    @Test
+    fun crop_busy() = busy(cropping.withCrop { it.copy(square = part, busy = true) })
+
+    @Test
+    fun crop_busy_dark() = busy(cropping.withCrop { it.copy(square = part, busy = true) }, darkTheme = true)
+
+    @Test
+    fun crop_wide() = profile(opened.copy(crop = PictureCropUi(sampleCropPhoto(WIDE, HIGH))))
+
+    @Test
+    fun crop_tall() = profile(opened.copy(crop = PictureCropUi(sampleCropPhoto(HIGH, WIDE))))
+
+    @Test
+    fun crop_font200() = profile(cropping, fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun crop_compact() = profile(cropping)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun crop_compact_font200() = profile(cropping, fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = "w844dp-h390dp")
+    fun crop_landscape() = profile(cropping)
+
+    private fun ProfileEditorState.withCrop(change: (PictureCropUi) -> PictureCropUi) = copy(crop = change(crop!!))
+
+    @Test
     fun google_checking() = profile(opened, drive = previewDrive(DriveLine.WORKING))
 
     @Test
@@ -301,5 +364,7 @@ class MoreProfileScreenshotTest {
 
     private companion object {
         const val BUSY_FRAME_MS = 900L
+        const val WIDE = 800
+        const val HIGH = 300
     }
 }

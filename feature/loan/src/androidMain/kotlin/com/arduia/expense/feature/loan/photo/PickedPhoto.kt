@@ -2,9 +2,12 @@ package com.arduia.expense.feature.loan.photo
 
 import android.content.Context
 import android.net.Uri
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import com.arduia.expense.domain.PhotoProcessor
 import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.domain.PhotoSizing
+import com.arduia.expense.shared.CropSquare
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -19,6 +22,21 @@ suspend fun PhotoProcessor.readPickedPhoto(
     withContext(Dispatchers.IO) { readCapped(context, uri) }
         ?.let { squareJpeg(it) }
         ?: PhotoResult.Refused
+
+/** A photo as it was picked, with the part to keep still to be chosen (REQ-MORE-3 R7). */
+class PickedPhoto(
+    val preview: ImageBitmap,
+    val cut: suspend (CropSquare) -> PhotoResult,
+)
+
+/** Null when the photo cannot be read or is over the limit. */
+suspend fun AndroidPhotoProcessor.openPickedPhoto(
+    context: Context,
+    uri: Uri,
+): PickedPhoto? {
+    val bytes = withContext(Dispatchers.IO) { readCapped(context, uri) } ?: return null
+    return preview(bytes)?.let { PickedPhoto(it.asImageBitmap()) { square -> squareJpeg(bytes, square) } }
+}
 
 private fun readCapped(
     context: Context,

@@ -25,8 +25,12 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.domain.ProfilePicture
 import com.arduia.expense.feature.loan.photo.AndroidPhotoProcessor
-import com.arduia.expense.feature.loan.photo.readPickedPhoto
+import com.arduia.expense.feature.loan.photo.PickedPhoto
+import com.arduia.expense.feature.loan.photo.openPickedPhoto
+import com.arduia.expense.shared.CropSquare
 import com.arduia.expense.ui.design.FRIEND_AVATAR_TILES
+import com.arduia.expense.ui.design.PictureCropActions
+import com.arduia.expense.ui.design.PictureCropUi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -62,6 +66,8 @@ data class ProfileEditorState(
     val draftPicture: ProfilePictureUi? = null,
     val processing: Boolean = false,
     val photoRefused: Boolean = false,
+    /** The photo whose part is being chosen; the picture sheet waits underneath. */
+    val crop: PictureCropUi? = null,
     val saving: Boolean = false,
     val saveFailed: Boolean = false,
     val justSaved: Boolean = false,
@@ -73,6 +79,9 @@ data class ProfileEditorState(
     private val nameChanged: Boolean get() = name.trim() != savedName.trim()
 
     val changes: ProfileChoices get() = ProfileChoices(name = nameChanged, picture = draftPicture != null)
+
+    /** With Google, a name that came with the account opens for typing only on purpose (REQ-MORE-3 R2). */
+    fun isNameLocked(signedIn: Boolean): Boolean = signedIn && name.isNotBlank() && !chosen.name
 
     val canSave: Boolean get() =
         !processing &&
@@ -98,6 +107,7 @@ class ProfileEditor(
     /** Opens the system photo picker; its answer comes back through [photoPicked]. */
     var launchPhotoPicker: () -> Unit = {}
 
+    private var picked: PickedPhoto? = null
     private var photoJpeg: ByteArray? = null
     private var photoJob: Job? = null
 
@@ -120,8 +130,11 @@ class ProfileEditor(
     fun close() {
         if (_state.value.saving) return
         dropPhoto()
-        _state.update { it.copy(isOpen = false, pickerOpen = false, processing = false) }
+        _state.update { it.copy(isOpen = false, pickerOpen = false, processing = false, crop = null) }
     }
+
+    /** The pencil: from here the name is the user's own. */
+    fun unlockName() = edit { it.copy(chosen = it.chosen.copy(name = true)) }
 
     fun setName(name: String) {
         edit {
@@ -142,29 +155,61 @@ class ProfileEditor(
 
     fun removePicture() = choose(ProfilePictureUi())
 
-    fun photoPicked(read: suspend () -> PhotoResult) {
+    fun photoPicked(read: suspend () -> PickedPhoto?) {
         if (!_state.value.isOpen || _state.value.saving) return
         photoJob?.cancel()
         _state.update { it.copy(processing = true, photoRefused = false, saveFailed = false) }
         photoJob =
             scope.launch {
-                val jpeg = (read() as? PhotoResult.Ready)?.jpeg
+                val photo = read()
+                picked = photo
+                if (photo != null) {
+                    _state.update { it.copy(processing = false, crop = PictureCropUi(photo.preview)) }
+                } else {
+                    refusePhoto()
+                }
+            }
+    }
+
+    fun cropChanged(square: CropSquare) =
+        _state.update { if (it.crop?.busy == false) it.copy(crop = it.crop.copy(square = square)) else it }
+
+    /** Back to the picture sheet; the picture on the page stays as it was. */
+    fun closeCrop() {
+        if (_state.value.crop?.busy == true) return
+        picked = null
+        _state.update { it.copy(crop = null) }
+    }
+
+    fun useCrop() {
+        val crop = _state.value.crop
+        val photo = picked
+        if (crop == null || crop.busy || photo == null) return
+        _state.update { it.copy(crop = crop.copy(busy = true)) }
+        photoJob =
+            scope.launch {
+                val jpeg = (photo.cut(crop.square) as? PhotoResult.Ready)?.jpeg
                 val image = jpeg?.let { decode(it) }
+                picked = null
                 if (image != null) {
                     photoJpeg = jpeg
                     _state.update {
                         it.copy(
-                            processing = false,
+                            crop = null,
                             pickerOpen = false,
                             draftPicture = ProfilePictureUi(photo = image),
                             chosen = it.chosen.copy(picture = true),
                         )
                     }
                 } else {
-                    // The reason is written in the sheet, so it comes back if it was closed meanwhile.
-                    _state.update { it.copy(processing = false, pickerOpen = true, photoRefused = true) }
+                    refusePhoto()
                 }
             }
+    }
+
+    /** The reason is written in the sheet, so it comes back if it was closed meanwhile. */
+    private fun refusePhoto() {
+        _state.update { it.copy(processing = false, crop = null, pickerOpen = true, photoRefused = true) }
     }
 
     /** During setup, fills in what Google or Drive knows and the user has not chosen (REQ-ONB-2 R5, R6). */
@@ -174,7 +219,7 @@ class ProfileEditor(
         _state.update {
             val takesName = !it.chosen.name && found.name.isNotBlank()
             // A photo being prepared is a choice already made.
-            val takesPicture = !it.chosen.picture && !it.processing && !picture.isEmpty
+            val takesPicture = !it.chosen.picture && !it.processing && it.crop == null && !picture.isEmpty
             if (takesPicture) photoJpeg = jpeg
             it.copy(
                 name = if (takesName) found.name else it.name,
@@ -229,6 +274,7 @@ class ProfileEditor(
                 draftPicture = picture.takeIf { new -> new != it.savedPicture },
                 pickerOpen = false,
                 processing = false,
+                crop = null,
                 photoRefused = false,
                 chosen = it.chosen.copy(picture = true),
             )
@@ -241,6 +287,7 @@ class ProfileEditor(
     private fun dropPhoto() {
         photoJob?.cancel()
         photoJob = null
+        picked = null
         photoJpeg = null
     }
 
@@ -302,6 +349,11 @@ class ProfileEditor(
     }
 }
 
+internal fun ProfileEditor.cropActions(): PictureCropActions {
+    val editor = this
+    return PictureCropActions(onSquare = editor::cropChanged, onUse = editor::useCrop, onBack = editor::closeCrop)
+}
+
 @Composable
 fun rememberProfileEditor(): ProfileEditor {
     val repository: ProfileRepository = koinInject()
@@ -312,7 +364,7 @@ fun rememberProfileEditor(): ProfileEditor {
     val editor = rememberSaveable(saver = ProfileEditor.saver(create)) { create(ProfileEditorState()) }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-            if (uri != null) editor.photoPicked { processor.readPickedPhoto(context, uri) }
+            if (uri != null) editor.photoPicked { processor.openPickedPhoto(context, uri) }
         }
     SideEffect {
         editor.launchPhotoPicker = {

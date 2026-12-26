@@ -56,7 +56,7 @@ where it was on both sides; only this device's link between them is severed.
 
 ### Scenario 4 — Only the records off
 
-**Given** both choices are on, **When** I turn records off, even while syncing, **Then** the sync stops, automatic sync is off, no record is lost, and the profile copy goes on.
+**Given** both choices are on, **When** I turn records off, even while syncing, **Then** the sync stops, none starts by itself, no record is lost, and the profile copy goes on. **When** I turn them on again, **Then** automatic sync is as I had left it.
 
 ---
 

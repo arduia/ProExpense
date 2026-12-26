@@ -2,7 +2,6 @@ package com.arduia.expense.feature.sync.profile
 
 import com.arduia.expense.data.CurrencySettingsRepository
 import com.arduia.expense.data.FoundProfile
-import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.data.ProfileCopyStatus
@@ -67,16 +66,20 @@ interface ProfileCopy {
     /** Null until something happened to the copy; [copyStatusOf] says what the account alone tells. */
     val copyStatus: StateFlow<ProfileCopyStatus?>
 
-    /** Offers what Google knows about a new account. Without [keepCopy] the profile is left as it is. */
+    /** For a new account. Only with [fill] is what Google knows about it offered to the profile. */
     suspend fun prepare(
         identity: GoogleIdentity,
         keepCopy: Boolean,
+        fill: Boolean,
     )
 
     /** Turns the copy on, or brings it up to date when it is on already. */
-    suspend fun startCopy(mayAsk: Boolean)
+    suspend fun startCopy()
 
     suspend fun stopCopy()
+
+    /** Drive access was not given: the copy is off, and its status says why. */
+    suspend fun refuseCopy()
 
     /** Stops the copy, runs [forget], then drops everything that belonged to the account. */
     suspend fun leave(forget: suspend () -> Unit)
@@ -101,12 +104,11 @@ class GoogleProfileController(
     private val connection: DriveConnection,
     private val google: GoogleServices,
     private val local: LocalProfile,
-) : GoogleProfile,
-    ProfileCopy {
+) : ProfileCopy {
     private val status = MutableStateFlow<ProfileCopyStatus?>(null)
     override val copyStatus: StateFlow<ProfileCopyStatus?> = status.asStateFlow()
 
-    override val state: StateFlow<GoogleProfileState> =
+    val state: StateFlow<GoogleProfileState> =
         combine(connection.state, status) { connected, copy ->
             when (connected) {
                 DriveConnectionState.Loading, DriveConnectionState.Unavailable -> GoogleProfileState.Unavailable
@@ -118,13 +120,13 @@ class GoogleProfileController(
             }
         }.stateIn(scope, SharingStarted.Eagerly, GoogleProfileState.Unavailable)
 
-    override val online: StateFlow<Boolean> get() = connection.online
+    val online: StateFlow<Boolean> get() = connection.online
 
     private val _found = MutableStateFlow(FoundProfile())
-    override val found: StateFlow<FoundProfile> = _found.asStateFlow()
+    val found: StateFlow<FoundProfile> = _found.asStateFlow()
 
     private val _copyMissed = MutableSharedFlow<ProfileCopyStatus>(extraBufferCapacity = 1)
-    override val copyMissed: SharedFlow<ProfileCopyStatus> = _copyMissed.asSharedFlow()
+    val copyMissed: SharedFlow<ProfileCopyStatus> = _copyMissed.asSharedFlow()
 
     private val fromGoogle = MutableStateFlow(FoundProfile())
     private val fromDrive = MutableStateFlow(FoundProfile())
@@ -151,26 +153,14 @@ class GoogleProfileController(
     init {
         scope.launch {
             connection.ready()
-            if (isCopyDue()) forAccount { copy(mayAsk = false) }
+            if (isCopyDue()) forAccount { copy() }
             connection.online.drop(1).collect { isOnline ->
-                if (isOnline && isCopyDue()) forAccount { copy(mayAsk = false) }
+                if (isOnline && isCopyDue()) forAccount { copy() }
             }
         }
     }
 
-    override fun signIn(keepCopy: Boolean) {
-        scope.launch {
-            connection.signIn(keepCopy) { prepare(it, keepCopy, fill = true) } ?: return@launch
-            if (keepCopy) startCopy(mayAsk = true)
-        }
-    }
-
     override suspend fun prepare(
-        identity: GoogleIdentity,
-        keepCopy: Boolean,
-    ) = prepare(identity, keepCopy, fill = keepCopy)
-
-    private suspend fun prepare(
         identity: GoogleIdentity,
         keepCopy: Boolean,
         fill: Boolean,
@@ -182,16 +172,7 @@ class GoogleProfileController(
         identity.photoUrl?.let { url -> forAccount { offerPhoto(url) } }
     }
 
-    override fun turnOnCopy() {
-        val shown = status.value
-        val isSettled = currentStatus().let { it != null && it != ProfileCopyStatus.CHECKING }
-        // A second tap finds the status changed and does nothing.
-        if (isSettled && status.compareAndSet(shown, ProfileCopyStatus.CHECKING)) {
-            scope.launch { startCopy(mayAsk = true) }
-        }
-    }
-
-    override suspend fun startCopy(mayAsk: Boolean) {
+    override suspend fun startCopy() {
         val before = connection.account ?: return
         status.value = ProfileCopyStatus.CHECKING
         // A copy that is already on stays on when permission is refused; one being turned on does not.
@@ -199,7 +180,7 @@ class GoogleProfileController(
         accountScope
             .launch {
                 if (before.copyOn) connection.update { it.copy(pending = true) }
-                copy(mayAsk, isTurningOn)
+                copy(isTurningOn)
             }.join()
     }
 
@@ -207,6 +188,11 @@ class GoogleProfileController(
         stopJobs()
         connection.update { it.copy(copyOn = false, pending = false) }
         status.value = ProfileCopyStatus.OFF
+    }
+
+    override suspend fun refuseCopy() {
+        connection.update { it.copy(copyOn = false, pending = false) }
+        status.value = ProfileCopyStatus.NEEDS_PERMISSION
     }
 
     override suspend fun leave(forget: suspend () -> Unit) {
@@ -224,7 +210,8 @@ class GoogleProfileController(
         running.joinAll()
     }
 
-    override fun profileSaved(choices: ProfileChoices) {
+    /** The profile was saved on the phone: fills what is still empty and updates the copy when it is on. */
+    fun profileSaved(choices: ProfileChoices = ProfileChoices()) {
         val before = currentStatus() ?: return
         forAccount {
             connection.update {
@@ -232,7 +219,7 @@ class GoogleProfileController(
                 it.copy(pending = true, choices = all)
             }
             offer()
-            copy(mayAsk = false)
+            copy()
             tellIfMissed(before)
         }
     }
@@ -248,7 +235,7 @@ class GoogleProfileController(
         fromGoogle.update { it.copy(picture = ProfilePicture.Photo(jpeg)) }
         if (offer()) {
             connection.update { it.copy(pending = true) }
-            copy(mayAsk = false)
+            copy()
         }
     }
 
@@ -268,16 +255,13 @@ class GoogleProfileController(
         return filled
     }
 
-    private suspend fun copy(
-        mayAsk: Boolean,
-        isTurningOn: Boolean = false,
-    ) {
+    private suspend fun copy(isTurningOn: Boolean = false) {
         copying.withLock {
             val account = connection.account
             if (account == null || !(account.copyOn || isTurningOn)) return@withLock
             // What is shown stays until there is a result, also while the account changes underneath.
             status.value = copyStatusOf(account, status.value)
-            val result = if (connection.online.value) copyExchange.update(mayAsk) else ProfileCopyStatus.OFFLINE
+            val result = if (connection.online.value) copyExchange.update() else ProfileCopyStatus.OFFLINE
             if (isTurningOn) {
                 val isAllowed = result != ProfileCopyStatus.NEEDS_PERMISSION
                 connection.update { it.copy(copyOn = isAllowed, pending = it.pending || !it.copyOn) }

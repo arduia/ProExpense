@@ -3,10 +3,6 @@
     <string name="drive_heading">เก็บสำเนาไว้ใน Drive ของคุณเอง</string>
     <string name="drive_intro">ไม่บังคับ ลงชื่อเข้าใช้ครั้งเดียว แล้วเลือกว่าจะเก็บอะไร ข้อมูลของคุณจะกลับมาเมื่อใช้เครื่องใหม่</string>
     <string name="drive_section_choose">สิ่งที่จะเก็บ</string>
-    <string name="drive_item_profile">โปรไฟล์</string>
-    <string name="drive_item_profile_line">ชื่อ รูป สกุลเงินหลัก</string>
-    <string name="drive_item_records">รายการบันทึก</string>
-    <string name="drive_item_records_line">รายการใช้จ่าย เพื่อน และแผน</string>
     <string name="drive_folder_note">เก็บในโฟลเดอร์ส่วนตัวที่ใช้โดย Pro Expense เท่านั้น ไม่มีรหัสผ่านเพิ่ม Google จึงยังอาจเปิดได้</string>
     <string name="drive_before">จะไม่ส่งอะไรจนกว่าคุณจะดำเนินการต่อ</string>
     <string name="drive_choose_one">เปิดอย่างน้อยหนึ่งอย่างเพื่อดำเนินการต่อ</string>

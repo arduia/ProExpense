@@ -3,10 +3,6 @@
     <string name="drive_heading">Keep a copy in your own Drive</string>
     <string name="drive_intro">Optional. Sign in once, then choose what is kept. Your data comes back on a new phone.</string>
     <string name="drive_section_choose">What to keep</string>
-    <string name="drive_item_profile">Profile</string>
-    <string name="drive_item_profile_line">Name, picture, home currency</string>
-    <string name="drive_item_records">Records</string>
-    <string name="drive_item_records_line">Expenses, friends and plans</string>
     <string name="drive_folder_note">Kept in a private folder that only Pro Expense uses. It has no extra password, so Google could still open it.</string>
     <string name="drive_before">Nothing is sent before you continue.</string>
     <string name="drive_choose_one">Turn on at least one to continue.</string>

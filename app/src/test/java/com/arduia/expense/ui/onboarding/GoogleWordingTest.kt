@@ -11,7 +11,7 @@ class GoogleWordingTest {
         generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }
 
     private fun strings(locale: String): Map<String, String> =
-        Regex("<string name=\"(google_profile_[^\"]+|profile_picture_[^\"]+)\"[^>]*>(.*?)</string>")
+        Regex("<string name=\"((?:google_(?:profile|records|all|keep)|profile_picture)_[^\"]+)\"[^>]*>(.*?)</string>")
             .findAll(File(root, "feature/onboarding/src/androidMain/res/values$locale/strings.xml").readText())
             .associate { it.groupValues[1] to it.groupValues[2] }
 
@@ -34,9 +34,9 @@ class GoogleWordingTest {
     @Test
     fun theCopyIsDescribedHonestly() {
         val text = strings("")
-        assertTrue("encrypted" in text.getValue("google_profile_copy_line"))
-        assertTrue("Google could still open it" in text.getValue("google_profile_copy_on"))
-        assertTrue("expenses are never included" in text.getValue("google_profile_copy_on"))
+        assertTrue("Google could still open it" in text.getValue("google_keep_note"))
+        assertTrue("private folder" in text.getValue("google_keep_note"))
+        assertTrue(text.values.none { "never included" in it })
     }
 
     /** US-ONB-6 Scenario 12: Google hides the reason, so the text names the most likely fix in every language. */
@@ -64,7 +64,7 @@ class GoogleWordingTest {
 
     @Test
     fun noPromiseItCannotKeep_andNoHarshWords() {
-        val words = "only you can|nobody|no one can|100%|delete|sync|records|unsafe|error|denied"
+        val words = "only you can|nobody|no one can|100%|delete|sync|unsafe|error|denied"
         val banned = Regex(words, RegexOption.IGNORE_CASE)
         val offenders = (strings("") + signIn("")).filterValues { banned.containsMatchIn(it) }
         assertTrue(offenders.toString(), offenders.isEmpty())

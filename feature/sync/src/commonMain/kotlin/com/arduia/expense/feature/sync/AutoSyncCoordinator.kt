@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 /**
  * REQ-SYNC-1 R13: while automatic sync and records are on, a local change queues one sync
@@ -24,7 +25,7 @@ class AutoSyncCoordinator(
     private val now: () -> Long,
 ) {
     fun start() {
-        status.status.value.let { control.apply(it.autoEnabled, it.wifiOnly) }
+        scope.launch { status.status.value.let { control.apply(it.autoEnabled && isOn(), it.wifiOnly) } }
         data
             .observeChangeToken()
             .drop(1)

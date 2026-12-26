@@ -27,8 +27,12 @@
 | Picture sheet · none | no picture: no "Remove picture" | R7 | ![Picture sheet · none · light](../screenshots/screens/more-profile-picture-none-light.png) | ![Picture sheet · none · dark](../screenshots/screens/more-profile-picture-none-dark.png) | `MoreProfileScreenshotTest.picture_none` |
 | Picture sheet · photo | the photo row is ringed and shows the photo | R7 | ![Picture sheet · photo · light](../screenshots/screens/more-profile-picture-photo-light.png) | ![Picture sheet · photo · dark](../screenshots/screens/more-profile-picture-photo-dark.png) | `MoreProfileScreenshotTest.picture_photo` |
 | Picture sheet · refused | the photo could not be read: message under "Choose a photo", picture unchanged | R7 | ![Picture sheet · refused · light](../screenshots/screens/more-profile-picture-refused-light.png) | ![Picture sheet · refused · dark](../screenshots/screens/more-profile-picture-refused-dark.png) | `MoreProfileScreenshotTest.picture_refused` |
+| Name open | signed in with Google and the pencil was tapped | R2 | ![Name open · light](../screenshots/screens/more-profile-name-open-light.png) | ![Name open · dark](../screenshots/screens/more-profile-name-open-dark.png) | `MoreProfileScreenshotTest.name_open` `MoreProfileScreenshotTest.name_open_dark` |
+| Crop · opened | a photo was chosen: the largest square, centred | R7 | ![Crop · opened · light](../screenshots/screens/picture-crop-open-light.png) | ![Crop · opened · dark](../screenshots/screens/picture-crop-open-dark.png) | `MoreProfileScreenshotTest.crop_open` `MoreProfileScreenshotTest.crop_open_dark` |
+| Crop · moved | the square was dragged and resized | R7 | ![Crop · moved · light](../screenshots/screens/picture-crop-moved-light.png) | ![Crop · moved · dark](../screenshots/screens/picture-crop-moved-dark.png) | `MoreProfileScreenshotTest.crop_moved` `MoreProfileScreenshotTest.crop_moved_dark` |
+| Crop · preparing | Use this picture was tapped | R7 | ![Crop · preparing · light](../screenshots/screens/picture-crop-busy-light.png) | ![Crop · preparing · dark](../screenshots/screens/picture-crop-busy-dark.png) | `MoreProfileScreenshotTest.crop_busy` `MoreProfileScreenshotTest.crop_busy_dark` |
 | Google · offer | no Google account on the phone | REQ-ONB-2 R14 | ![Google · offer · light](../screenshots/screens/more-profile-google-offer-light.png) | ![Google · offer · dark](../screenshots/screens/more-profile-google-offer-dark.png) | `MoreProfileScreenshotTest.google_offer` `MoreProfileScreenshotTest.google_offer_dark` |
-| Google · copy on | the profile copy is on; the whole card opens Google Drive | REQ-SYNC-2 R1, R8 | ![Google · copy on · light](../screenshots/screens/more-profile-google-on-light.png) | ![Google · copy on · dark](../screenshots/screens/more-profile-google-on-dark.png) | `MoreProfileScreenshotTest.google_on` `MoreProfileScreenshotTest.google_on_dark` |
+| Google · copy on | the profile copy is on; the name is locked; the whole card opens Google Drive | R2, REQ-SYNC-2 R1, R8 | ![Google · copy on · light](../screenshots/screens/more-profile-google-on-light.png) | ![Google · copy on · dark](../screenshots/screens/more-profile-google-on-dark.png) | `MoreProfileScreenshotTest.google_on` `MoreProfileScreenshotTest.google_on_dark` |
 | Google · updating | the copy is being checked or sent | REQ-SYNC-2 R8 | ![Google · updating · light](../screenshots/screens/more-profile-google-checking-light.png) | ![Google · updating · dark](../screenshots/screens/more-profile-google-checking-dark.png) | `MoreProfileScreenshotTest.google_checking` `MoreProfileScreenshotTest.google_checking_dark` |
 | Google · copy off | signed in, profile switch off | REQ-SYNC-2 R3 | ![Google · copy off · light](../screenshots/screens/more-profile-google-off-light.png) | ![Google · copy off · dark](../screenshots/screens/more-profile-google-off-dark.png) | `MoreProfileScreenshotTest.google_off` `MoreProfileScreenshotTest.google_off_dark` |
 | Google · no Drive access | Google asks for permission again | REQ-SYNC-2 R7 | ![Google · no Drive access · light](../screenshots/screens/more-profile-google-noaccess-light.png) | ![Google · no Drive access · dark](../screenshots/screens/more-profile-google-noaccess-dark.png) | `MoreProfileScreenshotTest.google_no_access` `MoreProfileScreenshotTest.google_no_access_dark` |
@@ -560,6 +564,8 @@ States, mockups and their tests: the first table under [States](#states).
 - **Keyboard:** does not open by itself, because the page has two things to edit.
 - **Navigation:** on-screen back and system back → More at the same scroll position, edits dropped; an open sheet closes first. Not drawn while the app is locked; after unlocking, the page is still open with its edits.
 
+- **Name with Google:** grey field with a muted person icon and a 48 dp pencil button; the pencil turns it into the usual field in the same place. Google states drawn before this (updating, copy off, no Drive access, not reached, refused, newer app) show the open field; the locked one of "Google · copy on" applies to all of them.
+- **Crop your picture:** `ProPictureCropHost` over the page: `ProFlatHeader`, the photo with the square (white border, four round handles in white and `primary`, dimmed outside, dashed circle as the picture will look), hint `body`, `ProButton` Primary Lg pinned at the bottom. The photo shrinks before anything is cut.
 - **Google Drive section (REQ-ONB-2):** under the name, `GoogleProfileCard` as on the profile step, then the email address where the card does not show it, and "Remove Google account". Hidden without Google services. Removing asks first and keeps name, picture and the copy in Drive.
 
 ## Annotations — Your profile
@@ -615,6 +621,18 @@ States, mockups and their tests: the first table under [States](#states).
 - **Concern:** failure · **Requirement:** R7 (C9)
 - **What happens:** When the file is not an image, is damaged or is over 25 MB → the message shows here and the picture stays as it was.
 - **Not shown in the design because:** the picture shows the message, not the causes.
+
+### ⑨ Crop — what a finger, a screen reader and the lock do
+
+- **Concern:** behaviour · accessibility · state · **Requirement:** R6, R7 (C13, C15, C16)
+- **What happens:** When dragged past an edge → the square stops there. When a corner is pulled too far → it stops at the smallest size and the opposite corner stays. When a swipe starts on a corner at the edge of the screen → it resizes, it does not go back. With a screen reader → six actions move and resize it and its place is read out. When the app locks → the photo and the square are still there after unlocking. When the part cannot be cut → back to the sheet with the refusal message.
+- **Not shown in the design because:** happens under the finger.
+
+### ⑩ Locked name — when
+
+- **Concern:** rule · **Requirement:** R2 (C17)
+- **What happens:** When signed in with Google and there is a name → locked. When there is no name, or no Google account → open as before. When back is pressed → the change is dropped and the name is locked next time.
+- **Not shown in the design because:** depends on the account.
 
 ## Annotations — Google Drive
 

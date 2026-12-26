@@ -1,15 +1,11 @@
 package com.arduia.expense.feature.onboarding.ui
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -18,27 +14,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.GoogleSignInProblem
 import com.arduia.expense.feature.onboarding.R
 import com.arduia.expense.ui.design.ProBottomSheetHost
+import com.arduia.expense.ui.design.ProDriveChoiceCard
 import com.arduia.expense.ui.design.ProGoogleSignInButton
-import com.arduia.expense.ui.design.ProIcon
-import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProNoteBox
-import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTextAction
-import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.shared.R as SharedR
 
-/** Says what Google is used for before Google is opened, and asks about the copy (REQ-ONB-2 R2, R3). */
+/** Says what Google is used for before Google is opened, and asks what to keep in Drive (REQ-ONB-2 R2, R3). */
 @Composable
 fun GoogleProfileSheet(google: GoogleProfileUi) {
     val colors = ProExpenseTheme.colors
@@ -68,9 +58,7 @@ fun GoogleProfileSheet(google: GoogleProfileUi) {
                 style = ProExpenseTheme.typography.body,
                 color = colors.onSurfaceVariant,
             )
-            Fact(stringResource(R.string.google_profile_fact_profile))
-            Fact(stringResource(R.string.google_profile_fact_email))
-            KeepCopyRow(google.keepCopy, enabled = !signingIn, onChange = google.actions.onKeepCopy)
+            KeepSection(google, enabled = !signingIn)
             val problem = signedOut?.problem.takeIf { !signingIn }
             problemText(google.online, problem)?.let {
                 ProNoteBox(it, isCalm = google.online && problem == GoogleSignInProblem.CLOSED)
@@ -109,76 +97,49 @@ private val GoogleSignInProblem.text: Int
         }
 
 @Composable
-private fun Fact(text: String) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    Row(horizontalArrangement = Arrangement.spacedBy(dimens.space12), verticalAlignment = Alignment.CenterVertically) {
-        ProIcon(ProIconGlyph.Check, contentDescription = null, tint = colors.primaryText, size = dimens.iconFact)
-        Text(text, style = ProExpenseTheme.typography.body, color = colors.onSurface)
-    }
-}
-
-@Composable
-private fun KeepCopyRow(
-    keepCopy: Boolean,
+private fun KeepSection(
+    google: GoogleProfileUi,
     enabled: Boolean,
-    onChange: (Boolean) -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    val shape = ProExpenseTheme.shapes.card
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .border(BorderStroke(1.dp, colors.line), shape)
-                .proSwitchRow(checked = keepCopy, onCheckedChange = onChange, enabled = enabled)
-                .testTag("google-keep-copy")
-                .padding(dimens.space14),
-        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space6)) {
-            Text(
-                text = stringResource(R.string.google_profile_copy),
-                style = typography.bodySemiBold,
-                color = colors.onSurface,
-            )
-            Text(
-                text = stringResource(R.string.google_profile_copy_line),
-                style = typography.caption,
-                color = colors.onSurfaceMuted,
-            )
-            Text(
-                text =
-                    stringResource(
-                        if (keepCopy) R.string.google_profile_copy_on else R.string.google_profile_copy_off,
-                    ),
-                style = typography.caption,
-                color = colors.onSurfaceMuted,
-            )
-        }
-        // Drawn as chosen while Google opens; greyed out, a switch that is on looks off.
-        ProSwitch(checked = keepCopy)
+    Column(verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space8)) {
+        Text(
+            text = stringResource(R.string.google_keep_section),
+            style = ProExpenseTheme.typography.eyebrow,
+            color = colors.primaryText,
+        )
+        ProDriveChoiceCard(
+            profile = google.keepProfile,
+            records = google.keepRecords,
+            onProfile = google.actions.onKeepProfile,
+            onRecords = google.actions.onKeepRecords,
+            enabled = enabled,
+        )
+        Text(
+            text = stringResource(R.string.google_keep_note),
+            style = ProExpenseTheme.typography.caption,
+            color = colors.onSurfaceMuted,
+        )
     }
 }
 
 @Composable
 private fun GoogleSheetPreviewHost(
     state: GoogleProfileState.SignedOut,
-    keepCopy: Boolean = true,
+    keep: Boolean = true,
     online: Boolean = true,
 ) {
     ProExpenseTheme {
         Box(Modifier.fillMaxSize()) {
-            GoogleProfileSheet(GoogleProfileUi(state = state, online = online, sheetOpen = true, keepCopy = keepCopy))
+            GoogleProfileSheet(
+                GoogleProfileUi(state, online, sheetOpen = true, keepProfile = keep, keepRecords = keep),
+            )
         }
     }
 }
 
 @Preview(
-    name = "Google sheet — copy on",
+    name = "Google sheet — both on",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
 )
@@ -186,12 +147,12 @@ private fun GoogleSheetPreviewHost(
 private fun GoogleSheetPreview() = GoogleSheetPreviewHost(GoogleProfileState.SignedOut())
 
 @Preview(
-    name = "Google sheet — copy off",
+    name = "Google sheet — both off",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
 )
 @Composable
-private fun GoogleSheetCopyOffPreview() = GoogleSheetPreviewHost(GoogleProfileState.SignedOut(), keepCopy = false)
+private fun GoogleSheetBothOffPreview() = GoogleSheetPreviewHost(GoogleProfileState.SignedOut(), keep = false)
 
 @Preview(
     name = "Google sheet — opening",

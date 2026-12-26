@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,7 +26,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import androidx.compose.ui.unit.dp
 import com.arduia.expense.data.GoogleSignInProblem
 import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
@@ -36,6 +33,7 @@ import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.LastSync
 import com.arduia.expense.feature.sync.R
 import com.arduia.expense.ui.design.ProButton
+import com.arduia.expense.ui.design.ProButtonRing
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProGoogleSignInButton
@@ -267,19 +265,10 @@ private fun SyncButton(
         size = ProButtonSize.Lg,
         // Working is not faded: it is going on, not unavailable.
         enabled = !state.isAsking && (isWorking || !state.offline),
-        leading = if (isWorking) ({ WorkingRing() }) else null,
+        leading = if (isWorking) ({ ProButtonRing() }) else null,
         maxLines = 2,
         fillMaxWidth = true,
         modifier = Modifier.testTag("drive-sync").semantics { if (isWorking) disabled() },
-    )
-}
-
-@Composable
-private fun WorkingRing() {
-    CircularProgressIndicator(
-        modifier = Modifier.size(ProExpenseTheme.dimensions.iconInline),
-        color = ProExpenseTheme.colors.onPrimaryWarm,
-        strokeWidth = 2.dp,
     )
 }
 

@@ -86,5 +86,6 @@ class AutoSyncCoordinatorTest {
             data.token.value = 1L
 
             assertEquals(0, control.scheduled)
+            assertEquals(listOf(false), control.applied)
         }
 }

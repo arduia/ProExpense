@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.sync.profile
 
 import com.arduia.expense.data.FoundProfile
+import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.GoogleSignInProblem
 import com.arduia.expense.data.ProfileChoices
@@ -15,10 +16,19 @@ import com.arduia.expense.data.ProfileCopyStatus.ON
 import com.arduia.expense.data.ProfileCopyStatus.RESTORED
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.ProfilePicture
+import com.arduia.expense.feature.sync.CountingControl
 import com.arduia.expense.feature.sync.DriveApiException
 import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DriveOfflineException
 import com.arduia.expense.feature.sync.DriveSignInExpiredException
+import com.arduia.expense.feature.sync.FakeConnectivity
+import com.arduia.expense.feature.sync.FakeData
+import com.arduia.expense.feature.sync.FakeDrive
+import com.arduia.expense.feature.sync.FakeStatus
+import com.arduia.expense.feature.sync.GoogleDriveController
+import com.arduia.expense.feature.sync.GoogleSetup
+import com.arduia.expense.feature.sync.RecordSync
+import com.arduia.expense.feature.sync.SyncEngine
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -58,7 +68,7 @@ class GoogleProfileControllerTest {
     /** Runs the controller in its own scope and keeps every state it passes through. */
     private suspend fun TestScope.controller(
         access: FakeAccess = this@GoogleProfileControllerTest.access,
-        use: suspend (GoogleProfileController) -> Unit,
+        use: suspend (Subject) -> Unit,
     ) {
         val scope = this + Job() + UnconfinedTestDispatcher(testScheduler)
         connection = scope.driveConnection(access, accounts, online, phone)
@@ -74,19 +84,34 @@ class GoogleProfileControllerTest {
                 GoogleServices({ folder }, photos, MarkingCipher),
                 LocalProfile(phone, phone),
             )
-        scope.launch { controller.state.toList(seen) }
-        use(controller)
+        val connectivity = FakeConnectivity()
+        val status = FakeStatus()
+        val engine = SyncEngine({ FakeDrive() }, FakeData(), status, connection::recordsOn, connectivity) { 0L }
+        val records = RecordSync(engine, status, CountingControl())
+        val drive = GoogleDriveController(scope, connection, controller, records, connectivity)
+        val subject = Subject(GoogleSetup(scope, controller, drive), controller)
+        scope.launch { subject.state.toList(seen) }
+        use(subject)
         backgroundJobs.forEach { it.cancel() }
         scope.cancel()
     }
 
-    private fun TestScope.missedBy(controller: GoogleProfileController): List<ProfileCopyStatus> {
+    /** As the app uses it: signed in through [GoogleSetup], with the profile as the only choice. */
+    private class Subject(
+        setup: GoogleSetup,
+        copy: ProfileCopy,
+    ) : GoogleProfile by setup,
+        ProfileCopy by copy {
+        fun signIn(keepCopy: Boolean) = signIn(keepProfile = keepCopy, keepRecords = false)
+    }
+
+    private fun TestScope.missedBy(controller: Subject): List<ProfileCopyStatus> {
         val missed = mutableListOf<ProfileCopyStatus>()
         backgroundJobs += launch(UnconfinedTestDispatcher(testScheduler)) { controller.copyMissed.toList(missed) }
         return missed
     }
 
-    private fun GoogleProfileController.copyStatus() = assertIs<GoogleProfileState.SignedIn>(state.value).copy
+    private fun Subject.copyStatus() = assertIs<GoogleProfileState.SignedIn>(state.value).copy
 
     private fun putCopy(profile: FoundProfile) {
         folder.files[PROFILE_COPY_FILE] = MarkingCipher.seal(ProfileFile.encode(profile), "1001")
@@ -214,7 +239,7 @@ class GoogleProfileControllerTest {
                 phone.finish("Maya", "USD")
                 it.profileSaved()
                 access.standing = DriveAccessResult.Granted("token")
-                it.turnOnCopy()
+                it.tryAgain()
                 it.profileSaved()
                 assertTrue(missed.isEmpty())
             }
@@ -348,10 +373,10 @@ class GoogleProfileControllerTest {
                 assertEquals("Maya", it.found.value.name)
                 assertEquals(0, folder.requests)
                 access.standing = DriveAccessResult.Granted("token")
-                it.turnOnCopy()
+                it.tryAgain()
                 testScheduler.advanceUntilIdle()
                 assertEquals(listOf(CHECKING, NEEDS_PERMISSION, CHECKING, ON), copies)
-                assertEquals(listOf(true, true), access.asked)
+                assertEquals(listOf(true, true, false), access.asked)
             }
         }
 
@@ -360,7 +385,7 @@ class GoogleProfileControllerTest {
         test {
             controller {
                 it.signIn(keepCopy = true)
-                assertEquals(listOf<String?>("maya@example.com"), access.emails)
+                assertEquals(setOf<String?>("maya@example.com"), access.emails.toSet())
             }
         }
 
@@ -402,7 +427,7 @@ class GoogleProfileControllerTest {
                 it.signIn(keepCopy = true)
                 testScheduler.advanceUntilIdle()
                 assertEquals(listOf(CHECKING, FAILED), copies)
-                assertEquals(2, access.asked.size)
+                assertEquals(1, access.asked.count { it })
             }
         }
 
@@ -418,7 +443,7 @@ class GoogleProfileControllerTest {
                 online.value = false
                 online.value = true
                 assertEquals(ON, it.copyStatus())
-                assertEquals(listOf(true, false), access.asked)
+                assertEquals(listOf(true, false, false), access.asked)
             }
         }
 
@@ -590,7 +615,7 @@ class GoogleProfileControllerTest {
             phone.finish("Maya", "USD")
             online.value = false
             controller {
-                it.turnOnCopy()
+                it.startCopy()
                 assertEquals(OFFLINE, it.copyStatus())
                 assertTrue(accounts.stored!!.copyOn)
                 online.value = true

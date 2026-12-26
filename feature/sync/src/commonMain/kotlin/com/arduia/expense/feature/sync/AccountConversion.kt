@@ -13,6 +13,12 @@ interface LegacyConnection {
     suspend fun clear()
 }
 
+/** What happens to the settings of record sync when the accounts become one. */
+class RecordSettings(
+    val onKept: () -> Unit = {},
+    val onDropped: () -> Unit = {},
+)
+
 /**
  * Turns the two accounts of earlier versions into one, once (REQ-SYNC-2 R14). The profile account stays. Records
  * stay on only when they used the same address, because their old connection does not name the Google account.
@@ -20,7 +26,7 @@ interface LegacyConnection {
 class AccountConversion(
     private val accounts: GoogleAccountStore,
     private val legacy: LegacyConnection,
-    private val onRecordsDropped: () -> Unit,
+    private val settings: RecordSettings,
 ) {
     suspend fun read(): StoredGoogleAccount? {
         val stored = accounts.read()
@@ -39,7 +45,8 @@ class AccountConversion(
     ): StoredGoogleAccount? {
         val isSame = recordsEmail != null && recordsEmail.equals(stored?.email, ignoreCase = true)
         // Before the account is written, so that an interrupted start can simply be repeated.
-        if (recordsEmail != null && !isSame) onRecordsDropped()
+        // Without records the settings belong to nobody, and the next connection starts with today's defaults.
+        if (isSame) settings.onKept() else settings.onDropped()
         val converted = stored?.copy(recordsOn = isSame, converted = true)
         val isKept = converted == null || accounts.write(converted) is Result.Success
         if (isKept) legacy.clear()

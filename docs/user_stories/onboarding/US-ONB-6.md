@@ -33,7 +33,7 @@ Everything stays optional: the app has no account of its own, and setup works wi
 
 **Out of Scope**
 
-* Expenses and any other record — covered by [US-SYNC-1](../sync/US-SYNC-1.md) and later sync stories.
+* How expenses and other records are kept — covered by [US-SYNC-1](../sync/US-SYNC-1.md) and later sync stories.
 
 ---
 
@@ -41,7 +41,7 @@ Everything stays optional: the app has no account of its own, and setup works wi
 
 ### Scenario 1 — Sign in without a copy
 
-**Given** the copy switch is off, **When** I continue with Google, **Then** my name and photo are filled in and Drive is never contacted.
+**Given** both switches are off, **When** I continue with Google, **Then** my name and photo are filled in and Drive is never contacted.
 
 ### Scenario 2 — My first copy
 
@@ -98,6 +98,18 @@ Everything stays optional: the app has no account of its own, and setup works wi
 ### Scenario 15 — Drive answers but does not take the copy
 
 **Given** Drive can be reached, **When** it refuses the copy (for example, it is full), **Then** the card says that Drive could not be used and suggests checking the free space, not my connection.
+
+### Scenario 16 — My name is not changed by a slip
+
+**Given** my name came from Google or Drive, **When** I tap it, **Then** nothing happens; **When** I tap the pencil, **Then** the field opens in place, ready to type. A name I typed myself before signing in stays open.
+
+### Scenario 17 — I choose the part of my photo
+
+**Given** I chose a photo, **When** the crop page opens, **Then** I can move and resize a square on it, and exactly that part becomes my picture; back changes nothing.
+
+### Scenario 18 — My records come back too
+
+**Given** the Records switch is on, **When** I sign in, **Then** the card says that my records are on their way and, only when both parts are here, that my data is back ([US-SYNC-1](../sync/US-SYNC-1.md) Scenario 9).
 
 ---
 

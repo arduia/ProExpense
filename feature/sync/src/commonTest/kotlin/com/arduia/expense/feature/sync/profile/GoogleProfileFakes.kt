@@ -9,6 +9,7 @@ import com.arduia.expense.feature.sync.AccountConversion
 import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DriveRemoteDataSource
 import com.arduia.expense.feature.sync.LegacyConnection
+import com.arduia.expense.feature.sync.RecordSettings
 import com.arduia.expense.feature.sync.RemoteFile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -208,12 +209,12 @@ internal fun CoroutineScope.driveConnection(
     online: StateFlow<Boolean> = MutableStateFlow(true),
     phone: FakePhone = FakePhone(setUp = true),
     legacy: FakeLegacy = FakeLegacy(),
-    onRecordsDropped: () -> Unit = {},
+    settings: RecordSettings = RecordSettings(),
 ) = DriveConnection(
     scope = this,
     access = access,
     accounts = accounts,
     online = online,
-    conversion = AccountConversion(accounts, legacy, onRecordsDropped),
+    conversion = AccountConversion(accounts, legacy, settings),
     isSetUp = LocalProfile(phone, phone)::isSetUp,
 )

@@ -46,12 +46,19 @@ import org.robolectric.annotation.GraphicsMode
 )
 @Category(ComposeUiTests::class)
 class ProfileInTheWholeAppTest : WholeAppTest() {
-    private fun openProfileAndType(name: String) {
+    private fun openProfileAndType(
+        name: String,
+        isLocked: Boolean = false,
+    ) {
         waitFor("More")
         tap(hasText("More"))
         waitForLabel("Open your profile, Maya")
         tap(hasContentDescription("Open your profile, Maya"))
         waitFor("Hi, Maya")
+        if (isLocked) {
+            tap(hasContentDescription("Edit your name"))
+            rule.waitUntilAtLeastOneExists(hasSetTextAction(), WAIT_MILLIS)
+        }
         rule.onNode(hasSetTextAction()).performTextReplacement(name)
         waitFor("Hi, $name")
     }
@@ -113,7 +120,7 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
     @Test
     fun googleDriveOverTheProfile_isBehindTheLock_andBackStillLeadsToTheEdits() {
         openWithGoogleDrive()
-        openProfileAndType("Lin")
+        openProfileAndType("Lin", isLocked = true)
         rule.onNodeWithTag("google-card").performSemanticsAction(SemanticsActions.OnClick)
         leaveAndUnlockOnDrive()
         waitFor("Hi, Lin")

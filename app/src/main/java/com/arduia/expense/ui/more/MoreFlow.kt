@@ -483,6 +483,8 @@ fun MoreFlow(
                 }
             },
             onBack = profileEditor::close,
+            onEditName = profileEditor::unlockName,
+            crop = profileEditor.cropActions(),
         )
     LaunchedEffect(profile.justSaved) {
         if (profile.justSaved) {

@@ -30,11 +30,19 @@ class DriveConnectionTest {
     private val legacy = FakeLegacy()
     private val online = MutableStateFlow(true)
     private var dropped = 0
+    private var kept = 0
     private val old = StoredGoogleAccount("maya@example.com", "1001", copyOn = true, checked = true, converted = false)
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest(UnconfinedTestDispatcher()) { block() }
 
-    private fun TestScope.connection() = backgroundScope.driveConnection(access, accounts, online, legacy = legacy) { dropped++ }
+    private fun TestScope.connection() =
+        backgroundScope.driveConnection(
+            access,
+            accounts,
+            online,
+            legacy = legacy,
+            settings = RecordSettings(onKept = { kept++ }, onDropped = { dropped++ }),
+        )
 
     private val DriveConnection.records get() = account?.recordsOn
 
@@ -47,7 +55,8 @@ class DriveConnectionTest {
             val connection = connection()
             assertEquals(true, connection.records)
             assertEquals(true, connection.account?.copyOn)
-            assertEquals(0, dropped, "automatic sync keeps its switches")
+            assertEquals(1, kept, "automatic sync keeps its switches")
+            assertEquals(0, dropped)
             assertNull(legacy.stored)
             assertEquals(connection.account, accounts.stored)
         }
@@ -81,6 +90,7 @@ class DriveConnectionTest {
             accounts.stored = old
             assertEquals(false, connection().records)
             assertTrue(accounts.stored!!.converted)
+            assertEquals(1, dropped, "a later connection starts with today's settings")
         }
 
     @Test

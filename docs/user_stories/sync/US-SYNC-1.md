@@ -63,7 +63,7 @@ identity system — the app still has no server-side auth of its own.
 
 ### Scenario 5 — Already signed in for the profile
 
-**Given** I signed in at first launch or in Your profile, **When** I open Google Drive, **Then** the same account is shown with records off. **When** I turn records on, **Then** no sign-in window opens and the first sync starts. If I decline Drive access, records stay off and the profile copy is unchanged.
+**Given** I signed in at first launch or in Your profile with records turned off, **When** I open Google Drive, **Then** the same account is shown with records off. **When** I turn records on, **Then** no sign-in window opens and the first sync starts. If I decline Drive access, records stay off and the profile copy is unchanged.
 
 ### Scenario 6 — Permission lasts, and is asked for only after a tap
 
@@ -75,7 +75,15 @@ identity system — the app still has no server-side auth of its own.
 
 ### Scenario 8 — After updating the app
 
-**Given** an earlier version was connected for record sync, **When** the profile uses the same address, **Then** both choices are kept without a sign-in. **When** the addresses differ or only record sync was connected, **Then** records are off, nothing is changed, and one sign-in restores them.
+**Given** an earlier version was connected for record sync, **When** the profile uses the same address, **Then** both choices are kept without a sign-in. **When** the addresses differ or only record sync was connected, **Then** records are off, nothing is changed, and one sign-in restores them. My settings for automatic sync and Wi-Fi stay as they were.
+
+### Scenario 9 — A new phone brings everything back
+
+**Given** my profile and records are in Drive, **When** I sign in at first launch and leave both switches on, **Then** my profile is filled in and my records come back by themselves while I can already start. **When** the records cannot be fetched, **Then** the card says so and offers Try again, and my profile stays.
+
+### Scenario 10 — Syncing by itself from the start
+
+**Given** I never synced records before, **When** I turn them on, **Then** automatic sync is on and Wi-Fi only is off, and I can change both.
 
 ---
 
@@ -101,7 +109,7 @@ identity system — the app still has no server-side auth of its own.
 
 ## Business Rules
 
-* Sync is off by default for every install; connecting is the only way to turn it on.
+* Sync is off until the user signs in with Google; the switches show what will be kept before that.
 * Google Sign-In here grants Drive file access only — it is not used as an app login/identity
   mechanism (PIN remains the only local auth).
 

@@ -10,25 +10,35 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextRange
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.domain.ProfilePicture
+import com.arduia.expense.feature.loan.photo.PickedPhoto
+import com.arduia.expense.shared.CropSquare
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.FakeGoogleProfile
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
+import com.arduia.expense.ui.design.sampleCropPhoto
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.CompletableDeferred
@@ -122,9 +132,9 @@ class MoreProfileFlowTest {
         rule.onNodeWithTag("profile-save").assertIsDisplayed()
 
         rule.onNodeWithTag("google-card").performSemanticsAction(SemanticsActions.OnClick)
-        rule.onNodeWithTag("google-keep-copy").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithTag("drive-records").performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithTag("google-sign-in").performSemanticsAction(SemanticsActions.OnClick)
-        assertEquals(listOf(false), google.signIns)
+        assertEquals(listOf(true to false), google.signIns)
         rule.waitForIdle()
         rule.onNodeWithTag("google-sign-in").assertIsNotEnabled()
 
@@ -139,6 +149,7 @@ class MoreProfileFlowTest {
         google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON)
         show()
         openProfile()
+        tapLabel("Edit your name")
         type("Lin")
         rule.onNodeWithTag("profile-save").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
@@ -211,7 +222,7 @@ class MoreProfileFlowTest {
         show()
         openProfile()
         type("Lin")
-        val read = CompletableDeferred<PhotoResult>()
+        val read = CompletableDeferred<PickedPhoto?>()
         rule.runOnUiThread { editor.photoPicked { read.await() } }
         locked = true
         rule.waitForIdle()
@@ -221,10 +232,24 @@ class MoreProfileFlowTest {
                 .also {
                     Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, it)
                 }.toByteArray()
-        read.complete(PhotoResult.Ready(jpeg))
-        rule.waitUntil { !editor.state.value.processing }
+        val part = CropSquare(0f, 0f, 0.5f)
+        var cut: CropSquare? = null
+        read.complete(photo(jpeg) { cut = it })
+        rule.waitUntil { editor.state.value.crop != null }
+        rule.onNodeWithTag("picture-crop").assertDoesNotExist()
         locked = false
         rule.waitForIdle()
+        rule.onNodeWithTag("picture-crop").assertIsDisplayed()
+        rule.runOnUiThread { editor.cropChanged(part) }
+        locked = true
+        rule.waitForIdle()
+        rule.onNodeWithTag("picture-crop").assertDoesNotExist()
+        locked = false
+        rule.waitForIdle()
+        tapText("Use this picture")
+        rule.waitUntil { editor.state.value.crop == null }
+        rule.waitForIdle()
+        assertEquals(part, cut)
 
         rule.onNodeWithText("Hi, Lin").assertIsDisplayed()
         assertNotNull(editor.state.value.picture.photo)
@@ -232,6 +257,62 @@ class MoreProfileFlowTest {
         rule.waitForIdle()
         assertArrayEquals(jpeg, (repo.picture.value as ProfilePicture.Photo).jpeg)
         rule.onNodeWithContentDescription("Open your profile, Lin").assertIsDisplayed()
+    }
+
+    private fun photo(
+        jpeg: ByteArray,
+        onCut: (CropSquare) -> Unit = {},
+    ) = PickedPhoto(sampleCropPhoto()) {
+        onCut(it)
+        PhotoResult.Ready(jpeg)
+    }
+
+    // C16 (R6, R7): both backs lead from the crop to the sheet, then to the page, and the picture stays.
+    @Test
+    fun c16_backFromTheCrop_returnsToTheSheet_thenToThePage() {
+        show()
+        openProfile()
+        tapLabel("Change your picture")
+        val tapBack = { rule.onAllNodesWithContentDescription("Back").onLast().performClick() }
+        listOf(::systemBack, tapBack).forEach { back ->
+            rule.runOnUiThread { editor.photoPicked { photo(byteArrayOf()) } }
+            rule.waitForIdle()
+            rule.onNodeWithText("Crop your picture").assertIsDisplayed()
+            back()
+            rule.waitForIdle()
+            rule.onNodeWithText("Crop your picture").assertDoesNotExist()
+            rule.onNodeWithText("Your picture").assertIsDisplayed()
+        }
+        systemBack()
+        rule.onNodeWithText("Your picture").assertDoesNotExist()
+        rule.onNodeWithTag("profile-save").assertIsNotEnabled()
+    }
+
+    // C17 (R2): with Google the name opens with the pencil, in place, ready to type; back locks it again.
+    @Test
+    fun c17_theNameIsLockedWithGoogle_untilThePencil() {
+        google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON)
+        show()
+        openProfile()
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
+        rule.onNodeWithTag("profile-name", useUnmergedTree = true).performClick()
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
+
+        val locked = rule.onNodeWithTag("profile-name", useUnmergedTree = true).getBoundsInRoot()
+        rule.onNodeWithContentDescription("Edit your name").performClick()
+        rule.waitForIdle()
+        val field = rule.onNode(hasSetTextAction())
+        field.assertIsFocused()
+        val cursor = field.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]
+        assertEquals(TextRange("Maya".length), cursor)
+        assertEquals(locked, field.getBoundsInRoot())
+        field.performTextInput(" T")
+        rule.onNodeWithText("Hi, Maya T").assertIsDisplayed()
+
+        systemBack()
+        openProfile()
+        rule.onNodeWithText("Hi, Maya").assertIsDisplayed()
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
     }
 
     // C10 (R8): a stored photo that cannot be read falls back to the initial.

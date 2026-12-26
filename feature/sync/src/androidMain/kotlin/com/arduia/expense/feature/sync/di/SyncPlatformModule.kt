@@ -6,8 +6,10 @@ import com.arduia.expense.feature.sync.AccountConversion
 import com.arduia.expense.feature.sync.AppMetaLegacyConnection
 import com.arduia.expense.feature.sync.AutoSyncControl
 import com.arduia.expense.feature.sync.DriveConnection
+import com.arduia.expense.feature.sync.GoogleSetup
 import com.arduia.expense.feature.sync.KtorDriveRemoteDataSource
 import com.arduia.expense.feature.sync.R
+import com.arduia.expense.feature.sync.RecordSettings
 import com.arduia.expense.feature.sync.WorkManagerAutoSync
 import com.arduia.expense.feature.sync.profile.AesProfileCipher
 import com.arduia.expense.feature.sync.profile.DriveFolder
@@ -28,7 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
-import org.koin.dsl.binds
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /** Android-only bindings (Credential Manager, Ktor/OkHttp) for [syncModule] and the Google profile. */
@@ -56,10 +58,17 @@ val syncPlatformModule =
                 accounts = accounts,
                 online = onlineState(androidContext(), get(), scope),
                 conversion =
-                    AccountConversion(accounts, AppMetaLegacyConnection(androidContext(), get())) {
-                        status.reset()
-                        auto.apply(autoEnabled = false, wifiOnly = true)
-                    },
+                    AccountConversion(
+                        accounts,
+                        AppMetaLegacyConnection(androidContext(), get()),
+                        RecordSettings(
+                            onKept = status::keepEarlierDefaults,
+                            onDropped = {
+                                status.reset()
+                                auto.apply(autoEnabled = false, wifiOnly = false)
+                            },
+                        ),
+                    ),
                 isSetUp = LocalProfile(get(), get())::isSetUp,
             )
         }
@@ -75,5 +84,8 @@ val syncPlatformModule =
                     ),
                 local = LocalProfile(get(), get()),
             )
-        } binds arrayOf(GoogleProfile::class, ProfileCopy::class)
+        } bind ProfileCopy::class
+        single<GoogleProfile> {
+            GoogleSetup(CoroutineScope(SupervisorJob() + Dispatchers.Default), profile = get(), drive = get())
+        }
     }

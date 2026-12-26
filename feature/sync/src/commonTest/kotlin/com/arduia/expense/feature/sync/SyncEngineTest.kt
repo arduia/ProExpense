@@ -84,7 +84,15 @@ internal class FakeStatus : SyncStatusRepository {
         atEpochMillis: Long,
     ) {
         success = Triple(sent, received, atEpochMillis)
-        flow.value = flow.value.copy(lastSuccessAtEpochMillis = atEpochMillis, lastSent = sent, lastReceived = received, lastFailure = null)
+        val isFirst = flow.value.lastSuccessAtEpochMillis == null && received > 0
+        flow.value =
+            flow.value.copy(
+                lastSuccessAtEpochMillis = atEpochMillis,
+                lastSent = sent,
+                lastReceived = received,
+                lastWasFirstSync = isFirst,
+                lastFailure = null,
+            )
     }
 
     override fun recordFailure(
@@ -98,6 +106,8 @@ internal class FakeStatus : SyncStatusRepository {
     override fun reset() {
         flow.value = SyncStatus()
     }
+
+    override fun keepEarlierDefaults() = Unit
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

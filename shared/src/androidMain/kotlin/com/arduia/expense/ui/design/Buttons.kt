@@ -367,6 +367,16 @@ fun ProButton(
     }
 }
 
+/** Before the label of a button that is working and still says so in words. */
+@Composable
+fun ProButtonRing() {
+    CircularProgressIndicator(
+        modifier = Modifier.size(ProExpenseTheme.dimensions.iconInline),
+        color = ProExpenseTheme.colors.onPrimaryWarm,
+        strokeWidth = 2.dp,
+    )
+}
+
 @Composable
 private fun ProButtonLabel(
     text: String,
