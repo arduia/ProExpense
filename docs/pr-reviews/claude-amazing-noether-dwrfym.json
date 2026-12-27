@@ -17,7 +17,7 @@
     "checked": "The full build, all tests, screenshot comparison and the iOS compile ran green. It was not tried on a device."
   },
   "impact": [
-    "The database moves from version 4 to 5; going back to an older app is not supported, as before.",
+    "The database moves from version 5 to 6; going back to an older app is not supported, as before.",
     "Older apps read the new export and Drive files and ignore the tax columns.",
     "The shared base of all screen models now updates its state atomically."
   ],
@@ -243,7 +243,7 @@
     ]
   },
   "files": {
-    "core/storage/src/commonMain/sqldelight/4.sqm": {
+    "core/storage/src/commonMain/sqldelight/5.sqm": {
       "critical": true,
       "review": "Five added columns only; tax starts off and no expense row is rewritten."
     },
@@ -411,6 +411,7 @@
     "core/data/src/commonMain/kotlin/com/arduia/expense/data/TaxSettingsRepository.kt": {},
     "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/FinanceRecord.kt": {},
     "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/IncludedTaxTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/CalendarStartStorageTest.kt": {},
     "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PlanDescriptionUpgradeTest.kt": {},
     "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/RecordTaxStorageTest.kt": {},
     "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepositoryTest.kt": {},
@@ -818,6 +819,22 @@
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_tax_on_dark.png": {
       "screen": "More",
       "description": "The row shows the usual percent."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_compact.png": {
+      "screen": "More",
+      "description": "The settings list gains Tax on expenses above App version."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_off.png": {
+      "screen": "More",
+      "description": "The settings list gains Tax on expenses above App version."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_on.png": {
+      "screen": "More",
+      "description": "The settings list gains Tax on expenses above App version."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_on_dark.png": {
+      "screen": "More",
+      "description": "The settings list gains Tax on expenses above App version."
     }
   }
 }
