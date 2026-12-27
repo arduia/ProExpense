@@ -1,0 +1,488 @@
+{
+  "title": "Choose the day your week and your month start on",
+  "summary": "People plan from payday to payday, and not every week starts on the same day. More now has two settings: the day the week starts on (the phone's region, Monday, Sunday or Saturday) and the day the month starts on (1 to 31). Home, the Journal, Reports, the date pickers, the monthly budget and the reminders all follow them, so they always show the same week, the same month and the same totals. Nobody who leaves the settings alone sees another month.",
+  "overview": {
+    "not_included": "Weekly budgets, a year that starts in another month, and keeping these two settings in a backup or in Google Drive.",
+    "key_points": [
+      "Two new rows in More, after Monthly budget. The month day can also be changed from the budget screen itself.",
+      "Before saving a month day, the sheet shows the dates it gives, for example May 15 – Jun 14.",
+      "In a month without the chosen day, the month starts on its last day. No day is left out or counted twice.",
+      "A month that starts on another day is named by its dates; from day 1 everything reads as before.",
+      "After a change the old page stays whole until the new one is ready: no empty message and no old total under new dates.",
+      "No entry, bill, loan or plan is changed."
+    ],
+    "risks": [
+      "Where the phone's region starts the week on Sunday or Saturday, the Journal now does too. It always started on Monday before, while Home and Reports already followed the region.",
+      "The Thai, Burmese, German, Russian and Chinese texts have not been read by a native speaker.",
+      "The database gets two new columns when the app is updated. The update is tested, but an older app version cannot open the data afterwards."
+    ],
+    "checked": "All automatic checks ran in the build environment, including every start day over a leap year, clock changes, the update of an existing database and the app lock. Not yet tried on a phone."
+  },
+  "impact": [
+    "One shared rule now answers every question about a week or a month. New screens should take it from there and not from the calendar.",
+    "Database version 5: another branch that also adds a version 5 must renumber its update.",
+    "The date picker, the option row and the report periods are shared parts; with nothing chosen they behave as before, except the Journal's first week day."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "Both sheets are covered by the PIN lock; a picked but unsaved day is still there after unlocking (tested in the whole app)."
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Two new columns in the encrypted settings row, with defaults. Clear all data puts them back."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-MORE-4",
+        "title": "Choose the day the week and the month start on",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-MORE-4.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-MORE-4 / C1, C2, C16",
+        "scenario": "Nothing chosen, or the choice cannot be read",
+        "verifies": "The defaults apply: the region's week and day 1",
+        "tests": [
+          "CalendarStartStorageTest.startsOnTheRegionAndDayOne",
+          "CalendarStartStorageTest.readsAnUnknownStoredValueAsTheDefault",
+          "CalendarStartTest.dayOneIsTheCalendarMonth"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / C3, C4",
+        "scenario": "Another first day of the week",
+        "verifies": "The week holds today and starts on the chosen day; Home, Journal and Reports give one total for every choice",
+        "tests": [
+          "CalendarStartTest.weekHoldsTheDayAndStartsOnTheChosenOne",
+          "SpendingTotalsAgreeTest.moreR8_theyAgreeForEveryChoice",
+          "JournalWeekTest.moreR7_weekStartsOnTheChosenDay"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / C5, C6, C9",
+        "scenario": "A month from another day",
+        "verifies": "Dates, days to go and the budget follow, also over New Year",
+        "tests": [
+          "HomeModelTest.moreC5_theCardCountsTheChosenMonth",
+          "CalendarStartTest.theChosenDayBeginsTheMonthAndTheDayBeforeEndsIt",
+          "CalendarStartTest.aMonthCanCrossTheYear"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / C7",
+        "scenario": "The first day of the new month",
+        "verifies": "Nothing is spent yet and the full budget is there",
+        "tests": [
+          "HomeModelTest.moreC7_aNewMonthStartsWithTheFullBudget"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / C8",
+        "scenario": "A month without the chosen day",
+        "verifies": "It starts on its last day; every day is in exactly one month for all 31 choices",
+        "tests": [
+          "CalendarStartTest.aMonthWithoutTheDayStartsOnItsLastDay",
+          "CalendarStartTest.everyDayBelongsToExactlyOneMonth_forEveryStartDay",
+          "ReportPeriodTest.moreC8_aMonthFromDay31_isNotShortenedForGoodByFebruary"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / C10",
+        "scenario": "A bill due in the next calendar month",
+        "verifies": "It is among the bills to pay when it falls in the chosen month",
+        "tests": [
+          "HomeModelTest.moreC5_theCardCountsTheChosenMonth"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / C11",
+        "scenario": "Pick a day, close without Save",
+        "verifies": "Nothing is saved or changed",
+        "tests": [
+          "CalendarStartSheetTest.c11_closingWithoutSave_changesNothing"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / C12",
+        "scenario": "Reports, This month and back",
+        "verifies": "Months step by their own dates",
+        "tests": [
+          "ReportPeriodTest.moreC12_aMonthFromDay15_stepsBackAndForthByItsOwnDates"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / C13",
+        "scenario": "A month tapped in the year",
+        "verifies": "The calendar month opens, equal to its tile",
+        "tests": [
+          "ReportsTransitionsTest.moreC13_aMonthOfTheYear_opensItsCalendarDays"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / C14",
+        "scenario": "The month-ready reminder",
+        "verifies": "It names the dates in every language and never announces a month that ended by changing the setting",
+        "tests": [
+          "MonthReadyNotificationTest.moreC14_aMonthFromDay15_isNamedByItsDates_inEveryLanguage",
+          "CalendarStartSheetTest.saving_locksTheSheet_thenCloses_andAnnouncesNoEndedMonth"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / C15",
+        "scenario": "The setting changes while a page is open",
+        "verifies": "Every state in between is recorded: the old page stays whole, nothing empty is shown",
+        "tests": [
+          "HomeModelTransitionTest.calendarStartChanges",
+          "JournalCalendarStartTransitionTest.changing_keepsTheOldWeekWhole_untilTheSameDaysNewWeekIsRead",
+          "JournalTransitionTest.choosingAnotherFirstDay_keepsTheOldEntriesUntilTheNewWeekIsRead",
+          "ReportsTransitionsTest.moreC15_aNewMonthStart_swapsTheWholeReport_andNothingInBetween"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / C17",
+        "scenario": "Saving fails",
+        "verifies": "The sheet stays with the pick, says so, and the old day still applies",
+        "tests": [
+          "CalendarStartSheetTest.c17_aFailedSave_keepsTheSheetAndThePick_andSaysSo"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / R6",
+        "scenario": "Kept on the phone",
+        "verifies": "Both survive a restart and an app update; Clear all data resets them",
+        "tests": [
+          "CalendarStartStorageTest.updatingTheAppKeepsEverySettingAndStartsOnTheDefaults",
+          "CalendarStartStorageTest.clearAllDataPutsTheDefaultsBack_andAPartialClearDoesNot"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / R1, R12",
+        "scenario": "Ways in and back",
+        "verifies": "Back and close return to More or to Monthly budget; the lock keeps the pick",
+        "tests": [
+          "CalendarStartNavigationTest.fromMore_bothBacksCloseTheSheetFirst_andMoreIsStillThere",
+          "CalendarStartNavigationTest.fromMonthlyBudget_backReturnsToTheBudget_thenToWhereItWasOpened",
+          "CalendarStartNavigationTest.theLock_coversTheSheet_andKeepsThePick"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / Clock change",
+        "scenario": "A day of 23 or 25 hours",
+        "verifies": "No entry moves to another day, week or month",
+        "tests": [
+          "HomeDashboardTest.monthAndWeek_overAClockChange_startAtMidnight",
+          "ReminderFactsBuilderTest.a clock change moves no entry to another month"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-4 / Wording",
+        "scenario": "Six languages",
+        "verifies": "Every text is translated, calm and keeps its placeholders",
+        "tests": [
+          "CalendarStartWordingTest.everyTextIsTranslated_calm_andKeepsItsPlaceholders"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "core/storage/src/commonMain/sqldelight/4.sqm": {
+      "critical": true,
+      "review": "Database update to version 5: check the two defaults, and that no other open branch adds its own version 5."
+    },
+    "shared/src/commonMain/kotlin/com/arduia/expense/date/CalendarStart.kt": {
+      "critical": true,
+      "review": "The one rule every total depends on: check the last-day rule for days 29 to 31."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {
+      "critical": true,
+      "review": "Clear all data also resets the two settings; check that a partial clear keeps them."
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "The choice is given to every screen and both sheets are drawn here: check their place below the PIN lock.",
+      "resolved": [
+        "Home could show the calendar month for a moment at start → it waits until the choice is read."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/reminders/ReminderFactsBuilder.kt": {
+      "critical": true,
+      "review": "Budget and month-ready reminders: check that the names of already sent reminders stay the same for day 1."
+    },
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalStateHolder.kt": {
+      "impact": [
+        "The Journal's week follows the phone's region when nothing is chosen; it always started on Monday before."
+      ]
+    },
+    "app/src/main/res/values-*/strings.xml": {
+      "concerns": [
+        "The Thai, Burmese, German, Russian and Chinese texts need a native speaker's check."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/CalendarStartSheets.kt": {
+      "resolved": [
+        "The message about a failed save covered the Save button → it now sits above it."
+      ]
+    },
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/screenshots/screens/*.png": {},
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
+    "app/detekt-baseline-DevDebug.xml": {},
+    "app/detekt-baseline-DevRelease.xml": {},
+    "app/detekt-baseline-ProductionDebug.xml": {},
+    "app/detekt-baseline-ProductionRelease.xml": {},
+    "app/detekt-baseline.xml": {},
+    "app/src/main/java/com/arduia/expense/reminders/ReminderWorker.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/HomeDashboard.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/HomeWeekNavigation.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeCardText.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeModel.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeMonthCard.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomePreviews.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeReads.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/CalendarStartEditor.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreBudgetScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreComponents.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/reports/MonthReadySwitch.kt": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/reminders/MonthReadyNotificationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/reminders/ReminderFactsBuilderTest.kt": {},
+    "app/src/test/java/com/arduia/expense/testing/FakeCalendarStartRepository.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/HomeDashboardTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/DateRangePickerSheetScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/DateRangePickerSheetTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeModelTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeModelTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeTestData.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalTabHarness.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalWeekStripGestureTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/SpendingTotalsAgreeTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/BudgetScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/CalendarStartNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/CalendarStartScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/CalendarStartSheetTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/CalendarStartWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreDataSecurityFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowTestModule.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/MonthReadySwitchTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportDownloadFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsFlowTest.kt": {},
+    "core/data/detekt-baseline-MetadataCommonMain.xml": {},
+    "core/data/detekt-baseline-MetadataMain.xml": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/CalendarStartRepository.kt": {},
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {},
+    "core/storage/detekt-baseline-MetadataMain.xml": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/CalendarStartStorageTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PlanDescriptionUpgradeTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaCalendarStartRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaLocalStore.kt": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/AppMeta.sq": {},
+    "design-system-spec/screens/03-home.md": {},
+    "design-system-spec/screens/05-journal.md": {},
+    "design-system-spec/screens/12-reports.md": {},
+    "design-system-spec/screens/13-more.md": {},
+    "design-system-spec/screens/26-date-range-picker.md": {},
+    "design-system-spec/screens/30-choose-dates.md": {},
+    "docs/product_requirements/app-shell/REQ-HOME-2.md": {},
+    "docs/product_requirements/app-shell/REQ-HOME-5.md": {},
+    "docs/product_requirements/app-shell/REQ-MORE-1.md": {},
+    "docs/product_requirements/app-shell/REQ-MORE-4.md": {},
+    "docs/product_requirements/app-shell/REQ-UI-4.md": {},
+    "docs/product_requirements/app-shell/index.md": {},
+    "docs/product_requirements/history/REQ-HIS-1.md": {},
+    "docs/product_requirements/history/REQ-HIS-2.md": {},
+    "docs/product_requirements/reports/REQ-REP-2.md": {},
+    "docs/technical_designs/app-shell/TD-MORE-4.md": {},
+    "docs/technical_designs/app-shell/index.md": {},
+    "docs/user_stories/README.md": {},
+    "docs/user_stories/app-shell/US-MORE-2.md": {},
+    "docs/user_stories/app-shell/US-MORE-6.md": {},
+    "docs/user_stories/app-shell/user-stories.md": {},
+    "feature/history/detekt-baseline-AndroidDebug.xml": {},
+    "feature/history/detekt-baseline-AndroidRelease.xml": {},
+    "feature/history/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/history/detekt-baseline-MetadataMain.xml": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/JournalUiMapper.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalListScreen.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalWeekHeader.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/preview/JournalPreviewData.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalLoader.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalModels.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalWeek.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalFakes.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalLoaderTest.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalStateHolderTest.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalWeekTest.kt": {},
+    "feature/notifications/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/notifications/detekt-baseline-MetadataMain.xml": {},
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/ReminderPolicy.kt": {},
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/RemindersController.kt": {},
+    "feature/notifications/src/commonTest/kotlin/com/arduia/expense/feature/notifications/RemindersControllerTest.kt": {},
+    "feature/reports/detekt-baseline-AndroidDebug.xml": {},
+    "feature/reports/detekt-baseline-AndroidRelease.xml": {},
+    "feature/reports/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/reports/detekt-baseline-MetadataMain.xml": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/entry/ReportsFeatureEntry.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/entry/ReportsSession.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ChooseDatesSheet.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportCard.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportStates.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsFlow.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsPageContent.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DatesCard.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadSheet.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/preview/ReportSample.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/DownloadWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportDateWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportFigureWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportTiles.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportWords.kt": {},
+    "feature/reports/src/androidMain/res/values-my/strings.xml": {},
+    "feature/reports/src/androidMain/res/values-th/strings.xml": {},
+    "feature/reports/src/androidMain/res/values/strings.xml": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportDates.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportDownload.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportDownloadHolder.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportPeriod.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportsStateHolder.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportDownloadHolderTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportLinesTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportMakerTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportPeriodTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportsTransitionsTest.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {},
+    "shared/detekt-baseline-AndroidRelease.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DateRangePickerSheet.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DateRangeText.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DayOfMonthGrid.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/LocalCalendarStart.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/OptionRow.kt": {},
+    "shared/src/androidMain/res/values-my/strings.xml": {},
+    "shared/src/androidMain/res/values-th/strings.xml": {},
+    "shared/src/androidMain/res/values/strings.xml": {},
+    "shared/src/commonMain/kotlin/com/arduia/expense/ui/design/DateRangePreset.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/date/CalendarStartTest.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/ui/design/DateRangePresetTest.kt": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.more_default*": {
+      "screen": "Week and month start",
+      "description": "New rows Week starts on and Month starts on with their default values."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.more_chosen*": {
+      "screen": "Week and month start",
+      "description": "The two new rows show Sunday and Day 15."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.week_*": {
+      "screen": "Week and month start",
+      "description": "New sheet to choose the first day of the week."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.month_default*": {
+      "screen": "Week and month start",
+      "description": "New sheet to choose the first day of the month; Save waits for another day."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.month_day15*": {
+      "screen": "Week and month start",
+      "description": "Day 15 picked: the dates it gives are shown before saving."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.month_day31*": {
+      "screen": "Week and month start",
+      "description": "Day 31 picked: a note says what happens in shorter months."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.month_saving*": {
+      "screen": "Week and month start",
+      "description": "Saving: the days are locked and Save shows progress."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.month_not_saved*": {
+      "screen": "Week and month start",
+      "description": "Saving failed: the pick stays and a message says so."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.home_*": {
+      "screen": "Week and month start",
+      "description": "Home card and week from the chosen days, named by dates."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.journal_day15*": {
+      "screen": "Week and month start",
+      "description": "Journal month and week from the chosen days."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.picker_this_month*": {
+      "screen": "Week and month start",
+      "description": "This month in the date picker follows the chosen day."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.reports_month*": {
+      "screen": "Week and month start",
+      "description": "Report of a month from day 15, over two calendar months."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.reports_ready*": {
+      "screen": "Week and month start",
+      "description": "The month-ready switch names the chosen day."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.CalendarStartScreenshotTest.dates_month*": {
+      "screen": "Week and month start",
+      "description": "Choose dates: the button names the dates of the month."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.BudgetScreenshotTest.budget_*": {
+      "screen": "Monthly budget",
+      "description": "New row Month starts on below the budget."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.BudgetScreenshotTest.month_day15*": {
+      "screen": "Monthly budget",
+      "description": "The budget resets on day 15; the row shows this month's dates."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.More*ScreenshotTest*": {
+      "screen": "More",
+      "description": "Two new rows in Settings: Week starts on and Month starts on."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.note*": {
+      "screen": "Message bar",
+      "description": "The More page behind the message has the two new rows."
+    }
+  }
+}

@@ -1,18 +1,21 @@
 package com.arduia.expense.feature.history
 
+import com.arduia.expense.date.CalendarStart
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.isoDayNumber
-import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
 /**
- * Week-strip arithmetic for the Journal (US-HIS-8 Scenarios 4–5). Weeks run Monday to Sunday.
+ * Week-strip arithmetic for the Journal (US-HIS-8 Scenarios 4–5). A week starts on the ISO day the user chose
+ * (REQ-MORE-4 R7).
  */
 object JournalWeek {
-    fun weekStart(date: LocalDate): LocalDate = date.minus(date.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
+    fun weekStart(
+        date: LocalDate,
+        firstDayOfWeek: Int,
+    ): LocalDate = CalendarStart(firstDayOfWeek).week(date).start
 
     fun days(weekStart: LocalDate): List<LocalDate> {
         val offsets = 0 until DAYS_IN_WEEK
@@ -27,20 +30,21 @@ object JournalWeek {
     fun canGoForward(
         weekStart: LocalDate,
         today: LocalDate,
-    ): Boolean = weekStart < weekStart(today)
+    ): Boolean = days(weekStart).last() < today
 
     fun isCurrentWeek(
         weekStart: LocalDate,
         today: LocalDate,
-    ): Boolean = weekStart == weekStart(today)
+    ): Boolean = today in days(weekStart)
 
     /** The same weekday one week toward [direction] (-1 back, +1 forward), never after [today]. */
     fun stepWeek(
         day: LocalDate,
         direction: Int,
         today: LocalDate,
+        firstDayOfWeek: Int,
     ): LocalDate {
-        val isLastWeek = direction > 0 && !canGoForward(weekStart(day), today)
+        val isLastWeek = direction > 0 && !canGoForward(weekStart(day, firstDayOfWeek), today)
         return if (isLastWeek) day else minOf(shiftWeeks(day, direction), today)
     }
 

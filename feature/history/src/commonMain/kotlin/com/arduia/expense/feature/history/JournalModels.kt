@@ -1,12 +1,14 @@
 package com.arduia.expense.feature.history
 
 import com.arduia.expense.data.RecordTotals
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.ui.design.DateSpan
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
@@ -142,8 +144,8 @@ sealed interface JournalContent {
     val days: List<JournalDay>
     val totals: RecordTotals
 
-    /** The month of the last shown day, and its spending. */
-    val month: LocalDate
+    /** The user's month of the last shown day, and its spending. */
+    val month: DateSpan
     val monthSpentCents: Long
 
     data class Week(
@@ -151,7 +153,7 @@ sealed interface JournalContent {
         override val filter: JournalFilter,
         override val days: List<JournalDay>,
         override val totals: RecordTotals,
-        override val month: LocalDate,
+        override val month: DateSpan,
         override val monthSpentCents: Long,
         /** Null when nothing matching is earlier. */
         val previousWeek: JournalWeekSummary?,
@@ -168,7 +170,7 @@ sealed interface JournalContent {
         override val filter: JournalFilter,
         override val days: List<JournalDay>,
         override val totals: RecordTotals,
-        override val month: LocalDate,
+        override val month: DateSpan,
         override val monthSpentCents: Long,
         val endReached: Boolean,
     ) : JournalContent
@@ -192,6 +194,8 @@ data class JournalSearch(
 
 data class JournalUiState(
     val today: LocalDate,
+    /** What [content] was read with: it changes together with the content, never before it (REQ-MORE-4 C15). */
+    val calendarStart: CalendarStart,
     val content: JournalContent? = null,
     /** The day asked for in the middle of the day spinner; ahead of [content] while its week is being read. */
     val centre: LocalDate = today,

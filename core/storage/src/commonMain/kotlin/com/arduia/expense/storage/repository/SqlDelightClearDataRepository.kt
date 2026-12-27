@@ -12,6 +12,8 @@ import kotlinx.coroutines.withContext
 class SqlDelightClearDataRepository(
     private val database: ProExpenseDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    // The app passes its one store, so a settings write running at the same time is not lost.
+    private val settings: AppMetaStore = AppMetaLocalStore(database.appMetaQueries, dispatcher),
 ) : ClearDataRepository {
     override suspend fun clearExpenses(): Result<Unit> =
         withContext(dispatcher) {
@@ -69,6 +71,12 @@ class SqlDelightClearDataRepository(
                 database.repeatRuleQueries.deleteAllRules()
                 database.recentSearchQueries.deleteAllSearches()
                 database.profilePictureQueries.deletePicture()
+                settings.update {
+                    it.copy(
+                        weekStartsOn = AppMetaSnapshot.DEFAULT.weekStartsOn,
+                        monthStartsOn = AppMetaSnapshot.DEFAULT.monthStartsOn,
+                    )
+                }
                 Unit
             }
         }

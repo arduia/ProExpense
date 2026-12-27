@@ -33,6 +33,21 @@ class ReportDateWords(
 
     fun monthShort(day: LocalDate): String = text.format(day, R.string.reports_pattern_month_short)
 
+    /** A month by its name, or by its dates when it starts on another day than the 1st (REQ-MORE-4 R14). */
+    fun month(period: ReportPeriod): String =
+        when {
+            period.isMonthByDates -> text.monthDates(period.span, today)
+            else -> monthName(period.start)
+        }
+
+    /** On a button: "May 2026", "May 15 – Jun 14". */
+    fun monthToShow(period: ReportPeriod): String =
+        if (period.isMonthByDates) text.monthDates(period.span, today) else monthYear(period.start)
+
+    /** In a file's name, which outlives the year. */
+    fun monthWithYear(period: ReportPeriod): String =
+        if (period.isMonthByDates) range(period.span, withYear = true) else monthYear(period.start)
+
     /** Short with a weekday, over a list of days: "Thu, May 28". */
     fun dayShort(day: LocalDate): String =
         by(day, SharedR.string.date_range_pattern_weekday, SharedR.string.date_range_pattern_weekday_year)
@@ -74,7 +89,12 @@ class ReportDateWords(
     /** The extra chip and everything else short: "Aug 2025", "May 10 – 16". */
     fun chip(period: ReportPeriod): String =
         when (period.kind) {
-            ReportPeriodKind.Month -> text.format(period.start, R.string.reports_pattern_month_short_year)
+            ReportPeriodKind.Month ->
+                if (period.isMonthByDates) {
+                    text.monthDates(period.span, today)
+                } else {
+                    text.format(period.start, R.string.reports_pattern_month_short_year)
+                }
             ReportPeriodKind.Year -> period.start.year.toString()
             ReportPeriodKind.Week, ReportPeriodKind.Custom -> range(period.span)
         }

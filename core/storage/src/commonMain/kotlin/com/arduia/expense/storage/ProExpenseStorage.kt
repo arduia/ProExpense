@@ -1,6 +1,7 @@
 package com.arduia.expense.storage
 
 import com.arduia.expense.data.BudgetRepository
+import com.arduia.expense.data.CalendarStartRepository
 import com.arduia.expense.data.CategoryRepository
 import com.arduia.expense.data.ClearDataRepository
 import com.arduia.expense.data.ConnectivityModeRepository
@@ -31,6 +32,7 @@ import com.arduia.expense.domain.RecordIntegrityVerifier
 import com.arduia.expense.domain.toCode
 import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.repository.AppMetaBudgetRepository
+import com.arduia.expense.storage.repository.AppMetaCalendarStartRepository
 import com.arduia.expense.storage.repository.AppMetaCurrencySettingsRepository
 import com.arduia.expense.storage.repository.AppMetaDefaultCategoryRepository
 import com.arduia.expense.storage.repository.AppMetaLocalStore
@@ -89,6 +91,7 @@ class ProExpenseStorage internal constructor(
     val localeRepository: LocaleRepository,
     val defaultCategoryRepository: DefaultCategoryRepository,
     val themeRepository: ThemeRepository,
+    val calendarStartRepository: CalendarStartRepository,
     val syncAccountRepository: SyncAccountRepository,
     val repeatRuleRepository: RepeatRuleRepository,
     val settlementRepository: SettlementRepository,
@@ -197,7 +200,7 @@ class ProExpenseStorage internal constructor(
                         planGroupRepository = planGroupRepo,
                         dispatcher = dispatcher,
                     ),
-                clearDataRepository = SqlDelightClearDataRepository(database, dispatcher),
+                clearDataRepository = SqlDelightClearDataRepository(database, dispatcher, appMetaStore),
                 profileRepository =
                     AppMetaProfileRepository(
                         store = appMetaStore,
@@ -208,6 +211,8 @@ class ProExpenseStorage internal constructor(
                 localeRepository = AppMetaLocaleRepository(appMetaStore, keyValueStore),
                 defaultCategoryRepository = AppMetaDefaultCategoryRepository(appMetaStore),
                 themeRepository = AppMetaThemeRepository(appMetaStore),
+                calendarStartRepository =
+                    AppMetaCalendarStartRepository(appMetaStore, database.appMetaQueries, dispatcher),
                 syncAccountRepository = AppMetaSyncRepository(appMetaStore),
                 repeatRuleRepository = repeatRuleRepository,
                 settlementRepository = settlementRepository,

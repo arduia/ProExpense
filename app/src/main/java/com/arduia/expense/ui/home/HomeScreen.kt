@@ -174,6 +174,9 @@ private class HomePreviewStates : PreviewParameterProvider<HomeUiState> {
         sequenceOf(
             previewHomeBudget,
             previewHomeNoBudget,
+            previewHomeBudgetFromDay15,
+            previewHomeNoBudgetFromDay15,
+            previewHomeFirstDayFromDay15,
             previewHomeTrip,
             previewHomeEvent,
             previewHomeGroup,

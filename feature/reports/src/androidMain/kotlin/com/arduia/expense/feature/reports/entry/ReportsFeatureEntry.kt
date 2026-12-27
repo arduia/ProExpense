@@ -20,7 +20,7 @@ import com.arduia.expense.feature.reports.ui.ReportsFlow
 import com.arduia.expense.feature.reports.ui.ReportsPageSetup
 import com.arduia.expense.feature.reports.words.ReportCategoryLook
 import com.arduia.expense.feature.reports.words.look
-import com.arduia.expense.ui.design.regionFirstDayOfWeek
+import com.arduia.expense.ui.design.LocalCalendarStart
 import kotlinx.coroutines.flow.map
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
@@ -91,16 +91,17 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
         isArrived: Boolean,
         modifier: Modifier,
     ) {
-        val firstDayOfWeek = remember<Int> { regionFirstDayOfWeek() }
-        val visit = remember(session, session.visits) { session.visit(firstDayOfWeek) }
+        val calendarStart = LocalCalendarStart.current
+        val visit = remember(session, session.visits) { session.visit(calendarStart) }
         val holder = visit.holder
         val state by holder.state.collectAsState()
         val categories by visit.categories.collectAsState()
         LaunchedEffect(holder, isArrived) { if (isArrived) holder.start() }
+        LaunchedEffect(holder, calendarStart) { holder.calendarStartChanged(calendarStart) }
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { holder.resume() }
         ReportsFlow(
             state = state,
-            setup = ReportsPageSetup(categories ?: ReportCategoryLook(), firstDayOfWeek, links.isMonthReadyOn),
+            setup = ReportsPageSetup(categories ?: ReportCategoryLook(), links.isMonthReadyOn),
             holder = holder,
             download = visit.download,
             links = links,

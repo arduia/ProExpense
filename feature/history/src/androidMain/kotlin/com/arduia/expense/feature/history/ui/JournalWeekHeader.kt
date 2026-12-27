@@ -31,6 +31,7 @@ import com.arduia.expense.ui.design.ProWeekStepperHeader
 import com.arduia.expense.ui.design.ProWeekSummary
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.isoDayNumber
 
 private const val UNREAD_TOTAL = "–"
 private const val MONTHS_IN_YEAR = 12
@@ -43,7 +44,10 @@ internal fun JournalWeekHeader(
     actions: JournalListActions,
 ) {
     val density = LocalDensity.current
-    val weekStart by remember(spinner) { derivedStateOf { JournalWeek.weekStart(spinner.centre) } }
+    val firstDayOfWeek = week.weekStart.dayOfWeek.isoDayNumber
+    val weekStart by remember(spinner, firstDayOfWeek) {
+        derivedStateOf { JournalWeek.weekStart(spinner.centre, firstDayOfWeek) }
+    }
     val total = week.total.takeIf { weekStart == week.weekStart }
     val thisWeek: (@Composable () -> Unit)? =
         if (JournalWeek.isCurrentWeek(weekStart, week.today) && week.selectedDay == null) {
@@ -67,7 +71,7 @@ internal fun JournalWeekHeader(
             .heightIn(min = if (total == null) with(density) { readHeight.toDp() } else 0.dp)
             .onSizeChanged { if (total != null) readHeight = it.height },
     ) {
-        val room = rememberHeaderRoom(week.today, maxWidth)
+        val room = rememberHeaderRoom(week.today, firstDayOfWeek, maxWidth)
         val tuck = (room.oneLineWidth - maxWidth).coerceAtLeast(0.dp) / 2
         val isOneLine = tuck <= (ProExpenseTheme.dimensions.touchTargetMin - ProExpenseTheme.dimensions.iconInline) / 2
         val header: @Composable () -> Unit = {
@@ -142,6 +146,7 @@ private class HeaderRoom(
 @Composable
 private fun rememberHeaderRoom(
     today: LocalDate,
+    firstDayOfWeek: Int,
     width: Dp,
 ): HeaderRoom {
     val dimens = ProExpenseTheme.dimensions
@@ -152,14 +157,15 @@ private fun rememberHeaderRoom(
     val measurer = rememberTextMeasurer()
     val thisWeek = stringResource(R.string.journal_this_week)
     val spent = stringResource(R.string.journal_spent)
-    return remember<HeaderRoom>(today, width, thisWeek, spent, density, typography, base, measurer) {
+    return remember<HeaderRoom>(today, firstDayOfWeek, width, thisWeek, spent, density, typography, base, measurer) {
         val figures = base.merge(typography.monoFigure)
         val caption = base.merge(typography.caption)
         with(density) {
             val beside = Constraints(maxWidth = (width - dimens.touchTargetMin * 2).roundToPx().coerceAtLeast(0))
             val labels =
                 (1..MONTHS_IN_YEAR).map { month ->
-                    JournalLabels.week(JournalWeek.weekStart(LocalDate(today.year - 1, month, 1)), today)
+                    val start = JournalWeek.weekStart(LocalDate(today.year - 1, month, 1), firstDayOfWeek)
+                    JournalLabels.week(start, today)
                 }
             val dates = labels.maxOf { measurer.measure(it, figures, softWrap = false).size.width }
             val pillStyle = caption.copy(fontWeight = FontWeight.SemiBold)

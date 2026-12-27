@@ -27,6 +27,7 @@
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val home_currency_code: String</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val language_tag: String</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val lockout_until: Long?</ID>
+    <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val month_starts_on: Long</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val monthly_budget_cents: Long?</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val onboarding_completed: Long</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val pin_hash: String?</ID>
@@ -37,6 +38,7 @@
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val sync_connected: Long</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val sync_last_synced_at: Long?</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val theme_mode: String</ID>
+    <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val week_starts_on: String</ID>
     <ID>ConstructorParameterNaming:Category.kt$Category$public val color_id: String</ID>
     <ID>ConstructorParameterNaming:Category.kt$Category$public val icon_id: String</ID>
     <ID>ConstructorParameterNaming:Category.kt$Category$public val is_custom: Long</ID>
@@ -173,6 +175,7 @@
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$home_currency_code: String</ID>
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$language_tag: String</ID>
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$lockout_until: Long?</ID>
+    <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$month_starts_on: Long</ID>
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$monthly_budget_cents: Long?</ID>
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$onboarding_completed: Long</ID>
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$pin_hash: String?</ID>
@@ -183,6 +186,7 @@
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$sync_connected: Long</ID>
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$sync_last_synced_at: Long?</ID>
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$theme_mode: String</ID>
+    <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$week_starts_on: String</ID>
     <ID>FunctionParameterNaming:CategoryQueries.kt$CategoryQueries$category_id: String</ID>
     <ID>FunctionParameterNaming:CategoryQueries.kt$CategoryQueries$category_id: String?</ID>
     <ID>FunctionParameterNaming:CategoryQueries.kt$CategoryQueries$color_id: String</ID>
@@ -276,7 +280,7 @@
     <ID>LongMethod:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$override fun create(driver: SqlDriver): QueryResult.Value&lt;Unit&gt;</ID>
     <ID>LongMethod:ProExpenseStorage.kt$ProExpenseStorage.Companion$fun create( driverFactory: DatabaseDriverFactory, keyManager: DatabaseKeyManager, keyValueStore: PlatformKeyValueStore, dispatcher: CoroutineDispatcher = Dispatchers.Default, ): ProExpenseStorage</ID>
     <ID>LongMethod:SqlDelightSyncDataRepository.kt$SqlDelightSyncDataRepository$private fun putPlan( bundle: PlanBundle, stamp: Long, )</ID>
-    <ID>LongParameterList:AppMetaQueries.kt$AppMetaQueries$( id: Long?, monthly_budget_cents: Long?, home_currency_code: String, failed_attempt_count: Long, lockout_until: Long?, security_answer_hash: String?, security_question_id: String?, biometric_enrolled: Long, biometric_wrapped_key: ByteArray?, display_name: String, onboarding_completed: Long, pin_hash: String?, language_tag: String, default_category_id: String?, theme_mode: String, stay_unlocked_in_background: Long, sync_connected: Long, sync_account_email: String?, sync_last_synced_at: Long?, )</ID>
+    <ID>LongParameterList:AppMetaQueries.kt$AppMetaQueries$( id: Long?, monthly_budget_cents: Long?, home_currency_code: String, failed_attempt_count: Long, lockout_until: Long?, security_answer_hash: String?, security_question_id: String?, biometric_enrolled: Long, biometric_wrapped_key: ByteArray?, display_name: String, onboarding_completed: Long, pin_hash: String?, language_tag: String, default_category_id: String?, theme_mode: String, stay_unlocked_in_background: Long, sync_connected: Long, sync_account_email: String?, sync_last_synced_at: Long?, week_starts_on: String, month_starts_on: Long, )</ID>
     <ID>LongParameterList:CategoryQueries.kt$CategoryQueries$( id: String, name: String, is_custom: Long, sort_order: Long, icon_id: String, type: Long, color_id: String, )</ID>
     <ID>LongParameterList:DebtQueries.kt$DebtQueries$( id: String, person_name: String, amount_cents: Long, currency_code: String, direction: Long, due_epoch_millis: Long?, is_settled: Long, note: String?, recorded_at: Long, record_as_transaction: Long, )</ID>
     <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries$( id: String, amount_cents: Long, currency_code: String, home_amount_cents: Long?, category_id: String, type: Long, note: String?, recorded_at: Long, updated_at: Long, tag_type: String?, tag_id: String?, integrity_algo: String, integrity_hash: String, home_currency_code: String?, wallet_id: Long?, )</ID>
@@ -294,7 +298,7 @@
     <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, plan_id: String, title: String, priority: Long, expected_cents: Long?, bought: Long, linked_record_id: String?, position: Long, category_id: String?, )</ID>
     <ID>LongParameterList:PlanQueries.kt$PlanQueries$( name: String, name_key: String, plan_type: Long, start_date: String?, end_date: String?, currency_code: String, limit_cents: Long?, trip_currency_code: String?, status: Long, is_archived: Long, closed_at: Long?, description: String?, id: String, )</ID>
     <ID>LongParameterList:PlanSyncCsv.kt$PlanBundle$( val plan: Plan, val items: List&lt;PlanItem&gt;, val people: List&lt;PlanPerson&gt;, val fund: List&lt;FundEntry&gt;, val payments: List&lt;FundPayment&gt;, val categories: Map&lt;String, Long&gt;, /** Null when the file predates rates; the phone's own rates are then kept. */ val rates: List&lt;PlanRate&gt;? = emptyList(), /** False when the file predates descriptions; the phone's own text is then kept. */ val hasDescription: Boolean = true, )</ID>
-    <ID>LongParameterList:ProExpenseStorage.kt$ProExpenseStorage$( val database: ProExpenseDatabase, val appMetaStore: AppMetaLocalStore, private val dispatcher: CoroutineDispatcher, val financeRecordRepository: FinanceRecordRepository, val categoryRepository: CategoryRepository, val planRepository: PlanRepository, val planItemRepository: PlanItemRepository, val planGroupRepository: PlanGroupRepository, val loanRepository: LoanRepository, val budgetRepository: BudgetRepository, val lockoutRepository: LockoutRepository, val securityStateReader: SecurityStateReader, val currencySettingsRepository: CurrencySettingsRepository, val sharedCostRepository: SharedCostRepository, val importExportRepository: ImportExportRepository, val clearDataRepository: ClearDataRepository, val profileRepository: ProfileRepository, val localeRepository: LocaleRepository, val defaultCategoryRepository: DefaultCategoryRepository, val themeRepository: ThemeRepository, val syncAccountRepository: SyncAccountRepository, val repeatRuleRepository: RepeatRuleRepository, val settlementRepository: SettlementRepository, val personAliasRepository: PersonAliasRepository, val syncDataRepository: SyncDataRepository, val syncStatusRepository: SyncStatusRepository, val friendRepository: FriendRepository, val connectivityModeRepository: ConnectivityModeRepository, val recentSearchRepository: RecentSearchRepository, )</ID>
+    <ID>LongParameterList:ProExpenseStorage.kt$ProExpenseStorage$( val database: ProExpenseDatabase, val appMetaStore: AppMetaLocalStore, private val dispatcher: CoroutineDispatcher, val financeRecordRepository: FinanceRecordRepository, val categoryRepository: CategoryRepository, val planRepository: PlanRepository, val planItemRepository: PlanItemRepository, val planGroupRepository: PlanGroupRepository, val loanRepository: LoanRepository, val budgetRepository: BudgetRepository, val lockoutRepository: LockoutRepository, val securityStateReader: SecurityStateReader, val currencySettingsRepository: CurrencySettingsRepository, val sharedCostRepository: SharedCostRepository, val importExportRepository: ImportExportRepository, val clearDataRepository: ClearDataRepository, val profileRepository: ProfileRepository, val localeRepository: LocaleRepository, val defaultCategoryRepository: DefaultCategoryRepository, val themeRepository: ThemeRepository, val calendarStartRepository: CalendarStartRepository, val syncAccountRepository: SyncAccountRepository, val repeatRuleRepository: RepeatRuleRepository, val settlementRepository: SettlementRepository, val personAliasRepository: PersonAliasRepository, val syncDataRepository: SyncDataRepository, val syncStatusRepository: SyncStatusRepository, val friendRepository: FriendRepository, val connectivityModeRepository: ConnectivityModeRepository, val recentSearchRepository: RecentSearchRepository, )</ID>
     <ID>LongParameterList:RepeatRuleQueries.kt$RepeatRuleQueries$( id: String, source_record_id: String?, amount_cents: Long, currency_code: String, category_id: String, note: String?, frequency: Long, anchor_day: Long, anchor_month: Long?, next_due_epoch_day: Long, is_active: Long, updated_at: Long, )</ID>
     <ID>LongParameterList:SettlementQueries.kt$SettlementQueries$( id: String, person_key: String, amount_cents: Long, currency_code: String, direction: Long, recorded_at: Long, note: String?, )</ID>
     <ID>LongParameterList:SharedCostQueries.kt$SharedCostQueries$( id: String, title: String, total_cents: Long, currency_code: String, recorded_at: Long, participants_json: String, custom_shares_json: String?, is_archived: Long, record_as_transaction: Long, payer_participant_id: String?, settled_participant_ids_json: String, event_id: String?, )</ID>
@@ -313,6 +317,8 @@
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$18</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$19</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$1_013_509_193</ID>
+    <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$20</ID>
+    <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$21</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$3</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$4</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$5</ID>
@@ -528,6 +534,7 @@
     <ID>MagicNumber:PlanSyncCsv.kt$PlanSyncCsv$6</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$3</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$4</ID>
+    <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$5</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$1_482_623_524</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$1_884_115_533</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$2_086_782_432</ID>
@@ -614,7 +621,7 @@
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$773_809_837</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$836_609_116</ID>
     <ID>MatchingDeclarationName:FinanceRecordMapper.kt$RecordLinkTag</ID>
-    <ID>MaxLineLength:AppMetaQueries.kt$AppMetaQueries$"SELECT app_meta.id, app_meta.monthly_budget_cents, app_meta.home_currency_code, app_meta.failed_attempt_count, app_meta.lockout_until, app_meta.security_answer_hash, app_meta.security_question_id, app_meta.biometric_enrolled, app_meta.biometric_wrapped_key, app_meta.display_name, app_meta.onboarding_completed, app_meta.pin_hash, app_meta.language_tag, app_meta.default_category_id, app_meta.theme_mode, app_meta.stay_unlocked_in_background, app_meta.sync_connected, app_meta.sync_account_email, app_meta.sync_last_synced_at FROM app_meta WHERE id = 1"</ID>
+    <ID>MaxLineLength:AppMetaQueries.kt$AppMetaQueries$"SELECT app_meta.id, app_meta.monthly_budget_cents, app_meta.home_currency_code, app_meta.failed_attempt_count, app_meta.lockout_until, app_meta.security_answer_hash, app_meta.security_question_id, app_meta.biometric_enrolled, app_meta.biometric_wrapped_key, app_meta.display_name, app_meta.onboarding_completed, app_meta.pin_hash, app_meta.language_tag, app_meta.default_category_id, app_meta.theme_mode, app_meta.stay_unlocked_in_background, app_meta.sync_connected, app_meta.sync_account_email, app_meta.sync_last_synced_at, app_meta.week_starts_on, app_meta.month_starts_on FROM app_meta WHERE id = 1"</ID>
     <ID>MaxLineLength:CategoryQueries.kt$CategoryQueries$"""INSERT OR IGNORE INTO category(id, name, is_custom, sort_order, icon_id, type, color_id) VALUES (?, ?, ?, ?, ?, ?, ?)"""</ID>
     <ID>MaxLineLength:CategoryQueries.kt$CategoryQueries$"""INSERT OR REPLACE INTO category(id, name, is_custom, sort_order, icon_id, type, color_id) VALUES (?, ?, ?, ?, ?, ?, ?)"""</ID>
     <ID>MaxLineLength:CategoryQueries.kt$CategoryQueries$"SELECT category.id, category.name, category.is_custom, category.sort_order, category.icon_id, category.type, category.color_id FROM category ORDER BY sort_order, name"</ID>

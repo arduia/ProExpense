@@ -1,5 +1,6 @@
 package com.arduia.expense.ui.home
 
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.BillsToPay
 import com.arduia.expense.domain.BudgetAlert
 import com.arduia.expense.domain.CurrencyCode
@@ -28,6 +29,7 @@ import com.arduia.expense.feature.plan.nextExpenseCurrency
 import com.arduia.expense.feature.plan.summarize
 import com.arduia.expense.ui.buildHomeWeek
 import com.arduia.expense.ui.daysRemainingAfterToday
+import com.arduia.expense.ui.design.DateSpan
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.homeStartOfDay
@@ -56,6 +58,7 @@ internal data class HomeInputs(
     val plans: List<Plan>? = null,
     val rates: List<PlanRate>? = null,
     val budget: HomeBudget? = null,
+    val calendarStart: CalendarStart? = null,
     val homeCurrency: CurrencyCode = CurrencyCode("USD"),
     /** Something the main card needs could not be read (R28). */
     val failed: Boolean = false,
@@ -64,6 +67,7 @@ internal data class HomeInputs(
 
 /** What the user chose, and when it is. */
 internal data class HomeView(
+    /** Its weeks start on the same day as [HomeInputs.calendarStart]. */
     val now: Calendar,
     val layout: HomeLayout = HomeLayout(),
     /** The label tapped since the app started: a plan's ID or [HOME_MONTH_LABEL]. */
@@ -99,6 +103,8 @@ sealed interface HomeCard {
         val warningPercent: Int?,
         val daysAfterToday: Int,
         val today: LocalDate,
+        /** The month's dates, null when it is a month of the calendar and goes by its name (REQ-MORE-4 R14). */
+        val period: DateSpan? = null,
         val symbol: String,
     ) : HomeCard
 
@@ -108,6 +114,7 @@ sealed interface HomeCard {
         val monthCents: Long,
         val hasEntries: Boolean,
         val today: LocalDate,
+        val period: DateSpan? = null,
         val symbol: String,
     ) : HomeCard
 
@@ -180,7 +187,7 @@ internal fun buildHomeModel(
                 null
             },
         week =
-            personal?.let {
+            personal?.takeIf { inputs.calendarStart != null }?.let {
                 buildHomeWeek(
                     records = it,
                     symbol = currencySymbol(inputs.homeCurrency.code),
@@ -206,7 +213,9 @@ private fun mainCard(
     view: HomeView,
     personal: List<FinanceRecord>,
 ): MainCard {
-    val isReady = listOf(inputs.records, inputs.rules, inputs.plans, inputs.rates, inputs.budget).none { it == null }
+    val isReady =
+        listOf(inputs.records, inputs.rules, inputs.plans, inputs.rates, inputs.budget, inputs.calendarStart)
+            .none { it == null }
     return when {
         inputs.failed -> MainCard(HomeCard.Error(inputs.retrying))
         isReady -> readyCard(inputs, view, personal)
@@ -228,7 +237,7 @@ private fun readyCard(
             .take(RunningPlans.MAX_ON_HOME)
             .map { it.plan }
     val selected = selectedLabel(running, view)
-    val month = monthCard(inputs, view, personal)
+    val month = monthCard(inputs, view, personal, checkNotNull(inputs.calendarStart))
     val plan = running.firstOrNull { it.id.value == selected }
     val labels =
         if (running.isEmpty()) {
@@ -272,20 +281,22 @@ private fun monthCard(
     inputs: HomeInputs,
     view: HomeView,
     personal: List<FinanceRecord>,
+    calendarStart: CalendarStart,
 ): HomeCard {
     val now = view.now
+    val month = calendarStart.month(view.today())
+    val period = month.takeUnless { calendarStart.isCalendarMonth }
     val symbol = currencySymbol(inputs.homeCurrency.code)
-    val spent = monthExpenseCents(personal, now)
+    val spent = monthExpenseCents(personal, now, month)
     val budget =
         inputs.budget
             ?.money
             ?.amount
             ?.valueInCents ?: 0L
-    if (budget <= 0L) return noBudgetCard(personal, now, spent, symbol)
+    if (budget <= 0L) return noBudgetCard(personal, now, spent, symbol).copy(period = period)
 
-    val daysAfterToday = daysRemainingAfterToday(now)
-    val monthEnd = view.today().epochDay() + daysAfterToday
-    val bills = BillsToPay.of(inputs.rules.orEmpty(), monthEnd, inputs.homeCurrency)
+    val daysAfterToday = daysRemainingAfterToday(view.today(), month)
+    val bills = BillsToPay.of(inputs.rules.orEmpty(), month.end.epochDay(), inputs.homeCurrency)
     return HomeCard.Budget(
         safe = SafeToSpend.of(budget, spent, bills.totalCents, daysAfterToday),
         budgetCents = budget,
@@ -297,6 +308,7 @@ private fun monthCard(
             },
         daysAfterToday = daysAfterToday,
         today = view.today(),
+        period = period,
         symbol = symbol,
     )
 }
@@ -306,7 +318,7 @@ private fun noBudgetCard(
     now: Calendar,
     monthCents: Long,
     symbol: String,
-): HomeCard {
+): HomeCard.NoBudget {
     val todayStart = homeStartOfDay(now.timeInMillis, now)
     val windowStart =
         (now.clone() as Calendar)

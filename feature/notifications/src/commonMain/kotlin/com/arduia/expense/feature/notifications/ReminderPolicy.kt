@@ -15,7 +15,7 @@ data class BudgetFact(
     val monthKey: String,
 )
 
-/** The month before this one, as "2026-05". */
+/** The month before this one: "2026-05", or "2026-05-15" when months start on another day than the 1st. */
 data class MonthFact(
     val monthKey: String,
     val hasEntries: Boolean,

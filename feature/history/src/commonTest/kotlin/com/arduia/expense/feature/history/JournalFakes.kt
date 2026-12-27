@@ -5,6 +5,7 @@ import com.arduia.expense.data.RecentSearchRepository
 import com.arduia.expense.data.RecordChangeSignal
 import com.arduia.expense.data.RecordPageCursor
 import com.arduia.expense.data.Result
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
@@ -29,6 +30,9 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 
 internal val bangkok = TimeZone.of("Asia/Bangkok")
+
+/** What every Journal had before the user could choose: Monday and the 1st. */
+internal val monday = CalendarStart(firstDayOfWeek = 1)
 
 /** Wednesday; its week runs May 18–24. */
 internal val today = LocalDate(2026, 5, 20)

@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.history
 
 import com.arduia.expense.data.RecentSearchRepository
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.FinanceRecord
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -26,10 +27,11 @@ class JournalStateHolder(
     private val scope: CoroutineScope,
     private val loader: JournalLoader,
     private val recentSearches: RecentSearchRepository,
+    private var calendarStart: CalendarStart,
     private val clock: Clock = Clock.System,
     private val zone: TimeZone = TimeZone.currentSystemDefault(),
 ) {
-    private val _state = MutableStateFlow(JournalUiState(today = today()))
+    private val _state = MutableStateFlow(JournalUiState(today = today(), calendarStart = calendarStart))
     val state: StateFlow<JournalUiState> = _state.asStateFlow()
 
     val recents: Flow<List<String>> = recentSearches.observe()
@@ -51,6 +53,16 @@ class JournalStateHolder(
         scope.launch { merge(*signals.map { it.drop(1) }.toTypedArray()).collect { refresh() } }
     }
 
+    /**
+     * The user moved the start of the week or the month: the same day's week, or the same range, is read again.
+     * What is on screen stays whole until then (REQ-MORE-4 C15).
+     */
+    fun calendarStartChanged(to: CalendarStart) {
+        if (to == calendarStart) return
+        calendarStart = to
+        if (loadJob == null) _state.update { it.copy(calendarStart = to) } else load(wanted)
+    }
+
     fun refresh() {
         load(wanted)
         _state.value.search
@@ -64,13 +76,13 @@ class JournalStateHolder(
         if (today() == before) return
         val asked = wanted
         val wasCurrentWeek =
-            asked is Request.Week && asked.day == null && asked.weekStart == JournalWeek.weekStart(before)
+            asked is Request.Week && asked.day == null && weekStart(asked.centre) == weekStart(before)
         if (wasCurrentWeek) showThisWeek() else load(asked)
     }
 
     fun stepWeek(direction: Int) {
         val from = (wanted as? Request.Week)?.centre ?: return
-        val to = JournalWeek.stepWeek(from, direction, today())
+        val to = JournalWeek.stepWeek(from, direction, today(), calendarStart.firstDayOfWeek)
         if (to != from) showWeekOf(to)
     }
 
@@ -98,7 +110,7 @@ class JournalStateHolder(
     /** A week already on screen narrows and widens at once; any other is read first. */
     private fun show(request: Request.Week) {
         val content = _state.value.content as? JournalContent.Week
-        if (content?.weekStart != request.weekStart || content.filter != request.filter) return load(request)
+        if (content?.weekStart != weekStart(request.centre) || content.filter != request.filter) return load(request)
         val wasReading = loadJob?.isActive == true
         wanted = request
         shown = request
@@ -139,7 +151,7 @@ class JournalStateHolder(
     /** How many entries [filter] would show here, for the filter sheet's button; null when it can't be read. */
     suspend fun countWith(filter: JournalFilter): Int? =
         try {
-            loader.count(filter, wanted.span)
+            loader.count(filter, spanOf(wanted))
         } catch (_: JournalReadException) {
             null
         }
@@ -159,7 +171,14 @@ class JournalStateHolder(
                 range != null && !range.endReached ->
                     (
                         {
-                            val next = loader.range(range.start, range.end, range.filter, range.days.nextSize())
+                            val next =
+                                loader.range(
+                                    range.start,
+                                    range.end,
+                                    range.filter,
+                                    current.calendarStart,
+                                    range.days.nextSize(),
+                                )
                             _state.update { if (it.content === range) it.copy(content = next) else it }
                         }
                     )
@@ -259,12 +278,13 @@ class JournalStateHolder(
             scope.launch {
                 try {
                     val today = today()
+                    val rule = calendarStart
                     val before = _state.value.content
                     val content =
                         when (request) {
-                            is Request.Week -> loader.week(request.weekStart, request.filter, today)
+                            is Request.Week -> loader.week(weekStart(request.centre), request.filter, today, rule)
                             is Request.Range ->
-                                with(request) { loader.range(start, end, filter, before.rowsAlreadyShown(this)) }
+                                with(request) { loader.range(start, end, filter, rule, before.rowsAlreadyShown(this)) }
                         }
                     val currencies = loader.currencies()
                     val hasUncategorized = loader.hasUncategorized()
@@ -272,6 +292,7 @@ class JournalStateHolder(
                     _state.update {
                         it.copy(
                             today = today,
+                            calendarStart = rule,
                             content = content,
                             selectedDay = (request as? Request.Week)?.day,
                             loadFailed = false,
@@ -313,11 +334,18 @@ class JournalStateHolder(
         filter: JournalFilter,
     ) = Request.Week(minOf(centre, today()), isWholeWeek = false, filter)
 
+    private fun weekStart(day: LocalDate): LocalDate = JournalWeek.weekStart(day, calendarStart.firstDayOfWeek)
+
+    private fun spanOf(request: Request): ClosedRange<LocalDate> =
+        when (request) {
+            is Request.Range -> request.span
+            is Request.Week -> weekStart(request.centre).let { it..JournalLoader.weekEnd(it) }
+        }
+
     private fun today(): LocalDate = JournalDates.dateOf(clock.now().toEpochMilliseconds(), zone)
 
     private sealed interface Request {
         val filter: JournalFilter
-        val span: ClosedRange<LocalDate>
 
         fun withFilter(filter: JournalFilter): Request
 
@@ -326,10 +354,7 @@ class JournalStateHolder(
             val isWholeWeek: Boolean,
             override val filter: JournalFilter,
         ) : Request {
-            val weekStart: LocalDate get() = JournalWeek.weekStart(centre)
             val day: LocalDate? get() = centre.takeUnless { isWholeWeek }
-
-            override val span get() = weekStart..JournalLoader.weekEnd(weekStart)
 
             override fun withFilter(filter: JournalFilter) = copy(filter = filter)
         }
@@ -339,7 +364,7 @@ class JournalStateHolder(
             val end: LocalDate,
             override val filter: JournalFilter,
         ) : Request {
-            override val span get() = start..end
+            val span: ClosedRange<LocalDate> get() = start..end
 
             override fun withFilter(filter: JournalFilter) = copy(filter = filter)
         }

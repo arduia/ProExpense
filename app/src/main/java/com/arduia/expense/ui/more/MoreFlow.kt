@@ -68,8 +68,10 @@ import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.expenseCategoryLabel
+import com.arduia.expense.ui.preview.MONTH_START_ROW_ID
 import com.arduia.expense.ui.preview.MoreSettingKind
 import com.arduia.expense.ui.preview.MoreSettingRowUi
+import com.arduia.expense.ui.preview.WEEK_START_ROW_ID
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -80,6 +82,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import com.arduia.expense.feature.auth.R as AuthR
+import com.arduia.expense.shared.R as SharedR
 
 private const val REMINDERS_BLOCKED_ROW_ID = "remindersBlocked"
 
@@ -123,6 +126,7 @@ fun MoreFlow(
     onDisplayNameChanged: (String) -> Unit = {},
     profileEditor: ProfileEditor = rememberProfileEditor(),
     googleDriveOpen: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) },
+    calendarStart: CalendarStartEditor = rememberCalendarStartEditor(),
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -333,6 +337,10 @@ fun MoreFlow(
         }
     }
 
+    val weekStartLabel = stringResource(R.string.week_starts_on)
+    val weekStartValue = calendarStart.current?.let { weekdayName(it.firstDayOfWeek) }
+    val monthStartLabel = stringResource(R.string.month_starts_on)
+    val monthStartValue = calendarStart.current?.let { stringResource(SharedR.string.day_of_month, it.monthDay) }
     val remindersBlockedLabel = stringResource(R.string.reminders_blocked_label)
     val remindersBlockedAction = stringResource(R.string.reminders_blocked_action)
     val hubState =
@@ -341,6 +349,10 @@ fun MoreFlow(
             displayName,
             pinEnabled,
             monthlyBudgetLabel,
+            weekStartLabel,
+            weekStartValue,
+            monthStartLabel,
+            monthStartValue,
             appVersion,
             biometricEnrolled,
             biometricCapable,
@@ -368,6 +380,8 @@ fun MoreFlow(
                                 "currency" -> setting.copy(value = selectedCurrency)
                                 "pin" -> setting.copy(value = if (pinEnabled) "On" else "Off")
                                 "budget" -> setting.copy(value = monthlyBudgetLabel)
+                                WEEK_START_ROW_ID -> setting.copy(label = weekStartLabel, value = weekStartValue)
+                                MONTH_START_ROW_ID -> setting.copy(label = monthStartLabel, value = monthStartValue)
                                 "category" -> setting.copy(value = expenseCategoryLabel(defaultCategoryId))
                                 "theme" ->
                                     setting.copy(
@@ -513,6 +527,8 @@ fun MoreFlow(
                                 "sync" -> isDriveOpen = true
                                 "pin" -> if (pinEnabled) showPinManageSheet = true else onPinClick()
                                 "budget" -> step = MoreStep.Budget
+                                WEEK_START_ROW_ID -> calendarStart.openWeek()
+                                MONTH_START_ROW_ID -> calendarStart.openMonth()
                                 "category" -> step = MoreStep.DefaultCategory
                                 "theme" -> step = MoreStep.Theme
                                 "dataSecurity" -> step = MoreStep.DataSecurity
@@ -676,6 +692,7 @@ fun MoreFlow(
                                     isSaved
                                 }.await()
                         },
+                        month = BudgetMonth(rememberToday(), calendarStart::openMonth),
                         onBack = { step = MoreStep.Hub },
                     )
             }

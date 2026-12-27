@@ -32,7 +32,22 @@
 
 ![Event Organizer](../screenshots/screens/home-event.png)
 
+### Month and week from other days (REQ-MORE-4)
+
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| Budget | the month starts on another day than the 1st | ![](../screenshots/screens/calendar-start-home-budget-light.png) | ![](../screenshots/screens/calendar-start-home-budget-dark.png) | `CalendarStartScreenshotTest.home_budget` `CalendarStartScreenshotTest.home_budget_dark` |
+| No budget | the same without a budget | ![](../screenshots/screens/calendar-start-home-no-budget-light.png) | ![](../screenshots/screens/calendar-start-home-no-budget-dark.png) | `CalendarStartScreenshotTest.home_no_budget` `CalendarStartScreenshotTest.home_no_budget_dark` |
+| First day | a new month starts today | ![](../screenshots/screens/calendar-start-home-first-day-light.png) | ![](../screenshots/screens/calendar-start-home-first-day-dark.png) | `CalendarStartScreenshotTest.home_first_day` `CalendarStartScreenshotTest.home_first_day_dark` |
+
+| Stress | Image | Implementation |
+|---|---|---|
+| Budget · 200% text | ![](../screenshots/screens/calendar-start-home-budget-font200.png) | `CalendarStartScreenshotTest.home_budget_font200` |
+| No budget · long dates | ![](../screenshots/screens/calendar-start-home-no-budget-long.png) | `CalendarStartScreenshotTest.home_no_budget_font200` |
+
 ## Behavior & interactions
+
+- **Start of the week and month (REQ-MORE-4):** the month card counts from the chosen day and shows its dates ("May 15 – Jun 14") in place of the month's name; from day 1 nothing changes. The bars run from the chosen week day.
 
 - Contextual header switches by persona: Casual → total spent this month; Budget Planner → spent vs. budget ($320 / $500 + progress); Event Organizer → active event name + remaining balance.
 - With multiple overlapping active events, the header shows the most recently created one.
@@ -50,6 +65,16 @@
 - Empty state (fresh user): illustrated, “No expenses yet…”, single CTA “Log your first expense”.
 - Quick-access tiles deep-link to Reports / Loan / Split / **Goals** (renamed from “Events” — see `components/quick-access.md`). Split now opens directly on Shared Costs' amount-input screen rather than its History list (see `10-shared-costs.md`); Loan still opens its list. **Goals** always lands on the Budget tab's event list, clearing any event previously opened via the Active Event card or a Journal `@` tag — it never reopens a stale event Detail.
 - Bottom nav (Home active) + raised center Add are always present on top-level screens.
+
+## Annotations
+
+![](../screenshots/screens/calendar-start-home-budget-annotated.png)
+
+### ① Dates on the card — the month being counted
+
+- **Concern:** rule · state change · **Requirement:** REQ-MORE-4 R6, R9, R14, C5–C7
+- **What happens:** Spent, bills to pay, days to go and a day's amount all cover these dates. On the first day nothing is spent and the full budget is there. After the day is changed the old card stays whole until the new one is ready; dates and figures never mix.
+- **Not shown in the design because:** data-dependent.
 
 ## Component composition · M3 mapping
 

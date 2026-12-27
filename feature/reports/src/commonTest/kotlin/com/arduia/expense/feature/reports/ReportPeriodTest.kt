@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.reports
 
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.ui.design.DateSpan
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -82,9 +83,38 @@ class ReportPeriodTest {
     @Test
     fun chipsNameTheirPeriods() {
         val today = day("2026-05-31")
-        assertEquals(span("2026-05-31", "2026-06-06"), ReportChip.ThisWeek.periodFor(today, SUNDAY).span)
-        assertEquals(span("2026-05-01", "2026-05-31"), ReportChip.ThisMonth.periodFor(today, SUNDAY).span)
-        assertEquals(span("2026-04-01", "2026-04-30"), ReportChip.LastMonth.periodFor(today, SUNDAY).span)
-        assertEquals(span("2026-01-01", "2026-12-31"), ReportChip.ThisYear.periodFor(today, SUNDAY).span)
+        assertEquals(span("2026-05-31", "2026-06-06"), ReportChip.ThisWeek.periodFor(today, CalendarStart(SUNDAY)).span)
+        assertEquals(span("2026-05-01", "2026-05-31"), ReportChip.ThisMonth.periodFor(today, CalendarStart(SUNDAY)).span)
+        assertEquals(span("2026-04-01", "2026-04-30"), ReportChip.LastMonth.periodFor(today, CalendarStart(SUNDAY)).span)
+        assertEquals(span("2026-01-01", "2026-12-31"), ReportChip.ThisYear.periodFor(today, CalendarStart(SUNDAY)).span)
+    }
+
+    // REQ-MORE-4 R11, C12
+    @Test
+    fun moreC12_aMonthFromDay15_stepsBackAndForthByItsOwnDates() {
+        val from15 = CalendarStart(SUNDAY, monthDay = 15)
+        val month = ReportChip.ThisMonth.periodFor(day("2026-05-21"), from15)
+        assertEquals(span("2026-05-15", "2026-06-14"), month.span)
+        assertEquals(span("2026-04-15", "2026-05-14"), month.previous().span)
+        assertEquals(month, month.previous().next())
+        assertEquals(month.previous(), ReportChip.LastMonth.periodFor(day("2026-05-21"), from15))
+        assertEquals(span("2026-04-15", "2026-04-21"), month.comparedWith(day("2026-05-21")))
+    }
+
+    // REQ-MORE-4 R4: stepping through February comes back to day 31.
+    @Test
+    fun moreC8_aMonthFromDay31_isNotShortenedForGoodByFebruary() {
+        val january = ReportPeriod.month(day("2027-01-31"), startsOn = 31)
+        assertEquals(span("2027-01-31", "2027-02-27"), january.span)
+        assertEquals(span("2027-02-28", "2027-03-30"), january.next().span)
+        assertEquals(span("2027-03-31", "2027-04-29"), january.next().next().span)
+        assertEquals(
+            january,
+            january
+                .next()
+                .next()
+                .previous()
+                .previous(),
+        )
     }
 }

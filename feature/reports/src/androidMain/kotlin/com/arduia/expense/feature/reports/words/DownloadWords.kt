@@ -34,7 +34,7 @@ fun Context.wordsIn(
 fun ReportWords.fileName(period: ReportPeriod): String {
     val dates =
         when (period.kind) {
-            ReportPeriodKind.Month -> dates.monthYear(period.start)
+            ReportPeriodKind.Month -> dates.monthWithYear(period)
             ReportPeriodKind.Year -> text(R.string.reports_year_name, period.start.year.toString())
             ReportPeriodKind.Week, ReportPeriodKind.Custom -> dates.range(period.span, withYear = true)
         }

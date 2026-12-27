@@ -31,7 +31,7 @@ month rather than accumulating across months.
 **In Scope**
 
 * Monthly budget entry in More.
-* Monthly reset on the 1st.
+* Monthly reset on the day the month starts on ([US-MORE-6](US-MORE-6.md)), the 1st unless changed.
 
 **Out of Scope**
 
@@ -87,7 +87,7 @@ month rather than accumulating across months.
 * [x] More exposes a monthly budget entry that accepts a positive amount.
 * [x] A saved budget changes only after Edit budget and Save; turning the switch off removes it at once.
 * [ ] Setting a budget switches the Home header into Budget-Planner mode.
-* [ ] Spend-vs-budget progress recalculates from zero at the start of each calendar month, while
+* [ ] Spend-vs-budget progress recalculates from zero at the start of each month as chosen in [US-MORE-6](US-MORE-6.md), while
   the budget figure itself persists unchanged across months.
 
 ---
@@ -101,7 +101,7 @@ month rather than accumulating across months.
 
 ## Business Rules
 
-* Monthly budget persists across months; only the spend-tracking progress resets on the 1st.
+* Monthly budget persists across months; only the spend-tracking progress resets, on the day the month starts on.
 
 ---
 
@@ -134,6 +134,6 @@ Fixed: setting a budget in More persisted correctly, but `ExpenseApp.kt` never r
 Compose preview), so the Budget-Planner header never actually appeared regardless of what budget
 was set. `ExpenseApp` now injects `BudgetRepository`, loads it alongside onboarding status, updates
 immediately via a new `MoreFlow.onBudgetChanged` callback (no stale wait for app restart), and
-computes `HomeBudgetSummaryState` by filtering `records` to the current calendar month — which is
-what gives the "resets on the 1st" behavior for free, since a new month naturally has zero matching
+computes `HomeBudgetSummaryState` by filtering `records` to the current month (from the chosen first
+day, US-MORE-6) — which is what gives the reset on that day for free, since a new month naturally has zero matching
 records; the budget figure itself is untouched by this and persists as before.

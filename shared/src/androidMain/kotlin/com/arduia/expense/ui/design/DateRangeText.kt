@@ -81,6 +81,16 @@ class DateRangeText(
             },
         )
 
+    /** A month by its dates; the one [today] is in needs no year, not even across New Year (REQ-MORE-4 R14, C9). */
+    fun monthDates(
+        span: DateSpan,
+        today: LocalDate,
+    ): String {
+        val isNear = today in span.start..span.end || span.start.year == today.year && span.end.year == today.year
+        val pattern = if (isNear) R.string.date_range_pattern_day else R.string.date_range_pattern_day_year
+        return "${format(span.start, pattern)} – ${format(span.end, pattern)}"
+    }
+
     fun use(span: DateSpan): String {
         val dates = if (span.isOneDay) short(span.start) else "${short(span.start)} – ${short(span.end)}"
         val days = resources.getQuantityString(R.plurals.date_range_days, span.days, span.days.toString())

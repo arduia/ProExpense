@@ -9,6 +9,7 @@ import com.arduia.expense.domain.WeekSummary
 import com.arduia.expense.domain.isVisibleInHomeRecents
 import com.arduia.expense.domain.kind
 import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.design.DateSpan
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.design.weekBarLabels
@@ -18,6 +19,10 @@ import com.arduia.expense.ui.preview.HomeWeekCategory
 import com.arduia.expense.ui.preview.HomeWeekDay
 import com.arduia.expense.ui.preview.HomeWeekOption
 import com.arduia.expense.ui.preview.HomeWeekState
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.plus
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -25,39 +30,33 @@ import java.util.Locale
 
 private const val DAYS_IN_WEEK = 7
 
-/** Start of the calendar month that [now] falls in. */
-internal fun monthStartOf(now: Calendar): Calendar =
-    (now.clone() as Calendar).apply {
-        set(Calendar.DAY_OF_MONTH, 1)
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
+/** Whole days left in [month] after [today]: 0 on the last day (US-HOME-5 FR2). */
+internal fun daysRemainingAfterToday(
+    today: LocalDate,
+    month: DateSpan,
+): Int = today.daysUntil(month.end)
 
-/** Whole days left in [now]'s month after today: 0 on the last day (US-HOME-5 FR2). */
-internal fun daysRemainingAfterToday(now: Calendar): Int {
-    val lastDay = now.getActualMaximum(Calendar.DAY_OF_MONTH)
-    return lastDay - now.get(Calendar.DAY_OF_MONTH)
-}
-
+/** Spent in [month], in the time zone of [now]. */
 internal fun monthExpenseCents(
     records: List<FinanceRecord>,
     now: Calendar,
+    month: DateSpan,
 ): Long {
-    val start = monthStartOf(now)
-    val end = (start.clone() as Calendar).apply { add(Calendar.MONTH, 1) }
+    val start = month.start.startMillis(now)
+    val end = month.end.plus(1, DateTimeUnit.DAY).startMillis(now)
     return records
-        .filter {
-            it.type == RecordType.EXPENSE &&
-                it.recordedAtEpochMillis >= start.timeInMillis &&
-                it.recordedAtEpochMillis < end.timeInMillis
-        }.sumOf { it.homeCurrencyMoney.amount.valueInCents }
+        .filter { it.type == RecordType.EXPENSE && it.recordedAtEpochMillis in start until end }
+        .sumOf { it.homeCurrencyMoney.amount.valueInCents }
+}
+
+private fun LocalDate.startMillis(now: Calendar): Long {
+    val day = (now.clone() as Calendar).apply { set(year, monthNumber - 1, dayOfMonth) }
+    return homeStartOfDay(day.timeInMillis, now)
 }
 
 /**
- * REQ-HOME-5: the week [weekOffset] weeks from the current one (locale week start) with its days, average,
- * change from the week before, categories and the list of weeks the menu offers.
+ * REQ-HOME-5: the week [weekOffset] weeks from the current one (it starts on the first day of the week of [now])
+ * with its days, average, change from the week before, categories and the list of weeks the menu offers.
  */
 internal fun buildHomeWeek(
     records: List<FinanceRecord>,

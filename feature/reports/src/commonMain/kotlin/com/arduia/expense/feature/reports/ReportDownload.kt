@@ -234,7 +234,8 @@ private fun missingParts(
 ): Map<ReportFilePart, MissingPart> {
     val hasSpent = report.entries.any { !it.isMoneyIn() }
     val people = report.people
-    val isThisMonth = report.period == ReportPeriod.month(inputs.today)
+    val period = report.period
+    val isThisMonth = period.kind == ReportPeriodKind.Month && inputs.today in period.start..period.end
     val noBudget =
         when {
             !isThisMonth -> MissingPart.OnlyThisMonth

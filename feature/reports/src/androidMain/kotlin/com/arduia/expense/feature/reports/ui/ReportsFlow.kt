@@ -81,7 +81,7 @@ fun ReportsFlow(
     val appLanguage = currentAppLanguage()
     DownloadHost(
         state = builder,
-        setup = DownloadSetup(appLanguage, setup.firstDayOfWeek, setup.categories),
+        setup = DownloadSetup(appLanguage, setup.categories),
         onEvent = { event ->
             if (event is DownloadEvent.Make) {
                 download.make(event.target, appLanguage.tag)
@@ -286,7 +286,6 @@ private fun ChooseDatesHost(
             shown = report.period,
             dates = page.dates,
             words = rememberReportWords(report.today, report.homeCurrency, setup.categories),
-            firstDayOfWeek = setup.firstDayOfWeek,
             onShow = onChosen,
         )
     }
@@ -303,6 +302,10 @@ private fun ReportsFlowFigurePreview() = FlowPreview(ReportSample.state().copy(f
 @Preview(name = "Reports flow — choosing dates", widthDp = 360, heightDp = 800)
 @Composable
 private fun ReportsFlowDatesPreview() = FlowPreview(ReportSample.state(), isChoosing = true)
+
+@Preview(name = "Reports flow — choosing a month from day 15", widthDp = 360, heightDp = 800)
+@Composable
+private fun ReportsFlowDatesFromDay15Preview() = FlowPreview(ReportSample.fromDay15(), isChoosing = true)
 
 @Preview(name = "Reports flow — opening", widthDp = 360, heightDp = 800)
 @Composable

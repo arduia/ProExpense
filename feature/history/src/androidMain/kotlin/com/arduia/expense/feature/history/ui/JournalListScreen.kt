@@ -57,6 +57,7 @@ import com.arduia.expense.feature.history.ui.preview.previewJournalError
 import com.arduia.expense.feature.history.ui.preview.previewJournalFilterEmpty
 import com.arduia.expense.feature.history.ui.preview.previewJournalFiltered
 import com.arduia.expense.feature.history.ui.preview.previewJournalFirstUse
+import com.arduia.expense.feature.history.ui.preview.previewJournalFromDay15
 import com.arduia.expense.feature.history.ui.preview.previewJournalLoading
 import com.arduia.expense.feature.history.ui.preview.previewJournalPastWeek
 import com.arduia.expense.feature.history.ui.preview.previewJournalRange
@@ -625,3 +626,12 @@ private fun JournalListLoadingPreview() = JournalListPreviewHost(previewJournalL
 )
 @Composable
 private fun JournalListErrorPreview() = JournalListPreviewHost(previewJournalError)
+
+@Preview(
+    name = "Journal — week from Sunday, month from day 15",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun JournalListFromDay15Preview() = JournalListPreviewHost(previewJournalFromDay15)

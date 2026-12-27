@@ -21,6 +21,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import com.arduia.expense.R
 import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.design.DateSpan
+import com.arduia.expense.ui.design.rememberDateRangeText
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.datetime.LocalDate
 import java.text.SimpleDateFormat
@@ -39,6 +41,13 @@ private const val NOON = 12
 
 /** "May", in the form a month takes on its own. */
 internal fun monthName(date: LocalDate): String = date.format("LLLL")
+
+/** "May 15 – Jun 14", for a month that starts on another day than the 1st (REQ-MORE-4 R14). */
+@Composable
+internal fun periodName(
+    period: DateSpan,
+    today: LocalDate,
+): String = rememberDateRangeText(today.year).monthDates(period, today)
 
 internal fun LocalDate.format(pattern: String): String {
     val calendar = Calendar.getInstance().apply { set(year, monthNumber - 1, dayOfMonth, NOON, 0, 0) }

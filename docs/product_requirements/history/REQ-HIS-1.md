@@ -31,8 +31,8 @@ date-range filter. The week strip, recents, scope chips, "Log again" and the exp
 
 | ID | Requirement |
 |----|-------------|
-| R1 | The header shows the current month's total and entry count and two 44dp+ icon buttons: search and date range. |
-| R2 | The week strip shows the 7 days of the selected week with weekday initials and dates; days with entries show a dot, the selected day is filled; prev/next arrows move by week; the label reads "May 23 – 29". |
+| R1 | The header shows the current month's total and entry count and two 44dp+ icon buttons: search and date range. *(REQ-MORE-4)* The month is the one the chosen start day gives. |
+| R2 | The week strip shows the 7 days of the selected week with weekday initials and dates; days with entries show a dot, the selected day is filled; prev/next arrows move by week; the label reads "May 23 – 29". *(REQ-MORE-4)* The week starts on the day chosen in More. |
 | R3 | The list shows entries grouped by day (Today / Yesterday / date) newest day first, each header with the day's total, entries newest first, amounts in the currency's minor units; each day total equals the sum of its entries. |
 | R4 | The category chip row ("All" + categories in the Categories order) filters the list; the strip's dots and the list follow the filter; the list header shows the filter's total with **Clear filter**. The chip row scrolls with an edge fade. |
 | R5 | Search replaces the header with a focused field and **Cancel**. Empty field shows **Recent searches** (max 5, removable individually, **Clear all**) and category suggestions. |

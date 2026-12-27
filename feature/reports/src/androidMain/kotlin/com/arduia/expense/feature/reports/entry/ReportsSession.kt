@@ -3,19 +3,20 @@ package com.arduia.expense.feature.reports.entry
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.feature.reports.ReportChip
 import com.arduia.expense.feature.reports.ReportChoicesStore
 import com.arduia.expense.feature.reports.ReportDownloadHolder
 import com.arduia.expense.feature.reports.ReportFigure
 import com.arduia.expense.feature.reports.ReportMaker
 import com.arduia.expense.feature.reports.ReportPeriod
-import com.arduia.expense.feature.reports.ReportPeriodKind
 import com.arduia.expense.feature.reports.ReportTab
 import com.arduia.expense.feature.reports.ReportsPlace
 import com.arduia.expense.feature.reports.ReportsSource
 import com.arduia.expense.feature.reports.ReportsStateHolder
+import com.arduia.expense.feature.reports.ui.periodOf
+import com.arduia.expense.feature.reports.ui.wordsOf
 import com.arduia.expense.feature.reports.words.ReportCategoryLook
-import com.arduia.expense.ui.design.DateSpan
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -55,16 +56,16 @@ class ReportsSession(
         private set
 
     /** The open page with its builder; the same one until [leave]. */
-    fun visit(firstDayOfWeek: Int): ReportsVisit = visit ?: begin(firstDayOfWeek).also { visit = it }
+    fun visit(calendarStart: CalendarStart): ReportsVisit = visit ?: begin(calendarStart).also { visit = it }
 
-    private fun begin(firstDayOfWeek: Int): ReportsVisit {
+    private fun begin(calendarStart: CalendarStart): ReportsVisit {
         val visitScope = scope + SupervisorJob(scope.coroutineContext[Job])
         val look = MutableStateFlow<ReportCategoryLook?>(null)
         val holder =
             ReportsStateHolder(
                 scope = visitScope,
                 source = source(),
-                firstDayOfWeek = firstDayOfWeek,
+                calendarStart = calendarStart,
                 place = place,
                 firstTab = choices.lastTab,
                 onTabChosen = { choices.lastTab = it },
@@ -72,7 +73,7 @@ class ReportsSession(
                 firstPageNeeds = { look.first { it != null } },
             )
         visitScope.launch { categories().collect { look.value = it } }
-        val download = ReportDownloadHolder(visitScope, holder.inputs, choices, firstDayOfWeek, maker())
+        val download = ReportDownloadHolder(visitScope, holder.inputs, choices, holder::calendarStart, maker())
         return ReportsVisit(visitScope, holder, download, look)
     }
 
@@ -102,7 +103,7 @@ class ReportsSession(
 
 /** [ReportsPlace] as plain words, for Android to keep while the app is restarted. */
 object ReportsPlaceWords {
-    private const val SIZE = 7
+    private const val SIZE = 8
 
     fun save(place: ReportsPlace?): ArrayList<String> =
         if (place == null) {
@@ -110,20 +111,20 @@ object ReportsPlaceWords {
         } else {
             with(place) {
                 val key = (figure as? ReportFigure.Category)?.key.orEmpty()
-                val period = listOf(period.kind.name, period.start.toString(), period.end.toString())
-                ArrayList(period + listOf(tab.name, day?.toString().orEmpty(), chip?.name.orEmpty(), nameOf(figure) + key))
+                val rest = listOf(tab.name, day?.toString().orEmpty(), chip?.name.orEmpty(), nameOf(figure) + key)
+                ArrayList(wordsOf(period) + rest)
             }
         }
 
     fun restore(words: List<String>): ReportsPlace? {
         if (words.size != SIZE) return null
-        val (kind, start, end, tab, day) = words
-        val (chip, figure) = words.takeLast(2)
+        val period = words.take(SIZE / 2)
+        val (tab, day, chip) = words.drop(SIZE / 2)
         return ReportsPlace(
-            period = ReportPeriod(ReportPeriodKind.valueOf(kind), DateSpan(LocalDate.parse(start), LocalDate.parse(end))),
+            period = periodOf(period),
             tab = ReportTab.valueOf(tab),
             day = day.takeIf(String::isNotEmpty)?.let(LocalDate::parse),
-            figure = figureOf(figure),
+            figure = figureOf(words.last()),
             chip = ReportChip.entries.firstOrNull { it.name == chip },
         )
     }

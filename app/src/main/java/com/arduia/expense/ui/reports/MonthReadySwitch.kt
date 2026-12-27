@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.arduia.expense.R
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.feature.notifications.NotificationPermission
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.reminders.ReminderFactsBuilder
@@ -30,6 +31,7 @@ import java.util.Calendar
 class MonthReadySwitch internal constructor(
     private val context: Context,
     private val reminders: RemindersController,
+    private val calendarStart: () -> CalendarStart,
 ) {
     var isOn by mutableStateOf(false)
         private set
@@ -56,17 +58,21 @@ class MonthReadySwitch internal constructor(
     internal fun answered(isGranted: Boolean) = if (isGranted) store(true) else onBlocked()
 
     private fun store(on: Boolean) {
-        reminders.setMonthReady(on, ReminderFactsBuilder.endedMonth(Calendar.getInstance()))
+        reminders.setMonthReady(on, ReminderFactsBuilder.endedMonth(Calendar.getInstance(), calendarStart()))
         refresh()
     }
 }
 
 /** [onBlocked] gets the message that says where to allow notifications. */
 @Composable
-fun rememberMonthReadySwitch(onBlocked: (ProToastData) -> Unit): MonthReadySwitch {
+fun rememberMonthReadySwitch(
+    calendarStart: CalendarStart,
+    onBlocked: (ProToastData) -> Unit,
+): MonthReadySwitch {
     val context = LocalContext.current
     val reminders: RemindersController = koinInject()
-    val switch = remember(context, reminders) { MonthReadySwitch(context, reminders) }
+    val currentStart by rememberUpdatedState(calendarStart)
+    val switch = remember(context, reminders) { MonthReadySwitch(context, reminders) { currentStart } }
     val text = stringResource(R.string.month_ready_permission_denied)
     val settings = stringResource(R.string.reminders_blocked_action)
     val show by rememberUpdatedState(onBlocked)

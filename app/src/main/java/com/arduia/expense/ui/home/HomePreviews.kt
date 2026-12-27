@@ -9,13 +9,16 @@ import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.SafeToSpend
 import com.arduia.expense.feature.plan.PlanHomeFigures
+import com.arduia.expense.ui.design.DateSpan
 import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.HomeUiState
 import com.arduia.expense.ui.preview.HomeWeekState
 import com.arduia.expense.ui.preview.previewDay
 import com.arduia.expense.ui.preview.previewHomeWeek
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 
 /** One state per approved mockup of spec 27; previews and screenshot tests share them. */
 private val may25 = LocalDate(2022, 5, 25)
@@ -29,6 +32,7 @@ private fun budgetCard(
     otherCurrencyBills: Int = 0,
     daysAfterToday: Int = DAYS_LEFT,
     warningPercent: Int? = null,
+    period: DateSpan? = null,
 ) = HomeCard.Budget(
     safe = SafeToSpend.of(budgetCents, spentCents, billsCents, daysAfterToday),
     budgetCents = budgetCents,
@@ -36,7 +40,8 @@ private fun budgetCard(
     bills = BillsToPay(billsCents, otherCurrencyBills),
     warningPercent = warningPercent,
     daysAfterToday = daysAfterToday,
-    today = if (daysAfterToday == 0) LocalDate(2022, 5, 31) else may25,
+    today = period?.end?.minus(daysAfterToday, DateTimeUnit.DAY) ?: LocalDate(2022, 5, 31 - daysAfterToday),
+    period = period,
     symbol = "$",
 )
 
@@ -45,7 +50,8 @@ private fun noBudgetCard(
     usualDayCents: Long?,
     monthCents: Long,
     hasEntries: Boolean = true,
-) = HomeCard.NoBudget(todayCents, usualDayCents, monthCents, hasEntries, may25, "$")
+    period: DateSpan? = null,
+) = HomeCard.NoBudget(todayCents, usualDayCents, monthCents, hasEntries, may25, period, "$")
 
 private fun entry(
     id: String,
@@ -159,6 +165,59 @@ val previewHomeNoBudget =
             week = studentWeek,
             showLoanDot = true,
         ),
+    )
+
+/** REQ-MORE-4: the same household when its week starts on Sunday and its month on day 15. */
+private val fromDay15 = DateSpan(LocalDate(2026, 5, 15), LocalDate(2026, 6, 14))
+private val sundayLetters = listOf("S", "M", "T", "W", "T", "F", "S")
+
+/** A week from Sunday, May [firstDay] 2026; [cents] ends with today. */
+private fun weekFromSunday(
+    firstDay: Int,
+    entriesToday: Int,
+    cents: List<Long>,
+): HomeWeekState {
+    val names = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+    val days =
+        sundayLetters.mapIndexed { i, letter ->
+            val spent = cents.getOrElse(i) { 0 }
+            previewDay(
+                letter,
+                "${names[i]} · May ${firstDay + i}",
+                spent,
+                spent.toFloat() / cents.max(),
+                isToday = i == cents.lastIndex,
+                isFuture = i > cents.lastIndex,
+                entryCount = if (i == cents.lastIndex) entriesToday else 1,
+            )
+        }
+    return previewHomeWeek.copy(
+        days = days,
+        weekTotalLabel = "\$" + cents.sum() / CENTS,
+        todayIndex = cents.lastIndex,
+        rangeLabel = "May $firstDay–${firstDay + days.lastIndex}",
+        averageCents = cents.sum() / cents.size,
+    )
+}
+
+private const val CENTS = 100
+
+private fun homeFromDay15(
+    card: HomeCard,
+    dateLabel: String = "Thu · May 21",
+    week: HomeWeekState = weekFromSunday(17, entriesToday = 3, listOf(1_200, 3_200, 1_960, 1_800, 5_840)),
+) = HomeUiState("Siti", dateLabel, HomeModel(card = card, bills = emptyList(), today = familyToday, week = week))
+
+val previewHomeBudgetFromDay15 =
+    homeFromDay15(budgetCard(140_000, 21_430, 65_999, daysAfterToday = 24, period = fromDay15))
+val previewHomeNoBudgetFromDay15 = homeFromDay15(noBudgetCard(5_790, 2_900, 21_430, period = fromDay15))
+
+/** Day 15 itself: a new month with nothing spent. */
+val previewHomeFirstDayFromDay15 =
+    homeFromDay15(
+        budgetCard(140_000, 0, 65_999, daysAfterToday = 30, period = fromDay15),
+        dateLabel = "Fri · May 15",
+        week = weekFromSunday(10, entriesToday = 0, listOf(1_200, 3_000, 2_200, 4_100, 2_800, 0)),
     )
 
 private val monthLabel = HomeCardLabel(HOME_MONTH_LABEL, planName = null)

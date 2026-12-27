@@ -36,6 +36,8 @@ data class AppMetaSnapshot(
     val syncConnected: Boolean,
     val syncAccountEmail: String?,
     val syncLastSyncedAt: Long?,
+    val weekStartsOn: String,
+    val monthStartsOn: Long,
 ) {
     companion object {
         val DEFAULT =
@@ -58,6 +60,8 @@ data class AppMetaSnapshot(
                 syncConnected = false,
                 syncAccountEmail = null,
                 syncLastSyncedAt = null,
+                weekStartsOn = "region",
+                monthStartsOn = 1,
             )
     }
 }
@@ -124,6 +128,8 @@ class AppMetaLocalStore(
             syncConnected = row.sync_connected != 0L,
             syncAccountEmail = row.sync_account_email,
             syncLastSyncedAt = row.sync_last_synced_at,
+            weekStartsOn = row.week_starts_on,
+            monthStartsOn = row.month_starts_on,
         )
     }
 
@@ -148,6 +154,8 @@ class AppMetaLocalStore(
             sync_connected = if (snapshot.syncConnected) 1L else 0L,
             sync_account_email = snapshot.syncAccountEmail,
             sync_last_synced_at = snapshot.syncLastSyncedAt,
+            week_starts_on = snapshot.weekStartsOn,
+            month_starts_on = snapshot.monthStartsOn,
         )
     }
 

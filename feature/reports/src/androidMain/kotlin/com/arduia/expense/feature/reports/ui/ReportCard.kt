@@ -57,8 +57,9 @@ internal class ReportCardState(
     val page: ReportsPage,
     val tab: ReportTab,
     val selectedDay: LocalDate?,
-    val firstDayOfWeek: Int,
-)
+) {
+    val firstDayOfWeek: Int get() = page.dates.calendarStart.firstDayOfWeek
+}
 
 /** The main card: figure, calendar and topic tabs. A swipe steps to the dates before or after (R3). */
 @Composable
@@ -227,6 +228,6 @@ private fun ReportCardPlansPreview() {
 private fun ReportCardPreviewHost(tab: ReportTab) {
     val page = ReportSample.page(ReportSample.May)
     Box(contentAlignment = Alignment.Center) {
-        ReportCard(ReportCardState(page, tab, null, ReportSample.SUNDAY), rememberReportWords(ReportSample.Today), {})
+        ReportCard(ReportCardState(page, tab, null), rememberReportWords(ReportSample.Today), {})
     }
 }

@@ -179,6 +179,18 @@
         <item quantity="one">%1$d Eintrag</item>
         <item quantity="other">%1$d Einträge</item>
     </plurals>
+    <string name="week_starts_on">Woche beginnt am</string>
+    <string name="month_starts_on">Monat beginnt am</string>
+    <string name="week_starts_region">Region des Telefons</string>
+    <string name="week_starts_region_now">Jetzt %1$s</string>
+    <string name="week_starts_caption">Gilt für Start, Journal und Berichte.</string>
+    <string name="month_starts_caption">Wähle deinen Zahltag oder bleib bei Tag 1. An diesem Tag beginnt dein Budget neu.</string>
+    <string name="month_starts_this_month">Dieser Monat</string>
+    <string name="month_starts_short_months">In kürzeren Monaten beginnt er am letzten Tag.</string>
+    <string name="calendar_start_not_saved">Der Tag konnte nicht gespeichert werden. Versuch es noch einmal.</string>
+    <string name="more_budget_this_month">Dieser Monat: %1$s</string>
+    <string name="more_budget_caption_day">Beginnt automatisch an Tag %1$d jedes Monats neu</string>
+    <string name="more_budget_caption_last_day">Beginnt automatisch an Tag %1$d neu, in kürzeren Monaten am letzten Tag</string>
     <string name="more_budget_save">Speichern</string>
     <string name="more_budget_edit">Budget bearbeiten</string>
     <string name="more_budget_not_saved">Dein Budget konnte nicht gespeichert werden. Versuch es noch einmal.</string>
@@ -216,6 +228,7 @@
     <string name="reminders_blocked_label">Benachrichtigungen sind für Pro Expense aus</string>
     <string name="reminders_blocked_action">Einstellungen öffnen</string>
     <string name="reminder_month_ready">Dein Bericht für %1$s ist fertig</string>
+    <string name="reminder_month_ready_dates">Dein Bericht für %1$s ist fertig</string>
     <string name="reminder_month_ready_body">Zum Öffnen tippen und entsperren</string>
     <string name="month_ready_permission_denied">Erlaube Benachrichtigungen in den Systemeinstellungen, um zu erfahren, wann ein Monat fertig ist.</string>
     <string name="more_data_security_row">Datensicherheit</string>
@@ -264,9 +277,12 @@
     <string name="home_card_bills">Offene Rechnungen</string>
     <string name="home_card_left">Für dich übrig</string>
     <string name="home_card_last_day">Letzter Tag im %1$s</string>
+    <string name="home_card_last_day_dates">Letzter Tag deines Monats</string>
     <string name="home_card_usual_day">Dein üblicher Tag: etwa %1$s</string>
     <string name="home_card_month_spent">%1$s im %2$s ausgegeben</string>
     <string name="home_card_month_nothing">Im %1$s noch nichts ausgegeben</string>
+    <string name="home_card_dates_spent">%1$s ausgegeben, %2$s</string>
+    <string name="home_card_dates_nothing">Noch nichts ausgegeben, %1$s</string>
     <string name="home_card_set_budget">Budget festlegen</string>
     <string name="home_card_my_month">Mein Monat</string>
     <string name="home_card_my_month_attention">Mein Monat, bitte ansehen</string>

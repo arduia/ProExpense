@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.feature.history.JournalFilter
 import com.arduia.expense.feature.history.R
 import com.arduia.expense.feature.history.ui.JournalFilterSheetContent
@@ -418,7 +419,7 @@ class JournalScreenshotTest {
                     onClear = {},
                     onDismiss = {},
                     today = LocalDate(2024, 5, 25),
-                    firstDayOfWeek = 7,
+                    calendarStart = CalendarStart(firstDayOfWeek = 7),
                 )
             }
         }

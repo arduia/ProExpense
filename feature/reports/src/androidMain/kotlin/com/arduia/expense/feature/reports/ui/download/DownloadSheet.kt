@@ -45,8 +45,6 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 /** Settings of the app around the builder. */
 data class DownloadSetup(
     val appLanguage: AppLanguage = AppLanguage.DEFAULT,
-    /** ISO: 1 Monday … 7 Sunday. */
-    val firstDayOfWeek: Int = 7,
     val categories: ReportCategoryLook = ReportCategoryLook(),
 ) {
     fun languageOf(options: ReportOptions): AppLanguage = options.language?.let(AppLanguage::fromTag) ?: appLanguage
