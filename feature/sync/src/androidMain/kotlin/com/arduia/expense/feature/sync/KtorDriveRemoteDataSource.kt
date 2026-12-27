@@ -4,6 +4,7 @@ import com.arduia.expense.data.Result
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.delete
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.get
@@ -18,12 +19,22 @@ import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import java.io.IOException
 
 /**
- * Drive REST v3 transport (REQ-SYNC-1), scoped to the private `appDataFolder` (narrow scope, R11).
- * Never logs record content or tokens. JSON is a tiny regex extractor because the answers are a few
- * flat, known fields, which does not justify a serialization dependency.
+ * Drive REST v3 transport (REQ-SYNC-3), scoped to the private `appDataFolder` (narrow scope, R11).
+ * Never logs record content or tokens.
  */
 class KtorDriveRemoteDataSource(
     private val token: () -> String?,
@@ -39,19 +50,15 @@ class KtorDriveRemoteDataSource(
                         .get(DRIVE_FILES_BASE) {
                             bearerAuth()
                             parameter("spaces", "appDataFolder")
-                            parameter("fields", "nextPageToken,files(id,name)")
-                            parameter("pageSize", "100")
+                            parameter("fields", "nextPageToken,files($FILE_FIELDS)")
+                            parameter("pageSize", PAGE_SIZE)
                             pageToken?.let { parameter("pageToken", it) }
                         }.checked()
                         .bodyAsBytes()
                         .decodeToString()
-                files +=
-                    FILE_PATTERN.findAll(json).mapNotNull { match ->
-                        val id = extractJsonString(match.value, "id") ?: return@mapNotNull null
-                        val name = extractJsonString(match.value, "name") ?: return@mapNotNull null
-                        RemoteFile(id, name)
-                    }
-                pageToken = extractJsonString(json, "nextPageToken")
+                val page = parse(json)
+                files += page.list("files").map(::remoteFile)
+                pageToken = page.text("nextPageToken")
             } while (pageToken != null)
             files
         }
@@ -70,6 +77,7 @@ class KtorDriveRemoteDataSource(
         name: String,
         existingFileId: String?,
         bytes: ByteArray,
+        label: String?,
     ): Result<RemoteFile> =
         call {
             val json =
@@ -78,12 +86,13 @@ class KtorDriveRemoteDataSource(
                         .post(DRIVE_UPLOAD_BASE) {
                             bearerAuth()
                             parameter("uploadType", "multipart")
+                            parameter("fields", FILE_FIELDS)
                             setBody(
                                 MultiPartFormDataContent(
                                     formData {
                                         append(
                                             "metadata",
-                                            """{"name":"$name","parents":["appDataFolder"]}""",
+                                            metadata(name, label),
                                             Headers.build {
                                                 append(HttpHeaders.ContentType, "application/json; charset=UTF-8")
                                             },
@@ -91,7 +100,7 @@ class KtorDriveRemoteDataSource(
                                         append(
                                             "file",
                                             bytes,
-                                            Headers.build { append(HttpHeaders.ContentType, "text/plain") },
+                                            Headers.build { append(HttpHeaders.ContentType, "application/octet-stream") },
                                         )
                                     },
                                 ),
@@ -101,12 +110,97 @@ class KtorDriveRemoteDataSource(
                     client.patch("$DRIVE_UPLOAD_BASE/$existingFileId") {
                         bearerAuth()
                         parameter("uploadType", "media")
-                        contentType(ContentType.Text.Plain)
+                        parameter("fields", FILE_FIELDS)
+                        contentType(ContentType.Application.OctetStream)
                         setBody(bytes)
                     }
                 }.checked().bodyAsBytes().decodeToString()
-            RemoteFile(id = extractJsonString(json, "id") ?: existingFileId ?: throw DriveApiException(0), name = name)
+            remoteFile(parse(json))
         }
+
+    override suspend fun delete(fileId: String): Result<Unit> =
+        call {
+            val response = client.delete("$DRIVE_FILES_BASE/$fileId") { bearerAuth() }
+            // Already gone is what was asked for.
+            if (response.status.value != HTTP_NOT_FOUND) response.checked()
+        }
+
+    override suspend fun startToken(): Result<String> =
+        call {
+            val answer = client.get("$DRIVE_CHANGES_BASE/startPageToken") { bearerAuth() }.checked()
+            parse(answer.bodyAsBytes().decodeToString()).text("startPageToken") ?: throw DriveApiException(NO_ANSWER)
+        }
+
+    override suspend fun changesSince(token: String): Result<RemoteChanges> =
+        call {
+            val files = mutableMapOf<String, RemoteFile>()
+            val removed = mutableSetOf<String>()
+            var next: String = token
+            var last: String? = null
+            while (last == null) {
+                val page = changes(next)
+                page.list("changes").forEach { change ->
+                    val id = change.text("fileId") ?: return@forEach
+                    val file = change["file"] as? JsonObject
+                    if (file == null || change.isTrue("removed") || file.isTrue("trashed")) {
+                        files -= id
+                        removed += id
+                    } else {
+                        files[id] = remoteFile(file)
+                        removed -= id
+                    }
+                }
+                last = page.text("newStartPageToken")
+                next = page.text("nextPageToken") ?: last ?: throw DriveApiException(NO_ANSWER)
+            }
+            RemoteChanges(files.values.toList(), removed, last)
+        }
+
+    private suspend fun changes(pageToken: String): JsonObject =
+        client
+            .get(DRIVE_CHANGES_BASE) {
+                bearerAuth()
+                parameter("pageToken", pageToken)
+                parameter("spaces", "appDataFolder")
+                parameter("includeRemoved", "true")
+                parameter("fields", "nextPageToken,newStartPageToken,changes(fileId,removed,file(trashed,$FILE_FIELDS))")
+                parameter("pageSize", PAGE_SIZE)
+            }.checked()
+            .bodyAsBytes()
+            .decodeToString()
+            .let(::parse)
+
+    private fun metadata(
+        name: String,
+        label: String?,
+    ): String =
+        buildJsonObject {
+            put("name", name)
+            putJsonArray("parents") { add("appDataFolder") }
+            label?.let { putJsonObject("appProperties") { put(LABEL_PROPERTY, it) } }
+        }.toString()
+
+    private fun remoteFile(json: JsonObject) =
+        RemoteFile(
+            id = json.text("id") ?: throw DriveApiException(NO_ANSWER),
+            name = json.text("name").orEmpty(),
+            label = (json["appProperties"] as? JsonObject)?.text(LABEL_PROPERTY),
+            checksum = json.text("md5Checksum").orEmpty(),
+            createdAt = json.text("createdTime").orEmpty(),
+        )
+
+    private fun parse(json: String): JsonObject =
+        try {
+            Json.parseToJsonElement(json).jsonObject
+        } catch (_: IllegalArgumentException) {
+            throw DriveApiException(NO_ANSWER)
+        }
+
+    private fun JsonObject.text(name: String) = (this[name] as? JsonPrimitive)?.contentOrNull
+
+    private fun JsonObject.isTrue(name: String) = text(name) == "true"
+
+    private fun JsonObject.list(name: String) = (this[name] as? JsonArray).orEmpty().map { it.jsonObject }
 
     private suspend fun <T> call(block: suspend () -> T): Result<T> =
         try {
@@ -138,11 +232,13 @@ class KtorDriveRemoteDataSource(
         const val DRIVE_UPLOAD_BASE = "https://www.googleapis.com/upload/drive/v3/files"
         const val HTTP_UNAUTHORIZED = 401
         val HTTP_OK_RANGE = 200..299
-        val FILE_PATTERN = Regex("""\{[^{}]*"id"\s*:\s*"[^"]*"[^{}]*\}""")
+        const val DRIVE_CHANGES_BASE = "https://www.googleapis.com/drive/v3/changes"
+        const val HTTP_NOT_FOUND = 404
+        const val NO_ANSWER = 0
+        const val PAGE_SIZE = "1000"
 
-        fun extractJsonString(
-            json: String,
-            key: String,
-        ): String? = Regex("\"$key\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(json)?.groupValues?.get(1)
+        /** Key and value of a property together may have 124 bytes; the label needs about 100. */
+        const val LABEL_PROPERTY = "l"
+        const val FILE_FIELDS = "id,name,md5Checksum,createdTime,appProperties"
     }
 }

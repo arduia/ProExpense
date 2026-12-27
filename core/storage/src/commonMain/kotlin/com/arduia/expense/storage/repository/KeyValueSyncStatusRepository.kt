@@ -32,9 +32,10 @@ class KeyValueSyncStatusRepository(
         sent: Int,
         received: Int,
         atEpochMillis: Long,
+        damagedFiles: Int,
     ) {
         val first = state.value.lastSuccessAtEpochMillis == null && received > 0
-        store.putString(KEY_SUCCESS, "$atEpochMillis,$sent,$received,$first")
+        store.putString(KEY_SUCCESS, "$atEpochMillis,$sent,$received,$first,$damagedFiles")
         store.putString(KEY_FAILURE, "")
         state.value = read()
     }
@@ -72,6 +73,7 @@ class KeyValueSyncStatusRepository(
             lastSent = success.getOrNull(1)?.toIntOrNull() ?: 0,
             lastReceived = success.getOrNull(2)?.toIntOrNull() ?: 0,
             lastWasFirstSync = success.getOrNull(FIRST_SYNC_INDEX) == "true",
+            damagedFiles = success.getOrNull(DAMAGED_INDEX)?.toIntOrNull() ?: 0,
             lastFailure = failureKind,
             lastFailureAtEpochMillis = if (failureKind == null) null else failure.getOrNull(1)?.toLongOrNull(),
         )
@@ -93,3 +95,4 @@ class KeyValueSyncStatusRepository(
 }
 
 private const val FIRST_SYNC_INDEX = 3
+private const val DAMAGED_INDEX = 4

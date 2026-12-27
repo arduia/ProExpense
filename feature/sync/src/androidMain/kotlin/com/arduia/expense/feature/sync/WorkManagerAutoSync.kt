@@ -12,6 +12,11 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.concurrent.TimeUnit
 
+/** The application, which may have been started by the system for this work alone, without any screen. */
+interface StartsOnDemand {
+    fun ensureStarted()
+}
+
 /** Runs one automatic sync; a failure is recorded by the engine and never notifies (REQ-SYNC-1 R13). */
 class AutoSyncWorker(
     context: Context,
@@ -21,6 +26,7 @@ class AutoSyncWorker(
     private val engine: SyncEngine by inject()
 
     override suspend fun doWork(): Result {
+        (applicationContext as? StartsOnDemand)?.ensureStarted()
         engine.sync()
         return Result.success()
     }

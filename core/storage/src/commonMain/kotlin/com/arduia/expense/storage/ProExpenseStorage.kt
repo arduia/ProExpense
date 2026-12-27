@@ -25,6 +25,7 @@ import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncDataRepository
+import com.arduia.expense.data.SyncRowRepository
 import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.data.TaxSettingsRepository
 import com.arduia.expense.data.ThemeRepository
@@ -60,6 +61,7 @@ import com.arduia.expense.storage.repository.SqlDelightRepeatRuleRepository
 import com.arduia.expense.storage.repository.SqlDelightSettlementRepository
 import com.arduia.expense.storage.repository.SqlDelightSharedCostRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncDataRepository
+import com.arduia.expense.storage.repository.SqlDelightSyncRowRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -99,6 +101,7 @@ class ProExpenseStorage internal constructor(
     val settlementRepository: SettlementRepository,
     val personAliasRepository: PersonAliasRepository,
     val syncDataRepository: SyncDataRepository,
+    val syncRowRepository: SyncRowRepository,
     val syncStatusRepository: SyncStatusRepository,
     val friendRepository: FriendRepository,
     val connectivityModeRepository: ConnectivityModeRepository,
@@ -223,6 +226,7 @@ class ProExpenseStorage internal constructor(
                         aliases = personAliasRepository,
                         dispatcher = dispatcher,
                     ),
+                syncRowRepository = SqlDelightSyncRowRepository(driver, database, dispatcher),
                 syncStatusRepository = KeyValueSyncStatusRepository(keyValueStore),
                 friendRepository = friendRepository,
                 connectivityModeRepository = KeyValueConnectivityModeRepository(keyValueStore),

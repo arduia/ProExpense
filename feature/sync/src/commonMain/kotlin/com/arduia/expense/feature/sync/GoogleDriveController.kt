@@ -29,6 +29,7 @@ class RecordSync(
     val engine: SyncEngine,
     val status: SyncStatusRepository,
     val auto: AutoSyncControl,
+    val parts: SyncParts,
 )
 
 /**
@@ -45,7 +46,7 @@ class GoogleDriveController(
     private val steps = MutableStateFlow(DriveSteps())
     private val sync =
         combine(records.status.status, records.engine.phase, connectivity.offline) { status, phase, offline ->
-            SyncNow(status, phase == SyncPhase.Running, offline)
+            SyncNow(status, phase as? SyncPhase.Running, offline)
         }
 
     val state: StateFlow<GoogleDriveUiState> =
@@ -168,6 +169,7 @@ class GoogleDriveController(
         connection.ready()
         setRecords(false)
         recordsJob.value?.join()
+        records.parts.keys.forget()
     }
 
     override suspend fun removeAccount() {
@@ -180,6 +182,9 @@ class GoogleDriveController(
                 stopRecords()
                 profile.leave {
                     records.status.reset()
+                    // Another account has another copy.
+                    records.parts.keys.forget()
+                    records.parts.rows.forgetFiles()
                     connection.forget()
                 }
                 steps.value = DriveSteps()

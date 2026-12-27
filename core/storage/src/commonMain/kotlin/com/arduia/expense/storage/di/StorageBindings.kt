@@ -32,6 +32,7 @@ val storageBindings =
         single { get<ProExpenseStorage>().calendarStartRepository }
         single { get<ProExpenseStorage>().syncAccountRepository }
         single { get<ProExpenseStorage>().syncDataRepository }
+        single { get<ProExpenseStorage>().syncRowRepository }
         single { get<ProExpenseStorage>().syncStatusRepository }
         single { get<ProExpenseStorage>().connectivityModeRepository }
         single { get<ProExpenseStorage>().repeatRuleRepository }

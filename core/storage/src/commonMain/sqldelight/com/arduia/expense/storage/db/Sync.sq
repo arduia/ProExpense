@@ -177,3 +177,40 @@ UPDATE plan_rate SET changed_at = :at, changed_by = '' WHERE plan_id = :id;
 
 raiseSeen:
 UPDATE sync_clock SET seen = max(seen, :at);
+
+setDriveToken:
+UPDATE sync_clock SET drive_token = ?;
+
+selectFiles:
+SELECT file_id, owner, segment, part, checksum, sent_through, is_damaged FROM sync_file ORDER BY owner, segment, part;
+
+upsertFile:
+INSERT INTO sync_file(file_id, owner, segment, part, checksum, sent_through, is_damaged)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(file_id) DO UPDATE SET
+    owner = excluded.owner,
+    segment = excluded.segment,
+    part = excluded.part,
+    checksum = excluded.checksum,
+    sent_through = excluded.sent_through,
+    is_damaged = excluded.is_damaged;
+
+forgetFile:
+DELETE FROM sync_file WHERE file_id = ?;
+
+markSegmentUnsent:
+UPDATE sync_file SET sent_through = 0 WHERE owner = :owner AND segment = :segment;
+
+keepUnknown:
+INSERT INTO sync_unknown(table_name, id, changed_at, changed_by, sync_month, body)
+VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT(table_name, id) DO UPDATE SET
+    changed_at = excluded.changed_at,
+    changed_by = excluded.changed_by,
+    sync_month = excluded.sync_month,
+    body = excluded.body
+WHERE excluded.changed_at > sync_unknown.changed_at
+    OR (excluded.changed_at = sync_unknown.changed_at AND excluded.changed_by > sync_unknown.changed_by);
+
+takeOverPhone:
+UPDATE sync_phone SET taken_over_by = :heir WHERE id = :owner OR taken_over_by = :owner;

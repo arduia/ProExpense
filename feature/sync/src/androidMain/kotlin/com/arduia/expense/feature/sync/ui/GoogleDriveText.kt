@@ -86,6 +86,7 @@ private fun sharedLineText(line: DriveLine): String? =
         DriveLine.REFUSED -> R.string.drive_line_refused
         DriveLine.NEWER_APP -> R.string.drive_line_newer
         DriveLine.UNREADABLE -> R.string.drive_line_unreadable
+        DriveLine.PIN_NEEDED -> R.string.drive_line_pin_needed
         DriveLine.PAUSED -> R.string.drive_line_paused
         DriveLine.NONE, DriveLine.DONE, DriveLine.WORKING -> null
     }?.let { stringResource(it) }

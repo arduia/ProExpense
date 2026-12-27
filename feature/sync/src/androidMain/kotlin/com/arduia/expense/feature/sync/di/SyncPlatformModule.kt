@@ -7,9 +7,13 @@ import com.arduia.expense.feature.sync.AppMetaLegacyConnection
 import com.arduia.expense.feature.sync.AutoSyncControl
 import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.GoogleSetup
+import com.arduia.expense.feature.sync.JvmSegmentCipher
+import com.arduia.expense.feature.sync.KeystoreLocalKeyStore
 import com.arduia.expense.feature.sync.KtorDriveRemoteDataSource
+import com.arduia.expense.feature.sync.LocalKeyStore
 import com.arduia.expense.feature.sync.R
 import com.arduia.expense.feature.sync.RecordSettings
+import com.arduia.expense.feature.sync.SegmentCipher
 import com.arduia.expense.feature.sync.WorkManagerAutoSync
 import com.arduia.expense.feature.sync.profile.AesProfileCipher
 import com.arduia.expense.feature.sync.profile.DriveFolder
@@ -43,6 +47,8 @@ val syncPlatformModule =
         }
         single<AutoSyncControl> { WorkManagerAutoSync(androidContext()) }
         single { HttpClient(OkHttp) }
+        single<SegmentCipher> { JvmSegmentCipher() }
+        single<LocalKeyStore> { KeystoreLocalKeyStore(androidContext()) }
         single<DriveFolder> {
             val client: HttpClient = get()
             DriveFolder { token -> KtorDriveRemoteDataSource(token = { token }, client = client) }

@@ -2,9 +2,20 @@ package com.arduia.expense.feature.sync
 
 import com.arduia.expense.data.Result
 
+/** [checksum] changes with the content; [createdAt] is Drive's own time as sortable text. */
 data class RemoteFile(
     val id: String,
     val name: String,
+    val label: String? = null,
+    val checksum: String = "",
+    val createdAt: String = "",
+)
+
+/** What happened in the folder since a token; [token] is where the next question starts. */
+data class RemoteChanges(
+    val files: List<RemoteFile>,
+    val removed: Set<String>,
+    val token: String,
 )
 
 /** Failure causes the engine maps to a user-facing reason (REQ-SYNC-1 R8). */
@@ -34,5 +45,14 @@ interface DriveRemoteDataSource {
         name: String,
         existingFileId: String?,
         bytes: ByteArray,
+        /** Kept beside a new file as a private property; it stays when the file is replaced. */
+        label: String? = null,
     ): Result<RemoteFile>
+
+    suspend fun delete(fileId: String): Result<Unit>
+
+    /** The token from which later changes are seen. */
+    suspend fun startToken(): Result<String>
+
+    suspend fun changesSince(token: String): Result<RemoteChanges>
 }

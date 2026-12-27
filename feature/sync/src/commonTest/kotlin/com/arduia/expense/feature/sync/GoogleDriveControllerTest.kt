@@ -37,7 +37,9 @@ class GoogleDriveControllerTest {
     private val accounts = FakeAccounts()
     private val profileFolder = FakeFolder()
     private val drive = FakeDrive()
-    private val data = FakeData()
+    private val rows = FakeRows().apply { add("2026-12", "lunch") }
+    private val keys = FakeLocalKeys()
+    private val parts = fakeParts(rows, local = keys)
     private val status = FakeStatus()
     private val auto = CountingControl()
     private val connectivity = FakeConnectivity()
@@ -71,8 +73,8 @@ class GoogleDriveControllerTest {
                 LocalProfile(phone, phone),
             )
         val remote = { RenewingDriveRemote(connection) { drive } }
-        val engine = SyncEngine(remote, data, status, connection::recordsOn, connectivity) { 42L }
-        val controller = GoogleDriveController(scope, connection, profile, RecordSync(engine, status, auto), connectivity)
+        val engine = SyncEngine(remote, parts, status, connection::recordsOn, connectivity) { 42L }
+        val controller = GoogleDriveController(scope, connection, profile, RecordSync(engine, status, auto, parts), connectivity)
         scope.launch { controller.state.toList(seen) }
         scope.launch { controller.declined.toList(declined) }
         return controller

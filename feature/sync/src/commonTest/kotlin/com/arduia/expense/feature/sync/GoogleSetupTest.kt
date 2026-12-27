@@ -60,9 +60,10 @@ class GoogleSetupTest {
         val connection = scope.driveConnection(access, accounts, phone = phone)
         val services = GoogleServices({ profileFolder }, { null }, MarkingCipher)
         val profile = GoogleProfileController(scope, connection, services, LocalProfile(phone, phone))
+        val parts = fakeParts(rows = FakeRows())
         val remote = { RenewingDriveRemote(connection) { drive } }
-        val engine = SyncEngine(remote, FakeData(), status, connection::recordsOn, connectivity) { 42L }
-        val records = RecordSync(engine, status, CountingControl())
+        val engine = SyncEngine(remote, parts, status, connection::recordsOn, connectivity) { 42L }
+        val records = RecordSync(engine, status, CountingControl(), parts)
         val controller = GoogleDriveController(scope, connection, profile, records, connectivity)
         return GoogleSetup(scope, profile, controller).also { scope.launch { it.state.toList(seen) } }
     }
@@ -80,7 +81,7 @@ class GoogleSetupTest {
     fun both_comeBack_withOneWindow_andNothingIsSaidToBeBackTooEarly() =
         test {
             putProfile("Maya T")
-            drive.files["expenses.csv"] = "from-drive"
+            drive.put("expenses.csv", "from-drive")
             drive.listGate = CompletableDeferred()
             val setup = setup()
             setup.signIn(keepProfile = true, keepRecords = true)

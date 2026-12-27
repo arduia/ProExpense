@@ -34,6 +34,9 @@ enum class SyncFailureKind {
     ACCESS_NEEDED,
     DRIVE_ERROR,
     UNREADABLE,
+
+    /** The copy has a Drive PIN this phone was not given yet (REQ-SYNC-3 R25). */
+    PIN_NEEDED,
     NEWER_VERSION,
 }
 
@@ -45,6 +48,8 @@ data class SyncStatus(
     val lastSent: Int = 0,
     val lastReceived: Int = 0,
     val lastWasFirstSync: Boolean = false,
+    /** Files in Drive that cannot be used until the phone that wrote them writes them again (REQ-SYNC-3 R14). */
+    val damagedFiles: Int = 0,
     val lastFailure: SyncFailureKind? = null,
     val lastFailureAtEpochMillis: Long? = null,
 )
@@ -60,6 +65,7 @@ interface SyncStatusRepository {
         sent: Int,
         received: Int,
         atEpochMillis: Long,
+        damagedFiles: Int = 0,
     )
 
     fun recordFailure(

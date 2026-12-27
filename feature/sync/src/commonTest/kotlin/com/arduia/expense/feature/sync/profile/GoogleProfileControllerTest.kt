@@ -22,13 +22,13 @@ import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DriveOfflineException
 import com.arduia.expense.feature.sync.DriveSignInExpiredException
 import com.arduia.expense.feature.sync.FakeConnectivity
-import com.arduia.expense.feature.sync.FakeData
 import com.arduia.expense.feature.sync.FakeDrive
 import com.arduia.expense.feature.sync.FakeStatus
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.GoogleSetup
 import com.arduia.expense.feature.sync.RecordSync
 import com.arduia.expense.feature.sync.SyncEngine
+import com.arduia.expense.feature.sync.fakeParts
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -86,8 +86,9 @@ class GoogleProfileControllerTest {
             )
         val connectivity = FakeConnectivity()
         val status = FakeStatus()
-        val engine = SyncEngine({ FakeDrive() }, FakeData(), status, connection::recordsOn, connectivity) { 0L }
-        val records = RecordSync(engine, status, CountingControl())
+        val parts = fakeParts()
+        val engine = SyncEngine({ FakeDrive() }, parts, status, connection::recordsOn, connectivity) { 0L }
+        val records = RecordSync(engine, status, CountingControl(), parts)
         val drive = GoogleDriveController(scope, connection, controller, records, connectivity)
         val subject = Subject(GoogleSetup(scope, controller, drive), controller)
         scope.launch { subject.state.toList(seen) }

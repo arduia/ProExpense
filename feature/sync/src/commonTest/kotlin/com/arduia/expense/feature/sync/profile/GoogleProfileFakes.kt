@@ -10,6 +10,7 @@ import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DriveRemoteDataSource
 import com.arduia.expense.feature.sync.LegacyConnection
 import com.arduia.expense.feature.sync.RecordSettings
+import com.arduia.expense.feature.sync.RemoteChanges
 import com.arduia.expense.feature.sync.RemoteFile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -87,12 +88,26 @@ internal class FakeFolder : DriveRemoteDataSource {
         name: String,
         existingFileId: String?,
         bytes: ByteArray,
+        label: String?,
     ): Result<RemoteFile> {
         beforeUpload()?.let { return Result.Error("upload", it) }
         uploads += name
         files[name] = bytes
         return Result.Success(RemoteFile("id-$name", name))
     }
+
+    override suspend fun delete(fileId: String): Result<Unit> {
+        files -= fileId.removePrefix("id-")
+        return Result.Success(Unit)
+    }
+
+    override suspend fun startToken(): Result<String> = Result.Success("0")
+
+    override suspend fun changesSince(token: String): Result<RemoteChanges> =
+        when (val all = listFiles()) {
+            is Result.Success -> Result.Success(RemoteChanges(all.data, emptySet(), token))
+            is Result.Error -> all
+        }
 }
 
 /** Marks the bytes so a test sees whether something left the phone without the cipher. */

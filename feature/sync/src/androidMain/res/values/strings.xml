@@ -21,6 +21,7 @@
     <string name="drive_line_refused">Couldn’t use Google Drive. Check that it has free space.</string>
     <string name="drive_line_newer">Update the app to sync. The copy in Drive is from a newer version and stays safe.</string>
     <string name="drive_line_unreadable">Couldn’t read the copy in Drive. Nothing was changed.</string>
+    <string name="drive_line_pin_needed">Drive PIN needed</string>
     <string name="drive_line_paused">Paused</string>
     <string name="drive_last_synced">Last synced %1$s</string>
     <string name="drive_sync_counts">%1$d sent, %2$d received</string>

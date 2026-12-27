@@ -24,6 +24,7 @@ androidx-biometric = "1.1.0"
 security-crypto = "1.1.0-alpha06"
 zip4j = "2.11.5"
 kotlinx-datetime = "0.6.2"
+kotlinx-serialization = "1.11.0"
 koin = "4.1.1"
 ktlint = "14.2.0"
 detekt = "1.23.8"
@@ -83,6 +84,7 @@ androidx-biometric = { group = "androidx.biometric", name = "biometric", version
 androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "security-crypto" }
 zip4j = { group = "net.lingala.zip4j", name = "zip4j", version.ref = "zip4j" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinx-datetime" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koin" }
 koin-core = { group = "io.insert-koin", name = "koin-core" }

@@ -18,6 +18,7 @@ enum class DriveLine {
     REFUSED,
     NEWER_APP,
     UNREADABLE,
+    PIN_NEEDED,
     PAUSED,
     ;
 
@@ -61,6 +62,12 @@ sealed interface GoogleDriveUiState {
         val autoEnabled: Boolean = true,
         val wifiOnly: Boolean = false,
         val offline: Boolean = false,
+        /** The records are on their way to this phone for the first time. */
+        val restore: RestoreProgress? = null,
+        /** The copy is being moved to the encrypted files. */
+        val updatePercent: Int? = null,
+        /** Files in Drive that wait for the phone that wrote them. */
+        val damagedFiles: Int = 0,
     ) : GoogleDriveUiState {
         val isAsking: Boolean get() = profile.line == DriveLine.ASKING || records.line == DriveLine.ASKING
         val isWorking: Boolean get() = profile.line == DriveLine.WORKING || records.line == DriveLine.WORKING
@@ -80,7 +87,8 @@ internal data class DriveSteps(
 
 internal data class SyncNow(
     val status: SyncStatus,
-    val isRunning: Boolean,
+    /** Null while no sync runs. */
+    val running: SyncPhase.Running?,
     val offline: Boolean,
 )
 
@@ -106,7 +114,7 @@ private fun signedIn(
     val account = connection.account
     val profileSettled = profileLine(copyStatusOf(account, copy))
     val recordsSettled = recordsLine(sync.status)
-    val recordsNow = if (sync.isRunning) DriveLine.WORKING else recordsSettled
+    val recordsNow = if (sync.running != null) DriveLine.WORKING else recordsSettled
     val profile = item(account.copyOn, steps.profile, profileSettled, sync.offline)
     val records = item(account.recordsOn, steps.records, recordsNow, sync.offline)
     return GoogleDriveUiState.SignedIn(
@@ -125,6 +133,9 @@ private fun signedIn(
         autoEnabled = sync.status.autoEnabled,
         wifiOnly = sync.status.wifiOnly,
         offline = sync.offline,
+        restore = sync.running?.restore?.takeIf { records.line == DriveLine.WORKING },
+        updatePercent = sync.running?.updatePercent?.takeIf { records.line == DriveLine.WORKING },
+        damagedFiles = sync.status.damagedFiles,
     )
 }
 
@@ -172,5 +183,6 @@ private fun recordsLine(status: SyncStatus): DriveLine =
         SyncFailureKind.DRIVE_ERROR -> DriveLine.REFUSED
         SyncFailureKind.UNREADABLE -> DriveLine.UNREADABLE
         SyncFailureKind.NEWER_VERSION -> DriveLine.NEWER_APP
+        SyncFailureKind.PIN_NEEDED -> DriveLine.PIN_NEEDED
         null -> if (status.lastSuccessAtEpochMillis == null) DriveLine.NOT_YET else DriveLine.DONE
     }

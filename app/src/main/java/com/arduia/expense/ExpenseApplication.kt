@@ -21,6 +21,7 @@ import com.arduia.expense.feature.reports.di.reportsModule
 import com.arduia.expense.feature.reports.di.reportsPlatformModule
 import com.arduia.expense.feature.sharedcost.di.sharedCostModule
 import com.arduia.expense.feature.sync.AutoSyncCoordinator
+import com.arduia.expense.feature.sync.StartsOnDemand
 import com.arduia.expense.feature.sync.di.syncModule
 import com.arduia.expense.feature.sync.di.syncPlatformModule
 import com.arduia.expense.storage.ProExpenseStorage
@@ -39,16 +40,18 @@ import org.koin.core.context.startKoin
 
 class ExpenseApplication :
     Application(),
+    StartsOnDemand,
     KoinComponent {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var started = false
 
     /**
-     * Started lazily from the UI entry point, not [onCreate]: it opens the SQLCipher database and touches the
+     * Started lazily by the UI entry point or a worker, not [onCreate]: it opens the SQLCipher database and touches the
      * Android Keystore, which are unavailable on the plain JVM used by Robolectric/screenshot tests. Seeding,
      * repairs and sync wait until the database is open and updated (REQ-SYNC-3 R35).
      */
-    fun ensureStarted() {
+    @Synchronized
+    override fun ensureStarted() {
         if (started) return
         started = true
         startKoin {
