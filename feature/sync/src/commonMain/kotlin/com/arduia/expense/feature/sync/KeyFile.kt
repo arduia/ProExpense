@@ -59,6 +59,13 @@ data class KeyFile(
         accountId: String,
     ): String? = cipher.openText(hint, accountKey(cipher, lock, accountId, HINT_KEY), lock)?.decodeToString()?.ifEmpty { null }
 
+    /** The lock stays as it is, so nobody has to know the PIN for it. */
+    internal fun withHint(
+        cipher: SegmentCipher,
+        accountId: String,
+        hint: String,
+    ) = copy(hint = cipher.sealText(hint.encodeToByteArray(), accountKey(cipher, lock, accountId, HINT_KEY), lock))
+
     fun isFor(
         cipher: SegmentCipher,
         dataKey: ByteArray,

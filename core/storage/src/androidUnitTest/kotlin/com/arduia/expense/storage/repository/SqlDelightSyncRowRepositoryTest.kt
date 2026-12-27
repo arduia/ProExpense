@@ -267,25 +267,31 @@ class SqlDelightSyncRowRepositoryTest {
         assertEquals(a.content(), b.content())
     }
 
-    // R28: the rows of a phone that is gone go on in the files of the one that takes over.
+    // R29: the copy was started anew, and the phone that wrote a row is gone.
     @Test
-    fun `a taken over phone's rows are sent by the new owner`() {
-        a.put("sync_phone", "a", "name" to "Old")
+    fun `a new copy gets every row, also those of a phone that is gone`() {
         a.expense("r", "kept")
         settleAll(drive, a, b)
-        runBlocking { b.sync.takeOver("a") }
-        assertEquals(
-            listOf("base", "2026-12"),
-            runBlocking { b.sync.segmentsToSend() },
-            b.value("SELECT id || taken_over_by FROM sync_phone"),
-        )
-        b.syncWith(drive)
-        drive.files.keys.removeAll { it.startsWith("a/") }
+        val anew = RowDrive()
+        runBlocking { b.sync.forgetFiles() }
+        b.syncWith(anew)
 
         val c = RowPhone("c")
-        c.syncWith(drive)
+        c.syncWith(anew)
         assertEquals("kept", c.value("SELECT note FROM record_row"))
-        assertEquals("a", c.value("SELECT changed_by FROM record"))
+    }
+
+    // Reading the same copy again changes nothing, and its rows stay with the phone that wrote them.
+    @Test
+    fun `the same copy read again sends nothing twice`() {
+        a.expense("r", "kept")
+        settleAll(drive, a, b)
+        val uploads = drive.uploads
+        runBlocking { b.sync.forgetFiles() }
+        settleAll(drive, a, b)
+
+        assertEquals(uploads, drive.uploads)
+        assertEquals("a", b.value("SELECT changed_by FROM record"))
     }
 
     @Test

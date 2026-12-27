@@ -239,8 +239,6 @@ internal class FakeRows(
     override suspend fun read(segment: String) =
         segments[segment].orEmpty().let { SegmentRows(it.toList(), through = 1, changes = it.size) }
 
-    override suspend fun takeOver(owner: String) = Unit
-
     companion object {
         const val BAD_ROW = "bad"
     }
@@ -302,7 +300,16 @@ internal class FakeCipher(
 
 internal class FakeLocalKeys(
     var held: HeldKey? = null,
-) : LocalKeyStore {
+) : LocalKeyStore,
+    PinTryStore {
+    var kept = PinTries()
+
+    override suspend fun tries() = kept
+
+    override suspend fun keepTries(tries: PinTries) {
+        kept = tries
+    }
+
     override suspend fun read() = held
 
     override suspend fun write(key: HeldKey): Boolean {

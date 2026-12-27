@@ -113,19 +113,21 @@ internal class SyncRun(
 
     private suspend fun key(folder: Folder): ByteArray {
         if (!folder.isWhole) keys.current()?.let { return it.dataKey }
+        val isKeyLost = keys.current() == null
         return when (val answer = keys.settle(drive, folder.files)) {
             is KeyAnswer.PinNeeded -> throw SyncStopped(SyncFailureKind.PIN_NEEDED)
             is KeyAnswer.Ready -> {
-                if (answer.isAnother) startOver()
+                if (answer.isAnother) startOver(isKeyLost)
                 answer.dataKey
             }
         }
     }
 
     /** The own files cannot be read with the key the copy has now; they are written again under new names. */
-    private suspend fun startOver() {
+    private suspend fun startOver(isKeyLost: Boolean) {
         val me = rows.phoneId()
-        rows.files().filter { it.owner == me }.forEach { drive.delete(it.id) }
+        // Without any key it may well be the same copy, whose files are read like everybody's.
+        if (!isKeyLost) rows.files().filter { it.owner == me }.forEach { drive.delete(it.id) }
         rows.forgetFiles()
     }
 
@@ -256,7 +258,7 @@ internal class SyncRun(
     companion object {
         const val FORMAT_FILE = "format.json"
         const val FORMAT_VERSION = 4
-        private const val PROFILE_FILE = "profile.enc"
+        const val PROFILE_FILE = "profile.enc"
         private const val FORMAT_JSON = "{\"version\":$FORMAT_VERSION}"
         private const val NO_VERSION = 0
         private const val NAME_BYTES = 16

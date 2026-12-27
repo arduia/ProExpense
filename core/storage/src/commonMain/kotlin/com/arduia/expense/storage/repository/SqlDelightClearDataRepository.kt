@@ -102,6 +102,7 @@ private fun ProExpenseDatabase.clearPayments() {
 // rewritten without the cleared rows, and everything is read again if sync is turned on later.
 private fun ProExpenseDatabase.leaveDrive() {
     syncQueries.newIdentity()
+    syncQueries.disownRows()
     syncQueries.wipeFiles()
     syncQueries.wipeUnknown()
     syncQueries.wipePhones()

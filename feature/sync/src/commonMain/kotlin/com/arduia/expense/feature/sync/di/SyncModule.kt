@@ -3,6 +3,8 @@ package com.arduia.expense.feature.sync.di
 import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.feature.sync.AutoSyncCoordinator
 import com.arduia.expense.feature.sync.DriveConnection
+import com.arduia.expense.feature.sync.DrivePin
+import com.arduia.expense.feature.sync.DrivePinController
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.LegacyDriveImport
 import com.arduia.expense.feature.sync.RecordSync
@@ -50,6 +52,22 @@ val syncModule =
                 profile = get(),
                 records = RecordSync(engine = get(), status = get(), auto = get(), parts = get()),
                 connectivity = get(),
+            )
+        }
+        single {
+            val drive = get<GoogleDriveController>()
+            DrivePinController(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                pins =
+                    DrivePin(
+                        remote = { RenewingDriveRemote(connection = get(), folder = get()) },
+                        parts = get(),
+                        tryStore = get(),
+                        connectivity = get(),
+                        now = { currentEpochMillis() },
+                    ),
+                keys = get(),
+                onOpen = drive::syncNow,
             )
         }
         single<CloudRecords> { get<GoogleDriveController>() }

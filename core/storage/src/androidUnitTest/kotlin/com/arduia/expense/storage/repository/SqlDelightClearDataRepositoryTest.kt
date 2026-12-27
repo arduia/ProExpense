@@ -1,5 +1,6 @@
 package com.arduia.expense.storage.repository
 
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
@@ -146,5 +147,34 @@ class SqlDelightClearDataRepositoryTest {
                     .executeAsList()
                     .isEmpty(),
             )
+        }
+
+    // REQ-SYNC-3 R18: what stays on the phone must still reach Drive, also if it was never synced before.
+    @Test
+    fun clearing_leavesTheOtherRecordsToBeSentByThisPhone() =
+        runTest {
+            val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+            val database = inMemoryDatabase(driver)
+            seedRecord(database, "rec-1")
+            seedRecord(database, "rec-2", RecordLink.ToLoan(LoanId("loan-1")))
+            val sync = SqlDelightSyncRowRepository(driver, database, Dispatchers.Unconfined)
+
+            assertTrue(SqlDelightClearDataRepository(database, Dispatchers.Unconfined).clearLoans() is Result.Success)
+            sync.settle()
+
+            assertEquals(2, sync.segmentsToSend().sumOf { segment -> sync.read(segment).rows.count { "\"record\"" in it } })
+        }
+
+    // Friends' photos and the copies made before the database update hold personal data too.
+    @Test
+    fun clearAll_deletesTheOldCopies() =
+        runTest {
+            var isDeleted = false
+            val repo =
+                SqlDelightClearDataRepository(inMemoryDatabase(), Dispatchers.Unconfined, deleteOldCopies = { isDeleted = true })
+
+            assertTrue(repo.clearAll() is Result.Success)
+
+            assertTrue(isDeleted)
         }
 }

@@ -44,7 +44,7 @@ interface SyncRowRepository {
 
     suspend fun forgetFile(fileId: String)
 
-    /** The copy in Drive is another one now, so all of it is read and all own rows are sent again. */
+    /** The copy in Drive is another one now: all of it is read again, and rows it does not have are sent, whoever wrote them. */
     suspend fun forgetFiles()
 
     /**
@@ -63,7 +63,4 @@ interface SyncRowRepository {
     suspend fun segmentsToSend(): List<String>
 
     suspend fun read(segment: String): SegmentRows
-
-    /** This phone goes on for [owner], which does not sync any more; its rows are sent with the own ones. */
-    suspend fun takeOver(owner: String)
 }

@@ -128,10 +128,10 @@ class DriveFilesTest {
 
     @Test
     fun heldKey_survivesStoring() {
-        val back = KeystoreLocalKeyStore.decode(KeystoreLocalKeyStore.encode(HeldKey(key, 12, true)))
+        val back = KeystoreLocalKeyStore.decode(KeystoreLocalKeyStore.encode(HeldKey(key, 12, true, "Old, blue")))
 
         assertContentEquals(key, back.dataKey)
-        assertEquals(12 to true, back.number to back.hasPin)
+        assertEquals(Triple(12, true, "Old, blue"), Triple(back.number, back.hasPin, back.hint))
     }
 
     // A file this version wrote must open in every later one.

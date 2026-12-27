@@ -45,6 +45,7 @@ class SqlDelightSyncRowRepository(
         inBackground {
             database.transaction {
                 sync.wipeFiles()
+                sync.disownRows()
                 sync.setDriveToken(null)
             }
         }
@@ -75,7 +76,7 @@ class SqlDelightSyncRowRepository(
         inBackground {
             database.transaction {
                 val me = ownId()
-                tables.keys.forEach { table ->
+                (tables.keys + UNOPENED).forEach { table ->
                     val unowned = "changed_by = '' AND changed_at > 0"
                     driver
                         .rows("SELECT DISTINCT $SEGMENT FROM $table WHERE $unowned") { it.text(0) }
@@ -114,7 +115,7 @@ class SqlDelightSyncRowRepository(
                 val sent = allFiles().firstOrNull { it.owner == me && it.segment == segment }?.sentThrough ?: 0L
                 val known = tables.flatMap { (table, columns) -> readTable(table, columns, segment, me) }
                 val unopened =
-                    driver.rows("SELECT body FROM sync_unknown WHERE ${ownedBy(me)} AND $SEGMENT = '$segment' ORDER BY 1") {
+                    driver.rows("SELECT body FROM $UNOPENED WHERE ${ownedBy(me)} AND $SEGMENT = '$segment' ORDER BY 1") {
                         DriveRow.parse(it.text(0))
                     }
                 val own = known.filter { it.changedBy == me }
@@ -123,14 +124,6 @@ class SqlDelightSyncRowRepository(
                     through = own.maxOfOrNull { it.changedAt } ?: 1L,
                     changes = own.count { it.changedAt > sent && it.isEntry() },
                 )
-            }
-        }
-
-    override suspend fun takeOver(owner: String) =
-        inBackground {
-            database.transaction {
-                sync.takeOverPhone(heir = ownId(), owner = owner)
-                allFiles().filter { it.owner == owner }.forEach { sync.markSegmentUnsent(ownId(), it.segment) }
             }
         }
 
@@ -161,11 +154,9 @@ class SqlDelightSyncRowRepository(
             DriveRow(table, if (isDeleted) fields else DriveRow.parseFields(extra) + fields)
         }
 
-    private fun ownedTables(me: String) = (tables.keys + "sync_unknown").map { it to ownedBy(me) }
+    private fun ownedTables(me: String) = (tables.keys + UNOPENED).map { it to ownedBy(me) }
 
-    private fun ownedBy(me: String) =
-        "changed_at > 0 AND changed_by IN (SELECT '$me' UNION ALL SELECT id FROM sync_phone " +
-            "WHERE taken_over_by = '$me' AND deleted_at IS NULL)"
+    private fun ownedBy(me: String) = "changed_at > 0 AND changed_by = '$me'"
 
     private fun DriveRow.isEntry() = table in ENTRIES && changedAt > SEEDED && id != ME_ID
 
@@ -196,6 +187,7 @@ class SqlDelightSyncRowRepository(
     private companion object {
         const val SEGMENT = "coalesce(sync_month, '$BASE_SEGMENT')"
         const val SEEDED = 1L
+        const val UNOPENED = "sync_unknown"
         val OF_DELETED = setOf("id", "changed_at", "changed_by", "deleted_at", "sync_month")
 
         /** What a person would call one entry; shares, budgets and the like belong to one of these. */

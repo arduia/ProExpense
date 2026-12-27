@@ -93,6 +93,28 @@ FROM plan p WHERE p.deleted_at IS NULL AND p.changed_at > 0;
 newIdentity:
 UPDATE sync_clock SET phone_id = lower(hex(randomblob(16))), drive_token = NULL;
 
+-- No phone owns them until the next sync: the one whose file has them, or else this one.
+disownRows {
+    UPDATE category SET changed_by = '' WHERE changed_at > 0;
+    UPDATE person SET changed_by = '' WHERE changed_at > 0;
+    UPDATE person_distinct SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan_person SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan_budget SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan_rate SET changed_by = '' WHERE changed_at > 0;
+    UPDATE settlement SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan_fund_entry SET changed_by = '' WHERE changed_at > 0;
+    UPDATE loan SET changed_by = '' WHERE changed_at > 0;
+    UPDATE split SET changed_by = '' WHERE changed_at > 0;
+    UPDATE split_share SET changed_by = '' WHERE changed_at > 0;
+    UPDATE repeat_rule SET changed_by = '' WHERE changed_at > 0;
+    UPDATE record SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan_item SET changed_by = '' WHERE changed_at > 0;
+    UPDATE duplicate_answer SET changed_by = '' WHERE changed_at > 0;
+    UPDATE sync_phone SET changed_by = '' WHERE changed_at > 0;
+    UPDATE sync_unknown SET changed_by = '' WHERE changed_at > 0;
+}
+
 wipeFiles:
 DELETE FROM sync_file;
 
@@ -211,6 +233,3 @@ ON CONFLICT(table_name, id) DO UPDATE SET
     body = excluded.body
 WHERE excluded.changed_at > sync_unknown.changed_at
     OR (excluded.changed_at = sync_unknown.changed_at AND excluded.changed_by > sync_unknown.changed_by);
-
-takeOverPhone:
-UPDATE sync_phone SET taken_over_by = :heir WHERE id = :owner OR taken_over_by = :owner;
