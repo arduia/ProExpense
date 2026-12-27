@@ -34,6 +34,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
@@ -88,7 +89,7 @@ class GoogleProfileControllerTest {
         val status = FakeStatus()
         val parts = fakeParts()
         val engine = SyncEngine({ FakeDrive() }, parts, status, connection::recordsOn, connectivity) { 0L }
-        val records = RecordSync(engine, status, CountingControl(), parts)
+        val records = RecordSync(engine, status, CountingControl(), parts, flowOf(0))
         val drive = GoogleDriveController(scope, connection, controller, records, connectivity)
         val subject = Subject(GoogleSetup(scope, controller, drive), controller)
         scope.launch { subject.state.toList(seen) }

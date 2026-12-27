@@ -70,6 +70,8 @@ sealed interface GoogleDriveUiState {
         val damagedFiles: Int = 0,
         /** How the copy is locked; null while this phone has no key for it. */
         val lock: LockInfo? = null,
+        /** Pairs of entries that may be one expense, typed on two phones. */
+        val toCheck: Int = 0,
     ) : GoogleDriveUiState {
         val isAsking: Boolean get() = profile.line == DriveLine.ASKING || records.line == DriveLine.ASKING
         val isWorking: Boolean get() = profile.line == DriveLine.WORKING || records.line == DriveLine.WORKING
@@ -93,6 +95,7 @@ internal data class SyncNow(
     val running: SyncPhase.Running?,
     val offline: Boolean,
     val lock: LockInfo? = null,
+    val toCheck: Int = 0,
 )
 
 internal fun googleDriveUiState(
@@ -140,6 +143,7 @@ private fun signedIn(
         updatePercent = sync.running?.updatePercent?.takeIf { records.line == DriveLine.WORKING },
         damagedFiles = sync.status.damagedFiles,
         lock = sync.lock,
+        toCheck = sync.toCheck,
     )
 }
 

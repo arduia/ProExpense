@@ -16,21 +16,21 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-private const val DECEMBER = 1_796_083_200_000L
+internal const val DECEMBER = 1_796_083_200_000L
 private const val JANUARY = 1_799_000_000_000L
 
 /** Files in Drive as rows, without the encryption around them. */
-private class RowDrive {
+internal class RowDrive {
     val files = mutableMapOf<String, Pair<SyncFile, List<String>>>()
     var uploads = 0
 }
 
-private class RowPhone(
+internal class RowPhone(
     id: String? = null,
     clockAhead: Long = 0,
 ) {
     val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-    private val database = inMemoryDatabase(driver)
+    val database = inMemoryDatabase(driver)
     val sync = SqlDelightSyncRowRepository(driver, database, Dispatchers.Unconfined)
     var received = 0
 
@@ -104,7 +104,7 @@ private class RowPhone(
     fun brokenLinks() = driver.rows("SELECT count(*) FROM pragma_foreign_key_check") { it.number(0) }.single()
 }
 
-private fun settleAll(
+internal fun settleAll(
     drive: RowDrive,
     vararg phones: RowPhone,
 ) = repeat(3) { phones.forEach { it.syncWith(drive) } }

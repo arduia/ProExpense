@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -147,6 +148,25 @@ private fun ProtectedRow(
 }
 
 private const val PERCENT = 100f
+
+/** Entries that may be one expense, typed on two phones (REQ-SYNC-3 R17). */
+@Composable
+internal fun ToCheckCard(
+    count: Int,
+    onCheck: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ProCard(modifier = modifier.fillMaxWidth(), padding = 0.dp) {
+        ProActionItem(
+            title = pluralStringResource(R.plurals.drive_check_title, count, count),
+            subtitle = stringResource(R.string.drive_check_line),
+            glyph = ProIconGlyph.Copy,
+            modifier = Modifier.testTag("drive-to-check"),
+        ) {
+            ProInlineTextAction(stringResource(R.string.drive_check), onClick = onCheck, modifier = Modifier.testTag("drive-check"))
+        }
+    }
+}
 
 /** When records are sent; only shown while records are kept in Drive. */
 @Composable

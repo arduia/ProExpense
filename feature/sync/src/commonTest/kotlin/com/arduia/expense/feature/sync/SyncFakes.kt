@@ -198,6 +198,12 @@ internal class FakeRows(
 
     override suspend fun phoneId() = phone
 
+    var name: String? = null
+
+    override suspend fun nameThisPhone(name: String) {
+        this.name = name
+    }
+
     override suspend fun driveToken() = token
 
     override suspend fun setDriveToken(token: String?) {
@@ -328,7 +334,8 @@ internal fun fakeParts(
     local: LocalKeyStore = FakeLocalKeys(),
     cipher: SegmentCipher = FakeCipher(),
     accountId: String? = "1001",
-) = SyncParts(rows, SyncKeyStore(local, cipher) { accountId }, cipher, LegacyDriveImport(old))
+    phoneName: String = "Pixel 9",
+) = SyncParts(rows, SyncKeyStore(local, cipher) { accountId }, cipher, LegacyDriveImport(old)) { phoneName }
 
 internal class FakeStatus : SyncStatusRepository {
     private val flow = MutableStateFlow(SyncStatus())

@@ -27,6 +27,7 @@ import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.ui.GoogleDriveFlow
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.FakeDrivePin
+import com.arduia.expense.testing.FakeDuplicates
 import com.arduia.expense.testing.fakeGoogleDrive
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -68,7 +69,12 @@ class GoogleDriveFlowTest {
         shown.value = state
         rule.setContent {
             ProExpenseTheme {
-                GoogleDriveFlow({ backs++ }, controller = controller, pin = FakeDrivePin().controller)
+                GoogleDriveFlow(
+                    { backs++ },
+                    controller = controller,
+                    pin = FakeDrivePin().controller,
+                    duplicates = FakeDuplicates().controller,
+                )
             }
         }
     }

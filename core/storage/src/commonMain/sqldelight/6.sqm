@@ -348,7 +348,7 @@ CREATE INDEX record_category_id_idx ON record(category_id);
 CREATE INDEX record_plan_id_idx ON record(plan_id);
 CREATE INDEX record_loan_id_idx ON record(loan_id);
 CREATE INDEX record_split_id_idx ON record(split_id);
-CREATE INDEX record_amount_cents_idx ON record(amount_cents, currency_code, type);
+CREATE INDEX record_amount_cents_idx ON record(amount_cents, currency_code, type, recorded_at);
 
 CREATE TABLE plan_item (
     id TEXT NOT NULL PRIMARY KEY,

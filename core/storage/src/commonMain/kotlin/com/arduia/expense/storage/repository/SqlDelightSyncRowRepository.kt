@@ -29,6 +29,8 @@ class SqlDelightSyncRowRepository(
 
     override suspend fun phoneId(): String = inBackground { ownId() }
 
+    override suspend fun nameThisPhone(name: String) = inBackground { sync.namePhone(name).ignore() }
+
     override suspend fun driveToken(): String? = inBackground { sync.selectClock().executeAsOne().drive_token }
 
     override suspend fun setDriveToken(token: String?) = inBackground { sync.setDriveToken(token).ignore() }

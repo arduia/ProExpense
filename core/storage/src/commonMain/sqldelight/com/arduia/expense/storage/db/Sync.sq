@@ -121,8 +121,21 @@ DELETE FROM sync_file;
 wipeUnknown:
 DELETE FROM sync_unknown;
 
-wipePhones:
-DELETE FROM sync_phone;
+-- What another phone is called, kept with the copy so that every phone can say where an entry was added.
+namePhone:
+INSERT INTO sync_phone(id, name) VALUES ((SELECT phone_id FROM sync_clock), :name)
+ON CONFLICT(id) DO UPDATE SET name = excluded.name, deleted_at = NULL;
+
+-- This phone goes on under a new ID; entries that name the old one are still its own.
+takeOver:
+INSERT INTO sync_phone(id, taken_over_by) VALUES (:oldId, (SELECT phone_id FROM sync_clock))
+ON CONFLICT(id) DO UPDATE SET taken_over_by = excluded.taken_over_by;
+
+takeOverEarlier:
+UPDATE sync_phone SET taken_over_by = (SELECT phone_id FROM sync_clock) WHERE taken_over_by = :oldId;
+
+wipeOtherPhones:
+DELETE FROM sync_phone WHERE taken_over_by IS NULL OR taken_over_by <> (SELECT phone_id FROM sync_clock);
 
 -- The first Drive format (REQ-SYNC-1) brings its own change times.
 stampRecord:

@@ -33,6 +33,9 @@ interface SyncRowRepository {
 
     suspend fun phoneId(): String
 
+    /** What this phone is called on the others, when they ask where an entry was added (R17). */
+    suspend fun nameThisPhone(name: String)
+
     /** Where Drive's list of changes was read up to; null reads everything again. */
     suspend fun driveToken(): String?
 

@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sync.di
 
+import android.os.Build
 import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.feature.sync.AccountConversion
@@ -11,6 +12,7 @@ import com.arduia.expense.feature.sync.JvmSegmentCipher
 import com.arduia.expense.feature.sync.KeystoreLocalKeyStore
 import com.arduia.expense.feature.sync.KtorDriveRemoteDataSource
 import com.arduia.expense.feature.sync.LocalKeyStore
+import com.arduia.expense.feature.sync.PhoneName
 import com.arduia.expense.feature.sync.PinTryStore
 import com.arduia.expense.feature.sync.R
 import com.arduia.expense.feature.sync.RecordSettings
@@ -50,6 +52,7 @@ val syncPlatformModule =
         single<AutoSyncControl> { WorkManagerAutoSync(androidContext()) }
         single { HttpClient(OkHttp) }
         single<SegmentCipher> { JvmSegmentCipher() }
+        single { PhoneName { Build.MODEL.orEmpty() } }
         single { KeystoreLocalKeyStore(androidContext()) } binds arrayOf(LocalKeyStore::class, PinTryStore::class)
         single<DriveFolder> {
             val client: HttpClient = get()

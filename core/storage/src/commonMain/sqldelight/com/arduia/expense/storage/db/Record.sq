@@ -37,7 +37,7 @@ CREATE INDEX record_category_id_idx ON record(category_id);
 CREATE INDEX record_plan_id_idx ON record(plan_id);
 CREATE INDEX record_loan_id_idx ON record(loan_id);
 CREATE INDEX record_split_id_idx ON record(split_id);
-CREATE INDEX record_amount_cents_idx ON record(amount_cents, currency_code, type);
+CREATE INDEX record_amount_cents_idx ON record(amount_cents, currency_code, type, recorded_at);
 
 CREATE TRIGGER record_stamp_insert AFTER INSERT ON record
 WHEN new.changed_at = 0
@@ -312,6 +312,41 @@ INSERT OR IGNORE INTO split(id, changed_at) VALUES (?, -1);
 
 expectSettlement:
 INSERT OR IGNORE INTO settlement(id, person_id, changed_at) VALUES (?, 'me', -1);
+
+-- REQ-SYNC-3 R17: the same type, amount and currency within a day, from two phones, and not answered yet. The
+-- day itself is compared by the reader, who knows the time zone.
+selectLookalikes:
+SELECT a.id AS earlier_id, b.id AS later_id, pa.name AS earlier_phone, pb.name AS later_phone,
+    COALESCE(pa.taken_over_by, a.made_by) AS earlier_maker, COALESCE(pb.taken_over_by, b.made_by) AS later_maker
+FROM record a
+JOIN record b ON b.amount_cents = a.amount_cents AND b.currency_code = a.currency_code AND b.type = a.type
+    AND b.recorded_at >= a.recorded_at AND b.recorded_at < a.recorded_at + 90000000
+LEFT JOIN sync_phone pa ON pa.id = a.made_by
+LEFT JOIN sync_phone pb ON pb.id = b.made_by
+WHERE a.made_by <> '' AND b.made_by <> '' AND a.made_by <> b.made_by
+    AND a.deleted_at IS NULL AND a.changed_at > 0 AND b.deleted_at IS NULL AND b.changed_at > 0
+    AND (b.recorded_at > a.recorded_at OR b.id > a.id)
+    AND earlier_maker <> later_maker
+    AND NOT EXISTS (
+        SELECT 1 FROM duplicate_answer d
+        WHERE d.record_a = min(a.id, b.id) AND d.record_b = max(a.id, b.id) AND d.deleted_at IS NULL AND d.changed_at > 0
+    )
+ORDER BY a.recorded_at DESC, a.id, b.recorded_at, b.id;
+
+upsertAnswer:
+INSERT INTO duplicate_answer(id, record_a, record_b) VALUES (:id, :record_a, :record_b)
+ON CONFLICT(id) DO UPDATE SET deleted_at = NULL;
+
+-- An entry that stays takes over the plan of the one that goes, unless it has its own.
+joinPlan:
+UPDATE record SET plan_id = :planId, plan_only = :planOnly, paid_from_fund = :paidFromFund
+WHERE id = :id AND plan_id IS NULL;
+
+leavePlan:
+UPDATE record SET plan_id = NULL, plan_only = 0, paid_from_fund = 0 WHERE id = :id AND plan_id = :planId;
+
+isPaidFromFund:
+SELECT paid_from_fund FROM record WHERE id = ?;
 
 wipeAnswers:
 DELETE FROM duplicate_answer;

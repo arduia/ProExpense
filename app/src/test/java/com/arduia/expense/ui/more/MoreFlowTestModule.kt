@@ -22,6 +22,7 @@ import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.testing.FakeCalendarStartRepository
 import com.arduia.expense.testing.FakeDrivePin
+import com.arduia.expense.testing.FakeDuplicates
 import com.arduia.expense.testing.FakeGoogleProfile
 import com.arduia.expense.testing.fakeGoogleDrive
 import io.mockk.mockk
@@ -50,6 +51,7 @@ internal fun moreFlowTestModule(
     single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
     single { drive }
     single { FakeDrivePin().controller }
+    single { FakeDuplicates().controller }
     single<GoogleProfile> { google }
     single<com.arduia.expense.data.ConnectivityModeRepository> { fakeConnectivity }
     single {

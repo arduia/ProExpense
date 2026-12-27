@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
@@ -22,8 +23,15 @@ fun googleDriveRowValue(state: GoogleDriveUiState): String? =
 /** What waits for the user, under the More row's name. */
 @Composable
 fun googleDriveRowNotice(state: GoogleDriveUiState): String? {
-    val isPinNeeded = state is GoogleDriveUiState.SignedIn && state.records.line == DriveLine.PIN_NEEDED
-    return if (isPinNeeded) stringResource(R.string.drive_row_pin) else null
+    val signedIn = state as? GoogleDriveUiState.SignedIn ?: return null
+    return if (signedIn.records.line == DriveLine.PIN_NEEDED) stringResource(R.string.drive_row_pin) else null
+}
+
+/** What may be looked at some time, also under the name but quieter. */
+@Composable
+fun googleDriveRowDetail(state: GoogleDriveUiState): String? {
+    val count = (state as? GoogleDriveUiState.SignedIn)?.toCheck ?: 0
+    return if (count > 0) pluralStringResource(R.plurals.drive_row_check, count, count) else null
 }
 
 @Composable

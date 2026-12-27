@@ -91,6 +91,15 @@ UPDATE repeat_rule SET next_due_epoch_day = ? WHERE id = ?;
 stopRule:
 UPDATE repeat_rule SET is_active = 0 WHERE id = ?;
 
+selectActiveIdsForRecord:
+SELECT id FROM repeat_rule WHERE source_record_id = ? AND is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at > 0 ORDER BY id;
+
+moveRule:
+UPDATE repeat_rule SET source_record_id = :toRecord WHERE id = :id AND source_record_id = :fromRecord;
+
+startRule:
+UPDATE repeat_rule SET is_active = 1 WHERE id = ? AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at > 0;
+
 stopForRecord:
 UPDATE repeat_rule SET is_active = 0 WHERE source_record_id = ? AND is_active = 1;
 

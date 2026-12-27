@@ -92,6 +92,7 @@ enum class ProIconGlyph(
     ArrowOut(R.drawable.ic_arrow_out),
     Tag(R.drawable.ic_tag),
     Percent(R.drawable.ic_percent),
+    Copy(R.drawable.ic_copy),
 }
 
 private val categoryIconByCatalogueId: Map<String, ProIconGlyph> =

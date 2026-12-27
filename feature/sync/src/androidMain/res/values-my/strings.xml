@@ -125,4 +125,29 @@
     <string name="drive_update_once">တစ်ကြိမ်သာ ဖြစ်ပါသည်။ ဆက်သုံးနိုင်ပါသည်။</string>
     <string name="drive_line_damaged">မိတ္တူ၏ တစ်စိတ်တစ်ပိုင်းကို ဖတ်၍ မရပါ။ ဤဖုန်းရှိ မှတ်တမ်းများ လုံခြုံပါသည်။</string>
     <string name="drive_row_pin">မှတ်တမ်းများက သင့် Drive PIN ကို စောင့်နေသည်</string>
+    <string name="drive_section_check">စစ်ဆေးရန်</string>
+    <string name="drive_check_line">ဖုန်းနှစ်လုံးမှ တူညီသော ပမာဏနှင့် နေ့ရက်</string>
+    <string name="drive_check">စစ်ဆေးမည်</string>
+    <string name="same_title">တူညီသော အသုံးစရိတ်လား?</string>
+    <string name="same_count">%1$d ခုအနက် ၁</string>
+    <string name="same_stays">ဒါကို ထားမည်</string>
+    <string name="same_added_on">%1$s မှ ထည့်ထားသည်</string>
+    <string name="same_added_on_this">%1$s မှ ထည့်ထားသည် · ဤဖုန်း</string>
+    <string name="same_added_here">ဤဖုန်းမှ ထည့်ထားသည်</string>
+    <string name="same_added_elsewhere">အခြားဖုန်းမှ ထည့်ထားသည်</string>
+    <string name="same_note">“တစ်ခုထားမည်” က နောက်မှ ထည့်ထားသောတစ်ခုကို သင့်ဖုန်းအားလုံးမှ ဖယ်ပေးပါမည်။</string>
+    <string name="same_keep_both">နှစ်ခုလုံးထားမည်</string>
+    <string name="same_keep_one">တစ်ခုထားမည်</string>
+    <string name="same_removed">နောက်မှ ထည့်ထားသောတစ်ခုကို ဖယ်ပြီးပါပြီ</string>
+    <string name="same_undo">ပြန်ပြင်ရန်</string>
+    <string name="same_nothing">စစ်ဆေးရန် မရှိပါ</string>
+    <string name="same_nothing_line">တူညီပုံရသော အသုံးစရိတ်များကို ဤနေရာတွင် ပြပါမည်။</string>
+    <string name="same_failed">ဘာမှ မပြောင်းလဲပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="same_loading">နှစ်ခါ ထည့်ထားသော အသုံးစရိတ်များကို ရှာနေသည်</string>
+    <plurals name="drive_check_title">
+        <item quantity="other">အသုံးစရိတ် %1$d ခု နှစ်ခါ ထည့်ထားနိုင်သည်</item>
+    </plurals>
+    <plurals name="drive_row_check">
+        <item quantity="other">စစ်ဆေးရန် အသုံးစရိတ် %1$d ခု</item>
+    </plurals>
 </resources>

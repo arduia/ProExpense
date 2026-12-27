@@ -101,9 +101,12 @@ private fun ProExpenseDatabase.clearPayments() {
 // Clearing is for this phone only. It goes on as a new phone, so what it wrote to Drive before is not
 // rewritten without the cleared rows, and everything is read again if sync is turned on later.
 private fun ProExpenseDatabase.leaveDrive() {
+    val oldId = syncQueries.selectClock().executeAsOne().phone_id
     syncQueries.newIdentity()
     syncQueries.disownRows()
     syncQueries.wipeFiles()
     syncQueries.wipeUnknown()
-    syncQueries.wipePhones()
+    syncQueries.takeOver(oldId)
+    syncQueries.takeOverEarlier(oldId)
+    syncQueries.wipeOtherPhones()
 }

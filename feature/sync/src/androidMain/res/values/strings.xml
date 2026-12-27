@@ -125,4 +125,31 @@
     <string name="drive_update_once">This happens once. You can carry on.</string>
     <string name="drive_line_damaged">One part of the copy couldn’t be read. The records on this phone are safe.</string>
     <string name="drive_row_pin">Records are waiting for your Drive PIN</string>
+    <string name="drive_section_check">To check</string>
+    <string name="drive_check_line">Same amount and day, from two phones</string>
+    <string name="drive_check">Check</string>
+    <string name="same_title">Same expense?</string>
+    <string name="same_count">1 of %1$d</string>
+    <string name="same_stays">Stays with Keep one</string>
+    <string name="same_added_on">Added on %1$s</string>
+    <string name="same_added_on_this">Added on %1$s · this phone</string>
+    <string name="same_added_here">Added on this phone</string>
+    <string name="same_added_elsewhere">Added on another phone</string>
+    <string name="same_note">Keep one removes the later entry on all your phones.</string>
+    <string name="same_keep_both">Keep both</string>
+    <string name="same_keep_one">Keep one</string>
+    <string name="same_removed">Later entry removed</string>
+    <string name="same_undo">Undo</string>
+    <string name="same_nothing">Nothing to check</string>
+    <string name="same_nothing_line">Expenses that look the same will show here.</string>
+    <string name="same_failed">Nothing was changed. Try again.</string>
+    <string name="same_loading">Looking for expenses that are in twice</string>
+    <plurals name="drive_check_title">
+        <item quantity="one">1 expense may be in twice</item>
+        <item quantity="other">%1$d expenses may be in twice</item>
+    </plurals>
+    <plurals name="drive_row_check">
+        <item quantity="one">1 expense to check</item>
+        <item quantity="other">%1$d expenses to check</item>
+    </plurals>
 </resources>

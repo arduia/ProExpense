@@ -46,7 +46,7 @@ fun ProSwitchItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
-        glyph?.let { ItemTile(it) }
+        glyph?.let { ProGlyphTile(it) }
         Column(Modifier.weight(1f)) {
             Text(title, style = ProExpenseTheme.typography.bodySemiBold, color = colors.onSurface)
             Text(subtitle, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
@@ -83,7 +83,7 @@ fun ProActionItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
-        ItemTile(glyph)
+        ProGlyphTile(glyph)
         Column(Modifier.weight(1f)) {
             Text(title, style = ProExpenseTheme.typography.bodySemiBold, color = colors.onSurface)
             Text(subtitle, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
@@ -102,8 +102,9 @@ fun ProItemDivider() {
     )
 }
 
+/** The tinted square with an icon that starts a row in a card. */
 @Composable
-private fun ItemTile(glyph: ProIconGlyph) {
+fun ProGlyphTile(glyph: ProIconGlyph) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     Box(

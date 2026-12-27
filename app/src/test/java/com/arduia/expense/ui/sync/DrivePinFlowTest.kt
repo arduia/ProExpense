@@ -26,6 +26,7 @@ import com.arduia.expense.feature.sync.RestoreProgress
 import com.arduia.expense.feature.sync.ui.GoogleDriveFlow
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.FakeDrivePin
+import com.arduia.expense.testing.FakeDuplicates
 import com.arduia.expense.testing.fakeGoogleDrive
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -69,7 +70,13 @@ class DrivePinFlowTest {
         pin.lock.value = (state as GoogleDriveUiState.SignedIn).lock
         rule.setContent {
             ProExpenseTheme {
-                GoogleDriveFlow({ backs++ }, controller = fakeGoogleDrive(shown), pin = pin.controller, confirm = { asked += it })
+                GoogleDriveFlow(
+                    onBack = { backs++ },
+                    controller = fakeGoogleDrive(shown),
+                    pin = pin.controller,
+                    duplicates = FakeDuplicates().controller,
+                    confirm = { asked += it },
+                )
             }
         }
     }

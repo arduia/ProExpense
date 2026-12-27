@@ -7,6 +7,7 @@ import com.arduia.expense.data.ClearDataRepository
 import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.CurrencySettingsRepository
 import com.arduia.expense.data.DefaultCategoryRepository
+import com.arduia.expense.data.DuplicateCheckRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.ImportExportRepository
@@ -48,6 +49,7 @@ import com.arduia.expense.storage.repository.KeyValueConnectivityModeRepository
 import com.arduia.expense.storage.repository.KeyValueSyncStatusRepository
 import com.arduia.expense.storage.repository.SqlDelightCategoryRepository
 import com.arduia.expense.storage.repository.SqlDelightClearDataRepository
+import com.arduia.expense.storage.repository.SqlDelightDuplicateCheckRepository
 import com.arduia.expense.storage.repository.SqlDelightFinanceRecordRepository
 import com.arduia.expense.storage.repository.SqlDelightFriendRepository
 import com.arduia.expense.storage.repository.SqlDelightImportExportRepository
@@ -102,6 +104,7 @@ class ProExpenseStorage internal constructor(
     val personAliasRepository: PersonAliasRepository,
     val syncDataRepository: SyncDataRepository,
     val syncRowRepository: SyncRowRepository,
+    val duplicateCheckRepository: DuplicateCheckRepository,
     val syncStatusRepository: SyncStatusRepository,
     val friendRepository: FriendRepository,
     val connectivityModeRepository: ConnectivityModeRepository,
@@ -227,6 +230,7 @@ class ProExpenseStorage internal constructor(
                         dispatcher = dispatcher,
                     ),
                 syncRowRepository = SqlDelightSyncRowRepository(driver, database, dispatcher),
+                duplicateCheckRepository = SqlDelightDuplicateCheckRepository(database, dispatcher),
                 syncStatusRepository = KeyValueSyncStatusRepository(keyValueStore),
                 friendRepository = friendRepository,
                 connectivityModeRepository = KeyValueConnectivityModeRepository(keyValueStore),

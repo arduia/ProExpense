@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.sync.DriveDeclined
 import com.arduia.expense.feature.sync.DrivePinController
 import com.arduia.expense.feature.sync.DrivePinDone
+import com.arduia.expense.feature.sync.DuplicateController
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.R
@@ -40,6 +41,7 @@ fun GoogleDriveFlow(
     modifier: Modifier = Modifier,
     controller: GoogleDriveController = koinInject(),
     pin: DrivePinController = koinInject(),
+    duplicates: DuplicateController = koinInject(),
     /** Asks for the app's own PIN first when there is one, then goes on. */
     confirm: (then: () -> Unit) -> Unit = { it() },
 ) {
@@ -51,6 +53,7 @@ fun GoogleDriveFlow(
     var isRemoving by rememberSaveable { mutableStateOf(false) }
     var hasTried by rememberSaveable { mutableStateOf(false) }
     var isManagingPin by rememberSaveable { mutableStateOf(false) }
+    var isChecking by rememberSaveable { mutableStateOf(false) }
     val lock = (state as? GoogleDriveUiState.SignedIn)?.lock
     val isSignedIn = state is GoogleDriveUiState.SignedIn
 
@@ -58,45 +61,48 @@ fun GoogleDriveFlow(
         controller.declined.collect { toast = driveDeclinedToast(context, it) }
     }
 
-    DrivePinHost(controller = pin, modifier = modifier) {
-        GoogleDriveScreen(
-            // An answer to a try made elsewhere or earlier is not shown here.
-            state = if (hasTried) state else state.withoutProblem(),
-            choice = DriveChoice(keepProfile, keepRecords),
-            actions =
-                GoogleDriveActions(
-                    onBack = onBack,
-                    onProfile = { if (isSignedIn) controller.setProfile(it) else keepProfile = it },
-                    onRecords = { if (isSignedIn) controller.setRecords(it) else keepRecords = it },
-                    onSignIn = {
-                        hasTried = true
-                        controller.signIn(keepProfile, keepRecords)
-                    },
-                    onSyncNow = controller::syncNow,
-                    onAllowAccess = controller::allowAccess,
-                    onAuto = controller::setAuto,
-                    onWifiOnly = controller::setWifiOnly,
-                    onRemove = { isRemoving = true },
-                    onPin = { if (lock?.hasPin == true) confirm { isManagingPin = true } else pin.startSetup() },
-                    onEnterPin = pin::startEntry,
-                ),
-        )
-        RemoveAccountDialog(
-            visible = isRemoving && isSignedIn,
-            onConfirm = {
-                isRemoving = false
-                hasTried = false
-                controller.remove()
-            },
-            onDismiss = { isRemoving = false },
-        )
-        ManagePin(
-            isOpen = isManagingPin && lock?.hasPin == true,
-            hint = lock?.hint,
-            pin = pin,
-            onClose = { isManagingPin = false },
-        )
-        ProToastHost(toast = toast, onDismiss = { toast = null })
+    DuplicateHost(isOpen = isChecking && isSignedIn, controller = duplicates, onClose = { isChecking = false }, modifier = modifier) {
+        DrivePinHost(controller = pin) {
+            GoogleDriveScreen(
+                // An answer to a try made elsewhere or earlier is not shown here.
+                state = if (hasTried) state else state.withoutProblem(),
+                choice = DriveChoice(keepProfile, keepRecords),
+                actions =
+                    GoogleDriveActions(
+                        onBack = onBack,
+                        onProfile = { if (isSignedIn) controller.setProfile(it) else keepProfile = it },
+                        onRecords = { if (isSignedIn) controller.setRecords(it) else keepRecords = it },
+                        onSignIn = {
+                            hasTried = true
+                            controller.signIn(keepProfile, keepRecords)
+                        },
+                        onSyncNow = controller::syncNow,
+                        onAllowAccess = controller::allowAccess,
+                        onAuto = controller::setAuto,
+                        onWifiOnly = controller::setWifiOnly,
+                        onRemove = { isRemoving = true },
+                        onPin = { if (lock?.hasPin == true) confirm { isManagingPin = true } else pin.startSetup() },
+                        onEnterPin = pin::startEntry,
+                        onCheck = { isChecking = true },
+                    ),
+            )
+            RemoveAccountDialog(
+                visible = isRemoving && isSignedIn,
+                onConfirm = {
+                    isRemoving = false
+                    hasTried = false
+                    controller.remove()
+                },
+                onDismiss = { isRemoving = false },
+            )
+            ManagePin(
+                isOpen = isManagingPin && lock?.hasPin == true,
+                hint = lock?.hint,
+                pin = pin,
+                onClose = { isManagingPin = false },
+            )
+            ProToastHost(toast = toast, onDismiss = { toast = null })
+        }
     }
 }
 

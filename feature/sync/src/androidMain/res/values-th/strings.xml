@@ -125,4 +125,29 @@
     <string name="drive_update_once">เกิดขึ้นครั้งเดียว คุณใช้งานต่อได้</string>
     <string name="drive_line_damaged">อ่านสำเนาบางส่วนไม่ได้ บันทึกในเครื่องนี้ปลอดภัย</string>
     <string name="drive_row_pin">บันทึกกำลังรอ PIN ของ Drive</string>
+    <string name="drive_section_check">รอตรวจสอบ</string>
+    <string name="drive_check_line">จำนวนเงินและวันเดียวกัน จากโทรศัพท์สองเครื่อง</string>
+    <string name="drive_check">ตรวจสอบ</string>
+    <string name="same_title">รายการเดียวกันไหม?</string>
+    <string name="same_count">1 จาก %1$d</string>
+    <string name="same_stays">รายการที่จะเก็บไว้</string>
+    <string name="same_added_on">เพิ่มจาก %1$s</string>
+    <string name="same_added_on_this">เพิ่มจาก %1$s · เครื่องนี้</string>
+    <string name="same_added_here">เพิ่มจากเครื่องนี้</string>
+    <string name="same_added_elsewhere">เพิ่มจากโทรศัพท์เครื่องอื่น</string>
+    <string name="same_note">“เก็บหนึ่งรายการ” จะนำรายการที่เพิ่มทีหลังออกจากโทรศัพท์ทุกเครื่องของคุณ</string>
+    <string name="same_keep_both">เก็บทั้งสอง</string>
+    <string name="same_keep_one">เก็บหนึ่งรายการ</string>
+    <string name="same_removed">นำรายการที่เพิ่มทีหลังออกแล้ว</string>
+    <string name="same_undo">เลิกทำ</string>
+    <string name="same_nothing">ไม่มีอะไรต้องตรวจสอบ</string>
+    <string name="same_nothing_line">รายการที่ดูเหมือนกันจะแสดงที่นี่</string>
+    <string name="same_failed">ยังไม่มีอะไรเปลี่ยนแปลง ลองอีกครั้ง</string>
+    <string name="same_loading">กำลังหารายการที่ซ้ำกัน</string>
+    <plurals name="drive_check_title">
+        <item quantity="other">มี %1$d รายการที่อาจซ้ำกัน</item>
+    </plurals>
+    <plurals name="drive_row_check">
+        <item quantity="other">มี %1$d รายการให้ตรวจสอบ</item>
+    </plurals>
 </resources>

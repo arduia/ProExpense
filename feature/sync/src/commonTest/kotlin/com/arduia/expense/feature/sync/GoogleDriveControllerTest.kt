@@ -39,6 +39,7 @@ class GoogleDriveControllerTest {
     private val drive = FakeDrive()
     private val rows = FakeRows().apply { add("2026-12", "lunch") }
     private val keys = FakeLocalKeys()
+    private val toCheck = MutableStateFlow(0)
     private val parts = fakeParts(rows, local = keys)
     private val status = FakeStatus()
     private val auto = CountingControl()
@@ -74,7 +75,7 @@ class GoogleDriveControllerTest {
             )
         val remote = { RenewingDriveRemote(connection) { drive } }
         val engine = SyncEngine(remote, parts, status, connection::recordsOn, connectivity) { 42L }
-        val controller = GoogleDriveController(scope, connection, profile, RecordSync(engine, status, auto, parts), connectivity)
+        val controller = GoogleDriveController(scope, connection, profile, RecordSync(engine, status, auto, parts, toCheck), connectivity)
         scope.launch { controller.state.toList(seen) }
         scope.launch { controller.declined.toList(declined) }
         return controller
@@ -99,6 +100,21 @@ class GoogleDriveControllerTest {
             assertEquals(GoogleDriveUiState.Loading, seen.first())
             assertEquals(2, seen.size)
             assertTrue(signedIn.single().profile.on && signedIn.single().records.on)
+        }
+
+    // REQ-SYNC-3 R17
+    @Test
+    fun whatIsLeftToCheck_isShownOnlyWhileSignedIn() =
+        test {
+            toCheck.value = 2
+            val controller = controller()
+            assertIs<GoogleDriveUiState.SignedOut>(controller.state.value)
+            assertEquals(0, toCheck.subscriptionCount.value)
+            controller.signIn(keepProfile = false, keepRecords = true)
+            settle()
+            assertEquals(2, controller.now.toCheck)
+            toCheck.value = 0
+            assertEquals(0, controller.now.toCheck)
         }
 
     // C12

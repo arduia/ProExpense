@@ -54,6 +54,7 @@ import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.feature.onboarding.ui.rememberGoogleProfileUi
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.GoogleDriveUiState
+import com.arduia.expense.feature.sync.ui.googleDriveRowDetail
 import com.arduia.expense.feature.sync.ui.googleDriveRowNotice
 import com.arduia.expense.feature.sync.ui.googleDriveRowValue
 import com.arduia.expense.ui.FeatureUiRegistry
@@ -220,6 +221,7 @@ fun MoreFlow(
     val dataSecurityRowValue =
         dataSecurityModeLabel?.let { if (offline) dataSecurityOfflineFormat.format(it) else it }
     val syncRowValue = googleDriveRowValue(drive)
+    val syncRowDetail = googleDriveRowDetail(drive)
     val syncRowNotice = googleDriveRowNotice(drive)
     val hasGoogleDrive = drive != GoogleDriveUiState.Unavailable
     // Mirrors the stored choice synchronously: setEnabled persists in a coroutine that can land after ON_RESUME.
@@ -412,7 +414,7 @@ fun MoreFlow(
                                             ),
                                     )
                                 "language" -> setting.copy(value = AppLanguage.fromTag(languageTag).displayName)
-                                "sync" -> setting.copy(value = syncRowValue, notice = syncRowNotice)
+                                "sync" -> setting.copy(value = syncRowValue, detail = syncRowDetail, notice = syncRowNotice)
                                 "dataSecurity" ->
                                     setting.copy(label = dataSecurityRowLabel, value = dataSecurityRowValue)
                                 "notifications" -> setting.copy(toggleOn = notificationsOn)

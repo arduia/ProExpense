@@ -14,7 +14,13 @@ class SyncParts(
     val keys: SyncKeyStore,
     val cipher: SegmentCipher,
     val legacy: LegacyDriveImport,
+    val phoneName: PhoneName,
 )
+
+/** What this phone is called; it only goes to Drive, encrypted with the records. */
+fun interface PhoneName {
+    fun get(): String
+}
 
 /** Months of a copy that is being brought to this phone for the first time (REQ-SYNC-3 R8). Newest first. */
 data class RestoreProgress(
@@ -41,6 +47,7 @@ internal class SyncRun(
     private val keys = parts.keys
     private val legacy = parts.legacy
     private val cipher = parts.cipher
+    private val phoneName = parts.phoneName
     private val codec = SegmentCodec(parts.cipher)
 
     private class Folder(
@@ -66,6 +73,12 @@ internal class SyncRun(
         if (isUpdating) onPhase(SyncPhase.Running(updatePercent = 0))
         val imported = if (isUpdating) legacy.run(drive, folder.old) else null
         val received = read(folder, key)
+        phoneName
+            .get()
+            .trim()
+            .take(MAX_PHONE_NAME)
+            .takeIf { it.isNotEmpty() }
+            ?.let { rows.nameThisPhone(it) }
         rows.settle()
         val changes = send(key) { if (isUpdating) onPhase(SyncPhase.Running(updatePercent = it)) }
 
@@ -263,6 +276,7 @@ internal class SyncRun(
         private const val NO_VERSION = 0
         private const val NAME_BYTES = 16
         private const val PERCENT = 100
+        private const val MAX_PHONE_NAME = 40
         private val VERSION_PATTERN = Regex("\"version\"\\s*:\\s*(\\d+)")
 
         /** Bad request, not found, gone. */

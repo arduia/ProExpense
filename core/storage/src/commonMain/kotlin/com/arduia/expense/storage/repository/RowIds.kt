@@ -34,6 +34,11 @@ internal object RowIds {
         personB: String,
     ) = of("person_distinct", minOf(personA, personB), maxOf(personA, personB))
 
+    fun duplicateAnswer(
+        recordA: String,
+        recordB: String,
+    ) = of("duplicate_answer", minOf(recordA, recordB), maxOf(recordA, recordB))
+
     /** Somebody known only by name before version 7. */
     fun personNamed(key: String) = of("person", key)
 

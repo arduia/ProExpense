@@ -364,6 +364,12 @@ UPDATE plan_item SET category_id = NULL WHERE category_id = ? AND plan_item.dele
 releaseItemLinks:
 UPDATE plan_item SET record_id = NULL WHERE record_id = ?;
 
+selectItemsBoughtWith:
+SELECT id FROM plan_item WHERE record_id = ? AND plan_item.deleted_at IS NULL AND plan_item.changed_at > 0 ORDER BY id;
+
+moveItemLink:
+UPDATE plan_item SET record_id = :toRecord WHERE id = :id AND plan_item.deleted_at IS NULL AND plan_item.changed_at > 0;
+
 releaseItemLinksOutsidePlan:
 UPDATE plan_item SET record_id = NULL WHERE record_id = ? AND plan_id <> ?;
 

@@ -24,6 +24,7 @@ import com.arduia.expense.feature.sync.profile.ProfileFile
 import com.arduia.expense.feature.sync.profile.driveConnection
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -63,7 +64,7 @@ class GoogleSetupTest {
         val parts = fakeParts(rows = FakeRows())
         val remote = { RenewingDriveRemote(connection) { drive } }
         val engine = SyncEngine(remote, parts, status, connection::recordsOn, connectivity) { 42L }
-        val records = RecordSync(engine, status, CountingControl(), parts)
+        val records = RecordSync(engine, status, CountingControl(), parts, flowOf(0))
         val controller = GoogleDriveController(scope, connection, profile, records, connectivity)
         return GoogleSetup(scope, profile, controller).also { scope.launch { it.state.toList(seen) } }
     }

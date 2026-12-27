@@ -28,6 +28,7 @@ import com.arduia.expense.feature.sync.ui.GoogleDriveActions
 import com.arduia.expense.feature.sync.ui.GoogleDriveScreen
 import com.arduia.expense.feature.sync.ui.RemoveAccountDialog
 import com.arduia.expense.feature.sync.ui.driveDeclinedToast
+import com.arduia.expense.feature.sync.ui.googleDriveRowDetail
 import com.arduia.expense.feature.sync.ui.googleDriveRowNotice
 import com.arduia.expense.feature.sync.ui.googleDriveRowValue
 import com.arduia.expense.testing.ScreenshotTests
@@ -155,6 +156,7 @@ class GoogleDriveScreenshotTest {
                     both(DriveLine.REFUSED),
                     on.copy(profile = off, records = off),
                     needsPin,
+                    on.copy(toCheck = 1),
                 ).forEach {
                     val value = googleDriveRowValue(it)
                     val row =
@@ -163,6 +165,7 @@ class GoogleDriveScreenshotTest {
                             icon = ProIconGlyph.Note,
                             label = "Google Drive",
                             value = value,
+                            detail = googleDriveRowDetail(it),
                             notice = googleDriveRowNotice(it),
                         )
                     MoreSettingRow(row, onClick = {}, onToggle = {})
@@ -319,6 +322,16 @@ class GoogleDriveScreenshotTest {
 
     @Test
     fun damaged_dark() = show(on.copy(damagedFiles = 1), dark = true)
+
+    @Test
+    fun toCheck() = show(on.copy(toCheck = 1))
+
+    @Test
+    fun toCheck_dark() = show(on.copy(toCheck = 1), dark = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun stress_toCheck_compact_font130() = show(on.copy(toCheck = 12), fontScale = 1.3f)
 
     @Test
     fun paused() = show(both(DriveLine.PAUSED).copy(offline = true))

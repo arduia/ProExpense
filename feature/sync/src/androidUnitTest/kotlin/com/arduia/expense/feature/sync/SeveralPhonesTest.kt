@@ -2,9 +2,12 @@ package com.arduia.expense.feature.sync
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.arduia.expense.data.Result
 import com.arduia.expense.storage.db.ProExpenseDatabase
+import com.arduia.expense.storage.repository.SqlDelightDuplicateCheckRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncRowRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -19,17 +22,20 @@ private const val NOW = 1_796_500_000_000L
 private class Phone(
     drive: FakeDrive,
     local: FakeLocalKeys = FakeLocalKeys(),
+    name: String = "Pixel 9",
 ) {
     val driver =
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also {
             ProExpenseDatabase.Schema.create(it)
             it.execute(null, "PRAGMA foreign_keys = ON", 0)
         }
-    private val rows = SqlDelightSyncRowRepository(driver, ProExpenseDatabase(driver), Dispatchers.Unconfined)
+    private val database = ProExpenseDatabase(driver)
+    private val rows = SqlDelightSyncRowRepository(driver, database, Dispatchers.Unconfined)
+    val duplicates = SqlDelightDuplicateCheckRepository(database, Dispatchers.Unconfined)
     val engine =
         SyncEngine(
             { drive },
-            fakeParts(rows, local = local, cipher = JvmSegmentCipher()),
+            fakeParts(rows, local = local, cipher = JvmSegmentCipher(), phoneName = name),
             FakeStatus(),
             { true },
             FakeConnectivity(),
@@ -67,6 +73,42 @@ private class Phone(
 /** REQ-SYNC-3 R1, R2, R9, R30 with everything real but Drive itself. */
 class SeveralPhonesTest {
     private val drive = FakeDrive()
+
+    // R17: C19, C20
+    @Test
+    fun oneLunchTypedOnTwoPhones_isAskedOnBoth_andOneAnswerHoldsForBoth() =
+        runTest {
+            val mine = Phone(drive)
+            val yours = Phone(drive, name = "Galaxy A54")
+            // The same hash of the ID stands for the same amount in this test's expenses.
+            mine.expense("Aa", at = NOW)
+            yours.expense("BB", at = NOW + 60_000)
+            repeat(2) { listOf(mine, yours).forEach { it.sync() } }
+
+            val asked =
+                listOf(mine, yours).map {
+                    it.duplicates
+                        .observePairs()
+                        .first()
+                        .single()
+                }
+            assertEquals(1, asked.map { it.id }.toSet().size)
+            assertEquals(listOf("Pixel 9", "Galaxy A54"), asked[0].let { listOf(it.earlier.phoneName, it.later.phoneName) })
+            assertEquals(listOf(true, false), asked.map { it.earlier.isThisPhone })
+
+            assertIs<Result.Success<*>>(yours.duplicates.keepOne(asked[1]))
+            listOf(yours, mine).forEach { it.sync() }
+            assertEquals(yours.content(), mine.content())
+            assertTrue("BB" !in mine.content() && "Aa" in mine.content())
+            listOf(mine, yours).forEach {
+                assertTrue(
+                    it.duplicates
+                        .observePairs()
+                        .first()
+                        .isEmpty(),
+                )
+            }
+        }
 
     private fun Random.id() = buildString { repeat(32) { append("0123456789abcdef"[nextInt(16)]) } }
 

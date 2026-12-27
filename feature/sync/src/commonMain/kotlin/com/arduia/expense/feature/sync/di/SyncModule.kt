@@ -1,10 +1,12 @@
 package com.arduia.expense.feature.sync.di
 
 import com.arduia.expense.data.CloudRecords
+import com.arduia.expense.data.DuplicateCheckRepository
 import com.arduia.expense.feature.sync.AutoSyncCoordinator
 import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DrivePin
 import com.arduia.expense.feature.sync.DrivePinController
+import com.arduia.expense.feature.sync.DuplicateController
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.LegacyDriveImport
 import com.arduia.expense.feature.sync.RecordSync
@@ -16,13 +18,14 @@ import com.arduia.expense.shared.currentEpochMillis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.map
 import org.koin.dsl.module
 
 /** [DriveConnection] and Google itself are bound in the androidMain-only `syncPlatformModule`. */
 val syncModule =
     module {
         single { SyncKeyStore(local = get(), cipher = get(), accountId = { get<DriveConnection>().account?.id }) }
-        single { SyncParts(rows = get(), keys = get(), cipher = get(), legacy = LegacyDriveImport(data = get())) }
+        single { SyncParts(rows = get(), keys = get(), cipher = get(), legacy = LegacyDriveImport(data = get()), phoneName = get()) }
         single {
             SyncEngine(
                 remote = { RenewingDriveRemote(connection = get(), folder = get()) },
@@ -50,7 +53,14 @@ val syncModule =
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
                 connection = get(),
                 profile = get(),
-                records = RecordSync(engine = get(), status = get(), auto = get(), parts = get()),
+                records =
+                    RecordSync(
+                        engine = get(),
+                        status = get(),
+                        auto = get(),
+                        parts = get(),
+                        toCheck = get<DuplicateCheckRepository>().observePairs().map { it.size },
+                    ),
                 connectivity = get(),
             )
         }
@@ -68,6 +78,13 @@ val syncModule =
                     ),
                 keys = get(),
                 onOpen = drive::syncNow,
+            )
+        }
+        single {
+            DuplicateController(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                duplicates = get(),
+                categories = get(),
             )
         }
         single<CloudRecords> { get<GoogleDriveController>() }

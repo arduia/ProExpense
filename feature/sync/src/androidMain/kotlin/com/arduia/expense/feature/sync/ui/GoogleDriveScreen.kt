@@ -60,6 +60,7 @@ class GoogleDriveActions(
     /** Add, or change, the Drive PIN. */
     val onPin: () -> Unit = {},
     val onEnterPin: () -> Unit = {},
+    val onCheck: () -> Unit = {},
 )
 
 /** What to keep, as chosen before the first sign-in; both by default (REQ-SYNC-2 R3). */
@@ -195,6 +196,9 @@ private fun SignedInBody(
                 onPin = actions.onPin,
             )
         }
+        if (state.toCheck > 0) {
+            Section(R.string.drive_section_check) { ToCheckCard(state.toCheck, actions.onCheck) }
+        }
         if (state.hasRecordSettings) {
             Section(R.string.drive_section_records) {
                 RecordSettingsCard(state.autoEnabled, state.wifiOnly, actions.onAuto, actions.onWifiOnly)
@@ -325,6 +329,8 @@ private class DrivePreviewStates : PreviewParameterProvider<GoogleDriveUiState> 
             ),
             on.copy(records = DriveItem(true, DriveLine.WORKING), updatePercent = 60, lock = null),
             on.copy(damagedFiles = 1),
+            on.copy(toCheck = 1),
+            on.copy(toCheck = 3),
         )
 }
 

@@ -6,9 +6,11 @@ import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.feature.sync.profile.DriveAccessResult
 import com.arduia.expense.feature.sync.profile.ProfileCopy
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -16,7 +18,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -31,6 +37,8 @@ class RecordSync(
     val status: SyncStatusRepository,
     val auto: AutoSyncControl,
     val parts: SyncParts,
+    /** How many pairs of entries wait for an answer (REQ-SYNC-3 R17). */
+    val toCheck: Flow<Int>,
 )
 
 /**
@@ -45,14 +53,23 @@ class GoogleDriveController(
     connectivity: ConnectivityModeRepository,
 ) : CloudRecords {
     private val steps = MutableStateFlow(DriveSteps())
+
+    /** Looked for only while signed in: without an account there is no second phone. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val toCheck =
+        connection.state
+            .map { it is DriveConnectionState.SignedIn }
+            .distinctUntilChanged()
+            .flatMapLatest { if (it) records.toCheck else flowOf(0) }
     private val sync =
         combine(
             records.status.status,
             records.engine.phase,
             connectivity.offline,
             records.parts.keys.lock,
-        ) { status, phase, offline, lock ->
-            SyncNow(status, phase as? SyncPhase.Running, offline, lock)
+            toCheck,
+        ) { status, phase, offline, lock, toCheck ->
+            SyncNow(status, phase as? SyncPhase.Running, offline, lock, toCheck)
         }.onStart { records.parts.keys.current() }
 
     val state: StateFlow<GoogleDriveUiState> =
