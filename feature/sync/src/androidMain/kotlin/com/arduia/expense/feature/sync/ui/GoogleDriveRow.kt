@@ -19,8 +19,15 @@ fun googleDriveRowValue(state: GoogleDriveUiState): String? =
         is GoogleDriveUiState.SignedIn -> signedInRowValue(state)
     }
 
+/** What waits for the user, under the More row's name. */
 @Composable
-private fun signedInRowValue(state: GoogleDriveUiState.SignedIn): String {
+fun googleDriveRowNotice(state: GoogleDriveUiState): String? {
+    val isPinNeeded = state is GoogleDriveUiState.SignedIn && state.records.line == DriveLine.PIN_NEEDED
+    return if (isPinNeeded) stringResource(R.string.drive_row_pin) else null
+}
+
+@Composable
+private fun signedInRowValue(state: GoogleDriveUiState.SignedIn): String? {
     val line = if (state.records.on) state.records.line else state.profile.line
     val lastSync = state.lastSync
     return when {
@@ -31,6 +38,7 @@ private fun signedInRowValue(state: GoogleDriveUiState.SignedIn): String {
         line == DriveLine.DONE && !state.records.on -> stringResource(R.string.drive_row_profile_only)
         line == DriveLine.DONE && lastSync != null ->
             stringResource(R.string.drive_line_synced, shortSyncTime(LocalContext.current, lastSync.atEpochMillis))
+        line == DriveLine.PIN_NEEDED -> null
         else -> stringResource(R.string.drive_row_not_synced)
     }
 }

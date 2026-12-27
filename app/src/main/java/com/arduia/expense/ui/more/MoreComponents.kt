@@ -190,9 +190,12 @@ fun MoreFeatureRow(
 }
 
 @Composable
-private fun RowDetail(text: String?) {
+private fun RowDetail(
+    text: String?,
+    ink: Color = ProExpenseTheme.colors.onSurfaceMuted,
+) {
     if (text != null) {
-        Text(text = text, style = ProExpenseTheme.typography.caption, color = ProExpenseTheme.colors.onSurfaceMuted)
+        Text(text = text, style = ProExpenseTheme.typography.caption, color = ink)
     }
 }
 
@@ -260,6 +263,7 @@ fun MoreSettingRow(
                 overflow = TextOverflow.Ellipsis,
             )
             RowDetail(setting.detail)
+            RowDetail(setting.notice, colors.warning)
             if (stackValue && setting.value != null) {
                 Text(
                     text = setting.value,

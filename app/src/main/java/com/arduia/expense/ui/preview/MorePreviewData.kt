@@ -26,6 +26,8 @@ data class MoreSettingRowUi(
     val enabled: Boolean = true,
     /** A second, muted line under the label. */
     val detail: String? = null,
+    /** Something that waits for the user, in amber under the label. */
+    val notice: String? = null,
 )
 
 const val WEEK_START_ROW_ID = "weekStart"

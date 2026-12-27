@@ -17,10 +17,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.sync.DriveDeclined
+import com.arduia.expense.feature.sync.DrivePinController
+import com.arduia.expense.feature.sync.DrivePinDone
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.R
 import com.arduia.expense.ui.design.ProAlertDialog
+import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProToastData
@@ -36,6 +39,9 @@ fun GoogleDriveFlow(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     controller: GoogleDriveController = koinInject(),
+    pin: DrivePinController = koinInject(),
+    /** Asks for the app's own PIN first when there is one, then goes on. */
+    confirm: (then: () -> Unit) -> Unit = { it() },
 ) {
     val state by controller.state.collectAsState()
     val context = LocalContext.current
@@ -44,13 +50,15 @@ fun GoogleDriveFlow(
     var keepRecords by rememberSaveable { mutableStateOf(true) }
     var isRemoving by rememberSaveable { mutableStateOf(false) }
     var hasTried by rememberSaveable { mutableStateOf(false) }
+    var isManagingPin by rememberSaveable { mutableStateOf(false) }
+    val lock = (state as? GoogleDriveUiState.SignedIn)?.lock
     val isSignedIn = state is GoogleDriveUiState.SignedIn
 
     LaunchedEffect(controller) {
         controller.declined.collect { toast = driveDeclinedToast(context, it) }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    DrivePinHost(controller = pin, modifier = modifier) {
         GoogleDriveScreen(
             // An answer to a try made elsewhere or earlier is not shown here.
             state = if (hasTried) state else state.withoutProblem(),
@@ -69,6 +77,8 @@ fun GoogleDriveFlow(
                     onAuto = controller::setAuto,
                     onWifiOnly = controller::setWifiOnly,
                     onRemove = { isRemoving = true },
+                    onPin = { if (lock?.hasPin == true) confirm { isManagingPin = true } else pin.startSetup() },
+                    onEnterPin = pin::startEntry,
                 ),
         )
         RemoveAccountDialog(
@@ -80,8 +90,55 @@ fun GoogleDriveFlow(
             },
             onDismiss = { isRemoving = false },
         )
+        ManagePin(
+            isOpen = isManagingPin && lock?.hasPin == true,
+            hint = lock?.hint,
+            pin = pin,
+            onClose = { isManagingPin = false },
+        )
         ProToastHost(toast = toast, onDismiss = { toast = null })
     }
+}
+
+/** The sheet for a PIN that is on, and the question before it is turned off. */
+@Composable
+private fun ManagePin(
+    isOpen: Boolean,
+    hint: String?,
+    pin: DrivePinController,
+    onClose: () -> Unit,
+) {
+    val answer by pin.answer.collectAsState()
+    var isTurningOff by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(pin) {
+        pin.done.collect { if (it == DrivePinDone.OFF) isTurningOff = false }
+    }
+    ProBottomSheetHost(visible = isOpen, title = stringResource(R.string.drive_pin_title), onClose = onClose) {
+        DrivePinSheetContent(
+            hint = hint,
+            onChangePin = {
+                onClose()
+                pin.startSetup()
+            },
+            onChangeHint = {
+                onClose()
+                pin.startSetup(isHintOnly = true)
+            },
+            onTurnOff = {
+                onClose()
+                isTurningOff = true
+            },
+        )
+    }
+    DrivePinOffDialog(
+        visible = isTurningOff,
+        answer = answer,
+        onConfirm = pin::turnOff,
+        onDismiss = {
+            isTurningOff = false
+            pin.leaveQuestion()
+        },
+    )
 }
 
 private fun GoogleDriveUiState.withoutProblem(): GoogleDriveUiState =

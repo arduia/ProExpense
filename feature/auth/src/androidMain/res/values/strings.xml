@@ -65,4 +65,5 @@
     <string name="pin_change_verify_helper">Enter your current PIN to change it</string>
     <string name="pin_change_new_heading">Choose a new 6-digit PIN</string>
     <string name="pin_change_success">PIN changed</string>
+    <string name="pin_drive_verify_helper">Enter your app PIN to change the Drive PIN</string>
 </resources>

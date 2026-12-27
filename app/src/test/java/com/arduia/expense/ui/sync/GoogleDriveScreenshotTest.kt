@@ -21,11 +21,14 @@ import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.LastSync
+import com.arduia.expense.feature.sync.LockInfo
+import com.arduia.expense.feature.sync.RestoreProgress
 import com.arduia.expense.feature.sync.ui.DriveChoice
 import com.arduia.expense.feature.sync.ui.GoogleDriveActions
 import com.arduia.expense.feature.sync.ui.GoogleDriveScreen
 import com.arduia.expense.feature.sync.ui.RemoveAccountDialog
 import com.arduia.expense.feature.sync.ui.driveDeclinedToast
+import com.arduia.expense.feature.sync.ui.googleDriveRowNotice
 import com.arduia.expense.feature.sync.ui.googleDriveRowValue
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
@@ -77,7 +80,19 @@ class GoogleDriveScreenshotTest {
             records = item(DriveLine.DONE),
             lastSync = synced,
             autoEnabled = true,
+            lock = LockInfo(hasPin = false, hint = null),
         )
+    private val needsPin = on.copy(records = item(DriveLine.PIN_NEEDED), lastSync = null, lock = null)
+
+    // Months of this year, so the images do not change with the calendar.
+    private val year = Calendar.getInstance()[Calendar.YEAR]
+    private val restoring =
+        on.copy(
+            records = item(DriveLine.WORKING),
+            lastSync = null,
+            restore = RestoreProgress(listOf("$year-12", "$year-11"), total = 12),
+        )
+    private val updating = on.copy(records = item(DriveLine.WORKING), updatePercent = 60, lock = null)
     private val profileOnly = on.copy(records = off, hasRecordSettings = false)
     private val nothing = DriveChoice(profile = false, records = false)
     private val failed = GoogleDriveUiState.SignedOut(problem = GoogleSignInProblem.FAILED)
@@ -139,9 +154,17 @@ class GoogleDriveScreenshotTest {
                     both(DriveLine.PAUSED).copy(offline = true),
                     both(DriveLine.REFUSED),
                     on.copy(profile = off, records = off),
+                    needsPin,
                 ).forEach {
                     val value = googleDriveRowValue(it)
-                    val row = MoreSettingRowUi("sync", ProIconGlyph.Note, "Google Drive", value = value)
+                    val row =
+                        MoreSettingRowUi(
+                            id = "sync",
+                            icon = ProIconGlyph.Note,
+                            label = "Google Drive",
+                            value = value,
+                            notice = googleDriveRowNotice(it),
+                        )
                     MoreSettingRow(row, onClick = {}, onToggle = {})
                 }
             }
@@ -262,6 +285,42 @@ class GoogleDriveScreenshotTest {
     fun unreadable_dark() = show(on.copy(records = item(DriveLine.UNREADABLE)), dark = true)
 
     @Test
+    fun pinOn() = show(on.copy(lock = LockInfo(hasPin = true, hint = null)))
+
+    @Test
+    fun pinOn_dark() = show(on.copy(lock = LockInfo(hasPin = true, hint = null)), dark = true)
+
+    @Test
+    fun pinNeeded() = show(needsPin)
+
+    @Test
+    fun pinNeeded_dark() = show(needsPin, dark = true)
+
+    @Test
+    fun restoring() = show(restoring)
+
+    @Test
+    fun restoring_dark() = show(restoring, dark = true)
+
+    @Test
+    fun restoreStart() = show(restoring.copy(restore = RestoreProgress(emptyList(), total = 12)))
+
+    @Test
+    fun restoreStart_dark() = show(restoring.copy(restore = RestoreProgress(emptyList(), total = 12)), dark = true)
+
+    @Test
+    fun updating() = show(updating)
+
+    @Test
+    fun updating_dark() = show(updating, dark = true)
+
+    @Test
+    fun damaged() = show(on.copy(damagedFiles = 1))
+
+    @Test
+    fun damaged_dark() = show(on.copy(damagedFiles = 1), dark = true)
+
+    @Test
     fun paused() = show(both(DriveLine.PAUSED).copy(offline = true))
 
     @Test
@@ -278,6 +337,9 @@ class GoogleDriveScreenshotTest {
 
     @Test
     fun row_dark() = rows(dark = true)
+
+    @Test
+    fun stress_restoring_font200() = show(restoring, fontScale = 2f)
 
     @Test
     fun stress_problem_font200() = show(failed, fontScale = 2f)

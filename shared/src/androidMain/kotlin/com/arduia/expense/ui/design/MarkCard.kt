@@ -25,7 +25,7 @@ import com.arduia.expense.shared.R
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
-enum class ProMark { GoogleDrive, Busy, Done, Warning }
+enum class ProMark { GoogleDrive, Busy, Done, Warning, Lock }
 
 /** One line of standing in a card: what it is or how it goes, in a mark, a title and a line. */
 @Composable
@@ -69,7 +69,7 @@ private fun MarkTile(mark: ProMark) {
         when (mark) {
             // White in the dark theme too, as Google asks for its icon.
             ProMark.GoogleDrive -> Color.White
-            ProMark.Busy -> colors.primaryTint
+            ProMark.Busy, ProMark.Lock -> colors.primaryTint
             ProMark.Done -> colors.successTint
             ProMark.Warning -> colors.warningTint
         }
@@ -87,6 +87,7 @@ private fun MarkTile(mark: ProMark) {
                     color = colors.onPrimaryTint,
                     strokeWidth = 2.dp,
                 )
+            ProMark.Lock -> ProIcon(ProIconGlyph.Lock, null, tint = colors.onPrimaryTint, size = dimens.iconBrand)
             ProMark.Done -> ProIcon(ProIconGlyph.Check, null, tint = colors.success, size = dimens.iconNav)
             ProMark.Warning -> ProIcon(ProIconGlyph.Alert, null, tint = colors.warning, size = dimens.iconNav)
         }

@@ -107,8 +107,10 @@
     <string name="drive_item_profile">ပရိုဖိုင်</string>
     <string name="drive_item_profile_line">အမည်၊ ပုံ၊ အခြေခံငွေကြေး</string>
     <string name="drive_item_records">မှတ်တမ်းများ</string>
-    <string name="drive_item_records_line">အသုံးစရိတ်၊ သူငယ်ချင်းနှင့် အစီအစဉ်များ</string>
+    <string name="drive_item_records_line">အသုံးစရိတ်၊ သူငယ်ချင်း၊ အစီအစဉ်၊ အမျိုးအစားများ</string>
     <string name="sheet_cancel">မလုပ်တော့ပါ</string>
     <string name="sheet_done">ပြီးပါပြီ</string>
     <string name="percent_over_100">၁၀၀ ထက်မကျော်သော ရာခိုင်နှုန်း ထည့်ပါ</string>
+    <string name="pin_show">PIN ကို ပြရန်</string>
+    <string name="pin_hide">PIN ကို ဝှက်ရန်</string>
 </resources>

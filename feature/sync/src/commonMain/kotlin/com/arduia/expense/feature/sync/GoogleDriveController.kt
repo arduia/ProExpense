@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -45,9 +46,14 @@ class GoogleDriveController(
 ) : CloudRecords {
     private val steps = MutableStateFlow(DriveSteps())
     private val sync =
-        combine(records.status.status, records.engine.phase, connectivity.offline) { status, phase, offline ->
-            SyncNow(status, phase as? SyncPhase.Running, offline)
-        }
+        combine(
+            records.status.status,
+            records.engine.phase,
+            connectivity.offline,
+            records.parts.keys.lock,
+        ) { status, phase, offline, lock ->
+            SyncNow(status, phase as? SyncPhase.Running, offline, lock)
+        }.onStart { records.parts.keys.current() }
 
     val state: StateFlow<GoogleDriveUiState> =
         combine(connection.state, profile.copyStatus, steps, sync, ::googleDriveUiState)

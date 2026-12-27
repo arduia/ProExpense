@@ -31,7 +31,9 @@ import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.LastSync
+import com.arduia.expense.feature.sync.LockInfo
 import com.arduia.expense.feature.sync.R
+import com.arduia.expense.feature.sync.RestoreProgress
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonRing
 import com.arduia.expense.ui.design.ProButtonSize
@@ -55,6 +57,9 @@ class GoogleDriveActions(
     val onAuto: (Boolean) -> Unit = {},
     val onWifiOnly: (Boolean) -> Unit = {},
     val onRemove: () -> Unit = {},
+    /** Add, or change, the Drive PIN. */
+    val onPin: () -> Unit = {},
+    val onEnterPin: () -> Unit = {},
 )
 
 /** What to keep, as chosen before the first sign-in; both by default (REQ-SYNC-2 R3). */
@@ -186,7 +191,8 @@ private fun SignedInBody(
                 records = state.records,
                 onProfile = actions.onProfile,
                 onRecords = actions.onRecords,
-                lastSync = state.lastSync,
+                signedIn = state,
+                onPin = actions.onPin,
             )
         }
         if (state.hasRecordSettings) {
@@ -202,7 +208,9 @@ private fun SignedInBody(
             modifier = Modifier.align(Alignment.CenterHorizontally).testTag("drive-remove"),
         )
     }
-    if (state.isOn) BottomBar { SyncButton(state, actions) }
+    // The bar in the card already says how it goes, and there is nothing to start.
+    val isMoving = state.restore != null || state.updatePercent != null
+    if (state.isOn && !isMoving) BottomBar { SyncButton(state, actions) }
 }
 
 @Composable
@@ -246,11 +254,13 @@ private fun SyncButton(
     actions: GoogleDriveActions,
 ) {
     val isWorking = state.isWorking && !state.isAsking
+    val isPinNeeded = state.records.line == DriveLine.PIN_NEEDED && !state.accessNeeded && !state.isAsking
     val text =
         when {
             isWorking -> R.string.drive_line_syncing
             state.offline -> R.string.drive_paused_offline
             state.accessNeeded && !state.isAsking -> R.string.drive_allow_access
+            isPinNeeded -> R.string.drive_enter_pin
             else -> R.string.drive_sync_now
         }
     ProButton(
@@ -259,6 +269,7 @@ private fun SyncButton(
             when {
                 isWorking -> Unit
                 state.accessNeeded -> actions.onAllowAccess()
+                isPinNeeded -> actions.onEnterPin()
                 else -> actions.onSyncNow()
             }
         },
@@ -282,6 +293,7 @@ private class DrivePreviewStates : PreviewParameterProvider<GoogleDriveUiState> 
             records = done,
             lastSync = LastSync(System.currentTimeMillis(), sent = 3, received = 2, isFirst = false),
             autoEnabled = true,
+            lock = LockInfo(hasPin = false, hint = null),
         )
 
     private fun both(line: DriveLine) = on.copy(profile = DriveItem(true, line), records = DriveItem(true, line))
@@ -305,6 +317,14 @@ private class DrivePreviewStates : PreviewParameterProvider<GoogleDriveUiState> 
             on.copy(records = DriveItem(true, DriveLine.REFUSED)),
             on.copy(records = DriveItem(true, DriveLine.NEWER_APP)),
             on.copy(records = DriveItem(true, DriveLine.UNREADABLE)),
+            on.copy(lock = LockInfo(hasPin = true, hint = null)),
+            on.copy(records = DriveItem(true, DriveLine.PIN_NEEDED), lock = null),
+            on.copy(
+                records = DriveItem(true, DriveLine.WORKING),
+                restore = RestoreProgress(listOf("2026-12", "2026-11", "2026-10"), total = 12),
+            ),
+            on.copy(records = DriveItem(true, DriveLine.WORKING), updatePercent = 60, lock = null),
+            on.copy(damagedFiles = 1),
         )
 }
 

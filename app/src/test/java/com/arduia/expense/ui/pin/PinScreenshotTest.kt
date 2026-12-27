@@ -191,7 +191,7 @@ class PinScreenshotTest {
                 }
             }
         }
-        composeTestRule.onNodeWithContentDescription("Toggle PIN reveal").performClick()
+        composeTestRule.onNodeWithContentDescription("Show PIN").performClick()
         composeTestRule.onRoot().captureRoboImageWithTolerance()
     }
 

@@ -28,6 +28,7 @@ import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.FakeCalendarStartRepository
+import com.arduia.expense.testing.FakeDrivePin
 import com.arduia.expense.testing.fakeGoogleDrive
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
@@ -77,6 +78,7 @@ class MoreBiometricGatingTest {
             single<TaxSettingsRepository> { FakeTaxSettingsRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
             single { fakeGoogleDrive() }
+            single { FakeDrivePin().controller }
             single<com.arduia.expense.data.GoogleProfile> {
                 com.arduia.expense.testing
                     .FakeGoogleProfile()
@@ -185,12 +187,13 @@ internal class FakeDefaultCategoryRepository : DefaultCategoryRepository {
 /** Only the methods MoreFlow's initial load actually calls need real behavior. */
 internal class FakeGatingPinAuthRepository(
     private val pinConfigured: Boolean,
+    private val pin: String? = null,
 ) : PinAuthRepository {
     override suspend fun isPinConfigured(): Result<Boolean> = Result.Success(pinConfigured)
 
     override suspend fun setPin(pin: String): Result<Unit> = Result.Success(Unit)
 
-    override suspend fun verifyPin(pin: String): Result<Boolean> = Result.Success(false)
+    override suspend fun verifyPin(pin: String): Result<Boolean> = Result.Success(pin == this.pin)
 
     override suspend fun clearPin(): Result<Unit> = Result.Success(Unit)
 

@@ -45,7 +45,16 @@ fun GoogleProfileCard(
         GoogleProfileState.Unavailable -> Unit
         is GoogleProfileState.SignedOut -> OfferCard(google.actions.onOpenSheet, modifier)
         is GoogleProfileState.SignedIn ->
-            StatusCard(lookOf(state), google.actions.onTryAgain, modifier)
+            StatusCard(
+                look = lookOf(state),
+                onAction =
+                    if (state.records == ProfileCopyStatus.PIN_NEEDED) {
+                        google.actions.onEnterPin
+                    } else {
+                        google.actions.onTryAgain
+                    },
+                modifier = modifier,
+            )
     }
 }
 
@@ -55,6 +64,18 @@ private fun lookOf(state: GoogleProfileState.SignedIn): CardLook {
     val parts = listOf(state.copy, state.records)
     return when {
         ProfileCopyStatus.CHECKING in parts -> busyLook(isProfile = state.copy == ProfileCopyStatus.CHECKING)
+        state.records == ProfileCopyStatus.PIN_NEEDED -> {
+            val isProfileBack = state.copy == ProfileCopyStatus.RESTORED
+            CardLook(
+                mark = ProMark.Lock,
+                title =
+                    stringResource(
+                        if (isProfileBack) R.string.google_profile_restored else R.string.google_records_found,
+                    ),
+                line = stringResource(R.string.google_profile_pin),
+                action = R.string.google_profile_pin_enter,
+            )
+        }
         ProfileCopyStatus.NEEDS_PERMISSION in parts ->
             CardLook(
                 mark = ProMark.Warning,

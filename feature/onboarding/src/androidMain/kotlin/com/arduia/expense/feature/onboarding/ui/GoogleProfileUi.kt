@@ -31,10 +31,14 @@ class GoogleProfileActions(
     val onKeepRecords: (Boolean) -> Unit = {},
     val onSignIn: () -> Unit = {},
     val onTryAgain: () -> Unit = {},
+    val onEnterPin: () -> Unit = {},
 )
 
 @Composable
-fun rememberGoogleProfileUi(profile: GoogleProfile): GoogleProfileUi {
+fun rememberGoogleProfileUi(
+    profile: GoogleProfile,
+    onEnterPin: () -> Unit = {},
+): GoogleProfileUi {
     val state by profile.state.collectAsState()
     val online by profile.online.collectAsState()
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -71,6 +75,7 @@ fun rememberGoogleProfileUi(profile: GoogleProfile): GoogleProfileUi {
                     profile.signIn(keepProfile, keepRecords)
                 },
                 onTryAgain = profile::tryAgain,
+                onEnterPin = onEnterPin,
             ),
     )
 }

@@ -65,7 +65,9 @@ class GoogleDriveWordingTest {
     fun noPromiseItCannotKeep_andNoHarshWords() {
         val words = "only you can|nobody|no one can|100%|delete|disconnect|unsafe|error|denied|failed|expired|token"
         val banned = Regex(words, RegexOption.IGNORE_CASE)
-        val offenders = drive("").filterValues { banned.containsMatchIn(it) }
+        // Leaving a copy behind that nobody can open does delete it, and must say so.
+        val honest = setOf("drive_pin_forgot_body", "drive_pin_start_new")
+        val offenders = drive("").filter { (key, text) -> key !in honest && banned.containsMatchIn(text) }
         assertTrue(offenders.toString(), offenders.isEmpty())
     }
 

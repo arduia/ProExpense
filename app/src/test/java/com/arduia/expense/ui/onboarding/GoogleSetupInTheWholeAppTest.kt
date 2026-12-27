@@ -89,6 +89,24 @@ class GoogleSetupInTheWholeAppTest : WholeAppTest() {
         assertEquals(listOf(ProfileChoices()), google.saves)
     }
 
+    // REQ-SYNC-3 R25: the profile comes without the PIN; the question opens from the card and back returns to it.
+    @Test
+    fun recordsBehindAPin_areAskedForFromTheCard() {
+        openProfileStep(GoogleProfileState.SignedOut())
+        google.found.value = FoundProfile("Maya")
+        google.state.value =
+            GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.RESTORED, ProfileCopyStatus.PIN_NEEDED)
+        waitFor("Your records need your Drive PIN")
+        tap("Enter PIN")
+        waitFor("Enter your Drive PIN")
+        back()
+        rule.waitUntilDoesNotExist(hasText("Enter your Drive PIN"), WAIT_MILLIS)
+        rule.onNodeWithText("Hi, Maya").assertExists()
+        tap("Start tracking")
+        waitForHome()
+        assertEquals("Maya", saved().name)
+    }
+
     // R6a: the pencil opens a name that came from Google; what is then typed is the user's own.
     @Test
     fun aNameFromGoogle_opensWithThePencil() {

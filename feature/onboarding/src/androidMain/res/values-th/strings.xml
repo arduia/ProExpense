@@ -75,6 +75,9 @@
 <string name="google_all_restored">ข้อมูลของคุณกลับมาแล้ว</string>
 <string name="google_all_restored_line">โปรไฟล์และรายการบันทึกจาก Google Drive</string>
 <string name="google_keep_section">เก็บไว้ใน GOOGLE DRIVE ของคุณ</string>
-<string name="google_keep_note">เก็บในโฟลเดอร์ส่วนตัวที่ใช้โดย Pro Expense เท่านั้น ไม่มีรหัสผ่านเพิ่ม Google จึงยังอาจเปิดได้ คุณเปลี่ยนได้ภายหลังในเพิ่มเติม</string>
+<string name="google_keep_note">ล็อกก่อนออกจากเครื่องของคุณ และเก็บในโฟลเดอร์ส่วนตัว Google ยังอาจเปิดได้ คุณเปลี่ยนได้ภายหลังในเพิ่มเติม</string>
 <string name="google_profile_section">GOOGLE DRIVE</string>
+<string name="google_profile_pin">บันทึกของคุณต้องใช้ PIN ของ Drive</string>
+<string name="google_profile_pin_enter">ใส่ PIN</string>
+<string name="google_records_found">พบบันทึกของคุณแล้ว</string>
 </resources>

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,8 +20,10 @@ import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
+import com.arduia.expense.feature.sync.LockInfo
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.FakeGoogleProfile
+import com.arduia.expense.testing.WAIT_MILLIS
 import com.arduia.expense.testing.fakeGoogleDrive
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
@@ -56,9 +59,9 @@ class MoreFlowBackTest {
     private val profileOnly = GoogleDriveUiState.SignedIn("maya@example.com", on, off)
     private val drive = MutableStateFlow<GoogleDriveUiState>(profileOnly)
 
-    private fun show() {
+    private fun show(appPin: String? = null) {
         repo.name = "Maya"
-        val fakes = moreFlowTestModule(repo, google, drive = fakeGoogleDrive(drive))
+        val fakes = moreFlowTestModule(repo, google, drive = fakeGoogleDrive(drive), appPin = appPin)
         rule.setContent {
             KoinApplication(application = { modules(fakes) }) {
                 ProExpenseTheme {
@@ -69,7 +72,7 @@ class MoreFlowBackTest {
                         onAddClick = {},
                         onLoanClick = {},
                         onSharedClick = {},
-                        pinConfigured = false,
+                        pinConfigured = appPin != null,
                         initialDisplayName = "Maya",
                     )
                 }
@@ -124,6 +127,28 @@ class MoreFlowBackTest {
         assertOnMore()
         rule.onNodeWithTag("drive-profile").assertDoesNotExist()
         assertEquals(0, repo.saves)
+    }
+
+    // REQ-SYNC-3 R28: with an app lock, its PIN comes before the Drive PIN can be changed; back changes nothing.
+    @Test
+    fun changingTheDrivePin_asksForTheAppPinFirst() {
+        drive.value = profileOnly.copy(records = on, hasRecordSettings = true, lock = LockInfo(hasPin = true, hint = null))
+        show(appPin = "135790")
+        rule.onNodeWithText("Google Drive").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("drive-pin").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithText("Enter your app PIN to change the Drive PIN").assertIsDisplayed()
+        systemBack()
+        rule.onNodeWithTag("drive-pin").assertIsDisplayed()
+        rule.onNodeWithTag("drive-pin-change").assertDoesNotExist()
+
+        rule.onNodeWithTag("drive-pin").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        "135790".forEach { rule.onNodeWithText("$it").performSemanticsAction(SemanticsActions.OnClick) }
+        rule.waitUntil(WAIT_MILLIS) {
+            rule.onAllNodesWithTag("drive-pin-change").fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     // C12 (R12): without Google nothing in More mentions it.

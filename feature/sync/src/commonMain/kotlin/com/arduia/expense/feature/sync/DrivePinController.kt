@@ -40,6 +40,9 @@ data class DrivePinSetupState(
     val isHintOnly: Boolean = false,
 )
 
+/** Which PIN page covers the screen that opened it. */
+enum class DrivePinPage { SETUP, ENTRY }
+
 enum class DrivePinDone { ON, CHANGED, HINT_CHANGED, OFF, NEW_COPY }
 
 /** Lives as long as the app, so turning the phone does not end what is being stored. */
@@ -49,6 +52,9 @@ class DrivePinController(
     private val keys: SyncKeyStore,
     private val onOpen: () -> Unit,
 ) {
+    private val mutablePage = MutableStateFlow<DrivePinPage?>(null)
+    val page: StateFlow<DrivePinPage?> = mutablePage.asStateFlow()
+
     private val mutableEntry = MutableStateFlow(DrivePinEntryState())
     val entry: StateFlow<DrivePinEntryState> = mutableEntry.asStateFlow()
 
@@ -69,6 +75,9 @@ class DrivePinController(
     // --- Entering ---
 
     fun startEntry() {
+        mutablePage.value = DrivePinPage.ENTRY
+        // Left and opened again while a PIN is being checked: that answer is still to come.
+        if (mutableEntry.value.phase == PinEntryPhase.CHECKING) return
         entryJob?.cancel()
         typed = ""
         mutableEntry.value = DrivePinEntryState()
@@ -77,6 +86,11 @@ class DrivePinController(
                 launch { pins.hint()?.let { hint -> mutableEntry.update { it.copy(hint = hint) } } }
                 waitIfNeeded()
             }
+    }
+
+    fun leaveEntry() {
+        entryJob?.cancel()
+        mutablePage.value = null
     }
 
     fun showHint() = mutableEntry.update { it.copy(isHintShown = true) }
@@ -105,6 +119,7 @@ class DrivePinController(
             when (result) {
                 DrivePinResult.DONE -> {
                     mutableEntry.update { it.copy(phase = PinEntryPhase.OPEN) }
+                    mutablePage.value = null
                     onOpen()
                 }
                 DrivePinResult.OFFLINE -> mutableEntry.update { it.copy(digits = 0, phase = PinEntryPhase.OFFLINE) }
@@ -136,6 +151,7 @@ class DrivePinController(
     // --- Adding and changing ---
 
     fun startSetup(isHintOnly: Boolean = false) {
+        mutablePage.value = DrivePinPage.SETUP
         chosen = ""
         val hint =
             keys.lock.value
@@ -177,7 +193,9 @@ class DrivePinController(
         val state = mutableSetup.value
         if (state.saving == PinSaving.SAVING) return true
         val isFirst = state.isHintOnly || state.step == PinSetupStep.CHOOSE
-        if (!isFirst) {
+        if (isFirst) {
+            mutablePage.value = null
+        } else {
             mutableSetup.value =
                 DrivePinSetupState(if (state.step == PinSetupStep.HINT) PinSetupStep.REPEAT else PinSetupStep.CHOOSE)
         }
@@ -194,6 +212,7 @@ class DrivePinController(
             when (result) {
                 DrivePinResult.DONE -> {
                     chosen = ""
+                    mutablePage.value = null
                     mutableDone.emit(
                         when {
                             state.isHintOnly -> DrivePinDone.HINT_CHANGED
@@ -230,8 +249,11 @@ class DrivePinController(
             val result = block()
             mutableAnswer.value = result.asSaving()
             if (result == DrivePinResult.DONE) {
+                if (done == DrivePinDone.NEW_COPY) {
+                    leaveEntry()
+                    onOpen()
+                }
                 mutableDone.emit(done)
-                if (done == DrivePinDone.NEW_COPY) onOpen()
             }
         }
     }

@@ -26,6 +26,7 @@ import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.ui.GoogleDriveFlow
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeDrivePin
 import com.arduia.expense.testing.fakeGoogleDrive
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -65,7 +66,11 @@ class GoogleDriveFlowTest {
 
     private fun open(state: GoogleDriveUiState = GoogleDriveUiState.SignedOut()) {
         shown.value = state
-        rule.setContent { ProExpenseTheme { GoogleDriveFlow(onBack = { backs++ }, controller = controller) } }
+        rule.setContent {
+            ProExpenseTheme {
+                GoogleDriveFlow({ backs++ }, controller = controller, pin = FakeDrivePin().controller)
+            }
+        }
     }
 
     private fun tap(tag: String) {

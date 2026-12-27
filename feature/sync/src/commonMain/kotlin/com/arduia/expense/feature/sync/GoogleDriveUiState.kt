@@ -68,6 +68,8 @@ sealed interface GoogleDriveUiState {
         val updatePercent: Int? = null,
         /** Files in Drive that wait for the phone that wrote them. */
         val damagedFiles: Int = 0,
+        /** How the copy is locked; null while this phone has no key for it. */
+        val lock: LockInfo? = null,
     ) : GoogleDriveUiState {
         val isAsking: Boolean get() = profile.line == DriveLine.ASKING || records.line == DriveLine.ASKING
         val isWorking: Boolean get() = profile.line == DriveLine.WORKING || records.line == DriveLine.WORKING
@@ -90,6 +92,7 @@ internal data class SyncNow(
     /** Null while no sync runs. */
     val running: SyncPhase.Running?,
     val offline: Boolean,
+    val lock: LockInfo? = null,
 )
 
 internal fun googleDriveUiState(
@@ -136,6 +139,7 @@ private fun signedIn(
         restore = sync.running?.restore?.takeIf { records.line == DriveLine.WORKING },
         updatePercent = sync.running?.updatePercent?.takeIf { records.line == DriveLine.WORKING },
         damagedFiles = sync.status.damagedFiles,
+        lock = sync.lock,
     )
 }
 
@@ -174,6 +178,7 @@ private fun profileLine(copy: ProfileCopyStatus): DriveLine =
         ProfileCopyStatus.OFFLINE -> DriveLine.NO_CONNECTION
         ProfileCopyStatus.FAILED -> DriveLine.REFUSED
         ProfileCopyStatus.NEWER_VERSION -> DriveLine.NEWER_APP
+        ProfileCopyStatus.PIN_NEEDED -> DriveLine.PIN_NEEDED
     }
 
 private fun recordsLine(status: SyncStatus): DriveLine =

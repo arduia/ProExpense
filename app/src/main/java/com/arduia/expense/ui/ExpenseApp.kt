@@ -815,43 +815,45 @@ fun ExpenseApp(
             ShellGate.Onboarding -> {
                 val draft by profileEditor.state.collectAsState()
                 val found by googleProfile.found.collectAsState()
-                features.onboarding.FirstLaunchFlow(
-                    profile = profileEditor.toSetupDraft(draft, rememberGoogleProfileUi(googleProfile), found),
-                    language = introLanguage,
-                    themeMode = introThemeMode,
-                    onThemeModeChange = { mode ->
-                        introThemeMode = mode
-                        onThemeModeChanged(mode)
-                        coroutineScope.launch { saveIntroTheme(themeRepository, mode) }
-                    },
-                    onLanguageChange = { language ->
-                        introLanguage = language
-                        // Persist before recreate: attachBaseContext re-reads the saved tag.
-                        coroutineScope.launch { saveIntroLanguage(localeRepository, language, onLanguageChanged) }
-                    },
-                    onComplete = { currencyCode ->
-                        val name = draft.name.trim()
-                        val picture = profileEditor.draftPicture()
-                        userName = name
-                        userCurrency = currencyCode
-                        coroutineScope.launch {
-                            withContext(NonCancellable) {
-                                completeOnboarding(name, picture, currencyCode)
-                                googleProfile.profileSaved(draft.chosen)
-                                // Resolve pinConfigured before flipping onboardingComplete so both
-                                // land in the same recomposition — otherwise the Home branch below
-                                // briefly falls through to its Splash fallback while pinConfigured
-                                // is still null, flashing the splash screen a second time.
-                                pinConfigured =
-                                    when (val result = pinAuthRepository.isPinConfigured()) {
-                                        is Result.Success -> result.data
-                                        is Result.Error -> false
-                                    }
+                features.sync.WithDrivePin { enterPin ->
+                    features.onboarding.FirstLaunchFlow(
+                        profile = profileEditor.toSetupDraft(draft, rememberGoogleProfileUi(googleProfile, enterPin), found),
+                        language = introLanguage,
+                        themeMode = introThemeMode,
+                        onThemeModeChange = { mode ->
+                            introThemeMode = mode
+                            onThemeModeChanged(mode)
+                            coroutineScope.launch { saveIntroTheme(themeRepository, mode) }
+                        },
+                        onLanguageChange = { language ->
+                            introLanguage = language
+                            // Persist before recreate: attachBaseContext re-reads the saved tag.
+                            coroutineScope.launch { saveIntroLanguage(localeRepository, language, onLanguageChanged) }
+                        },
+                        onComplete = { currencyCode ->
+                            val name = draft.name.trim()
+                            val picture = profileEditor.draftPicture()
+                            userName = name
+                            userCurrency = currencyCode
+                            coroutineScope.launch {
+                                withContext(NonCancellable) {
+                                    completeOnboarding(name, picture, currencyCode)
+                                    googleProfile.profileSaved(draft.chosen)
+                                    // Resolve pinConfigured before flipping onboardingComplete so both
+                                    // land in the same recomposition — otherwise the Home branch below
+                                    // briefly falls through to its Splash fallback while pinConfigured
+                                    // is still null, flashing the splash screen a second time.
+                                    pinConfigured =
+                                        when (val result = pinAuthRepository.isPinConfigured()) {
+                                            is Result.Success -> result.data
+                                            is Result.Error -> false
+                                        }
+                                }
+                                onboardingComplete = true
                             }
-                            onboardingComplete = true
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             }
             ShellGate.DraftRestore -> {
                 // A restorable draft is never gated behind PIN (US-LOG-7) — resolve it first.

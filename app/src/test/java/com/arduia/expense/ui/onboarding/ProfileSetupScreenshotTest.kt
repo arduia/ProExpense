@@ -142,6 +142,14 @@ class ProfileSetupScreenshotTest {
     }
 
     @Test
+    fun profile_records_pin() = show(signedIn(ProfileCopyStatus.RESTORED, records = ProfileCopyStatus.PIN_NEEDED))
+
+    @Test
+    fun profile_records_pin_dark() {
+        show(signedIn(ProfileCopyStatus.RESTORED, records = ProfileCopyStatus.PIN_NEEDED), darkTheme = true)
+    }
+
+    @Test
     fun profile_records_only() = show(signedIn(ProfileCopyStatus.OFF, records = ProfileCopyStatus.RESTORED))
 
     @Test

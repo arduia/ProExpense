@@ -54,6 +54,7 @@ import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.feature.onboarding.ui.rememberGoogleProfileUi
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.GoogleDriveUiState
+import com.arduia.expense.feature.sync.ui.googleDriveRowNotice
 import com.arduia.expense.feature.sync.ui.googleDriveRowValue
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.AmountInput
@@ -187,6 +188,8 @@ fun MoreFlow(
     var showPinManageSheet by remember { mutableStateOf(false) }
     var showDisablePinConfirm by remember { mutableStateOf(false) }
     var showDisablePinVerify by remember { mutableStateOf(false) }
+    // What the app PIN was asked for, outside the PIN settings.
+    var afterAppPin by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showPinChangeFlow by remember { mutableStateOf(false) }
     var budget by remember { mutableStateOf<BudgetOnScreen>(BudgetOnScreen.Reading) }
     var appVersion by remember { mutableStateOf("1.0.0") }
@@ -217,6 +220,7 @@ fun MoreFlow(
     val dataSecurityRowValue =
         dataSecurityModeLabel?.let { if (offline) dataSecurityOfflineFormat.format(it) else it }
     val syncRowValue = googleDriveRowValue(drive)
+    val syncRowNotice = googleDriveRowNotice(drive)
     val hasGoogleDrive = drive != GoogleDriveUiState.Unavailable
     // Mirrors the stored choice synchronously: setEnabled persists in a coroutine that can land after ON_RESUME.
     var notificationsStored by remember { mutableStateOf(notificationsController.isEnabled()) }
@@ -373,6 +377,7 @@ fun MoreFlow(
             themeMode,
             languageTag,
             syncRowValue,
+            syncRowNotice,
             hasGoogleDrive,
             dataSecurityRowValue,
             dataSecurityRowLabel,
@@ -407,7 +412,7 @@ fun MoreFlow(
                                             ),
                                     )
                                 "language" -> setting.copy(value = AppLanguage.fromTag(languageTag).displayName)
-                                "sync" -> setting.copy(value = syncRowValue)
+                                "sync" -> setting.copy(value = syncRowValue, notice = syncRowNotice)
                                 "dataSecurity" ->
                                     setting.copy(label = dataSecurityRowLabel, value = dataSecurityRowValue)
                                 "notifications" -> setting.copy(toggleOn = notificationsOn)
@@ -643,6 +648,7 @@ fun MoreFlow(
                 MoreStep.Sync ->
                     features.sync.GoogleDrive(
                         onBack = { isDriveOpen = false },
+                        confirm = { then -> if (pinEnabled) afterAppPin = then else then() },
                     )
                 MoreStep.DataSecurity ->
                     MoreDataSecurityScreen(
@@ -777,6 +783,19 @@ fun MoreFlow(
                     }
                 },
                 onCancel = { showDisablePinVerify = false },
+                modifier = Modifier,
+            )
+        }
+
+        afterAppPin?.let { then ->
+            features.auth.PinVerifyFlow(
+                headingRes = AuthR.string.pin_disable_verify_heading,
+                helperRes = AuthR.string.pin_drive_verify_helper,
+                onVerified = {
+                    afterAppPin = null
+                    then()
+                },
+                onCancel = { afterAppPin = null },
                 modifier = Modifier,
             )
         }
