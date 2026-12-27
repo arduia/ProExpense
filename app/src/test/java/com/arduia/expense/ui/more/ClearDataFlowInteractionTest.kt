@@ -6,10 +6,12 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.arduia.expense.data.ClearDataRepository
+import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.Result
 import com.arduia.expense.feature.importexport.ClearSelectedDataUseCase
 import com.arduia.expense.feature.importexport.ui.ClearDataFlow
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeCloudRecords
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -37,11 +39,14 @@ class ClearDataFlowInteractionTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
+    private val cloud = FakeCloudRecords()
+
     private fun render(fakeRepo: FakeClearDataRepository) {
         val testModule =
             module {
                 single<ClearDataRepository> { fakeRepo }
-                single { ClearSelectedDataUseCase(get()) }
+                single<CloudRecords> { cloud }
+                single { ClearSelectedDataUseCase(get(), get()) }
             }
         rule.setContent {
             KoinApplication(application = { modules(testModule) }) {
@@ -88,6 +93,25 @@ class ClearDataFlowInteractionTest {
         assert(fakeRepo.clearedCalls.toSet() == setOf("expenses", "loans")) {
             "Expected expenses+loans cleared, got ${fakeRepo.clearedCalls}"
         }
+    }
+
+    // REQ-SYNC-3 C22
+    @Test
+    fun whileRecordsAreInDrive_theDialogSaysTheCopyStays_andSyncIsOffAfterwards() {
+        cloud.on = true
+        val fakeRepo = FakeClearDataRepository()
+        render(fakeRepo)
+
+        rule.onNodeWithText("Clear selected…").performClick()
+        rule.onNodeWithText("Clear on this phone?").assertIsDisplayed()
+        rule.onNodeWithText("the copy in Drive stays", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("Cancel").performClick()
+        assert(cloud.on) { "Cancelling must not turn sync off" }
+
+        rule.onNodeWithText("Clear selected…").performClick()
+        rule.onNodeWithText("Clear").performClick()
+        rule.waitForIdle()
+        assert(!cloud.on && fakeRepo.clearedCalls == listOf("expenses"))
     }
 
     @Test

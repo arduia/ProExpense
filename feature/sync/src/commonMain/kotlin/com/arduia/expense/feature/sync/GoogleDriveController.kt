@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sync
 
+import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.feature.sync.profile.DriveAccessResult
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,7 +41,7 @@ class GoogleDriveController(
     private val profile: ProfileCopy,
     private val records: RecordSync,
     connectivity: ConnectivityModeRepository,
-) {
+) : CloudRecords {
     private val steps = MutableStateFlow(DriveSteps())
     private val sync =
         combine(records.status.status, records.engine.phase, connectivity.offline) { status, phase, offline ->
@@ -154,17 +156,34 @@ class GoogleDriveController(
 
     /** Forgets the account on this phone. The profile, the records and the files in Drive stay (R9). */
     fun remove() {
-        val shown = state.value as? GoogleDriveUiState.SignedIn ?: return
-        scope.launch {
-            steps.update { it.copy(frozen = shown) }
-            listOf(profileJob, recordsJob).forEach { it.value?.cancelAndJoin() }
-            stopRecords()
-            profile.leave {
-                records.status.reset()
-                connection.forget()
-            }
-            steps.value = DriveSteps()
-        }
+        scope.launch { removeAccount() }
+    }
+
+    override suspend fun isOn(): Boolean = connection.recordsOn()
+
+    override suspend fun hasAccount(): Boolean = connection.ready() is DriveConnectionState.SignedIn
+
+    /** Runs in the app's own scope, so leaving the screen does not leave it half done. */
+    override suspend fun turnOff() {
+        connection.ready()
+        setRecords(false)
+        recordsJob.value?.join()
+    }
+
+    override suspend fun removeAccount() {
+        connection.ready()
+        val shown = state.first { it != GoogleDriveUiState.Loading } as? GoogleDriveUiState.SignedIn ?: return
+        scope
+            .launch {
+                steps.update { it.copy(frozen = shown) }
+                listOf(profileJob, recordsJob).forEach { it.value?.cancelAndJoin() }
+                stopRecords()
+                profile.leave {
+                    records.status.reset()
+                    connection.forget()
+                }
+                steps.value = DriveSteps()
+            }.join()
     }
 
     private suspend fun turnOn(isProfile: Boolean) = keep(isProfile, !isProfile) { tellDeclined(isProfile, !isProfile) }

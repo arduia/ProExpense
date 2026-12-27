@@ -32,7 +32,9 @@
     <string name="more_clear_subtitle">ဖျက်လိုသည်ကို ရွေးချယ်ပါ။ ရှင်းလင်းမှုတိုင်း အတည်ပြုချက် တောင်းဆိုပြီး ပြန်လည်ရုပ်သိမ်း၍ မရပါ။</string>
     <string name="more_clear_action">ရွေးချယ်ထားသည် ရှင်းလင်းရန်…</string>
     <string name="more_clear_confirm_title">ရွေးချယ်ထားသော အချက်အလက် ရှင်းလင်းမလား?</string>
+    <string name="more_clear_confirm_title_synced">ဒီဖုန်းမှာ ရှင်းလင်းမလား?</string>
     <string name="more_clear_confirm_body">ဒါသည် ရွေးချယ်ထားသော မှတ်တမ်းများကို ဒီဖုန်းမှ အပြီးတိုင် ဖယ်ရှားပါမည်။ ပြန်လည်ရုပ်သိမ်း၍ မရပါ။</string>
+    <string name="more_clear_confirm_body_synced">ရွေးချယ်ထားသော မှတ်တမ်းများကို ဒီဖုန်းမှ ဖယ်ရှားပါမည်။ မှတ်တမ်းများအတွက် Google Drive စင့်ခ်ကို ပိတ်ပါမည်၊ Drive ရှိ မိတ္တူကတော့ ကျန်ရှိပါမည်။ စင့်ခ်ကို ပြန်ဖွင့်လျှင် မှတ်တမ်းများ ပြန်ရောက်လာပါမည်။</string>
     <string name="more_clear_confirm_action">ရှင်းလင်းရန်</string>
     <string name="more_clear_confirm_cancel">မလုပ်တော့ပါ</string>
     <string name="more_import_newer_title">ဤဘက်ခ်အပ်ကို မသွင်းနိုင်ပါ</string>

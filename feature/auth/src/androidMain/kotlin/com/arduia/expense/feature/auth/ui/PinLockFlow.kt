@@ -17,10 +17,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.fragment.app.FragmentActivity
-import com.arduia.expense.data.ClearDataRepository
+import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.Result
 import com.arduia.expense.feature.auth.BiometricAuthenticator
-import com.arduia.expense.feature.auth.DisablePinUseCase
 import com.arduia.expense.feature.auth.PIN_RECOVERY_MAX_ATTEMPTS
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.auth.PinEntryLogic
@@ -28,6 +27,7 @@ import com.arduia.expense.feature.auth.PinEntryMode
 import com.arduia.expense.feature.auth.PinEntryUiState
 import com.arduia.expense.feature.auth.R
 import com.arduia.expense.feature.auth.RecoveryAnswerResult
+import com.arduia.expense.feature.auth.ResetAppUseCase
 import com.arduia.expense.feature.auth.ResetPinUseCase
 import com.arduia.expense.feature.auth.VerifyPinResult
 import com.arduia.expense.feature.auth.VerifyPinUseCase
@@ -60,8 +60,8 @@ fun PinLockFlow(
     val verifyPin: VerifyPinUseCase = koinInject()
     val verifyRecoveryAnswer: VerifyRecoveryAnswerUseCase = koinInject()
     val resetPin: ResetPinUseCase = koinInject()
-    val disablePin: DisablePinUseCase = koinInject()
-    val clearDataRepository: ClearDataRepository = koinInject()
+    val resetApp: ResetAppUseCase = koinInject()
+    val cloud: CloudRecords = koinInject()
     val scope = rememberCoroutineScope()
     val activity = LocalContext.current as? FragmentActivity
 
@@ -78,6 +78,7 @@ fun PinLockFlow(
     var recoveryError by remember { mutableStateOf(false) }
     var recoveryExhausted by remember { mutableStateOf(false) }
     var showResetConfirm by remember { mutableStateOf(false) }
+    var hasCloudAccount by remember { mutableStateOf(false) }
     var newPin by remember { mutableStateOf("") }
     var confirmError by remember { mutableStateOf(false) }
 
@@ -249,7 +250,12 @@ fun PinLockFlow(
                         onAnswerChange = { recoveryAnswer = it },
                         verifyEnabled = recoveryAnswer.isNotBlank() && !recoveryExhausted && lockoutUntil == null,
                         showResetOption = recoveryExhausted,
-                        onResetApp = { showResetConfirm = true },
+                        onResetApp = {
+                            scope.launch {
+                                hasCloudAccount = cloud.hasAccount()
+                                showResetConfirm = true
+                            }
+                        },
                         onVerify = {
                             scope.launch {
                                 when (val result = verifyRecoveryAnswer(recoveryAnswer, recoveryAttempts)) {
@@ -340,27 +346,40 @@ fun PinLockFlow(
             }
         }
 
-        ProAlertDialog(
+        ResetAppDialog(
             visible = showResetConfirm,
-            icon = ProIconGlyph.Close,
-            iconTint = colors.danger,
-            iconBackground = colors.dangerTint,
-            title = stringResource(R.string.pin_recover_reset_title),
-            body = AnnotatedString(stringResource(R.string.pin_recover_reset_body)),
-            confirmLabel = stringResource(R.string.pin_recover_reset_confirm),
+            hasCloudAccount = hasCloudAccount,
             onConfirm = {
                 showResetConfirm = false
-                scope.launch {
-                    disablePin()
-                    clearDataRepository.clearAll()
-                    onUnlocked()
-                }
+                scope.launch { if (resetApp() is Result.Success) onUnlocked() }
             },
-            dismissLabel = stringResource(R.string.pin_recover_reset_cancel),
             onDismiss = { showResetConfirm = false },
-            confirmVariant = ProButtonVariant.Danger,
         )
     }
+}
+
+/** With a Google account in the app it says that the copy in Drive stays (REQ-SYNC-3 R19). */
+@Composable
+fun ResetAppDialog(
+    visible: Boolean,
+    hasCloudAccount: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val body = if (hasCloudAccount) R.string.pin_recover_reset_body_synced else R.string.pin_recover_reset_body
+    ProAlertDialog(
+        visible = visible,
+        icon = ProIconGlyph.Close,
+        iconTint = ProExpenseTheme.colors.danger,
+        iconBackground = ProExpenseTheme.colors.dangerTint,
+        title = stringResource(R.string.pin_recover_reset_title),
+        body = AnnotatedString(stringResource(body)),
+        confirmLabel = stringResource(R.string.pin_recover_reset_confirm),
+        onConfirm = onConfirm,
+        dismissLabel = stringResource(R.string.pin_recover_reset_cancel),
+        onDismiss = onDismiss,
+        confirmVariant = ProButtonVariant.Danger,
+    )
 }
 
 @Preview(
@@ -373,5 +392,13 @@ fun PinLockFlow(
 private fun PinLockFlowPreview() {
     ProExpenseTheme {
         PinLockFlow(onUnlocked = {})
+    }
+}
+
+@Preview(name = "Reset app, signed in to Google", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 520)
+@Composable
+private fun ResetAppDialogSyncedPreview() {
+    ProExpenseTheme {
+        ResetAppDialog(visible = true, hasCloudAccount = true, onConfirm = {}, onDismiss = {})
     }
 }

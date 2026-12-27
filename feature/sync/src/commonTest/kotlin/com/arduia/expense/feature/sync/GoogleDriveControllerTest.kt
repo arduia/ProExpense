@@ -455,4 +455,44 @@ class GoogleDriveControllerTest {
                 assertFalse(now.records.line in setOf(DriveLine.DONE, DriveLine.NOT_YET, DriveLine.NONE))
             }
         }
+
+    // REQ-SYNC-3 C22
+    @Test
+    fun turnOffForClearing_returnsOnceTheRunningSyncHasStopped() =
+        test {
+            accounts.stored = bothOn
+            drive.listGate = CompletableDeferred()
+            val controller = controller()
+            controller.syncNow()
+            settle()
+            controller.turnOff()
+            assertFalse(controller.isOn())
+            assertTrue(controller.hasAccount())
+            assertEquals(false, auto.applied.last())
+            assertTrue(drive.uploads.isEmpty())
+        }
+
+    // REQ-SYNC-3 C24
+    @Test
+    fun removeForReset_waitsForTheStoredAccount_andForgetsIt() =
+        test {
+            accounts.stored = bothOn
+            accounts.readGate = CompletableDeferred()
+            val controller = controller()
+            val removal = launch { controller.removeAccount() }
+            accounts.readGate?.complete(Unit)
+            settle()
+            removal.join()
+            assertNull(accounts.stored)
+            assertFalse(controller.hasAccount())
+        }
+
+    @Test
+    fun withoutAnAccount_nothingToTurnOffOrRemove() =
+        test {
+            val controller = controller()
+            controller.turnOff()
+            controller.removeAccount()
+            assertFalse(controller.isOn())
+        }
 }

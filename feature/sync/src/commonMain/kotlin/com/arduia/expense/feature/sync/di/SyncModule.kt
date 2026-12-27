@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sync.di
 
+import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.feature.sync.AutoSyncCoordinator
 import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.GoogleDriveController
@@ -46,4 +47,5 @@ val syncModule =
                 connectivity = get(),
             )
         }
+        single<CloudRecords> { get<GoogleDriveController>() }
     }
