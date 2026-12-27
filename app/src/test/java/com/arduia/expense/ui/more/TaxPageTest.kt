@@ -2,11 +2,14 @@ package com.arduia.expense.ui.more
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -190,9 +193,14 @@ class TaxPageTest {
 
     private fun countOf(text: String) = rule.onAllNodesWithText(text).fetchSemanticsNodes().size
 
-    private fun <T> framesAfterSave(probe: () -> T): List<T> {
+    private fun <T> framesAfterSave(probe: () -> T): List<T> = framesAfter(rule.onNodeWithText("Save"), probe)
+
+    private fun <T> framesAfter(
+        clicked: SemanticsNodeInteraction,
+        probe: () -> T,
+    ): List<T> {
         rule.mainClock.autoAdvance = false
-        rule.onNodeWithText("Save").performSemanticsAction(SemanticsActions.OnClick)
+        clicked.performSemanticsAction(SemanticsActions.OnClick)
         val seen =
             List(FRAMES) {
                 rule.mainClock.advanceTimeByFrame()
@@ -201,6 +209,19 @@ class TaxPageTest {
         rule.mainClock.autoAdvance = true
         rule.waitForIdle()
         return seen
+    }
+
+    // State matrix: switched on without a percent. Save is never available, with the sheet opening or open.
+    @Test
+    fun switchedOnWithoutAPercent_saveIsNeverAvailable() {
+        show()
+        openPage()
+        val seen =
+            framesAfter(rule.onAllNodes(isToggleable()).onFirst()) {
+                rule.onAllNodes(hasText("Save") and isEnabled()).fetchSemanticsNodes().size to countOf("Done")
+            }
+        assertEquals("$seen", setOf(0), seen.map { it.first }.toSet())
+        assertEquals(1, seen.last().second)
     }
 
     // State matrix: saved, then More. The row never reads "Off" while tax is on.

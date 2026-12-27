@@ -86,7 +86,8 @@
         "scenario": "Turned on without a percent",
         "verifies": "Save waits and leaving keeps tax off.",
         "tests": [
-          "TaxPageTest.withoutAPercent_saveWaits_andBothBacksLeaveTaxOff"
+          "TaxPageTest.withoutAPercent_saveWaits_andBothBacksLeaveTaxOff",
+          "TaxPageTest.switchedOnWithoutAPercent_saveIsNeverAvailable"
         ],
         "status": "pass"
       },
