@@ -1,0 +1,822 @@
+{
+  "title": "Record the tax inside an expense, off by default",
+  "summary": "People who need the tax part of a purchase can now keep it as its own figure. It is off until turned on in More, then offered with one tap for the chosen categories (Shopping at first). The amount paid stays the total everywhere.",
+  "overview": {
+    "not_included": "Tax on income, several taxes on one expense, rates per country, tax totals in Reports, and copying the setting to another phone.",
+    "key_points": [
+      "Nothing changes for anyone who does not turn it on.",
+      "One tap on the amount step adds the usual percent; Details allows another percent or an exact amount.",
+      "A tax that was entered stays until the user removes it, even after tax is turned off.",
+      "The tax is shown on the expense page and kept in exports, imports and Google Drive sync.",
+      "On small phones the amount step now scrolls so the keypad is no longer cut."
+    ],
+    "risks": [
+      "Thai, Burmese and the other translations are drafts.",
+      "Sync between two real phones was tested only in code."
+    ],
+    "checked": "The full build, all tests, screenshot comparison and the iOS compile ran green. It was not tried on a device."
+  },
+  "impact": [
+    "The database moves from version 4 to 5; going back to an older app is not supported, as before.",
+    "Older apps read the new export and Drive files and ignore the tax columns.",
+    "The shared base of all screen models now updates its state atomically."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "Every tax screen is behind the lock. A draft reopened before unlocking shows only the tax typed into it."
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "The tax is part of the files the user exports, like the amount."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Same encrypted database; the checksum also covers the tax. An unfinished entry keeps its tax in the draft store that already holds its amount."
+    },
+    "network": {
+      "status": "ok",
+      "note": "No new call. With Drive sync turned on by the user, the synced expense carries its tax."
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "The tax is never logged or shown in a notification."
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-LOG-2",
+        "title": "Tax on an expense",
+        "change": "added",
+        "source": "docs/product_requirements/logging/REQ-LOG-2.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-LOG-2 / C1, C5",
+        "scenario": "Tax off, or a category without tax",
+        "verifies": "No chip and no tax row appear.",
+        "tests": [
+          "ExpenseTaxFlowTest.otherCategories_haveNoChip_andNoRow",
+          "RecordTaxStorageTest.aNewInstallHasTaxOffWithShoppingChosen"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C2",
+        "scenario": "Update from an earlier version",
+        "verifies": "Tax reads off and no expense changes.",
+        "tests": [
+          "RecordTaxStorageTest.updatingFromTheVersionBeforeChangesNoExpense"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C3",
+        "scenario": "Turned on without a percent",
+        "verifies": "Save waits and leaving keeps tax off.",
+        "tests": [
+          "TaxPageTest.withoutAPercent_saveWaits_andBothBacksLeaveTaxOff"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C4",
+        "scenario": "One tap includes the usual tax",
+        "verifies": "$54 is saved with $4 at 8%.",
+        "tests": [
+          "ExpenseTaxFlowTest.theChip_isOffAtFirst_andOneTapIncludesTheTax",
+          "SaveExpenseUseCasesTest.invoke_savesTheTaxOfTheAmountSaved"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C6–C8",
+        "scenario": "Calculation and rounding",
+        "verifies": "Half up, whole units where there are no decimals, none when it rounds to 0.",
+        "tests": [
+          "IncludedTaxTest.taxIsThePartInsideTheAmountPaid",
+          "IncludedTaxTest.roundsHalfUp",
+          "IncludedTaxTest.aTaxThatRoundsToZeroIsNone",
+          "IncludedTaxTest.theLargestAmountAndTheSmallestPercentStayExact"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C9, C10",
+        "scenario": "Tax above the amount",
+        "verifies": "It is refused with the reason and nothing is saved.",
+        "tests": [
+          "TaxDraftTest.anExactTax_isAcceptedUpToTheAmount",
+          "ExpenseTaxFlowTest.aTaxAboveTheAmount_isNeverSavedOnTheWayToDetails",
+          "SaveExpenseUseCasesTest.invoke_refusesAnExactTaxAboveTheAmount"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C11",
+        "scenario": "Amount changed with a percent",
+        "verifies": "The tax follows, with no wrong figure in between.",
+        "tests": [
+          "ExpenseTaxFlowTest.aDigitTyped_goesFromOneFigureToTheNext"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C12",
+        "scenario": "Category changed after a tax was entered",
+        "verifies": "The tax stays in every frame.",
+        "tests": [
+          "ExpenseTaxFlowTest.aChangeOfCategory_neverDrawsAChosenOffer_norDropsTheTax"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C13",
+        "scenario": "Tax turned off, expense with tax opened",
+        "verifies": "The tax is shown, editable and removable.",
+        "tests": [
+          "ExpenseTaxFlowTest.withTaxTurnedOff_aSavedTaxStaysEditable_untilItIsRemoved"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C14",
+        "scenario": "Only chosen category deleted",
+        "verifies": "More asks for a category.",
+        "tests": [
+          "TaxPageTest.whenNoChosenCategoryIsLeft_moreAsksForOne_andSaveWaitsForIt"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C15, C16",
+        "scenario": "Export and import",
+        "verifies": "Taxes come back; older files import without tax.",
+        "tests": [
+          "RecordTaxStorageTest.exportAndImportBringTheTaxBack",
+          "RecordTaxStorageTest.aFileFromAnEarlierVersionImportsWithoutATax",
+          "RecordTaxStorageTest.anUnusableTaxInAFileStillImportsTheExpense"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C17",
+        "scenario": "Sync with a phone on an older version",
+        "verifies": "The tax is not erased.",
+        "tests": [
+          "RecordTaxStorageTest.aPhoneOnAnOlderVersionDoesNotEraseTheTax",
+          "RecordTaxStorageTest.aThirdPhoneThatNeverHeldTheTaxDoesNotEraseIt"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C18",
+        "scenario": "Shared bill or loan edited",
+        "verifies": "Its expense keeps the tax, fitted to the new total.",
+        "tests": [
+          "RecordTaxStorageTest.editingASharedBillKeepsTheTaxOfItsExpense",
+          "RecordTaxStorageTest.editingALoanKeepsTheTaxOfItsExpense"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C19",
+        "scenario": "Totals with taxed expenses",
+        "verifies": "Home, Journal and Reports give the same totals with and without tax.",
+        "tests": [
+          "SpendingTotalsAgreeTest.aTaxInsideAnExpense_changesNoTotal"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C20",
+        "scenario": "Another percent as the usual one",
+        "verifies": "It is offered next only when asked for.",
+        "tests": [
+          "ExpenseTaxFlowTest.anotherPercent_becomesTheUsualOne_onlyWhenAsked"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / C21",
+        "scenario": "Log again, and income",
+        "verifies": "Neither carries a tax.",
+        "tests": [
+          "QuickLogPrefillTest.logAgain_leavesTheTaxBehind",
+          "SaveExpenseUseCasesTest.invoke_savesNoTax_onIncomeOrWhenItRoundsToZero"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / Setting loading",
+        "scenario": "The setting is still being read",
+        "verifies": "No chip and no Off appear and then change.",
+        "tests": [
+          "ExpenseTaxFlowTest.untilTheSettingIsRead_noFrameShowsAChip",
+          "TaxPageTest.untilTheSettingIsRead_nothingSaysThatTaxIsOff"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOG-2 / Saving the setting",
+        "scenario": "Save, failed save, leaving while it saves",
+        "verifies": "The page never closes on a failure, More never reads Off after a save, a started save finishes.",
+        "tests": [
+          "TaxPageTest.onTheWayBackFromSave_moreNeverReadsOff",
+          "TaxPageTest.whileASaveFails_thePageNeverCloses",
+          "TaxPageTest.leavingWhileItSaves_stillSaves"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "core/storage/src/commonMain/sqldelight/4.sqm": {
+      "critical": true,
+      "review": "Five added columns only; tax starts off and no expense row is rewritten."
+    },
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/IncludedTax.kt": {
+      "critical": true,
+      "review": "Money rounding: half up, whole units for currencies without decimals, tax never above the amount."
+    },
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/RecordIntegrity.kt": {
+      "critical": true,
+      "review": "An expense without tax must keep its present checksum, or every saved expense would look altered.",
+      "impact": [
+        "Only an expense with tax uses the new checksum form."
+      ]
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepository.kt": {
+      "critical": true,
+      "review": "When the local tax is kept: the file has no tax columns, or both sides have the same change time.",
+      "concerns": [
+        "With three phones on mixed app versions, an expense edited on the oldest and passed on by one that never held the tax arrives without it, and the tax is lost. Accepted in the approved design; updating the old phone ends it."
+      ]
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
+      "critical": true,
+      "review": "Tax columns are read by name; older files and unusable values must still import the expense.",
+      "security": [
+        {
+          "severity": "low",
+          "point": "A tax the user recorded now leaves the phone in the exports the user makes, as the amount already does."
+        }
+      ]
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSharedCostRepository.kt": {
+      "critical": true,
+      "review": "Editing a shared bill rewrites its expense; the tax is carried over and fitted to the new total."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightLoanRepository.kt": {
+      "critical": true,
+      "review": "Same rule as shared bills."
+    },
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCases.kt": {
+      "critical": true,
+      "review": "A tax above the amount is refused; income never saves one."
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseAmountScreen.kt": {
+      "critical": true,
+      "review": "The amount and categories now scroll above the keypad on short screens, for every user, with or without tax.",
+      "resolved": [
+        "On a 360×640 screen the keypad was cut and keys fell below a tappable size → the part above it scrolls and the keys keep their size."
+      ],
+      "concerns": [
+        "At 200% text on a 360dp phone the Details page title breaks inside the word and the largest amount wraps its last digit. This was so before and is not changed here."
+      ]
+    },
+    "shared/src/commonMain/kotlin/com/arduia/expense/shared/ProViewModel.kt": {
+      "critical": true,
+      "review": "Base of every screen model: state changes are now atomic, so two at the same moment cannot lose one.",
+      "impact": [
+        "Every screen model uses it; a reducer may run again when two changes collide."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/testing/TouchTargets.kt": {
+      "critical": true,
+      "review": "A category chip that can be ticked is measured as a chip (31dp), not as a bare checkbox (48dp)."
+    },
+    "app/src/test/resources/touch-target-baseline.txt": {
+      "resolved": [
+        "Edit and + Add on Add expense were too small to tap well → now 48dp, their two lines removed."
+      ],
+      "concerns": [
+        "The remaining Add expense lines belong to the date, link and exchange-rate controls, which this change does not touch."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {
+      "critical": true,
+      "review": "Back returns to More without saving; the row stays empty until the setting is read."
+    },
+    "app/src/main/res/values-th/*": {
+      "concerns": [
+        "The new texts are drafts and need a native speaker."
+      ]
+    },
+    "app/src/main/res/values-my/*": {
+      "concerns": [
+        "The new texts are drafts and need a native speaker."
+      ]
+    },
+    "app/detekt-baseline-DevDebug.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "core/storage/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "feature/history/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "feature/history/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "feature/logging/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "feature/logging/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Only entries for new or changed functions (previews, names, long parameter lists)."
+    },
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/screenshots/screens/*.png": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreTaxScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/TaxPageDraft.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/QuickLogPrefillTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/RecordDetailScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/SpendingTotalsAgreeTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/ExpenseDraftPrefsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/ExpenseTaxFixtures.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/ExpenseTaxFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/ExpenseTaxScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/FakeTaxSettingsRepository.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreDataSecurityFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowTestModule.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/TaxPageTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/TaxScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/TaxWordingTest.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/TaxSettingsRepository.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/FinanceRecord.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/IncludedTaxTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PlanDescriptionUpgradeTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/RecordTaxStorageTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SyncFormatCompatibilityTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/TestDatabase.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapper.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaLocalStore.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaTaxSettingsRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/RecordWriter.kt": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/AppMeta.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecord.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Sync.sq": {},
+    "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapperTest.kt": {},
+    "design-system-spec/screens/04-add-expense.md": {},
+    "design-system-spec/screens/06-journal-detail.md": {},
+    "design-system-spec/screens/13-more.md": {},
+    "design-system-spec/screens/33-tax-on-expenses.md": {},
+    "design-system-spec/screens/README.md": {},
+    "docs/product_requirements/README.md": {},
+    "docs/product_requirements/app-shell/REQ-MORE-1.md": {},
+    "docs/product_requirements/history/REQ-HIS-3.md": {},
+    "docs/product_requirements/importexport/REQ-IE-1.md": {},
+    "docs/product_requirements/logging/REQ-LOG-1.md": {},
+    "docs/product_requirements/logging/REQ-LOG-2.md": {},
+    "docs/product_requirements/logging/index.md": {},
+    "docs/product_requirements/sync/REQ-SYNC-1.md": {},
+    "docs/technical_designs/logging/TD-LOG-1.md": {},
+    "docs/technical_designs/logging/index.md": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/JournalLinkLabels.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDetailScreen.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/preview/JournalPreviewData.kt": {},
+    "feature/history/src/androidMain/res/values-my/strings.xml": {},
+    "feature/history/src/androidMain/res/values-th/strings.xml": {},
+    "feature/history/src/androidMain/res/values/strings.xml": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseDetailsScreen.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/EntryTaxControls.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/EntryTaxState.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/ExpenseDraftPrefs.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/ExpenseEntryStateSaver.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/QuickLogFlow.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/TaxSheet.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/preview/ExpenseEntryPreviewData.kt": {},
+    "feature/logging/src/androidMain/res/values-my/strings.xml": {},
+    "feature/logging/src/androidMain/res/values-th/strings.xml": {},
+    "feature/logging/src/androidMain/res/values/strings.xml": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/DefaultLoggingRepository.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/EntryTax.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/LoggingRepository.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/LoggingViewModel.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/TaxDraft.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/di/LoggingModule.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/EntryTaxTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/LoggingViewModelTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/ObserveTagOptionsUseCaseTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCasesTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/TaxDraftTest.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AmountDisplay.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Category.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/CategoryPicker.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DetailFieldCard.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FigureSheet.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Lists.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/TaxChip.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {},
+    "shared/src/androidMain/res/drawable/ic_percent.xml": {},
+    "shared/src/androidMain/res/values-my/strings.xml": {},
+    "shared/src/androidMain/res/values-th/strings.xml": {},
+    "shared/src/androidMain/res/values/strings.xml": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_chosen.png": {
+      "screen": "Add expense · tax",
+      "description": "One tap includes the usual percent."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_chosen_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "One tap includes the usual percent."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_exact.png": {
+      "screen": "Add expense · tax",
+      "description": "Chip shows an exact tax."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_exact_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Chip shows an exact tax."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_kept_other_category.png": {
+      "screen": "Add expense · tax",
+      "description": "A tax already entered stays after a category change."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_kept_other_category_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "A tax already entered stays after a category change."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_landscape.png": {
+      "screen": "Add expense · tax",
+      "description": "Short window: the page scrolls."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_longest_compact_font200.png": {
+      "screen": "Add expense · tax",
+      "description": "Largest amount at 200% text: chip on its own line, keys whole."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_no_decimals.png": {
+      "screen": "Add expense · tax",
+      "description": "Whole-unit tax for a currency without decimals."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_no_decimals_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Whole-unit tax for a currency without decimals."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_no_tax.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax off or category without tax: the amount step as before."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_no_tax_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax off or category without tax: the amount step as before."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_offered.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax chip offered, not chosen."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_offered_compact_font130.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax chip offered, not chosen."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_offered_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax chip offered, not chosen."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_over.png": {
+      "screen": "Add expense · tax",
+      "description": "Chip says the tax is above the amount."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_over_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Chip says the tax is above the amount."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_too_small.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax would round to 0, so the chip waits."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_too_small_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax would round to 0, so the chip waits."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_waiting.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax chip waits until an amount is typed."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.amount_waiting_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax chip waits until an amount is typed."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_add.png": {
+      "screen": "Add expense · tax",
+      "description": "Add tax row above the date."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_add_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Add tax row above the date."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_exact.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax row with an exact amount."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_exact_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax row with an exact amount."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_kept_other_category.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax row stays after a category change."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_kept_other_category_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax row stays after a category change."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_longest_compact_font200.png": {
+      "screen": "Add expense · tax",
+      "description": "Largest amount at 200% text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_no_tax.png": {
+      "screen": "Add expense · tax",
+      "description": "Details without a tax row."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_no_tax_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Details without a tax row."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_over.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax row explains why saving waits."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_over_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax row explains why saving waits."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_percent.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax row with the usual percent."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.details_percent_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax row with the usual percent."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_empty.png": {
+      "screen": "Add expense · tax",
+      "description": "Nothing entered: Done waits."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_empty_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Nothing entered: Done waits."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_exact.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax entered as an amount."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_exact_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax entered as an amount."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_existing.png": {
+      "screen": "Add expense · tax",
+      "description": "An entered tax can be changed or removed."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_existing_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "An entered tax can be changed or removed."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_landscape.png": {
+      "screen": "Add expense · tax",
+      "description": "Short window: buttons stay in reach."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_longest_compact_font200.png": {
+      "screen": "Add expense · tax",
+      "description": "Largest amount at 200% text: keypad scrolls, buttons stay."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_new_percent.png": {
+      "screen": "Add expense · tax",
+      "description": "Another percent can become the usual one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_new_percent_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Another percent can become the usual one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_over.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax above the amount paid is refused with the reason."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_over_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax above the amount paid is refused with the reason."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_usual_percent.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax sheet opens on the usual percent."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.ExpenseTaxScreenshotTest.sheet_usual_percent_dark.png": {
+      "screen": "Add expense · tax",
+      "description": "Tax sheet opens on the usual percent."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_first_percent.png": {
+      "screen": "Tax on expenses",
+      "description": "Turning tax on asks for the percent."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_first_percent_dark.png": {
+      "screen": "Tax on expenses",
+      "description": "Turning tax on asks for the percent."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_last_category.png": {
+      "screen": "Tax on expenses",
+      "description": "The last category cannot be taken out."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_last_category_dark.png": {
+      "screen": "Tax on expenses",
+      "description": "The last category cannot be taken out."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_off.png": {
+      "screen": "Tax on expenses",
+      "description": "Default: tax is off, one switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_off_dark.png": {
+      "screen": "Tax on expenses",
+      "description": "Default: tax is off, one switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_on.png": {
+      "screen": "Tax on expenses",
+      "description": "Percent and categories with tax."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_on_compact_font130.png": {
+      "screen": "Tax on expenses",
+      "description": "Percent and categories with tax."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_on_compact_font200.png": {
+      "screen": "Tax on expenses",
+      "description": "Percent and categories with tax."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_on_dark.png": {
+      "screen": "Tax on expenses",
+      "description": "Percent and categories with tax."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_on_landscape.png": {
+      "screen": "Tax on expenses",
+      "description": "Percent and categories with tax."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_percent_compact_font200.png": {
+      "screen": "Tax on expenses",
+      "description": "Percent sheet at 200% text on a small phone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_percent_landscape.png": {
+      "screen": "Tax on expenses",
+      "description": "Percent sheet in a short window."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_percent_missing.png": {
+      "screen": "Tax on expenses",
+      "description": "No percent yet: Save waits."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_percent_missing_dark.png": {
+      "screen": "Tax on expenses",
+      "description": "No percent yet: Save waits."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_percent_over.png": {
+      "screen": "Tax on expenses",
+      "description": "More than 100% is refused."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_percent_over_dark.png": {
+      "screen": "Tax on expenses",
+      "description": "More than 100% is refused."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_reading.png": {
+      "screen": "Tax on expenses",
+      "description": "Only the title until the setting is read."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_reading_dark.png": {
+      "screen": "Tax on expenses",
+      "description": "Only the title until the setting is read."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_save_failed.png": {
+      "screen": "Tax on expenses",
+      "description": "Failed save: the page stays and says so."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_save_failed_dark.png": {
+      "screen": "Tax on expenses",
+      "description": "Failed save: the page stays and says so."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_turned_off.png": {
+      "screen": "Tax on expenses",
+      "description": "Turned off, ready to save."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.TaxScreenshotTest.tax_turned_off_dark.png": {
+      "screen": "Tax on expenses",
+      "description": "Turned off, ready to save."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_tax_exact.png": {
+      "screen": "Expense detail",
+      "description": "Tax included as an exact amount."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_tax_exact_dark.png": {
+      "screen": "Expense detail",
+      "description": "Tax included as an exact amount."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_tax_foreign.png": {
+      "screen": "Expense detail",
+      "description": "Tax in the currency paid."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_tax_foreign_dark.png": {
+      "screen": "Expense detail",
+      "description": "Tax in the currency paid."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_tax_percent.png": {
+      "screen": "Expense detail",
+      "description": "Tax included, with its percent, after Category."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_tax_percent_dark.png": {
+      "screen": "Expense detail",
+      "description": "Tax included, with its percent, after Category."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_tax_choose_category.png": {
+      "screen": "More",
+      "description": "The row asks for a category when none is left."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_tax_choose_category_dark.png": {
+      "screen": "More",
+      "description": "The row asks for a category when none is left."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_tax_off.png": {
+      "screen": "More",
+      "description": "New last setting: Tax on expenses, Off."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_tax_off_dark.png": {
+      "screen": "More",
+      "description": "New last setting: Tax on expenses, Off."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_tax_on.png": {
+      "screen": "More",
+      "description": "The row shows the usual percent."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_tax_on_dark.png": {
+      "screen": "More",
+      "description": "The row shows the usual percent."
+    }
+  }
+}
