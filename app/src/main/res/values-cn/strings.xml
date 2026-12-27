@@ -177,6 +177,18 @@
     <plurals name="home_entries">
         <item quantity="other">%1$d 条记录</item>
     </plurals>
+    <string name="week_starts_on">每周开始于</string>
+    <string name="month_starts_on">每月开始于</string>
+    <string name="week_starts_region">跟随手机地区</string>
+    <string name="week_starts_region_now">目前为%1$s</string>
+    <string name="week_starts_caption">用于首页、日记和报表。</string>
+    <string name="month_starts_caption">选择发薪日，或保持 1 日。预算会在这一天重新开始。</string>
+    <string name="month_starts_this_month">本月</string>
+    <string name="month_starts_short_months">较短的月份从最后一天开始。</string>
+    <string name="calendar_start_not_saved">日期未能保存，请重试。</string>
+    <string name="more_budget_this_month">本月：%1$s</string>
+    <string name="more_budget_caption_day">每月 %1$d 日自动重置</string>
+    <string name="more_budget_caption_last_day">每月 %1$d 日自动重置，较短的月份在最后一天</string>
     <string name="more_budget_save">保存</string>
     <string name="more_budget_edit">编辑预算</string>
     <string name="more_budget_not_saved">预算未能保存，请重试。</string>

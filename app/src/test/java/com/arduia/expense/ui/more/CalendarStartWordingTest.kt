@@ -31,6 +31,9 @@ class CalendarStartWordingTest {
             "values" to Regex("lost|deleted|error|failed|cycle|period|reset day", RegexOption.IGNORE_CASE),
             "values-th" to Regex("สูญหาย|ถูกลบ|ร้ายแรง|รอบบิล"),
             "values-my" to Regex("ပျောက်|ဖျက်|အမှား"),
+            "values-de" to Regex("verloren|gelöscht|Fehler"),
+            "values-ru" to Regex("потерян|удал[её]н|ошибк", RegexOption.IGNORE_CASE),
+            "values-cn" to Regex("丢失|删除|错误"),
         )
 
     private fun texts(folder: String): Map<String, String> {

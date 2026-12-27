@@ -1,7 +1,7 @@
 # TD-MORE-4 — One rule for where the week and the month start
 
 > **Service:** `app`, `shared`, `core:data`, `core:storage`, `feature:history`, `feature:reports`, `feature:notifications` · **Requirements:** REQ-MORE-4 · **Screens:** 03, 05, 12, 13, 26, 30
-> **Status:** ✅ Approved
+> **Status:** ✅ Implemented
 
 ## Scope
 
