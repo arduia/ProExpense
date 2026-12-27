@@ -72,7 +72,7 @@ class PlanDescriptionUpgradeTest {
 
     @Test
     fun updatingAcrossSeveralVersionsKeepsPlansAndCanTakeADescription() {
-        assertEquals(5, ProExpenseDatabase.Schema.version)
+        assertEquals(6, ProExpenseDatabase.Schema.version)
         keepsItsPlans(from = 2)
     }
 
@@ -80,6 +80,8 @@ class PlanDescriptionUpgradeTest {
         runTest {
             oldPlanTable()
             if (from < 3) exec("DROP TABLE profile_picture")
+            exec("ALTER TABLE app_meta DROP COLUMN week_starts_on")
+            exec("ALTER TABLE app_meta DROP COLUMN month_starts_on")
 
             ProExpenseDatabase.Schema.migrate(driver, from, ProExpenseDatabase.Schema.version).value
 

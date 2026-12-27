@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.reports
 
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.RecordLink
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -92,7 +93,7 @@ class ReportLinesTest {
     @Test
     fun weeks_runFromTodayBackToTheFirstEntry() {
         val inputs = ReportInputs(ReportSources(mayRecords), day("2026-05-31"), zone)
-        val dates = inputs.dates(SUNDAY)
+        val dates = inputs.dates(CalendarStart(SUNDAY))
         assertEquals(listOf(2_200L, 18_800, 31_600, 34_300, 30_500, 7_300), dates.weeks.map { it.spentCents })
         assertEquals(day("2026-05-01"), dates.allowed.start)
         assertEquals(listOf(2026), dates.years)

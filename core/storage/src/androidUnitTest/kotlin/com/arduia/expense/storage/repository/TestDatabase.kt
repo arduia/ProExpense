@@ -9,7 +9,7 @@ internal fun inMemoryDatabase(driver: JdbcSqliteDriver = JdbcSqliteDriver(JdbcSq
     return ProExpenseDatabase(driver)
 }
 
-/** Takes a new database back to the tables of version 4, before an expense could carry a tax. */
+/** Takes a new database back to the tables of version 5, before an expense could carry a tax. */
 internal fun JdbcSqliteDriver.dropTaxColumns() {
     listOf(
         "finance_record" to "tax_cents",

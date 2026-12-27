@@ -12,7 +12,7 @@ Storing, calculating, entering and reading back the tax, and carrying it through
 
 | Surface | Added / changed / removed | App writes or reads it | Existing installs and data |
 |---------|---------------------------|------------------------|----------------------------|
-| Database schema | Version 4 → 5: 2 columns on `finance_record`, 3 on `app_meta` | Both | Migration, additive |
+| Database schema | Version 5 → 6: 2 columns on `finance_record`, 3 on `app_meta` | Both | Migration, additive |
 | Shared preferences & keys | `expense_draft`: 2 optional keys, `tax_cents` and `tax_basis_points` | Both | Safe; absent means no tax |
 | Files on the device | None | — | Safe |
 | Export & import format | CSV: 2 columns at the end; JSON: optional `tax` object | Both | Safe; older files import, older apps ignore the columns |
@@ -115,7 +115,7 @@ erDiagram
   }
 ```
 
-**Migration:** version 4 → 5 in `4.sqm`, five `ALTER TABLE … ADD COLUMN` statements. No row is rewritten and no index is needed. `tax_enabled` defaults to 0, which gives R1 on update. An app downgrade is not supported, as today.
+**Migration:** version 5 → 6 in `5.sqm`, five `ALTER TABLE … ADD COLUMN` statements. No row is rewritten and no index is needed. `tax_enabled` defaults to 0, which gives R1 on update. An app downgrade is not supported, as today.
 
 ## Export and sync format
 
@@ -228,7 +228,7 @@ The existing top bar, category chip, keypad, setting row, switch and bottom shee
 
 | Requirement | Test |
 |-------------|------|
-| R1, R2, R4, C1, C2, C5, C14 | `TaxSettings` unit tests; migration 4 → 5 with existing expenses; More screenshots |
+| R1, R2, R4, C1, C2, C5, C14 | `TaxSettings` unit tests; migration 5 → 6 with existing expenses; More screenshots |
 | R3, C3 | Tax page state tests and screenshots; back stack test |
 | R5, R6, C4, C6–C9 | `TaxCalculator` unit tests: rounding, whole-unit currencies, 0.01%, 100%, largest amount |
 | R7, R8, R10, C12, C13 | View model and entry tests; transition tests; chip and row screenshots |

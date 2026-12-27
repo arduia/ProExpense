@@ -32,6 +32,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.size
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.FAKE_KEYBOARD_DP
 import com.arduia.expense.testing.drawBehindSystemBars
@@ -83,7 +84,7 @@ class DateRangePickerSheetTest {
                     onClear = { saved = null },
                     onDismiss = { visible = false },
                     today = LocalDate(2024, 5, 25),
-                    firstDayOfWeek = 7,
+                    calendarStart = CalendarStart(firstDayOfWeek = 7),
                 )
             }
         }

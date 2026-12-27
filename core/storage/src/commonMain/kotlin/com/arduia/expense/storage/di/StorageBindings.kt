@@ -29,6 +29,7 @@ val storageBindings =
         single { get<ProExpenseStorage>().defaultCategoryRepository }
         single { get<ProExpenseStorage>().taxSettingsRepository }
         single { get<ProExpenseStorage>().themeRepository }
+        single { get<ProExpenseStorage>().calendarStartRepository }
         single { get<ProExpenseStorage>().syncAccountRepository }
         single { get<ProExpenseStorage>().syncDataRepository }
         single { get<ProExpenseStorage>().syncStatusRepository }

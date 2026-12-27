@@ -4,11 +4,13 @@ import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.RecordPageCursor
 import com.arduia.expense.data.RecordTotals
 import com.arduia.expense.data.Result
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.UNCATEGORIZED_CATEGORY_ID
+import com.arduia.expense.ui.design.DateSpan
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -24,6 +26,7 @@ class JournalLoader(
         weekStart: LocalDate,
         filter: JournalFilter,
         today: LocalDate,
+        calendarStart: CalendarStart,
     ): JournalContent.Week {
         val loans = loans(filter)
         val week = weekStart..weekEnd(weekStart)
@@ -33,7 +36,7 @@ class JournalLoader(
         val nearLoans = loans.within(nearStart, nearEnd)
         val records = nearRecords.filter { JournalDates.dateOf(it.recordedAtEpochMillis, zone) in week }
         val weekLoans = nearLoans.within(week.start, week.endInclusive)
-        val month = monthOf(minOf(weekEnd(weekStart), maxOf(today, weekStart)))
+        val month = calendarStart.month(minOf(weekEnd(weekStart), maxOf(today, weekStart)))
         val latest = latestBefore(weekStart, filter, loans)
         return JournalContent.Week(
             weekStart = weekStart,
@@ -57,12 +60,13 @@ class JournalLoader(
         start: LocalDate,
         end: LocalDate,
         filter: JournalFilter,
+        calendarStart: CalendarStart,
         atLeast: Int = 0,
     ): JournalContent.Range {
         val scope = filter.between(start, end)
         val page = page(scope, atLeast)
         val loans = loans(filter).within(start, end)
-        val month = monthOf(end)
+        val month = calendarStart.month(end)
         return JournalContent.Range(
             start = start,
             end = end,
@@ -121,15 +125,10 @@ class JournalLoader(
 
     suspend fun hasUncategorized(): Boolean = history.hasAnyRecordIn(CategoryId(UNCATEGORIZED_CATEGORY_ID)).orThrow()
 
-    private fun monthOf(day: LocalDate) = LocalDate(day.year, day.monthNumber, 1)
-
     private suspend fun monthSpentCents(
-        month: LocalDate,
+        month: DateSpan,
         filter: JournalFilter,
-    ): Long {
-        val monthEnd = month.plus(1, DateTimeUnit.MONTH).plus(-1, DateTimeUnit.DAY)
-        return history.getTotals(filter.between(month, monthEnd)).orThrow().spentCents
-    }
+    ): Long = history.getTotals(filter.between(month.start, month.end)).orThrow().spentCents
 
     private suspend fun previousWeek(
         weekStart: LocalDate,

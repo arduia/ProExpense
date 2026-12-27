@@ -40,11 +40,13 @@ internal fun HomeNoBudgetBody(
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val month = monthName(card.today)
+    val month = card.period?.let { periodName(it, card.today) } ?: monthName(card.today)
+    val isByDates = card.period != null
     HomeCardEyebrow(stringResource(R.string.home_today_section))
     HomeCardFigure(homeMoney(card.todayCents, card.symbol))
     if (!card.hasEntries) {
-        HomeCardLine(stringResource(R.string.home_card_month_nothing, month))
+        val nothing = if (isByDates) R.string.home_card_dates_nothing else R.string.home_card_month_nothing
+        HomeCardLine(stringResource(nothing, month))
         return
     }
     card.usualDayCents?.let {
@@ -58,7 +60,12 @@ internal fun HomeNoBudgetBody(
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(R.string.home_card_month_spent, homeMoney(card.monthCents, card.symbol), month),
+            text =
+                stringResource(
+                    if (isByDates) R.string.home_card_dates_spent else R.string.home_card_month_spent,
+                    homeMoney(card.monthCents, card.symbol),
+                    month,
+                ),
             style = typography.caption,
             color = colors.onSurfaceMuted,
         )
@@ -70,15 +77,25 @@ internal fun HomeNoBudgetBody(
 }
 
 /** R8, R10–R14: safe to spend, the bar, and where the budget goes. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun HomeBudgetBody(card: HomeCard.Budget) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val safe = card.safe
     val over = safe is SafeToSpend.Over
-    HomeCardEyebrow(
-        stringResource(if (over) R.string.home_over_budget_eyebrow else R.string.home_safe_to_spend_eyebrow),
-    )
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        HomeCardEyebrow(
+            stringResource(if (over) R.string.home_over_budget_eyebrow else R.string.home_safe_to_spend_eyebrow),
+        )
+        card.period?.let {
+            Text(periodName(it, card.today), style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
+        }
+    }
     when (safe) {
         is SafeToSpend.Over ->
             HomeCardFigure(homeMoney(safe.overCents, card.symbol), colors.danger, R.string.home_card_over_amount)
@@ -109,6 +126,12 @@ private fun HomeBudgetLine(card: HomeCard.Budget) {
     val colors = ProExpenseTheme.colors
     val days = card.daysAfterToday
     val safe = card.safe
+    val lastDay =
+        if (card.period == null) {
+            stringResource(R.string.home_card_last_day, monthName(card.today))
+        } else {
+            stringResource(R.string.home_card_last_day_dates)
+        }
     val daysToGo = pluralStringResource(R.plurals.home_days_to_go, days, days)
     val lead =
         when {
@@ -125,9 +148,9 @@ private fun HomeBudgetLine(card: HomeCard.Budget) {
                         homeMoney(card.spentCents, card.symbol),
                         homeMoney(card.budgetCents, card.symbol),
                     ),
-                    if (days == 0) stringResource(R.string.home_card_last_day, monthName(card.today)) else daysToGo,
+                    if (days == 0) lastDay else daysToGo,
                 )
-            days == 0 -> stringResource(R.string.home_card_last_day, monthName(card.today))
+            days == 0 -> lastDay
             card.bills.totalCents > 0 -> pluralStringResource(R.plurals.home_card_days_bills, days, days)
             else -> daysToGo
         }

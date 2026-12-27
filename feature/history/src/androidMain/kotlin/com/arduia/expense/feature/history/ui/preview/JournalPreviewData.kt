@@ -202,6 +202,19 @@ val previewJournalWeek =
         previousWeek = JournalPreviousWeekUi(dates = "May 11 – 17", entryCount = 5, total = "$142.30"),
     )
 
+/** REQ-MORE-4: weeks from Sunday, months from day 15. The day spinner keeps today in the centre. */
+val previewJournalFromDay15 =
+    previewJournalWeek.copy(
+        eyebrow = "May 15 – Jun 14 · $214.30 spent",
+        week =
+            thisWeek.copy(
+                weekStart = LocalDate(2026, 5, 17),
+                total = "$139.50",
+                daysWithEntries = mayDays(17, 18, 19, 20, 21),
+            ),
+        previousWeek = JournalPreviousWeekUi(dates = "May 10 – 16", entryCount = 5, total = "$145.70"),
+    )
+
 val previewJournalPastWeek =
     previewJournalWeek.copy(
         week = pastWeek,

@@ -2,6 +2,8 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>MagicNumber:CalendarStartRepository.kt$WeekStart.SATURDAY$6</ID>
+    <ID>MagicNumber:CalendarStartRepository.kt$WeekStart.SUNDAY$7</ID>
     <ID>TooManyFunctions:FinanceRecordRepository.kt$FinanceRecordRepository</ID>
     <ID>TooManyFunctions:PlanRepositories.kt$PlanRepository</ID>
   </CurrentIssues>

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.testing.drawBehindSystemBars
@@ -62,7 +63,7 @@ class DateRangePickerSheetScreenshotTest {
                         onClear = {},
                         onDismiss = {},
                         today = LocalDate(2024, 5, 25),
-                        firstDayOfWeek = 7,
+                        calendarStart = CalendarStart(firstDayOfWeek = 7),
                     )
                 }
             }

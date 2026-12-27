@@ -7,8 +7,10 @@ import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.ui.design.DateSpan
 import com.arduia.expense.ui.design.weekBarLabels
 import com.arduia.expense.ui.preview.HOME_WEEK_OTHER
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -16,9 +18,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 
 /** US-HOME-5 (REQ-HOME-2): the week chart on Home. */
 class HomeDashboardTest {
+    private val may = DateSpan(LocalDate(2022, 5, 1), LocalDate(2022, 5, 31))
+
     private fun at(
         day: Int,
         hour: Int = 12,
@@ -48,8 +53,41 @@ class HomeDashboardTest {
     // Scenario 2 (FR2): last day of the month has no days remaining after today
     @Test
     fun daysRemaining_isZeroOnLastDay() {
-        assertEquals(0, daysRemainingAfterToday(at(31)))
-        assertEquals(6, daysRemainingAfterToday(at(25)))
+        assertEquals(0, daysRemainingAfterToday(LocalDate(2022, 5, 31), may))
+        assertEquals(6, daysRemainingAfterToday(LocalDate(2022, 5, 25), may))
+    }
+
+    // REQ-MORE-4: a clock change inside the month or the week moves no entry over its edge.
+    @Test
+    fun monthAndWeek_overAClockChange_startAtMidnight() {
+        val phone = TimeZone.getDefault()
+        try {
+            listOf("Europe/London", "America/New_York").forEach { zone ->
+                TimeZone.setDefault(TimeZone.getTimeZone(zone))
+                // The clocks move on Mar 27 in London, on Mar 13 in New York.
+                val changeDay = if (zone == "Europe/London") 27 else 13
+
+                fun march(
+                    day: Int,
+                    hour: Int,
+                ) = at(day, hour).apply { set(Calendar.MONTH, Calendar.MARCH) }
+
+                fun spent(
+                    day: Int,
+                    hour: Int,
+                ) = record("$day-$hour", 100, day).copy(recordedAtEpochMillis = march(day, hour).timeInMillis)
+                val now = march(changeDay, 12).apply { firstDayOfWeek = Calendar.SUNDAY }
+                val edges =
+                    listOf(spent(changeDay - 1, 23), spent(changeDay, 0), spent(changeDay, 23), spent(changeDay + 1, 0))
+
+                val oneDay = LocalDate(2022, 3, changeDay)
+                assertEquals(zone, 200L, monthExpenseCents(edges, now, DateSpan(oneDay, oneDay)))
+                val week = buildHomeWeek(edges, "$", now)
+                assertEquals(zone, listOf(2, 1, 0, 0, 0, 0, 0), week.days.map { it.entryCount })
+            }
+        } finally {
+            TimeZone.setDefault(phone)
+        }
     }
 
     // Scenario 9

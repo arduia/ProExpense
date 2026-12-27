@@ -25,12 +25,15 @@
     <string name="reports_pattern_range_start_year">d</string>
     <string name="reports_pattern_range_end_year">d MMM yyyy</string>
     <string name="reports_spent_in">ใช้ไปใน%1$s</string>
+    <string name="reports_spent_dates">ใช้ไปช่วง %1$s</string>
     <string name="reports_spent_so_far">ใช้ไปแล้วในปี %1$s</string>
     <string name="reports_left_in">คงเหลือใน%1$s</string>
+    <string name="reports_left_dates">คงเหลือช่วง %1$s</string>
     <string name="reports_left_so_far">คงเหลือจนถึงตอนนี้ในปี %1$s</string>
     <string name="reports_more_out">จ่ายมากกว่ารับ %1$s</string>
     <string name="reports_open_today">ยังค้างอยู่วันนี้</string>
     <string name="reports_plans_in">ทริปและกิจกรรมใน%1$s</string>
+    <string name="reports_plans_dates">ทริปและกิจกรรมช่วง %1$s</string>
     <plurals name="reports_days">
         <item quantity="other">" %1$s วัน"</item>
     </plurals>
@@ -121,6 +124,7 @@
     <string name="reports_year_so_far">ปี %1$s จนถึงตอนนี้</string>
     <string name="reports_month_ready_title">แจ้งฉันเมื่อรายงานเดือนพร้อม</string>
     <string name="reports_month_ready_body">วันที่ 1 โดยไม่แสดงจำนวนเงิน</string>
+    <string name="reports_month_ready_body_day">ทุกวันที่ %1$d ไม่แสดงจำนวนเงิน</string>
     <string name="reports_back_to">กลับไปที่ %1$s</string>
     <string name="reports_nothing_on_day">ไม่มีรายการในวันนี้</string>
     <string name="reports_nothing_here">ไม่มีรายการที่นี่แล้ว</string>

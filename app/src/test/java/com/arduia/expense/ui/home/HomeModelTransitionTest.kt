@@ -2,6 +2,7 @@ package com.arduia.expense.ui.home
 
 import com.arduia.expense.data.DeleteWithUndo
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.domain.HomeMainCardChoice
 import com.arduia.expense.domain.PlanStatus
@@ -62,6 +63,7 @@ class HomeModelTransitionTest {
                 { it.copy(plans = full.plans) },
                 { it.copy(rates = full.rates) },
                 { it.copy(budget = full.budget) },
+                { it.copy(calendarStart = full.calendarStart) },
             )
         permutations(arrivals).forEach { order ->
             val seen = order.runningFold(HomeInputs()) { inputs, arrive -> arrive(inputs) }.models { onPlan }
@@ -279,5 +281,20 @@ class HomeModelTransitionTest {
         val seen = listOf(running, oneClosed, none).models { onPlan.copy(cardLabel = "wedding") }
         assertEquals(listOf("wedding", "bali", HOME_MONTH_LABEL), seen.map { it.selectedLabel })
         assertTrue(seen.none { it.card is HomeCard.Loading })
+    }
+
+    // REQ-MORE-4 C15: one build uses one rule, so dates and figures always belong together.
+    @Test
+    fun calendarStartChanges() {
+        val monday = loadedInputs()
+        val other = monday.copy(calendarStart = CalendarStart(firstDayOfWeek = 7, monthDay = 15))
+        val weeks = { step: Int -> view.copy(now = homeCalendar(if (step == 1) 7 else 1).apply { time = now.time }) }
+        val seen = listOf(monday, other, monday).models(weeks)
+
+        val shown = seen.map { it.card as HomeCard.Budget }
+        assertEquals(listOf(59_801L, 1_420L, 59_801L), shown.map { it.spentCents })
+        assertEquals(listOf(false, true, false), shown.map { it.period != null })
+        assertEquals(listOf("May 23–29", "May 22–28", "May 23–29"), seen.map { it.week!!.rangeLabel })
+        assertTrue(seen.none { it.week!!.days.all { day -> day.totalCents == 0L } })
     }
 }

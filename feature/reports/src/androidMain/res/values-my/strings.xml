@@ -25,12 +25,15 @@
     <string name="reports_pattern_range_start_year">yyyy MMM d</string>
     <string name="reports_pattern_range_end_year">d</string>
     <string name="reports_spent_in">%1$s သုံးစွဲငွေ</string>
+    <string name="reports_spent_dates">%1$s သုံးစွဲငွေ</string>
     <string name="reports_spent_so_far">%1$s တွင် ယခုအထိ သုံးစွဲငွေ</string>
     <string name="reports_left_in">%1$s ကျန်ငွေ</string>
+    <string name="reports_left_dates">%1$s ကျန်ငွေ</string>
     <string name="reports_left_so_far">%1$s တွင် ယခုအထိ ကျန်ငွေ</string>
     <string name="reports_more_out">ဝင်ငွေထက် ထွက်ငွေ ပိုများသည်၊ %1$s</string>
     <string name="reports_open_today">ယနေ့ မရှင်းရသေး</string>
     <string name="reports_plans_in">%1$s ခရီးနှင့် ပွဲများ</string>
+    <string name="reports_plans_dates">%1$s ခရီးနှင့် ပွဲများ</string>
     <plurals name="reports_days">
         <item quantity="other">%1$s ရက်</item>
     </plurals>
@@ -121,6 +124,7 @@
     <string name="reports_year_so_far">%1$s ယခုအထိ</string>
     <string name="reports_month_ready_title">လစဉ်အစီရင်ခံစာ အသင့်ဖြစ်လျှင် အသိပေးပါ</string>
     <string name="reports_month_ready_body">လ၏ ၁ ရက်နေ့တွင်၊ ငွေပမာဏ မပါ</string>
+    <string name="reports_month_ready_body_day">%1$d ရက်နေ့တွင်၊ ငွေပမာဏ မပါဘဲ</string>
     <string name="reports_back_to">%1$s သို့ ပြန်ရန်</string>
     <string name="reports_nothing_on_day">ဤရက်တွင် မရှိပါ</string>
     <string name="reports_nothing_here">ဤနေရာတွင် မရှိတော့ပါ</string>

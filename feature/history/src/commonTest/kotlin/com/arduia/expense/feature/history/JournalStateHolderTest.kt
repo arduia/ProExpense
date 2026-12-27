@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.history
 
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.RecordKindFilter
 import kotlinx.coroutines.CompletableDeferred
@@ -33,7 +34,7 @@ internal class JournalScreen(
     val recents = FakeRecents()
     val clock = FixedClock()
     val seen = mutableListOf<JournalUiState>()
-    val holder = JournalStateHolder(scope, JournalLoader(history, FakeLoans(*loans), bangkok), recents, clock, bangkok)
+    val holder = JournalStateHolder(scope, JournalLoader(history, FakeLoans(*loans), bangkok), recents, monday, clock, bangkok)
     val state get() = holder.state.value
     val week get() = state.content as JournalContent.Week
 
@@ -567,4 +568,74 @@ class JournalChipTest {
         assertNull(filter.kind)
         assertEquals(setOf("food"), filter.categoryIds)
     }
+}
+
+/** REQ-MORE-4 C15: a new first day of the week or month never mixes with what was on screen before it. */
+class JournalCalendarStartTransitionTest {
+    private val sundayAndPayday = CalendarStart(firstDayOfWeek = 7, monthDay = 15)
+
+    private fun history() =
+        FakeJournalHistory(
+            entry("lunch", at(today), 1_800),
+            entry("sunday", at(LocalDate(2026, 5, 17)), 500),
+            entry("rent", at(LocalDate(2026, 5, 14)), 50_000, category = "bills"),
+        )
+
+    /** Each state is wholly the old answer or wholly the new one. */
+    private fun JournalScreen.assertNeverMixed() =
+        seen.forEach { state ->
+            val week = state.content as JournalContent.Week
+            assertTrue(week.ids().isNotEmpty(), "the empty Journal in between")
+            assertEquals(week.weekStart.dayOfWeek.ordinal + 1, state.calendarStart.firstDayOfWeek)
+            assertEquals(state.calendarStart.month(today), week.month)
+            assertEquals(if (state.calendarStart == monday) 52_300 else 2_300, week.monthSpentCents)
+        }
+
+    @Test
+    fun changing_keepsTheOldWeekWhole_untilTheSameDaysNewWeekIsRead() =
+        screenTest(history()) { screen ->
+            val before = screen.state
+            screen.acting({ calendarStartChanged(sundayAndPayday) }) { assertEquals(before, screen.state) }
+
+            assertEquals(LocalDate(2026, 5, 17), screen.week.weekStart)
+            assertEquals(listOf("lunch", "sunday"), screen.week.ids())
+            screen.assertNeverMixed()
+        }
+
+    @Test
+    fun changing_onAPastWeekWithADayChosen_keepsThatDay() =
+        screenTest(history()) { screen ->
+            screen.holder.showDay(LocalDate(2026, 5, 14))
+            screen.acting({ calendarStartChanged(sundayAndPayday) }) {
+                assertEquals(lastWeek, screen.week.weekStart)
+            }
+            assertEquals(LocalDate(2026, 5, 10), screen.week.weekStart)
+            assertEquals(LocalDate(2026, 5, 14), screen.state.selectedDay)
+        }
+
+    @Test
+    fun changing_onARange_keepsItsDatesAndMovesOnlyTheMonth() =
+        screenTest(history()) { screen ->
+            screen.holder.applyRange(LocalDate(2026, 5, 12), LocalDate(2026, 5, 20))
+            screen.acting({ calendarStartChanged(sundayAndPayday) })
+            val range = screen.state.content as JournalContent.Range
+            assertEquals(LocalDate(2026, 5, 12), range.start)
+            assertEquals(LocalDate(2026, 5, 15), range.month.start)
+            assertTrue(screen.seen.none { it.content!!.days.isEmpty() })
+        }
+
+    @Test
+    fun changing_whenTheReadFails_keepsTheOldDatesWithTheOldTotals() =
+        screenTest(history()) { screen ->
+            val before = screen.week
+            screen.history.fails = true
+            screen.holder.calendarStartChanged(sundayAndPayday)
+            assertEquals(before, screen.state.content)
+            assertEquals(monday, screen.state.calendarStart)
+            assertTrue(screen.state.reloadFailed)
+
+            screen.history.fails = false
+            screen.holder.retry()
+            assertEquals(LocalDate(2026, 5, 17), screen.week.weekStart)
+        }
 }

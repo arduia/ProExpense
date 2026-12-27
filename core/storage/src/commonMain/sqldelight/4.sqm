@@ -1,7 +1,3 @@
--- Version 4 to 5 (REQ-LOG-2): the tax inside an expense, and its setting. Additive; no existing row is
--- rewritten, and the setting starts off.
-ALTER TABLE finance_record ADD COLUMN tax_cents INTEGER;
-ALTER TABLE finance_record ADD COLUMN tax_basis_points INTEGER;
-ALTER TABLE app_meta ADD COLUMN tax_enabled INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE app_meta ADD COLUMN tax_basis_points INTEGER;
-ALTER TABLE app_meta ADD COLUMN tax_category_ids TEXT NOT NULL DEFAULT 'shopping';
+-- Version 5: where the week and the month start (REQ-MORE-4). Every install starts on the defaults.
+ALTER TABLE app_meta ADD COLUMN week_starts_on TEXT NOT NULL DEFAULT 'region';
+ALTER TABLE app_meta ADD COLUMN month_starts_on INTEGER NOT NULL DEFAULT 1;

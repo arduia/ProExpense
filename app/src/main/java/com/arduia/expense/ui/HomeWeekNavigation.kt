@@ -9,7 +9,7 @@ import java.util.Calendar
  * epoch millis, `null` meaning today. The displayed week is derived from it, so a midnight or week
  * change can never leave a stale index. Selection never passes today and never goes before the
  * week of the oldest record (the current week when there are none). Every calculation copies
- * [now], so its time zone and first day of the week (the locale's, R5) apply.
+ * [now], so its time zone and first day of the week (the user's, REQ-MORE-4 R7) apply.
  */
 internal object HomeWeekNavigation {
     fun weekOffsetOf(
@@ -21,7 +21,7 @@ internal object HomeWeekNavigation {
         return Math.floorDiv(days, DAYS_IN_WEEK)
     }
 
-    /** The selected cell, 0 = the locale's first day of the week. */
+    /** The selected cell, 0 = the first day of the user's week. */
     fun dayIndexOf(
         selectedDay: Long?,
         now: Calendar,

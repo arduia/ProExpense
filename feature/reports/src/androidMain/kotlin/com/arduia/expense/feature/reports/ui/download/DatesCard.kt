@@ -63,7 +63,7 @@ internal fun CardScope.DatesCard() {
                     },
                     allowed = state.dates.allowed,
                     today = today,
-                    firstDayOfWeek = setup.firstDayOfWeek,
+                    firstDayOfWeek = state.dates.calendarStart.firstDayOfWeek,
                     inset = dimens.space2,
                     dayInset = 0.dp,
                     modifier = Modifier.bleed(dimens.space2),
@@ -91,7 +91,7 @@ private fun CardScope.DateChips(
     onCustom: () -> Unit,
 ) {
     val dimens = ProExpenseTheme.dimensions
-    val chosen = ReportChip.entries.firstOrNull { it.periodFor(today, setup.firstDayOfWeek) == period }
+    val chosen = ReportChip.entries.firstOrNull { it.periodFor(today, state.dates.calendarStart) == period }
     FlowRow(
         modifier = Modifier.selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(dimens.space8),
@@ -103,7 +103,7 @@ private fun CardScope.DateChips(
                 selected = chip == chosen,
                 onClick = {
                     folds.isCalendarOpen = false
-                    onEvent(DownloadEvent.Dates(chip.periodFor(today, setup.firstDayOfWeek)))
+                    onEvent(DownloadEvent.Dates(chip.periodFor(today, state.dates.calendarStart)))
                 },
                 containerColor = ProExpenseTheme.colors.surface,
                 minHeight = dimens.space38,

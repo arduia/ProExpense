@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.reports
 
 import com.arduia.expense.data.Result
+import com.arduia.expense.date.CalendarStart
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -64,7 +65,7 @@ class ReportMakerTest {
             val slow = StandardTestDispatcher(testScheduler)
             val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler))
             val maker = ReportMaker(files, { file, password -> protect.protect(file, password) }, slow)
-            val holder = ReportDownloadHolder(scope, inputs, Choices(), SUNDAY, maker, worker = slow)
+            val holder = ReportDownloadHolder(scope, inputs, Choices(), { CalendarStart(SUNDAY) }, maker, worker = slow)
             holder.open(may)
             advanceUntilIdle()
             scope.launch { holder.state.collect(seen::add) }

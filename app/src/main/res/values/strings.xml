@@ -193,6 +193,18 @@
     <string name="more_shared_costs">Shared Costs</string>
     <string name="more_monthly_budget">Monthly budget</string>
     <string name="more_budget_toggle_caption">Resets automatically on the 1st of each month</string>
+    <string name="week_starts_on">Week starts on</string>
+    <string name="month_starts_on">Month starts on</string>
+    <string name="week_starts_region">Phone’s region</string>
+    <string name="week_starts_region_now">Now %1$s</string>
+    <string name="week_starts_caption">Used on Home, in Journal and in Reports.</string>
+    <string name="month_starts_caption">Pick your payday, or keep day 1. Your budget starts again on this day.</string>
+    <string name="month_starts_this_month">This month</string>
+    <string name="month_starts_short_months">In shorter months it starts on the last day.</string>
+    <string name="calendar_start_not_saved">Couldn’t save the day. Try again.</string>
+    <string name="more_budget_this_month">This month: %1$s</string>
+    <string name="more_budget_caption_day">Resets automatically on day %1$d of each month</string>
+    <string name="more_budget_caption_last_day">Resets automatically on day %1$d, or the last day of shorter months</string>
     <string name="more_language">Language</string>
     <string name="more_theme_title">Theme</string>
     <string name="theme_light">Light</string>
@@ -352,6 +364,7 @@
     <string name="reminders_blocked_label">Notifications are off for Pro Expense</string>
     <string name="reminders_blocked_action">Open settings</string>
     <string name="reminder_month_ready">Your %1$s report is ready</string>
+    <string name="reminder_month_ready_dates">Your %1$s report is ready</string>
     <string name="reminder_month_ready_body">Tap to open it after unlocking</string>
     <string name="month_ready_permission_denied">Allow notifications in system settings to hear when a month is ready.</string>
 
@@ -402,9 +415,12 @@
     <string name="home_card_bills">Bills to pay</string>
     <string name="home_card_left">Left for you</string>
     <string name="home_card_last_day">Last day of %1$s</string>
+    <string name="home_card_last_day_dates">Last day of your month</string>
     <string name="home_card_usual_day">Your usual day is about %1$s</string>
     <string name="home_card_month_spent">%1$s spent in %2$s</string>
     <string name="home_card_month_nothing">Nothing spent yet in %1$s</string>
+    <string name="home_card_dates_spent">%1$s spent %2$s</string>
+    <string name="home_card_dates_nothing">Nothing spent yet, %1$s</string>
     <string name="home_card_set_budget">Set a budget</string>
     <string name="home_card_my_month">My month</string>
     <string name="home_card_my_month_attention">My month, needs a look</string>

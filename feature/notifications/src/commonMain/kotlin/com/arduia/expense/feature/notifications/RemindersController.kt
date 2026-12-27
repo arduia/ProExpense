@@ -17,7 +17,7 @@ interface ReminderStore {
 interface MonthReadyStore {
     fun isMonthReadyOn(): Boolean
 
-    /** The last month that was looked at, as "2026-05". */
+    /** The key of the last month that was looked at; see [MonthFact]. */
     fun checkedMonth(): String?
 
     fun setMonthReady(
@@ -63,6 +63,11 @@ class RemindersController(
     ) {
         months.setMonthReady(on, endedMonth.takeIf { on })
         schedule()
+    }
+
+    /** The user moved the start of the month: [endedMonth], over already, is never announced (REQ-MORE-4 R13). */
+    fun monthStartChanged(endedMonth: String) {
+        if (isMonthReadyOn()) months.setMonthReady(true, endedMonth)
     }
 
     /** Whether the daily check has anything to look for. */

@@ -183,6 +183,18 @@
         <item quantity="many">%1$d записей</item>
         <item quantity="other">%1$d записи</item>
     </plurals>
+    <string name="week_starts_on">Начало недели</string>
+    <string name="month_starts_on">Начало месяца</string>
+    <string name="week_starts_region">Как в регионе телефона</string>
+    <string name="week_starts_region_now">Сейчас: %1$s</string>
+    <string name="week_starts_caption">Действует на главной, в журнале и в отчётах.</string>
+    <string name="month_starts_caption">Выберите день зарплаты или оставьте 1-е число. В этот день бюджет начинается заново.</string>
+    <string name="month_starts_this_month">Этот месяц</string>
+    <string name="month_starts_short_months">В коротких месяцах он начинается в последний день.</string>
+    <string name="calendar_start_not_saved">Не удалось сохранить день. Попробуйте ещё раз.</string>
+    <string name="more_budget_this_month">Этот месяц: %1$s</string>
+    <string name="more_budget_caption_day">Обновляется автоматически %1$d-го числа каждого месяца</string>
+    <string name="more_budget_caption_last_day">Обновляется автоматически %1$d-го числа, а в коротких месяцах — в последний день</string>
     <string name="more_budget_save">Сохранить</string>
     <string name="more_budget_edit">Изменить бюджет</string>
     <string name="more_budget_not_saved">Не удалось сохранить бюджет. Попробуйте ещё раз.</string>
@@ -220,6 +232,7 @@
     <string name="reminders_blocked_label">Уведомления для Pro Expense отключены</string>
     <string name="reminders_blocked_action">Открыть настройки</string>
     <string name="reminder_month_ready">Отчёт за %1$s готов</string>
+    <string name="reminder_month_ready_dates">Отчёт за %1$s готов</string>
     <string name="reminder_month_ready_body">Нажмите, чтобы открыть после разблокировки</string>
     <string name="month_ready_permission_denied">Разрешите уведомления в настройках системы, чтобы узнавать о готовности отчёта за месяц.</string>
     <string name="more_data_security_row">Безопасность данных</string>
@@ -272,9 +285,12 @@
     <string name="home_card_bills">Счета к оплате</string>
     <string name="home_card_left">Осталось вам</string>
     <string name="home_card_last_day">Последний день: %1$s</string>
+    <string name="home_card_last_day_dates">Последний день вашего месяца</string>
     <string name="home_card_usual_day">Обычно около %1$s в день</string>
     <string name="home_card_month_spent">%2$s: потрачено %1$s</string>
     <string name="home_card_month_nothing">%1$s: расходов пока нет</string>
+    <string name="home_card_dates_spent">%2$s: потрачено %1$s</string>
+    <string name="home_card_dates_nothing">%1$s: расходов пока нет</string>
     <string name="home_card_set_budget">Задать бюджет</string>
     <string name="home_card_my_month">Мой месяц</string>
     <string name="home_card_my_month_attention">Мой месяц, стоит взглянуть</string>

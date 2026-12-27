@@ -21,6 +21,7 @@ import com.arduia.expense.feature.history.ui.JournalWeekUi
 import com.arduia.expense.feature.history.ui.preview.JournalDayUi
 import com.arduia.expense.feature.history.ui.preview.JournalFilterUi
 import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.design.DateRangeText
 import com.arduia.expense.ui.design.DateSpan
 import kotlinx.datetime.LocalDate
 
@@ -54,7 +55,7 @@ internal class JournalUiMapper(
         val content = state.content
         val days = content?.days.orEmpty().filter { state.selectedDay == null || it.date == state.selectedDay }
         return JournalListUi(
-            eyebrow = content?.let { eyebrow(it, state.today) },
+            eyebrow = content?.let { eyebrow(it, state) },
             week = week(state),
             range =
                 (content as? JournalContent.Range)?.let {
@@ -74,7 +75,7 @@ internal class JournalUiMapper(
         if (state.content is JournalContent.Range) return null
         val week = state.content as? JournalContent.Week
         return JournalWeekUi(
-            weekStart = week?.weekStart ?: JournalWeek.weekStart(state.today),
+            weekStart = week?.weekStart ?: JournalWeek.weekStart(state.today, state.calendarStart.firstDayOfWeek),
             centre = state.centre,
             today = state.today,
             selectedDay = state.selectedDay,
@@ -116,13 +117,20 @@ internal class JournalUiMapper(
 
     private fun eyebrow(
         content: JournalContent,
-        today: LocalDate,
+        state: JournalUiState,
     ): String {
         if (content is JournalContent.Week && content.isJournalEmpty) {
             return resources.getString(R.string.journal_first_use_eyebrow)
         }
         val text = if (content.filter.isActive) R.string.journal_month_filtered else R.string.journal_month_spent
-        return resources.getString(text, JournalLabels.month(content.month, today), money(content.monthSpentCents))
+        val month =
+            if (state.calendarStart.isCalendarMonth) {
+                JournalLabels.month(content.month.start, state.today)
+            } else {
+                DateRangeText(resources, resources.configuration.locales[0], state.today.year)
+                    .monthDates(content.month, state.today)
+            }
+        return resources.getString(text, month, money(content.monthSpentCents))
     }
 
     private fun search(

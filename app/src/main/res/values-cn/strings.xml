@@ -177,6 +177,18 @@
     <plurals name="home_entries">
         <item quantity="other">%1$d 条记录</item>
     </plurals>
+    <string name="week_starts_on">每周开始于</string>
+    <string name="month_starts_on">每月开始于</string>
+    <string name="week_starts_region">跟随手机地区</string>
+    <string name="week_starts_region_now">目前为%1$s</string>
+    <string name="week_starts_caption">用于首页、日记和报表。</string>
+    <string name="month_starts_caption">选择发薪日，或保持 1 日。预算会在这一天重新开始。</string>
+    <string name="month_starts_this_month">本月</string>
+    <string name="month_starts_short_months">较短的月份从最后一天开始。</string>
+    <string name="calendar_start_not_saved">日期未能保存，请重试。</string>
+    <string name="more_budget_this_month">本月：%1$s</string>
+    <string name="more_budget_caption_day">每月 %1$d 日自动重置</string>
+    <string name="more_budget_caption_last_day">每月 %1$d 日自动重置，较短的月份在最后一天</string>
     <string name="more_budget_save">保存</string>
     <string name="more_budget_edit">编辑预算</string>
     <string name="more_budget_not_saved">预算未能保存，请重试。</string>
@@ -214,6 +226,7 @@
     <string name="reminders_blocked_label">Pro Expense 的通知已关闭</string>
     <string name="reminders_blocked_action">打开设置</string>
     <string name="reminder_month_ready">您的%1$s报告已准备好</string>
+    <string name="reminder_month_ready_dates">您的%1$s报告已准备好</string>
     <string name="reminder_month_ready_body">解锁后点按即可打开</string>
     <string name="month_ready_permission_denied">请在系统设置中允许通知，以便在月度报告准备好时收到提醒。</string>
     <string name="more_data_security_row">数据安全</string>
@@ -260,9 +273,12 @@
     <string name="home_card_bills">待付账单</string>
     <string name="home_card_left">留给你</string>
     <string name="home_card_last_day">%1$s的最后一天</string>
+    <string name="home_card_last_day_dates">您这个月的最后一天</string>
     <string name="home_card_usual_day">平时每天约 %1$s</string>
     <string name="home_card_month_spent">%2$s已花 %1$s</string>
     <string name="home_card_month_nothing">%1$s还没有支出</string>
+    <string name="home_card_dates_spent">%2$s已花 %1$s</string>
+    <string name="home_card_dates_nothing">%1$s还没有支出</string>
     <string name="home_card_set_budget">设置预算</string>
     <string name="home_card_my_month">我的本月</string>
     <string name="home_card_my_month_attention">我的本月，值得看一下</string>

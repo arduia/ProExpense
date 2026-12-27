@@ -41,6 +41,8 @@ data class AppMetaSnapshot(
     val syncConnected: Boolean,
     val syncAccountEmail: String?,
     val syncLastSyncedAt: Long?,
+    val weekStartsOn: String,
+    val monthStartsOn: Long,
     // Tax on expenses (REQ-LOG-2), off until the user turns it on.
     val taxEnabled: Boolean = false,
     val taxBasisPoints: Long? = null,
@@ -68,6 +70,8 @@ data class AppMetaSnapshot(
                 syncConnected = false,
                 syncAccountEmail = null,
                 syncLastSyncedAt = null,
+                weekStartsOn = "region",
+                monthStartsOn = 1,
             )
     }
 }
@@ -146,6 +150,8 @@ class AppMetaLocalStore(
             syncConnected = row.sync_connected != 0L,
             syncAccountEmail = row.sync_account_email,
             syncLastSyncedAt = row.sync_last_synced_at,
+            weekStartsOn = row.week_starts_on,
+            monthStartsOn = row.month_starts_on,
             taxEnabled = row.tax_enabled != 0L,
             taxBasisPoints = row.tax_basis_points,
             taxCategoryIds = row.tax_category_ids,
@@ -173,6 +179,8 @@ class AppMetaLocalStore(
             sync_connected = if (snapshot.syncConnected) 1L else 0L,
             sync_account_email = snapshot.syncAccountEmail,
             sync_last_synced_at = snapshot.syncLastSyncedAt,
+            week_starts_on = snapshot.weekStartsOn,
+            month_starts_on = snapshot.monthStartsOn,
             tax_enabled = if (snapshot.taxEnabled) 1L else 0L,
             tax_basis_points = snapshot.taxBasisPoints,
             tax_category_ids = snapshot.taxCategoryIds,

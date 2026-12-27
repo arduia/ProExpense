@@ -24,7 +24,12 @@ data class MoreSettingRowUi(
     val kind: MoreSettingKind = MoreSettingKind.Nav,
     val toggleOn: Boolean = false,
     val enabled: Boolean = true,
+    /** A second, muted line under the label. */
+    val detail: String? = null,
 )
+
+const val WEEK_START_ROW_ID = "weekStart"
+const val MONTH_START_ROW_ID = "monthStart"
 
 data class MoreHubUiState(
     val profile: MoreProfileUi,
@@ -52,6 +57,8 @@ val previewMoreHub =
             listOf(
                 MoreSettingRowUi("currency", ProIconGlyph.Budget, "Currency", value = "USD", kind = MoreSettingKind.Nav),
                 MoreSettingRowUi("budget", ProIconGlyph.Note, "Monthly budget", value = "Off", kind = MoreSettingKind.Nav),
+                MoreSettingRowUi(WEEK_START_ROW_ID, ProIconGlyph.Calendar, "Week starts on", value = "Monday"),
+                MoreSettingRowUi(MONTH_START_ROW_ID, ProIconGlyph.Calendar, "Month starts on", value = "Day 1"),
                 MoreSettingRowUi("pin", ProIconGlyph.Eye, "PIN authentication", value = "Off", kind = MoreSettingKind.Nav),
                 // Biometric unlock is only meaningful once PIN auth is on. This default fixture
                 // represents the "PIN off" state, so it deliberately omits the biometric row —

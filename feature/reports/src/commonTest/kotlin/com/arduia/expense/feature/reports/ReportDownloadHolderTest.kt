@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.reports
 
+import com.arduia.expense.date.CalendarStart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -48,7 +49,7 @@ class ReportDownloadHolderTest {
         private val idleMaker = ReportMaker(NoFiles, { file, _ -> file })
         private val slow = StandardTestDispatcher(test.testScheduler)
         private val scope = CoroutineScope(UnconfinedTestDispatcher(test.testScheduler))
-        val holder = ReportDownloadHolder(scope, inputs, choices, SUNDAY, idleMaker, worker = slow)
+        val holder = ReportDownloadHolder(scope, inputs, choices, { CalendarStart(SUNDAY) }, idleMaker, worker = slow)
         val seen = mutableListOf<DownloadUiState?>()
         val state get() = checkNotNull(holder.state.value)
 

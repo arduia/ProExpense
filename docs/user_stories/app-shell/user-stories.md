@@ -26,3 +26,4 @@
 | [US-MORE-3](US-MORE-3.md) | Adjust appearance and language | 🔵 Phase 2 |
 | [US-MORE-4](US-MORE-4.md) | Clear my data deliberately | 🔴 Must |
 | [US-MORE-5](US-MORE-5.md) | See where my data lives and switch every cloud feature online or offline | 🔴 Must |
+| [US-MORE-6](US-MORE-6.md) | Start my week and my month on my own days | 🟡 Should |

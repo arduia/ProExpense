@@ -305,9 +305,9 @@ class RecordTaxStorageTest {
             val before = store.records.read()
             driver.dropTaxColumns()
 
-            ProExpenseDatabase.Schema.migrate(driver, 4, ProExpenseDatabase.Schema.version).value
+            ProExpenseDatabase.Schema.migrate(driver, 5, ProExpenseDatabase.Schema.version).value
 
-            assertEquals(5, ProExpenseDatabase.Schema.version)
+            assertEquals(6, ProExpenseDatabase.Schema.version)
             assertEquals(before, store.records.read())
             assertTrue(store.records.verifyIntegrity(RecordId("e1")).value())
             assertEquals(TaxSettings(), AppMetaTaxSettingsRepository(meta).observe().first())

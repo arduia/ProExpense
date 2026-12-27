@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.reports.ui.preview
 
 import androidx.compose.runtime.getValue
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
@@ -40,9 +41,11 @@ import com.arduia.expense.feature.reports.downloadContent
 import com.arduia.expense.feature.reports.words.CENTS
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
 
 /** month day category dollars plan baht note — the entries behind the approved designs, so previews show true sums. */
 private const val ENTRIES = """
@@ -157,6 +160,7 @@ object ReportSample {
     private const val CENTS = 100L
     private const val FIELDS = 7
     private const val INCOME = 2400L
+    val SundayFirst = CalendarStart(SUNDAY)
     val Today = LocalDate(2026, 5, 31)
     val May = ReportPeriod.month(Today)
     val April = ReportPeriod.month(LocalDate(2026, 4, 1))
@@ -191,13 +195,14 @@ object ReportSample {
         period: ReportPeriod,
         sources: ReportSources = this.sources,
         today: LocalDate = Today,
+        calendarStart: CalendarStart = SundayFirst,
     ): ReportsPage {
         val inputs = ReportInputs(sources, today, TimeZone.UTC)
-        val dates = inputs.dates(SUNDAY)
+        val dates = inputs.dates(calendarStart)
         return ReportsPage(
             report = ReportBuilder.build(inputs, period),
             dates = dates,
-            chip = ReportChip.entries.firstOrNull { it.periodFor(today, SUNDAY) == period },
+            chip = ReportChip.entries.firstOrNull { it.periodFor(today, calendarStart) == period },
             canGoBack = period.canGoBack(dates.allowed.start),
             canGoForward = period.canGoForward(today),
         )
@@ -210,6 +215,16 @@ object ReportSample {
         sources: ReportSources = this.sources,
     ) = ReportsUiState(tab = tab, page = page(period, sources), selectedDay = day)
 
+    /** REQ-MORE-4: months from day 15, seen on May 21. */
+    fun fromDay15(tab: ReportTab = ReportTab.Spending): ReportsUiState {
+        val today = LocalDate(2026, 5, 21)
+        val start = CalendarStart(SUNDAY, monthDay = 15)
+        val tomorrow = noon(today.plus(1, DateTimeUnit.DAY))
+        val soFar = sources.copy(records = sources.records.filter { it.recordedAtEpochMillis < tomorrow })
+        val month = ReportPeriod.month(today, start.monthDay)
+        return ReportsUiState(tab = tab, page = page(month, soFar, today, start))
+    }
+
     fun download(
         options: ReportOptions = ReportOptions(),
         period: ReportPeriod = May,
@@ -220,7 +235,7 @@ object ReportSample {
         return DownloadUiState(
             form = DownloadForm(period, options, password = password),
             content = inputs.downloadContent(period, options),
-            dates = inputs.dates(SUNDAY),
+            dates = inputs.dates(SundayFirst),
         )
     }
 

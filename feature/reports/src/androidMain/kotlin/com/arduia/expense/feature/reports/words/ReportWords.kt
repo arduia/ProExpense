@@ -74,10 +74,10 @@ class ReportWords(
             else -> resolveCategoryLabel(key, categories.names)
         }
 
-    /** What follows "in": "May", "August 2025", "2026", "7 days". */
+    /** What follows "in": "May", "May 15 – Jun 14", "August 2025", "2026", "7 days". */
     fun periodInSentence(period: ReportPeriod): String =
         when (period.kind) {
-            ReportPeriodKind.Month -> dates.monthName(period.start)
+            ReportPeriodKind.Month -> dates.month(period)
             ReportPeriodKind.Year -> text(R.string.reports_year_name, period.start.year.toString())
             ReportPeriodKind.Week, ReportPeriodKind.Custom -> count(R.plurals.reports_days, period.soFar(today).days)
         }

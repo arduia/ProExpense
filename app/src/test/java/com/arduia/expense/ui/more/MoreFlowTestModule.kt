@@ -1,6 +1,7 @@
 package com.arduia.expense.ui.more
 
 import com.arduia.expense.data.BudgetRepository
+import com.arduia.expense.data.CalendarStartRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.data.LocaleRepository
@@ -18,6 +19,7 @@ import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.feature.sync.GoogleDriveController
+import com.arduia.expense.testing.FakeCalendarStartRepository
 import com.arduia.expense.testing.FakeGoogleProfile
 import com.arduia.expense.testing.fakeGoogleDrive
 import io.mockk.mockk
@@ -35,6 +37,7 @@ internal fun moreFlowTestModule(
     single<CurrencyRepository> { FakeCurrencyRepository() }
     single { SaveHomeCurrencyUseCase(get()) }
     single<ThemeRepository> { FakeThemeRepository() }
+    single<CalendarStartRepository> { FakeCalendarStartRepository() }
     single<LocaleRepository> { FakeLocaleRepository() }
     single<PinAuthRepository> { FakeGatingPinAuthRepository(pinConfigured = false) }
     single { DisablePinUseCase(get()) }

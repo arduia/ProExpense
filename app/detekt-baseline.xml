@@ -4,7 +4,18 @@
   <CurrentIssues>
     <ID>ComplexCondition:ExpenseApp.kt$tab == HomeNavTab.Home || tab == HomeNavTab.Budget || tab == HomeNavTab.Journal || tab == HomeNavTab.More</ID>
     <ID>CyclomaticComplexMethod:ExpenseApp.kt$@Composable fun ExpenseApp( features: FeatureUiRegistry = FeatureUiRegistry(), modifier: Modifier = Modifier, getOnboardingStatus: GetOnboardingStatusUseCase = koinInject(), completeOnboarding: CompleteOnboardingUseCase = koinInject(), financeRecordRepository: FinanceRecordRepository = koinInject(), categoryRepository: CategoryRepository = koinInject(), planRepository: PlanRepository = koinInject(), loanRepository: LoanRepository = koinInject(), sharedCostRepository: SharedCostRepository = koinInject(), observePeople: ObservePeopleUseCase = koinInject(), pinAuthRepository: PinAuthRepository = koinInject(), themeRepository: ThemeRepository = koinInject(), localeRepository: LocaleRepository = koinInject(), currencyRepository: CurrencyRepository = koinInject(), budgetRepository: BudgetRepository = koinInject(), repeatRules: RepeatRuleRepository = koinInject(), defaultCategoryRepository: DefaultCategoryRepository = koinInject(), googleProfile: GoogleProfile = koinInject(), onThemeModeChanged: (com.arduia.expense.data.ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, pendingDestination: NotificationDestination? = null, onDestinationHandled: () -&gt; Unit = {}, )</ID>
-    <ID>CyclomaticComplexMethod:MoreFlow.kt$@Composable fun MoreFlow( features: FeatureUiRegistry, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, onLoanClick: () -&gt; Unit, onSharedClick: () -&gt; Unit, modifier: Modifier = Modifier, onPeopleClick: () -&gt; Unit = {}, onReportsClick: () -&gt; Unit = {}, onPinClick: () -&gt; Unit = {}, pinConfigured: Boolean? = null, initialDisplayName: String? = null, onCurrencyChanged: (CurrencyCode) -&gt; Unit = {}, onBudgetChanged: (Money?) -&gt; Unit = {}, onDefaultCategoryChanged: (String) -&gt; Unit = {}, onThemeModeChanged: (ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, onLockNowClick: () -&gt; Unit = {}, onStayUnlockedInBackgroundChanged: (Boolean) -&gt; Unit = {}, onDisplayNameChanged: (String) -&gt; Unit = {}, profileEditor: ProfileEditor = rememberProfileEditor(), googleDriveOpen: MutableState&lt;Boolean&gt; = rememberSaveable { mutableStateOf(false) }, // Empty until the categories are read. taxCategories: TaxCategories = TaxCategories(), )</ID>
+    <ID>CyclomaticComplexMethod:MoreFlow.kt$@Composable fun MoreFlow( features: FeatureUiRegistry, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, onLoanClick: () -&gt; Unit, onSharedClick: () -&gt; Unit, modifier: Modifier = Modifier, onPeopleClick: () -&gt; Unit = {}, onReportsClick: () -&gt; Unit = {}, onPinClick: () -&gt; Unit = {}, pinConfigured: Boolean? = null, initialDisplayName: String? = null, onCurrencyChanged: (CurrencyCode) -&gt; Unit = {}, onBudgetChanged: (Money?) -&gt; Unit = {}, onDefaultCategoryChanged: (String) -&gt; Unit = {}, onThemeModeChanged: (ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, onLockNowClick: () -&gt; Unit = {}, onStayUnlockedInBackgroundChanged: (Boolean) -&gt; Unit = {}, onDisplayNameChanged: (String) -&gt; Unit = {}, profileEditor: ProfileEditor = rememberProfileEditor(), googleDriveOpen: MutableState&lt;Boolean&gt; = rememberSaveable { mutableStateOf(false) }, calendarStart: CalendarStartEditor = rememberCalendarStartEditor(), // Empty until the categories are read. taxCategories: TaxCategories = TaxCategories(), )</ID>
+    <ID>FunctionNaming:CalendarStartSheets.kt$@Composable fun CalendarStartSheets( editor: CalendarStartEditor, onNotSaved: (ProToastData) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CalendarStartSheets.kt$@Composable internal fun MonthStartContent( state: MonthStartUi, today: LocalDate, onPick: (Int) -&gt; Unit, onSave: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CalendarStartSheets.kt$@Composable internal fun WeekStartContent( selected: WeekStart, regionDay: Int, onSelect: (WeekStart) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CalendarStartSheets.kt$@Composable private fun SheetCaption(text: String)</ID>
+    <ID>FunctionNaming:CalendarStartSheets.kt$@Composable private fun SheetPreview( title: Int, darkTheme: Boolean = false, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CalendarStartSheets.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun MonthPreview( picked: Int, today: LocalDate, )</ID>
+    <ID>FunctionNaming:CalendarStartSheets.kt$@Preview(name = "Month starts on — day 31", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun MonthShortMonthsPreview()</ID>
+    <ID>FunctionNaming:CalendarStartSheets.kt$@Preview(name = "Month starts on — saving", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun MonthSavingPreview()</ID>
+    <ID>FunctionNaming:CalendarStartSheets.kt$@Preview(name = "Month starts on — unchanged", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun MonthUnchangedPreview()</ID>
+    <ID>FunctionNaming:CalendarStartSheets.kt$@Preview(name = "Week starts on — Sunday (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun WeekSundayPreview()</ID>
+    <ID>FunctionNaming:CalendarStartSheets.kt$@Preview(name = "Week starts on — phone’s region", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun WeekRegionPreview()</ID>
     <ID>FunctionNaming:CustomizeHomeScreen.kt$@Composable internal fun CustomizeHomeScreen( layout: HomeLayout, onChange: (HomeLayout) -&gt; Unit, onEditShortcuts: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, initialResetVisible: Boolean = false, )</ID>
     <ID>FunctionNaming:CustomizeHomeScreen.kt$@Composable private fun OnlyTheMainCard()</ID>
     <ID>FunctionNaming:CustomizeHomeScreen.kt$@Composable private fun ResetDialog( visible: Boolean, onKeep: () -&gt; Unit, onReset: () -&gt; Unit, )</ID>
@@ -13,6 +24,7 @@
     <ID>FunctionNaming:CustomizeHomeScreen.kt$@Preview( name = "Customize Home, changed", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun CustomizeHomeChangedPreview()</ID>
     <ID>FunctionNaming:CustomizeHomeScreen.kt$@Preview( name = "Customize Home, reset question", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun CustomizeHomeResetPreview()</ID>
     <ID>FunctionNaming:ExpenseApp.kt$@Composable fun ExpenseApp( features: FeatureUiRegistry = FeatureUiRegistry(), modifier: Modifier = Modifier, getOnboardingStatus: GetOnboardingStatusUseCase = koinInject(), completeOnboarding: CompleteOnboardingUseCase = koinInject(), financeRecordRepository: FinanceRecordRepository = koinInject(), categoryRepository: CategoryRepository = koinInject(), planRepository: PlanRepository = koinInject(), loanRepository: LoanRepository = koinInject(), sharedCostRepository: SharedCostRepository = koinInject(), observePeople: ObservePeopleUseCase = koinInject(), pinAuthRepository: PinAuthRepository = koinInject(), themeRepository: ThemeRepository = koinInject(), localeRepository: LocaleRepository = koinInject(), currencyRepository: CurrencyRepository = koinInject(), budgetRepository: BudgetRepository = koinInject(), repeatRules: RepeatRuleRepository = koinInject(), defaultCategoryRepository: DefaultCategoryRepository = koinInject(), googleProfile: GoogleProfile = koinInject(), onThemeModeChanged: (com.arduia.expense.data.ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, pendingDestination: NotificationDestination? = null, onDestinationHandled: () -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:ExpenseApp.kt$@Composable private fun ShellBox( calendarStart: CalendarStart, modifier: Modifier, content: @Composable BoxScope.() -&gt; Unit, )</ID>
     <ID>FunctionNaming:HomeBillsSection.kt$@Composable internal fun HomeBillsSection( items: List&lt;HomeDueItem&gt;, group: ProSwipeGroupState, actions: HomeRowActions, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomeBillsSection.kt$@Composable private fun HomeBillRow( item: HomeDueItem, showDivider: Boolean, onLog: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:HomeBillsSection.kt$@Composable private fun ShowAllBills( count: Int, onClick: () -&gt; Unit, )</ID>
@@ -31,11 +43,11 @@
     <ID>FunctionNaming:HomeMainCard.kt$@Composable private fun HomeCardBody( card: HomeCard, selectedLabel: String, actions: HomeCardActions, )</ID>
     <ID>FunctionNaming:HomeMainCard.kt$@Composable private fun HomeErrorBody( card: HomeCard.Error, actions: HomeCardActions, )</ID>
     <ID>FunctionNaming:HomeMainCard.kt$@Preview(name = "Main card, loading and cannot read", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomeMainCardPreview()</ID>
-    <ID>FunctionNaming:HomeMonthCard.kt$@Composable internal fun HomeBudgetBody(card: HomeCard.Budget)</ID>
     <ID>FunctionNaming:HomeMonthCard.kt$@Composable private fun BudgetFigureColumns(figures: List&lt;BudgetFigure&gt;)</ID>
     <ID>FunctionNaming:HomeMonthCard.kt$@Composable private fun BudgetFigureRows(figures: List&lt;BudgetFigure&gt;)</ID>
     <ID>FunctionNaming:HomeMonthCard.kt$@Composable private fun HomeBudgetFigures( card: HomeCard.Budget, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomeMonthCard.kt$@Composable private fun HomeBudgetLine(card: HomeCard.Budget)</ID>
+    <ID>FunctionNaming:HomeMonthCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun HomeBudgetBody(card: HomeCard.Budget)</ID>
     <ID>FunctionNaming:HomeMonthCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun HomeNoBudgetBody( card: HomeCard.NoBudget, actions: HomeCardActions, )</ID>
     <ID>FunctionNaming:HomeMonthCard.kt$@Preview(name = "Main card, every month state", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomeMonthCardPreview()</ID>
     <ID>FunctionNaming:HomePlanCard.kt$@Composable internal fun HomePlanBody( card: HomeCard.RunningPlan, actions: HomeCardActions, )</ID>
@@ -94,15 +106,17 @@
     <ID>FunctionNaming:HomeWeekMenu.kt$@Composable private fun WeekNameButton( week: HomeWeekState, onClick: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:HomeWeekMenu.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun TitleAndRange( title: String, range: String?, titleStyle: TextStyle, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MainActivity.kt$@Composable private fun ThemedExpenseApp( onLanguageChanged: () -&gt; Unit, pendingDestination: NotificationDestination?, onDestinationHandled: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable fun MoreBudgetScreen( budget: BudgetOnScreen, homeCurrency: CurrencyCode, onSave: suspend (Money?) -&gt; Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable private fun AmountStep( saved: Money?, homeCurrency: CurrencyCode, onSwitch: (Boolean) -&gt; Unit, onEdit: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable fun MoreBudgetScreen( budget: BudgetOnScreen, homeCurrency: CurrencyCode, onSave: suspend (Money?) -&gt; Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier, month: BudgetMonth = BudgetMonth(rememberToday()), )</ID>
+    <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable private fun AmountStep( saved: Money?, homeCurrency: CurrencyCode, onSwitch: (Boolean) -&gt; Unit, onEdit: () -&gt; Unit, month: BudgetMonth, onBack: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable private fun BudgetPage( title: String, onBack: () -&gt; Unit, systemBack: Boolean = true, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable private fun BudgetPreview( budget: BudgetOnScreen, darkTheme: Boolean = false, )</ID>
-    <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable private fun BudgetSteps( saved: Money?, homeCurrency: CurrencyCode, onSave: suspend (Money?) -&gt; Boolean, onBack: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable private fun BudgetSteps( saved: Money?, homeCurrency: CurrencyCode, onSave: suspend (Money?) -&gt; Boolean, month: BudgetMonth, onBack: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable private fun KeypadStep( typed: String, isFirstBudget: Boolean, homeCurrency: CurrencyCode, onType: (String) -&gt; Unit, onSave: (Money) -&gt; Unit, onBack: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable private fun MonthStartRow(month: BudgetMonth)</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Composable private fun MoreBudgetToggleRow( checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Preview( name = "Budget — edit", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetEditPreview()</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Preview( name = "Budget — first budget", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetFirstPreview()</ID>
+    <ID>FunctionNaming:MoreBudgetScreen.kt$@Preview( name = "Budget — month from day 15", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetMonthFromDay15Preview()</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Preview( name = "Budget — not read yet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetReadingPreview()</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Preview( name = "Budget — off", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetOffPreview()</ID>
     <ID>FunctionNaming:MoreBudgetScreen.kt$@Preview( name = "Budget — saved amount (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetSavedDarkPreview()</ID>
@@ -112,6 +126,7 @@
     <ID>FunctionNaming:MoreComponents.kt$@Composable fun MoreProfileCard( profile: MoreProfileUi, modifier: Modifier = Modifier, glass: Boolean = false, )</ID>
     <ID>FunctionNaming:MoreComponents.kt$@Composable fun MoreSettingRow( setting: MoreSettingRowUi, onClick: () -&gt; Unit, onToggle: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MoreComponents.kt$@Composable private fun MoreRowDivider()</ID>
+    <ID>FunctionNaming:MoreComponents.kt$@Composable private fun RowDetail(text: String?)</ID>
     <ID>FunctionNaming:MoreDataSecurityComponents.kt$@Composable fun MoreDataSecurityBanner( state: DataSecurityUiState, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MoreDataSecurityComponents.kt$@Composable internal fun OnlineSwitchCard( offline: Boolean, onOfflineChange: (Boolean) -&gt; Unit, )</ID>
     <ID>FunctionNaming:MoreDataSecurityComponents.kt$@Composable internal fun StatusCard(state: DataSecurityUiState)</ID>
@@ -124,7 +139,7 @@
     <ID>FunctionNaming:MoreDefaultCategoryScreen.kt$@Composable fun MoreDefaultCategoryScreen( selectedCategoryId: String, onSelect: (String) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MoreDefaultCategoryScreen.kt$@Preview( name = "More default category (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreDefaultCategoryDarkPreview()</ID>
     <ID>FunctionNaming:MoreDefaultCategoryScreen.kt$@Preview( name = "More default category", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreDefaultCategoryPreview()</ID>
-    <ID>FunctionNaming:MoreFlow.kt$@Composable fun MoreFlow( features: FeatureUiRegistry, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, onLoanClick: () -&gt; Unit, onSharedClick: () -&gt; Unit, modifier: Modifier = Modifier, onPeopleClick: () -&gt; Unit = {}, onReportsClick: () -&gt; Unit = {}, onPinClick: () -&gt; Unit = {}, pinConfigured: Boolean? = null, initialDisplayName: String? = null, onCurrencyChanged: (CurrencyCode) -&gt; Unit = {}, onBudgetChanged: (Money?) -&gt; Unit = {}, onDefaultCategoryChanged: (String) -&gt; Unit = {}, onThemeModeChanged: (ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, onLockNowClick: () -&gt; Unit = {}, onStayUnlockedInBackgroundChanged: (Boolean) -&gt; Unit = {}, onDisplayNameChanged: (String) -&gt; Unit = {}, profileEditor: ProfileEditor = rememberProfileEditor(), googleDriveOpen: MutableState&lt;Boolean&gt; = rememberSaveable { mutableStateOf(false) }, // Empty until the categories are read. taxCategories: TaxCategories = TaxCategories(), )</ID>
+    <ID>FunctionNaming:MoreFlow.kt$@Composable fun MoreFlow( features: FeatureUiRegistry, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, onLoanClick: () -&gt; Unit, onSharedClick: () -&gt; Unit, modifier: Modifier = Modifier, onPeopleClick: () -&gt; Unit = {}, onReportsClick: () -&gt; Unit = {}, onPinClick: () -&gt; Unit = {}, pinConfigured: Boolean? = null, initialDisplayName: String? = null, onCurrencyChanged: (CurrencyCode) -&gt; Unit = {}, onBudgetChanged: (Money?) -&gt; Unit = {}, onDefaultCategoryChanged: (String) -&gt; Unit = {}, onThemeModeChanged: (ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, onLockNowClick: () -&gt; Unit = {}, onStayUnlockedInBackgroundChanged: (Boolean) -&gt; Unit = {}, onDisplayNameChanged: (String) -&gt; Unit = {}, profileEditor: ProfileEditor = rememberProfileEditor(), googleDriveOpen: MutableState&lt;Boolean&gt; = rememberSaveable { mutableStateOf(false) }, calendarStart: CalendarStartEditor = rememberCalendarStartEditor(), // Empty until the categories are read. taxCategories: TaxCategories = TaxCategories(), )</ID>
     <ID>FunctionNaming:MoreFlow.kt$@Composable private fun PinManageSheetContent( onChange: () -&gt; Unit, onDisable: () -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MoreFlow.kt$@Preview( name = "More flow — hub", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreFlowPreview()</ID>
     <ID>FunctionNaming:MoreHubScreen.kt$@Composable fun MoreHubScreen( state: MoreHubUiState, onFeatureClick: (String) -&gt; Unit, onSettingClick: (String) -&gt; Unit, onSettingToggle: (String, Boolean) -&gt; Unit, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, modifier: Modifier = Modifier, dataSecurity: DataSecurityUiState? = null, onDataSecurityClick: () -&gt; Unit = {}, profilePicture: ProfilePictureUi = ProfilePictureUi(), onProfileClick: () -&gt; Unit = {}, scrollState: ScrollState = rememberScrollState(), )</ID>
@@ -210,7 +225,7 @@
     <ID>FunctionNaming:UiCatalogScreen.kt$@Preview( name = "UI catalog — return bar", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun CatalogReturnBarPreview()</ID>
     <ID>LongMethod:ExpenseApp.kt$@Composable fun ExpenseApp( features: FeatureUiRegistry = FeatureUiRegistry(), modifier: Modifier = Modifier, getOnboardingStatus: GetOnboardingStatusUseCase = koinInject(), completeOnboarding: CompleteOnboardingUseCase = koinInject(), financeRecordRepository: FinanceRecordRepository = koinInject(), categoryRepository: CategoryRepository = koinInject(), planRepository: PlanRepository = koinInject(), loanRepository: LoanRepository = koinInject(), sharedCostRepository: SharedCostRepository = koinInject(), observePeople: ObservePeopleUseCase = koinInject(), pinAuthRepository: PinAuthRepository = koinInject(), themeRepository: ThemeRepository = koinInject(), localeRepository: LocaleRepository = koinInject(), currencyRepository: CurrencyRepository = koinInject(), budgetRepository: BudgetRepository = koinInject(), repeatRules: RepeatRuleRepository = koinInject(), defaultCategoryRepository: DefaultCategoryRepository = koinInject(), googleProfile: GoogleProfile = koinInject(), onThemeModeChanged: (com.arduia.expense.data.ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, pendingDestination: NotificationDestination? = null, onDestinationHandled: () -&gt; Unit = {}, )</ID>
     <ID>LongMethod:MoreComponents.kt$@Composable fun MoreSettingRow( setting: MoreSettingRowUi, onClick: () -&gt; Unit, onToggle: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:MoreFlow.kt$@Composable fun MoreFlow( features: FeatureUiRegistry, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, onLoanClick: () -&gt; Unit, onSharedClick: () -&gt; Unit, modifier: Modifier = Modifier, onPeopleClick: () -&gt; Unit = {}, onReportsClick: () -&gt; Unit = {}, onPinClick: () -&gt; Unit = {}, pinConfigured: Boolean? = null, initialDisplayName: String? = null, onCurrencyChanged: (CurrencyCode) -&gt; Unit = {}, onBudgetChanged: (Money?) -&gt; Unit = {}, onDefaultCategoryChanged: (String) -&gt; Unit = {}, onThemeModeChanged: (ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, onLockNowClick: () -&gt; Unit = {}, onStayUnlockedInBackgroundChanged: (Boolean) -&gt; Unit = {}, onDisplayNameChanged: (String) -&gt; Unit = {}, profileEditor: ProfileEditor = rememberProfileEditor(), googleDriveOpen: MutableState&lt;Boolean&gt; = rememberSaveable { mutableStateOf(false) }, // Empty until the categories are read. taxCategories: TaxCategories = TaxCategories(), )</ID>
+    <ID>LongMethod:MoreFlow.kt$@Composable fun MoreFlow( features: FeatureUiRegistry, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, onLoanClick: () -&gt; Unit, onSharedClick: () -&gt; Unit, modifier: Modifier = Modifier, onPeopleClick: () -&gt; Unit = {}, onReportsClick: () -&gt; Unit = {}, onPinClick: () -&gt; Unit = {}, pinConfigured: Boolean? = null, initialDisplayName: String? = null, onCurrencyChanged: (CurrencyCode) -&gt; Unit = {}, onBudgetChanged: (Money?) -&gt; Unit = {}, onDefaultCategoryChanged: (String) -&gt; Unit = {}, onThemeModeChanged: (ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, onLockNowClick: () -&gt; Unit = {}, onStayUnlockedInBackgroundChanged: (Boolean) -&gt; Unit = {}, onDisplayNameChanged: (String) -&gt; Unit = {}, profileEditor: ProfileEditor = rememberProfileEditor(), googleDriveOpen: MutableState&lt;Boolean&gt; = rememberSaveable { mutableStateOf(false) }, calendarStart: CalendarStartEditor = rememberCalendarStartEditor(), // Empty until the categories are read. taxCategories: TaxCategories = TaxCategories(), )</ID>
     <ID>LongMethod:MoreHubScreen.kt$@Composable fun MoreHubScreen( state: MoreHubUiState, onFeatureClick: (String) -&gt; Unit, onSettingClick: (String) -&gt; Unit, onSettingToggle: (String, Boolean) -&gt; Unit, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, modifier: Modifier = Modifier, dataSecurity: DataSecurityUiState? = null, onDataSecurityClick: () -&gt; Unit = {}, profilePicture: ProfilePictureUi = ProfilePictureUi(), onProfileClick: () -&gt; Unit = {}, scrollState: ScrollState = rememberScrollState(), )</ID>
     <ID>LongMethod:UiCatalogContent.kt$fun uiCatalogSections(): List&lt;UiCatalogSection&gt;</ID>
     <ID>LongParameterList:CustomizeHomeScreen.kt$( layout: HomeLayout, onChange: (HomeLayout) -&gt; Unit, onEditShortcuts: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, initialResetVisible: Boolean = false, )</ID>
@@ -218,7 +233,7 @@
     <ID>LongParameterList:HandoffPreviewData.kt$( letter: String, caption: String, cents: Long, fraction: Float, isToday: Boolean = false, isFuture: Boolean = false, entryCount: Int = 0, symbol: String = "$", )</ID>
     <ID>LongParameterList:HomeCaptureController.kt$( observeDueItems: ObserveDueItemsUseCase = koinInject(), skipDue: SkipDueUseCase = koinInject(), undoSkip: UndoSkipUseCase = koinInject(), markDueLogged: MarkDueLoggedUseCase = koinInject(), deleteRecord: DeleteRecordUseCase = koinInject(), deleteWithUndo: DeleteWithUndo = koinInject(), )</ID>
     <ID>LongParameterList:HomeCaptureController.kt$HomeCaptureController$( private val scope: CoroutineScope, private val observeDueItems: ObserveDueItemsUseCase, private val skipDue: SkipDueUseCase, private val undoSkip: UndoSkipUseCase, private val markDueLogged: MarkDueLoggedUseCase, private val deleteRecord: DeleteRecordUseCase, private val deleteWithUndo: DeleteWithUndo, )</ID>
-    <ID>LongParameterList:HomePreviews.kt$( budgetCents: Long, spentCents: Long, billsCents: Long, otherCurrencyBills: Int = 0, daysAfterToday: Int = DAYS_LEFT, warningPercent: Int? = null, )</ID>
+    <ID>LongParameterList:HomePreviews.kt$( budgetCents: Long, spentCents: Long, billsCents: Long, otherCurrencyBills: Int = 0, daysAfterToday: Int = DAYS_LEFT, warningPercent: Int? = null, period: DateSpan? = null, )</ID>
     <ID>LongParameterList:HomePreviews.kt$( id: String, categoryId: String, note: String, meta: String, amount: String, isPlanLinked: Boolean = false, )</ID>
     <ID>LongParameterList:HomePreviews.kt$( wednesdayCents: Long, entryCount: Int, total: String, mondayCents: Long = 1_300, tuesdayCents: Long = 1_080, symbol: String = "$", )</ID>
     <ID>LongParameterList:HomeRow.kt$( title: String, line: String, badge: @Composable () -&gt; Unit, modifier: Modifier = Modifier, showDivider: Boolean = false, below: (@Composable () -&gt; Unit)? = null, end: @Composable RowScope.() -&gt; Unit, )</ID>
@@ -228,14 +243,22 @@
     <ID>LongParameterList:HomeShell.kt$( state: HomeUiState, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, actions: HomeActions, modifier: Modifier = Modifier, weekControl: HomeWeekControl? = null, swipeGroup: ProSwipeGroupState = rememberProSwipeGroupState(), )</ID>
     <ID>LongParameterList:HomeTestData.kt$( id: String, cents: Long, time: Calendar = at(25), type: RecordType = RecordType.EXPENSE, link: RecordLink = RecordLink.None, paid: Money = money(cents), )</ID>
     <ID>LongParameterList:HomeWeekCard.kt$( week: HomeWeekState, selectedIndex: Int, onSelectDay: (Int) -&gt; Unit, modifier: Modifier = Modifier, actions: HomeWeekActions = HomeWeekActions(), selectedCategory: String? = null, onSelectCategory: (String?) -&gt; Unit = {}, isMenuOpen: Boolean = false, onMenuOpenChange: (Boolean) -&gt; Unit = {}, previewActiveIndex: Int? = null, )</ID>
+    <ID>LongParameterList:MoreBudgetScreen.kt$( budget: BudgetOnScreen, homeCurrency: CurrencyCode, onSave: suspend (Money?) -&gt; Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier, month: BudgetMonth = BudgetMonth(rememberToday()), )</ID>
+    <ID>LongParameterList:MoreBudgetScreen.kt$( saved: Money?, homeCurrency: CurrencyCode, onSwitch: (Boolean) -&gt; Unit, onEdit: () -&gt; Unit, month: BudgetMonth, onBack: () -&gt; Unit, )</ID>
     <ID>LongParameterList:MoreBudgetScreen.kt$( typed: String, isFirstBudget: Boolean, homeCurrency: CurrencyCode, onType: (String) -&gt; Unit, onSave: (Money) -&gt; Unit, onBack: () -&gt; Unit, )</ID>
-    <ID>LongParameterList:MoreFlow.kt$( features: FeatureUiRegistry, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, onLoanClick: () -&gt; Unit, onSharedClick: () -&gt; Unit, modifier: Modifier = Modifier, onPeopleClick: () -&gt; Unit = {}, onReportsClick: () -&gt; Unit = {}, onPinClick: () -&gt; Unit = {}, pinConfigured: Boolean? = null, initialDisplayName: String? = null, onCurrencyChanged: (CurrencyCode) -&gt; Unit = {}, onBudgetChanged: (Money?) -&gt; Unit = {}, onDefaultCategoryChanged: (String) -&gt; Unit = {}, onThemeModeChanged: (ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, onLockNowClick: () -&gt; Unit = {}, onStayUnlockedInBackgroundChanged: (Boolean) -&gt; Unit = {}, onDisplayNameChanged: (String) -&gt; Unit = {}, profileEditor: ProfileEditor = rememberProfileEditor(), googleDriveOpen: MutableState&lt;Boolean&gt; = rememberSaveable { mutableStateOf(false) }, // Empty until the categories are read. taxCategories: TaxCategories = TaxCategories(), )</ID>
+    <ID>LongParameterList:MoreFlow.kt$( features: FeatureUiRegistry, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, onLoanClick: () -&gt; Unit, onSharedClick: () -&gt; Unit, modifier: Modifier = Modifier, onPeopleClick: () -&gt; Unit = {}, onReportsClick: () -&gt; Unit = {}, onPinClick: () -&gt; Unit = {}, pinConfigured: Boolean? = null, initialDisplayName: String? = null, onCurrencyChanged: (CurrencyCode) -&gt; Unit = {}, onBudgetChanged: (Money?) -&gt; Unit = {}, onDefaultCategoryChanged: (String) -&gt; Unit = {}, onThemeModeChanged: (ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, onLockNowClick: () -&gt; Unit = {}, onStayUnlockedInBackgroundChanged: (Boolean) -&gt; Unit = {}, onDisplayNameChanged: (String) -&gt; Unit = {}, profileEditor: ProfileEditor = rememberProfileEditor(), googleDriveOpen: MutableState&lt;Boolean&gt; = rememberSaveable { mutableStateOf(false) }, calendarStart: CalendarStartEditor = rememberCalendarStartEditor(), // Empty until the categories are read. taxCategories: TaxCategories = TaxCategories(), )</ID>
     <ID>LongParameterList:MoreHubScreen.kt$( state: MoreHubUiState, onFeatureClick: (String) -&gt; Unit, onSettingClick: (String) -&gt; Unit, onSettingToggle: (String, Boolean) -&gt; Unit, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, modifier: Modifier = Modifier, dataSecurity: DataSecurityUiState? = null, onDataSecurityClick: () -&gt; Unit = {}, profilePicture: ProfilePictureUi = ProfilePictureUi(), onProfileClick: () -&gt; Unit = {}, scrollState: ScrollState = rememberScrollState(), )</ID>
     <ID>LongParameterList:MoreProfileScreen.kt$( state: ProfileEditorState, currencyCode: String, actions: ProfileActions, modifier: Modifier = Modifier, google: GoogleProfileUi = GoogleProfileUi(), drive: GoogleDriveUiState = GoogleDriveUiState.Unavailable, onOpenDrive: () -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:MoreProfileScreen.kt$ProfileActions$( val onName: (String) -&gt; Unit, val onPicture: () -&gt; Unit, val onPickPhoto: () -&gt; Unit, val onPickAvatar: (Int) -&gt; Unit, val onRemovePicture: () -&gt; Unit, val onClosePicker: () -&gt; Unit, val onSave: () -&gt; Unit, val onBack: () -&gt; Unit, val onEditName: () -&gt; Unit = {}, val crop: PictureCropActions = PictureCropActions(), )</ID>
     <ID>LongParameterList:MoreTaxScreen.kt$( settings: TaxSettings?, categories: TaxCategories, homeCurrency: CurrencyCode, onSave: suspend (TaxSettings) -&gt; Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:PlanPageScreenshotTest.kt$( id: String, title: String, category: String, meta: String, amount: String, pill: String? = null, tone: ProInfoPillTone = ProInfoPillTone.Info, second: String? = null, )</ID>
+    <ID>LongParameterList:ReminderFactsBuilder.kt$ReminderFactsBuilder$( now: Calendar, loans: List&lt;Loan&gt;, ledger: PersonLedger, records: List&lt;FinanceRecord&gt;, budgetCents: Long?, calendarStart: CalendarStart, )</ID>
     <ID>LongParameterList:ReportsScreenshotTest.kt$ReportsScreenshotTest$( state: ReportsUiState, dark: Boolean = false, fontScale: Float = 1f, direction: LayoutDirection = LayoutDirection.Ltr, setup: ReportsPageSetup = ReportsPageSetup(isMonthReadyOn = false), choosing: Boolean = false, scrolled: Boolean = false, )</ID>
+    <ID>MagicNumber:CalendarStartSheets.kt$15</ID>
+    <ID>MagicNumber:CalendarStartSheets.kt$2026</ID>
+    <ID>MagicNumber:CalendarStartSheets.kt$21</ID>
+    <ID>MagicNumber:CalendarStartSheets.kt$31</ID>
+    <ID>MagicNumber:CalendarStartSheets.kt$5</ID>
     <ID>MagicNumber:HandoffPreviewData.kt$0.15f</ID>
     <ID>MagicNumber:HandoffPreviewData.kt$0.37f</ID>
     <ID>MagicNumber:HandoffPreviewData.kt$0.3f</ID>
@@ -274,29 +297,46 @@
     <ID>MagicNumber:HandoffPreviewData.kt$700</ID>
     <ID>MagicNumber:HandoffPreviewData.kt$800</ID>
     <ID>MagicNumber:HandoffPreviewData.kt$900</ID>
+    <ID>MagicNumber:HomePreviews.kt$10</ID>
     <ID>MagicNumber:HomePreviews.kt$10_200</ID>
     <ID>MagicNumber:HomePreviews.kt$119_000</ID>
     <ID>MagicNumber:HomePreviews.kt$11_800</ID>
     <ID>MagicNumber:HomePreviews.kt$120_000</ID>
     <ID>MagicNumber:HomePreviews.kt$125_800</ID>
+    <ID>MagicNumber:HomePreviews.kt$14</ID>
     <ID>MagicNumber:HomePreviews.kt$140_000</ID>
     <ID>MagicNumber:HomePreviews.kt$144_250</ID>
+    <ID>MagicNumber:HomePreviews.kt$15</ID>
+    <ID>MagicNumber:HomePreviews.kt$17</ID>
     <ID>MagicNumber:HomePreviews.kt$1_100</ID>
+    <ID>MagicNumber:HomePreviews.kt$1_200</ID>
     <ID>MagicNumber:HomePreviews.kt$1_620</ID>
+    <ID>MagicNumber:HomePreviews.kt$1_800</ID>
+    <ID>MagicNumber:HomePreviews.kt$1_960</ID>
     <ID>MagicNumber:HomePreviews.kt$2022</ID>
+    <ID>MagicNumber:HomePreviews.kt$2026</ID>
+    <ID>MagicNumber:HomePreviews.kt$21_430</ID>
     <ID>MagicNumber:HomePreviews.kt$245_000</ID>
     <ID>MagicNumber:HomePreviews.kt$25</ID>
     <ID>MagicNumber:HomePreviews.kt$26_800</ID>
     <ID>MagicNumber:HomePreviews.kt$28</ID>
     <ID>MagicNumber:HomePreviews.kt$28_300</ID>
+    <ID>MagicNumber:HomePreviews.kt$2_200</ID>
     <ID>MagicNumber:HomePreviews.kt$2_350</ID>
     <ID>MagicNumber:HomePreviews.kt$2_400</ID>
+    <ID>MagicNumber:HomePreviews.kt$2_800</ID>
+    <ID>MagicNumber:HomePreviews.kt$2_900</ID>
     <ID>MagicNumber:HomePreviews.kt$3</ID>
     <ID>MagicNumber:HomePreviews.kt$31</ID>
     <ID>MagicNumber:HomePreviews.kt$320_000</ID>
     <ID>MagicNumber:HomePreviews.kt$350_000</ID>
+    <ID>MagicNumber:HomePreviews.kt$3_000</ID>
+    <ID>MagicNumber:HomePreviews.kt$3_200</ID>
+    <ID>MagicNumber:HomePreviews.kt$4_100</ID>
     <ID>MagicNumber:HomePreviews.kt$5</ID>
     <ID>MagicNumber:HomePreviews.kt$59_801</ID>
+    <ID>MagicNumber:HomePreviews.kt$5_790</ID>
+    <ID>MagicNumber:HomePreviews.kt$5_840</ID>
     <ID>MagicNumber:HomePreviews.kt$6</ID>
     <ID>MagicNumber:HomePreviews.kt$65_999</ID>
     <ID>MagicNumber:HomePreviews.kt$6_000</ID>
@@ -304,7 +344,10 @@
     <ID>MagicNumber:HomePreviews.kt$71_499</ID>
     <ID>MagicNumber:HomePreviews.kt$850</ID>
     <ID>MagicNumber:HomePreviews.kt$98_000</ID>
+    <ID>MagicNumber:MoreBudgetScreen.kt$2026</ID>
+    <ID>MagicNumber:MoreBudgetScreen.kt$21</ID>
     <ID>MagicNumber:MoreBudgetScreen.kt$250_000L</ID>
+    <ID>MagicNumber:MoreBudgetScreen.kt$5</ID>
     <ID>MagicNumber:MoreComponents.kt$0.5f</ID>
     <ID>MagicNumber:MoreTaxScreen.kt$800</ID>
     <ID>MagicNumber:UiCatalogContent.kt$5</ID>
@@ -312,7 +355,6 @@
     <ID>MatchingDeclarationName:HomeReads.kt$ReadState&lt;out T&gt;</ID>
     <ID>MatchingDeclarationName:HomeTestData.kt$GatedRepeatRuleRepository : RepeatRuleRepository</ID>
     <ID>MatchingDeclarationName:HomeTodaySection.kt$HomeDeleteTarget</ID>
-    <ID>MatchingDeclarationName:MoreBudgetScreen.kt$BudgetOnScreen</ID>
     <ID>MatchingDeclarationName:MoreProfileScreen.kt$ProfileActions</ID>
     <ID>MaxLineLength:CalendarAndCardsScreenshotTest.kt$CalendarAndCardsScreenshotTest$fun</ID>
     <ID>MaxLineLength:JournalScreenshotTest.kt$JournalScreenshotTest$fun</ID>
@@ -332,12 +374,19 @@
     <ID>MaxLineLength:ZipReportProtectorTest.kt$ZipReportProtectorTest$/** REQ-REP-2 R17, C17: a password makes one encrypted ZIP and leaves no open copy; opening it again: ExportImportZipRoundTripTest. */</ID>
     <ID>SwallowedException:MoreFlow.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MoreFlow.kt$e: Exception</ID>
+    <ID>TooManyFunctions:CalendarStartSheets.kt$com.arduia.expense.ui.more.CalendarStartSheets.kt</ID>
     <ID>TooManyFunctions:HomeCaptureController.kt$HomeCaptureController</ID>
+    <ID>TooManyFunctions:HomePreviews.kt$com.arduia.expense.ui.home.HomePreviews.kt</ID>
     <ID>TooManyFunctions:HomeWeekCard.kt$com.arduia.expense.ui.home.HomeWeekCard.kt</ID>
     <ID>TooManyFunctions:MoreBudgetScreen.kt$com.arduia.expense.ui.more.MoreBudgetScreen.kt</ID>
     <ID>TooManyFunctions:MoreProfileScreen.kt$com.arduia.expense.ui.more.MoreProfileScreen.kt</ID>
     <ID>TooManyFunctions:MoreTaxScreen.kt$com.arduia.expense.ui.more.MoreTaxScreen.kt</ID>
     <ID>TooManyFunctions:ProfileEditor.kt$ProfileEditor</ID>
+    <ID>UnusedPrivateMember:CalendarStartSheets.kt$@Preview(name = "Month starts on — day 31", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun MonthShortMonthsPreview()</ID>
+    <ID>UnusedPrivateMember:CalendarStartSheets.kt$@Preview(name = "Month starts on — saving", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun MonthSavingPreview()</ID>
+    <ID>UnusedPrivateMember:CalendarStartSheets.kt$@Preview(name = "Month starts on — unchanged", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun MonthUnchangedPreview()</ID>
+    <ID>UnusedPrivateMember:CalendarStartSheets.kt$@Preview(name = "Week starts on — Sunday (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun WeekSundayPreview()</ID>
+    <ID>UnusedPrivateMember:CalendarStartSheets.kt$@Preview(name = "Week starts on — phone’s region", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun WeekRegionPreview()</ID>
     <ID>UnusedPrivateMember:CustomizeHomeScreen.kt$@Preview( name = "Customize Home", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun CustomizeHomePreview()</ID>
     <ID>UnusedPrivateMember:CustomizeHomeScreen.kt$@Preview( name = "Customize Home, changed", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun CustomizeHomeChangedPreview()</ID>
     <ID>UnusedPrivateMember:CustomizeHomeScreen.kt$@Preview( name = "Customize Home, reset question", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun CustomizeHomeResetPreview()</ID>
@@ -364,6 +413,7 @@
     <ID>UnusedPrivateMember:HomeWeekCard.kt$@Preview(name = "Week menu", showBackground = true) @Composable private fun HomeWeekMenuPreview()</ID>
     <ID>UnusedPrivateMember:MoreBudgetScreen.kt$@Preview( name = "Budget — edit", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetEditPreview()</ID>
     <ID>UnusedPrivateMember:MoreBudgetScreen.kt$@Preview( name = "Budget — first budget", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetFirstPreview()</ID>
+    <ID>UnusedPrivateMember:MoreBudgetScreen.kt$@Preview( name = "Budget — month from day 15", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetMonthFromDay15Preview()</ID>
     <ID>UnusedPrivateMember:MoreBudgetScreen.kt$@Preview( name = "Budget — not read yet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetReadingPreview()</ID>
     <ID>UnusedPrivateMember:MoreBudgetScreen.kt$@Preview( name = "Budget — off", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetOffPreview()</ID>
     <ID>UnusedPrivateMember:MoreBudgetScreen.kt$@Preview( name = "Budget — saved amount (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun BudgetSavedDarkPreview()</ID>

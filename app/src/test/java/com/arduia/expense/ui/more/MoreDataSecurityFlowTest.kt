@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.arduia.expense.data.BudgetRepository
+import com.arduia.expense.data.CalendarStartRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.ProfileRepository
@@ -26,6 +27,7 @@ import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeCalendarStartRepository
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.theme.ProArtboard
@@ -59,6 +61,7 @@ class MoreDataSecurityFlowTest {
             single<CurrencyRepository> { FakeCurrencyRepository() }
             single { SaveHomeCurrencyUseCase(get()) }
             single<ThemeRepository> { FakeThemeRepository() }
+            single<CalendarStartRepository> { FakeCalendarStartRepository() }
             single<LocaleRepository> { FakeLocaleRepository() }
             single<PinAuthRepository> { FakeGatingPinAuthRepository(pinConfigured = false) }
             single { DisablePinUseCase(get()) }

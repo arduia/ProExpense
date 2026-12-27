@@ -1,5 +1,6 @@
 package com.arduia.expense.ui.home
 
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.domain.HomeMainCardChoice
 import com.arduia.expense.domain.HomeSection
@@ -7,7 +8,9 @@ import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.SafeToSpend
+import com.arduia.expense.ui.design.DateSpan
 import com.arduia.expense.ui.design.ProRowKind
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -204,5 +207,42 @@ class HomeModelTest {
         val withTrip = loadedInputs().copy(plans = listOf(testTrip()))
         assertTrue(model(withTrip).card is HomeCard.Budget)
         assertTrue(model(withTrip, HomeView(now, cardLabel = "bali")).card is HomeCard.RunningPlan)
+    }
+
+    private val payday = loadedInputs().copy(calendarStart = CalendarStart(firstDayOfWeek = 1, monthDay = 15))
+
+    // REQ-MORE-4 C5, C10: Wed May 25 is in May 15 – Jun 14; a bill of June 10 is in it.
+    @Test
+    fun moreC5_theCardCountsTheChosenMonth() {
+        val rules = payday.rules!! + testRule("phone", epochDay(10, Calendar.JUNE), money(2_000), anchorDay = 10)
+        val card = model(payday.copy(rules = rules)).budget()
+
+        assertEquals(DateSpan(LocalDate(2022, 5, 15), LocalDate(2022, 6, 14)), card.period)
+        assertEquals(20, card.daysAfterToday)
+        assertEquals("May 3 is in the month before", 1_420, card.spentCents)
+        assertEquals(65_000 + 999 + 2_000, card.bills.totalCents)
+    }
+
+    // REQ-MORE-4 C6, C7
+    @Test
+    fun moreC7_aNewMonthStartsWithTheFullBudget() {
+        val records = listOf(testRecord("old", 58_381, at(14)))
+        val last = model(payday.copy(records = records), HomeView(at(14))).budget()
+        assertEquals(0, last.daysAfterToday)
+        assertEquals(58_381, last.spentCents)
+
+        val first = model(payday.copy(records = records), HomeView(at(15))).budget()
+        assertEquals(0, first.spentCents)
+        assertEquals(30, first.daysAfterToday)
+    }
+
+    // REQ-MORE-4 R14: a month of the calendar keeps its name.
+    @Test
+    fun moreR14_datesAreShownOnlyForAnotherDayThanTheFirst() {
+        assertNull(model().budget().period)
+        assertNull(model(noBudget).noBudget().period)
+        val dates = model(payday.copy(budget = HomeBudget(null))).noBudget()
+        assertEquals(LocalDate(2022, 5, 15), dates.period!!.start)
+        assertEquals(1_420, dates.monthCents)
     }
 }

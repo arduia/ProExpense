@@ -2,6 +2,7 @@ package com.arduia.expense.ui.home
 
 import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.data.Result
+import com.arduia.expense.date.CalendarStart
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
@@ -171,4 +172,5 @@ internal fun loadedInputs() =
         plans = emptyList(),
         rates = emptyList(),
         budget = HomeBudget(money(140_000)),
+        calendarStart = CalendarStart(firstDayOfWeek = 1),
     )

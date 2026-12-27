@@ -21,6 +21,8 @@ CREATE TABLE app_meta (
     sync_connected INTEGER NOT NULL DEFAULT 0,
     sync_account_email TEXT,
     sync_last_synced_at INTEGER,
+    week_starts_on TEXT NOT NULL DEFAULT 'region',
+    month_starts_on INTEGER NOT NULL DEFAULT 1,
     -- Tax on expenses (REQ-LOG-2): off until the user turns it on; category ids separated by commas.
     tax_enabled INTEGER NOT NULL DEFAULT 0,
     tax_basis_points INTEGER,
@@ -30,8 +32,8 @@ CREATE TABLE app_meta (
 insertMeta:
 INSERT OR REPLACE INTO app_meta(
     id, monthly_budget_cents, home_currency_code, failed_attempt_count, lockout_until,
-    security_answer_hash, security_question_id, biometric_enrolled, biometric_wrapped_key, display_name, onboarding_completed, pin_hash, language_tag, default_category_id, theme_mode, stay_unlocked_in_background, sync_connected, sync_account_email, sync_last_synced_at, tax_enabled, tax_basis_points, tax_category_ids
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    security_answer_hash, security_question_id, biometric_enrolled, biometric_wrapped_key, display_name, onboarding_completed, pin_hash, language_tag, default_category_id, theme_mode, stay_unlocked_in_background, sync_connected, sync_account_email, sync_last_synced_at, week_starts_on, month_starts_on, tax_enabled, tax_basis_points, tax_category_ids
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 selectMeta:
 SELECT * FROM app_meta WHERE id = 1;

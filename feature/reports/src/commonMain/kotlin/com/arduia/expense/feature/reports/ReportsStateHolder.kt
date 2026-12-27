@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.reports
 
 import com.arduia.expense.data.Result
+import com.arduia.expense.date.CalendarStart
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -81,7 +82,7 @@ class ReportsSource(
 class ReportsStateHolder(
     private val scope: CoroutineScope,
     private val source: ReportsSource,
-    private val firstDayOfWeek: Int,
+    calendarStart: CalendarStart,
     place: ReportsPlace? = null,
     firstTab: ReportTab = ReportTab.Spending,
     private val onTabChosen: (ReportTab) -> Unit = {},
@@ -89,6 +90,9 @@ class ReportsStateHolder(
     private val firstPageNeeds: suspend () -> Unit = {},
     private val worker: CoroutineDispatcher = Dispatchers.Default,
 ) {
+    var calendarStart: CalendarStart = calendarStart
+        private set
+
     private val _state =
         MutableStateFlow(
             ReportsUiState(
@@ -155,7 +159,20 @@ class ReportsStateHolder(
         }
     }
 
-    fun show(period: ReportPeriod) {
+    /**
+     * The user moved the start of the week or the month (REQ-MORE-4 C15). The page stays as it is, dates and
+     * figures together, until the same place is complete under the new choice.
+     */
+    fun calendarStartChanged(to: CalendarStart) {
+        if (to == calendarStart) return
+        calendarStart = to
+        settle(_state.value.selectedDay)
+    }
+
+    fun show(asked: ReportPeriod) {
+        // A year's month is one of the calendar: under another first day it is a range of its own (REQ-MORE-4 R15).
+        val isOtherMonth = asked.kind == ReportPeriodKind.Month && asked.monthStartsOn != calendarStart.monthDay
+        val period = if (isOtherMonth) ReportPeriod.custom(asked.start, asked.end) else asked
         wantedChip = null
         wanted = period
         tellWhenSlow(PreparingDates(period = period))
@@ -273,8 +290,11 @@ class ReportsStateHolder(
 
     private fun settle(day: LocalDate?) {
         val from = _inputs.value ?: return
-        val next = wantedChip?.periodFor(from.today, firstDayOfWeek) ?: wanted ?: ReportPeriod.month(from.today)
-        wantedChip = ReportChip.entries.firstOrNull { it.periodFor(from.today, firstDayOfWeek) == next }
+        val next =
+            wantedChip?.periodFor(from.today, calendarStart)
+                ?: wanted?.under(calendarStart, from.today)
+                ?: ReportChip.ThisMonth.periodFor(from.today, calendarStart)
+        wantedChip = ReportChip.entries.firstOrNull { it.periodFor(from.today, calendarStart) == next }
         wanted = next
         buildJob?.cancel()
         buildJob =
@@ -302,11 +322,11 @@ class ReportsStateHolder(
         from: ReportInputs,
         period: ReportPeriod,
     ): ReportsPage {
-        val dates = from.dates(firstDayOfWeek)
+        val dates = from.dates(calendarStart)
         return ReportsPage(
             report = source.build(from, period),
             dates = dates,
-            chip = ReportChip.entries.firstOrNull { it.periodFor(from.today, firstDayOfWeek) == period },
+            chip = ReportChip.entries.firstOrNull { it.periodFor(from.today, calendarStart) == period },
             canGoBack = period.canGoBack(dates.allowed.start),
             canGoForward = period.canGoForward(from.today),
         )

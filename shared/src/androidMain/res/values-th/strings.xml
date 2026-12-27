@@ -54,6 +54,7 @@
     <string name="date_range_next_7_days">7 วันข้างหน้า</string>
     <string name="date_range_last_7_days">7 วันที่ผ่านมา</string>
     <string name="date_range_this_month">เดือนนี้</string>
+    <string name="day_of_month">วันที่ %1$d</string>
     <string name="date_range_last_month">เดือนที่แล้ว</string>
     <string name="date_range_this_year">ปีนี้</string>
     <string name="date_range_day_start">วันเริ่ม</string>
