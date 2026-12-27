@@ -1,5 +1,6 @@
 package com.arduia.expense.storage.repository
 
+import com.arduia.expense.domain.ContentId
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.storage.db.Person
 import com.arduia.expense.storage.db.ProExpenseDatabase
@@ -98,4 +99,4 @@ internal fun randomId(): String {
     return buildString { repeat(ID_LENGTH) { append(hex[Random.nextInt(hex.length)]) } }
 }
 
-internal const val ID_LENGTH = 32
+internal const val ID_LENGTH = ContentId.LENGTH

@@ -9,6 +9,7 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.MakerSignature
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
 import kotlinx.coroutines.flow.Flow
@@ -73,6 +74,19 @@ class DefaultLoggingRepositoryTest {
             assertTrue(result is Result.Success)
             assertEquals(RecordId("fixed-id"), result.data.id)
             assertEquals(listOf(RecordId("fixed-id")), fake.stored.value.map { it.id })
+        }
+
+    // REQ-SYNC-3 C17: Save tapped twice, also with a corrected amount, writes one entry.
+    @Test
+    fun createRecord_keepsTheIdOfItsForm() =
+        runTest {
+            val fake = FakeFinanceRecordRepository()
+            val repo = DefaultLoggingRepository(fake)
+            val form = input().copy(id = MakerSignature.typed("form"))
+
+            repeat(2) { repo.createRecord(form) }
+
+            assertEquals(listOf(form.id), fake.stored.value.map { it.id })
         }
 
     @Test

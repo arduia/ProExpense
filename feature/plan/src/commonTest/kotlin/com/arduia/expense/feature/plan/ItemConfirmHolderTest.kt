@@ -35,7 +35,7 @@ class ItemConfirmHolderTest {
 
     private fun TestScope.holder(item: PlanItem = cake): ItemConfirmHolder {
         items.state.value = listOf(item)
-        val confirm = ConfirmItemBought(plans, items, newRecordId = { "r1" }, now = { 42L })
+        val confirm = ConfirmItemBought(plans, items, now = { 42L })
         val scope = CoroutineScope(coroutineContext + UnconfinedTestDispatcher(testScheduler))
         return ItemConfirmHolder(confirm, scope)
     }

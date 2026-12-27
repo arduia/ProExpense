@@ -18,7 +18,7 @@ class DefaultLoggingRepository(
     override suspend fun createRecord(input: LogRecordInput): Result<FinanceRecord> {
         val record =
             FinanceRecord(
-                id = RecordId(idGenerator()),
+                id = input.id ?: RecordId(idGenerator()),
                 money = input.money,
                 homeCurrencyMoney = input.homeCurrencyMoney,
                 categoryId = input.categoryId,

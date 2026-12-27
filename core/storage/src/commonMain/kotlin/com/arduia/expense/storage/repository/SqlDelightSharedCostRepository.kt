@@ -144,7 +144,7 @@ class SqlDelightSharedCostRepository(
             .mapToList(dispatcher)
             .map { rows -> rows.bySplit().mapNotNull { runCatching { it.toSharedCost() }.getOrNull() } }
 
-    override fun observeAll(): Flow<List<SharedCost>> = observeAllIncludingArchived().map { splits -> splits.filterNot { it.isArchived } }
+    override fun observeAll(): Flow<List<SharedCost>> = observeAllIncludingArchived().map { all -> all.filterNot { it.isArchived } }
 
     override suspend fun getSettlement(sharedCostId: SharedCostId): Result<SettlementSummary> =
         withContext(dispatcher) {

@@ -16,8 +16,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.arduia.expense.domain.ExchangeRate
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.MakerSignature
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanType
+import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.RepeatRule
@@ -29,6 +31,7 @@ import com.arduia.expense.feature.logging.TagOption
 import com.arduia.expense.feature.logging.TagOptionKind
 import com.arduia.expense.feature.logging.ui.QuickLogFlow
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
+import com.arduia.expense.shared.Identifiers
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProIconGlyph
@@ -123,6 +126,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
             }
         val linkedEvent = initialLinkedEventId?.let { id -> tagEvents.firstOrNull { it.id == id } }
         var failedSaves by remember { mutableIntStateOf(0) }
+        val newRecordId = remember { MakerSignature.typed(Identifiers.newId()).value }
 
         // A pre-tagged "Add tagged expense" (US-PLN-1) needs the tag catalog resolved before the
         // category picker ever composes — see PendingEventLinkPlaceholder for why.
@@ -131,17 +135,19 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
         com.arduia.expense.feature.logging.ui.QuickLogFlow(
             onDismiss = onDismiss,
             startState =
-                initialDraftState ?: initialPrefillState ?: ExpenseEntryState(
-                    currencyCode = currencyCode,
-                    homeCurrencyCode = homeCurrencyCode,
-                    selectedCategoryId = defaultCategoryId,
-                    linkedTagId = linkedEvent?.id,
-                    linkedTagKind = linkedEvent?.kind,
-                    linkedTagLabel = linkedEvent?.title,
-                    // recordedAtEpochMillis default is a fixed preview/screenshot fixture (US-LOG
-                    // baselines need a deterministic date) — a brand-new entry must start at "now".
-                    recordedAtEpochMillis = initialRecordedAtEpochMillis ?: System.currentTimeMillis(),
-                ),
+                (
+                    initialDraftState ?: initialPrefillState ?: ExpenseEntryState(
+                        currencyCode = currencyCode,
+                        homeCurrencyCode = homeCurrencyCode,
+                        selectedCategoryId = defaultCategoryId,
+                        linkedTagId = linkedEvent?.id,
+                        linkedTagKind = linkedEvent?.kind,
+                        linkedTagLabel = linkedEvent?.title,
+                        // recordedAtEpochMillis default is a fixed preview/screenshot fixture (US-LOG
+                        // baselines need a deterministic date) — a brand-new entry must start at "now".
+                        recordedAtEpochMillis = initialRecordedAtEpochMillis ?: System.currentTimeMillis(),
+                    )
+                ).let { it.copy(recordId = it.recordId ?: newRecordId) },
             showDraftPrompt = initialDraftState != null,
             draftAmountLabel = initialDraftState?.let { homeCurrencySymbol + AmountInput.formatDisplay(it.rawAmount) },
             onSaved = { state ->
@@ -343,6 +349,7 @@ private fun ExpenseEntryState.toSaveInput(): SaveExpenseInput =
         type = type,
         includeInExpenseList = includeInExpenseList,
         tax = tax,
+        recordId = recordId?.let(::RecordId),
     )
 
 object LoggingFeatureUi : LoggingFeatureEntry by LoggingFeatureEntryImpl()
@@ -387,6 +394,7 @@ fun RepeatRule.toDueEntryState(
     homeCurrencyCode: String,
 ): ExpenseEntryState =
     entryStateOf(money, null, categoryId.value, note, RecordType.EXPENSE, recordedAtEpochMillis)
+        .copy(recordId = MakerSignature.bill(id, nextDueEpochDay).value)
         .let { state ->
             // The rule keeps no rate; a foreign-currency bill asks for today's rate instead of assuming 1.
             if (state.currencyCode == homeCurrencyCode) {

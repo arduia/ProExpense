@@ -35,6 +35,7 @@ internal val ExpenseEntryStateSaver: Saver<ExpenseEntryState, Any> =
                 state.tax?.percent?.basisPoints,
                 state.removedTax?.amount?.valueInCents,
                 state.removedTax?.percent?.basisPoints,
+                state.recordId,
             )
         },
         restore = { values -> restoreEntryState(values) },
@@ -62,6 +63,7 @@ private fun restoreEntryState(values: List<Any?>): ExpenseEntryState =
         includeInExpenseList = values.getOrNull(16) as Boolean? ?: true,
         tax = restoreTax(values.getOrNull(17) as Long?, values.getOrNull(18) as Int?),
         removedTax = restoreTax(values.getOrNull(19) as Long?, values.getOrNull(20) as Int?),
+        recordId = values.getOrNull(21) as String?,
     )
 
 private fun restoreTax(

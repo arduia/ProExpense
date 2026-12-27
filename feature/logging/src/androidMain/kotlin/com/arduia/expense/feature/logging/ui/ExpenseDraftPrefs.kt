@@ -26,6 +26,7 @@ object ExpenseDraftPrefs {
     private const val KEY_TAX_CENTS = "tax_cents"
     private const val NO_TAX = -1L
     private const val KEY_TAX_BASIS_POINTS = "tax_basis_points"
+    private const val KEY_RECORD_ID = "record_id"
 
     fun save(
         context: Context,
@@ -48,6 +49,7 @@ object ExpenseDraftPrefs {
             .putLong(KEY_RECORDED_AT, state.recordedAtEpochMillis)
             .putLong(KEY_TAX_CENTS, tax?.amount?.valueInCents ?: NO_TAX)
             .putLong(KEY_TAX_BASIS_POINTS, tax?.percent?.basisPoints?.toLong() ?: NO_TAX)
+            .putString(KEY_RECORD_ID, state.recordId)
             .apply()
     }
 
@@ -68,6 +70,7 @@ object ExpenseDraftPrefs {
             exchangeRateRaw = prefs.getString(KEY_EXCHANGE_RATE_RAW, "1") ?: "1",
             recordedAtEpochMillis = prefs.getLong(KEY_RECORDED_AT, System.currentTimeMillis()),
             tax = loadTax(prefs),
+            recordId = prefs.getString(KEY_RECORD_ID, null),
         )
     }
 

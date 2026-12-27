@@ -18,6 +18,8 @@ data class LogRecordInput(
     val recordedAtEpochMillis: Long,
     val link: RecordLink = RecordLink.None,
     val tax: IncludedTax? = null,
+    /** Where the entry comes from (MakerSignature); saving the same one again changes it, never adds one. */
+    val id: RecordId? = null,
 )
 
 interface LoggingRepository {

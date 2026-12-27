@@ -1,6 +1,6 @@
 package com.arduia.expense.storage.repository
 
-import com.arduia.expense.shared.platformDigestHex
+import com.arduia.expense.domain.ContentId
 
 /**
  * IDs made from what a row says, so two phones that say the same write the same row (REQ-SYNC-3 R4).
@@ -37,6 +37,5 @@ internal object RowIds {
     /** Somebody known only by name before version 7. */
     fun personNamed(key: String) = of("person", key)
 
-    private fun of(vararg parts: String): String =
-        platformDigestHex("SHA-256", parts.joinToString("") { "${it.length}:$it" }).take(ID_LENGTH)
+    private fun of(vararg parts: String): String = ContentId.of(*parts)
 }
