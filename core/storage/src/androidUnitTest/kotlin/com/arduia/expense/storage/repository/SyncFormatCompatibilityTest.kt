@@ -56,7 +56,7 @@ class SyncFormatCompatibilityTest {
                     .getValue("expenses.csv")
                     .lines()
                     .first()
-                    .endsWith("updated_at"),
+                    .endsWith("updated_at,tax_cents,tax_percent"),
             )
 
             val target = inMemoryDatabase()

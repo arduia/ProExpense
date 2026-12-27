@@ -32,7 +32,7 @@ portable backup. Nothing leaves the phone until the user connects, and syncing s
 
 | ID | Requirement |
 |----|-------------|
-| R1 | Sync shall carry expenses and income, loans, shared costs, settlements and same-person answers, stored in the Drive `appDataFolder` as the export file set (`expenses.csv`, `debts.csv`, `shared_costs.csv`, `settlements.csv`, `person_aliases.csv`) and a `format.json` with the export's version (2). |
+| R1 | Sync shall carry expenses and income, loans, shared costs, settlements and same-person answers, stored in the Drive `appDataFolder` as the export file set (`expenses.csv`, `debts.csv`, `shared_costs.csv`, `settlements.csv`, `person_aliases.csv`) and a `format.json` with the export's version (2). `expenses.csv` names two tax columns after `updated_at`; a file without them says nothing about tax, so the local tax is kept ([REQ-LOG-2](../logging/REQ-LOG-2.md) R14). |
 | R2 | **Sync now** shall pull first, then push: remote changes are merged into the phone, then the phone's changes are uploaded. Only files whose content changed are uploaded; `format.json` is written last. |
 | R3 | Merge is per record: for the same id the most recently changed copy wins; on a tie the Drive copy wins. A record that exists on only one side is added to the other. Nothing is merged by asking the user. |
 | R4 | A record deleted on one phone shall be deleted on the other after the next sync and shall not come back. Deleting a person's loan, split or settlement and clearing a same-person answer are carried like an expense delete. |

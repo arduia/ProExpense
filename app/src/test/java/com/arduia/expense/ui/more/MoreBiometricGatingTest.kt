@@ -9,6 +9,7 @@ import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.Result
+import com.arduia.expense.data.TaxSettingsRepository
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.CurrencyCode
@@ -70,6 +71,7 @@ class MoreBiometricGatingTest {
             single<PinAuthRepository> { FakeGatingPinAuthRepository(pinConfigured = pinConfigured) }
             single { DisablePinUseCase(get()) }
             single<BudgetRepository> { FakeBudgetRepository() }
+            single<TaxSettingsRepository> { FakeTaxSettingsRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
             single { fakeGoogleDrive() }
             single<com.arduia.expense.data.GoogleProfile> {

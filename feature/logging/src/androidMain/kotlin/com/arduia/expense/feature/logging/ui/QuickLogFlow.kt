@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -18,7 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.data.TaxSettings
+import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.domain.TaxPercent
+import com.arduia.expense.feature.logging.EntryTax
 import com.arduia.expense.feature.logging.R
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.feature.logging.ui.preview.hasValidExchangeRate
@@ -36,11 +41,13 @@ import com.arduia.expense.ui.design.TagLinkKind
 import com.arduia.expense.ui.design.TagLinkOption
 import com.arduia.expense.ui.design.customExpenseCategories
 import com.arduia.expense.ui.design.defaultExpenseCategories
+import com.arduia.expense.ui.design.rememberLast
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -89,6 +96,9 @@ fun QuickLogFlow(
     onAddCategory: () -> Unit = {},
     // An expense recorded for a plan item keeps its amount, currency and note (REQ-PLN-1 E5).
     amountAndNoteLocked: Boolean = false,
+    // Null until read, and always for a draft shown before unlocking: no tax is offered then.
+    taxSettings: TaxSettings? = null,
+    onUseAsUsualTax: suspend (TaxPercent) -> Boolean = { true },
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -107,15 +117,20 @@ fun QuickLogFlow(
     var toast by remember { mutableStateOf<ProToastData?>(null) }
     var showDateTimePicker by remember { mutableStateOf(false) }
     var showCurrencySheet by remember { mutableStateOf(false) }
+    var taxSheet by remember { mutableStateOf<TaxSheetStart?>(null) }
+    val scope = rememberCoroutineScope()
+    val tax = state.entryTax(taxSettings)
+    val usualTaxPercent = taxSettings?.takeIf { it.enabled }?.usualPercent
 
     // Picking a category sets the entry's direction to that category's own type — this is the
     // only place direction is decided (US-LOG income: no separate expense/income control).
     fun onCategorySelected(categoryId: String) {
         state =
-            state.copy(
-                selectedCategoryId = categoryId,
-                type = categoryTypes[categoryId] ?: state.type,
-            )
+            state
+                .copy(
+                    selectedCategoryId = categoryId,
+                    type = categoryTypes[categoryId] ?: state.type,
+                ).withoutUnofferedTax(taxSettings)
     }
 
     // The success toast is shown by the destination screen after this flow dismisses (see
@@ -243,8 +258,8 @@ fun QuickLogFlow(
                         onSave = {
                             if (!AmountInput.canProceed(state.rawAmount)) {
                                 state = state.copy(showZeroValidation = true)
-                            } else if (!state.hasValidExchangeRate()) {
-                                // Quick-commit needs a rate first; the field only lives on Details.
+                            } else if (!state.hasValidExchangeRate() || tax is EntryTax.OverAmount) {
+                                // Quick-commit needs a rate and a tax that fits; both are corrected on Details.
                                 step = QuickLogStep.Details.name
                             } else {
                                 ExpenseDraftPrefs.clear(context)
@@ -261,6 +276,8 @@ fun QuickLogFlow(
                         onOpenCurrencySheet = { if (!amountAndNoteLocked) showCurrencySheet = true },
                         defaultCategories = visibleDefaultCategories,
                         customCategories = visibleCustomCategories,
+                        tax = tax,
+                        onTaxToggle = { state = state.withTaxToggled(taxSettings) },
                     )
                 }
                 QuickLogStep.Details -> {
@@ -303,6 +320,17 @@ fun QuickLogFlow(
                         defaultCategories = visibleDefaultCategories,
                         customCategories = visibleCustomCategories,
                         onAddCategory = onAddCategory,
+                        tax = tax,
+                        usualTaxPercent = usualTaxPercent,
+                        onTaxClick = {
+                            taxSheet =
+                                TaxSheetStart(
+                                    paid = state.paid(),
+                                    tax = state.tax ?: state.removedTax,
+                                    isExisting = state.tax != null,
+                                    usualPercent = usualTaxPercent,
+                                )
+                        },
                     )
                 }
             }
@@ -337,21 +365,56 @@ fun QuickLogFlow(
                     options = currencyOptions,
                     selectedCode = state.currencyCode,
                     onSelected = { code ->
-                        state =
-                            state.copy(
-                                currencyCode = code,
-                                rawAmount =
-                                    AmountInput.clampFraction(
-                                        state.rawAmount,
-                                        CurrencyCatalog.fractionDigitsFor(code),
-                                    ),
-                                exchangeRateRaw = if (code == state.homeCurrencyCode) "1" else "",
-                            )
+                        state = state.withCurrency(code)
                         showCurrencySheet = false
                     },
                 )
             },
         )
+
+        TaxSheetHost(
+            start = taxSheet,
+            onDone = { entered, newUsualPercent ->
+                state = state.copy(tax = entered, removedTax = null)
+                taxSheet = null
+                if (newUsualPercent != null) {
+                    scope.launch {
+                        if (!onUseAsUsualTax(newUsualPercent)) {
+                            val message = context.getString(R.string.tax_setting_not_saved)
+                            toast = ProToastData(ProToastKind.Problem, message)
+                        }
+                    }
+                }
+            },
+            onRemove = {
+                state = state.copy(tax = null, removedTax = null)
+                taxSheet = null
+            },
+            onClose = { taxSheet = null },
+        )
+    }
+}
+
+@Composable
+private fun TaxSheetHost(
+    start: TaxSheetStart?,
+    onDone: (IncludedTax, TaxPercent?) -> Unit,
+    onRemove: () -> Unit,
+    onClose: () -> Unit,
+) {
+    // The last content stays while the sheet slides away.
+    val shown = rememberLast(start)
+    ProBottomSheetHost(
+        visible = start != null,
+        title = stringResource(R.string.tax_sheet_title),
+        onClose = onClose,
+        allowTall = true,
+        contentPadding = ProExpenseTheme.dimensions.screenPadding,
+        containerColor = ProExpenseTheme.colors.paper,
+    ) {
+        if (shown != null) {
+            TaxSheetContent(start = shown, onDone = onDone, onRemove = onRemove, onCancel = onClose)
+        }
     }
 }
 

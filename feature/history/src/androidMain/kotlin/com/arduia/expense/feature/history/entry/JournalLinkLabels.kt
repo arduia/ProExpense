@@ -3,6 +3,7 @@ package com.arduia.expense.feature.history.entry
 import com.arduia.expense.domain.Category
 import com.arduia.expense.domain.ExchangeRate
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.Plan
@@ -128,9 +129,15 @@ internal fun FinanceRecord.toRowModel(linkLabels: JournalLinkLabels): ProTransac
             },
         rateLabel =
             rate?.let { "1 ${money.currency.code} = ${it.toDisplayString()} ${homeCurrencyMoney.currency.code}" },
+        taxLabel = tax?.label(money.currency.code),
         rowKind = rowKind,
         linkedId = linkedId,
     )
+}
+
+private fun IncludedTax.label(currencyCode: String): String {
+    val figure = AmountInput.formatMoney(amount.valueInCents, currencySymbol(currencyCode))
+    return percent?.let { "$figure · $it%" } ?: figure
 }
 
 /** The list's day, with its year when that is not the current one (REQ-HIS-3 R15). */

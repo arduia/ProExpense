@@ -128,6 +128,8 @@ class SqlDelightFinanceRecordRepositoryTest {
                 integrity_hash = stored.integrity_hash,
                 home_currency_code = stored.home_currency_code,
                 wallet_id = stored.wallet_id,
+                tax_cents = null,
+                tax_basis_points = null,
             )
 
             val verified = repo.verifyIntegrity(RecordId("rec-1"))
@@ -203,6 +205,8 @@ class SqlDelightFinanceRecordRepositoryTest {
                 integrity_hash = "dummy",
                 home_currency_code = null,
                 wallet_id = null,
+                tax_cents = null,
+                tax_basis_points = null,
             )
 
             val observed = repo.observeAll().first()

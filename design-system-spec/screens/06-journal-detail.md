@@ -15,6 +15,15 @@
 
 ![Edit / Delete sheet](../screenshots/screens/journal-actions.png)
 
+### Tax included (REQ-LOG-2)
+
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| No tax | the expense has no tax | ![](../screenshots/screens/06-tax-no-tax-light.png) | ![](../screenshots/screens/06-tax-no-tax-dark.png) | `RecordDetailScreenshotTest.detail_main` `RecordDetailScreenshotTest.detail_main_dark` |
+| Percent | the tax was entered by percent | ![](../screenshots/screens/06-tax-percent-light.png) | ![](../screenshots/screens/06-tax-percent-dark.png) | `RecordDetailScreenshotTest.detail_tax_percent` `RecordDetailScreenshotTest.detail_tax_percent_dark` |
+| Exact amount | the tax was entered by amount | ![](../screenshots/screens/06-tax-exact-light.png) | ![](../screenshots/screens/06-tax-exact-dark.png) | `RecordDetailScreenshotTest.detail_tax_exact` `RecordDetailScreenshotTest.detail_tax_exact_dark` |
+| Foreign currency | the tax is in the currency paid | ![](../screenshots/screens/06-tax-foreign-light.png) | ![](../screenshots/screens/06-tax-foreign-dark.png) | `RecordDetailScreenshotTest.detail_tax_foreign` `RecordDetailScreenshotTest.detail_tax_foreign_dark` |
+
 ## Behavior & interactions
 
 - Shows amount (large), category icon + label, date & time, note (tap to edit inline), and any @ tag link.
@@ -22,6 +31,7 @@
 - Edit → opens Add Expense (Details) pre-filled; save returns to Journal.
 - Delete → confirmation dialog first, then removes and returns to Journal.
 - When the entry is tagged, the linked Event/Loan is shown and recalculates if the entry changes or is deleted.
+- **Tax included** follows Category, only for an expense with tax: the amount in the currency paid and the percent, if one was used (REQ-LOG-2 R12). It shows whatever the current tax setting is, and the amount above it stays the full amount paid.
 - Back returns to the Journal list.
 
 ## Component composition · M3 mapping
@@ -55,6 +65,18 @@
 - action buttons gap 10dp weight 1f
 
 ---
+
+## Annotations · tax
+
+![](../screenshots/screens/06-tax-annotated.png)
+
+### ① Tax included
+
+- **Concern:** rule
+- **Requirement:** R10, R12, C13
+- **What happens:**
+  - When tax is turned off in More → a saved tax is still shown and can be edited.
+  - When the expense has no tax → there is no row, not an empty one.
 
 ## Foundations (shared reference)
 

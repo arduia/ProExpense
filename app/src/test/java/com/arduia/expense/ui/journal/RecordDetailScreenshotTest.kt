@@ -97,6 +97,8 @@ class RecordDetailScreenshotTest {
     private val foreign =
         entry("€45", "Dinner in Lisbon", "Wed · May 20 · 8:15 PM")
             .copy(homeAmountLabel = "$48.60", rateLabel = "1 EUR = 1.08 USD")
+    private val taxed = entry("$54", "Running shoes", categoryId = "shopping").copy(taxLabel = "$4 · 8%")
+    private val foreignTaxed = foreign.copy(amount = "€54", taxLabel = "€4 · 8%")
     private val income = entry("$2,400", "May salary", "Tue · May 19 · 9:00 AM", "salary", isIncome = true)
     private val rent = entry("$650", "Rent", "Fri · May 1 · 9:00 AM", "bills")
     private val catering =
@@ -120,7 +122,7 @@ class RecordDetailScreenshotTest {
             selectedTab = HomeNavTab.Journal,
             onTabSelected = {},
             onAddClick = {},
-            categoryNames = mapOf("food" to "Food", "bills" to "Bills", "salary" to "Salary"),
+            categoryNames = mapOf("food" to "Food", "bills" to "Bills", "salary" to "Salary", "shopping" to "Shopping"),
             initialSelectedRowId = row.id,
             repeatControl = FixedRepeat(repeat),
             partOfSlot = { PartOfCard(weddingItem, {}, {}) },
@@ -199,6 +201,25 @@ class RecordDetailScreenshotTest {
 
     @Test
     fun detail_main_dark() = render(main, dark)
+
+    // REQ-LOG-2 R12: the tax after Category, only for an expense that has one.
+    @Test
+    fun detail_tax_percent() = render(taxed)
+
+    @Test
+    fun detail_tax_percent_dark() = render(taxed, dark)
+
+    @Test
+    fun detail_tax_exact() = render(taxed.copy(taxLabel = "$3.75"))
+
+    @Test
+    fun detail_tax_exact_dark() = render(taxed.copy(taxLabel = "$3.75"), dark)
+
+    @Test
+    fun detail_tax_foreign() = render(foreignTaxed)
+
+    @Test
+    fun detail_tax_foreign_dark() = render(foreignTaxed, dark)
 
     @Test
     fun detail_foreign() = render(foreign)

@@ -23,4 +23,21 @@
     <string name="save_failed">บันทึกไม่ได้ ลองอีกครั้ง</string>
     <string name="include_in_expense_list">รวมในรายการค่าใช้จ่าย</string>
     <string name="include_in_expense_list_body">ปิดเพื่อนับรวมเฉพาะในกิจกรรมนี้ ไม่แสดงในสมุดบันทึก หน้าแรก รายงาน และงบประมาณรายเดือน</string>
+    <string name="tax_chip">รวมภาษี %1$s</string>
+    <string name="tax_chip_description">รวมภาษี %1$s ไว้ด้วย</string>
+    <string name="tax_chip_over">ภาษีเกินจำนวนเงิน</string>
+    <string name="tax_add">เพิ่มภาษี</string>
+    <string name="tax_optional">ไม่บังคับ</string>
+    <string name="tax_row">รวมภาษี %1$s แล้ว</string>
+    <string name="tax_row_usual">%1$s · ภาษีที่ใช้ประจำ</string>
+    <string name="tax_row_exact">ระบุเป็นจำนวนเงิน</string>
+    <string name="tax_over_amount">ภาษีต้องไม่เกินจำนวนเงิน</string>
+    <string name="tax_sheet_title">ภาษีที่รวมอยู่</string>
+    <string name="tax_sheet_body">เป็นส่วนหนึ่งของ %1$s ที่จ่าย ยอดรวมยังเท่าเดิม</string>
+    <string name="tax_sheet_percent">เปอร์เซ็นต์</string>
+    <string name="tax_sheet_over">ภาษีต้องไม่เกิน %1$s</string>
+    <string name="tax_use_as_usual">ใช้ %1$s เป็นภาษีประจำ</string>
+    <string name="tax_in_place_of">แทน %1$s</string>
+    <string name="tax_remove">เอาออก</string>
+    <string name="tax_setting_not_saved">บันทึกการตั้งค่าภาษีไม่สำเร็จ ลองอีกครั้ง</string>
 </resources>

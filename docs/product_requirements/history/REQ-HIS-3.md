@@ -37,11 +37,11 @@ The page shows exactly what was recorded, in a fixed order, and offers two actio
 
 | ID | Requirement |
 |----|-------------|
-| R1 | The page shows, in this order: category badge, amount, home line (R3), then Category, Date and Note rows, then Repeats (R9). The title is **Expense** or **Income**. |
+| R1 | The page shows, in this order: category badge, amount, home line (R3), then Category, **Tax included** (only for an expense with tax, [REQ-LOG-2](../logging/REQ-LOG-2.md) R12), Date and Note rows, then Repeats (R9). The title is **Expense** or **Income**. |
 | R2 | The note row shows only the recorded note, in full. With no note it reads **Add a note**. The category name never stands in for a note. |
 | R3 | When the stored home currency differs from the original, a second line shows "≈ home amount · 1 EUR = 1.08 USD". Otherwise the line is absent. |
 | R4 | The rate is the stored home amount divided by the stored original amount, to four significant digits. It is never today's rate, and the home currency is the one stored with the record. |
-| R5 | The bottom bar holds **Edit** first and **Close**, the main button, at the end. **Edit** opens the existing edit form. **Close** returns to where the page was opened from, as back does. **Log again**, in the ⋯ menu, opens the Add form with the amount, currency, category and note filled in, dated now, with no plan or loan link. Nothing is saved until Save. |
+| R5 | The bottom bar holds **Edit** first and **Close**, the main button, at the end. **Edit** opens the existing edit form. **Close** returns to where the page was opened from, as back does. **Log again**, in the ⋯ menu, opens the Add form with the amount, currency, category and note filled in, dated now, with no plan or loan link and no tax. Nothing is saved until Save. |
 | R6 | The pencil or **Add a note** opens a sheet with the field focused and the keyboard up. Saving an emptied note removes it. **Save note** is off while nothing has changed. |
 | R7 | The note limit is 200 characters with a counter. An older or imported longer note is shown in full and can always be shortened. |
 | R8 | When the expense pays for a plan item, the note has no pencil and no **Add a note**. The existing explanation under the plan card stays. |

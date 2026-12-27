@@ -16,6 +16,8 @@ data class FinanceRecord(
     val integrity: RecordChecksum? = null,
     /** Reserved for future multi-wallet support; `null` until wallets exist. No wallet feature yet. */
     val walletId: WalletId? = null,
+    /** The tax inside [money], kept for the user's own records; totals never read it (REQ-LOG-2 R13). */
+    val tax: IncludedTax? = null,
 ) {
     init {
         note?.let {

@@ -54,6 +54,16 @@
 | Stress · longest amount, 200% text: digits shrink, never cut | $999,999,999.99 | ![](../screenshots/screens/13-budget-view-long-font200.png) |  | `BudgetScreenshotTest.budget_view_longest_font200` |
 | Stress · short window 844×390: the step scrolls | landscape or split screen | ![](../screenshots/screens/13-budget-edit-landscape.png) |  | `BudgetScreenshotTest.budget_edit_landscape` |
 
+### Tax on expenses row (REQ-LOG-2 R2)
+
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| Off | the default | ![](../screenshots/screens/13-tax-off-light.png) | ![](../screenshots/screens/13-tax-off-dark.png) | `MoreScreenshotTest.more_tax_off` `MoreScreenshotTest.more_tax_off_dark` |
+| On | the usual percent | ![](../screenshots/screens/13-tax-on-light.png) | ![](../screenshots/screens/13-tax-on-dark.png) | `MoreScreenshotTest.more_tax_on` `MoreScreenshotTest.more_tax_on_dark` |
+| Category missing | tax is on and no chosen category exists any more | ![](../screenshots/screens/13-tax-choose-category-light.png) | ![](../screenshots/screens/13-tax-choose-category-dark.png) | `MoreScreenshotTest.more_tax_choose_category` `MoreScreenshotTest.more_tax_choose_category_dark` |
+
+The row is the last setting above App version and opens [33 · Tax on expenses](33-tax-on-expenses.md). Until the setting is read its value is empty, never **Off**.
+
 ### More hub
 
 ![More hub](../screenshots/screens/more-hub.png)

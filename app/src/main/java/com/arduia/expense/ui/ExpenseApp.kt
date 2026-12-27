@@ -111,6 +111,7 @@ import com.arduia.expense.ui.home.toToast
 import com.arduia.expense.ui.more.BudgetOnScreen
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
+import com.arduia.expense.ui.more.TaxCategories
 import com.arduia.expense.ui.more.copyMissedToast
 import com.arduia.expense.ui.more.rememberProfileEditor
 import com.arduia.expense.ui.more.toSetupDraft
@@ -1029,6 +1030,8 @@ fun ExpenseApp(
                                                 onDisplayNameChanged = { userName = it },
                                                 profileEditor = profileEditor,
                                                 googleDriveOpen = googleDriveOpen,
+                                                taxCategories =
+                                                    TaxCategories(itemCategories.default, itemCategories.custom),
                                             )
                                         else ->
                                             HomeShell(

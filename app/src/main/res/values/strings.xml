@@ -490,4 +490,19 @@
     <string name="more_profile_save_failed">Couldn’t save your profile. Try again.</string>
     <string name="more_profile_picture_title">Your picture</string>
     <string name="more_profile_picture_change">Change your picture</string>
+    <string name="more_tax">Tax on expenses</string>
+    <string name="more_tax_off">Off</string>
+    <string name="more_tax_choose_category">Choose category</string>
+    <string name="more_tax_intro">For receipts where the tax needs to be kept. Tax is part of the amount paid, so totals stay the same.</string>
+    <string name="more_tax_switch">Record tax</string>
+    <string name="more_tax_switch_off">Off. Nothing about tax is shown when adding an expense</string>
+    <string name="more_tax_switch_on">Shows a tax button for the categories below</string>
+    <string name="more_tax_usual">Usual tax</string>
+    <string name="more_tax_set_percent">Set percent</string>
+    <string name="more_tax_example">%1$s paid\nincludes %2$s tax</string>
+    <string name="more_tax_categories">Categories with tax</string>
+    <string name="more_tax_category_needed">At least one category is needed while tax is on.</string>
+    <string name="more_tax_kept">Tax on expenses already saved is kept, whatever is changed here.</string>
+    <string name="more_tax_usual_body">Offered on the categories with tax. Any expense can use another rate.</string>
+    <string name="more_tax_not_saved">Couldn’t save the tax setting. Try again.</string>
 </resources>

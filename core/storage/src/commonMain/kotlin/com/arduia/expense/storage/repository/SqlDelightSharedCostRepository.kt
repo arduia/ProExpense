@@ -81,8 +81,8 @@ class SqlDelightSharedCostRepository(
                 persist(sharedCost)
                 if (sharedCost.recordAsTransaction) {
                     // Same RecordId as create() — this updates the existing linked record in
-                    // place rather than creating a second one.
-                    financeRecordRepository.upsert(sharedCost.toFinanceRecord())
+                    // place rather than creating a second one, and keeps the tax entered on it.
+                    financeRecordRepository.upsertKeepingTax(sharedCost.toFinanceRecord())
                 } else {
                     // No-op if none exists yet — also handles a toggle-on -> toggle-off edit by
                     // removing a previously-created linked record.

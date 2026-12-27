@@ -20,7 +20,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private class FakePlanRepository(
+internal class FakePlanRepository(
     initial: List<Plan> = emptyList(),
 ) : PlanRepository {
     private val flow = MutableStateFlow(initial)
@@ -43,7 +43,7 @@ private class FakePlanRepository(
     ): Result<Unit> = Result.Success(Unit)
 }
 
-private class FakeLoanRepository(
+internal class FakeLoanRepository(
     initial: List<Loan> = emptyList(),
 ) : LoanRepository {
     private val flow = MutableStateFlow(initial)

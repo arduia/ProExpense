@@ -1,8 +1,13 @@
 package com.arduia.expense.storage.repository
 
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.arduia.expense.storage.db.AppMetaQueries
+import com.arduia.expense.storage.db.App_meta
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -36,8 +41,13 @@ data class AppMetaSnapshot(
     val syncConnected: Boolean,
     val syncAccountEmail: String?,
     val syncLastSyncedAt: Long?,
+    // Tax on expenses (REQ-LOG-2), off until the user turns it on.
+    val taxEnabled: Boolean = false,
+    val taxBasisPoints: Long? = null,
+    val taxCategoryIds: String = DEFAULT_TAX_CATEGORY_IDS,
 ) {
     companion object {
+        const val DEFAULT_TAX_CATEGORY_IDS = "shopping"
         val DEFAULT =
             AppMetaSnapshot(
                 monthlyBudgetCents = null,
@@ -78,6 +88,13 @@ class AppMetaLocalStore(
             mutex.withLock { currentSnapshot() }
         }
 
+    fun observe(): Flow<AppMetaSnapshot> =
+        queries
+            .selectMeta()
+            .asFlow()
+            .mapToOneOrNull(dispatcher)
+            .map { it?.toSnapshot() ?: AppMetaSnapshot.DEFAULT }
+
     /** Atomically read-modify-write the row; returns the persisted snapshot. */
     override suspend fun update(transform: (AppMetaSnapshot) -> AppMetaSnapshot): AppMetaSnapshot =
         withContext(dispatcher) {
@@ -104,7 +121,12 @@ class AppMetaLocalStore(
     }
 
     private fun currentSnapshot(): AppMetaSnapshot {
-        val row = queries.selectMeta().executeAsOneOrNull() ?: return AppMetaSnapshot.DEFAULT
+        val stored = queries.selectMeta().executeAsOneOrNull()
+        return stored?.toSnapshot() ?: AppMetaSnapshot.DEFAULT
+    }
+
+    private fun App_meta.toSnapshot(): AppMetaSnapshot {
+        val row = this
         return AppMetaSnapshot(
             monthlyBudgetCents = row.monthly_budget_cents,
             homeCurrencyCode = row.home_currency_code,
@@ -124,6 +146,9 @@ class AppMetaLocalStore(
             syncConnected = row.sync_connected != 0L,
             syncAccountEmail = row.sync_account_email,
             syncLastSyncedAt = row.sync_last_synced_at,
+            taxEnabled = row.tax_enabled != 0L,
+            taxBasisPoints = row.tax_basis_points,
+            taxCategoryIds = row.tax_category_ids,
         )
     }
 
@@ -148,6 +173,9 @@ class AppMetaLocalStore(
             sync_connected = if (snapshot.syncConnected) 1L else 0L,
             sync_account_email = snapshot.syncAccountEmail,
             sync_last_synced_at = snapshot.syncLastSyncedAt,
+            tax_enabled = if (snapshot.taxEnabled) 1L else 0L,
+            tax_basis_points = snapshot.taxBasisPoints,
+            tax_category_ids = snapshot.taxCategoryIds,
         )
     }
 

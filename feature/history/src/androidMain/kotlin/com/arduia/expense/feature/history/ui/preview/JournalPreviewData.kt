@@ -48,6 +48,8 @@ data class JournalDetailUiState(
     /** What a foreign entry was worth at home and at which rate, as recorded (REQ-HIS-3 R3). */
     val homeAmountLabel: String? = null,
     val rateLabel: String? = null,
+    /** The tax inside the amount, as recorded (REQ-LOG-2 R12). */
+    val taxLabel: String? = null,
 )
 
 data class JournalQuickNoteUiState(
@@ -381,6 +383,15 @@ val previewJournalDetailForeign =
         note = "Dinner in Lisbon",
         homeAmountLabel = "$48.60",
         rateLabel = "1 EUR = 1.08 USD",
+    )
+
+val previewJournalDetailTax =
+    previewJournalDetail.copy(
+        categoryId = "shopping",
+        categoryLabel = "Shopping",
+        amountLabel = "$54",
+        note = "Running shoes",
+        taxLabel = "$4 · 8%",
     )
 
 val previewJournalDetailIncome =

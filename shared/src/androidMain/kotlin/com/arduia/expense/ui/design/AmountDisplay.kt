@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -41,6 +42,8 @@ fun AmountDisplay(
     // Renders next to the eyebrow label, right-aligned on the same row — e.g. a "USD ▾" currency
     // selector — instead of a separate row above/below, saving a full row of vertical space.
     eyebrowTrailing: (@Composable () -> Unit)? = null,
+    // Sits at the far end of the eyebrow line, or on a line of its own when there is no room for both.
+    eyebrowEnd: (@Composable () -> Unit)? = null,
     usePrimaryAmount: Boolean = false,
     // When present, the amount text no longer force-fills the available width — the row hugs
     // the digits instead, so this sits immediately after the amount rather than pinned to the
@@ -92,22 +95,16 @@ fun AmountDisplay(
         modifier = modifier.offset(x = shakeOffset.value.dp),
         horizontalAlignment = Alignment.Start,
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(dimens.space4),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = eyebrowText ?: "AMOUNT · $currencyCode",
-                style = typography.eyebrow,
-                color = colors.onSurfaceMuted,
-            )
-            if (eyebrowTrailing != null) {
-                Text(
-                    text = "•",
-                    style = typography.eyebrow,
-                    color = colors.onSurfaceMuted,
-                )
-                eyebrowTrailing()
+        if (eyebrowEnd == null) {
+            AmountEyebrow(eyebrowText ?: "AMOUNT · $currencyCode", eyebrowTrailing)
+        } else {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                AmountEyebrow(eyebrowText ?: "AMOUNT · $currencyCode", eyebrowTrailing)
+                eyebrowEnd()
             }
         }
         Row(verticalAlignment = Alignment.Bottom) {
@@ -161,6 +158,25 @@ fun AmountDisplay(
                 color = colors.primaryText,
                 modifier = Modifier.padding(top = dimens.space8),
             )
+        }
+    }
+}
+
+@Composable
+private fun AmountEyebrow(
+    text: String,
+    trailing: (@Composable () -> Unit)?,
+) {
+    val colors = ProExpenseTheme.colors
+    val eyebrow = ProExpenseTheme.typography.eyebrow
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space4),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = text, style = eyebrow, color = colors.onSurfaceMuted)
+        if (trailing != null) {
+            Text(text = "•", style = eyebrow, color = colors.onSurfaceMuted)
+            trailing()
         }
     }
 }

@@ -379,4 +379,19 @@
     <string name="more_profile_picture_change">Изменить изображение</string>
     <string name="toast_expense_saved_home">Расход сохранён</string>
     <string name="toast_income_saved_home">Доход сохранён</string>
+    <string name="more_tax">Налог в расходах</string>
+    <string name="more_tax_off">Выкл.</string>
+    <string name="more_tax_choose_category">Выбрать категорию</string>
+    <string name="more_tax_intro">Для чеков, где нужно сохранить налог. Налог входит в уплаченную сумму, поэтому итоги не меняются.</string>
+    <string name="more_tax_switch">Записывать налог</string>
+    <string name="more_tax_switch_off">Выключено. При добавлении расхода налог не показывается</string>
+    <string name="more_tax_switch_on">Показывает кнопку налога для категорий ниже</string>
+    <string name="more_tax_usual">Обычный налог</string>
+    <string name="more_tax_set_percent">Указать процент</string>
+    <string name="more_tax_example">Уплачено %1$s\nвключая налог %2$s</string>
+    <string name="more_tax_categories">Категории с налогом</string>
+    <string name="more_tax_category_needed">Пока налог включён, нужна хотя бы одна категория.</string>
+    <string name="more_tax_kept">Налог в уже сохранённых расходах остаётся, что бы здесь ни менялось.</string>
+    <string name="more_tax_usual_body">Предлагается в категориях с налогом. Для любого расхода можно указать другую ставку.</string>
+    <string name="more_tax_not_saved">Не удалось сохранить настройку налога. Попробуйте ещё раз.</string>
 </resources>

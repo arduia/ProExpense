@@ -1,6 +1,7 @@
 package com.arduia.expense.ui.logging
 
 import androidx.test.core.app.ApplicationProvider
+import com.arduia.expense.domain.RecordType
 import com.arduia.expense.feature.logging.ui.ExpenseDraftPrefs
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import org.junit.Assert.assertEquals
@@ -68,6 +69,17 @@ class ExpenseDraftPrefsTest {
         val loaded = ExpenseDraftPrefs.load(context)
 
         assertEquals("EUR", loaded?.homeCurrencyCode)
+    }
+
+    // REQ-LOG-2: a percent and an exact tax both come back; income drafts carry none.
+    @Test
+    fun save_then_load_keepsTheTax() {
+        listOf(eightPercentTax, exactTax, null).forEach { tax ->
+            ExpenseDraftPrefs.save(context, shoppingEntry(tax = tax))
+            assertEquals(tax, ExpenseDraftPrefs.load(context)?.tax)
+        }
+        ExpenseDraftPrefs.save(context, shoppingEntry(tax = exactTax).copy(type = RecordType.INCOME))
+        assertNull(ExpenseDraftPrefs.load(context)?.tax)
     }
 
     @Test

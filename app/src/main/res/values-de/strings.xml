@@ -367,4 +367,19 @@
     <string name="more_profile_picture_change">Dein Bild ändern</string>
     <string name="toast_expense_saved_home">Ausgabe gespeichert</string>
     <string name="toast_income_saved_home">Einnahme gespeichert</string>
+    <string name="more_tax">Steuer auf Ausgaben</string>
+    <string name="more_tax_off">Aus</string>
+    <string name="more_tax_choose_category">Kategorie wählen</string>
+    <string name="more_tax_intro">Für Belege, bei denen die Steuer festgehalten werden soll. Sie ist Teil des bezahlten Betrags, die Summen bleiben gleich.</string>
+    <string name="more_tax_switch">Steuer erfassen</string>
+    <string name="more_tax_switch_off">Aus. Beim Hinzufügen einer Ausgabe wird nichts zur Steuer angezeigt</string>
+    <string name="more_tax_switch_on">Zeigt eine Steuertaste für die Kategorien unten</string>
+    <string name="more_tax_usual">Übliche Steuer</string>
+    <string name="more_tax_set_percent">Prozentsatz festlegen</string>
+    <string name="more_tax_example">%1$s bezahlt\nenthält %2$s Steuer</string>
+    <string name="more_tax_categories">Kategorien mit Steuer</string>
+    <string name="more_tax_category_needed">Solange die Steuer an ist, wird mindestens eine Kategorie benötigt.</string>
+    <string name="more_tax_kept">Die Steuer bereits gespeicherter Ausgaben bleibt erhalten, egal was hier geändert wird.</string>
+    <string name="more_tax_usual_body">Wird bei den Kategorien mit Steuer angeboten. Jede Ausgabe kann einen anderen Satz haben.</string>
+    <string name="more_tax_not_saved">Die Steuereinstellung konnte nicht gespeichert werden. Bitte noch einmal versuchen.</string>
 </resources>

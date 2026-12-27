@@ -3,6 +3,9 @@
 selectExpenseStamps:
 SELECT id, updated_at FROM finance_record;
 
+selectExpenseStamp:
+SELECT updated_at FROM finance_record WHERE id = :id;
+
 selectDebtStamps:
 SELECT id, updated_at FROM debt_record;
 

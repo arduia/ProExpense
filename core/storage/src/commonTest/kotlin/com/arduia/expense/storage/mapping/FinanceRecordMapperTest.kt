@@ -35,6 +35,8 @@ class FinanceRecordMapperTest {
                 wallet_id = null,
                 dirty = 1,
                 last_synced_at = null,
+                tax_cents = null,
+                tax_basis_points = null,
             )
 
         val record = row.toDomain()
@@ -74,6 +76,8 @@ class FinanceRecordMapperTest {
                 wallet_id = null,
                 dirty = 1,
                 last_synced_at = null,
+                tax_cents = null,
+                tax_basis_points = null,
             )
 
         val record = row.toDomain()
@@ -103,6 +107,8 @@ class FinanceRecordMapperTest {
                 wallet_id = 3L,
                 dirty = 1,
                 last_synced_at = null,
+                tax_cents = null,
+                tax_basis_points = null,
             )
 
         assertEquals(WalletId(3), row.toDomain().walletId)

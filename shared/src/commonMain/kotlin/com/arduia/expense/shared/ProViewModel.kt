@@ -6,6 +6,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * Minimal KMP-only ViewModel base — no androidx.lifecycle dependency, so it works unmodified on
@@ -31,7 +32,7 @@ abstract class StatefulViewModel<S>(
     val uiState: StateFlow<S> = _uiState
 
     protected fun setState(reducer: (S) -> S) {
-        _uiState.value = reducer(_uiState.value)
+        _uiState.update(reducer)
     }
 
     protected fun currentState(): S = _uiState.value

@@ -150,6 +150,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                         is SaveExpenseOutcome.Saved -> onSaved(state.toHandoff())
                         SaveExpenseOutcome.InvalidAmount -> {} // UI already has inline validation
                         SaveExpenseOutcome.InvalidExchangeRate -> {} // UI blocks Save until the rate is valid
+                        SaveExpenseOutcome.InvalidTax -> {} // UI opens Details with the reason
                         is SaveExpenseOutcome.Failed -> {
                             failedSaves++
                             onSaveFailed(outcome.message)
@@ -166,6 +167,8 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
             failedSaves = failedSaves,
             initialLinkedTag = linkedEvent,
             onAddCategory = onAddCategory,
+            taxSettings = uiState.taxSettings.takeUnless { restrictSensitiveData },
+            onUseAsUsualTax = viewModel::useAsUsualTax,
         )
     }
 
@@ -222,6 +225,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                             is SaveExpenseOutcome.Saved -> onSaved()
                             SaveExpenseOutcome.InvalidAmount -> {}
                             SaveExpenseOutcome.InvalidExchangeRate -> {}
+                            SaveExpenseOutcome.InvalidTax -> {}
                             is SaveExpenseOutcome.Failed -> {
                                 failedSaves++
                                 onSaveFailed(outcome.message)
@@ -242,6 +246,8 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                 failedSaves = failedSaves,
                 onAddCategory = onAddCategory,
                 amountAndNoteLocked = amountAndNoteLocked,
+                taxSettings = uiState.taxSettings,
+                onUseAsUsualTax = viewModel::useAsUsualTax,
             )
         }
     }
@@ -336,6 +342,7 @@ private fun ExpenseEntryState.toSaveInput(): SaveExpenseInput =
         exchangeRateRaw = exchangeRateRaw,
         type = type,
         includeInExpenseList = includeInExpenseList,
+        tax = tax,
     )
 
 object LoggingFeatureUi : LoggingFeatureEntry by LoggingFeatureEntryImpl()
@@ -366,6 +373,7 @@ private fun FinanceRecord.toEntryState(
         linkedTagKind = tagKind,
         linkedTagLabel = tagLabel,
         includeInExpenseList = (link as? RecordLink.ToPlan)?.personal != false,
+        tax = tax,
     )
 }
 

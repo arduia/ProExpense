@@ -23,8 +23,8 @@ object IntegrityAlgorithms {
 
 /**
  * Deterministic, versioned serialization of a record's content used as the integrity digest input.
- * The leading version prefix (currently `v2`, bumped when a field is added/removed) lets the
- * canonical form evolve without silently invalidating older checksums; the free-text note is
+ * The leading version prefix (`v2`, or `v3` for a record with a tax) lets the canonical form evolve
+ * without invalidating the checksum of a record that does not use the newer field; the free-text note is
  * length-prefixed so it cannot collide with the field delimiter.
  *
  * Stable enough to double as the payload a future sync/backup service hashes or signs.
@@ -32,7 +32,7 @@ object IntegrityAlgorithms {
 fun FinanceRecord.canonicalPayload(): String {
     val sep = '\u001F'
     return buildString {
-        append("v2")
+        append(if (tax == null) "v2" else "v3")
         append(sep)
         append(id.value)
         append(sep)
@@ -57,5 +57,11 @@ fun FinanceRecord.canonicalPayload(): String {
         append(note ?: "")
         append(sep)
         append(walletId?.value ?: -1)
+        tax?.let {
+            append(sep)
+            append(it.amount.valueInCents)
+            append(sep)
+            append(it.percent?.basisPoints ?: -1)
+        }
     }
 }

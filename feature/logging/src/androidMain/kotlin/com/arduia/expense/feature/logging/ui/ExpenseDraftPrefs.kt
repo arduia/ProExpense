@@ -1,6 +1,11 @@
 package com.arduia.expense.feature.logging.ui
 
 import android.content.Context
+import android.content.SharedPreferences
+import com.arduia.expense.domain.Amount
+import com.arduia.expense.domain.IncludedTax
+import com.arduia.expense.domain.RecordType
+import com.arduia.expense.domain.TaxPercent
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 
 /**
@@ -18,6 +23,9 @@ object ExpenseDraftPrefs {
     private const val KEY_HOME_CURRENCY_CODE = "home_currency_code"
     private const val KEY_EXCHANGE_RATE_RAW = "exchange_rate_raw"
     private const val KEY_RECORDED_AT = "recorded_at"
+    private const val KEY_TAX_CENTS = "tax_cents"
+    private const val NO_TAX = -1L
+    private const val KEY_TAX_BASIS_POINTS = "tax_basis_points"
 
     fun save(
         context: Context,
@@ -27,6 +35,7 @@ object ExpenseDraftPrefs {
             clear(context)
             return
         }
+        val tax = state.tax.takeIf { state.type == RecordType.EXPENSE }
         context
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -37,6 +46,8 @@ object ExpenseDraftPrefs {
             .putString(KEY_HOME_CURRENCY_CODE, state.homeCurrencyCode)
             .putString(KEY_EXCHANGE_RATE_RAW, state.exchangeRateRaw)
             .putLong(KEY_RECORDED_AT, state.recordedAtEpochMillis)
+            .putLong(KEY_TAX_CENTS, tax?.amount?.valueInCents ?: NO_TAX)
+            .putLong(KEY_TAX_BASIS_POINTS, tax?.percent?.basisPoints?.toLong() ?: NO_TAX)
             .apply()
     }
 
@@ -56,7 +67,14 @@ object ExpenseDraftPrefs {
             homeCurrencyCode = prefs.getString(KEY_HOME_CURRENCY_CODE, currencyCode) ?: currencyCode,
             exchangeRateRaw = prefs.getString(KEY_EXCHANGE_RATE_RAW, "1") ?: "1",
             recordedAtEpochMillis = prefs.getLong(KEY_RECORDED_AT, System.currentTimeMillis()),
+            tax = loadTax(prefs),
         )
+    }
+
+    private fun loadTax(prefs: SharedPreferences): IncludedTax? {
+        val cents = prefs.getLong(KEY_TAX_CENTS, NO_TAX)
+        if (cents !in 0..Amount.MAX_VALUE_IN_CENTS) return null
+        return IncludedTax(Amount(cents), TaxPercent.ofOrNull(prefs.getLong(KEY_TAX_BASIS_POINTS, NO_TAX)))
     }
 
     fun clear(context: Context) {

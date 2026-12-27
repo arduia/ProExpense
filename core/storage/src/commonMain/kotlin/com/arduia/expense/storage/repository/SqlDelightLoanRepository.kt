@@ -60,7 +60,7 @@ class SqlDelightLoanRepository(
                     record_as_transaction = if (loan.recordAsTransaction) 1L else 0L,
                 )
                 if (loan.recordAsTransaction) {
-                    financeRecordRepository.upsert(loan.toFinanceRecord())
+                    financeRecordRepository.upsertKeepingTax(loan.toFinanceRecord())
                 } else {
                     // No-op if none exists yet — also handles a toggle-on -> toggle-off edit by
                     // removing a previously-created linked record.

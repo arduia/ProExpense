@@ -35,6 +35,8 @@ import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.Result
+import com.arduia.expense.data.TaxSettings
+import com.arduia.expense.data.TaxSettingsRepository
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.CurrencyCode
@@ -94,6 +96,7 @@ private enum class MoreStep {
     DataSecurity,
     Categories,
     Budget,
+    Tax,
     DefaultCategory,
     Theme,
     Language,
@@ -123,6 +126,8 @@ fun MoreFlow(
     onDisplayNameChanged: (String) -> Unit = {},
     profileEditor: ProfileEditor = rememberProfileEditor(),
     googleDriveOpen: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) },
+    // Empty until the categories are read.
+    taxCategories: TaxCategories = TaxCategories(),
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -140,6 +145,7 @@ fun MoreFlow(
     val disablePin: DisablePinUseCase = koinInject()
     val budgetRepository: BudgetRepository = koinInject()
     val defaultCategoryRepository: DefaultCategoryRepository = koinInject()
+    val taxRepository: TaxSettingsRepository = koinInject()
     val driveController: GoogleDriveController = koinInject()
     val drive by driveController.state.collectAsState()
     val connectivity: ConnectivityModeRepository = koinInject()
@@ -185,6 +191,10 @@ fun MoreFlow(
         (budget as? BudgetOnScreen.Known)?.money?.let {
             AmountInput.formatMoney(it.amount.valueInCents, currencySymbol(homeCurrencyCode.code))
         } ?: "Off"
+    var taxSettings by remember { mutableStateOf<TaxSettings?>(null) }
+    LaunchedEffect(taxRepository) { taxRepository.observe().collect { taxSettings = it } }
+    val taxRowLabel = stringResource(R.string.more_tax)
+    val taxRowValue = taxRowValue(taxSettings, taxCategories)
     var biometricEnrolled by remember { mutableStateOf(false) }
     var stayUnlockedInBackground by remember { mutableStateOf(false) }
     val biometricCapable = activity != null && BiometricAuthenticator.isAvailable(activity)
@@ -341,6 +351,8 @@ fun MoreFlow(
             displayName,
             pinEnabled,
             monthlyBudgetLabel,
+            taxRowLabel,
+            taxRowValue,
             appVersion,
             biometricEnrolled,
             biometricCapable,
@@ -368,6 +380,7 @@ fun MoreFlow(
                                 "currency" -> setting.copy(value = selectedCurrency)
                                 "pin" -> setting.copy(value = if (pinEnabled) "On" else "Off")
                                 "budget" -> setting.copy(value = monthlyBudgetLabel)
+                                "tax" -> setting.copy(label = taxRowLabel, value = taxRowValue)
                                 "category" -> setting.copy(value = expenseCategoryLabel(defaultCategoryId))
                                 "theme" ->
                                     setting.copy(
@@ -513,6 +526,7 @@ fun MoreFlow(
                                 "sync" -> isDriveOpen = true
                                 "pin" -> if (pinEnabled) showPinManageSheet = true else onPinClick()
                                 "budget" -> step = MoreStep.Budget
+                                "tax" -> step = MoreStep.Tax
                                 "category" -> step = MoreStep.DefaultCategory
                                 "theme" -> step = MoreStep.Theme
                                 "dataSecurity" -> step = MoreStep.DataSecurity
@@ -678,6 +692,22 @@ fun MoreFlow(
                         },
                         onBack = { step = MoreStep.Hub },
                     )
+                MoreStep.Tax ->
+                    MoreTaxScreen(
+                        settings = taxSettings,
+                        categories = taxCategories,
+                        homeCurrency = homeCurrencyCode,
+                        onSave = { settings ->
+                            // On this flow's scope, as for the budget.
+                            scope
+                                .async {
+                                    val isSaved = taxRepository.save(settings) is Result.Success
+                                    if (isSaved) taxSettings = settings
+                                    isSaved
+                                }.await()
+                        },
+                        onBack = { step = MoreStep.Hub },
+                    )
             }
         }
 
@@ -746,6 +776,22 @@ fun MoreFlow(
         }
 
         ProToastHost(toast = toast, onDismiss = { toast = null })
+    }
+}
+
+/** Empty until it is known, so the row never reads "Off" while tax is on (REQ-LOG-2 R2). */
+@Composable
+private fun taxRowValue(
+    settings: TaxSettings?,
+    categories: TaxCategories,
+): String? {
+    val percent = settings?.usualPercent
+    return when {
+        settings == null -> null
+        !settings.enabled || percent == null -> stringResource(R.string.more_tax_off)
+        categories.ids.isEmpty() -> null
+        settings.categoryIds.none { it in categories.ids } -> stringResource(R.string.more_tax_choose_category)
+        else -> "$percent%"
     }
 }
 

@@ -1,12 +1,10 @@
 # Controls that were too small when the check was added (screen|label). Fix them and delete the line;
 # do not add new ones. See AGENTS.md, touch targets.
-AddExpenseScreenshotTest|+ Add
 AddExpenseScreenshotTest|Change to next month
 AddExpenseScreenshotTest|Change to previous month
 AddExpenseScreenshotTest|Clear
 AddExpenseScreenshotTest|Decrease hour
 AddExpenseScreenshotTest|Decrease minute
-AddExpenseScreenshotTest|Edit
 AddExpenseScreenshotTest|Include in expense list, Turn off to count it toward this event only: not in Journal, Home, Reports or your monthly budget.
 AddExpenseScreenshotTest|Increase hour
 AddExpenseScreenshotTest|Increase minute

@@ -25,6 +25,7 @@ import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncDataRepository
 import com.arduia.expense.data.SyncStatusRepository
+import com.arduia.expense.data.TaxSettingsRepository
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.DEFAULT_CATEGORIES
 import com.arduia.expense.domain.RecordIntegrityVerifier
@@ -39,6 +40,7 @@ import com.arduia.expense.storage.repository.AppMetaLockoutRepository
 import com.arduia.expense.storage.repository.AppMetaProfileRepository
 import com.arduia.expense.storage.repository.AppMetaSecurityStateReader
 import com.arduia.expense.storage.repository.AppMetaSyncRepository
+import com.arduia.expense.storage.repository.AppMetaTaxSettingsRepository
 import com.arduia.expense.storage.repository.AppMetaThemeRepository
 import com.arduia.expense.storage.repository.KeyValueConnectivityModeRepository
 import com.arduia.expense.storage.repository.KeyValueSyncStatusRepository
@@ -88,6 +90,7 @@ class ProExpenseStorage internal constructor(
     val profileRepository: ProfileRepository,
     val localeRepository: LocaleRepository,
     val defaultCategoryRepository: DefaultCategoryRepository,
+    val taxSettingsRepository: TaxSettingsRepository,
     val themeRepository: ThemeRepository,
     val syncAccountRepository: SyncAccountRepository,
     val repeatRuleRepository: RepeatRuleRepository,
@@ -207,6 +210,7 @@ class ProExpenseStorage internal constructor(
                     ),
                 localeRepository = AppMetaLocaleRepository(appMetaStore, keyValueStore),
                 defaultCategoryRepository = AppMetaDefaultCategoryRepository(appMetaStore),
+                taxSettingsRepository = AppMetaTaxSettingsRepository(appMetaStore),
                 themeRepository = AppMetaThemeRepository(appMetaStore),
                 syncAccountRepository = AppMetaSyncRepository(appMetaStore),
                 repeatRuleRepository = repeatRuleRepository,

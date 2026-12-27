@@ -235,6 +235,13 @@ private fun DetailFacts(
             value = state.categoryLabel,
             showDivider = false,
         )
+        if (state.taxLabel != null) {
+            ProFactRow(
+                glyph = ProIconGlyph.Percent,
+                label = stringResource(R.string.journal_tax_label),
+                value = state.taxLabel,
+            )
+        }
         ProFactRow(
             glyph = ProIconGlyph.Calendar,
             label = stringResource(R.string.journal_date_label),

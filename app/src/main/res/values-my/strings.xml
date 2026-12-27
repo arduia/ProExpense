@@ -242,4 +242,19 @@
     <string name="more_profile_save_failed">ပရိုဖိုင်ကို မသိမ်းနိုင်ပါ။ ထပ်မံကြိုးစားပါ။</string>
     <string name="more_profile_picture_title">သင့်ပုံ</string>
     <string name="more_profile_picture_change">သင့်ပုံကို ပြောင်းရန်</string>
+    <string name="more_tax">အသုံးစရိတ်ပေါ်ရှိ အခွန်</string>
+    <string name="more_tax_off">ပိတ်</string>
+    <string name="more_tax_choose_category">အမျိုးအစား ရွေးရန်</string>
+    <string name="more_tax_intro">အခွန်ကို မှတ်ထားရန် လိုသော ပြေစာများအတွက်။ အခွန်သည် ပေးခဲ့သော ပမာဏ၏ အစိတ်အပိုင်းဖြစ်၍ စုစုပေါင်း မပြောင်းပါ။</string>
+    <string name="more_tax_switch">အခွန်မှတ်ရန်</string>
+    <string name="more_tax_switch_off">ပိတ်ထားသည်။ အသုံးစရိတ်ထည့်ချိန်တွင် အခွန်အကြောင်း မပြပါ</string>
+    <string name="more_tax_switch_on">အောက်ပါ အမျိုးအစားများအတွက် အခွန်ခလုတ် ပြပါမည်</string>
+    <string name="more_tax_usual">ပုံမှန်အခွန်</string>
+    <string name="more_tax_set_percent">ရာခိုင်နှုန်း သတ်မှတ်ရန်</string>
+    <string name="more_tax_example">%1$s ပေးပြီး\nအခွန် %2$s ပါသည်</string>
+    <string name="more_tax_categories">အခွန်ပါသော အမျိုးအစားများ</string>
+    <string name="more_tax_category_needed">အခွန်ဖွင့်ထားစဉ် အမျိုးအစား အနည်းဆုံးတစ်ခု လိုပါသည်။</string>
+    <string name="more_tax_kept">ဤနေရာတွင် ဘာပြောင်းပြောင်း သိမ်းပြီးသား အသုံးစရိတ်များ၏ အခွန်ကို ဆက်ထားပါသည်။</string>
+    <string name="more_tax_usual_body">အခွန်ပါသော အမျိုးအစားများတွင် ပြပါမည်။ အသုံးစရိတ်တိုင်း အခြားနှုန်း သုံးနိုင်ပါသည်။</string>
+    <string name="more_tax_not_saved">အခွန်ဆက်တင်ကို မသိမ်းနိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
 </resources>

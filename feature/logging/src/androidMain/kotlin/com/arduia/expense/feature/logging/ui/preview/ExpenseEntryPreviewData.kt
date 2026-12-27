@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.logging.ui.preview
 
+import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.TagLinkKind
@@ -37,6 +38,10 @@ data class ExpenseEntryState(
     val type: RecordType = RecordType.EXPENSE,
     /** Event-tagged only (REQ-PLN-1 E12): off keeps the expense out of every personal list and total. */
     val includeInExpenseList: Boolean = true,
+    /** The tax entered; for a percent the figure shown is worked out from [rawAmount] (REQ-LOG-2). */
+    val tax: IncludedTax? = null,
+    /** The tax the last tap on the chip took off, so the next tap brings the same one back. */
+    val removedTax: IncludedTax? = null,
 )
 
 /** True when the entry's currency differs from the account's home currency (US-LOG multi-currency). */

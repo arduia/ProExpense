@@ -109,4 +109,5 @@
     <string name="journal_note_save_failed">Couldn’t save the note. Try again.</string>
     <string name="journal_delete_expense_failed">Couldn’t delete the expense. Try again.</string>
     <string name="journal_delete_income_failed">Couldn’t delete the income. Try again.</string>
+    <string name="journal_tax_label">Tax included</string>
 </resources>
