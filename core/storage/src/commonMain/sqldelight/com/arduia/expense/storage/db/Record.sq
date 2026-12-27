@@ -144,7 +144,7 @@ INSERT INTO record(id, made_by, type, amount_cents, currency_code, home_amount_c
 VALUES (:id, (SELECT phone_id FROM sync_clock), :type, :amount_cents, :currency_code, :home_amount_cents, :home_currency_code, :category_id, :plan_id, :plan_only, :loan_id, :split_id, :wallet_id, :tax_cents, :tax_basis_points, :recorded_at, :note)
 ON CONFLICT(id) DO UPDATE SET
     made_by = CASE WHEN record.changed_at < 0 THEN excluded.made_by ELSE record.made_by END,
-    type = excluded.type,
+    type = CASE WHEN record.type > 1 THEN record.type ELSE excluded.type END,
     amount_cents = excluded.amount_cents,
     currency_code = excluded.currency_code,
     home_amount_cents = excluded.home_amount_cents,

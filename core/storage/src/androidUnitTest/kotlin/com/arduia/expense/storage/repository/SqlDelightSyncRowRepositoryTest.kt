@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.arduia.expense.data.BASE_SEGMENT
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SyncFile
+import com.arduia.expense.domain.PlanId
 import com.arduia.expense.storage.migration.exec
 import com.arduia.expense.storage.migration.number
 import com.arduia.expense.storage.migration.rows
@@ -31,7 +32,8 @@ internal class RowPhone(
 ) {
     val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
     val database = inMemoryDatabase(driver)
-    val sync = SqlDelightSyncRowRepository(driver, database, Dispatchers.Unconfined)
+    var sync = SqlDelightSyncRowRepository(driver, database, Dispatchers.Unconfined)
+        private set
     var received = 0
 
     init {
@@ -40,6 +42,11 @@ internal class RowPhone(
         listOf("food", "bills").forEach {
             driver.exec("INSERT INTO category(id, name, changed_at) VALUES (?, ?, 1)", it, it)
         }
+    }
+
+    /** The next start of the app, which looks at the tables again. */
+    fun reopen() {
+        sync = SqlDelightSyncRowRepository(driver, database, Dispatchers.Unconfined)
     }
 
     val phoneId = runBlocking { sync.phoneId() }
@@ -225,6 +232,44 @@ class SqlDelightSyncRowRepositoryTest {
         )
         assertEquals("House", a.value("SELECT json_extract(body, '$[1].title') FROM sync_unknown"))
     }
+
+    // R4, C4
+    @Test
+    fun `money put into one plan on two phones is all there`() {
+        listOf(a, b).forEach { it.put("person", "9", "name" to "Nine", "name_key" to "nine") }
+        a.put("plan", "p", "name" to "Bali", "name_key" to "bali")
+        settleAll(drive, a, b)
+        a.put("plan_fund_entry", "one", "plan_id" to "p", "person_id" to "9", "cents" to 100L)
+        b.put("plan_fund_entry", "two", "plan_id" to "p", "person_id" to "9", "cents" to 200L)
+        settleAll(drive, a, b)
+        listOf(a, b).forEach { assertEquals("300", it.value("SELECT sum(cents) FROM plan_fund_entry WHERE deleted_at IS NULL")) }
+    }
+
+    // R5, C5
+    @Test
+    fun `an expense deleted and logged again is there on both phones`() {
+        a.expense("r", "ferry")
+        settleAll(drive, a, b)
+        a.delete("record", "r")
+        settleAll(drive, a, b)
+        assertEquals("", b.value("SELECT note FROM record_row"))
+        a.expense("r", "ferry again")
+        settleAll(drive, a, b)
+        listOf(a, b).forEach { assertEquals("ferry again", it.value("SELECT note FROM record_row")) }
+    }
+
+    // R6, C6
+    @Test
+    fun `the expenses of a deleted plan come back to the journal on both phones`() =
+        runBlocking {
+            a.put("plan", "p", "name" to "Bali", "name_key" to "bali")
+            a.expense("r", "ferry", DECEMBER, "plan_id" to "p", "plan_only" to 1L)
+            settleAll(drive, a, b)
+            assertEquals("PLAN_ONLY", b.value("SELECT tag_type FROM record_row"))
+            assertIs<Result.Success<*>>(SqlDelightPlanRepository(a.database).delete(PlanId("p")))
+            settleAll(drive, a, b)
+            listOf(a, b).forEach { assertEquals("null", it.value("SELECT tag_type FROM record_row")) }
+        }
 
     // R14: nothing of a file that cannot be used stays behind.
     @Test

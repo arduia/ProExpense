@@ -49,3 +49,18 @@ internal class SyncTables(
             }
     }
 }
+
+/** The rows as they are stored; fields that hold their default are left out, `extra` is still one text. */
+internal fun SqlDriver.syncRows(
+    table: String,
+    columns: List<SyncColumn>,
+    where: String,
+): List<DriveRow> =
+    rows("SELECT ${columns.joinToString { it.name }} FROM $table WHERE $where ORDER BY id") { cursor ->
+        val fields =
+            columns
+                .mapIndexed { index, column -> column to if (column.isNumber) cursor.getLong(index) else cursor.getString(index) }
+                .filter { (column, value) -> value != null && value != column.default }
+                .associate { (column, value) -> column.name to jsonOf(value) }
+        DriveRow(table, fields)
+    }

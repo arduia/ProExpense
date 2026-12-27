@@ -39,7 +39,7 @@ class SqlDelightLoanRepository(
 
     override suspend fun getAll(): Result<List<Loan>> =
         withContext(dispatcher) {
-            catchingResult { queries.selectAllLoans().executeAsList().map { it.toDomain() } }
+            catchingResult { queries.selectAllLoans().executeAsList().mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
         }
 
     override suspend fun getById(id: LoanId): Result<Loan?> =

@@ -10,26 +10,28 @@ import com.arduia.expense.domain.RepeatRule
 import com.arduia.expense.domain.RepeatRuleId
 import com.arduia.expense.storage.db.Repeat_rule as RepeatRuleRow
 
-internal fun RepeatRuleRow.toDomain(): RepeatRule =
-    RepeatRule(
+/** Null for a rhythm of a newer app: read as another one it would add entries on wrong days (REQ-SYNC-3 R33). */
+internal fun RepeatRuleRow.toDomain(): RepeatRule? {
+    return RepeatRule(
         id = RepeatRuleId(id),
         sourceRecordId = source_record_id?.let(::RecordId),
         money = Money(Amount(amount_cents), CurrencyCode(currency_code)),
         categoryId = CategoryId(category_id),
         note = note,
-        frequency = frequency.toRepeatFrequencyFromCode(),
+        frequency = frequency.toRepeatFrequencyFromCode() ?: return null,
         anchorDay = anchor_day.toInt(),
         anchorMonth = anchor_month?.toInt(),
         nextDueEpochDay = next_due_epoch_day,
         isActive = is_active != 0L,
         updatedAtEpochMillis = changed_at,
     )
+}
 
-internal fun Long.toRepeatFrequencyFromCode(): RepeatFrequency =
+internal fun Long.toRepeatFrequencyFromCode(): RepeatFrequency? =
     when (this) {
         1L -> RepeatFrequency.MONTHLY
         2L -> RepeatFrequency.YEARLY
-        else -> error("Unknown RepeatFrequency code: $this")
+        else -> null
     }
 
 internal fun RepeatFrequency.toCode(): Long =

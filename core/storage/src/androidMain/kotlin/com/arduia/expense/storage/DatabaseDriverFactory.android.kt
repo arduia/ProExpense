@@ -5,8 +5,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
-import com.arduia.expense.storage.db.ProExpenseDatabase
-import com.arduia.expense.storage.migration.SchemaSeven
+import com.arduia.expense.storage.migration.StorageSchema
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
@@ -22,7 +21,7 @@ actual class DatabaseDriverFactory(
         // sqlcipher-android (4.5.0+) ships the native lib but does not auto-load it.
         System.loadLibrary("sqlcipher")
         val version = versionOnDisk(passphrase)
-        if (version in 1 until ProExpenseDatabase.Schema.version.toInt()) {
+        if (version in 1 until StorageSchema.version.toInt()) {
             onUpdate()
             copies.make(version)
         }
@@ -65,7 +64,7 @@ actual class DatabaseDriverFactory(
 }
 
 /** Foreign keys are switched on only once the database is open: the upgrade sets tables aside and drops them. */
-class ProExpenseCallback : AndroidSqliteDriver.Callback(ProExpenseDatabase.Schema, SchemaSeven) {
+class ProExpenseCallback : AndroidSqliteDriver.Callback(StorageSchema) {
     override fun onOpen(db: SupportSQLiteDatabase) {
         super.onOpen(db)
         db.setForeignKeyConstraintsEnabled(true)

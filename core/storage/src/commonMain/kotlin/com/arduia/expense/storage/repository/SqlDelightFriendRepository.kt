@@ -45,7 +45,7 @@ class SqlDelightFriendRepository(
             .selectAllFriends()
             .asFlow()
             .mapToList(dispatcher)
-            .map { rows -> rows.map { it.toDomain() } }
+            .map { rows -> rows.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
 
     override suspend fun getAll(): Result<List<Friend>> =
         withContext(dispatcher) { catchingResult { q.selectAllFriends().executeAsList().map { it.toDomain() } } }

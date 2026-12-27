@@ -36,19 +36,23 @@ internal fun PlanType.code(): Long =
         PlanType.GROUP -> 2L
     }
 
-private fun Long.planType(): PlanType =
-    when (this) {
+/** A kind of a newer app is shown as a plain plan and keeps its code (REQ-SYNC-3 R33); only an Event must have a limit. */
+private fun planType(
+    code: Long,
+    hasLimit: Boolean,
+): PlanType =
+    when (code) {
         0L -> PlanType.EVENT
         1L -> PlanType.TRIP
         2L -> PlanType.GROUP
-        else -> error("Unknown plan_type: $this")
+        else -> if (hasLimit) PlanType.EVENT else PlanType.TRIP
     }
 
 private fun PlanRow.toDomain() =
     Plan(
         id = PlanId(id),
         name = name,
-        type = plan_type.planType(),
+        type = planType(plan_type, limit_cents != null),
         currency = CurrencyCode(currency_code),
         limitCents = limit_cents,
         startDate = start_date,
@@ -72,7 +76,7 @@ class SqlDelightPlanRepository(
             .selectAllPlans()
             .asFlow()
             .mapToList(dispatcher)
-            .map { rows -> rows.map { it.toDomain() } }
+            .map { rows -> rows.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
 
     override suspend fun getAll(): Result<List<Plan>> =
         withContext(dispatcher) { catchingResult { queries.selectAllPlans().executeAsList().map { it.toDomain() } } }

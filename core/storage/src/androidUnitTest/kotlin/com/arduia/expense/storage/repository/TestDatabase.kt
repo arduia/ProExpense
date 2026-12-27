@@ -2,7 +2,7 @@ package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.arduia.expense.storage.db.ProExpenseDatabase
-import com.arduia.expense.storage.migration.SchemaSeven
+import com.arduia.expense.storage.migration.StorageSchema
 
 /** In-memory, unencrypted database for storage-layer tests — exercises real SQL, mappers and foreign keys. */
 internal fun inMemoryDatabase(driver: JdbcSqliteDriver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)): ProExpenseDatabase {
@@ -46,7 +46,7 @@ internal fun oldDatabase(version: Int): JdbcSqliteDriver {
 
 /** What the app does at its first start after an update. */
 internal fun JdbcSqliteDriver.update(from: Int): ProExpenseDatabase {
-    ProExpenseDatabase.Schema.migrate(this, from.toLong(), ProExpenseDatabase.Schema.version, SchemaSeven).value
+    StorageSchema.migrate(this, from.toLong(), StorageSchema.version).value
     execute(null, "PRAGMA foreign_keys = ON", 0)
     return ProExpenseDatabase(this)
 }

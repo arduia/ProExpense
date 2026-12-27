@@ -72,5 +72,5 @@ class SqlDelightCategoryRepository(
             .selectAllCategories()
             .asFlow()
             .mapToList(dispatcher)
-            .map { rows -> rows.map { it.toDomain() } }
+            .map { rows -> rows.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
 }

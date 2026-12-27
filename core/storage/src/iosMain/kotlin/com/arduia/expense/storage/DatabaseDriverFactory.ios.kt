@@ -3,8 +3,7 @@ package com.arduia.expense.storage
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
 import co.touchlab.sqliter.DatabaseConfiguration
-import com.arduia.expense.storage.db.ProExpenseDatabase
-import com.arduia.expense.storage.migration.SchemaSeven
+import com.arduia.expense.storage.migration.StorageSchema
 
 /**
  * `NativeSqliteDriver` links against the system `sqlite3` by default — the `encryptionConfig`
@@ -17,7 +16,7 @@ import com.arduia.expense.storage.migration.SchemaSeven
 actual class DatabaseDriverFactory {
     actual fun createDriver(passphrase: ByteArray): SqlDriver =
         NativeSqliteDriver(
-            schema = ProExpenseDatabase.Schema,
+            schema = StorageSchema,
             name = DATABASE_NAME,
             onConfiguration = { config ->
                 config.copy(
@@ -25,7 +24,6 @@ actual class DatabaseDriverFactory {
                     extendedConfig = DatabaseConfiguration.Extended(foreignKeyConstraints = true),
                 )
             },
-            callbacks = arrayOf(SchemaSeven),
         )
 
     // No copy is made here: the iOS app has never shipped an older database.

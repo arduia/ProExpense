@@ -2,7 +2,7 @@ package com.arduia.expense.storage.mapping
 
 import com.arduia.expense.domain.Category
 import com.arduia.expense.domain.CategoryId
-import com.arduia.expense.domain.toRecordType
+import com.arduia.expense.domain.RecordType
 import com.arduia.expense.storage.db.Category as CategoryRow
 
 internal fun CategoryRow.toDomain(): Category =
@@ -13,5 +13,5 @@ internal fun CategoryRow.toDomain(): Category =
         sortOrder = sort_order.toInt(),
         iconId = icon_id,
         colorId = color_id,
-        type = type.toRecordType(),
+        type = if (type == RecordType.INCOME.toCode()) RecordType.INCOME else RecordType.EXPENSE,
     )

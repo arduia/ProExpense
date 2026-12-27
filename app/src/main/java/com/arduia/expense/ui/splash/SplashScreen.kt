@@ -368,3 +368,27 @@ private fun SplashScreenUpdateFailedPreview() {
         SplashScreen(status = SplashStatus.UpdateFailed)
     }
 }
+
+@Preview(
+    name = "Splash — updating, dark",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun SplashScreenUpdatingDarkPreview() {
+    ProExpenseTheme(darkTheme = true) {
+        SplashScreen(status = SplashStatus.Updating)
+    }
+}
+
+@Preview(
+    name = "Splash — update failed, dark",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun SplashScreenUpdateFailedDarkPreview() {
+    ProExpenseTheme(darkTheme = true) {
+        SplashScreen(status = SplashStatus.UpdateFailed)
+    }
+}

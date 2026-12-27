@@ -53,7 +53,7 @@ ON CONFLICT(id) DO UPDATE SET
     sort_order = excluded.sort_order,
     icon_id = excluded.icon_id,
     color_id = excluded.color_id,
-    type = excluded.type,
+    type = CASE WHEN category.type > 1 THEN category.type ELSE excluded.type END,
     deleted_at = NULL;
 
 -- Change time 1: a built-in category loses to any version somebody edited, whichever phone is newer.

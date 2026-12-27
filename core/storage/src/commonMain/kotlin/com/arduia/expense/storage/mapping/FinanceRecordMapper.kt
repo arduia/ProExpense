@@ -86,6 +86,7 @@ internal fun Long.toRecordTypeFromCode(): RecordType =
     when (this) {
         0L -> RecordType.EXPENSE
         1L -> RecordType.INCOME
+        // Of a newer app: neither spending nor income, so it is left out until this app knows it (REQ-SYNC-3 R33).
         else -> error("Unknown RecordType code: $this")
     }
 

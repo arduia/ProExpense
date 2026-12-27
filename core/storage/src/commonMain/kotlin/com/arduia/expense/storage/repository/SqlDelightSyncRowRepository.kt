@@ -135,26 +135,15 @@ class SqlDelightSyncRowRepository(
         segment: String,
         me: String,
     ): List<DriveRow> =
-        driver.rows(
-            "SELECT ${columns.joinToString { it.name }} FROM $table WHERE ${ownedBy(me)} AND $SEGMENT = '$segment' ORDER BY id",
-        ) { cursor ->
-            val values =
-                columns.mapIndexed { index, column ->
-                    column to if (column.isNumber) cursor.getLong(index) else cursor.getString(index)
-                }
-            val isDeleted = values.any { (column, value) -> column.name == "deleted_at" && value != null }
-            val fields =
-                values
-                    // Of a deleted row only that it is gone is sent (R5).
-                    .filter { (column, value) ->
-                        value != null &&
-                            value != column.default &&
-                            column.name != "extra" &&
-                            (!isDeleted || column.name in OF_DELETED || column.isRequired && column.parent != null)
-                    }.associate { (column, value) -> column.name to jsonOf(value) }
-            val extra = values.first { it.first.name == "extra" }.second as String?
-            DriveRow(table, if (isDeleted) fields else DriveRow.parseFields(extra) + fields)
+        driver.syncRows(table, columns, "${ownedBy(me)} AND $SEGMENT = '$segment'").map { row ->
+            when {
+                // Of a deleted row only that it is gone is sent (R5).
+                row.isDeleted -> DriveRow(table, row.fields.filterKeys { it in OF_DELETED || it in columns.requiredParents() })
+                else -> DriveRow(table, DriveRow.parseFields(row.text("extra")) + row.fields.filterKeys { it != "extra" })
+            }
         }
+
+    private fun List<SyncColumn>.requiredParents() = filter { it.isRequired && it.parent != null }.map { it.name }
 
     private fun ownedTables(me: String) = (tables.keys + UNOPENED).map { it to ownedBy(me) }
 

@@ -28,11 +28,11 @@ class SqlDelightRepeatRuleRepository(
             .selectActive()
             .asFlow()
             .mapToList(dispatcher)
-            .map { rows -> rows.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
+            .map { rows -> rows.mapNotNull { it.toDomain() } }
 
     override suspend fun getAll(): Result<List<RepeatRule>> =
         withContext(dispatcher) {
-            catchingResult { queries.selectAll().executeAsList().map { it.toDomain() } }
+            catchingResult { queries.selectAll().executeAsList().mapNotNull { it.toDomain() } }
         }
 
     override suspend fun getById(id: RepeatRuleId): Result<RepeatRule?> =
