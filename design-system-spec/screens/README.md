@@ -66,6 +66,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 30 | [Choose dates](30-choose-dates.md) | Reports | 4 |
 | 31 | [Download report](31-download-report.md) | Reports | 17 |
 | 32 | [Entries behind a figure](32-report-entries.md) | Reports | 1 |
+| 33 | [Tax on expenses](33-tax-on-expenses.md) | More | 9 |
 
 _17 screens · 60 states & edge cases total._
 

@@ -12,6 +12,7 @@ import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.SyncDataRepository
 import com.arduia.expense.domain.FRIEND_AVATAR_COUNT
+import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.ItemPriority
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.Plan
@@ -121,11 +122,10 @@ class SqlDelightSyncDataRepository(
         val text = (listOf(header) + rows.map { it.line }).joinToString("\n")
         val stamps = rows.associate { it.id to it.stamp }
         when (file) {
-            SyncFiles.EXPENSES ->
-                parseExpensesCsv(text).forEach {
-                    financeRecords.upsert(it)
-                    sync.setExpenseStamp(stamps.getValue(it.id.value), it.id.value)
-                }
+            SyncFiles.EXPENSES -> {
+                val namesTax = namesTax(header)
+                parseExpensesCsv(text).forEach { putExpense(it, stamps.getValue(it.id.value), namesTax) }
+            }
             SyncFiles.LOANS -> PeopleCsv.parseLoans(text).forEach { putLoan(it, stamps.getValue(it.id.value)) }
             SyncFiles.SHARED_COSTS ->
                 PeopleCsv.parseSharedCosts(text).items.forEach { putSharedCost(it, stamps.getValue(it.id.value)) }
@@ -143,6 +143,19 @@ class SqlDelightSyncDataRepository(
                     sync.setAliasStamp(stamp, it.keyA, it.keyB)
                 }
         }
+    }
+
+    // Same rule as mergedDescription: a file without the tax columns, or an equal version without a tax, comes
+    // from a phone that does not know the tax. Only a newer version can have removed it (REQ-LOG-2 R14).
+    private suspend fun putExpense(
+        remote: FinanceRecord,
+        stamp: Long,
+        namesTax: Boolean,
+    ) {
+        val sameVersion = sync.selectExpenseStamp(remote.id.value).executeAsOneOrNull() == stamp
+        val keepsLocal = remote.tax == null && (!namesTax || sameVersion)
+        if (keepsLocal) financeRecords.upsertKeepingTax(remote) else financeRecords.upsert(remote)
+        sync.setExpenseStamp(stamp, remote.id.value)
     }
 
     private suspend fun localPlanBundles(): List<PlanBundle> =

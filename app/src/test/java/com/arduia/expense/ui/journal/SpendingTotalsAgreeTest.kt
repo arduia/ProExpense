@@ -3,6 +3,9 @@ package com.arduia.expense.ui.journal
 import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.date.CalendarStart
+import com.arduia.expense.domain.Amount
+import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.feature.history.JournalFilter
 import com.arduia.expense.feature.history.JournalLoader
@@ -83,5 +86,31 @@ class SpendingTotalsAgreeTest {
                 shownDays.associateWith { week.perTile[it] ?: 0L }.filterValues { it > 0 },
                 journal.days.associate { it.date to it.spentCents }.filterValues { it > 0 },
             )
+        }
+
+    // REQ-LOG-2 R13, C19
+    @Test
+    fun aTaxInsideAnExpense_changesNoTotal() =
+        runTest {
+            val taxed =
+                records.map { record ->
+                    if (record.type == RecordType.INCOME) record else record.copy(tax = IncludedTax(Amount(74L), null))
+                }
+            val loans = mockk<LoanRepository>()
+            coEvery { loans.getAll() } returns Result.Success(emptyList())
+            val start = CalendarStart(firstDayOfWeek = 1)
+            val now = homeCalendar(start.firstDayOfWeek).apply { timeInMillis = days.last().start() }
+
+            suspend fun totals(of: List<FinanceRecord>): List<Any> {
+                val loader = JournalLoader(FakeJournalRecords(*of.toTypedArray()), loans, zone)
+                val journal = loader.week(monday, JournalFilter(), days.last(), start)
+                val inputs = ReportInputs(ReportSources(records = of), days.last(), zone)
+                val report = ReportBuilder.build(inputs, ReportPeriod.month(monday, start.monthDay)).spending
+                val month = monthExpenseCents(of, now, start.month(days.last()))
+                val home = listOf(month, buildHomeWeek(of, "$", now).weekTotalLabel)
+                return home + journal.monthSpentCents + journal.totals.spentCents + report.totalCents
+            }
+
+            assertEquals(totals(records), totals(taxed))
         }
 }

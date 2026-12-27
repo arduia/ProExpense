@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -94,6 +95,44 @@ class MoreScreenshotTest {
                 onAddClick = {},
             )
         }
+
+    private fun captureTaxRow(
+        value: String?,
+        darkTheme: Boolean = false,
+    ) = capture(darkTheme) {
+        MoreHubScreen(
+            state =
+                previewMoreHub.copy(
+                    settings = previewMoreHub.settings.map { if (it.id == "tax") it.copy(value = value) else it },
+                ),
+            onFeatureClick = {},
+            onSettingClick = {},
+            onSettingToggle = { _, _ -> },
+            selectedTab = HomeNavTab.More,
+            onTabSelected = {},
+            onAddClick = {},
+            scrollState = rememberScrollState(Int.MAX_VALUE),
+        )
+    }
+
+    // REQ-LOG-2 R2
+    @Test
+    fun more_tax_off() = captureTaxRow("Off")
+
+    @Test
+    fun more_tax_off_dark() = captureTaxRow("Off", darkTheme = true)
+
+    @Test
+    fun more_tax_on() = captureTaxRow("8%")
+
+    @Test
+    fun more_tax_on_dark() = captureTaxRow("8%", darkTheme = true)
+
+    @Test
+    fun more_tax_choose_category() = captureTaxRow("Choose category")
+
+    @Test
+    fun more_tax_choose_category_dark() = captureTaxRow("Choose category", darkTheme = true)
 
     @Test
     fun edge_more_hub_pin_on() =

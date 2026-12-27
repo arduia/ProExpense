@@ -128,6 +128,8 @@ data class ProDimens(
     val countBadge: Dp,
     /** Visible height of a chip row's round button and of a choice in a filter sheet. */
     val chipButtonHeight: Dp,
+    /** Visible height of the tax chip at the end of the amount line. */
+    val taxChipHeight: Dp,
     val addHintChipSize: Dp,
     val addHintIconSize: Dp,
     val onboardingIllustrationSize: Dp,
@@ -269,6 +271,7 @@ val ProDefaultDimens =
         weekLabelMinWidth = 136.dp,
         countBadge = 17.dp,
         chipButtonHeight = 36.dp,
+        taxChipHeight = 34.dp,
         addHintChipSize = 20.dp,
         addHintIconSize = 12.dp,
         onboardingIllustrationSize = 280.dp,

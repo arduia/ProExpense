@@ -61,7 +61,10 @@ private fun collectSmall(
         val width = node.size.width / density
         val height = node.size.height / density
         val role = node.config.getOrNull(SemanticsProperties.Role)
-        val min = if (role == Role.Tab || role == Role.RadioButton) MIN_PILL_DP else MIN_CONTROL_DP
+        // A category chip that can be chosen with others is a checkbox with its label inside its own pill.
+        val isChoiceChip = role == Role.Checkbox && node.config.getOrNull(SemanticsProperties.Text) != null
+        val isPill = role == Role.Tab || role == Role.RadioButton || isChoiceChip
+        val min = if (isPill) MIN_PILL_DP else MIN_CONTROL_DP
         if (width < min || height < min) {
             val label = labelOf(node).replace(Regex("\\d[\\d,.]*"), "#").replace('\n', ' ')
             into["$screen|$label"] = "${width.toInt()}x${height.toInt()}dp"

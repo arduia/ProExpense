@@ -4,6 +4,7 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
@@ -13,7 +14,9 @@ import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.SharedCostId
+import com.arduia.expense.domain.TaxPercent
 import com.arduia.expense.domain.WalletId
+import com.arduia.expense.domain.withUsableTax
 import com.arduia.expense.storage.db.Finance_record as FinanceRecordRow
 
 /**
@@ -44,7 +47,17 @@ internal fun FinanceRecordRow.toDomain(): FinanceRecord =
         link = toRecordLink(tag_type, tag_id),
         integrity = toChecksum(integrity_algo, integrity_hash),
         walletId = wallet_id?.let { WalletId(it.toInt()) },
-    )
+        tax = toIncludedTax(tax_cents, tax_basis_points),
+    ).withUsableTax()
+
+/** An unusable tax reads as none: the expense matters more than its tax. */
+internal fun toIncludedTax(
+    cents: Long?,
+    basisPoints: Long?,
+): IncludedTax? =
+    cents
+        ?.takeIf { it in 1..Amount.MAX_VALUE_IN_CENTS }
+        ?.let { IncludedTax(Amount(it), TaxPercent.ofOrNull(basisPoints)) }
 
 internal fun toChecksum(
     algorithm: String?,

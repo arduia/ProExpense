@@ -118,6 +118,7 @@ import com.arduia.expense.ui.more.BudgetOnScreen
 import com.arduia.expense.ui.more.CalendarStartSheets
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
+import com.arduia.expense.ui.more.TaxCategories
 import com.arduia.expense.ui.more.copyMissedToast
 import com.arduia.expense.ui.more.rememberCalendarStartEditor
 import com.arduia.expense.ui.more.rememberProfileEditor
@@ -1045,6 +1046,8 @@ fun ExpenseApp(
                                                 profileEditor = profileEditor,
                                                 googleDriveOpen = googleDriveOpen,
                                                 calendarStart = calendarStartEditor,
+                                                taxCategories =
+                                                    TaxCategories(itemCategories.default, itemCategories.custom),
                                             )
                                         else ->
                                             HomeShell(

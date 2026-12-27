@@ -30,6 +30,8 @@ class SqlDelightClearDataRepositoryTest {
             integrity_hash = "dummy",
             home_currency_code = null,
             wallet_id = null,
+            tax_cents = null,
+            tax_basis_points = null,
         )
     }
 

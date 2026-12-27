@@ -9,6 +9,8 @@
 -- set, chosen up front for this future linkage column.
 -- dirty/last_synced_at: left over from the removed monthly Drive sync; nothing reads them (the sync
 -- engine merges by updated_at). Kept so the table is not rebuilt; a later change may drop them.
+-- tax_cents/tax_basis_points: the tax inside amount_cents (REQ-LOG-2), both null without one; basis points
+-- null for a tax entered as an exact amount. Totals never read them.
 CREATE TABLE finance_record (
     id TEXT NOT NULL PRIMARY KEY,
     amount_cents INTEGER NOT NULL,
@@ -26,15 +28,17 @@ CREATE TABLE finance_record (
     home_currency_code TEXT,
     wallet_id INTEGER,
     dirty INTEGER NOT NULL DEFAULT 1,
-    last_synced_at INTEGER
+    last_synced_at INTEGER,
+    tax_cents INTEGER,
+    tax_basis_points INTEGER
 );
 
 CREATE INDEX finance_record_recorded_at_idx ON finance_record(recorded_at DESC, id DESC);
 
 insertRecord:
 INSERT OR REPLACE INTO finance_record(
-    id, amount_cents, currency_code, home_amount_cents, category_id, type, note, recorded_at, updated_at, tag_type, tag_id, integrity_algo, integrity_hash, home_currency_code, wallet_id, dirty, last_synced_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL);
+    id, amount_cents, currency_code, home_amount_cents, category_id, type, note, recorded_at, updated_at, tag_type, tag_id, integrity_algo, integrity_hash, home_currency_code, wallet_id, dirty, last_synced_at, tax_cents, tax_basis_points
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL, ?, ?);
 
 deleteRecord:
 DELETE FROM finance_record WHERE id = ?;

@@ -22,4 +22,21 @@
     <string name="save_failed">Couldn\'t save. Try again.</string>
     <string name="include_in_expense_list">Include in expense list</string>
     <string name="include_in_expense_list_body">Turn off to count it toward this event only: not in Journal, Home, Reports or your monthly budget.</string>
+    <string name="tax_chip">Incl. %1$s tax</string>
+    <string name="tax_chip_description">Include %1$s tax</string>
+    <string name="tax_chip_over">Tax is over amount</string>
+    <string name="tax_add">Add tax</string>
+    <string name="tax_optional">Optional</string>
+    <string name="tax_row">%1$s tax included</string>
+    <string name="tax_row_usual">%1$s · usual tax</string>
+    <string name="tax_row_exact">Exact amount</string>
+    <string name="tax_over_amount">Tax can\'t be more than the amount</string>
+    <string name="tax_sheet_title">Tax included</string>
+    <string name="tax_sheet_body">Part of the %1$s paid. The total stays the same.</string>
+    <string name="tax_sheet_percent">Percent</string>
+    <string name="tax_sheet_over">Tax can\'t be more than %1$s</string>
+    <string name="tax_use_as_usual">Use %1$s as usual tax</string>
+    <string name="tax_in_place_of">In place of %1$s</string>
+    <string name="tax_remove">Remove</string>
+    <string name="tax_setting_not_saved">Couldn\'t save the tax setting. Try again.</string>
 </resources>

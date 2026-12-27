@@ -377,4 +377,19 @@
     <string name="more_profile_picture_change">更换你的头像</string>
     <string name="toast_expense_saved_home">支出已保存</string>
     <string name="toast_income_saved_home">收入已保存</string>
+    <string name="more_tax">支出税额</string>
+    <string name="more_tax_off">关闭</string>
+    <string name="more_tax_choose_category">选择类别</string>
+    <string name="more_tax_intro">适用于需要保留税额的收据。税额已包含在支付金额中，总额不变。</string>
+    <string name="more_tax_switch">记录税额</string>
+    <string name="more_tax_switch_off">已关闭。添加支出时不显示税额</string>
+    <string name="more_tax_switch_on">为以下类别显示税额按钮</string>
+    <string name="more_tax_usual">常用税率</string>
+    <string name="more_tax_set_percent">设置百分比</string>
+    <string name="more_tax_example">支付 %1$s\n含税 %2$s</string>
+    <string name="more_tax_categories">含税类别</string>
+    <string name="more_tax_category_needed">开启税额时至少需要一个类别。</string>
+    <string name="more_tax_kept">无论在此更改什么，已保存支出的税额都会保留。</string>
+    <string name="more_tax_usual_body">在含税类别中提供。每笔支出都可使用其他税率。</string>
+    <string name="more_tax_not_saved">未能保存税额设置。请重试。</string>
 </resources>

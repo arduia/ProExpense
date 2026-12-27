@@ -6,6 +6,7 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
@@ -29,6 +30,8 @@ data class SaveExpenseInput(
     val type: RecordType = RecordType.EXPENSE,
     /** Event links only: false saves an event-only expense (REQ-PLN-1 E12). */
     val includeInExpenseList: Boolean = true,
+    /** The tax entered; a percent is worked out again from the amount that is saved (REQ-LOG-2 R11). */
+    val tax: IncludedTax? = null,
 )
 
 sealed class SaveExpenseOutcome {
@@ -39,6 +42,9 @@ sealed class SaveExpenseOutcome {
     object InvalidAmount : SaveExpenseOutcome()
 
     object InvalidExchangeRate : SaveExpenseOutcome()
+
+    /** An exact tax above the amount paid: the user corrects it, nothing is dropped (REQ-LOG-2 R11). */
+    object InvalidTax : SaveExpenseOutcome()
 
     data class Failed(
         val message: String,
@@ -92,6 +98,7 @@ class LogExpenseUseCase(
         val homeCurrencyMoney =
             input.toHomeCurrencyMoneyOrNull(money)
                 ?: return SaveExpenseOutcome.InvalidExchangeRate
+        if (input.tax.isAbove(money, input.type)) return SaveExpenseOutcome.InvalidTax
         val recordInput =
             LogRecordInput(
                 money = money,
@@ -101,6 +108,7 @@ class LogExpenseUseCase(
                 note = input.note.ifBlank { null },
                 recordedAtEpochMillis = input.recordedAtEpochMillis,
                 link = input.toLink(),
+                tax = input.tax.takeIf { input.type == RecordType.EXPENSE }?.fitTo(money),
             )
         return when (val result = loggingRepository.createRecord(recordInput)) {
             is Result.Success -> SaveExpenseOutcome.Saved(result.data)
@@ -122,6 +130,7 @@ class UpdateExpenseUseCase(
         val homeCurrencyMoney =
             input.toHomeCurrencyMoneyOrNull(money)
                 ?: return SaveExpenseOutcome.InvalidExchangeRate
+        if (input.tax.isAbove(money, input.type)) return SaveExpenseOutcome.InvalidTax
         // Preserves a pre-existing shared-cost link when the user leaves the tag untouched, since
         // the tag picker only surfaces events and loans.
         val link =
@@ -139,6 +148,7 @@ class UpdateExpenseUseCase(
                 note = input.note.ifBlank { null },
                 recordedAtEpochMillis = input.recordedAtEpochMillis,
                 link = link,
+                tax = input.tax.takeIf { input.type == RecordType.EXPENSE }?.fitTo(money),
             )
         return when (val result = financeRecordRepository.upsert(updated)) {
             is Result.Success -> SaveExpenseOutcome.Saved(updated)

@@ -9,18 +9,21 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.domain.TaxPercent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 
 private fun sampleRecord(
     id: String = "r1",
@@ -52,7 +55,7 @@ private fun sampleInput(
 )
 
 class LogExpenseUseCaseTest {
-    private class FakeLoggingRepository(
+    internal class FakeLoggingRepository(
         var createResult: Result<FinanceRecord>? = null,
     ) : LoggingRepository {
         var lastInput: LogRecordInput? = null
@@ -77,6 +80,44 @@ class LogExpenseUseCaseTest {
 
         override suspend fun deleteRecord(id: RecordId): Result<Unit> = Result.Success(Unit)
     }
+
+    // REQ-LOG-2 C4, C11: the percent is worked out from the amount that is saved.
+    @Test
+    fun invoke_savesTheTaxOfTheAmountSaved() =
+        runTest {
+            val repo = FakeLoggingRepository()
+
+            LogExpenseUseCase(repo)(
+                sampleInput(rawAmount = "108").copy(tax = IncludedTax(Amount(400), TaxPercent(800))),
+            )
+
+            assertEquals(IncludedTax(Amount(800), TaxPercent(800)), repo.lastInput?.tax)
+        }
+
+    // C10
+    @Test
+    fun invoke_refusesAnExactTaxAboveTheAmount() =
+        runTest {
+            val repo = FakeLoggingRepository()
+
+            val outcome = LogExpenseUseCase(repo)(sampleInput(rawAmount = "3").copy(tax = IncludedTax(Amount(375))))
+
+            assertEquals(SaveExpenseOutcome.InvalidTax, outcome)
+            assertNull(repo.lastInput)
+        }
+
+    // C21 (R15), C8
+    @Test
+    fun invoke_savesNoTax_onIncomeOrWhenItRoundsToZero() =
+        runTest {
+            val repo = FakeLoggingRepository()
+            val tax = IncludedTax(Amount(400), TaxPercent(800))
+
+            LogExpenseUseCase(repo)(sampleInput().copy(type = RecordType.INCOME, tax = tax))
+            assertNull(repo.lastInput?.tax)
+            LogExpenseUseCase(repo)(sampleInput(rawAmount = "0.05").copy(tax = tax))
+            assertNull(repo.lastInput?.tax)
+        }
 
     @Test
     fun invoke_savesValidAmountAsExpense() =
@@ -258,7 +299,7 @@ class LogExpenseUseCaseTest {
 }
 
 class UpdateExpenseUseCaseTest {
-    private class FakeFinanceRecordRepository(
+    internal class FakeFinanceRecordRepository(
         var upsertResult: Result<Unit> = Result.Success(Unit),
     ) : FinanceRecordRepository {
         var lastUpsert: FinanceRecord? = null
@@ -288,6 +329,20 @@ class UpdateExpenseUseCaseTest {
 
         override fun observeChangeSignal() = MutableStateFlow(RecordChangeSignal(0L, 0L)).asStateFlow()
     }
+
+    // REQ-LOG-2 R10, R11
+    @Test
+    fun invoke_changesAddsAndRemovesTheTax() =
+        runTest {
+            val repo = FakeFinanceRecordRepository()
+            val tax = IncludedTax(Amount(400), TaxPercent(800))
+            val existing = sampleRecord().copy(tax = tax)
+
+            UpdateExpenseUseCase(repo)(existing, sampleInput(rawAmount = "54").copy(tax = tax))
+            assertEquals(tax, repo.lastUpsert?.tax)
+            UpdateExpenseUseCase(repo)(existing, sampleInput(rawAmount = "54"))
+            assertNull(repo.lastUpsert?.tax)
+        }
 
     @Test
     fun invoke_appliesNewAmountAndCategory() =

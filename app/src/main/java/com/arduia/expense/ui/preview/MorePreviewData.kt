@@ -81,6 +81,7 @@ val previewMoreHub =
                     value = "Not connected",
                     kind = MoreSettingKind.Nav,
                 ),
+                MoreSettingRowUi("tax", ProIconGlyph.Percent, "Tax on expenses", value = "Off"),
                 MoreSettingRowUi(
                     "version",
                     ProIconGlyph.Note,

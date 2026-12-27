@@ -40,7 +40,7 @@ on the device unless sync is turned on. Each preference and tool opens a focused
 | R4 | Google Drive sync: the row shows "Not connected" or the connected state and opens the Sync screen; it never silently starts syncing. |
 | R5 | Notifications: behaviour per REQ-NOTIF-1; the row subtitle shall not promise reminders the product does not send *(Q1)*. |
 | R6 | Tool tiles open: Reports, Loans, Shared costs, Events, Categories, Import and export; back from each returns to More. |
-| R7 | Preference rows show the current value (Currency "USD", Monthly budget "Off" or the amount, Language "English", Theme "System") and open their screens. *(REQ-MORE-4)* Week starts on ("Monday") and Month starts on ("Day 1") follow Monthly budget; each opens a sheet. |
+| R7 | Preference rows show the current value (Currency "USD", Monthly budget "Off" or the amount, Language "English", Theme "System", Tax on expenses "Off", the usual percent or "Choose category", [REQ-LOG-2](../logging/REQ-LOG-2.md) R2) and open their screens. *(REQ-MORE-4)* Week starts on ("Monday") and Month starts on ("Day 1") follow Monthly budget; each opens a sheet. |
 | R8 | Currency screen: searchable list, current currency checked, Save disabled until the selection changes; copy states it is the home currency applied to all entries. Saving changes the display currency only — stored amounts are not converted *(Q2)*. |
 | R9 | Language screen lists the available languages with native name and English name; Save applies the language to all screens without altering data. |
 | R10 | Theme screen offers Light, Dark, System (each with its description); System follows the phone; Save applies immediately and persists. |

@@ -26,6 +26,7 @@ class DefaultLoggingRepository(
                 note = input.note,
                 recordedAtEpochMillis = input.recordedAtEpochMillis,
                 link = input.link,
+                tax = input.tax,
             )
         return when (val result = financeRecordRepository.upsert(record)) {
             is Result.Success -> Result.Success(record)

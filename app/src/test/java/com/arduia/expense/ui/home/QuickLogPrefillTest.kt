@@ -12,9 +12,12 @@ import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.RepeatFrequency
 import com.arduia.expense.domain.RepeatRule
 import com.arduia.expense.domain.RepeatRuleId
+import com.arduia.expense.domain.TaxCalculator
+import com.arduia.expense.domain.TaxPercent
 import com.arduia.expense.feature.logging.entry.toCopyEntryState
 import com.arduia.expense.feature.logging.entry.toDueEntryState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -56,6 +59,14 @@ class QuickLogPrefillTest {
         assertEquals("Flat white", state.note)
         assertEquals(now, state.recordedAtEpochMillis)
         assertNull(state.linkedTagId)
+    }
+
+    // REQ-LOG-2: the tax belongs to the receipt it was read from, so a copy starts without one.
+    @Test
+    fun logAgain_leavesTheTaxBehind() {
+        val taxed = coffee.copy(tax = TaxCalculator.included(coffee.money, TaxPercent(800)))
+        assertNotNull(taxed.tax)
+        assertNull(taxed.toCopyEntryState(now).tax)
     }
 
     // R4: a home-currency bill keeps rate 1; a foreign one asks for today's rate (D14).

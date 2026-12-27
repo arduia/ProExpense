@@ -8,7 +8,7 @@
 
 | ID | Requirement |
 |----|-------------|
-| R1 | Export offers **ZIP (CSV)** (one CSV per feature: expenses, events, loans, shared costs) and **JSON** (one file); the chosen format is highlighted and a file list previews what will be exported. |
+| R1 | Export offers **ZIP (CSV)** (one CSV per feature: expenses, events, loans, shared costs) and **JSON** (one file); an expense carries its tax and percent ([REQ-LOG-2](../logging/REQ-LOG-2.md) R14); the chosen format is highlighted and a file list previews what will be exported. |
 | R2 | An optional password encrypts the zip; the screen warns it is required to import the backup; an empty password exports unencrypted. The password is never stored or logged. |
 | R3 | Export runs entirely on the device and hands the file to the system share/save sheet; nothing is uploaded. |
 | R4 | Expense rows include the `@` event/loan tag; amounts use the entry currency and the saved rate. |

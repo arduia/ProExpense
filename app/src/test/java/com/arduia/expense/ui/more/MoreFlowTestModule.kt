@@ -6,6 +6,7 @@ import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.ProfileRepository
+import com.arduia.expense.data.TaxSettingsRepository
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.feature.auth.DisablePinUseCase
 import com.arduia.expense.feature.auth.PinAuthRepository
@@ -30,6 +31,7 @@ internal fun moreFlowTestModule(
     google: GoogleProfile = FakeGoogleProfile(),
     budget: BudgetRepository = FakeBudgetRepository(),
     drive: GoogleDriveController = fakeGoogleDrive(),
+    tax: TaxSettingsRepository = FakeTaxSettingsRepository(),
 ) = module {
     single<ProfileRepository> { profile }
     single<CurrencyRepository> { FakeCurrencyRepository() }
@@ -40,6 +42,7 @@ internal fun moreFlowTestModule(
     single<PinAuthRepository> { FakeGatingPinAuthRepository(pinConfigured = false) }
     single { DisablePinUseCase(get()) }
     single<BudgetRepository> { budget }
+    single<TaxSettingsRepository> { tax }
     single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
     single { drive }
     single<GoogleProfile> { google }

@@ -23,6 +23,7 @@ import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.FundEntry
 import com.arduia.expense.domain.FundPayment
+import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonKey
@@ -35,12 +36,15 @@ import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.RepeatRule
 import com.arduia.expense.domain.SharedCostId
+import com.arduia.expense.domain.TaxPercent
+import com.arduia.expense.domain.withUsableTax
 import com.arduia.expense.storage.catchingResult
 import com.arduia.expense.storage.mapping.escapeJsonString
 import com.arduia.expense.storage.mapping.extractJsonNumber
 import com.arduia.expense.storage.mapping.extractJsonString
 import com.arduia.expense.storage.mapping.extractNestedNumber
 import com.arduia.expense.storage.mapping.extractNestedString
+import com.arduia.expense.storage.mapping.toIncludedTax
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -369,9 +373,15 @@ class SqlDelightImportExportRepository(
                 val ids = """"id":"${record.id.value}","categoryId":"${record.categoryId.value}""""
                 val head = """$ids,$moneyJson,$homeJson,"type":"${record.type.name}","""
                 val tail = """"note":"$note","recordedAtEpochMillis":${record.recordedAtEpochMillis},"link":$linkJson"""
-                "{$head$tail}"
+                val tax = record.tax?.let(::buildTaxJson).orEmpty()
+                "{$head$tail$tax}"
             }
         return "[" + jsonRecords.joinToString(",") + "]"
+    }
+
+    private fun buildTaxJson(tax: IncludedTax): String {
+        val percent = tax.percent?.let { ""","percent":"$it"""" }.orEmpty()
+        return ""","tax":{"cents":${tax.amount.valueInCents}$percent}"""
     }
 
     private fun buildLinkJson(link: RecordLink): String =
@@ -461,7 +471,12 @@ class SqlDelightImportExportRepository(
                 note = if (note.isNullOrEmpty()) null else note,
                 recordedAtEpochMillis = recordedAt,
                 link = link,
-            )
+                tax =
+                    parseExportTax(
+                        extractNestedNumber(json, "tax", "cents")?.toString(),
+                        extractNestedString(json, "tax", "percent"),
+                    ),
+            ).withUsableTax()
         } catch (e: Exception) {
             null
         }
@@ -476,7 +491,8 @@ internal fun expensesToCsv(
 ): String {
     val header =
         "id,money_cents,money_code,category_id,type,note,recorded_at," +
-            "link_type,link_id,home_money_cents,home_money_code" + if (stamps != null) ",updated_at" else ""
+            "link_type,link_id,home_money_cents,home_money_code" + (if (stamps != null) ",updated_at" else "") +
+            ",$TAX_CENTS_COLUMN,$TAX_PERCENT_COLUMN"
     val rows =
         records.map { record ->
             val (linkType, linkId) = exportLinkParts(record.link)
@@ -494,6 +510,7 @@ internal fun expensesToCsv(
                 record.homeCurrencyMoney.amount.valueInCents,
                 record.homeCurrencyMoney.currency.code,
             ).let { if (stamps != null) it + (stamps[record.id.value] ?: 0L) else it }
+                .let { if (stamps != null && record.tax == null) it else it + taxFields(record.tax) }
                 .joinToString(",") { "\"$it\"" }
         }
     return (listOf(header) + rows).joinToString("\n")
@@ -506,6 +523,10 @@ internal fun parseExpensesCsv(content: String): List<FinanceRecord> {
     // newline ends a record.
     val lines = splitCsvRecords(content)
     if (lines.size < 2) return emptyList()
+    // Read by name: a sync file has updated_at before them, an older file has neither.
+    val columns = parseCsvLine(lines.first())
+    val taxCents = columns.indexOf(TAX_CENTS_COLUMN)
+    val taxPercent = columns.indexOf(TAX_PERCENT_COLUMN)
 
     val records = mutableListOf<FinanceRecord>()
     for (i in 1 until lines.size) {
@@ -535,7 +556,8 @@ internal fun parseExpensesCsv(content: String): List<FinanceRecord> {
                     note = if (fields[5].isEmpty()) null else fields[5],
                     recordedAtEpochMillis = fields[6].toLong(),
                     link = link,
-                ),
+                    tax = parseExportTax(fields.getOrNull(taxCents), fields.getOrNull(taxPercent)),
+                ).withUsableTax(),
             )
         } catch (e: Exception) {
             // Skip malformed records
@@ -543,6 +565,22 @@ internal fun parseExpensesCsv(content: String): List<FinanceRecord> {
     }
     return records
 }
+
+/** False for a file written before tax existed: it says nothing about the tax of its rows. */
+internal fun namesTax(expensesHeader: String): Boolean = TAX_CENTS_COLUMN in parseCsvLine(expensesHeader)
+
+private fun taxFields(tax: IncludedTax?): List<Any> {
+    val cents = tax?.amount?.valueInCents
+    return listOf(cents ?: "", tax?.percent?.toString() ?: "")
+}
+
+private fun parseExportTax(
+    cents: String?,
+    percent: String?,
+): IncludedTax? = toIncludedTax(cents?.toLongOrNull(), percent?.let(TaxPercent::parseOrNull)?.basisPoints?.toLong())
+
+private const val TAX_CENTS_COLUMN = "tax_cents"
+private const val TAX_PERCENT_COLUMN = "tax_percent"
 
 internal fun escapeCsvQuotes(str: String): String = str.replace("\"", "\"\"")
 

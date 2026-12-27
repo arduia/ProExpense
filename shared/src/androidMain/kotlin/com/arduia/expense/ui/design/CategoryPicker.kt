@@ -2,7 +2,9 @@ package com.arduia.expense.ui.design
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -141,6 +145,43 @@ fun CategoryPicker(
     }
 }
 
+/** The same sections of chips where several can be chosen together, each chosen one with a tick. */
+@Composable
+fun CategoryMultiPicker(
+    defaultCategories: List<Pair<String, String>>,
+    customCategories: List<Pair<String, String>>,
+    selectedCategoryIds: Set<String>,
+    onCategoryToggled: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val sections =
+        listOf(
+            stringResource(R.string.category_section_default) to defaultCategories,
+            stringResource(R.string.category_section_custom) to customCategories,
+        )
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimens.space12)) {
+        sections.filter { (_, categories) -> categories.isNotEmpty() }.forEach { (title, categories) ->
+            CategoryPickerSection(title = title) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+                    verticalArrangement = Arrangement.spacedBy(dimens.space8),
+                ) {
+                    categories.forEach { (id, label) ->
+                        CategoryChip(
+                            label = label,
+                            categoryId = id,
+                            selected = id in selectedCategoryIds,
+                            onClick = { onCategoryToggled(id) },
+                            multiChoice = true,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 /**
  * Distributes [categories] round-robin across [rows] independent horizontal rows (row-major —
  * matches natural left-to-right, top-to-bottom reading order, same as a wrapping [FlowRow] would),
@@ -238,10 +279,13 @@ private fun AddCategoryChip(
     Row(
         modifier =
             modifier
+                .proOverflowTarget()
+                .clickable(interactionSource, indication = null, role = Role.Button, onClick = onClick)
+                .wrapContentSize()
                 .proPressScale(interactionSource)
                 .clip(chipShape)
                 .border(BorderStroke(dimens.chipBorderWidth, colors.lineStrong), chipShape)
-                .proRippleClickable(onClick = onClick, interactionSource = interactionSource)
+                .indication(interactionSource, proBoundedRipple())
                 .padding(start = dimens.space8, top = 7.dp, end = dimens.space12, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space6),

@@ -108,4 +108,7 @@
     <string name="drive_item_profile_line">ชื่อ รูป สกุลเงินหลัก</string>
     <string name="drive_item_records">รายการบันทึก</string>
     <string name="drive_item_records_line">รายการใช้จ่าย เพื่อน และแผน</string>
+    <string name="sheet_cancel">ยกเลิก</string>
+    <string name="sheet_done">เสร็จ</string>
+    <string name="percent_over_100">ใส่เปอร์เซ็นต์ไม่เกิน 100</string>
 </resources>

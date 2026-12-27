@@ -16,6 +16,43 @@
 | Details · event expense left out of the list | — no mockup | — no mockup | `AddExpenseScreenshotTest.add_details_event_only` |
 | Link to sheet (@ tag) | ![](../screenshots/screens/edge-tag.png) | — no dark mockup | `AddExpenseScreenshotTest.edge_tag` |
 
+### Tax on the amount step (REQ-LOG-2, only after tax was turned on in More)
+
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| Amount · no tax | tax is off, or the category has no tax | ![](../screenshots/screens/04-tax-amount-no-tax-light.png) | ![](../screenshots/screens/04-tax-amount-no-tax-dark.png) | `ExpenseTaxScreenshotTest.amount_no_tax` `ExpenseTaxScreenshotTest.amount_no_tax_dark` |
+| Amount · waiting | tax is offered and the amount is 0 | ![](../screenshots/screens/04-tax-amount-waiting-light.png) | ![](../screenshots/screens/04-tax-amount-waiting-dark.png) | `ExpenseTaxScreenshotTest.amount_waiting` `ExpenseTaxScreenshotTest.amount_waiting_dark` |
+| Amount · offered | an amount above 0 is typed | ![](../screenshots/screens/04-tax-amount-offered-light.png) | ![](../screenshots/screens/04-tax-amount-offered-dark.png) | `ExpenseTaxScreenshotTest.amount_offered` `ExpenseTaxScreenshotTest.amount_offered_dark` |
+| Amount · chosen | the chip was tapped | ![](../screenshots/screens/04-tax-amount-chosen-light.png) | ![](../screenshots/screens/04-tax-amount-chosen-dark.png) | `ExpenseTaxScreenshotTest.amount_chosen` `ExpenseTaxScreenshotTest.amount_chosen_dark` |
+| Amount · exact tax | an exact figure was entered on Details | ![](../screenshots/screens/04-tax-amount-exact-light.png) | ![](../screenshots/screens/04-tax-amount-exact-dark.png) | `ExpenseTaxScreenshotTest.amount_exact` `ExpenseTaxScreenshotTest.amount_exact_dark` |
+| Amount · tax above the amount | the amount was lowered below an exact tax | ![](../screenshots/screens/04-tax-amount-over-light.png) | ![](../screenshots/screens/04-tax-amount-over-dark.png) | `ExpenseTaxScreenshotTest.amount_over` `ExpenseTaxScreenshotTest.amount_over_dark` |
+| Amount · too small | the tax would round to 0 | ![](../screenshots/screens/04-tax-amount-too-small-light.png) | ![](../screenshots/screens/04-tax-amount-too-small-dark.png) | `ExpenseTaxScreenshotTest.amount_too_small` `ExpenseTaxScreenshotTest.amount_too_small_dark` |
+| Amount · category changed | a tax was entered, then a category without tax was picked | ![](../screenshots/screens/04-tax-amount-kept-other-category-light.png) | ![](../screenshots/screens/04-tax-amount-kept-other-category-dark.png) | `ExpenseTaxScreenshotTest.amount_kept_other_category` `ExpenseTaxScreenshotTest.amount_kept_other_category_dark` |
+| Amount · no decimals | currency without decimals | ![](../screenshots/screens/04-tax-amount-no-decimals-light.png) | ![](../screenshots/screens/04-tax-amount-no-decimals-dark.png) | `ExpenseTaxScreenshotTest.amount_no_decimals` `ExpenseTaxScreenshotTest.amount_no_decimals_dark` |
+
+### Tax on Details
+
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| Details · no tax | tax is off, or the category has no tax | ![](../screenshots/screens/04-tax-details-no-tax-light.png) | ![](../screenshots/screens/04-tax-details-no-tax-dark.png) | `ExpenseTaxScreenshotTest.details_no_tax` `ExpenseTaxScreenshotTest.details_no_tax_dark` |
+| Details · Add tax | tax is offered and none is entered | ![](../screenshots/screens/04-tax-details-add-light.png) | ![](../screenshots/screens/04-tax-details-add-dark.png) | `ExpenseTaxScreenshotTest.details_add` `ExpenseTaxScreenshotTest.details_add_dark` |
+| Details · percent | a tax by percent | ![](../screenshots/screens/04-tax-details-percent-light.png) | ![](../screenshots/screens/04-tax-details-percent-dark.png) | `ExpenseTaxScreenshotTest.details_percent` `ExpenseTaxScreenshotTest.details_percent_dark` |
+| Details · exact amount | a tax by amount | ![](../screenshots/screens/04-tax-details-exact-light.png) | ![](../screenshots/screens/04-tax-details-exact-dark.png) | `ExpenseTaxScreenshotTest.details_exact` `ExpenseTaxScreenshotTest.details_exact_dark` |
+| Details · category changed | the tax stays after the change | ![](../screenshots/screens/04-tax-details-kept-other-category-light.png) | ![](../screenshots/screens/04-tax-details-kept-other-category-dark.png) | `ExpenseTaxScreenshotTest.details_kept_other_category` `ExpenseTaxScreenshotTest.details_kept_other_category_dark` |
+| Details · tax above the amount | an exact tax above the amount; Save waits | ![](../screenshots/screens/04-tax-details-over-light.png) | ![](../screenshots/screens/04-tax-details-over-dark.png) | `ExpenseTaxScreenshotTest.details_over` `ExpenseTaxScreenshotTest.details_over_dark` |
+
+### Tax included sheet
+
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| Sheet · usual percent | opened from Add tax | ![](../screenshots/screens/04-tax-sheet-usual-percent-light.png) | ![](../screenshots/screens/04-tax-sheet-usual-percent-dark.png) | `ExpenseTaxScreenshotTest.sheet_usual_percent` `ExpenseTaxScreenshotTest.sheet_usual_percent_dark` |
+| Sheet · another percent | the percent differs from the usual one | ![](../screenshots/screens/04-tax-sheet-new-percent-light.png) | ![](../screenshots/screens/04-tax-sheet-new-percent-dark.png) | `ExpenseTaxScreenshotTest.sheet_new_percent` `ExpenseTaxScreenshotTest.sheet_new_percent_dark` |
+| Sheet · exact amount | Amount was chosen | ![](../screenshots/screens/04-tax-sheet-exact-light.png) | ![](../screenshots/screens/04-tax-sheet-exact-dark.png) | `ExpenseTaxScreenshotTest.sheet_exact` `ExpenseTaxScreenshotTest.sheet_exact_dark` |
+| Sheet · nothing entered | the figure is 0; Done waits | ![](../screenshots/screens/04-tax-sheet-empty-light.png) | ![](../screenshots/screens/04-tax-sheet-empty-dark.png) | `ExpenseTaxScreenshotTest.sheet_empty` `ExpenseTaxScreenshotTest.sheet_empty_dark` |
+| Sheet · above the amount paid | the figure is above the amount; Done waits | ![](../screenshots/screens/04-tax-sheet-over-light.png) | ![](../screenshots/screens/04-tax-sheet-over-dark.png) | `ExpenseTaxScreenshotTest.sheet_over` `ExpenseTaxScreenshotTest.sheet_over_dark` |
+| Sheet · existing tax | opened from a tax already entered | ![](../screenshots/screens/04-tax-sheet-existing-light.png) | ![](../screenshots/screens/04-tax-sheet-existing-dark.png) | `ExpenseTaxScreenshotTest.sheet_existing` `ExpenseTaxScreenshotTest.sheet_existing_dark` |
+
+
 ## Behavior & interactions
 
 - Locked entry: an expense recorded for a plan item (Must-have / Nice-to-have) opens for editing with the digit keys dimmed and inert, the currency chip inert and the note read-only; category, date and event stay editable (REQ-PLN-1 E5, C23).
@@ -38,6 +75,8 @@
 - @ tag field is hidden when there are no active events or loans; otherwise optional. One link only (Event OR Loan).
 - Link-to sheet: each plan row shows its own type icon — Calendar (Event), Plane (Trip), People (Group) — the same glyphs the Plans hub uses; loans keep the loan icon (requester, 2026-12). Baseline: `AddExpenseScreenshotTest.edge_tag`.
 - Event tag on an expense: an **Include in expense list** switch row (on by default) sits under the tag field. Off keeps the expense in the event's Spent only — out of Journal, Home, Reports and the monthly budget (REQ-PLN-1 E12). Baseline: `AddExpenseScreenshotTest.add_details_event_only`.
+- Tax (REQ-LOG-2): a chip at the end of the amount line (**Incl. 8% tax**) and a row above the date on Details, only for categories with tax or when a tax is already entered. The tax is part of the amount paid; totals never change.
+- On a short window or with large text the amount and categories scroll above the keypad, so the keys keep at least 48dp and Save/Next stay in reach. Below 96dp of room for them, the keypad scrolls along.
 - Back from Amount with no value: silent navigation, no save, no prompt.
 
 ## Component composition · M3 mapping
@@ -95,6 +134,62 @@ Note hard-capped at 200 chars; counter turns to error color at the limit; furthe
 Picking an Event greys out & disables the Loans group (and vice-versa). Clear resets both.
 
 ---
+
+## Annotations · tax
+
+![](../screenshots/screens/04-tax-amount-annotated.png)
+![](../screenshots/screens/04-tax-details-annotated.png)
+![](../screenshots/screens/04-tax-sheet-annotated.png)
+
+### ① Tax chip
+
+- **Concern:** state
+- **Requirement:** R7, R10, R11, C5, C10, C12
+- **What happens:**
+  - When the setting is still being read → no chip, so it never appears and disappears.
+  - When the chip is tapped off and on again → the same tax returns, an exact figure included.
+  - When the amount changes → a percent is calculated again; an exact tax stays.
+  - When **Save** is tapped with an exact tax above the amount → Details opens with the reason and nothing is saved.
+  - When the figure is long or the text large → the chip moves to its own line.
+
+### ② Tax row
+
+- **Concern:** rule
+- **Requirement:** R8, R10, C12, C13
+- **What happens:**
+  - When the category has no tax, or tax was turned off → an entered tax stays, editable, until it is removed.
+  - When an income category is picked → the row is hidden and no tax is saved; it returns with an expense category.
+
+### ③ Figure
+
+- **Concern:** input
+- **Requirement:** R5, R6, C8, C9
+- **What happens:**
+  - When the first digit is typed → it replaces the figure shown.
+  - When the figure is above the amount paid, or a percent is above 100 → the reason appears and **Done** waits.
+
+### ④ Use as usual tax
+
+- **Concern:** failure
+- **Requirement:** R9, C20
+- **What happens:**
+  - Off at first. When on and **Done** is tapped → the next expense offers this percent.
+  - When the setting cannot be saved → the tax of this expense stays and a message says so.
+
+### ⑤ Cancel or Remove
+
+- **Concern:** navigation
+- **Requirement:** R10
+- **What happens:**
+  - **Remove** replaces **Cancel** for a tax already entered. ✕, a tap outside and system back leave it unchanged.
+
+### Stress behaviour
+
+| Variant | Proof |
+|---|---|
+| 360×640, 130% text | `ExpenseTaxScreenshotTest.amount_offered_compact_font130` |
+| 360×640, 200% text, 999,999,999.99 | `ExpenseTaxScreenshotTest.amount_longest_compact_font200` `ExpenseTaxScreenshotTest.details_longest_compact_font200` `ExpenseTaxScreenshotTest.sheet_longest_compact_font200` |
+| Short window 844×390 | `ExpenseTaxScreenshotTest.amount_landscape` `ExpenseTaxScreenshotTest.sheet_landscape` |
 
 ## Foundations (shared reference)
 

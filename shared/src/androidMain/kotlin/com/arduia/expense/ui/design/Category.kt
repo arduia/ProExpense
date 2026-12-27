@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -92,6 +94,8 @@ fun CategoryChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // One of several that can be chosen together: a tick shows the choice and it is announced as a checkbox.
+    multiChoice: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val category = colors.category(categoryId)
@@ -114,13 +118,28 @@ fun CategoryChip(
                 .clip(chipShape)
                 .background(background)
                 .border(BorderStroke(dimens.chipBorderWidth, borderColor), chipShape)
-                .proSelectableClickable(selected = selected, onClick = onClick, interactionSource = interactionSource)
-                .padding(start = dimens.space8, top = 7.dp, end = dimens.space12, bottom = 7.dp),
+                .then(
+                    if (multiChoice) {
+                        Modifier.toggleable(
+                            value = selected,
+                            interactionSource = interactionSource,
+                            indication = proBoundedRipple(),
+                            role = Role.Checkbox,
+                            onValueChange = { onClick() },
+                        )
+                    } else {
+                        Modifier.proSelectableClickable(
+                            selected = selected,
+                            onClick = onClick,
+                            interactionSource = interactionSource,
+                        )
+                    },
+                ).padding(start = dimens.space8, top = 7.dp, end = dimens.space12, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space6),
     ) {
         ProIcon(
-            glyph = categoryIcon(categoryId),
+            glyph = if (multiChoice && selected) ProIconGlyph.Check else categoryIcon(categoryId),
             contentDescription = null,
             tint = if (selected) colors.onPrimary else category.accent,
             size = dimens.iconChipLeading,

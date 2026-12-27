@@ -27,6 +27,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.domain.TaxPercent
+import com.arduia.expense.feature.logging.EntryTax
 import com.arduia.expense.feature.logging.R
 import com.arduia.expense.feature.logging.homeCurrencyCents
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
@@ -87,6 +89,9 @@ fun AddExpenseDetailsScreen(
     defaultCategories: List<Pair<String, String>> = defaultExpenseCategories,
     customCategories: List<Pair<String, String>> = customExpenseCategories,
     noteLocked: Boolean = false,
+    tax: EntryTax = EntryTax.None,
+    usualTaxPercent: TaxPercent? = null,
+    onTaxClick: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -151,6 +156,15 @@ fun AddExpenseDetailsScreen(
                 onAddClick = onAddCategory,
             )
 
+            if (tax != EntryTax.None) {
+                EntryTaxField(
+                    tax = tax,
+                    currencyCode = state.currencyCode,
+                    usualPercent = usualTaxPercent,
+                    onClick = onTaxClick,
+                )
+            }
+
             DetailDateTimeField(
                 dateLabel = state.dateLabel,
                 timeLabel = state.timeLabel,
@@ -188,7 +202,10 @@ fun AddExpenseDetailsScreen(
             ProButton(
                 text = stringResource(R.string.save_expense, formattedSaveAmount),
                 onClick = onSave,
-                enabled = state.selectedCategoryId.isNotBlank() && state.hasValidExchangeRate(),
+                enabled =
+                    state.selectedCategoryId.isNotBlank() &&
+                        state.hasValidExchangeRate() &&
+                        tax !is EntryTax.OverAmount,
                 size = ProButtonSize.Lg,
                 fillMaxWidth = true,
                 modifier = Modifier.padding(top = dimens.space8).proToastFloor(),

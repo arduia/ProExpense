@@ -105,4 +105,5 @@
     <string name="journal_note_save_failed">မှတ်ချက် မသိမ်းနိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
     <string name="journal_delete_expense_failed">အသုံးစရိတ် မဖျက်နိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
     <string name="journal_delete_income_failed">ဝင်ငွေ မဖျက်နိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
+    <string name="journal_tax_label">ပါဝင်သော အခွန်</string>
 </resources>

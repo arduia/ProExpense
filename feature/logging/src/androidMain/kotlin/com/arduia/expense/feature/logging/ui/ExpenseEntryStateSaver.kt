@@ -2,7 +2,10 @@ package com.arduia.expense.feature.logging.ui
 
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
+import com.arduia.expense.domain.Amount
+import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.domain.TaxPercent
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.ui.design.TagLinkKind
 
@@ -28,6 +31,10 @@ internal val ExpenseEntryStateSaver: Saver<ExpenseEntryState, Any> =
                 state.showCurrencySheet,
                 state.type.name,
                 state.includeInExpenseList,
+                state.tax?.amount?.valueInCents,
+                state.tax?.percent?.basisPoints,
+                state.removedTax?.amount?.valueInCents,
+                state.removedTax?.percent?.basisPoints,
             )
         },
         restore = { values -> restoreEntryState(values) },
@@ -53,4 +60,11 @@ private fun restoreEntryState(values: List<Any?>): ExpenseEntryState =
         showCurrencySheet = values[14] as Boolean,
         type = RecordType.valueOf(values[15] as String),
         includeInExpenseList = values.getOrNull(16) as Boolean? ?: true,
+        tax = restoreTax(values.getOrNull(17) as Long?, values.getOrNull(18) as Int?),
+        removedTax = restoreTax(values.getOrNull(19) as Long?, values.getOrNull(20) as Int?),
     )
+
+private fun restoreTax(
+    cents: Long?,
+    basisPoints: Int?,
+): IncludedTax? = cents?.let { IncludedTax(Amount(it), basisPoints?.let(::TaxPercent)) }

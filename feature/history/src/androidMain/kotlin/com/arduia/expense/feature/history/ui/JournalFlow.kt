@@ -464,6 +464,7 @@ internal fun detailStateFor(
     isIncome = row.rowKind == ProRowKind.INCOME,
     homeAmountLabel = row.homeAmountLabel,
     rateLabel = row.rateLabel,
+    taxLabel = row.taxLabel,
 )
 
 @Preview(

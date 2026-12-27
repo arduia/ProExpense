@@ -14,6 +14,7 @@ import com.arduia.expense.data.CalendarStartRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.ProfileRepository
+import com.arduia.expense.data.TaxSettingsRepository
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.feature.auth.DisablePinUseCase
 import com.arduia.expense.feature.auth.PinAuthRepository
@@ -65,6 +66,7 @@ class MoreDataSecurityFlowTest {
             single<PinAuthRepository> { FakeGatingPinAuthRepository(pinConfigured = false) }
             single { DisablePinUseCase(get()) }
             single<BudgetRepository> { FakeBudgetRepository() }
+            single<TaxSettingsRepository> { FakeTaxSettingsRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
             single {
                 com.arduia.expense.testing

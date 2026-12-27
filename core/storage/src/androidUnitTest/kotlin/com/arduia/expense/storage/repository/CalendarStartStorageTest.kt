@@ -97,10 +97,11 @@ class CalendarStartStorageTest {
     fun updatingTheAppKeepsEverySettingAndStartsOnTheDefaults() =
         runTest {
             AppMetaThemeRepository(store).setThemeMode(ThemeMode.DARK)
+            driver.dropTaxColumns()
             exec("ALTER TABLE app_meta DROP COLUMN week_starts_on")
             exec("ALTER TABLE app_meta DROP COLUMN month_starts_on")
 
-            ProExpenseDatabase.Schema.migrate(driver, 4, 5).value
+            ProExpenseDatabase.Schema.migrate(driver, 4, ProExpenseDatabase.Schema.version).value
 
             assertEquals(Result.Success(ThemeMode.DARK), AppMetaThemeRepository(store).getThemeMode())
             assertEquals(CalendarStartChoice(), repo.observe().first())

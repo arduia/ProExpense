@@ -25,6 +25,7 @@ class PlanDescriptionUpgradeTest {
     /** The plan table and its trigger as versions 2 and 3 shipped them, with one plan and its item. */
     private fun oldPlanTable() {
         ProExpenseDatabase.Schema.create(driver).value
+        driver.dropTaxColumns()
         exec("DROP TABLE plan")
         exec(
             """
@@ -70,8 +71,8 @@ class PlanDescriptionUpgradeTest {
     fun updatingFromTheVersionBeforeKeepsPlansAndCanTakeADescription() = keepsItsPlans(from = 3)
 
     @Test
-    fun updatingAcrossTwoVersionsKeepsPlansAndCanTakeADescription() {
-        assertEquals(5, ProExpenseDatabase.Schema.version)
+    fun updatingAcrossSeveralVersionsKeepsPlansAndCanTakeADescription() {
+        assertEquals(6, ProExpenseDatabase.Schema.version)
         keepsItsPlans(from = 2)
     }
 

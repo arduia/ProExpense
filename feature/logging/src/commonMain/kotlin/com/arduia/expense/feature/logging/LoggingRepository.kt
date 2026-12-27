@@ -3,6 +3,7 @@ package com.arduia.expense.feature.logging
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
@@ -16,6 +17,7 @@ data class LogRecordInput(
     val note: String? = null,
     val recordedAtEpochMillis: Long,
     val link: RecordLink = RecordLink.None,
+    val tax: IncludedTax? = null,
 )
 
 interface LoggingRepository {

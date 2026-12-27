@@ -258,4 +258,19 @@
     <string name="more_profile_save_failed">บันทึกโปรไฟล์ไม่สำเร็จ โปรดลองอีกครั้ง</string>
     <string name="more_profile_picture_title">รูปของคุณ</string>
     <string name="more_profile_picture_change">เปลี่ยนรูปของคุณ</string>
+    <string name="more_tax">ภาษีในรายจ่าย</string>
+    <string name="more_tax_off">ปิด</string>
+    <string name="more_tax_choose_category">เลือกหมวดหมู่</string>
+    <string name="more_tax_intro">สำหรับใบเสร็จที่ต้องเก็บข้อมูลภาษี ภาษีเป็นส่วนหนึ่งของเงินที่จ่าย ยอดรวมจึงเท่าเดิม</string>
+    <string name="more_tax_switch">บันทึกภาษี</string>
+    <string name="more_tax_switch_off">ปิดอยู่ ไม่แสดงเรื่องภาษีตอนเพิ่มรายจ่าย</string>
+    <string name="more_tax_switch_on">แสดงปุ่มภาษีสำหรับหมวดหมู่ด้านล่าง</string>
+    <string name="more_tax_usual">ภาษีที่ใช้ประจำ</string>
+    <string name="more_tax_set_percent">ตั้งเปอร์เซ็นต์</string>
+    <string name="more_tax_example">จ่าย %1$s\nรวมภาษี %2$s</string>
+    <string name="more_tax_categories">หมวดหมู่ที่มีภาษี</string>
+    <string name="more_tax_category_needed">ต้องมีอย่างน้อยหนึ่งหมวดหมู่เมื่อเปิดบันทึกภาษี</string>
+    <string name="more_tax_kept">ภาษีในรายจ่ายที่บันทึกไว้แล้วยังอยู่ ไม่ว่าจะเปลี่ยนอะไรที่นี่</string>
+    <string name="more_tax_usual_body">จะเสนอให้ในหมวดหมู่ที่มีภาษี แต่ละรายจ่ายใช้อัตราอื่นได้</string>
+    <string name="more_tax_not_saved">บันทึกการตั้งค่าภาษีไม่สำเร็จ ลองอีกครั้ง</string>
 </resources>

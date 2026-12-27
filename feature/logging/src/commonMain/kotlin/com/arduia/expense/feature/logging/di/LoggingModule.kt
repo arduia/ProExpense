@@ -50,6 +50,7 @@ val loggingModule =
                 logExpense = get(),
                 updateExpense = get(),
                 loadExpenseForEdit = get(),
+                taxSettings = get(),
             )
         }
     }

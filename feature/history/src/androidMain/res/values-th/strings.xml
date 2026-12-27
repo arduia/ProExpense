@@ -105,4 +105,5 @@
     <string name="journal_note_save_failed">บันทึกโน้ตไม่สำเร็จ ลองอีกครั้ง</string>
     <string name="journal_delete_expense_failed">ลบรายจ่ายไม่สำเร็จ ลองอีกครั้ง</string>
     <string name="journal_delete_income_failed">ลบรายรับไม่สำเร็จ ลองอีกครั้ง</string>
+    <string name="journal_tax_label">ภาษีที่รวมอยู่</string>
 </resources>

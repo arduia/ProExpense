@@ -111,4 +111,7 @@
     <string name="drive_item_profile_line">Name, picture, home currency</string>
     <string name="drive_item_records">Records</string>
     <string name="drive_item_records_line">Expenses, friends and plans</string>
+    <string name="sheet_cancel">Cancel</string>
+    <string name="sheet_done">Done</string>
+    <string name="percent_over_100">Enter a percent up to 100</string>
 </resources>
