@@ -19,15 +19,11 @@ class FriendSyncAndExportTest {
     private class Phone {
         val db: ProExpenseDatabase = inMemoryDatabase()
         val records =
-            SqlDelightFinanceRecordRepository(
-                queries = db.financeRecordQueries,
-                tombstoneQueries = db.financeRecordTombstoneQueries,
-                dispatcher = Dispatchers.Unconfined,
-            )
-        val loans = SqlDelightLoanRepository(db.debtQueries, records, Dispatchers.Unconfined)
-        val shared = SqlDelightSharedCostRepository(db.sharedCostQueries, records, Dispatchers.Unconfined)
-        val settlements = SqlDelightSettlementRepository(db.settlementQueries, Dispatchers.Unconfined)
-        val aliases = SqlDelightPersonAliasRepository(db.personAliasQueries, Dispatchers.Unconfined)
+            SqlDelightFinanceRecordRepository(db, Dispatchers.Unconfined)
+        val loans = SqlDelightLoanRepository(db, records, Dispatchers.Unconfined)
+        val shared = SqlDelightSharedCostRepository(db, records, Dispatchers.Unconfined)
+        val settlements = SqlDelightSettlementRepository(db, Dispatchers.Unconfined)
+        val aliases = SqlDelightPersonAliasRepository(db, Dispatchers.Unconfined)
         val friends = SqlDelightFriendRepository(db, Dispatchers.Unconfined)
         val sync = SqlDelightSyncDataRepository(db, records, loans, shared, settlements, aliases, Dispatchers.Unconfined)
         val files =

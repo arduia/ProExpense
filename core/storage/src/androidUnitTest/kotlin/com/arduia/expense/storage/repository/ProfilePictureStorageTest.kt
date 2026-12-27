@@ -128,20 +128,6 @@ class ProfilePictureStorageTest {
             assertEquals(500, store.read().monthlyBudgetCents)
         }
 
-    // TD-MORE-3 migration: an install at version 2 keeps its data and gains the picture.
-    @Test
-    fun upgradingFromVersion2_keepsTheName_andAddsThePicture() =
-        runTest {
-            repo().saveProfile("Maya")
-            driver.execute(null, "DROP TABLE profile_picture", 0)
-
-            ProExpenseDatabase.Schema.migrate(driver, 2, 3).value
-
-            assertEquals("Maya", AppMetaLocalStore(database.appMetaQueries, Dispatchers.Unconfined).read().displayName)
-            repo().saveProfile("Maya", ProfilePicture.Avatar(2))
-            assertEquals(ProfilePicture.Avatar(2), repo().observePicture().first())
-        }
-
     // REQ-ONB-2 R6: what Google or Drive offers only fills what is empty.
     @Test
     fun fillEmpty_writesNameAndPicture_whenBothAreEmpty() =

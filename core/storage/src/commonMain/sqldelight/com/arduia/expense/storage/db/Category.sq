@@ -1,32 +1,85 @@
 -- type: RecordType code (EXPENSE=0, INCOME=1) — explicit codes, never Kotlin .ordinal
 CREATE TABLE category (
     id TEXT NOT NULL PRIMARY KEY,
-    name TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
     is_custom INTEGER NOT NULL DEFAULT 0,
     sort_order INTEGER NOT NULL DEFAULT 0,
     icon_id TEXT NOT NULL DEFAULT '',
+    color_id TEXT NOT NULL DEFAULT '',
     type INTEGER NOT NULL DEFAULT 0,
-    color_id TEXT NOT NULL DEFAULT ''
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
 );
 
-insertCategory:
-INSERT OR REPLACE INTO category(id, name, is_custom, sort_order, icon_id, type, color_id) VALUES (?, ?, ?, ?, ?, ?, ?);
+CREATE INDEX category_segment_idx ON category(sync_month, changed_by);
 
+CREATE TRIGGER category_stamp_insert AFTER INSERT ON category
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE category SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER category_stamp_update AFTER UPDATE ON category
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.name IS NOT old.name
+    OR new.is_custom IS NOT old.is_custom
+    OR new.sort_order IS NOT old.sort_order
+    OR new.icon_id IS NOT old.icon_id
+    OR new.color_id IS NOT old.color_id
+    OR new.type IS NOT old.type
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE category SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+insertCategory:
+INSERT INTO category(id, name, is_custom, sort_order, icon_id, color_id, type)
+VALUES (:id, :name, :is_custom, :sort_order, :icon_id, :color_id, :type)
+ON CONFLICT(id) DO UPDATE SET
+    name = excluded.name,
+    is_custom = excluded.is_custom,
+    sort_order = excluded.sort_order,
+    icon_id = excluded.icon_id,
+    color_id = excluded.color_id,
+    type = excluded.type,
+    deleted_at = NULL;
+
+-- Change time 1: a built-in category loses to any version somebody edited, whichever phone is newer.
 seedCategory:
-INSERT OR IGNORE INTO category(id, name, is_custom, sort_order, icon_id, type, color_id) VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT INTO category(id, name, is_custom, sort_order, icon_id, color_id, type, changed_at)
+VALUES (:id, :name, 0, :sort_order, '', '', :type, 1)
+ON CONFLICT(id) DO UPDATE SET
+    name = excluded.name,
+    sort_order = excluded.sort_order,
+    type = excluded.type,
+    changed_at = excluded.changed_at
+WHERE category.changed_at < 0;
 
 deleteCategory:
-DELETE FROM category WHERE id = ?;
+UPDATE category SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), name = '', icon_id = '', color_id = ''
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 
 selectAllCategories:
-SELECT * FROM category ORDER BY sort_order, name;
+SELECT * FROM category WHERE category.deleted_at IS NULL AND category.changed_at > 0 ORDER BY sort_order, name;
 
 updateCategoryOrder:
 UPDATE category SET sort_order = ? WHERE id = ?;
 
--- REQ-PLN-5 R20.
-deleteTripCategoryPlansOfCategory:
-DELETE FROM trip_category_plan WHERE category_id = ?;
+-- A row another one points at before it is here: hidden, never sent, replaced by any real version.
+expectCategory:
+INSERT OR IGNORE INTO category(id, changed_at) VALUES (?, -1);
 
-clearItemCategory:
-UPDATE plan_item SET category_id = NULL WHERE category_id = ?;
+wipeCategories:
+DELETE FROM category;

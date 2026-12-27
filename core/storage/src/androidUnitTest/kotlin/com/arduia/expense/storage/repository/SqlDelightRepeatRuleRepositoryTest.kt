@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 
 class SqlDelightRepeatRuleRepositoryTest {
     private val database = inMemoryDatabase()
-    private val repo = SqlDelightRepeatRuleRepository(database.repeatRuleQueries, Dispatchers.Unconfined) { 1_000L }
+    private val repo = SqlDelightRepeatRuleRepository(database, Dispatchers.Unconfined)
 
     private fun rule(
         id: String = "rule-1",
@@ -46,7 +46,8 @@ class SqlDelightRepeatRuleRepositoryTest {
         runTest {
             repo.upsert(rule(frequency = RepeatFrequency.YEARLY))
             val read = (repo.getById(RepeatRuleId("rule-1")) as Result.Success).data
-            assertEquals(rule(frequency = RepeatFrequency.YEARLY).copy(updatedAtEpochMillis = 1_000L), read)
+            assertEquals(rule(frequency = RepeatFrequency.YEARLY), read?.copy(updatedAtEpochMillis = 0))
+            assertTrue(read!!.updatedAtEpochMillis > 0)
         }
 
     @Test
@@ -98,16 +99,12 @@ class SqlDelightRepeatRuleRepositoryTest {
         runTest {
             repo.upsert(rule())
             val records =
-                SqlDelightFinanceRecordRepository(
-                    queries = database.financeRecordQueries,
-                    tombstoneQueries = database.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
+                SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
             val export =
                 SqlDelightImportExportRepository(
                     financeRecordRepository = records,
-                    loanRepository = SqlDelightLoanRepository(database.debtQueries, records, Dispatchers.Unconfined),
-                    sharedCostRepository = SqlDelightSharedCostRepository(database.sharedCostQueries, records, Dispatchers.Unconfined),
+                    loanRepository = SqlDelightLoanRepository(database, records, Dispatchers.Unconfined),
+                    sharedCostRepository = SqlDelightSharedCostRepository(database, records, Dispatchers.Unconfined),
                     repeatRuleRepository = repo,
                     dispatcher = Dispatchers.Unconfined,
                 )
@@ -122,12 +119,7 @@ class SqlDelightRepeatRuleRepositoryTest {
     fun deletingTheSourceRecord_stopsItsRepeat() =
         runTest {
             val records =
-                SqlDelightFinanceRecordRepository(
-                    queries = database.financeRecordQueries,
-                    tombstoneQueries = database.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                    repeatRuleQueries = database.repeatRuleQueries,
-                )
+                SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
             records.upsert(
                 FinanceRecord(
                     id = RecordId("rec-1"),

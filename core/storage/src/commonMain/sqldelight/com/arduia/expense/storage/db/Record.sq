@@ -1,0 +1,323 @@
+-- type: RecordType code (EXPENSE=0, INCOME=1) — explicit codes, never Kotlin .ordinal
+-- made_by: the phone the expense was made on; empty for those from before version 7.
+-- home_amount_cents/home_currency_code: both null when currency_code == home currency at the time of recording.
+-- plan_only: 1 counts toward the plan but not as personal spending; paid_from_fund: paid by the plan's group fund.
+-- wallet_id: reserved for future multi-wallet support, always null today.
+-- tax_cents/tax_basis_points: the tax inside amount_cents (REQ-LOG-2), both null without one; basis points
+-- null for a tax entered as an exact amount. Totals never read them.
+CREATE TABLE record (
+    id TEXT NOT NULL PRIMARY KEY,
+    made_by TEXT NOT NULL DEFAULT '',
+    type INTEGER NOT NULL DEFAULT 0,
+    amount_cents INTEGER NOT NULL DEFAULT 0,
+    currency_code TEXT NOT NULL DEFAULT '',
+    home_amount_cents INTEGER,
+    home_currency_code TEXT,
+    category_id TEXT NOT NULL REFERENCES category(id),
+    plan_id TEXT REFERENCES plan(id),
+    plan_only INTEGER NOT NULL DEFAULT 0,
+    loan_id TEXT REFERENCES loan(id),
+    split_id TEXT REFERENCES split(id),
+    paid_from_fund INTEGER NOT NULL DEFAULT 0,
+    wallet_id INTEGER,
+    tax_cents INTEGER,
+    tax_basis_points INTEGER,
+    recorded_at INTEGER NOT NULL DEFAULT 0,
+    note TEXT,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX record_segment_idx ON record(sync_month, changed_by);
+CREATE INDEX record_recorded_at_idx ON record(recorded_at DESC, id DESC);
+CREATE INDEX record_category_id_idx ON record(category_id);
+CREATE INDEX record_plan_id_idx ON record(plan_id);
+CREATE INDEX record_loan_id_idx ON record(loan_id);
+CREATE INDEX record_split_id_idx ON record(split_id);
+CREATE INDEX record_amount_cents_idx ON record(amount_cents, currency_code, type);
+
+CREATE TRIGGER record_stamp_insert AFTER INSERT ON record
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE record SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER record_stamp_update AFTER UPDATE ON record
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.made_by IS NOT old.made_by
+    OR new.type IS NOT old.type
+    OR new.amount_cents IS NOT old.amount_cents
+    OR new.currency_code IS NOT old.currency_code
+    OR new.home_amount_cents IS NOT old.home_amount_cents
+    OR new.home_currency_code IS NOT old.home_currency_code
+    OR new.category_id IS NOT old.category_id
+    OR new.plan_id IS NOT old.plan_id
+    OR new.plan_only IS NOT old.plan_only
+    OR new.loan_id IS NOT old.loan_id
+    OR new.split_id IS NOT old.split_id
+    OR new.paid_from_fund IS NOT old.paid_from_fund
+    OR new.wallet_id IS NOT old.wallet_id
+    OR new.tax_cents IS NOT old.tax_cents
+    OR new.tax_basis_points IS NOT old.tax_basis_points
+    OR new.recorded_at IS NOT old.recorded_at
+    OR new.note IS NOT old.note
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE record SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TABLE duplicate_answer (
+    id TEXT NOT NULL PRIMARY KEY,
+    record_a TEXT NOT NULL REFERENCES record(id),
+    record_b TEXT NOT NULL REFERENCES record(id),
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX duplicate_answer_segment_idx ON duplicate_answer(sync_month, changed_by);
+CREATE INDEX duplicate_answer_record_a_idx ON duplicate_answer(record_a);
+CREATE INDEX duplicate_answer_record_b_idx ON duplicate_answer(record_b);
+
+CREATE TRIGGER duplicate_answer_stamp_insert AFTER INSERT ON duplicate_answer
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE duplicate_answer SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER duplicate_answer_stamp_update AFTER UPDATE ON duplicate_answer
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.record_a IS NOT old.record_a
+    OR new.record_b IS NOT old.record_b
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE duplicate_answer SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+-- An expense as the app reads it. A link to something deleted (or cleared on this phone, -2) is no link,
+-- so deleting a plan can never hide its expenses (REQ-SYNC-3 R6).
+CREATE VIEW record_row AS
+SELECT
+    r.id, r.made_by, r.type, r.amount_cents, r.currency_code, r.home_amount_cents, r.home_currency_code, r.category_id,
+    NULLIF(CASE
+        WHEN p.id IS NOT NULL AND r.plan_only = 1 THEN 'PLAN_ONLY'
+        WHEN p.id IS NOT NULL THEN 'PLAN'
+        WHEN l.id IS NOT NULL THEN 'DEBT'
+        WHEN s.id IS NOT NULL THEN 'SHARED_COST'
+        ELSE ''
+    END, '') AS tag_type,
+    COALESCE(p.id, l.id, s.id) AS tag_id,
+    r.paid_from_fund, r.wallet_id, r.tax_cents, r.tax_basis_points, r.recorded_at, r.note, r.changed_at
+FROM record r
+LEFT JOIN plan p ON p.id = r.plan_id AND p.deleted_at IS NULL AND p.changed_at <> -2
+LEFT JOIN loan l ON l.id = r.loan_id AND l.deleted_at IS NULL AND l.changed_at <> -2
+LEFT JOIN split s ON s.id = r.split_id AND s.deleted_at IS NULL AND s.changed_at <> -2
+WHERE r.deleted_at IS NULL AND r.changed_at > 0;
+
+upsertRecord:
+INSERT INTO record(id, made_by, type, amount_cents, currency_code, home_amount_cents, home_currency_code, category_id, plan_id, plan_only, loan_id, split_id, wallet_id, tax_cents, tax_basis_points, recorded_at, note)
+VALUES (:id, (SELECT phone_id FROM sync_clock), :type, :amount_cents, :currency_code, :home_amount_cents, :home_currency_code, :category_id, :plan_id, :plan_only, :loan_id, :split_id, :wallet_id, :tax_cents, :tax_basis_points, :recorded_at, :note)
+ON CONFLICT(id) DO UPDATE SET
+    made_by = CASE WHEN record.changed_at < 0 THEN excluded.made_by ELSE record.made_by END,
+    type = excluded.type,
+    amount_cents = excluded.amount_cents,
+    currency_code = excluded.currency_code,
+    home_amount_cents = excluded.home_amount_cents,
+    home_currency_code = excluded.home_currency_code,
+    category_id = excluded.category_id,
+    paid_from_fund = CASE WHEN record.plan_id IS excluded.plan_id THEN record.paid_from_fund ELSE 0 END,
+    plan_id = excluded.plan_id,
+    plan_only = excluded.plan_only,
+    loan_id = excluded.loan_id,
+    split_id = excluded.split_id,
+    wallet_id = excluded.wallet_id,
+    tax_cents = excluded.tax_cents,
+    tax_basis_points = excluded.tax_basis_points,
+    recorded_at = excluded.recorded_at,
+    note = excluded.note,
+    deleted_at = NULL;
+
+deleteRecord:
+UPDATE record SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), amount_cents = 0, home_amount_cents = NULL, home_currency_code = NULL, note = NULL, tax_cents = NULL, tax_basis_points = NULL, plan_id = NULL, plan_only = 0, loan_id = NULL, split_id = NULL, paid_from_fund = 0
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+selectAllRecords:
+SELECT * FROM record_row ORDER BY recorded_at DESC, id DESC;
+
+selectRecordById:
+SELECT * FROM record_row WHERE id = ?;
+
+-- Keyset ("cursor") pagination: beforeRecordedAt/beforeId NULL selects the first page. Filters are
+-- pushed down to SQL (each `:x IS NULL OR ...` clause turns off the corresponding predicate) so
+-- Journal never has to load or scan the full table client-side.
+-- `kind` 'SPLIT'/'DEBT' takes over from the categories entirely — those records are bookkeeped under
+-- a sentinel category id, not a real user category — so picking a real category (e.g. "Shopping")
+-- never pulls in Splits/Debts too. 'SPENT'/'INCOME' follow `type` and combine with categories.
+-- `query` arrives with %, _ and \ escaped. Amounts match as text with two decimals, as shown.
+-- The WHERE of selectRecordsPage and selectTotals must stay the same, or totals stop matching the list.
+selectRecordsPage:
+SELECT * FROM record_row
+WHERE (
+    (:kind = 'SPLIT' AND tag_type = 'SHARED_COST')
+    OR (:kind = 'DEBT' AND tag_type = 'DEBT' AND tag_id = id)
+    OR (
+      (:kind IS NULL OR (:kind = 'SPENT' AND type = 0) OR (:kind = 'INCOME' AND type = 1))
+      AND (
+        :anyCategory = 1
+        OR (
+          category_id IN :categoryIds
+          AND tag_type IS NOT 'SHARED_COST'
+          AND (tag_type IS NOT 'DEBT' OR tag_id IS NOT id)
+        )
+      )
+    )
+  )
+  AND tag_type IS NOT 'PLAN_ONLY'
+  AND (:currency IS NULL OR currency_code = :currency)
+  AND (:fromMillis IS NULL OR recorded_at >= :fromMillis)
+  AND (:toMillis IS NULL OR recorded_at <= :toMillis)
+  AND (
+    :query IS NULL
+    OR note LIKE '%' || :query || '%' ESCAPE '\'
+    OR (
+      category_id IN :searchCategoryIds
+      AND tag_type IS NOT 'SHARED_COST'
+      AND (tag_type IS NOT 'DEBT' OR tag_id IS NOT id)
+    )
+    OR (tag_type = 'SHARED_COST' AND tag_id IN :searchSplitIds)
+    OR (tag_type = 'DEBT' AND tag_id IN (
+      SELECT loan.id FROM loan JOIN person ON person.id = loan.person_id
+      WHERE person.name LIKE '%' || :query || '%' ESCAPE '\'
+    ))
+    OR (tag_type = 'PLAN' AND tag_id IN (
+      SELECT plan.id FROM plan WHERE plan.name LIKE '%' || :query || '%' ESCAPE '\'
+    ))
+    OR (:amountQuery IS NOT NULL AND (
+      ((amount_cents / 100) || '.' || substr('0' || (amount_cents % 100), -2)) LIKE '%' || :amountQuery || '%'
+      OR ((home_amount_cents / 100) || '.' || substr('0' || (home_amount_cents % 100), -2)) LIKE '%' || :amountQuery || '%'
+    ))
+  )
+  AND (
+    :beforeRecordedAt IS NULL
+    OR recorded_at < :beforeRecordedAt
+    OR (recorded_at = :beforeRecordedAt AND (:beforeId IS NULL OR id < :beforeId))
+  )
+ORDER BY recorded_at DESC, id DESC
+LIMIT :limit;
+
+selectTotals:
+SELECT
+  COUNT(*) AS entries,
+  COALESCE(SUM(CASE WHEN type = 0 THEN COALESCE(home_amount_cents, amount_cents) ELSE 0 END), 0) AS spentCents,
+  COALESCE(SUM(CASE WHEN type = 1 THEN COALESCE(home_amount_cents, amount_cents) ELSE 0 END), 0) AS incomeCents
+FROM record_row
+WHERE (
+    (:kind = 'SPLIT' AND tag_type = 'SHARED_COST')
+    OR (:kind = 'DEBT' AND tag_type = 'DEBT' AND tag_id = id)
+    OR (
+      (:kind IS NULL OR (:kind = 'SPENT' AND type = 0) OR (:kind = 'INCOME' AND type = 1))
+      AND (
+        :anyCategory = 1
+        OR (
+          category_id IN :categoryIds
+          AND tag_type IS NOT 'SHARED_COST'
+          AND (tag_type IS NOT 'DEBT' OR tag_id IS NOT id)
+        )
+      )
+    )
+  )
+  AND tag_type IS NOT 'PLAN_ONLY'
+  AND (:currency IS NULL OR currency_code = :currency)
+  AND (:fromMillis IS NULL OR recorded_at >= :fromMillis)
+  AND (:toMillis IS NULL OR recorded_at <= :toMillis)
+  AND (
+    :query IS NULL
+    OR note LIKE '%' || :query || '%' ESCAPE '\'
+    OR (
+      category_id IN :searchCategoryIds
+      AND tag_type IS NOT 'SHARED_COST'
+      AND (tag_type IS NOT 'DEBT' OR tag_id IS NOT id)
+    )
+    OR (tag_type = 'SHARED_COST' AND tag_id IN :searchSplitIds)
+    OR (tag_type = 'DEBT' AND tag_id IN (
+      SELECT loan.id FROM loan JOIN person ON person.id = loan.person_id
+      WHERE person.name LIKE '%' || :query || '%' ESCAPE '\'
+    ))
+    OR (tag_type = 'PLAN' AND tag_id IN (
+      SELECT plan.id FROM plan WHERE plan.name LIKE '%' || :query || '%' ESCAPE '\'
+    ))
+    OR (:amountQuery IS NOT NULL AND (
+      ((amount_cents / 100) || '.' || substr('0' || (amount_cents % 100), -2)) LIKE '%' || :amountQuery || '%'
+      OR ((home_amount_cents / 100) || '.' || substr('0' || (home_amount_cents % 100), -2)) LIKE '%' || :amountQuery || '%'
+    ))
+  );
+
+selectCurrencies:
+SELECT DISTINCT currency_code FROM record_row WHERE tag_type IS NOT 'PLAN_ONLY' ORDER BY currency_code;
+
+
+selectSplitNames:
+SELECT id, title, person_name FROM split_row;
+
+existsByCategory:
+SELECT EXISTS(SELECT 1 FROM record WHERE category_id = :categoryId AND record.deleted_at IS NULL AND record.changed_at > 0);
+
+countAndLastUpdate:
+SELECT COUNT(*) AS total, COALESCE(MAX(changed_at), 0) AS lastUpdatedAt FROM record WHERE record.deleted_at IS NULL AND record.changed_at > 0;
+
+setPaidFromFund:
+UPDATE record SET paid_from_fund = 1 WHERE id = ? AND plan_id = ?;
+
+clearPaidFromFund:
+UPDATE record SET paid_from_fund = 0 WHERE id = ?;
+
+-- REQ-PLN-4 S8: the group expenses paid from the group's fund.
+selectFundPaymentsOfPlan:
+SELECT id, recorded_at FROM record
+WHERE plan_id = ? AND paid_from_fund = 1 AND record.deleted_at IS NULL AND record.changed_at > 0 ORDER BY recorded_at, id;
+
+expectRecord:
+INSERT OR IGNORE INTO record(id, category_id, changed_at) VALUES (?, ?, -1);
+
+expectLoan:
+INSERT OR IGNORE INTO loan(id, person_id, changed_at) VALUES (?, 'me', -1);
+
+expectSplit:
+INSERT OR IGNORE INTO split(id, changed_at) VALUES (?, -1);
+
+expectSettlement:
+INSERT OR IGNORE INTO settlement(id, person_id, changed_at) VALUES (?, 'me', -1);
+
+wipeAnswers:
+DELETE FROM duplicate_answer;
+
+wipeRecords:
+DELETE FROM record;
+
+forgetItemRecords:
+UPDATE plan_item SET record_id = NULL WHERE record_id IS NOT NULL;

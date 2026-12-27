@@ -4,6 +4,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
 import co.touchlab.sqliter.DatabaseConfiguration
 import com.arduia.expense.storage.db.ProExpenseDatabase
+import com.arduia.expense.storage.migration.SchemaSeven
 
 /**
  * `NativeSqliteDriver` links against the system `sqlite3` by default — the `encryptionConfig`
@@ -21,9 +22,14 @@ actual class DatabaseDriverFactory {
             onConfiguration = { config ->
                 config.copy(
                     encryptionConfig = DatabaseConfiguration.Encryption(key = "x'${passphrase.toHex()}'"),
+                    extendedConfig = DatabaseConfiguration.Extended(foreignKeyConstraints = true),
                 )
             },
+            callbacks = arrayOf(SchemaSeven),
         )
+
+    // No copy is made here: the iOS app has never shipped an older database.
+    actual fun deleteOldCopies() = Unit
 
     private companion object {
         const val DATABASE_NAME = "proexpense.db"

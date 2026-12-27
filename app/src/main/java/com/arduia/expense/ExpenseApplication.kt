@@ -1,6 +1,9 @@
 package com.arduia.expense
 
 import android.app.Application
+import com.arduia.expense.data.FriendRepository
+import com.arduia.expense.data.PlanRepository
+import com.arduia.expense.data.StorageState
 import com.arduia.expense.di.appModule
 import com.arduia.expense.feature.auth.di.authModule
 import com.arduia.expense.feature.categories.di.categoriesModule
@@ -17,13 +20,17 @@ import com.arduia.expense.feature.plan.di.planModule
 import com.arduia.expense.feature.reports.di.reportsModule
 import com.arduia.expense.feature.reports.di.reportsPlatformModule
 import com.arduia.expense.feature.sharedcost.di.sharedCostModule
+import com.arduia.expense.feature.sync.AutoSyncCoordinator
 import com.arduia.expense.feature.sync.di.syncModule
 import com.arduia.expense.feature.sync.di.syncPlatformModule
 import com.arduia.expense.storage.ProExpenseStorage
+import com.arduia.expense.storage.StorageOpener
 import com.arduia.expense.storage.di.storageModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.component.KoinComponent
@@ -37,9 +44,9 @@ class ExpenseApplication :
     private var started = false
 
     /**
-     * Started lazily from the UI entry point, not [onCreate]. Starting Koin here opens the
-     * SQLCipher database and touches the Android Keystore, which is unavailable on the plain JVM
-     * used by Robolectric/screenshot tests — eager init there would crash every UI test.
+     * Started lazily from the UI entry point, not [onCreate]: it opens the SQLCipher database and touches the
+     * Android Keystore, which are unavailable on the plain JVM used by Robolectric/screenshot tests. Seeding,
+     * repairs and sync wait until the database is open and updated (REQ-SYNC-3 R35).
      */
     fun ensureStarted() {
         if (started) return
@@ -68,10 +75,21 @@ class ExpenseApplication :
                 appModule,
             )
         }
-        appScope.launch { get<ProExpenseStorage>().seedDefaultCategories() }
-        appScope.launch { get<com.arduia.expense.data.FriendRepository>().linkAll() }
-        appScope.launch { get<com.arduia.expense.data.PlanRepository>().repair() }
-        get<com.arduia.expense.feature.sync.AutoSyncCoordinator>().start()
-        appScope.launch { get<com.arduia.expense.feature.sync.AutoSyncCoordinator>().onAppOpen() }
+        val opener = get<StorageOpener<ProExpenseStorage>>()
+        opener.start()
+        appScope.launch {
+            opener.state.first { it == StorageState.Ready }
+            onStorageReady()
+        }
     }
+
+    private suspend fun onStorageReady() =
+        coroutineScope {
+            launch { get<ProExpenseStorage>().seedDefaultCategories() }
+            launch { get<FriendRepository>().linkAll() }
+            launch { get<PlanRepository>().repair() }
+            val autoSync = get<AutoSyncCoordinator>()
+            autoSync.start()
+            launch { autoSync.onAppOpen() }
+        }
 }

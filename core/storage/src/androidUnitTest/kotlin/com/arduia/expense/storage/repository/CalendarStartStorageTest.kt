@@ -5,7 +5,6 @@ import com.arduia.expense.data.CalendarStartChoice
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.WeekStart
-import com.arduia.expense.storage.db.ProExpenseDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -91,21 +90,5 @@ class CalendarStartStorageTest {
 
             clear.clearAll()
             assertEquals(CalendarStartChoice(), repo.observe().first())
-        }
-
-    @Test
-    fun updatingTheAppKeepsEverySettingAndStartsOnTheDefaults() =
-        runTest {
-            AppMetaThemeRepository(store).setThemeMode(ThemeMode.DARK)
-            driver.dropTaxColumns()
-            exec("ALTER TABLE app_meta DROP COLUMN week_starts_on")
-            exec("ALTER TABLE app_meta DROP COLUMN month_starts_on")
-
-            ProExpenseDatabase.Schema.migrate(driver, 4, ProExpenseDatabase.Schema.version).value
-
-            assertEquals(Result.Success(ThemeMode.DARK), AppMetaThemeRepository(store).getThemeMode())
-            assertEquals(CalendarStartChoice(), repo.observe().first())
-            assertEquals(Result.Success(Unit), repo.setMonthDay(15))
-            assertEquals(15, repo.observe().first().monthDay)
         }
 }

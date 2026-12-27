@@ -22,21 +22,17 @@ class SyncFormatCompatibilityTest {
         runTest {
             val db = inMemoryDatabase()
             val records =
-                SqlDelightFinanceRecordRepository(
-                    queries = db.financeRecordQueries,
-                    tombstoneQueries = db.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
-            val loans = SqlDelightLoanRepository(db.debtQueries, records, Dispatchers.Unconfined)
-            val shared = SqlDelightSharedCostRepository(db.sharedCostQueries, records, Dispatchers.Unconfined)
+                SqlDelightFinanceRecordRepository(db, Dispatchers.Unconfined)
+            val loans = SqlDelightLoanRepository(db, records, Dispatchers.Unconfined)
+            val shared = SqlDelightSharedCostRepository(db, records, Dispatchers.Unconfined)
             val sync =
                 SqlDelightSyncDataRepository(
                     db,
                     records,
                     loans,
                     shared,
-                    SqlDelightSettlementRepository(db.settlementQueries, Dispatchers.Unconfined),
-                    SqlDelightPersonAliasRepository(db.personAliasQueries, Dispatchers.Unconfined),
+                    SqlDelightSettlementRepository(db, Dispatchers.Unconfined),
+                    SqlDelightPersonAliasRepository(db, Dispatchers.Unconfined),
                     Dispatchers.Unconfined,
                 )
             records.upsert(
@@ -61,17 +57,13 @@ class SyncFormatCompatibilityTest {
 
             val target = inMemoryDatabase()
             val targetRecords =
-                SqlDelightFinanceRecordRepository(
-                    queries = target.financeRecordQueries,
-                    tombstoneQueries = target.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
+                SqlDelightFinanceRecordRepository(target, Dispatchers.Unconfined)
             val importer =
                 SqlDelightImportExportRepository(
                     financeRecordRepository = targetRecords,
-                    loanRepository = SqlDelightLoanRepository(target.debtQueries, targetRecords, Dispatchers.Unconfined),
+                    loanRepository = SqlDelightLoanRepository(target, targetRecords, Dispatchers.Unconfined),
                     sharedCostRepository =
-                        SqlDelightSharedCostRepository(target.sharedCostQueries, targetRecords, Dispatchers.Unconfined),
+                        SqlDelightSharedCostRepository(target, targetRecords, Dispatchers.Unconfined),
                     dispatcher = Dispatchers.Unconfined,
                 )
             val imported = importer.importFrom(files.getValue("expenses.csv"), ExportFormat.CSV)

@@ -218,7 +218,8 @@ internal fun SharedCostUiState.toDraft(defaults: DefaultNames): SharedCostDraft 
         note = note,
         peopleCount = peopleCount,
         mode = mode,
-        names = participants.map { it.name },
+        // The user has no stored name; every phone shows its own word for them.
+        names = listOf(defaults.firstPerson) + participants.drop(1).map { it.name },
         customShareRaws = shareRaws.map { it.removeSuffix(".00") },
         recordAsTransaction = recordAsTransaction,
         payerIndex = payerIndex,

@@ -38,6 +38,7 @@ import com.arduia.expense.feature.sync.di.syncModule
 import com.arduia.expense.feature.sync.di.syncPlatformModule
 import com.arduia.expense.storage.AndroidPlatformKeyValueStore
 import com.arduia.expense.storage.DatabaseDriverFactory
+import com.arduia.expense.storage.ProExpenseCallback
 import com.arduia.expense.storage.ProExpenseStorage
 import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.di.storageBindings
@@ -70,8 +71,14 @@ abstract class WholeAppTest {
             driverFactory =
                 mockk<DatabaseDriverFactory> {
                     every { createDriver(any()) } answers {
-                        AndroidSqliteDriver(ProExpenseDatabase.Schema, context, name = null)
+                        AndroidSqliteDriver(
+                            ProExpenseDatabase.Schema,
+                            context,
+                            name = null,
+                            callback = ProExpenseCallback(),
+                        )
                     }
+                    every { deleteOldCopies() } returns Unit
                 },
             keyManager = mockk { every { getOrCreateDatabaseKey() } returns ByteArray(1) },
             keyValueStore = AndroidPlatformKeyValueStore(context.getSharedPreferences("app", Context.MODE_PRIVATE)),

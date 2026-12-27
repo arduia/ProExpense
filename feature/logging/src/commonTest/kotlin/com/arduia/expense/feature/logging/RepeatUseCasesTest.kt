@@ -88,8 +88,6 @@ private class DeletingRecordRepository(
 
     override fun observeAll(): Flow<List<FinanceRecord>> = MutableStateFlow(emptyList())
 
-    override suspend fun verifyIntegrity(id: RecordId): Result<Boolean> = Result.Success(true)
-
     override suspend fun getRecordsPage(
         filter: RecordPageFilter,
         cursor: RecordPageCursor?,

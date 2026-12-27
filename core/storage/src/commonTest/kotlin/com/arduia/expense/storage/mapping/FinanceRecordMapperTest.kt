@@ -6,18 +6,17 @@ import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.WalletId
-import com.arduia.expense.storage.db.Finance_record
+import com.arduia.expense.storage.db.Record_row
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FinanceRecordMapperTest {
     @Test
     fun toDomain_foreignCurrencyRecord_usesHomeCurrencyColumnForHomeMoney() {
         val row =
-            Finance_record(
+            Record_row(
                 id = "rec-1",
                 amount_cents = 12_345,
                 currency_code = "EUR",
@@ -26,15 +25,13 @@ class FinanceRecordMapperTest {
                 type = 0L, // EXPENSE
                 note = "lunch",
                 recorded_at = 1_700_000_000_000,
-                updated_at = 1_700_000_000_001,
+                changed_at = 1_700_000_000_001,
                 tag_type = null,
                 tag_id = null,
-                integrity_algo = "SHA-256",
-                integrity_hash = "abc123",
                 home_currency_code = "USD",
                 wallet_id = null,
-                dirty = 1,
-                last_synced_at = null,
+                paid_from_fund = 0L,
+                made_by = "",
                 tax_cents = null,
                 tax_basis_points = null,
             )
@@ -51,14 +48,12 @@ class FinanceRecordMapperTest {
         assertEquals("lunch", record.note)
         assertEquals(1_700_000_000_000, record.recordedAtEpochMillis)
         assertEquals(RecordLink.None, record.link)
-        assertEquals("SHA-256", record.integrity!!.algorithm)
-        assertEquals("abc123", record.integrity!!.value)
     }
 
     @Test
     fun toDomain_sameCurrencyRecord_nullHomeColumnsFallBackToRowCurrency() {
         val row =
-            Finance_record(
+            Record_row(
                 id = "rec-2",
                 amount_cents = 5_000,
                 currency_code = "USD",
@@ -67,15 +62,13 @@ class FinanceRecordMapperTest {
                 type = 0L,
                 note = null,
                 recorded_at = 1_700_000_000_000,
-                updated_at = 1_700_000_000_001,
+                changed_at = 1_700_000_000_001,
                 tag_type = null,
                 tag_id = null,
-                integrity_algo = "SHA-256",
-                integrity_hash = "abc123",
                 home_currency_code = null,
                 wallet_id = null,
-                dirty = 1,
-                last_synced_at = null,
+                paid_from_fund = 0L,
+                made_by = "",
                 tax_cents = null,
                 tax_basis_points = null,
             )
@@ -89,7 +82,7 @@ class FinanceRecordMapperTest {
     @Test
     fun toDomain_walletIdColumn_mapsToWalletId() {
         val row =
-            Finance_record(
+            Record_row(
                 id = "rec-3",
                 amount_cents = 5_000,
                 currency_code = "USD",
@@ -98,15 +91,13 @@ class FinanceRecordMapperTest {
                 type = 0L,
                 note = null,
                 recorded_at = 1_700_000_000_000,
-                updated_at = 1_700_000_000_001,
+                changed_at = 1_700_000_000_001,
                 tag_type = null,
                 tag_id = null,
-                integrity_algo = "SHA-256",
-                integrity_hash = "abc123",
                 home_currency_code = null,
                 wallet_id = 3L,
-                dirty = 1,
-                last_synced_at = null,
+                paid_from_fund = 0L,
+                made_by = "",
                 tax_cents = null,
                 tax_basis_points = null,
             )
@@ -115,33 +106,12 @@ class FinanceRecordMapperTest {
     }
 
     @Test
-    fun toChecksum_nullColumns_yieldNullIntegrity() {
-        assertNull(toChecksum(null, null))
-        assertNull(toChecksum("SHA-256", null))
-        assertNull(toChecksum(null, "abc"))
-    }
-
-    @Test
-    fun recordLink_roundTripsThroughTagColumns() {
-        val links =
-            listOf(
-                RecordLink.None,
-                RecordLink.ToPlan(PlanId("plan-1")),
-                RecordLink.ToPlan(PlanId("plan-1"), personal = false),
-                RecordLink.ToLoan(LoanId("loan-1")),
-                RecordLink.ToSharedCost(SharedCostId("sc-1")),
-            )
-
-        links.forEach { link ->
-            val restored = toRecordLink(link.tagType(), link.tagId())
-            assertEquals(link, restored)
-        }
-    }
-
-    @Test
-    fun toRecordLink_none_hasNullTagColumns() {
-        assertNull(RecordLink.None.tagType())
-        assertNull(RecordLink.None.tagId())
+    fun toRecordLink_readsEveryKind() {
+        assertEquals(RecordLink.None, toRecordLink(null, null))
+        assertEquals(RecordLink.ToPlan(PlanId("plan-1")), toRecordLink("PLAN", "plan-1"))
+        assertEquals(RecordLink.ToPlan(PlanId("plan-1"), personal = false), toRecordLink("PLAN_ONLY", "plan-1"))
+        assertEquals(RecordLink.ToLoan(LoanId("loan-1")), toRecordLink("DEBT", "loan-1"))
+        assertEquals(RecordLink.ToSharedCost(SharedCostId("sc-1")), toRecordLink("SHARED_COST", "sc-1"))
     }
 
     @Test

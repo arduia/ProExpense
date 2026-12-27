@@ -18,11 +18,10 @@ import com.arduia.expense.domain.PlanPerson
 import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
-import com.arduia.expense.domain.RecordIntegrityVerifier
 import com.arduia.expense.shared.currentEpochMillis
 import com.arduia.expense.storage.catchingResult
-import com.arduia.expense.storage.db.FinanceRecordQueries
-import com.arduia.expense.storage.db.PlanQueries
+import com.arduia.expense.storage.db.Plan_item_row
+import com.arduia.expense.storage.db.ProExpenseDatabase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -63,9 +62,11 @@ private fun PlanRow.toDomain() =
     )
 
 class SqlDelightPlanRepository(
-    private val queries: PlanQueries,
+    private val database: ProExpenseDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : PlanRepository {
+    private val queries get() = database.planQueries
+
     override fun observeAll(): Flow<List<Plan>> =
         queries
             .selectAllPlans()
@@ -90,41 +91,12 @@ class SqlDelightPlanRepository(
                         wasClosed -> existing?.closed_at
                         else -> currentEpochMillis()
                     }
-                if (existing == null) {
-                    queries.insertPlan(
-                        id = plan.id.value,
-                        name = plan.name.trim(),
-                        name_key = plan.name.trim().lowercase(),
-                        plan_type = plan.type.code(),
-                        start_date = plan.startDate,
-                        end_date = plan.endDate,
-                        currency_code = plan.currency.code,
-                        limit_cents = plan.limitCents,
-                        trip_currency_code = plan.tripCurrency?.code,
-                        status = if (plan.status == PlanStatus.CLOSED) 1L else 0L,
-                        is_archived = if (plan.archived) 1L else 0L,
-                        created_at = currentEpochMillis(),
-                        closed_at = closedAt,
-                        description = plan.description,
-                    )
-                } else {
-                    queries.updatePlan(
-                        name = plan.name.trim(),
-                        name_key = plan.name.trim().lowercase(),
-                        plan_type = plan.type.code(),
-                        start_date = plan.startDate,
-                        end_date = plan.endDate,
-                        currency_code = plan.currency.code,
-                        limit_cents = plan.limitCents,
-                        trip_currency_code = plan.tripCurrency?.code,
-                        status = if (plan.status == PlanStatus.CLOSED) 1L else 0L,
-                        is_archived = if (plan.archived) 1L else 0L,
-                        closed_at = closedAt,
-                        description = plan.description,
-                        id = plan.id.value,
-                    )
+                database.transaction {
+                    val key = plan.name.trim().lowercase()
+                    val others = queries.selectAllPlans().executeAsList().filter { it.id != plan.id.value }
+                    check(others.none { it.name_key == key }) { "Another plan has this name" }
+                    database.writePlan(plan, existing?.created_at ?: currentEpochMillis(), closedAt)
                 }
-                Unit
             }
         }
 
@@ -132,12 +104,10 @@ class SqlDelightPlanRepository(
         withContext(dispatcher) {
             catchingResult {
                 queries.transaction {
-                    queries.unlinkRecordsOfPlan(id.value)
                     queries.deleteItemsOfPlan(id.value)
                     queries.deletePeopleOfPlan(id.value)
                     queries.deleteFundOfPlan(id.value)
-                    queries.deleteFundPaymentsOfPlan(id.value)
-                    queries.deleteTripCategoryPlansOfPlan(id.value)
+                    queries.deleteBudgetsOfPlan(id.value)
                     queries.deleteRatesOfPlan(id.value)
                     queries.deletePlan(id.value)
                 }
@@ -147,7 +117,7 @@ class SqlDelightPlanRepository(
     override suspend fun getTripCategoryPlans(id: PlanId): Result<Map<String, Long>> =
         withContext(dispatcher) {
             catchingResult {
-                queries.selectTripCategoryPlans(id.value).executeAsList().associate {
+                queries.selectBudgetsOfPlan(id.value).executeAsList().associate {
                     it.category_id to
                         it.planned_cents
                 }
@@ -160,15 +130,12 @@ class SqlDelightPlanRepository(
     ): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.transaction {
-                    queries.deleteTripCategoryPlansOfPlan(id.value)
-                    plannedCents.forEach { (cat, cents) -> queries.upsertTripCategoryPlan(id.value, cat, cents) }
-                }
+                database.transaction { database.writePlanBudgets(id, plannedCents) }
             }
         }
 
     override fun observeTripCategoryPlans(id: PlanId): Flow<Map<String, Long>> =
-        queries.selectTripCategoryPlans(id.value).asFlow().mapToList(dispatcher).map { rows ->
+        queries.selectBudgetsOfPlan(id.value).asFlow().mapToList(dispatcher).map { rows ->
             rows.associate { it.category_id to it.planned_cents }
         }
 
@@ -194,8 +161,7 @@ class SqlDelightPlanRepository(
     override suspend fun setRate(rate: PlanRate): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.upsertPlanRate(rate.planId.value, rate.currency.code, rate.rateMicros)
-                Unit
+                database.transaction { database.writePlanRate(rate) }
             }
         }
 
@@ -217,11 +183,11 @@ class SqlDelightPlanRepository(
 }
 
 class SqlDelightPlanItemRepository(
-    private val queries: PlanQueries,
-    private val recordQueries: FinanceRecordQueries,
+    private val database: ProExpenseDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
-    private val integrityVerifier: RecordIntegrityVerifier = RecordIntegrityVerifier(),
 ) : PlanItemRepository {
+    private val queries get() = database.planQueries
+
     override fun observe(planId: PlanId): Flow<List<PlanItem>> =
         queries
             .selectItemsOfPlan(planId.value)
@@ -239,18 +205,7 @@ class SqlDelightPlanItemRepository(
     override suspend fun upsert(item: PlanItem): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.insertPlanItem(
-                    id = item.id,
-                    plan_id = item.planId.value,
-                    title = item.title,
-                    priority = if (item.priority == ItemPriority.NICE_TO_HAVE) 1L else 0L,
-                    expected_cents = item.expectedCents,
-                    bought = if (item.bought) 1L else 0L,
-                    linked_record_id = item.linkedRecordId,
-                    position = item.position.toLong(),
-                    category_id = item.categoryId,
-                )
-                Unit
+                database.transaction { database.writePlanItem(item) }
             }
         }
 
@@ -274,7 +229,7 @@ class SqlDelightPlanItemRepository(
                     if (item.bought == 1L) {
                         false
                     } else {
-                        record?.let { recordQueries.writeRecord(it, integrityVerifier) }
+                        record?.let { database.writeRecord(it) }
                         queries.confirmItemBought(recordId = record?.id?.value, id = itemId)
                         true
                     }
@@ -284,9 +239,11 @@ class SqlDelightPlanItemRepository(
 }
 
 class SqlDelightPlanGroupRepository(
-    private val queries: PlanQueries,
+    private val database: ProExpenseDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : PlanGroupRepository {
+    private val queries get() = database.planQueries
+
     override fun observePeople(planId: PlanId): Flow<List<PlanPerson>> =
         queries.selectPeopleOfPlan(planId.value).asFlow().mapToList(dispatcher).map { rows ->
             rows.map { PlanPerson(PlanId(it.plan_id), it.person_key, it.holds_fund == 1L) }
@@ -298,16 +255,7 @@ class SqlDelightPlanGroupRepository(
     ): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.transaction {
-                    queries.deletePeopleOfPlan(planId.value)
-                    people.forEach {
-                        queries.insertPlanPerson(
-                            planId.value,
-                            it.personKey,
-                            if (it.holdsFund) 1L else 0L,
-                        )
-                    }
-                }
+                database.transaction { database.writePlanPeople(planId, people) }
             }
         }
 
@@ -319,15 +267,7 @@ class SqlDelightPlanGroupRepository(
     override suspend fun addFundEntry(entry: FundEntry): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.insertFundEntry(
-                    entry.id,
-                    entry.planId.value,
-                    entry.personKey,
-                    entry.cents,
-                    entry.settlementId,
-                    entry.createdAtEpochMillis,
-                )
-                Unit
+                database.transaction { database.writeFundEntry(entry) }
             }
         }
 
@@ -340,14 +280,14 @@ class SqlDelightPlanGroupRepository(
         }
 
     override fun observeFundPayments(planId: PlanId): Flow<List<FundPayment>> =
-        queries.selectFundPaymentsOfPlan(planId.value).asFlow().mapToList(dispatcher).map { rows ->
-            rows.map { FundPayment(it.record_id, PlanId(it.plan_id), it.created_at) }
+        database.recordQueries.selectFundPaymentsOfPlan(planId.value).asFlow().mapToList(dispatcher).map { rows ->
+            rows.map { FundPayment(it.id, planId, it.recorded_at) }
         }
 
     override suspend fun addFundPayment(payment: FundPayment): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.insertFundPayment(payment.recordId, payment.planId.value, payment.createdAtEpochMillis)
+                database.recordQueries.setPaidFromFund(payment.recordId, payment.planId.value)
                 Unit
             }
         }
@@ -355,13 +295,13 @@ class SqlDelightPlanGroupRepository(
     override suspend fun deleteFundPayment(recordId: String): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.deleteFundPayment(recordId)
+                database.recordQueries.clearPaidFromFund(recordId)
                 Unit
             }
         }
 }
 
-private fun com.arduia.expense.storage.db.Plan_item.toItem(): PlanItem =
+private fun Plan_item_row.toItem(): PlanItem =
     PlanItem(
         id = id,
         planId = PlanId(plan_id),
@@ -369,7 +309,7 @@ private fun com.arduia.expense.storage.db.Plan_item.toItem(): PlanItem =
         priority = if (priority == 1L) ItemPriority.NICE_TO_HAVE else ItemPriority.MUST_HAVE,
         expectedCents = expected_cents,
         bought = bought == 1L,
-        linkedRecordId = linked_record_id,
+        linkedRecordId = record_id,
         position = position.toInt(),
         categoryId = category_id,
     )

@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import com.arduia.expense.storage.db.Debt_record as LoanRow
+import com.arduia.expense.storage.db.Loan_row as LoanRow
 
 class LoanMapperTest {
     private fun row(
@@ -17,12 +17,12 @@ class LoanMapperTest {
         amount_cents = 5000,
         currency_code = "USD",
         direction = 0L,
-        due_epoch_millis = null,
+        due_at = null,
         is_settled = 0L,
         note = null,
         recorded_at = recordedAt,
         record_as_transaction = recordAsTransaction,
-        updated_at = 0L,
+        changed_at = 0L,
     )
 
     @Test

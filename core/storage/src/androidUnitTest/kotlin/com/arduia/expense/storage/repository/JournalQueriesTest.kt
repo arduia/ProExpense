@@ -9,14 +9,22 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.Participant
+import com.arduia.expense.domain.ParticipantId
+import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
+import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
+import com.arduia.expense.domain.SplitStrategy
 import com.arduia.expense.storage.db.ProExpenseDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -31,11 +39,7 @@ class JournalQueriesTest {
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
     private val database: ProExpenseDatabase = inMemoryDatabase(driver)
     private val repo =
-        SqlDelightFinanceRecordRepository(
-            queries = database.financeRecordQueries,
-            tombstoneQueries = database.financeRecordTombstoneQueries,
-            dispatcher = Dispatchers.Unconfined,
-        )
+        SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
 
     private fun record(
         id: String,
@@ -91,18 +95,11 @@ class JournalQueriesTest {
     @Test
     fun search_findsLinkedPersonSplitAndPlanNames_notTheStoredFormat() =
         runTest {
-            exec(
-                "INSERT INTO debt_record(id, person_name, amount_cents, currency_code, direction, is_settled) " +
-                    "VALUES ('d1','Mina',100,'USD',0,0)",
-            )
-            exec(
-                "INSERT INTO shared_cost(id, title, total_cents, currency_code, recorded_at, participants_json) " +
-                    "VALUES ('s1','Dinner',100,'USD',1,'[{\"id\":\"p1\",\"name\":\"Ravi\"}]')",
-            )
-            exec(
-                "INSERT INTO plan(id, name, name_key, plan_type, currency_code, created_at) " +
-                    "VALUES ('p1','Bali Trip','bali trip',1,'USD',1)",
-            )
+            val price = Money(Amount(100), CurrencyCode("USD"))
+            val people = listOf(Participant(ParticipantId("a"), "You"), Participant(ParticipantId("b"), "Ravi"))
+            database.writeLoan(Loan(LoanId("d1"), "Mina", price, LoanDirection.OWED_TO_ME))
+            database.writeSplit(SharedCost(SharedCostId("s1"), "Dinner", price, people, SplitStrategy.EqualSplit, 1))
+            database.writePlan(Plan(PlanId("p1"), "Bali Trip", PlanType.TRIP, price.currency), 1, null)
             repo.upsert(record("d1", link = RecordLink.ToLoan(LoanId("d1"))))
             repo.upsert(record("split", link = RecordLink.ToSharedCost(SharedCostId("s1"))))
             repo.upsert(record("trip", link = RecordLink.ToPlan(PlanId("p1"))))
@@ -234,18 +231,18 @@ class JournalQueriesTest {
             val original = record("gone", note = "Haircut", cents = 1_500)
             repo.upsert(original)
             repo.delete(original.id)
-            val deletedAt = database.financeRecordTombstoneQueries.selectDeletedAt("gone").executeAsOne()
+            val deletedAt = assertNotNull(deletedAt("gone"))
 
             assertTrue(repo.restore(original) is Result.Success)
 
             val back = assertNotNull((repo.getById(original.id) as Result.Success).data)
-            assertEquals(original, back.copy(integrity = null))
-            assertNull(database.financeRecordTombstoneQueries.selectDeletedAt("gone").executeAsOneOrNull())
+            assertEquals(original, back)
+            assertNull(deletedAt("gone"))
             assertTrue(
-                database.financeRecordQueries
+                database.recordQueries
                     .selectRecordById("gone")
                     .executeAsOne()
-                    .updated_at > deletedAt,
+                    .changed_at > deletedAt,
             )
         }
 
@@ -277,30 +274,12 @@ class JournalQueriesTest {
             assertEquals(emptyList(), current())
         }
 
-    @Test
-    fun upgradingFromVersion1_keepsEntries_andAddsRecentSearches() =
-        runTest {
-            val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-            ProExpenseDatabase.Schema.create(driver).value
-            driver.execute(null, "DROP TABLE recent_search", 0)
-            driver.execute(null, "DROP TABLE profile_picture", 0)
-            val old = ProExpenseDatabase(driver)
-            val oldRepo =
-                SqlDelightFinanceRecordRepository(
-                    queries = old.financeRecordQueries,
-                    tombstoneQueries = old.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
-            oldRepo.upsert(record("kept", note = "before the update"))
-
-            // 3 to 4 adds a column to a table this database already has in full; PlanDescriptionUpgradeTest covers it.
-            ProExpenseDatabase.Schema.migrate(driver, 1, 3).value
-
-            assertEquals("before the update", (oldRepo.getById(RecordId("kept")) as Result.Success).data?.note)
-            old.recentSearchQueries.upsertSearch("coffee", 1)
-            old.recentSearchQueries.upsertSearch("Coffee", 2)
-            assertEquals(listOf("Coffee"), old.recentSearchQueries.selectRecent(5).executeAsList())
-        }
+    private fun deletedAt(id: String): Long? =
+        database.syncQueries
+            .selectDeletedRecords()
+            .executeAsList()
+            .firstOrNull { it.id == id }
+            ?.deleted_at
 
     private fun current(): List<String> = database.recentSearchQueries.selectRecent(10).executeAsList()
 

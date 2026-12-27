@@ -22,7 +22,7 @@ internal fun RepeatRuleRow.toDomain(): RepeatRule =
         anchorMonth = anchor_month?.toInt(),
         nextDueEpochDay = next_due_epoch_day,
         isActive = is_active != 0L,
-        updatedAtEpochMillis = updated_at,
+        updatedAtEpochMillis = changed_at,
     )
 
 internal fun Long.toRepeatFrequencyFromCode(): RepeatFrequency =

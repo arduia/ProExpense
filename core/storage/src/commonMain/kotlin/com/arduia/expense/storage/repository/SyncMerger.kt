@@ -25,12 +25,13 @@ internal object SyncFiles {
 
     val specs =
         listOf(
+            // Friends first: whoever is named after them is then a known person.
+            Spec(FRIENDS, listOf("id"), KIND_FRIEND),
             Spec(EXPENSES, listOf("id"), KIND_EXPENSE),
             Spec(LOANS, listOf("id"), KIND_LOAN),
             Spec(SHARED_COSTS, listOf("id"), KIND_SHARED_COST),
             Spec(SETTLEMENTS, listOf("id"), KIND_SETTLEMENT),
             Spec(ALIASES, listOf("key_a", "key_b"), null),
-            Spec(FRIENDS, listOf("id"), KIND_FRIEND),
             Spec(PLANS, listOf("id"), KIND_PLAN),
         )
 }

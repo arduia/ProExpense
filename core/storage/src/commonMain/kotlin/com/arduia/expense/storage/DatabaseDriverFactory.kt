@@ -10,4 +10,7 @@ import app.cash.sqldelight.db.SqlDriver
  */
 expect class DatabaseDriverFactory {
     fun createDriver(passphrase: ByteArray): SqlDriver
+
+    /** Deletes what an update kept of the database it replaced. */
+    fun deleteOldCopies()
 }

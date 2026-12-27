@@ -3,50 +3,50 @@ package com.arduia.expense.storage.repository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.FinanceRecord
-import com.arduia.expense.domain.RecordIntegrityVerifier
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.keepingTaxOf
 import com.arduia.expense.domain.toCode
 import com.arduia.expense.domain.withUsableTax
-import com.arduia.expense.shared.currentEpochMillis
-import com.arduia.expense.storage.db.FinanceRecordQueries
-import com.arduia.expense.storage.mapping.tagId
-import com.arduia.expense.storage.mapping.tagType
+import com.arduia.expense.storage.db.ProExpenseDatabase
 
 /** The one way an expense is written. Call it inside a transaction: it also releases stale item links. */
-internal fun FinanceRecordQueries.writeRecord(
-    record: FinanceRecord,
-    integrityVerifier: RecordIntegrityVerifier,
-    updatedAt: Long = currentEpochMillis(),
-) {
+internal fun ProExpenseDatabase.writeRecord(record: FinanceRecord) {
     val tax = record.withUsableTax().tax
-    // Always (re)stamp so the persisted checksum matches the persisted content.
-    val checksum = integrityVerifier.checksumFor(record.copy(tax = tax))
     val sameCurrency = record.money.currency == record.homeCurrencyMoney.currency
-    insertRecord(
+    val toPlan = record.link as? RecordLink.ToPlan
+    val planId = toPlan?.planId?.value
+    val loanId = (record.link as? RecordLink.ToLoan)?.loanId?.value
+    val splitId = (record.link as? RecordLink.ToSharedCost)?.sharedCostId?.value
+    // An import can bring an expense before the category, plan, loan or split it belongs to.
+    categoryQueries.expectCategory(record.categoryId.value)
+    planId?.let(planQueries::expectPlan)
+    if (loanId != null) {
+        People(this).me()
+        recordQueries.expectLoan(loanId)
+    }
+    splitId?.let(recordQueries::expectSplit)
+    recordQueries.upsertRecord(
         id = record.id.value,
+        type = record.type.toCode(),
         amount_cents = record.money.amount.valueInCents,
         currency_code = record.money.currency.code,
         home_amount_cents = if (sameCurrency) null else record.homeCurrencyMoney.amount.valueInCents,
-        category_id = record.categoryId.value,
-        type = record.type.toCode(),
-        note = record.note,
-        recorded_at = record.recordedAtEpochMillis,
-        updated_at = updatedAt,
-        tag_type = record.link.tagType(),
-        tag_id = record.link.tagId(),
-        integrity_algo = checksum.algorithm,
-        integrity_hash = checksum.value,
         home_currency_code = if (sameCurrency) null else record.homeCurrencyMoney.currency.code,
+        category_id = record.categoryId.value,
+        plan_id = planId,
+        plan_only = if (toPlan?.personal == false) 1L else 0L,
+        loan_id = loanId,
+        split_id = splitId,
         wallet_id = record.walletId?.value?.toLong(),
         tax_cents = tax?.amount?.valueInCents,
         tax_basis_points = tax?.percent?.basisPoints?.toLong(),
+        recorded_at = record.recordedAtEpochMillis,
+        note = record.note,
     )
-    val planId = (record.link as? RecordLink.ToPlan)?.planId?.value
     if (planId == null) {
-        releaseItemLinks(record.id.value)
+        planQueries.releaseItemLinks(record.id.value)
     } else {
-        releaseItemLinksOutsidePlan(record.id.value, planId)
+        planQueries.releaseItemLinksOutsidePlan(record.id.value, planId)
     }
 }
 

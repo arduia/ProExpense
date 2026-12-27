@@ -199,7 +199,7 @@ fun SharedCostsEditPersonSheetContent(
 
     // Friends to tap come before typing, so the keyboard stays closed while there are any.
     LaunchedEffect(activeIndex) {
-        if (offers.isEmpty()) {
+        if (offers.isEmpty() && activeIndex > 0) {
             nameFocus.requestFocus()
             keyboardController?.show()
         } else {
@@ -409,6 +409,8 @@ private fun NameField(
         )
     }
     BasicTextField(
+        // The first one is always the user, on every phone and in every language, so there is no name to type.
+        enabled = number > 1,
         value = name,
         onValueChange = onNameChange,
         textStyle =

@@ -1,0 +1,978 @@
+-- Version 6 to 7 (REQ-SYNC-3): links by ID, one row per share, a change time and a deletion mark on every row.
+-- The old tables are set aside here; SchemaSeven.kt moves their rows, compares both sides and drops them.
+DROP TRIGGER debt_record_stamp_insert;
+DROP TRIGGER debt_record_stamp_update;
+DROP TRIGGER debt_record_tombstone;
+DROP TRIGGER friend_stamp_insert;
+DROP TRIGGER friend_stamp_update;
+DROP TRIGGER friend_tombstone;
+DROP TRIGGER person_alias_stamp_insert;
+DROP TRIGGER person_alias_stamp_update;
+DROP TRIGGER plan_stamp_insert;
+DROP TRIGGER plan_stamp_update;
+DROP TRIGGER plan_tombstone;
+DROP TRIGGER plan_item_stamp_insert;
+DROP TRIGGER plan_item_stamp_update;
+DROP TRIGGER plan_item_stamp_delete;
+DROP TRIGGER plan_person_stamp_insert;
+DROP TRIGGER plan_person_stamp_update;
+DROP TRIGGER plan_person_stamp_delete;
+DROP TRIGGER plan_fund_entry_stamp_insert;
+DROP TRIGGER plan_fund_entry_stamp_update;
+DROP TRIGGER plan_fund_entry_stamp_delete;
+DROP TRIGGER plan_fund_payment_stamp_insert;
+DROP TRIGGER plan_fund_payment_stamp_update;
+DROP TRIGGER plan_fund_payment_stamp_delete;
+DROP TRIGGER trip_category_plan_stamp_insert;
+DROP TRIGGER trip_category_plan_stamp_update;
+DROP TRIGGER trip_category_plan_stamp_delete;
+DROP TRIGGER plan_rate_stamp_insert;
+DROP TRIGGER plan_rate_stamp_update;
+DROP TRIGGER plan_rate_stamp_delete;
+DROP TRIGGER settlement_stamp_insert;
+DROP TRIGGER settlement_stamp_update;
+DROP TRIGGER settlement_tombstone;
+DROP TRIGGER settlement_tombstone_clear;
+DROP TRIGGER shared_cost_stamp_insert;
+DROP TRIGGER shared_cost_stamp_update;
+DROP TRIGGER shared_cost_tombstone;
+DROP INDEX debt_record_recorded_at_idx;
+DROP INDEX finance_record_recorded_at_idx;
+DROP INDEX finance_record_tombstone_year_month_idx;
+DROP INDEX plan_item_plan_idx;
+DROP INDEX plan_fund_entry_plan_idx;
+DROP INDEX plan_fund_payment_plan_idx;
+DROP INDEX repeat_rule_active_due_idx;
+DROP INDEX repeat_rule_source_idx;
+DROP INDEX settlement_person_idx;
+ALTER TABLE category RENAME TO old_category;
+ALTER TABLE debt_record RENAME TO old_debt_record;
+ALTER TABLE finance_record RENAME TO old_finance_record;
+ALTER TABLE finance_record_tombstone RENAME TO old_finance_record_tombstone;
+ALTER TABLE friend RENAME TO old_friend;
+ALTER TABLE friend_photo RENAME TO old_friend_photo;
+ALTER TABLE people_tombstone RENAME TO old_people_tombstone;
+ALTER TABLE person_alias RENAME TO old_person_alias;
+ALTER TABLE plan RENAME TO old_plan;
+ALTER TABLE plan_item RENAME TO old_plan_item;
+ALTER TABLE plan_person RENAME TO old_plan_person;
+ALTER TABLE plan_fund_entry RENAME TO old_plan_fund_entry;
+ALTER TABLE plan_fund_payment RENAME TO old_plan_fund_payment;
+ALTER TABLE trip_category_plan RENAME TO old_trip_category_plan;
+ALTER TABLE plan_rate RENAME TO old_plan_rate;
+ALTER TABLE repeat_rule RENAME TO old_repeat_rule;
+ALTER TABLE settlement RENAME TO old_settlement;
+ALTER TABLE shared_cost RENAME TO old_shared_cost;
+
+CREATE TABLE category (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    is_custom INTEGER NOT NULL DEFAULT 0,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    icon_id TEXT NOT NULL DEFAULT '',
+    color_id TEXT NOT NULL DEFAULT '',
+    type INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX category_segment_idx ON category(sync_month, changed_by);
+
+CREATE TABLE person (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    name_key TEXT NOT NULL DEFAULT '',
+    is_friend INTEGER NOT NULL DEFAULT 0,
+    avatar_index INTEGER,
+    phone TEXT,
+    email TEXT,
+    note TEXT,
+    merged_into TEXT REFERENCES person(id),
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX person_segment_idx ON person(sync_month, changed_by);
+CREATE INDEX person_name_key_idx ON person(name_key);
+CREATE INDEX person_merged_into_idx ON person(merged_into);
+
+CREATE TABLE person_distinct (
+    id TEXT NOT NULL PRIMARY KEY,
+    person_a TEXT NOT NULL REFERENCES person(id),
+    person_b TEXT NOT NULL REFERENCES person(id),
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX person_distinct_segment_idx ON person_distinct(sync_month, changed_by);
+CREATE INDEX person_distinct_person_a_idx ON person_distinct(person_a);
+CREATE INDEX person_distinct_person_b_idx ON person_distinct(person_b);
+
+CREATE TABLE person_photo (
+    person_id TEXT NOT NULL PRIMARY KEY REFERENCES person(id),
+    jpeg BLOB NOT NULL
+);
+
+CREATE TABLE plan (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    name_key TEXT NOT NULL DEFAULT '',
+    plan_type INTEGER NOT NULL DEFAULT 0,
+    start_date TEXT,
+    end_date TEXT,
+    currency_code TEXT NOT NULL DEFAULT '',
+    limit_cents INTEGER,
+    trip_currency_code TEXT,
+    status INTEGER NOT NULL DEFAULT 0,
+    is_archived INTEGER NOT NULL DEFAULT 0,
+    description TEXT,
+    created_at INTEGER NOT NULL DEFAULT 0,
+    closed_at INTEGER,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX plan_segment_idx ON plan(sync_month, changed_by);
+
+CREATE TABLE plan_person (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES plan(id),
+    person_id TEXT NOT NULL REFERENCES person(id),
+    holds_fund INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX plan_person_segment_idx ON plan_person(sync_month, changed_by);
+CREATE INDEX plan_person_plan_id_idx ON plan_person(plan_id);
+CREATE INDEX plan_person_person_id_idx ON plan_person(person_id);
+
+CREATE TABLE plan_budget (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES plan(id),
+    category_id TEXT NOT NULL REFERENCES category(id),
+    planned_cents INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX plan_budget_segment_idx ON plan_budget(sync_month, changed_by);
+CREATE INDEX plan_budget_plan_id_idx ON plan_budget(plan_id);
+CREATE INDEX plan_budget_category_id_idx ON plan_budget(category_id);
+
+CREATE TABLE plan_rate (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES plan(id),
+    currency_code TEXT NOT NULL DEFAULT '',
+    rate_micros INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX plan_rate_segment_idx ON plan_rate(sync_month, changed_by);
+CREATE INDEX plan_rate_plan_id_idx ON plan_rate(plan_id);
+
+CREATE TABLE settlement (
+    id TEXT NOT NULL PRIMARY KEY,
+    person_id TEXT NOT NULL REFERENCES person(id),
+    amount_cents INTEGER NOT NULL DEFAULT 0,
+    currency_code TEXT NOT NULL DEFAULT '',
+    direction INTEGER NOT NULL DEFAULT 0,
+    recorded_at INTEGER NOT NULL DEFAULT 0,
+    note TEXT,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX settlement_segment_idx ON settlement(sync_month, changed_by);
+CREATE INDEX settlement_recorded_at_idx ON settlement(recorded_at);
+CREATE INDEX settlement_person_id_idx ON settlement(person_id);
+
+CREATE TABLE plan_fund_entry (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES plan(id),
+    person_id TEXT NOT NULL REFERENCES person(id),
+    settlement_id TEXT REFERENCES settlement(id),
+    cents INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX plan_fund_entry_segment_idx ON plan_fund_entry(sync_month, changed_by);
+CREATE INDEX plan_fund_entry_plan_id_idx ON plan_fund_entry(plan_id);
+CREATE INDEX plan_fund_entry_person_id_idx ON plan_fund_entry(person_id);
+CREATE INDEX plan_fund_entry_settlement_id_idx ON plan_fund_entry(settlement_id);
+
+CREATE TABLE loan (
+    id TEXT NOT NULL PRIMARY KEY,
+    person_id TEXT NOT NULL REFERENCES person(id),
+    amount_cents INTEGER NOT NULL DEFAULT 0,
+    currency_code TEXT NOT NULL DEFAULT '',
+    direction INTEGER NOT NULL DEFAULT 0,
+    due_at INTEGER,
+    is_settled INTEGER NOT NULL DEFAULT 0,
+    record_as_transaction INTEGER NOT NULL DEFAULT 0,
+    recorded_at INTEGER NOT NULL DEFAULT 0,
+    note TEXT,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX loan_segment_idx ON loan(sync_month, changed_by);
+CREATE INDEX loan_recorded_at_idx ON loan(recorded_at DESC, id DESC);
+CREATE INDEX loan_person_id_idx ON loan(person_id);
+
+CREATE TABLE split (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT REFERENCES plan(id),
+    title TEXT NOT NULL DEFAULT '',
+    total_cents INTEGER NOT NULL DEFAULT 0,
+    currency_code TEXT NOT NULL DEFAULT '',
+    is_equal INTEGER NOT NULL DEFAULT 1,
+    is_archived INTEGER NOT NULL DEFAULT 0,
+    record_as_transaction INTEGER NOT NULL DEFAULT 0,
+    recorded_at INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX split_segment_idx ON split(sync_month, changed_by);
+CREATE INDEX split_recorded_at_idx ON split(recorded_at DESC, id DESC);
+CREATE INDEX split_plan_id_idx ON split(plan_id);
+
+CREATE TABLE split_share (
+    id TEXT NOT NULL PRIMARY KEY,
+    split_id TEXT NOT NULL REFERENCES split(id),
+    person_id TEXT NOT NULL REFERENCES person(id),
+    position INTEGER NOT NULL DEFAULT 0,
+    share_cents INTEGER,
+    is_payer INTEGER NOT NULL DEFAULT 0,
+    is_paid INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX split_share_segment_idx ON split_share(sync_month, changed_by);
+CREATE INDEX split_share_split_id_idx ON split_share(split_id);
+CREATE INDEX split_share_person_id_idx ON split_share(person_id);
+
+CREATE TABLE repeat_rule (
+    id TEXT NOT NULL PRIMARY KEY,
+    source_record_id TEXT,
+    category_id TEXT NOT NULL REFERENCES category(id),
+    amount_cents INTEGER NOT NULL DEFAULT 0,
+    currency_code TEXT NOT NULL DEFAULT '',
+    note TEXT,
+    frequency INTEGER NOT NULL DEFAULT 0,
+    anchor_day INTEGER NOT NULL DEFAULT 1,
+    anchor_month INTEGER,
+    next_due_epoch_day INTEGER NOT NULL DEFAULT 0,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX repeat_rule_segment_idx ON repeat_rule(sync_month, changed_by);
+CREATE INDEX repeat_rule_source_record_id_idx ON repeat_rule(source_record_id);
+CREATE INDEX repeat_rule_category_id_idx ON repeat_rule(category_id);
+
+CREATE TABLE record (
+    id TEXT NOT NULL PRIMARY KEY,
+    made_by TEXT NOT NULL DEFAULT '',
+    type INTEGER NOT NULL DEFAULT 0,
+    amount_cents INTEGER NOT NULL DEFAULT 0,
+    currency_code TEXT NOT NULL DEFAULT '',
+    home_amount_cents INTEGER,
+    home_currency_code TEXT,
+    category_id TEXT NOT NULL REFERENCES category(id),
+    plan_id TEXT REFERENCES plan(id),
+    plan_only INTEGER NOT NULL DEFAULT 0,
+    loan_id TEXT REFERENCES loan(id),
+    split_id TEXT REFERENCES split(id),
+    paid_from_fund INTEGER NOT NULL DEFAULT 0,
+    wallet_id INTEGER,
+    tax_cents INTEGER,
+    tax_basis_points INTEGER,
+    recorded_at INTEGER NOT NULL DEFAULT 0,
+    note TEXT,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX record_segment_idx ON record(sync_month, changed_by);
+CREATE INDEX record_recorded_at_idx ON record(recorded_at DESC, id DESC);
+CREATE INDEX record_category_id_idx ON record(category_id);
+CREATE INDEX record_plan_id_idx ON record(plan_id);
+CREATE INDEX record_loan_id_idx ON record(loan_id);
+CREATE INDEX record_split_id_idx ON record(split_id);
+CREATE INDEX record_amount_cents_idx ON record(amount_cents, currency_code, type);
+
+CREATE TABLE plan_item (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES plan(id),
+    title TEXT NOT NULL DEFAULT '',
+    priority INTEGER NOT NULL DEFAULT 0,
+    expected_cents INTEGER,
+    bought INTEGER NOT NULL DEFAULT 0,
+    record_id TEXT REFERENCES record(id),
+    category_id TEXT REFERENCES category(id),
+    position INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX plan_item_segment_idx ON plan_item(sync_month, changed_by);
+CREATE INDEX plan_item_plan_id_idx ON plan_item(plan_id);
+CREATE INDEX plan_item_record_id_idx ON plan_item(record_id);
+CREATE INDEX plan_item_category_id_idx ON plan_item(category_id);
+
+CREATE TABLE duplicate_answer (
+    id TEXT NOT NULL PRIMARY KEY,
+    record_a TEXT NOT NULL REFERENCES record(id),
+    record_b TEXT NOT NULL REFERENCES record(id),
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX duplicate_answer_segment_idx ON duplicate_answer(sync_month, changed_by);
+CREATE INDEX duplicate_answer_record_a_idx ON duplicate_answer(record_a);
+CREATE INDEX duplicate_answer_record_b_idx ON duplicate_answer(record_b);
+
+CREATE TABLE sync_clock (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    phone_id TEXT NOT NULL,
+    last INTEGER NOT NULL DEFAULT 0,
+    seen INTEGER NOT NULL DEFAULT 0,
+    drive_token TEXT
+);
+
+INSERT INTO sync_clock(id, phone_id) VALUES (1, lower(hex(randomblob(16))));
+
+CREATE TABLE sync_file (
+    file_id TEXT NOT NULL PRIMARY KEY,
+    owner TEXT NOT NULL,
+    segment TEXT NOT NULL,
+    part INTEGER NOT NULL DEFAULT 0,
+    checksum TEXT NOT NULL DEFAULT '',
+    sent_through INTEGER NOT NULL DEFAULT 0,
+    is_damaged INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE sync_unknown (
+    table_name TEXT NOT NULL,
+    id TEXT NOT NULL,
+    changed_at INTEGER NOT NULL,
+    changed_by TEXT NOT NULL,
+    sync_month TEXT,
+    body TEXT NOT NULL,
+    PRIMARY KEY (table_name, id)
+);
+
+CREATE TABLE sync_phone (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    taken_over_by TEXT,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX sync_phone_segment_idx ON sync_phone(sync_month, changed_by);
+
+CREATE VIEW record_row AS
+SELECT
+    r.id, r.made_by, r.type, r.amount_cents, r.currency_code, r.home_amount_cents, r.home_currency_code, r.category_id,
+    NULLIF(CASE
+        WHEN p.id IS NOT NULL AND r.plan_only = 1 THEN 'PLAN_ONLY'
+        WHEN p.id IS NOT NULL THEN 'PLAN'
+        WHEN l.id IS NOT NULL THEN 'DEBT'
+        WHEN s.id IS NOT NULL THEN 'SHARED_COST'
+        ELSE ''
+    END, '') AS tag_type,
+    COALESCE(p.id, l.id, s.id) AS tag_id,
+    r.paid_from_fund, r.wallet_id, r.tax_cents, r.tax_basis_points, r.recorded_at, r.note, r.changed_at
+FROM record r
+LEFT JOIN plan p ON p.id = r.plan_id AND p.deleted_at IS NULL AND p.changed_at <> -2
+LEFT JOIN loan l ON l.id = r.loan_id AND l.deleted_at IS NULL AND l.changed_at <> -2
+LEFT JOIN split s ON s.id = r.split_id AND s.deleted_at IS NULL AND s.changed_at <> -2
+WHERE r.deleted_at IS NULL AND r.changed_at > 0;
+
+CREATE VIEW friend_row AS
+SELECT
+    p.id, p.name, p.name_key, p.avatar_index, p.phone, p.email, p.note, p.changed_at,
+    EXISTS(SELECT 1 FROM person_photo h WHERE h.person_id = p.id) AS has_photo
+FROM person p
+WHERE p.is_friend = 1 AND p.deleted_at IS NULL AND p.changed_at > 0;
+
+CREATE VIEW loan_row AS
+SELECT
+    l.id, COALESCE(NULLIF(p.name, ''), '?') AS person_name, l.amount_cents, l.currency_code, l.direction, l.due_at,
+    l.is_settled, l.record_as_transaction, l.recorded_at, l.note, l.changed_at
+FROM loan l
+JOIN person p ON p.id = l.person_id
+WHERE l.deleted_at IS NULL AND l.changed_at > 0;
+
+CREATE VIEW split_row AS
+SELECT
+    s.id, s.title, s.total_cents, s.currency_code, s.is_equal, s.is_archived, s.record_as_transaction, s.recorded_at,
+    s.changed_at, t.id AS plan_id, h.id AS share_id, h.position, h.share_cents, h.is_payer, h.is_paid,
+    COALESCE(NULLIF(p.name, ''), '?') AS person_name
+FROM split s
+JOIN split_share h ON h.split_id = s.id AND h.deleted_at IS NULL AND h.changed_at > 0
+JOIN person p ON p.id = h.person_id
+LEFT JOIN plan t ON t.id = s.plan_id AND t.deleted_at IS NULL AND t.changed_at <> -2
+WHERE s.deleted_at IS NULL AND s.changed_at > 0;
+
+CREATE VIEW plan_item_row AS
+SELECT
+    i.id, i.plan_id, i.title, i.priority, i.expected_cents, i.bought, r.id AS record_id, c.id AS category_id, i.position
+FROM plan_item i
+JOIN plan p ON p.id = i.plan_id AND p.deleted_at IS NULL AND p.changed_at > 0
+LEFT JOIN record r ON r.id = i.record_id AND r.deleted_at IS NULL AND r.changed_at > 0
+LEFT JOIN category c ON c.id = i.category_id AND c.deleted_at IS NULL AND c.changed_at <> -2
+WHERE i.deleted_at IS NULL AND i.changed_at > 0;
+
+CREATE TRIGGER category_stamp_insert AFTER INSERT ON category
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE category SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER category_stamp_update AFTER UPDATE ON category
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.name IS NOT old.name
+    OR new.is_custom IS NOT old.is_custom
+    OR new.sort_order IS NOT old.sort_order
+    OR new.icon_id IS NOT old.icon_id
+    OR new.color_id IS NOT old.color_id
+    OR new.type IS NOT old.type
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE category SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER person_stamp_insert AFTER INSERT ON person
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE person SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER person_stamp_update AFTER UPDATE ON person
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.name IS NOT old.name
+    OR new.name_key IS NOT old.name_key
+    OR new.is_friend IS NOT old.is_friend
+    OR new.avatar_index IS NOT old.avatar_index
+    OR new.phone IS NOT old.phone
+    OR new.email IS NOT old.email
+    OR new.note IS NOT old.note
+    OR new.merged_into IS NOT old.merged_into
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE person SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER person_distinct_stamp_insert AFTER INSERT ON person_distinct
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE person_distinct SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER person_distinct_stamp_update AFTER UPDATE ON person_distinct
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.person_a IS NOT old.person_a
+    OR new.person_b IS NOT old.person_b
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE person_distinct SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_stamp_insert AFTER INSERT ON plan
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_stamp_update AFTER UPDATE ON plan
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.name IS NOT old.name
+    OR new.name_key IS NOT old.name_key
+    OR new.plan_type IS NOT old.plan_type
+    OR new.start_date IS NOT old.start_date
+    OR new.end_date IS NOT old.end_date
+    OR new.currency_code IS NOT old.currency_code
+    OR new.limit_cents IS NOT old.limit_cents
+    OR new.trip_currency_code IS NOT old.trip_currency_code
+    OR new.status IS NOT old.status
+    OR new.is_archived IS NOT old.is_archived
+    OR new.description IS NOT old.description
+    OR new.created_at IS NOT old.created_at
+    OR new.closed_at IS NOT old.closed_at
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_person_stamp_insert AFTER INSERT ON plan_person
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_person SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_person_stamp_update AFTER UPDATE ON plan_person
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.person_id IS NOT old.person_id
+    OR new.holds_fund IS NOT old.holds_fund
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_person SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_budget_stamp_insert AFTER INSERT ON plan_budget
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_budget SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_budget_stamp_update AFTER UPDATE ON plan_budget
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.category_id IS NOT old.category_id
+    OR new.planned_cents IS NOT old.planned_cents
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_budget SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_rate_stamp_insert AFTER INSERT ON plan_rate
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_rate SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_rate_stamp_update AFTER UPDATE ON plan_rate
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.currency_code IS NOT old.currency_code
+    OR new.rate_micros IS NOT old.rate_micros
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_rate SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER settlement_stamp_insert AFTER INSERT ON settlement
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE settlement SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER settlement_stamp_update AFTER UPDATE ON settlement
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.person_id IS NOT old.person_id
+    OR new.amount_cents IS NOT old.amount_cents
+    OR new.currency_code IS NOT old.currency_code
+    OR new.direction IS NOT old.direction
+    OR new.recorded_at IS NOT old.recorded_at
+    OR new.note IS NOT old.note
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE settlement SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_fund_entry_stamp_insert AFTER INSERT ON plan_fund_entry
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_fund_entry SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_fund_entry_stamp_update AFTER UPDATE ON plan_fund_entry
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.person_id IS NOT old.person_id
+    OR new.settlement_id IS NOT old.settlement_id
+    OR new.cents IS NOT old.cents
+    OR new.created_at IS NOT old.created_at
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_fund_entry SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER loan_stamp_insert AFTER INSERT ON loan
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE loan SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER loan_stamp_update AFTER UPDATE ON loan
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.person_id IS NOT old.person_id
+    OR new.amount_cents IS NOT old.amount_cents
+    OR new.currency_code IS NOT old.currency_code
+    OR new.direction IS NOT old.direction
+    OR new.due_at IS NOT old.due_at
+    OR new.is_settled IS NOT old.is_settled
+    OR new.record_as_transaction IS NOT old.record_as_transaction
+    OR new.recorded_at IS NOT old.recorded_at
+    OR new.note IS NOT old.note
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE loan SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER split_stamp_insert AFTER INSERT ON split
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE split SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER split_stamp_update AFTER UPDATE ON split
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.title IS NOT old.title
+    OR new.total_cents IS NOT old.total_cents
+    OR new.currency_code IS NOT old.currency_code
+    OR new.is_equal IS NOT old.is_equal
+    OR new.is_archived IS NOT old.is_archived
+    OR new.record_as_transaction IS NOT old.record_as_transaction
+    OR new.recorded_at IS NOT old.recorded_at
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE split SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER split_share_stamp_insert AFTER INSERT ON split_share
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE split_share SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER split_share_stamp_update AFTER UPDATE ON split_share
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.split_id IS NOT old.split_id
+    OR new.person_id IS NOT old.person_id
+    OR new.position IS NOT old.position
+    OR new.share_cents IS NOT old.share_cents
+    OR new.is_payer IS NOT old.is_payer
+    OR new.is_paid IS NOT old.is_paid
+    OR new.deleted_at IS NOT old.deleted_at
+    OR new.sync_month IS NOT old.sync_month
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE split_share SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER repeat_rule_stamp_insert AFTER INSERT ON repeat_rule
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE repeat_rule SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER repeat_rule_stamp_update AFTER UPDATE ON repeat_rule
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.source_record_id IS NOT old.source_record_id
+    OR new.category_id IS NOT old.category_id
+    OR new.amount_cents IS NOT old.amount_cents
+    OR new.currency_code IS NOT old.currency_code
+    OR new.note IS NOT old.note
+    OR new.frequency IS NOT old.frequency
+    OR new.anchor_day IS NOT old.anchor_day
+    OR new.anchor_month IS NOT old.anchor_month
+    OR new.next_due_epoch_day IS NOT old.next_due_epoch_day
+    OR new.is_active IS NOT old.is_active
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE repeat_rule SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER record_stamp_insert AFTER INSERT ON record
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE record SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER record_stamp_update AFTER UPDATE ON record
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.made_by IS NOT old.made_by
+    OR new.type IS NOT old.type
+    OR new.amount_cents IS NOT old.amount_cents
+    OR new.currency_code IS NOT old.currency_code
+    OR new.home_amount_cents IS NOT old.home_amount_cents
+    OR new.home_currency_code IS NOT old.home_currency_code
+    OR new.category_id IS NOT old.category_id
+    OR new.plan_id IS NOT old.plan_id
+    OR new.plan_only IS NOT old.plan_only
+    OR new.loan_id IS NOT old.loan_id
+    OR new.split_id IS NOT old.split_id
+    OR new.paid_from_fund IS NOT old.paid_from_fund
+    OR new.wallet_id IS NOT old.wallet_id
+    OR new.tax_cents IS NOT old.tax_cents
+    OR new.tax_basis_points IS NOT old.tax_basis_points
+    OR new.recorded_at IS NOT old.recorded_at
+    OR new.note IS NOT old.note
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE record SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_item_stamp_insert AFTER INSERT ON plan_item
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_item SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_item_stamp_update AFTER UPDATE ON plan_item
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.title IS NOT old.title
+    OR new.priority IS NOT old.priority
+    OR new.expected_cents IS NOT old.expected_cents
+    OR new.bought IS NOT old.bought
+    OR new.record_id IS NOT old.record_id
+    OR new.category_id IS NOT old.category_id
+    OR new.position IS NOT old.position
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_item SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER duplicate_answer_stamp_insert AFTER INSERT ON duplicate_answer
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE duplicate_answer SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER duplicate_answer_stamp_update AFTER UPDATE ON duplicate_answer
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.record_a IS NOT old.record_a
+    OR new.record_b IS NOT old.record_b
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE duplicate_answer SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER sync_phone_stamp_insert AFTER INSERT ON sync_phone
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE sync_phone SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER sync_phone_stamp_update AFTER UPDATE ON sync_phone
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.name IS NOT old.name
+    OR new.taken_over_by IS NOT old.taken_over_by
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE sync_phone SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;

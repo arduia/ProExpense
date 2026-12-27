@@ -5,47 +5,94 @@
 CREATE TABLE repeat_rule (
     id TEXT NOT NULL PRIMARY KEY,
     source_record_id TEXT,
-    amount_cents INTEGER NOT NULL,
-    currency_code TEXT NOT NULL,
-    category_id TEXT NOT NULL,
+    category_id TEXT NOT NULL REFERENCES category(id),
+    amount_cents INTEGER NOT NULL DEFAULT 0,
+    currency_code TEXT NOT NULL DEFAULT '',
     note TEXT,
-    frequency INTEGER NOT NULL,
-    anchor_day INTEGER NOT NULL,
+    frequency INTEGER NOT NULL DEFAULT 0,
+    anchor_day INTEGER NOT NULL DEFAULT 1,
     anchor_month INTEGER,
-    next_due_epoch_day INTEGER NOT NULL,
+    next_due_epoch_day INTEGER NOT NULL DEFAULT 0,
     is_active INTEGER NOT NULL DEFAULT 1,
-    updated_at INTEGER NOT NULL,
-    dirty INTEGER NOT NULL DEFAULT 1,
-    last_synced_at INTEGER
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
 );
 
-CREATE INDEX repeat_rule_active_due_idx ON repeat_rule(is_active, next_due_epoch_day);
-CREATE INDEX repeat_rule_source_idx ON repeat_rule(source_record_id);
+CREATE INDEX repeat_rule_segment_idx ON repeat_rule(sync_month, changed_by);
+CREATE INDEX repeat_rule_source_record_id_idx ON repeat_rule(source_record_id);
+CREATE INDEX repeat_rule_category_id_idx ON repeat_rule(category_id);
+
+CREATE TRIGGER repeat_rule_stamp_insert AFTER INSERT ON repeat_rule
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE repeat_rule SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER repeat_rule_stamp_update AFTER UPDATE ON repeat_rule
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.source_record_id IS NOT old.source_record_id
+    OR new.category_id IS NOT old.category_id
+    OR new.amount_cents IS NOT old.amount_cents
+    OR new.currency_code IS NOT old.currency_code
+    OR new.note IS NOT old.note
+    OR new.frequency IS NOT old.frequency
+    OR new.anchor_day IS NOT old.anchor_day
+    OR new.anchor_month IS NOT old.anchor_month
+    OR new.next_due_epoch_day IS NOT old.next_due_epoch_day
+    OR new.is_active IS NOT old.is_active
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE repeat_rule SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
 
 upsertRule:
-INSERT OR REPLACE INTO repeat_rule(id, source_record_id, amount_cents, currency_code, category_id, note, frequency, anchor_day, anchor_month, next_due_epoch_day, is_active, updated_at, dirty, last_synced_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL);
+INSERT INTO repeat_rule(id, source_record_id, category_id, amount_cents, currency_code, note, frequency, anchor_day, anchor_month, next_due_epoch_day, is_active)
+VALUES (:id, :source_record_id, :category_id, :amount_cents, :currency_code, :note, :frequency, :anchor_day, :anchor_month, :next_due_epoch_day, :is_active)
+ON CONFLICT(id) DO UPDATE SET
+    source_record_id = excluded.source_record_id,
+    category_id = excluded.category_id,
+    amount_cents = excluded.amount_cents,
+    currency_code = excluded.currency_code,
+    note = excluded.note,
+    frequency = excluded.frequency,
+    anchor_day = excluded.anchor_day,
+    anchor_month = excluded.anchor_month,
+    next_due_epoch_day = excluded.next_due_epoch_day,
+    is_active = excluded.is_active,
+    deleted_at = NULL;
 
 selectActive:
-SELECT * FROM repeat_rule WHERE is_active = 1 ORDER BY next_due_epoch_day, id;
+SELECT * FROM repeat_rule WHERE is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at > 0 ORDER BY next_due_epoch_day, id;
 
 selectAll:
-SELECT * FROM repeat_rule ORDER BY next_due_epoch_day, id;
+SELECT * FROM repeat_rule WHERE repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at > 0 ORDER BY next_due_epoch_day, id;
 
 selectById:
-SELECT * FROM repeat_rule WHERE id = ?;
+SELECT * FROM repeat_rule WHERE id = ? AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at > 0;
 
 selectActiveForRecord:
-SELECT * FROM repeat_rule WHERE source_record_id = ? AND is_active = 1 LIMIT 1;
+SELECT * FROM repeat_rule WHERE source_record_id = ? AND is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at > 0 LIMIT 1;
 
 setNextDue:
-UPDATE repeat_rule SET next_due_epoch_day = ?, updated_at = ?, dirty = 1 WHERE id = ?;
+UPDATE repeat_rule SET next_due_epoch_day = ? WHERE id = ?;
 
 stopRule:
-UPDATE repeat_rule SET is_active = 0, updated_at = ?, dirty = 1 WHERE id = ?;
+UPDATE repeat_rule SET is_active = 0 WHERE id = ?;
 
 stopForRecord:
-UPDATE repeat_rule SET is_active = 0, updated_at = ?, dirty = 1 WHERE source_record_id = ? AND is_active = 1;
+UPDATE repeat_rule SET is_active = 0 WHERE source_record_id = ? AND is_active = 1;
 
-deleteAllRules:
+wipeRules:
 DELETE FROM repeat_rule;

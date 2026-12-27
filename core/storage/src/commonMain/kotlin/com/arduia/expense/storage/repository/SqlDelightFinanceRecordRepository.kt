@@ -13,16 +13,10 @@ import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.RecordId
-import com.arduia.expense.domain.RecordIntegrityVerifier
-import com.arduia.expense.shared.currentEpochMillis
 import com.arduia.expense.storage.catchingResult
-import com.arduia.expense.storage.db.FinanceRecordQueries
-import com.arduia.expense.storage.db.FinanceRecordTombstoneQueries
-import com.arduia.expense.storage.db.RepeatRuleQueries
-import com.arduia.expense.storage.mapping.parseParticipantsJson
+import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.mapping.storedKind
 import com.arduia.expense.storage.mapping.toDomain
-import com.arduia.expense.storage.sync.yearMonthOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -30,12 +24,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class SqlDelightFinanceRecordRepository(
-    private val queries: FinanceRecordQueries,
-    private val tombstoneQueries: FinanceRecordTombstoneQueries,
-    private val integrityVerifier: RecordIntegrityVerifier = RecordIntegrityVerifier(),
+    private val database: ProExpenseDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
-    private val repeatRuleQueries: RepeatRuleQueries? = null,
 ) : FinanceRecordRepository {
+    private val queries get() = database.recordQueries
+
     override suspend fun getAll(): Result<List<FinanceRecord>> =
         withContext(dispatcher) {
             catchingResult { queries.selectAllRecords().executeAsList().map { it.toDomain() } }
@@ -49,7 +42,7 @@ class SqlDelightFinanceRecordRepository(
     override suspend fun upsert(record: FinanceRecord): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.transaction { queries.writeRecord(record, integrityVerifier) }
+                database.transaction { database.writeRecord(record) }
                 Unit
             }
         }
@@ -57,33 +50,13 @@ class SqlDelightFinanceRecordRepository(
     override suspend fun delete(id: RecordId): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                val row = queries.selectRecordById(id.value).executeAsOneOrNull()
-                queries.transaction {
+                database.transaction {
                     queries.deleteRecord(id.value)
-                    queries.releaseItemLinks(id.value)
+                    database.planQueries.releaseItemLinks(id.value)
                     // REQ-PRD-1 D9: a repeat set on this entry stops with it, from every delete path.
-                    repeatRuleQueries?.stopForRecord(currentEpochMillis(), id.value)
-                    // Tombstone instead of a silent hard delete only, so a later Drive pull never
-                    // resurrects this record on another device (US-SYNC-3).
-                    if (row != null) {
-                        tombstoneQueries.insertTombstone(
-                            id = id.value,
-                            year_month = yearMonthOf(row.recorded_at),
-                            deleted_at = currentEpochMillis(),
-                        )
-                    }
+                    database.repeatRuleQueries.stopForRecord(id.value)
                 }
                 Unit
-            }
-        }
-
-    override suspend fun verifyIntegrity(id: RecordId): Result<Boolean> =
-        withContext(dispatcher) {
-            catchingResult {
-                val record =
-                    queries.selectRecordById(id.value).executeAsOneOrNull()?.toDomain()
-                        ?: error("No record with id ${id.value}")
-                integrityVerifier.verify(record)
             }
         }
 
@@ -163,16 +136,7 @@ class SqlDelightFinanceRecordRepository(
     override suspend fun restore(record: FinanceRecord): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.transaction {
-                    val deletedAt = tombstoneQueries.selectDeletedAt(record.id.value).executeAsOneOrNull() ?: 0L
-                    // Later than the deletion even within the same millisecond: sync keeps the newer one.
-                    queries.writeRecord(
-                        record = record,
-                        integrityVerifier = integrityVerifier,
-                        updatedAt = maxOf(currentEpochMillis(), deletedAt + 1),
-                    )
-                    tombstoneQueries.deleteTombstone(record.id.value)
-                }
+                database.transaction { database.writeRecord(record) }
                 Unit
             }
         }
@@ -187,11 +151,9 @@ class SqlDelightFinanceRecordRepository(
                 queries
                     .selectSplitNames()
                     .executeAsList()
-                    .filter { split ->
-                        split.title.contains(text, ignoreCase = true) ||
-                            parseParticipantsJson(split.participants_json)
-                                .any { it.name.contains(text, ignoreCase = true) }
-                    }.map { it.id },
+                    .filter { row -> listOf(row.title, row.person_name).any { it.contains(text, ignoreCase = true) } }
+                    .map { it.id }
+                    .distinct(),
             amount = amountQuery?.takeIf { it.isNotEmpty() }?.let(::escapeLike),
         )
     }

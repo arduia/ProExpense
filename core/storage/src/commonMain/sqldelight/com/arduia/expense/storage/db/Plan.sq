@@ -1,339 +1,505 @@
--- Plans (Event, Trip, Group cost): one limit engine, three flows (TD-PLN-1). Pre-launch schema, edited in place.
+-- Plans (Event, Trip, Group cost): one limit engine, three flows (TD-PLN-1).
 -- plan_type: EVENT=0, TRIP=1, GROUP=2 · status: ACTIVE=0, CLOSED=1 — explicit codes, never Kotlin .ordinal.
 -- Dates are ISO local dates so day grouping does not shift with the time zone. name_key = lower(trim(name)).
+-- plan_rate: the plan's own rate for one unit of another currency, times one million (REQ-PLN-5 R11).
 CREATE TABLE plan (
     id TEXT NOT NULL PRIMARY KEY,
-    name TEXT NOT NULL,
-    name_key TEXT NOT NULL UNIQUE,
-    plan_type INTEGER NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    name_key TEXT NOT NULL DEFAULT '',
+    plan_type INTEGER NOT NULL DEFAULT 0,
     start_date TEXT,
     end_date TEXT,
-    currency_code TEXT NOT NULL,
+    currency_code TEXT NOT NULL DEFAULT '',
     limit_cents INTEGER,
     trip_currency_code TEXT,
     status INTEGER NOT NULL DEFAULT 0,
     is_archived INTEGER NOT NULL DEFAULT 0,
-    created_at INTEGER NOT NULL,
+    description TEXT,
+    created_at INTEGER NOT NULL DEFAULT 0,
     closed_at INTEGER,
-    updated_at INTEGER NOT NULL DEFAULT 0,
-    description TEXT
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
 );
 
-CREATE TABLE plan_item (
-    id TEXT NOT NULL PRIMARY KEY,
-    plan_id TEXT NOT NULL,
-    title TEXT NOT NULL,
-    priority INTEGER NOT NULL DEFAULT 0,
-    expected_cents INTEGER,
-    bought INTEGER NOT NULL DEFAULT 0,
-    linked_record_id TEXT,
-    position INTEGER NOT NULL DEFAULT 0,
-    category_id TEXT
-);
-CREATE INDEX plan_item_plan_idx ON plan_item(plan_id);
+CREATE INDEX plan_segment_idx ON plan(sync_month, changed_by);
+
+CREATE TRIGGER plan_stamp_insert AFTER INSERT ON plan
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_stamp_update AFTER UPDATE ON plan
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.name IS NOT old.name
+    OR new.name_key IS NOT old.name_key
+    OR new.plan_type IS NOT old.plan_type
+    OR new.start_date IS NOT old.start_date
+    OR new.end_date IS NOT old.end_date
+    OR new.currency_code IS NOT old.currency_code
+    OR new.limit_cents IS NOT old.limit_cents
+    OR new.trip_currency_code IS NOT old.trip_currency_code
+    OR new.status IS NOT old.status
+    OR new.is_archived IS NOT old.is_archived
+    OR new.description IS NOT old.description
+    OR new.created_at IS NOT old.created_at
+    OR new.closed_at IS NOT old.closed_at
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
 
 CREATE TABLE plan_person (
-    plan_id TEXT NOT NULL,
-    person_key TEXT NOT NULL,
-    holds_fund INTEGER NOT NULL DEFAULT 0,
-    PRIMARY KEY (plan_id, person_key)
-);
-
-CREATE TABLE plan_fund_entry (
     id TEXT NOT NULL PRIMARY KEY,
-    plan_id TEXT NOT NULL,
-    person_key TEXT NOT NULL,
-    cents INTEGER NOT NULL,
-    settlement_id TEXT,
-    created_at INTEGER NOT NULL
-);
-CREATE INDEX plan_fund_entry_plan_idx ON plan_fund_entry(plan_id);
-
--- REQ-PLN-4 S8: a group expense (a Journal record linked to the plan) paid from the group's fund.
-CREATE TABLE plan_fund_payment (
-    record_id TEXT NOT NULL PRIMARY KEY,
-    plan_id TEXT NOT NULL,
-    created_at INTEGER NOT NULL
-);
-CREATE INDEX plan_fund_payment_plan_idx ON plan_fund_payment(plan_id);
-
-CREATE TABLE trip_category_plan (
-    plan_id TEXT NOT NULL,
-    category_id TEXT NOT NULL,
-    planned_cents INTEGER NOT NULL,
-    PRIMARY KEY (plan_id, category_id)
+    plan_id TEXT NOT NULL REFERENCES plan(id),
+    person_id TEXT NOT NULL REFERENCES person(id),
+    holds_fund INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
 );
 
--- REQ-PLN-5 R11: the plan's own rate for one unit of another currency, times one million.
-CREATE TABLE plan_rate (
-    plan_id TEXT NOT NULL,
-    currency_code TEXT NOT NULL,
-    rate_micros INTEGER NOT NULL,
-    PRIMARY KEY (plan_id, currency_code)
-);
-
--- REQ-SYNC-1: a plan syncs as one bundle, so every change to the plan or to any of its rows moves the
--- plan's stamp; a merge re-stamps explicitly afterwards with the remote time.
-CREATE TRIGGER plan_stamp_insert AFTER INSERT ON plan
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
-    DELETE FROM people_tombstone WHERE kind = 'PLAN' AND id = new.id;
-END;
-
-CREATE TRIGGER plan_stamp_update AFTER UPDATE OF name, name_key, plan_type, start_date, end_date, currency_code, limit_cents, trip_currency_code, status, is_archived, closed_at, description ON plan
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
-END;
-
-CREATE TRIGGER plan_tombstone AFTER DELETE ON plan
-BEGIN
-    INSERT OR REPLACE INTO people_tombstone(kind, id, deleted_at) VALUES ('PLAN', old.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
-END;
-
-CREATE TRIGGER plan_item_stamp_insert AFTER INSERT ON plan_item
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
-END;
-
-CREATE TRIGGER plan_item_stamp_update AFTER UPDATE ON plan_item
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
-END;
-
-CREATE TRIGGER plan_item_stamp_delete AFTER DELETE ON plan_item
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = old.plan_id;
-END;
+CREATE INDEX plan_person_segment_idx ON plan_person(sync_month, changed_by);
+CREATE INDEX plan_person_plan_id_idx ON plan_person(plan_id);
+CREATE INDEX plan_person_person_id_idx ON plan_person(person_id);
 
 CREATE TRIGGER plan_person_stamp_insert AFTER INSERT ON plan_person
+WHEN new.changed_at = 0
 BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_person SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
 END;
 
 CREATE TRIGGER plan_person_stamp_update AFTER UPDATE ON plan_person
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.person_id IS NOT old.person_id
+    OR new.holds_fund IS NOT old.holds_fund
+    OR new.deleted_at IS NOT old.deleted_at
+)
 BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_person SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
 END;
 
-CREATE TRIGGER plan_person_stamp_delete AFTER DELETE ON plan_person
+CREATE TABLE plan_budget (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES plan(id),
+    category_id TEXT NOT NULL REFERENCES category(id),
+    planned_cents INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX plan_budget_segment_idx ON plan_budget(sync_month, changed_by);
+CREATE INDEX plan_budget_plan_id_idx ON plan_budget(plan_id);
+CREATE INDEX plan_budget_category_id_idx ON plan_budget(category_id);
+
+CREATE TRIGGER plan_budget_stamp_insert AFTER INSERT ON plan_budget
+WHEN new.changed_at = 0
 BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = old.plan_id;
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_budget SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
 END;
 
-CREATE TRIGGER plan_fund_entry_stamp_insert AFTER INSERT ON plan_fund_entry
+CREATE TRIGGER plan_budget_stamp_update AFTER UPDATE ON plan_budget
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.category_id IS NOT old.category_id
+    OR new.planned_cents IS NOT old.planned_cents
+    OR new.deleted_at IS NOT old.deleted_at
+)
 BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_budget SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
 END;
 
-CREATE TRIGGER plan_fund_entry_stamp_update AFTER UPDATE ON plan_fund_entry
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
-END;
+CREATE TABLE plan_rate (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES plan(id),
+    currency_code TEXT NOT NULL DEFAULT '',
+    rate_micros INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
 
-CREATE TRIGGER plan_fund_entry_stamp_delete AFTER DELETE ON plan_fund_entry
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = old.plan_id;
-END;
-
-CREATE TRIGGER plan_fund_payment_stamp_insert AFTER INSERT ON plan_fund_payment
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
-END;
-
-CREATE TRIGGER plan_fund_payment_stamp_update AFTER UPDATE ON plan_fund_payment
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
-END;
-
-CREATE TRIGGER plan_fund_payment_stamp_delete AFTER DELETE ON plan_fund_payment
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = old.plan_id;
-END;
-
-CREATE TRIGGER trip_category_plan_stamp_insert AFTER INSERT ON trip_category_plan
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
-END;
-
-CREATE TRIGGER trip_category_plan_stamp_update AFTER UPDATE ON trip_category_plan
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
-END;
-
-CREATE TRIGGER trip_category_plan_stamp_delete AFTER DELETE ON trip_category_plan
-BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = old.plan_id;
-END;
+CREATE INDEX plan_rate_segment_idx ON plan_rate(sync_month, changed_by);
+CREATE INDEX plan_rate_plan_id_idx ON plan_rate(plan_id);
 
 CREATE TRIGGER plan_rate_stamp_insert AFTER INSERT ON plan_rate
+WHEN new.changed_at = 0
 BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_rate SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
 END;
 
 CREATE TRIGGER plan_rate_stamp_update AFTER UPDATE ON plan_rate
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.currency_code IS NOT old.currency_code
+    OR new.rate_micros IS NOT old.rate_micros
+    OR new.deleted_at IS NOT old.deleted_at
+)
 BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_rate SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
 END;
 
-CREATE TRIGGER plan_rate_stamp_delete AFTER DELETE ON plan_rate
+CREATE TABLE plan_item (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES plan(id),
+    title TEXT NOT NULL DEFAULT '',
+    priority INTEGER NOT NULL DEFAULT 0,
+    expected_cents INTEGER,
+    bought INTEGER NOT NULL DEFAULT 0,
+    record_id TEXT REFERENCES record(id),
+    category_id TEXT REFERENCES category(id),
+    position INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX plan_item_segment_idx ON plan_item(sync_month, changed_by);
+CREATE INDEX plan_item_plan_id_idx ON plan_item(plan_id);
+CREATE INDEX plan_item_record_id_idx ON plan_item(record_id);
+CREATE INDEX plan_item_category_id_idx ON plan_item(category_id);
+
+CREATE TRIGGER plan_item_stamp_insert AFTER INSERT ON plan_item
+WHEN new.changed_at = 0
 BEGIN
-    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = old.plan_id;
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_item SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
 END;
 
-insertPlan:
-INSERT INTO plan(id, name, name_key, plan_type, start_date, end_date, currency_code, limit_cents, trip_currency_code, status, is_archived, created_at, closed_at, description)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+CREATE TRIGGER plan_item_stamp_update AFTER UPDATE ON plan_item
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.title IS NOT old.title
+    OR new.priority IS NOT old.priority
+    OR new.expected_cents IS NOT old.expected_cents
+    OR new.bought IS NOT old.bought
+    OR new.record_id IS NOT old.record_id
+    OR new.category_id IS NOT old.category_id
+    OR new.position IS NOT old.position
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_item SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
 
-updatePlan:
-UPDATE plan SET name = ?, name_key = ?, plan_type = ?, start_date = ?, end_date = ?, currency_code = ?, limit_cents = ?, trip_currency_code = ?, status = ?, is_archived = ?, closed_at = ?, description = ? WHERE id = ?;
+CREATE TABLE plan_fund_entry (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES plan(id),
+    person_id TEXT NOT NULL REFERENCES person(id),
+    settlement_id TEXT REFERENCES settlement(id),
+    cents INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX plan_fund_entry_segment_idx ON plan_fund_entry(sync_month, changed_by);
+CREATE INDEX plan_fund_entry_plan_id_idx ON plan_fund_entry(plan_id);
+CREATE INDEX plan_fund_entry_person_id_idx ON plan_fund_entry(person_id);
+CREATE INDEX plan_fund_entry_settlement_id_idx ON plan_fund_entry(settlement_id);
+
+CREATE TRIGGER plan_fund_entry_stamp_insert AFTER INSERT ON plan_fund_entry
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_fund_entry SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER plan_fund_entry_stamp_update AFTER UPDATE ON plan_fund_entry
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.person_id IS NOT old.person_id
+    OR new.settlement_id IS NOT old.settlement_id
+    OR new.cents IS NOT old.cents
+    OR new.created_at IS NOT old.created_at
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE plan_fund_entry SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE VIEW plan_item_row AS
+SELECT
+    i.id, i.plan_id, i.title, i.priority, i.expected_cents, i.bought, r.id AS record_id, c.id AS category_id, i.position
+FROM plan_item i
+JOIN plan p ON p.id = i.plan_id AND p.deleted_at IS NULL AND p.changed_at > 0
+LEFT JOIN record r ON r.id = i.record_id AND r.deleted_at IS NULL AND r.changed_at > 0
+LEFT JOIN category c ON c.id = i.category_id AND c.deleted_at IS NULL AND c.changed_at <> -2
+WHERE i.deleted_at IS NULL AND i.changed_at > 0;
+
+upsertPlan:
+INSERT INTO plan(id, name, name_key, plan_type, start_date, end_date, currency_code, limit_cents, trip_currency_code, status, is_archived, description, created_at, closed_at)
+VALUES (:id, :name, :name_key, :plan_type, :start_date, :end_date, :currency_code, :limit_cents, :trip_currency_code, :status, :is_archived, :description, :created_at, :closed_at)
+ON CONFLICT(id) DO UPDATE SET
+    name = excluded.name,
+    name_key = excluded.name_key,
+    plan_type = excluded.plan_type,
+    start_date = excluded.start_date,
+    end_date = excluded.end_date,
+    currency_code = excluded.currency_code,
+    limit_cents = excluded.limit_cents,
+    trip_currency_code = excluded.trip_currency_code,
+    status = excluded.status,
+    is_archived = excluded.is_archived,
+    description = excluded.description,
+    closed_at = excluded.closed_at,
+    created_at = CASE WHEN plan.changed_at > 0 AND plan.deleted_at IS NULL THEN plan.created_at ELSE excluded.created_at END,
+    deleted_at = NULL;
 
 selectAllPlans:
-SELECT * FROM plan ORDER BY created_at DESC, id;
+SELECT * FROM plan WHERE plan.deleted_at IS NULL AND plan.changed_at > 0 ORDER BY created_at DESC, id;
 
 selectPlanById:
-SELECT * FROM plan WHERE id = ?;
+SELECT * FROM plan WHERE id = ? AND plan.deleted_at IS NULL AND plan.changed_at > 0;
 
 deletePlan:
-DELETE FROM plan WHERE id = ?;
+UPDATE plan SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), name = '', name_key = '', start_date = NULL, end_date = NULL, limit_cents = NULL, trip_currency_code = NULL, description = NULL
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 
-deleteAllPlans:
-DELETE FROM plan;
+-- A row another one points at before it is here: hidden, never sent, replaced by any real version.
+expectPlan:
+INSERT OR IGNORE INTO plan(id, changed_at) VALUES (?, -1);
 
-unlinkRecordsOfPlan:
-UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type IN ('PLAN', 'PLAN_ONLY') AND tag_id = ?;
-
-insertPlanItem:
-INSERT OR REPLACE INTO plan_item(id, plan_id, title, priority, expected_cents, bought, linked_record_id, position, category_id)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+upsertPlanItem:
+INSERT INTO plan_item(id, plan_id, title, priority, expected_cents, bought, record_id, category_id, position)
+VALUES (:id, :plan_id, :title, :priority, :expected_cents, :bought, :record_id, :category_id, :position)
+ON CONFLICT(id) DO UPDATE SET
+    plan_id = excluded.plan_id,
+    title = excluded.title,
+    priority = excluded.priority,
+    expected_cents = excluded.expected_cents,
+    bought = excluded.bought,
+    record_id = excluded.record_id,
+    category_id = excluded.category_id,
+    position = excluded.position,
+    deleted_at = NULL;
 
 selectPlanItemById:
-SELECT * FROM plan_item WHERE id = ?;
+SELECT * FROM plan_item_row WHERE id = ?;
 
 confirmItemBought:
-UPDATE plan_item SET bought = 1, linked_record_id = :recordId WHERE id = :id AND bought = 0;
+UPDATE plan_item SET bought = 1, record_id = :recordId WHERE id = :id AND bought = 0;
 
 selectItemsOfPlan:
-SELECT * FROM plan_item WHERE plan_id = ? ORDER BY position, id;
+SELECT * FROM plan_item_row WHERE plan_id = ? ORDER BY position, id;
 
 selectAllPlanItems:
-SELECT * FROM plan_item ORDER BY plan_id, position, id;
+SELECT * FROM plan_item_row ORDER BY plan_id, position, id;
 
 deletePlanItem:
-DELETE FROM plan_item WHERE id = ?;
+UPDATE plan_item SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), title = '', expected_cents = NULL, record_id = NULL, category_id = NULL
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 
 deleteItemsOfPlan:
-DELETE FROM plan_item WHERE plan_id = ?;
+UPDATE plan_item SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), title = '', expected_cents = NULL, record_id = NULL, category_id = NULL
+WHERE plan_id = ? AND deleted_at IS NULL AND changed_at > 0;
 
-deleteAllPlanItems:
-DELETE FROM plan_item;
+clearItemCategory:
+UPDATE plan_item SET category_id = NULL WHERE category_id = ? AND plan_item.deleted_at IS NULL AND plan_item.changed_at > 0;
 
-insertPlanPerson:
-INSERT OR REPLACE INTO plan_person(plan_id, person_key, holds_fund) VALUES (?, ?, ?);
+-- REQ-PLN-5 R15: an item loses its expense when that expense is deleted or leaves the item's plan.
+releaseItemLinks:
+UPDATE plan_item SET record_id = NULL WHERE record_id = ?;
+
+releaseItemLinksOutsidePlan:
+UPDATE plan_item SET record_id = NULL WHERE record_id = ? AND plan_id <> ?;
+
+-- A link to an expense that has not arrived yet (-1) stays.
+releaseDeadItemLinks:
+UPDATE plan_item SET record_id = NULL
+WHERE record_id IS NOT NULL AND plan_item.deleted_at IS NULL AND plan_item.changed_at > 0 AND NOT EXISTS (
+    SELECT 1 FROM record
+    WHERE record.id = plan_item.record_id
+    AND (record.changed_at = -1 OR (record.deleted_at IS NULL AND record.changed_at > 0 AND record.plan_id = plan_item.plan_id))
+);
+
+upsertPlanPerson:
+INSERT INTO plan_person(id, plan_id, person_id, holds_fund)
+VALUES (:id, :plan_id, :person_id, :holds_fund)
+ON CONFLICT(id) DO UPDATE SET
+    plan_id = excluded.plan_id,
+    person_id = excluded.person_id,
+    holds_fund = excluded.holds_fund,
+    deleted_at = NULL;
 
 selectPeopleOfPlan:
-SELECT * FROM plan_person WHERE plan_id = ? ORDER BY person_key;
+SELECT pp.plan_id, CASE WHEN p.id = 'me' THEN 'me' ELSE p.name_key END AS person_key, MAX(pp.holds_fund) AS holds_fund
+FROM plan_person pp
+JOIN person p ON p.id = pp.person_id
+WHERE pp.plan_id = ? AND pp.deleted_at IS NULL AND pp.changed_at > 0
+GROUP BY pp.plan_id, person_key
+ORDER BY person_key;
 
-selectAllPlanPeople:
-SELECT * FROM plan_person ORDER BY plan_id, person_key;
+selectPlanPersonIds:
+SELECT id FROM plan_person WHERE plan_id = ? AND plan_person.deleted_at IS NULL AND plan_person.changed_at > 0;
 
 deletePlanPerson:
-DELETE FROM plan_person WHERE plan_id = ? AND person_key = ?;
+UPDATE plan_person SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 
 deletePeopleOfPlan:
-DELETE FROM plan_person WHERE plan_id = ?;
+UPDATE plan_person SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)
+WHERE plan_id = ? AND deleted_at IS NULL AND changed_at > 0;
 
-deleteAllPlanPeople:
-DELETE FROM plan_person;
-
-insertFundEntry:
-INSERT OR REPLACE INTO plan_fund_entry(id, plan_id, person_key, cents, settlement_id, created_at) VALUES (?, ?, ?, ?, ?, ?);
+upsertFundEntry:
+INSERT INTO plan_fund_entry(id, plan_id, person_id, settlement_id, cents, created_at)
+VALUES (:id, :plan_id, :person_id, :settlement_id, :cents, :created_at)
+ON CONFLICT(id) DO UPDATE SET
+    plan_id = excluded.plan_id,
+    person_id = excluded.person_id,
+    settlement_id = excluded.settlement_id,
+    cents = excluded.cents,
+    created_at = excluded.created_at,
+    deleted_at = NULL;
 
 selectFundOfPlan:
-SELECT * FROM plan_fund_entry WHERE plan_id = ? ORDER BY created_at, id;
-
-selectAllFundEntries:
-SELECT * FROM plan_fund_entry ORDER BY plan_id, created_at, id;
-
-selectFundEntryById:
-SELECT * FROM plan_fund_entry WHERE id = ?;
+SELECT f.*, CASE WHEN p.id = 'me' THEN 'me' ELSE p.name_key END AS person_key
+FROM plan_fund_entry f
+JOIN person p ON p.id = f.person_id
+WHERE f.plan_id = ? AND f.deleted_at IS NULL AND f.changed_at > 0
+ORDER BY f.created_at, f.id;
 
 deleteFundEntry:
-DELETE FROM plan_fund_entry WHERE id = ?;
+UPDATE plan_fund_entry SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), cents = 0
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 
 deleteFundOfPlan:
-DELETE FROM plan_fund_entry WHERE plan_id = ?;
-
-deleteAllFundEntries:
-DELETE FROM plan_fund_entry;
-
-insertFundPayment:
-INSERT OR REPLACE INTO plan_fund_payment(record_id, plan_id, created_at) VALUES (?, ?, ?);
-
-selectFundPaymentsOfPlan:
-SELECT * FROM plan_fund_payment WHERE plan_id = ? ORDER BY created_at, record_id;
-
-selectAllFundPayments:
-SELECT * FROM plan_fund_payment ORDER BY plan_id, created_at, record_id;
-
-deleteFundPayment:
-DELETE FROM plan_fund_payment WHERE record_id = ?;
-
-deleteFundPaymentsOfPlan:
-DELETE FROM plan_fund_payment WHERE plan_id = ?;
-
-deleteAllFundPayments:
-DELETE FROM plan_fund_payment;
-
-upsertTripCategoryPlan:
-INSERT OR REPLACE INTO trip_category_plan(plan_id, category_id, planned_cents) VALUES (?, ?, ?);
-
-selectTripCategoryPlans:
-SELECT * FROM trip_category_plan WHERE plan_id = ? ORDER BY category_id;
-
-selectAllTripCategoryPlans:
-SELECT * FROM trip_category_plan ORDER BY plan_id, category_id;
-
-deleteTripCategoryPlansOfPlan:
-DELETE FROM trip_category_plan WHERE plan_id = ?;
-
-deleteAllTripCategoryPlans:
-DELETE FROM trip_category_plan;
-
-upsertPlanRate:
-INSERT OR REPLACE INTO plan_rate(plan_id, currency_code, rate_micros) VALUES (?, ?, ?);
-
-selectRatesOfPlan:
-SELECT * FROM plan_rate WHERE plan_id = ? ORDER BY currency_code;
-
-selectAllPlanRates:
-SELECT * FROM plan_rate ORDER BY plan_id, currency_code;
-
-deleteRatesOfPlan:
-DELETE FROM plan_rate WHERE plan_id = ?;
-
-deleteAllPlanRates:
-DELETE FROM plan_rate;
+UPDATE plan_fund_entry SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), cents = 0
+WHERE plan_id = ? AND deleted_at IS NULL AND changed_at > 0;
 
 deleteFundSettlements:
-DELETE FROM settlement WHERE id IN (SELECT settlement_id FROM plan_fund_entry WHERE settlement_id IS NOT NULL);
+UPDATE settlement SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), note = NULL, amount_cents = 0
+WHERE id IN (SELECT plan_fund_entry.settlement_id FROM plan_fund_entry WHERE plan_fund_entry.settlement_id IS NOT NULL) AND deleted_at IS NULL AND changed_at > 0;
 
 clearFundSettlements:
 UPDATE plan_fund_entry SET settlement_id = NULL WHERE settlement_id IS NOT NULL;
 
-releaseDeadItemLinks:
-UPDATE plan_item SET linked_record_id = NULL
-WHERE linked_record_id IS NOT NULL AND NOT EXISTS (
-    SELECT 1 FROM finance_record
-    WHERE finance_record.id = plan_item.linked_record_id
-        AND finance_record.tag_type IN ('PLAN', 'PLAN_ONLY')
-        AND finance_record.tag_id = plan_item.plan_id
-);
+upsertPlanBudget:
+INSERT INTO plan_budget(id, plan_id, category_id, planned_cents)
+VALUES (:id, :plan_id, :category_id, :planned_cents)
+ON CONFLICT(id) DO UPDATE SET
+    plan_id = excluded.plan_id,
+    category_id = excluded.category_id,
+    planned_cents = excluded.planned_cents,
+    deleted_at = NULL;
 
-selectAllPlanPersonKeys:
-SELECT plan_id, person_key FROM plan_person;
+selectBudgetsOfPlan:
+SELECT * FROM plan_budget WHERE plan_id = ? AND plan_budget.deleted_at IS NULL AND plan_budget.changed_at > 0 ORDER BY category_id;
 
-renamePlanPerson:
-UPDATE OR REPLACE plan_person SET person_key = ? WHERE person_key = ?;
+deletePlanBudget:
+UPDATE plan_budget SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), planned_cents = 0
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 
-renameFundPerson:
-UPDATE plan_fund_entry SET person_key = ? WHERE person_key = ?;
+deleteBudgetsOfPlan:
+UPDATE plan_budget SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), planned_cents = 0
+WHERE plan_id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+-- REQ-PLN-5 R20.
+deleteBudgetsOfCategory:
+UPDATE plan_budget SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), planned_cents = 0
+WHERE category_id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+upsertPlanRate:
+INSERT INTO plan_rate(id, plan_id, currency_code, rate_micros)
+VALUES (:id, :plan_id, :currency_code, :rate_micros)
+ON CONFLICT(id) DO UPDATE SET
+    plan_id = excluded.plan_id,
+    currency_code = excluded.currency_code,
+    rate_micros = excluded.rate_micros,
+    deleted_at = NULL;
+
+selectRatesOfPlan:
+SELECT * FROM plan_rate WHERE plan_id = ? AND plan_rate.deleted_at IS NULL AND plan_rate.changed_at > 0 ORDER BY currency_code;
+
+selectAllPlanRates:
+SELECT plan_rate.* FROM plan_rate JOIN plan ON plan.id = plan_rate.plan_id AND plan.deleted_at IS NULL AND plan.changed_at > 0
+WHERE plan_rate.deleted_at IS NULL AND plan_rate.changed_at > 0 ORDER BY plan_rate.plan_id, plan_rate.currency_code;
+
+deleteRatesOfPlan:
+UPDATE plan_rate SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), rate_micros = 0
+WHERE plan_id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+wipePlanItems:
+DELETE FROM plan_item;
+
+wipePlanPeople:
+DELETE FROM plan_person;
+
+wipeFundEntries:
+DELETE FROM plan_fund_entry;
+
+wipePlanBudgets:
+DELETE FROM plan_budget;
+
+wipePlanRates:
+DELETE FROM plan_rate;
+
+wipePlans:
+DELETE FROM plan;
+
+-- Cleared on this phone only: the row stays as an empty target for the links that point at it.
+forgetPlans:
+UPDATE plan SET changed_at = -2, name = '', name_key = '', start_date = NULL, end_date = NULL, limit_cents = NULL, trip_currency_code = NULL, description = NULL, extra = NULL, deleted_at = NULL;

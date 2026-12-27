@@ -3,9 +3,7 @@ package com.arduia.expense.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 // REQ-LOG-2 R5, R6, R10, R11, R15.
 class IncludedTaxTest {
@@ -120,15 +118,5 @@ class IncludedTaxTest {
         assertNull(record(yen(1_500)).keepingTaxOf(record(tax = exact)).tax, "an exact tax belongs to its currency")
         assertNull(record(type = RecordType.INCOME).keepingTaxOf(record(tax = byPercent)).tax)
         assertNull(record().keepingTaxOf(null).tax)
-    }
-
-    @Test
-    fun aRecordWithoutATaxKeepsItsChecksumForm() {
-        val plain = record().canonicalPayload()
-        assertTrue(plain.startsWith("v2\u001F") && plain.endsWith("\u001Fink\u001F-1"))
-        val exact = record(tax = IncludedTax(Amount(4_00))).canonicalPayload()
-        val byPercent = record(tax = IncludedTax(Amount(4_00), percent("8"))).canonicalPayload()
-        assertTrue(exact.startsWith("v3"))
-        assertNotEquals(exact, byPercent)
     }
 }

@@ -165,6 +165,8 @@ private const val SPLIT_STATE = "split"
 fun ExpenseApp(
     features: FeatureUiRegistry = FeatureUiRegistry(),
     modifier: Modifier = Modifier,
+    // The start screen is on already while the database opens; the caller hands it over so it does not start again.
+    splash: @Composable () -> Unit = { SplashScreen() },
     getOnboardingStatus: GetOnboardingStatusUseCase = koinInject(),
     completeOnboarding: CompleteOnboardingUseCase = koinInject(),
     financeRecordRepository: FinanceRecordRepository = koinInject(),
@@ -809,7 +811,7 @@ fun ExpenseApp(
 
     ShellBox(shownCalendarStart, modifier) {
         when (gate) {
-            ShellGate.Splash -> SplashScreen()
+            ShellGate.Splash -> splash()
             ShellGate.Onboarding -> {
                 val draft by profileEditor.state.collectAsState()
                 val found by googleProfile.found.collectAsState()

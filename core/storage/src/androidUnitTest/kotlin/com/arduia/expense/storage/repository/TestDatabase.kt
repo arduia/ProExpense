@@ -2,20 +2,51 @@ package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.arduia.expense.storage.db.ProExpenseDatabase
+import com.arduia.expense.storage.migration.SchemaSeven
 
-/** In-memory, unencrypted database for storage-layer tests — exercises real SQL + mappers. */
+/** In-memory, unencrypted database for storage-layer tests — exercises real SQL, mappers and foreign keys. */
 internal fun inMemoryDatabase(driver: JdbcSqliteDriver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)): ProExpenseDatabase {
     ProExpenseDatabase.Schema.create(driver)
+    driver.execute(null, "PRAGMA foreign_keys = ON", 0)
     return ProExpenseDatabase(driver)
 }
 
-/** Takes a new database back to the tables of version 5, before an expense could carry a tax. */
-internal fun JdbcSqliteDriver.dropTaxColumns() {
-    listOf(
-        "finance_record" to "tax_cents",
-        "finance_record" to "tax_basis_points",
-        "app_meta" to "tax_enabled",
-        "app_meta" to "tax_basis_points",
-        "app_meta" to "tax_category_ids",
-    ).forEach { (table, column) -> execute(null, "ALTER TABLE $table DROP COLUMN $column", 0) }
+/** A database as version [version] of the app left it, without its rows. `schema-6.sql` is version 6 as released. */
+internal fun oldDatabase(version: Int): JdbcSqliteDriver {
+    val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+    val sql = checkNotNull(JdbcSqliteDriver::class.java.classLoader?.getResource("schema-6.sql")).readText()
+    sql.split(Regex(";\\s*\\n(?=CREATE )")).forEach { driver.execute(null, it, 0) }
+    val undo =
+        mapOf(
+            5 to
+                listOf(
+                    "ALTER TABLE finance_record DROP COLUMN tax_cents",
+                    "ALTER TABLE finance_record DROP COLUMN tax_basis_points",
+                    "ALTER TABLE app_meta DROP COLUMN tax_enabled",
+                    "ALTER TABLE app_meta DROP COLUMN tax_basis_points",
+                    "ALTER TABLE app_meta DROP COLUMN tax_category_ids",
+                ),
+            4 to
+                listOf(
+                    "ALTER TABLE app_meta DROP COLUMN week_starts_on",
+                    "ALTER TABLE app_meta DROP COLUMN month_starts_on",
+                ),
+            3 to
+                listOf(
+                    "DROP TRIGGER plan_stamp_update",
+                    "ALTER TABLE plan DROP COLUMN description",
+                    "CREATE TRIGGER plan_stamp_update AFTER UPDATE OF name ON plan BEGIN SELECT 1; END",
+                ),
+            2 to listOf("DROP TABLE profile_picture"),
+            1 to listOf("DROP TABLE recent_search"),
+        )
+    for (target in 5 downTo version) undo.getValue(target).forEach { driver.execute(null, it, 0) }
+    return driver
+}
+
+/** What the app does at its first start after an update. */
+internal fun JdbcSqliteDriver.update(from: Int): ProExpenseDatabase {
+    ProExpenseDatabase.Schema.migrate(this, from.toLong(), ProExpenseDatabase.Schema.version, SchemaSeven).value
+    execute(null, "PRAGMA foreign_keys = ON", 0)
+    return ProExpenseDatabase(this)
 }

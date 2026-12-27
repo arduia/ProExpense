@@ -1,5 +1,6 @@
 package com.arduia.expense.storage.repository
 
+import com.arduia.expense.data.CategoryRepository
 import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendDraft
@@ -34,7 +35,6 @@ import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
-import com.arduia.expense.domain.RepeatRule
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.TaxPercent
 import com.arduia.expense.domain.withUsableTax
@@ -61,6 +61,7 @@ class SqlDelightImportExportRepository(
     private val planRepository: PlanRepository? = null,
     private val planItemRepository: PlanItemRepository? = null,
     private val planGroupRepository: PlanGroupRepository? = null,
+    private val categoryRepository: CategoryRepository? = null,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ImportExportRepository {
     override suspend fun exportAll(format: ExportFormat): Result<String> =
@@ -114,11 +115,12 @@ class SqlDelightImportExportRepository(
                 val aliases = personAliasRepository?.getAll()?.let { unwrap(it) }
                 buildMap {
                     put("expenses.csv", toCsv(records))
+                    categoryRepository?.let { put("categories.csv", CategoryCsv.toCsv(unwrap(it.getAll()))) }
                     put("debts.csv", PeopleCsv.loansToCsv(loans))
                     put("shared_costs.csv", PeopleCsv.sharedCostsToCsv(sharedCosts))
                     settlements?.let { put("settlements.csv", PeopleCsv.settlementsToCsv(it)) }
                     aliases?.let { put("person_aliases.csv", PeopleCsv.aliasesToCsv(it)) }
-                    repeatRules?.let { put("repeat_rules.csv", repeatRulesToCsv(it)) }
+                    repeatRules?.let { put("repeat_rules.csv", RepeatRuleCsv.toCsv(it)) }
                     exportPlans()?.let { putAll(it) }
                     friendRepository?.let { repo ->
                         val friends = unwrap(repo.getAll())
@@ -230,27 +232,15 @@ class SqlDelightImportExportRepository(
         return skipped
     }
 
-    private fun repeatRulesToCsv(rules: List<RepeatRule>): String {
-        val header =
-            "id,source_record_id,amount_cents,currency_code,category_id,note,frequency,anchor_day,anchor_month," +
-                "next_due_epoch_day,active"
-        val rows =
-            rules.map { rule ->
-                listOf(
-                    rule.id.value,
-                    rule.sourceRecordId?.value.orEmpty(),
-                    rule.money.amount.valueInCents,
-                    rule.money.currency.code,
-                    rule.categoryId.value,
-                    escapeQuotes(rule.note.orEmpty()),
-                    rule.frequency.name,
-                    rule.anchorDay,
-                    rule.anchorMonth ?: "",
-                    rule.nextDueEpochDay,
-                    rule.isActive,
-                ).joinToString(",") { "\"$it\"" }
-            }
-        return (listOf(header) + rows).joinToString("\n")
+    private suspend fun importCategoriesAndBills(
+        files: Map<String, String>,
+        tally: (Boolean) -> Unit,
+    ): Int {
+        val categories = CategoryCsv.parse(files["categories.csv"].orEmpty())
+        categories.items.forEach { tally(categoryRepository?.upsert(it) is Result.Success) }
+        val bills = RepeatRuleCsv.parse(files["repeat_rules.csv"].orEmpty())
+        bills.items.forEach { tally(repeatRuleRepository?.upsert(it) is Result.Success) }
+        return categories.skipped + bills.skipped
     }
 
     override suspend fun importPeopleData(files: Map<String, String>): Result<ImportSummary> =
@@ -260,6 +250,7 @@ class SqlDelightImportExportRepository(
                 var skipped = 0
 
                 fun tally(ok: Boolean) = if (ok) imported++ else skipped++
+                skipped += importCategoriesAndBills(files, ::tally)
                 files["debts.csv"]?.let { csv ->
                     PeopleCsv.parseLoans(csv).forEach { tally(loanRepository.upsert(it) is Result.Success) }
                 }
@@ -481,8 +472,6 @@ class SqlDelightImportExportRepository(
             null
         }
     }
-
-    private fun escapeQuotes(str: String): String = str.replace("\"", "\"\"")
 }
 
 internal fun expensesToCsv(

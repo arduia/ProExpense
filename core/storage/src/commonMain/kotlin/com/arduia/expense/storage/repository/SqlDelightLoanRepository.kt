@@ -10,11 +10,12 @@ import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.LoanId
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.storage.catchingResult
-import com.arduia.expense.storage.db.DebtQueries
+import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.mapping.toCode
 import com.arduia.expense.storage.mapping.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
@@ -30,35 +31,26 @@ private const val LOAN_LENT_DEFAULT_CATEGORY_ID = "shopping"
 private const val LOAN_OWED_DEFAULT_CATEGORY_ID = "gift"
 
 class SqlDelightLoanRepository(
-    private val queries: DebtQueries,
+    private val database: ProExpenseDatabase,
     private val financeRecordRepository: FinanceRecordRepository,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : LoanRepository {
+    private val queries get() = database.loanQueries
+
     override suspend fun getAll(): Result<List<Loan>> =
         withContext(dispatcher) {
-            catchingResult { queries.selectAllDebts().executeAsList().map { it.toDomain() } }
+            catchingResult { queries.selectAllLoans().executeAsList().map { it.toDomain() } }
         }
 
     override suspend fun getById(id: LoanId): Result<Loan?> =
         withContext(dispatcher) {
-            catchingResult { queries.selectDebtById(id.value).executeAsOneOrNull()?.toDomain() }
+            catchingResult { queries.selectLoanById(id.value).executeAsOneOrNull()?.toDomain() }
         }
 
     override suspend fun upsert(loan: Loan): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.insertDebt(
-                    id = loan.id.value,
-                    person_name = loan.personName,
-                    amount_cents = loan.money.amount.valueInCents,
-                    currency_code = loan.money.currency.code,
-                    direction = loan.direction.toCode(),
-                    due_epoch_millis = loan.dueEpochMillis,
-                    is_settled = if (loan.isSettled) 1L else 0L,
-                    note = loan.note,
-                    recorded_at = loan.recordedAtEpochMillis,
-                    record_as_transaction = if (loan.recordAsTransaction) 1L else 0L,
-                )
+                database.transaction { database.writeLoan(loan) }
                 if (loan.recordAsTransaction) {
                     financeRecordRepository.upsertKeepingTax(loan.toFinanceRecord())
                 } else {
@@ -73,7 +65,7 @@ class SqlDelightLoanRepository(
     override suspend fun delete(id: LoanId): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.deleteDebt(id.value)
+                queries.deleteLoan(id.value)
                 // No-op if this loan never had record_as_transaction set.
                 financeRecordRepository.delete(RecordId(id.value))
                 Unit
@@ -83,13 +75,18 @@ class SqlDelightLoanRepository(
     override suspend fun findByPersonName(personName: String): Result<List<Loan>> =
         withContext(dispatcher) {
             catchingResult {
-                queries.selectDebtsByPerson(personName).executeAsList().map { it.toDomain() }
+                val key = PersonKey.of(personName)
+                queries
+                    .selectAllLoans()
+                    .executeAsList()
+                    .filter { PersonKey.of(it.person_name) == key }
+                    .map { it.toDomain() }
             }
         }
 
     override fun observeAll(): Flow<List<Loan>> =
         queries
-            .selectAllDebts()
+            .selectAllLoans()
             .asFlow()
             .mapToList(dispatcher)
             .map { rows -> rows.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
@@ -118,4 +115,20 @@ class SqlDelightLoanRepository(
             recordedAtEpochMillis = recordedAtEpochMillis,
             link = RecordLink.ToLoan(id),
         )
+}
+
+/** Call it inside a transaction. */
+internal fun ProExpenseDatabase.writeLoan(loan: Loan) {
+    loanQueries.upsertLoan(
+        id = loan.id.value,
+        person_id = People(this).idOf(loan.personName),
+        amount_cents = loan.money.amount.valueInCents,
+        currency_code = loan.money.currency.code,
+        direction = loan.direction.toCode(),
+        due_at = loan.dueEpochMillis,
+        is_settled = if (loan.isSettled) 1L else 0L,
+        record_as_transaction = if (loan.recordAsTransaction) 1L else 0L,
+        recorded_at = loan.recordedAtEpochMillis,
+        note = loan.note,
+    )
 }

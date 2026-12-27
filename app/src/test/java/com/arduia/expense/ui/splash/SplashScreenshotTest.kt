@@ -81,4 +81,48 @@ class SplashScreenshotTest {
         capture(fontScale = 2f) {
             SplashScreen()
         }
+
+    @Test
+    fun updating() =
+        capture {
+            SplashScreen(status = SplashStatus.Updating)
+        }
+
+    @Test
+    fun updating_dark() =
+        capture(darkTheme = true) {
+            SplashScreen(status = SplashStatus.Updating)
+        }
+
+    @Test
+    fun updateFailed() =
+        capture {
+            SplashScreen(status = SplashStatus.UpdateFailed)
+        }
+
+    @Test
+    fun updateFailed_dark() =
+        capture(darkTheme = true) {
+            SplashScreen(status = SplashStatus.UpdateFailed)
+        }
+
+    @Test
+    @Config(qualifiers = "w844dp-h390dp")
+    fun updateFailed_landscape() =
+        capture {
+            SplashScreen(status = SplashStatus.UpdateFailed)
+        }
+
+    @Test
+    fun updateFailed_font200() =
+        capture(fontScale = 2f) {
+            SplashScreen(status = SplashStatus.UpdateFailed)
+        }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun updating_compact() =
+        capture {
+            SplashScreen(status = SplashStatus.Updating)
+        }
 }

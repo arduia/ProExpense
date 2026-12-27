@@ -9,23 +9,28 @@ import com.arduia.expense.domain.ParticipantId
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.SplitStrategy
-import com.arduia.expense.storage.db.Shared_cost
+import com.arduia.expense.storage.db.Split_row as SplitRow
 
-internal fun Shared_cost.toDomain(): SharedCost {
-    val participants = parseParticipantsJson(participants_json)
-    val splitStrategy = parseStrategyJson(custom_shares_json)
+/** The rows of one split, in the order of its people; a person's share is their participant ID. */
+internal fun List<SplitRow>.toSharedCost(): SharedCost {
+    val split = first()
+    val currency = CurrencyCode(split.currency_code)
+    val shares =
+        mapNotNull { row ->
+            row.share_cents?.let { ParticipantId(row.share_id) to Money(Amount(it), currency) }
+        }.toMap()
     return SharedCost(
-        id = SharedCostId(id),
-        title = title,
-        total = Money(Amount(total_cents), CurrencyCode(currency_code)),
-        participants = participants,
-        splitStrategy = splitStrategy,
-        recordedAtEpochMillis = recorded_at,
-        isArchived = is_archived == 1L,
-        recordAsTransaction = record_as_transaction == 1L,
-        payerId = payer_participant_id?.takeIf { it.isNotBlank() }?.let { ParticipantId(it) },
-        settledParticipantIds = parseIdArrayJson(settled_participant_ids_json).map { ParticipantId(it) }.toSet(),
-        eventId = event_id?.takeIf { it.isNotBlank() }?.let { EventId(it) },
+        id = SharedCostId(split.id),
+        title = split.title,
+        total = Money(Amount(split.total_cents), currency),
+        participants = map { Participant(ParticipantId(it.share_id), it.person_name) },
+        splitStrategy = if (split.is_equal == 1L) SplitStrategy.EqualSplit else SplitStrategy.CustomSplit(shares),
+        recordedAtEpochMillis = split.recorded_at,
+        isArchived = split.is_archived == 1L,
+        recordAsTransaction = split.record_as_transaction == 1L,
+        payerId = firstOrNull { it.is_payer == 1L }?.let { ParticipantId(it.share_id) },
+        settledParticipantIds = filter { it.is_paid == 1L }.map { ParticipantId(it.share_id) }.toSet(),
+        eventId = split.plan_id?.let { EventId(it) },
     )
 }
 
@@ -170,3 +175,8 @@ internal fun SplitStrategy.toStrategyJson(): String? =
             """{"type":"custom","shares":{$sharesJson}}"""
         }
     }
+
+internal fun SplitStrategy.customShares(): Map<ParticipantId, Money> {
+    val custom = this as? SplitStrategy.CustomSplit
+    return custom?.shares.orEmpty()
+}

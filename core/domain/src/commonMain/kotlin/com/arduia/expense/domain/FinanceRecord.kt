@@ -9,11 +9,6 @@ data class FinanceRecord(
     val note: String?,
     val recordedAtEpochMillis: Long,
     val link: RecordLink = RecordLink.None,
-    /**
-     * Tamper/corruption-detection checksum over the record's content. Stamped by the data layer on
-     * write and re-derived on read; `null` for records that predate integrity stamping.
-     */
-    val integrity: RecordChecksum? = null,
     /** Reserved for future multi-wallet support; `null` until wallets exist. No wallet feature yet. */
     val walletId: WalletId? = null,
     /** The tax inside [money], kept for the user's own records; totals never read it (REQ-LOG-2 R13). */

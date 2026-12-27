@@ -5,8 +5,21 @@ import com.arduia.expense.data.FriendDraft
 import com.arduia.expense.data.FriendSaveResult
 import com.arduia.expense.data.PhotoChange
 import com.arduia.expense.data.Result
+import com.arduia.expense.domain.Amount
+import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FriendError
 import com.arduia.expense.domain.FriendField
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
+import com.arduia.expense.domain.LoanId
+import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.Participant
+import com.arduia.expense.domain.ParticipantId
+import com.arduia.expense.domain.Settlement
+import com.arduia.expense.domain.SettlementDirection
+import com.arduia.expense.domain.SharedCost
+import com.arduia.expense.domain.SharedCostId
+import com.arduia.expense.domain.SplitStrategy
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import kotlin.test.assertContentEquals
@@ -25,6 +38,77 @@ class SqlDelightFriendRepositoryTest {
     private fun <T> ok(r: Result<T>): T = (r as Result.Success).data
 
     private suspend fun saved(name: String) = (ok(repo.create(FriendDraft(name))) as FriendSaveResult.Saved).friend
+
+    private fun usd(cents: Long) = Money(Amount(cents), CurrencyCode("USD"))
+
+    private fun loan(
+        id: String,
+        person: String,
+        at: Long,
+    ) = db.transaction {
+        db.writeLoan(Loan(LoanId(id), person, usd(1000), LoanDirection.OWED_TO_ME, recordedAtEpochMillis = at))
+    }
+
+    private fun split(
+        id: String,
+        vararg names: String,
+    ) = db.transaction {
+        val people = names.mapIndexed { i, name -> Participant(ParticipantId("p$i"), name) }
+        db.writeSplit(SharedCost(SharedCostId(id), "Dinner", usd(3000), people, SplitStrategy.EqualSplit, 3))
+    }
+
+    @Test
+    fun somebodyWithALoanWhoIsAddedAsAFriendKeepsTheLoan() =
+        runBlocking {
+            loan("d1", "aiko", 1)
+            val friend = saved("Aiko")
+            assertEquals(1, ok(repo.recordCount(friend.id)))
+            assertEquals(
+                "Aiko",
+                db.loanQueries
+                    .selectLoanById("d1")
+                    .executeAsOne()
+                    .person_name,
+            )
+            assertEquals(
+                listOf(friend.id),
+                db.personQueries
+                    .selectLivePeople()
+                    .executeAsList()
+                    .map { it.id },
+            )
+        }
+
+    // C28: a deleted name can be used again by somebody else.
+    @Test
+    fun aDeletedNameCanBeUsedByAnotherFriend() =
+        runBlocking {
+            val rob = saved("Rob")
+            val bob = saved("Bob")
+            ok(repo.delete(rob.id))
+            ok(repo.update(bob.id, FriendDraft("Rob")))
+            assertEquals(listOf(bob.id to "Rob"), ok(repo.getAll()).map { it.id to it.name })
+        }
+
+    // C29: the same friend added on two phones is one friend with everything from both.
+    @Test
+    fun twoFriendsOfOneNameBecomeOneWithTheirLoansAndDetails() =
+        runBlocking {
+            val here = (ok(repo.create(FriendDraft("Rob", phone = "1"))) as FriendSaveResult.Saved).friend
+            loan("d1", "Rob", 1)
+            db.personQueries.upsertFriend("a-there", "Rob", "rob", 4, null, "rob@b.co", null)
+            db.personQueries.upsertPhoto(here.id, byteArrayOf(7))
+            db.loanQueries.upsertLoan("d2", "a-there", 500, "USD", 0, null, 0, 0, 2, null)
+
+            db.transaction { People(db).joinSameNames() }
+
+            val rob = ok(repo.getAll()).single()
+            assertEquals("a-there", rob.id)
+            assertEquals("1", rob.phone)
+            assertEquals("rob@b.co", rob.email)
+            assertTrue(rob.hasPhoto)
+            assertEquals(2, ok(repo.recordCount(rob.id)))
+        }
 
     @Test
     fun createStoresTrimmedFriendWithInfo() =
@@ -60,28 +144,16 @@ class SqlDelightFriendRepositoryTest {
     fun renameRewritesLoansPaymentsAndSplits() =
         runBlocking {
             val f = saved("Aiko")
-            db.debtQueries.insertDebt("d1", "aiko", 1000, "USD", 0, null, 0, null, 1, 0)
-            db.settlementQueries.insertSettlement("s1", "aiko", 500, "USD", 1, 2, null)
-            db.sharedCostQueries.insertSharedCost(
-                "c1",
-                "Dinner",
-                3000,
-                "USD",
-                1,
-                """[{"id":"p1","name":"Aiko"},{"id":"p2","name":"Me"}]""",
-                null,
-                0,
-                0,
-                null,
-                "[]",
-                null,
-            )
+            loan("d1", "aiko", 1)
+            SqlDelightSettlementRepository(db)
+                .record(Settlement("s1", "aiko", usd(500), SettlementDirection.THEY_PAID_ME, 2))
+            split("c1", "You", "Aiko")
             val r = ok(repo.update(f.id, FriendDraft("Aiko Tanaka")))
             assertIs<FriendSaveResult.Saved>(r)
             assertEquals(
                 "Aiko Tanaka",
-                db.debtQueries
-                    .selectDebtById("d1")
+                db.loanQueries
+                    .selectLoanById("d1")
                     .executeAsOne()
                     .person_name,
             )
@@ -93,12 +165,12 @@ class SqlDelightFriendRepositoryTest {
                     .single()
                     .person_key,
             )
-            assertTrue(
-                db.sharedCostQueries
-                    .selectSharedCostById("c1")
-                    .executeAsOne()
-                    .participants_json
-                    .contains("Aiko Tanaka"),
+            assertEquals(
+                listOf("You", "Aiko Tanaka"),
+                db.splitQueries
+                    .selectSplitById("c1")
+                    .executeAsList()
+                    .map { it.person_name },
             )
             assertEquals(3, ok(repo.recordCount(f.id)))
         }
@@ -108,7 +180,7 @@ class SqlDelightFriendRepositoryTest {
         runBlocking {
             val withLoan = saved("Aiko")
             val free = saved("Ken")
-            db.debtQueries.insertDebt("d1", "Aiko", 1000, "USD", 0, null, 0, null, 1, 0)
+            loan("d1", "Aiko", 1)
             assertEquals(FriendDeleteResult.HasRecords(1), ok(repo.delete(withLoan.id)))
             assertNotNull(ok(repo.getById(withLoan.id)))
             assertEquals(FriendDeleteResult.Deleted, ok(repo.delete(free.id)))
@@ -120,34 +192,21 @@ class SqlDelightFriendRepositoryTest {
         runBlocking {
             val f = (ok(repo.create(FriendDraft("Ken"), photo = byteArrayOf(9))) as FriendSaveResult.Saved).friend
             ok(repo.delete(f.id))
-            assertNull(db.friendQueries.selectPhoto(f.id).executeAsOneOrNull())
+            assertNull(db.personQueries.selectPhoto(f.id).executeAsOneOrNull())
             assertTrue(
-                db.peopleTombstoneQueries
-                    .selectPeopleTombstones()
+                db.syncQueries
+                    .selectDeletedPersons()
                     .executeAsList()
-                    .any { it.kind == "FRIEND" && it.id == f.id },
+                    .any { it.id == f.id },
             )
         }
 
     @Test
     fun linkAllCreatesOneFriendPerPersonWithLatestSpellingAndIsIdempotent() =
         runBlocking {
-            db.debtQueries.insertDebt("d1", "aiko", 1000, "USD", 0, null, 0, null, 1, 0)
-            db.debtQueries.insertDebt("d2", "Aiko  ", 1000, "USD", 0, null, 0, null, 5, 0)
-            db.sharedCostQueries.insertSharedCost(
-                "c1",
-                "Dinner",
-                3000,
-                "USD",
-                3,
-                """[{"id":"p0","name":"You"},{"id":"p1","name":"Ben"},{"id":"p2","name":"AIKO"}]""",
-                null,
-                0,
-                0,
-                null,
-                "[]",
-                null,
-            )
+            loan("d1", "aiko", 1)
+            loan("d2", "Aiko  ", 5)
+            split("c1", "You", "Ben", "Aiko")
             assertEquals(2, ok(repo.linkAll()))
             val names = ok(repo.getAll()).map { it.name }.sorted()
             assertEquals(listOf("Aiko", "Ben"), names)

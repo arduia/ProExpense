@@ -9,11 +9,12 @@ fun ProExpenseStorage.Companion.create(
     context: Context,
     keyManager: DatabaseKeyManager = AndroidDatabaseKeyManager(context.applicationContext),
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    onUpdate: () -> Unit = {},
 ): ProExpenseStorage {
     val appContext = context.applicationContext
     val onboardingPrefs = appContext.getSharedPreferences("onboarding_state", Context.MODE_PRIVATE)
     return ProExpenseStorage.create(
-        driverFactory = DatabaseDriverFactory(appContext),
+        driverFactory = DatabaseDriverFactory(appContext, onUpdate),
         keyManager = keyManager,
         keyValueStore = AndroidPlatformKeyValueStore(onboardingPrefs),
         dispatcher = dispatcher,

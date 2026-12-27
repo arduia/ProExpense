@@ -4,7 +4,6 @@ import com.arduia.expense.domain.HomeShortcut
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordLink
-import com.arduia.expense.domain.canonical
 import com.arduia.expense.storage.repository.SyncFiles
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,10 +13,8 @@ class LoanStoredNamesTest {
     private val link = RecordLink.ToLoan(LoanId("d1"))
 
     @Test
-    fun theLinkKeepsItsStoredTypeAndItsIntegrityText() {
-        assertEquals("DEBT", link.tagType())
+    fun theLinkKeepsItsStoredType() {
         assertEquals(link, toRecordLink("DEBT", "d1"))
-        assertEquals("DEBT:d1", link.canonical())
     }
 
     @Test
