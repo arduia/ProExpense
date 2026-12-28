@@ -209,7 +209,11 @@
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveFlow.kt": {},
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveItems.kt": {},
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveRow.kt": {},
-    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveScreen.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveScreen.kt": {
+      "concerns": [
+        "When one part of the Drive copy is damaged, the card still says \"Your records are in your cloud\" above the amber line. True for this phone's records, since only another phone's part is affected, but the two read oddly together: a product decision."
+      ]
+    },
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveText.kt": {},
     "feature/sync/src/androidMain/res/values-my/strings.xml": {
       "concerns": [
