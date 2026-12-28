@@ -1,7 +1,7 @@
 # REQ-SYNC-3 — Segmented and protected Drive sync
 
 > **Service:** `feature:sync`, `core:storage` · **Screens:** 01 Splash, 13 More → Google Drive, Drive PIN (new), Same expense? (new), Clear Data, 02P first-launch profile, 15 PIN entry (reset), 27 Home (Drive PIN card), 13 More (Cloud sync row and screen, Data security removed) · **Priority:** 🔴 Must
-> **Status:** ✅ Implemented (approved by the requester); R36 ✅ Approved, R37–R39 📝 Proposed, both not built yet · **Technical design:** [TD-SYNC-4](../../technical_designs/sync/TD-SYNC-4.md)
+> **Status:** ✅ Implemented (approved by the requester); R36 ✅ Approved, R37–R40 📝 Proposed, both not built yet · **Technical design:** [TD-SYNC-4](../../technical_designs/sync/TD-SYNC-4.md)
 
 ## Problem statement
 
@@ -78,6 +78,7 @@ Sync shall send and fetch only the parts that changed, lock them before they lea
 | R37 | More shall have one item for the cloud, **Cloud sync**, in Settings directly below Monthly budget, with the Google Drive sign in the gray of the other setting icons and the values the Google Drive row has today. The status card at the top of More and the Data security row go. While only the user can make the records sync, the row shall show a quiet reminder under its name, muted text with only the warning icon in amber: "Cloud drive requires PIN" with a text button **Enter PIN** that opens the Drive PIN entry and comes back to More, or "Cloud drive needs permission" when Google asks for permission again. A tap on the rest of the row opens Cloud sync. Not being connected, being offline, syncing and a sync that repeats by itself shall show no reminder. |
 | R38 | The Google Drive screen shall be called **Cloud sync** and include what Data security held: beside the account whether the cloud is **Online** or **Offline**, and below it the **Online mode** switch, which stops and allows every cloud feature as before. Signed out, the switch is shown below the choice of what to keep. The status is Offline while Online mode is off and while Drive cannot be reached. The Data security screen goes. Where Google's service, account or sign-in is meant, the name Google Drive stays. |
 | R39 | While the PIN is needed, Cloud sync shall offer **Enter Drive PIN** and say "Locked with your Drive PIN" until the PIN is entered, also after a later sync failed for another reason. While Online mode is off the button says that sync is paused. |
+| R40 | While an account is connected and something is kept, the Cloud sync row in More shall have the same **Online mode** switch as the screen, on the right, with the status under the name. The switch acts at once and stays in More; the rest of the row opens Cloud sync. With the switch off the row says "Paused" and shows no reminder; without a connection it says "No connection". Without an account, or with nothing kept, there is no switch: the row says so and opens Cloud sync. |
 
 R11–R13 and C11–C14 are not used.
 
@@ -146,6 +147,8 @@ R11–R13 and C11–C14 are not used.
 | C63 | Online mode turned off on Cloud sync, then on again | Offline and Paused at once, no sync starts, the account stays; then Online and one automatic sync | R38 |
 | C64 | Online mode was turned off in an earlier version; the app is updated | It is still off, and can be turned on in Cloud sync, signed in or not | R38 |
 | C65 | PIN needed, then a sync without a connection | Cloud sync says Offline and "No connection", and still offers **Enter Drive PIN** | R39 |
+| C66 | The switch on the row is turned off and on | Paused at once, More stays open, no sync starts; then one automatic sync. Cloud sync shows the same position, and the other way round | R38, R40 |
+| C67 | The switch is turned off while the PIN is needed, then on | The reminder and **Enter PIN** go with "Paused" and come back; the card on Home follows | R36, R37, R40 |
 
 ## Wording
 
@@ -179,7 +182,7 @@ Thai and Burmese keep the same calm tone and need a native reader.
 
 ## Required verification
 
-- Unit tests for C1–C65 with simulated phones and a stand-in for Drive, plus random runs.
+- Unit tests for C1–C67 with simulated phones and a stand-in for Drive, plus random runs.
 - Migration tests from every earlier database version, with sums compared.
 - Traffic measured on a real Google account for C1 and C2.
 - State matrix with every in-between state; Roborazzi for every designed state in light, dark and at 200% font size; touch targets.
