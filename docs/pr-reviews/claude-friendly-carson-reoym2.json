@@ -247,7 +247,6 @@
     "app/src/test/java/com/arduia/expense/ui/home/HomeCloudSignScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/HomeCloudSignTest.kt": {},
     "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PendingChangesSpeedTest.kt": {},
-    "docs/pr-reviews/claude-friendly-carson-reoym2.json": {},
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/CloudStatusUi.kt": {},
     "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/CloudStatus.kt": {
       "critical": true,
