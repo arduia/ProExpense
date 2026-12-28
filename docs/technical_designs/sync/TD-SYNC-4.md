@@ -340,6 +340,7 @@ R36–R40. Not built yet.
 |---|---|---|---|---|
 | App start | State is read | No card, row without reminder | Card and reminder, or neither | Card for someone who does not need it |
 | Card | Right PIN | PIN page | Home without the card | Card once more, also when the sync after it fails |
+| Card | Online mode off, then on | – | No card; then the card again if the PIN is still needed | The card while Online mode is off |
 | Card | Phone offline, or a sync starts or fails | Card | Card | No card |
 | Card | Close, then another tab and back | Closed | Closed | Card |
 | Closed | App left and opened again | PIN lock | Card | – |
