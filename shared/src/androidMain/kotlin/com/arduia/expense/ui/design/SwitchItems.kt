@@ -13,8 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.shared.R
@@ -44,7 +46,7 @@ fun ProSwitchItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
-        glyph?.let { ItemTile(it) }
+        glyph?.let { ProGlyphTile(it) }
         Column(Modifier.weight(1f)) {
             Text(title, style = ProExpenseTheme.typography.bodySemiBold, color = colors.onSurface)
             Text(subtitle, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
@@ -52,6 +54,41 @@ fun ProSwitchItem(
         }
         // Drawn as chosen while Google opens; greyed out, a switch that is on looks off.
         ProSwitch(checked = checked)
+    }
+}
+
+/** The same row with something to do instead of a switch: a [trailing] action, or the whole row with [onClick]. */
+@Composable
+fun ProActionItem(
+    title: String,
+    subtitle: String,
+    glyph: ProIconGlyph,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    trailing: @Composable () -> Unit = {},
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val colors = ProExpenseTheme.colors
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .then(
+                    if (onClick == null) {
+                        Modifier
+                    } else {
+                        Modifier.proClickable(onClick = onClick, shape = RectangleShape, role = Role.Button)
+                    },
+                ).padding(dimens.space14),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        ProGlyphTile(glyph)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = ProExpenseTheme.typography.bodySemiBold, color = colors.onSurface)
+            Text(subtitle, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
+        }
+        trailing()
     }
 }
 
@@ -65,8 +102,9 @@ fun ProItemDivider() {
     )
 }
 
+/** The tinted square with an icon that starts a row in a card. */
 @Composable
-private fun ItemTile(glyph: ProIconGlyph) {
+fun ProGlyphTile(glyph: ProIconGlyph) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     Box(
@@ -88,6 +126,8 @@ fun ProDriveChoiceCard(
     enabled: Boolean = true,
     profileState: @Composable () -> Unit = {},
     recordsState: @Composable () -> Unit = {},
+    /** One more row under the two. */
+    below: (@Composable () -> Unit)? = null,
 ) {
     ProCard(modifier = modifier.fillMaxWidth(), padding = 0.dp) {
         Column {
@@ -112,6 +152,10 @@ fun ProDriveChoiceCard(
                 modifier = Modifier.testTag("drive-records"),
                 state = recordsState,
             )
+            below?.let {
+                ProItemDivider()
+                it()
+            }
         }
     }
 }
@@ -124,7 +168,11 @@ private fun DriveChoiceCardPreview() {
             Modifier.padding(ProExpenseTheme.dimensions.screenPadding),
             verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space12),
         ) {
-            ProDriveChoiceCard(profile = true, records = true, onProfile = {}, onRecords = {})
+            ProDriveChoiceCard(profile = true, records = true, onProfile = {}, onRecords = {}, below = {
+                ProActionItem("Protected", "Locked with your Google account", ProIconGlyph.Lock) {
+                    ProInlineTextAction(text = "Add PIN", onClick = {})
+                }
+            })
             ProDriveChoiceCard(profile = false, records = true, onProfile = {}, onRecords = {}, enabled = false)
         }
     }

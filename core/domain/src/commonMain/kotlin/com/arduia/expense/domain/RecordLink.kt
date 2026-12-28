@@ -21,15 +21,6 @@ sealed interface RecordLink {
     ) : RecordLink
 }
 
-/** Stable textual form of the link, used in canonical integrity payloads. */
-fun RecordLink.canonical(): String =
-    when (this) {
-        RecordLink.None -> "none"
-        is RecordLink.ToPlan -> if (personal) "PLAN:${planId.value}" else "PLAN_ONLY:${planId.value}"
-        is RecordLink.ToLoan -> "DEBT:${loanId.value}"
-        is RecordLink.ToSharedCost -> "SHARED_COST:${sharedCostId.value}"
-    }
-
 /** Display name for this link, or `null` for [RecordLink.None] or a since-deleted target. */
 fun RecordLink.tagLabel(
     planNames: Map<String, String>,

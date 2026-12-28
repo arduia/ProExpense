@@ -199,7 +199,7 @@
     <string name="more_budget_edit">Изменить бюджет</string>
     <string name="more_budget_not_saved">Не удалось сохранить бюджет. Попробуйте ещё раз.</string>
     <string name="more_tools">ИНСТРУМЕНТЫ</string>
-    <string name="more_privacy_note">Данные хранятся только на этом устройстве, пока вы не используете Google Drive.</string>
+    <string name="more_privacy_note">Данные хранятся только на этом устройстве, пока вы не используете Cloud sync.</string>
     <string name="quick_access_on_home">НА ГЛАВНОМ</string>
     <string name="quick_access_available">ДОСТУПНО</string>
     <string name="quick_access_count">%1$d из %2$d</string>
@@ -235,31 +235,6 @@
     <string name="reminder_month_ready_dates">Отчёт за %1$s готов</string>
     <string name="reminder_month_ready_body">Нажмите, чтобы открыть после разблокировки</string>
     <string name="month_ready_permission_denied">Разрешите уведомления в настройках системы, чтобы узнавать о готовности отчёта за месяц.</string>
-    <string name="more_data_security_row">Безопасность данных</string>
-    <string name="more_data_security_value_offline">Офлайн · %1$s</string>
-    <string name="data_security_title">Безопасность данных</string>
-    <string name="data_security_mode_local">Локально</string>
-    <string name="data_security_mode_hybrid">Гибрид</string>
-    <string name="data_security_mode_drive">Облако Drive</string>
-    <string name="data_security_mode_third_party">Стороннее облако</string>
-    <string name="data_security_mode_local_desc">Всё остаётся на этом устройстве. Ничего никуда не отправляется.</string>
-    <string name="data_security_mode_hybrid_desc">Ваши данные синхронизируются более чем с одним облаком.</string>
-    <string name="data_security_mode_drive_desc">Копия ваших данных синхронизируется с вашим Google Drive.</string>
-    <string name="data_security_mode_third_party_desc">Копия ваших данных синхронизируется со сторонним облаком.</string>
-    <string name="data_security_mode_loading_desc">Проверяем ваши облака…</string>
-    <string name="data_security_status_online">Онлайн</string>
-    <string name="data_security_status_offline">Офлайн</string>
-    <string name="data_security_switch_title">Режим онлайн</string>
-    <string name="data_security_switch_online_sub">Вкл. Подключённые облачные функции могут использовать сеть.</string>
-    <string name="data_security_switch_offline_sub">Выкл. Ничто не покидает это устройство. Подключённые облака приостановлены, но не отключены.</string>
-    <string name="data_security_drive_not_connected">Не подключено</string>
-    <string name="data_security_drive_connected">Подключено как %1$s</string>
-    <string name="data_security_drive_paused">Приостановлено в офлайн-режиме · %1$s</string>
-    <string name="data_security_drive_loading">Проверка…</string>
-    <string name="data_security_drive_line">Google Drive: %1$s</string>
-    <string name="data_security_drive_pointer">Включите «Records» в разделе «Ещё» → Google Drive. Режим зависит от того, что вы там храните.</string>
-    <string name="data_security_banner_loading_title">Безопасность данных</string>
-    <string name="data_security_banner_offline_desc">Офлайн: облачная синхронизация приостановлена</string>
 
     <!-- REQ-HOME-4: Home for each kind of user -->
     <string name="home_card_per_day">%1$s в день</string>
@@ -410,4 +385,6 @@
     <string name="more_tax_kept">Налог в уже сохранённых расходах остаётся, что бы здесь ни менялось.</string>
     <string name="more_tax_usual_body">Предлагается в категориях с налогом. Для любого расхода можно указать другую ставку.</string>
     <string name="more_tax_not_saved">Не удалось сохранить настройку налога. Попробуйте ещё раз.</string>
+    <string name="home_drive_pin_message">Для облачного диска нужен PIN</string>
+    <string name="home_drive_pin_action">Ввести PIN</string>
 </resources>

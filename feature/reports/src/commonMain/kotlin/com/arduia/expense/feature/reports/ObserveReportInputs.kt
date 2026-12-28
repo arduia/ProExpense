@@ -43,7 +43,7 @@ class ObserveReportInputs(
 ) {
     private val settingsRead = MutableStateFlow(0)
 
-    /** The budget and home currency are not observable, so the page asks again when it comes back to the front. */
+    /** The date may be another one when the page comes back to the front. */
     fun refresh() {
         settingsRead.value += 1
     }
@@ -70,7 +70,12 @@ class ObserveReportInputs(
             people,
             plans,
             repositories.repeatRules.observeActive(),
-            settingsRead,
+            combine(
+                settingsRead,
+                repositories.budget.observeMonthlyBudget(),
+                repositories.currency.observeHomeCurrency(),
+                ::Triple,
+            ),
         ) { records, persons, (planList, rates), rules, _ ->
             ReportSources(
                 records = records,

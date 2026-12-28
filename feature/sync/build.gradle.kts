@@ -35,6 +35,7 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.ktor.client.core)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -55,6 +56,8 @@ kotlin {
         androidUnitTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.coroutines.test)
+            // Whole syncs with the real database, as several phones run them.
+            implementation(libs.sqldelight.sqlite.driver)
         }
     }
 }

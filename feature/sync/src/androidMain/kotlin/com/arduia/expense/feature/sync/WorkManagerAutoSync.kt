@@ -12,7 +12,15 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.concurrent.TimeUnit
 
-/** Runs one automatic sync; a failure is recorded by the engine and never notifies (REQ-SYNC-1 R13). */
+/** The application, which may have been started by the system for this work alone, without any screen. */
+interface StartsOnDemand {
+    fun ensureStarted()
+}
+
+/**
+ * Runs one automatic sync; a failure is recorded by the engine and never notifies (REQ-SYNC-1 R13). One that may
+ * pass is tried again, each time after a longer wait (REQ-SYNC-3 R44).
+ */
 class AutoSyncWorker(
     context: Context,
     params: WorkerParameters,
@@ -21,8 +29,8 @@ class AutoSyncWorker(
     private val engine: SyncEngine by inject()
 
     override suspend fun doWork(): Result {
-        engine.sync()
-        return Result.success()
+        (applicationContext as? StartsOnDemand)?.ensureStarted()
+        return if (engine.sync().isWorthARetry(runAttemptCount)) Result.retry() else Result.success()
     }
 }
 

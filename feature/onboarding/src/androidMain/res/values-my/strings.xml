@@ -75,6 +75,9 @@
 <string name="google_all_restored">သင့်အချက်အလက် ပြန်ရပါပြီ</string>
 <string name="google_all_restored_line">Google Drive မှ ပရိုဖိုင်နှင့် မှတ်တမ်းများ</string>
 <string name="google_keep_section">သင့် GOOGLE DRIVE တွင် ထားရန်</string>
-<string name="google_keep_note">Pro Expense သာ သုံးသော သီးသန့်ဖိုင်တွဲတွင် ထားပါသည်။ ထပ်ဆောင်း စကားဝှက် မရှိသဖြင့် Google က ဖွင့်နိုင်ပါသေးသည်။ နောက်မှ “နောက်ထပ်” တွင် ပြောင်းနိုင်ပါသည်။</string>
+<string name="google_keep_note">သင့်ဖုန်းမှ မထွက်မီ သော့ခတ်ပြီး သီးသန့်ဖိုင်တွဲတွင် ထားပါသည်။ Google က ဖွင့်နိုင်ပါသေးသည်။ နောက်မှ “နောက်ထပ်” တွင် ပြောင်းနိုင်ပါသည်။</string>
 <string name="google_profile_section">GOOGLE DRIVE</string>
+<string name="google_profile_pin">သင့်မှတ်တမ်းများအတွက် Drive PIN လိုပါသည်</string>
+<string name="google_profile_pin_enter">PIN ထည့်ရန်</string>
+<string name="google_records_found">သင့်မှတ်တမ်းများကို တွေ့ပါပြီ</string>
 </resources>

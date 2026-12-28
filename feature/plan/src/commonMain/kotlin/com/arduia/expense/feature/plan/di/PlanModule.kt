@@ -29,7 +29,6 @@ val planModule =
             ConfirmItemBought(
                 get<PlanRepository>(),
                 get<PlanItemRepository>(),
-                newRecordId = idFor("rec"),
                 now = ::nowMillis,
             )
         }

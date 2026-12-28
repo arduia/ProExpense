@@ -6,7 +6,7 @@ import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
-import com.arduia.expense.storage.db.Debt_record as LoanRow
+import com.arduia.expense.storage.db.Loan_row as LoanRow
 
 internal fun LoanRow.toDomain(): Loan =
     Loan(
@@ -14,7 +14,7 @@ internal fun LoanRow.toDomain(): Loan =
         personName = person_name,
         money = Money(Amount(amount_cents), CurrencyCode(currency_code)),
         direction = direction.toLoanDirectionFromCode(),
-        dueEpochMillis = due_epoch_millis,
+        dueEpochMillis = due_at,
         isSettled = is_settled != 0L,
         note = note,
         recordedAtEpochMillis = recorded_at,

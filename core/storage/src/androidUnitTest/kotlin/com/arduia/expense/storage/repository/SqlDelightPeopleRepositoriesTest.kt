@@ -22,21 +22,13 @@ class SqlDelightPeopleRepositoriesTest {
     private val usd = CurrencyCode("USD")
 
     private fun records(db: com.arduia.expense.storage.db.ProExpenseDatabase) =
-        SqlDelightFinanceRecordRepository(
-            queries = db.financeRecordQueries,
-            tombstoneQueries = db.financeRecordTombstoneQueries,
-            integrityVerifier =
-                com.arduia.expense.domain
-                    .RecordIntegrityVerifier(),
-            dispatcher = UnconfinedTestDispatcher(),
-            repeatRuleQueries = db.repeatRuleQueries,
-        )
+        SqlDelightFinanceRecordRepository(db, UnconfinedTestDispatcher())
 
     @Test
     fun `a split keeps its payer settled participants and event across a round trip`() =
         runTest {
             val db = inMemoryDatabase()
-            val repo = SqlDelightSharedCostRepository(db.sharedCostQueries, records(db), UnconfinedTestDispatcher(testScheduler))
+            val repo = SqlDelightSharedCostRepository(db, records(db), UnconfinedTestDispatcher(testScheduler))
             val me = Participant(ParticipantId("me"), "You")
             val aiko = Participant(ParticipantId("a"), "Aiko")
             val created =
@@ -54,8 +46,8 @@ class SqlDelightPeopleRepositoriesTest {
                     ) as Result.Success
                 ).data
             val read = (repo.getById(created.id) as Result.Success).data!!
-            assertEquals(aiko.id, read.payerId)
-            assertEquals(setOf(me.id), read.settledParticipantIds)
+            assertEquals(read.participants[1].id, read.payerId)
+            assertEquals(setOf(read.participants[0].id), read.settledParticipantIds)
             assertEquals(EventId("bali"), read.eventId)
         }
 
@@ -63,7 +55,7 @@ class SqlDelightPeopleRepositoriesTest {
     fun `a split without people fields reads back as paid by the user with nothing settled`() =
         runTest {
             val db = inMemoryDatabase()
-            val repo = SqlDelightSharedCostRepository(db.sharedCostQueries, records(db), UnconfinedTestDispatcher(testScheduler))
+            val repo = SqlDelightSharedCostRepository(db, records(db), UnconfinedTestDispatcher(testScheduler))
             val input =
                 SharedCostInput(
                     "Dinner",
@@ -81,7 +73,7 @@ class SqlDelightPeopleRepositoriesTest {
     fun `settlements round trip in date order with their direction`() =
         runTest {
             val db = inMemoryDatabase()
-            val repo = SqlDelightSettlementRepository(db.settlementQueries, UnconfinedTestDispatcher(testScheduler))
+            val repo = SqlDelightSettlementRepository(db, UnconfinedTestDispatcher(testScheduler))
             repo.record(Settlement("b", "aiko", Money(Amount(500), usd), SettlementDirection.I_PAID_THEM, 20, "cash"))
             repo.record(Settlement("a", "aiko", Money(Amount(700), usd), SettlementDirection.THEY_PAID_ME, 10))
             val all = (repo.getAll() as Result.Success).data
@@ -94,7 +86,7 @@ class SqlDelightPeopleRepositoriesTest {
     fun `an alias answer is stored once per pair whichever order it arrives in`() =
         runTest {
             val db = inMemoryDatabase()
-            val repo = SqlDelightPersonAliasRepository(db.personAliasQueries, UnconfinedTestDispatcher(testScheduler))
+            val repo = SqlDelightPersonAliasRepository(db, UnconfinedTestDispatcher(testScheduler))
             repo.answer(PersonAlias("dewi a.", "dewi", true))
             repo.answer(PersonAlias("dewi", "dewi a.", false))
             val all = (repo.getAll() as Result.Success).data
@@ -116,15 +108,11 @@ class PeopleDataRoundTripTest {
     > {
         val d = kotlinx.coroutines.Dispatchers.Unconfined
         val records =
-            SqlDelightFinanceRecordRepository(
-                queries = db.financeRecordQueries,
-                tombstoneQueries = db.financeRecordTombstoneQueries,
-                dispatcher = d,
-            )
-        val loans = SqlDelightLoanRepository(db.debtQueries, records, d)
-        val splits = SqlDelightSharedCostRepository(db.sharedCostQueries, records, d)
-        val settlements = SqlDelightSettlementRepository(db.settlementQueries, d)
-        val aliases = SqlDelightPersonAliasRepository(db.personAliasQueries, d)
+            SqlDelightFinanceRecordRepository(db, d)
+        val loans = SqlDelightLoanRepository(db, records, d)
+        val splits = SqlDelightSharedCostRepository(db, records, d)
+        val settlements = SqlDelightSettlementRepository(db, d)
+        val aliases = SqlDelightPersonAliasRepository(db, d)
         val io =
             SqlDelightImportExportRepository(
                 records,
@@ -165,8 +153,8 @@ class PeopleDataRoundTripTest {
 
             assertEquals(0, summary.skippedCount)
             val back = (splits2.getAll() as Result.Success).data.single()
-            assertEquals(aiko.id, back.payerId)
-            assertEquals(setOf(me.id), back.settledParticipantIds)
+            assertEquals(back.participants[1].id, back.payerId)
+            assertEquals(setOf(back.participants[0].id), back.settledParticipantIds)
             assertEquals(EventId("bali"), back.eventId)
             assertEquals("Aiko, \"A\"", back.participants[1].name)
             assertEquals("cash", (rest2.first.getAll() as Result.Success).data.single().note)

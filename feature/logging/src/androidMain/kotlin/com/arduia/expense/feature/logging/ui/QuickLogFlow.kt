@@ -3,6 +3,7 @@ package com.arduia.expense.feature.logging.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,6 +49,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -63,6 +66,8 @@ private val currencyOptions =
         com.arduia.expense.ui.design
             .CurrencyOption(it.code, it.name)
     }
+
+private const val LONG_SAVE_MILLIS = 300L
 
 @Composable
 fun QuickLogFlow(
@@ -87,6 +92,8 @@ fun QuickLogFlow(
     // (unlike success, which dismisses immediately), so this is the one outcome this composable can
     // reliably surface itself; a count, so a second failure shows again.
     failedSaves: Int = 0,
+    // Saving waits while the database is still being updated (REQ-SYNC-3 R35).
+    isSaving: Boolean = false,
     // A pre-selected event/loan link (e.g. "Add expense" from an Event card) resolved from a
     // live, asynchronously-loaded tag catalog. It is often still null on first composition —
     // baking it only into `startState` would silently drop it, since `state` below is captured
@@ -170,13 +177,19 @@ fun QuickLogFlow(
             customCategories
         }
 
+    var isLongSave by remember { mutableStateOf(false) }
+    LaunchedEffect(isSaving) {
+        if (isSaving) delay(LONG_SAVE_MILLIS)
+        isLongSave = isSaving
+    }
+
     val currentStep = QuickLogStep.valueOf(step)
     BackHandler {
         if (currentStep == QuickLogStep.Details) step = QuickLogStep.Amount.name else onDismiss()
     }
 
     // Persist the in-progress entry as a resumable draft so it survives process death or an
-    // accidental close — cleared only on an explicit save or discard, never on backing out.
+    // accidental close — cleared only on a discard or, by the caller, once it is stored; never on backing out.
     LaunchedEffect(state, currentStep) {
         if (persistDraft && currentStep != QuickLogStep.DraftPrompt) {
             ExpenseDraftPrefs.save(context, state)
@@ -262,10 +275,10 @@ fun QuickLogFlow(
                                 // Quick-commit needs a rate and a tax that fits; both are corrected on Details.
                                 step = QuickLogStep.Details.name
                             } else {
-                                ExpenseDraftPrefs.clear(context)
                                 onSaved(state)
                             }
                         },
+                        isSaving = isLongSave,
                         onNext = {
                             if (AmountInput.canProceed(state.rawAmount)) {
                                 step = QuickLogStep.Details.name
@@ -310,10 +323,8 @@ fun QuickLogFlow(
                                 )
                         },
                         onIncludeInListChange = { state = state.copy(includeInExpenseList = it) },
-                        onSave = {
-                            ExpenseDraftPrefs.clear(context)
-                            onSaved(state)
-                        },
+                        onSave = { onSaved(state) },
+                        isSaving = isLongSave,
                         tagEvents = tagEvents,
                         tagLoans = tagLoans,
                         showTagField = tagEvents.isNotEmpty() || tagLoans.isNotEmpty(),
@@ -336,6 +347,8 @@ fun QuickLogFlow(
             }
         }
 
+        // What is being saved must not change under the user's hands; system back still leaves.
+        if (isLongSave) Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures {} })
         ProToastHost(toast = toast, onDismiss = { toast = null })
 
         DateTimePickerScreen(

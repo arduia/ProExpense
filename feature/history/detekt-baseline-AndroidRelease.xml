@@ -59,7 +59,8 @@
     <ID>FunctionNaming:JournalListScreen.kt$@Preview( name = "Journal — week from Sunday, month from day 15", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun JournalListFromDay15Preview()</ID>
     <ID>FunctionNaming:JournalRepeats.kt$@Composable internal fun JournalRepeatsSheetContent( repeat: JournalRepeatUi, onSelect: (RepeatFrequency?) -&gt; Unit, onStop: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:JournalRepeats.kt$@Preview(name = "Repeats sheet — monthly", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun JournalRepeatsSheetPreview()</ID>
-    <ID>FunctionNaming:JournalRows.kt$@Composable internal fun JournalProgress(size: Dp = ProExpenseTheme.dimensions.iconInline)</ID>
+    <ID>FunctionNaming:JournalRows.kt$@Composable internal fun JournalLoading()</ID>
+    <ID>FunctionNaming:JournalRows.kt$@Composable internal fun JournalProgress()</ID>
     <ID>FunctionNaming:JournalRows.kt$@Composable internal fun LoadMoreNearEnd( listState: LazyListState, onLoadMore: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:JournalRows.kt$@Composable private fun JournalRow( row: ProTransactionRowModel, shape: Shape, showDivider: Boolean, actions: JournalRowActions, swipeGroup: ProSwipeGroupState, matchesIn: ((String) -&gt; List&lt;IntRange&gt;)?, )</ID>
     <ID>FunctionNaming:JournalRows.kt$@Preview(name = "Journal rows — every kind", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun JournalRowsPreview()</ID>

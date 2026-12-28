@@ -10,6 +10,7 @@ import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
+import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.shared.CurrencyCatalog
@@ -32,6 +33,7 @@ data class SaveExpenseInput(
     val includeInExpenseList: Boolean = true,
     /** The tax entered; a percent is worked out again from the amount that is saved (REQ-LOG-2 R11). */
     val tax: IncludedTax? = null,
+    val recordId: RecordId? = null,
 )
 
 sealed class SaveExpenseOutcome {
@@ -109,6 +111,7 @@ class LogExpenseUseCase(
                 recordedAtEpochMillis = input.recordedAtEpochMillis,
                 link = input.toLink(),
                 tax = input.tax.takeIf { input.type == RecordType.EXPENSE }?.fitTo(money),
+                id = input.recordId,
             )
         return when (val result = loggingRepository.createRecord(recordInput)) {
             is Result.Success -> SaveExpenseOutcome.Saved(result.data)

@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.importexport
 
 import com.arduia.expense.data.ClearDataRepository
+import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.ImportExportRepository
 import com.arduia.expense.data.ImportSummary
@@ -55,8 +56,10 @@ object ClearDataOptionId {
 
 class ClearSelectedDataUseCase(
     private val repository: ClearDataRepository,
+    private val cloud: CloudRecords,
 ) {
     suspend operator fun invoke(selectedIds: Set<String>): Result<Unit> {
+        if (selectedIds.isNotEmpty() && cloud.isOn()) cloud.turnOff()
         if (ClearDataOptionId.EVERYTHING in selectedIds) {
             return repository.clearAll()
         }

@@ -22,6 +22,8 @@ data class ProColors(
     val navy: Color,
     // Full-bleed brand background (splash): navy in light, app paper in dark.
     val brandBackground: Color,
+    /** Text on [brandBackground]; the same in both themes. */
+    val onBrand: Color,
     val primary: Color,
     val primaryDeep: Color,
     val primarySoft: Color,
@@ -39,6 +41,8 @@ data class ProColors(
     val onSurfaceMuted: Color,
     val paper: Color,
     val paperAlt: Color,
+    /** A block set into a card; unlike [paperAlt] it shows on [surface] in both themes. */
+    val surfaceInset: Color,
     val keypadKeyPressed: Color,
     val success: Color,
     val successSoft: Color,
@@ -134,6 +138,7 @@ val ProLightColors =
     ProColors(
         navy = Color(0xFF01579B),
         brandBackground = Color(0xFF01579B),
+        onBrand = Color(0xFFFFFFFF),
         primary = Color(0xFF0277BD),
         primaryDeep = Color(0xFF0288D1),
         primarySoft = Color(0xFF4FC3F7),
@@ -149,6 +154,7 @@ val ProLightColors =
         onSurfaceMuted = Color(0xFF616161),
         paper = Color(0xFFF5F5F5),
         paperAlt = Color(0xFFEEEEEE),
+        surfaceInset = Color(0xFFEEEEEE),
         keypadKeyPressed = Color(0xFFEEEEEE),
         success = Color(0xFF2E7D32),
         successSoft = Color(0xFF81C784),
@@ -221,6 +227,7 @@ val ProDarkColors =
     ProColors(
         navy = Color(0xFF081726),
         brandBackground = Color(0xFF0D1622),
+        onBrand = Color(0xFFFFFFFF),
         primary = Color(0xFF0277BD),
         primaryDeep = Color(0xFF0D4368),
         primarySoft = Color(0xFF4FC3F7),
@@ -236,6 +243,7 @@ val ProDarkColors =
         onSurfaceMuted = Color(0xFF8A97A7),
         paper = Color(0xFF0D1622),
         paperAlt = Color(0xFF18232F),
+        surfaceInset = Color(0xFF223140),
         keypadKeyPressed = Color(0xFF223140),
         success = Color(0xFF5CC86A),
         successSoft = Color(0xFF5CC86A),

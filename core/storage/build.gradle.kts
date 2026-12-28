@@ -10,6 +10,8 @@ sqldelight {
     databases {
         create("ProExpenseDatabase") {
             packageName.set("com.arduia.expense.storage.db")
+            // ON CONFLICT DO UPDATE: replacing a row would drop what points at it (Android 7 has it through SQLCipher).
+            dialect(libs.sqldelight.dialect)
         }
     }
 }
@@ -32,6 +34,7 @@ kotlin {
             implementation(libs.coroutines.core)
             implementation(libs.sqldelight.coroutines)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.kotlinx.serialization.json)
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)
         }

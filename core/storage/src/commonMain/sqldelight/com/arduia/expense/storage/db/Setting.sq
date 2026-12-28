@@ -1,0 +1,51 @@
+-- The settings that are the same on every phone (REQ-SYNC-3 R41), as they are kept in Drive. The app itself reads and
+-- writes app_meta; SharedSettings.kt keeps both the same. A setting nobody changed has no row.
+CREATE TABLE setting (
+    id TEXT NOT NULL PRIMARY KEY,
+    value TEXT,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX setting_segment_idx ON setting(sync_month, changed_by);
+
+CREATE TRIGGER setting_stamp_insert AFTER INSERT ON setting
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE setting SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER setting_stamp_update AFTER UPDATE ON setting
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.value IS NOT old.value
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE setting SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+selectSettings:
+SELECT id, value FROM setting WHERE deleted_at IS NULL AND changed_at > 0;
+
+upsertSetting:
+INSERT INTO setting(id, value) VALUES (:id, :value)
+ON CONFLICT(id) DO UPDATE SET value = excluded.value, deleted_at = NULL;
+
+-- Without a mark: what the other phones have stays, and comes back from there.
+forgetSetting:
+DELETE FROM setting WHERE id = ?;
+
+-- Change time 1 loses to any version of another phone.
+offerSetting:
+INSERT OR IGNORE INTO setting(id, value, changed_at) VALUES (?, ?, 1);

@@ -27,15 +27,11 @@ private val usd = CurrencyCode("USD")
 private class Phone {
     val db: ProExpenseDatabase = inMemoryDatabase()
     val records =
-        SqlDelightFinanceRecordRepository(
-            queries = db.financeRecordQueries,
-            tombstoneQueries = db.financeRecordTombstoneQueries,
-            dispatcher = Dispatchers.Unconfined,
-        )
-    val loans = SqlDelightLoanRepository(db.debtQueries, records, Dispatchers.Unconfined)
-    val shared = SqlDelightSharedCostRepository(db.sharedCostQueries, records, Dispatchers.Unconfined)
-    val settlements = SqlDelightSettlementRepository(db.settlementQueries, Dispatchers.Unconfined)
-    val aliases = SqlDelightPersonAliasRepository(db.personAliasQueries, Dispatchers.Unconfined)
+        SqlDelightFinanceRecordRepository(db, Dispatchers.Unconfined)
+    val loans = SqlDelightLoanRepository(db, records, Dispatchers.Unconfined)
+    val shared = SqlDelightSharedCostRepository(db, records, Dispatchers.Unconfined)
+    val settlements = SqlDelightSettlementRepository(db, Dispatchers.Unconfined)
+    val aliases = SqlDelightPersonAliasRepository(db, Dispatchers.Unconfined)
     val sync = SqlDelightSyncDataRepository(db, records, loans, shared, settlements, aliases, Dispatchers.Unconfined)
 
     /** One sync against a fake Drive: pull and merge, then upload the phone's whole file set. */
@@ -275,13 +271,13 @@ class SqlDelightSyncDataRepositoryTest {
             val a = Phone()
             a.loans.upsert(loan("d1"))
             a.loans.delete(LoanId("d1"))
-            a.db.peopleTombstoneQueries.deleteAllPeopleTombstones()
+            SqlDelightClearDataRepository(a.db, Dispatchers.Unconfined).clearLoans()
 
-            assertTrue(
-                a.db.peopleTombstoneQueries
-                    .selectPeopleTombstones()
-                    .executeAsList()
-                    .isEmpty(),
+            assertEquals(
+                emptyList(),
+                a.db.syncQueries
+                    .selectDeletedLoans()
+                    .executeAsList(),
             )
         }
 

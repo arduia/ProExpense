@@ -13,18 +13,14 @@ import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.SyncDataRepository
 import com.arduia.expense.domain.FRIEND_AVATAR_COUNT
 import com.arduia.expense.domain.FinanceRecord
-import com.arduia.expense.domain.ItemPriority
+import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
-import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.RecordId
+import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.storage.catchingResult
 import com.arduia.expense.storage.db.ProExpenseDatabase
-import com.arduia.expense.storage.mapping.toCode
-import com.arduia.expense.storage.mapping.toIdArrayJson
-import com.arduia.expense.storage.mapping.toParticipantsJson
-import com.arduia.expense.storage.mapping.toStrategyJson
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -45,10 +41,9 @@ class SqlDelightSyncDataRepository(
     private val sync get() = database.syncQueries
     private val friendRepository = SqlDelightFriendRepository(database, dispatcher)
 
-    private val planRepository = SqlDelightPlanRepository(database.planQueries, dispatcher)
-    private val planItemRepository =
-        SqlDelightPlanItemRepository(database.planQueries, database.financeRecordQueries, dispatcher)
-    private val planGroupRepository = SqlDelightPlanGroupRepository(database.planQueries, dispatcher)
+    private val planRepository = SqlDelightPlanRepository(database, dispatcher)
+    private val planItemRepository = SqlDelightPlanItemRepository(database, dispatcher)
+    private val planGroupRepository = SqlDelightPlanGroupRepository(database, dispatcher)
 
     private suspend fun FriendRepository.getAllNow() = unwrap(getAll())
 
@@ -87,7 +82,7 @@ class SqlDelightSyncDataRepository(
         }
 
     private suspend fun localTables(): Map<String, SyncTable> {
-        val stamps = Stamps(sync)
+        val stamps = Stamps(database)
         val expenses = unwrap(financeRecords.getAll())
         val text =
             mapOf(
@@ -103,14 +98,24 @@ class SqlDelightSyncDataRepository(
     }
 
     private fun localDeletions(): List<SyncDeletion> =
-        sync
-            .selectExpenseTombstones()
-            .executeAsList()
-            .map { SyncDeletion(SyncFiles.KIND_EXPENSE, it.id, it.deleted_at) } +
-            database.peopleTombstoneQueries
-                .selectPeopleTombstones()
-                .executeAsList()
-                .map { SyncDeletion(it.kind, it.id, it.deleted_at) }
+        with(sync) {
+            selectDeletedRecords().executeAsList().map { deletion(SyncFiles.KIND_EXPENSE, it.id, it.deleted_at) } +
+                selectDeletedLoans().executeAsList().map { deletion(SyncFiles.KIND_LOAN, it.id, it.deleted_at) } +
+                selectDeletedSplits().executeAsList().map {
+                    deletion(SyncFiles.KIND_SHARED_COST, it.id, it.deleted_at)
+                } +
+                selectDeletedPersons().executeAsList().map { deletion(SyncFiles.KIND_FRIEND, it.id, it.deleted_at) } +
+                selectDeletedPlans().executeAsList().map { deletion(SyncFiles.KIND_PLAN, it.id, it.deleted_at) } +
+                selectDeletedSettlements().executeAsList().map {
+                    deletion(SyncFiles.KIND_SETTLEMENT, it.id, it.deleted_at)
+                }
+        }
+
+    private fun deletion(
+        kind: String,
+        id: String,
+        at: Long?,
+    ) = SyncDeletion(kind, id, at ?: 0L)
 
     private fun deletionsFile() = SyncFiles.DELETIONS to SyncDeletion.render(localDeletions())
 
@@ -132,15 +137,13 @@ class SqlDelightSyncDataRepository(
             SyncFiles.SETTLEMENTS ->
                 PeopleCsv.parseSettlements(text).forEach {
                     settlements.record(it)
-                    sync.setSettlementStamp(stamps.getValue(it.id), it.id)
+                    sync.stampSettlement(version(stamps.getValue(it.id)), it.id)
                 }
             SyncFiles.FRIENDS -> FriendCsv.parse(text).forEach { putFriend(it, stamps[it.id] ?: 0L) }
             SyncFiles.PLANS -> PlanSyncCsv.parse(text).forEach { putPlan(it, stamps[it.plan.id.value] ?: 0L) }
             SyncFiles.ALIASES ->
                 PeopleCsv.parseAliases(text).forEach {
                     aliases.answer(it)
-                    val stamp = stamps[PeopleCsv.aliasId(it.keyA, it.keyB)] ?: 0L
-                    sync.setAliasStamp(stamp, it.keyA, it.keyB)
                 }
         }
     }
@@ -152,10 +155,10 @@ class SqlDelightSyncDataRepository(
         stamp: Long,
         namesTax: Boolean,
     ) {
-        val sameVersion = sync.selectExpenseStamp(remote.id.value).executeAsOneOrNull() == stamp
+        val sameVersion = sync.selectExpenseStamp(remote.id.value).executeAsOneOrNull() == version(stamp)
         val keepsLocal = remote.tax == null && (!namesTax || sameVersion)
         if (keepsLocal) financeRecords.upsertKeepingTax(remote) else financeRecords.upsert(remote)
-        sync.setExpenseStamp(stamp, remote.id.value)
+        sync.stampRecord(version(stamp), remote.id.value)
     }
 
     private suspend fun localPlanBundles(): List<PlanBundle> =
@@ -183,8 +186,7 @@ class SqlDelightSyncDataRepository(
         return if (keepsLocal) local else remote
     }
 
-    // The remote bundle replaces the local plan as a whole; a name another local plan already uses is
-    // made unique, because plan names are unique per phone.
+    // The remote bundle replaces the local plan as a whole. Its name is made unique, as names are on one phone.
     private fun putPlan(
         bundle: PlanBundle,
         stamp: Long,
@@ -192,164 +194,92 @@ class SqlDelightSyncDataRepository(
         val q = database.planQueries
         val plan = bundle.plan
         val id = plan.id.value
-        val name = uniquePlanName(plan)
-        q.transaction {
+        val at = version(stamp)
+        database.transaction {
             val existing = q.selectPlanById(id).executeAsOneOrNull()
-            val sameVersion = existing?.updated_at == stamp
-            val description = mergedDescription(bundle, existing?.description, sameVersion)
-            if (existing == null) {
-                q.insertPlan(
-                    id,
-                    name,
-                    name.lowercase(),
-                    plan.type.code(),
-                    plan.startDate,
-                    plan.endDate,
-                    plan.currency.code,
-                    plan.limitCents,
-                    plan.tripCurrency?.code,
-                    plan.statusCode(),
-                    if (plan.archived) 1L else 0L,
-                    plan.createdAtEpochMillis,
-                    plan.closedAtEpochMillis,
-                    description,
-                )
-            } else {
-                q.updatePlan(
-                    name,
-                    name.lowercase(),
-                    plan.type.code(),
-                    plan.startDate,
-                    plan.endDate,
-                    plan.currency.code,
-                    plan.limitCents,
-                    plan.tripCurrency?.code,
-                    plan.statusCode(),
-                    if (plan.archived) 1L else 0L,
-                    plan.closedAtEpochMillis,
-                    description,
-                    id,
-                )
-            }
+            val description = mergedDescription(bundle, existing?.description, sameVersion = existing?.changed_at == at)
+            database.writePlan(
+                plan.copy(name = uniquePlanName(plan), description = description),
+                createdAt = plan.createdAtEpochMillis,
+                closedAt = plan.closedAtEpochMillis,
+            )
             q.deleteItemsOfPlan(id)
-            bundle.items.forEach {
-                q.insertPlanItem(
-                    it.id,
-                    id,
-                    it.title,
-                    if (it.priority ==
-                        ItemPriority.NICE_TO_HAVE
-                    ) {
-                        1L
-                    } else {
-                        0L
-                    },
-                    it.expectedCents,
-                    if (it.bought) 1L else 0L,
-                    it.linkedRecordId,
-                    it.position.toLong(),
-                    it.categoryId,
-                )
-            }
-            q.deletePeopleOfPlan(id)
-            bundle.people.forEach { q.insertPlanPerson(id, it.personKey, if (it.holdsFund) 1L else 0L) }
+            bundle.items.forEach { database.writePlanItem(it) }
+            database.writePlanPeople(plan.id, bundle.people)
             q.deleteFundOfPlan(id)
-            bundle.fund.forEach {
-                q.insertFundEntry(
-                    it.id,
-                    id,
-                    it.personKey,
-                    it.cents,
-                    it.settlementId,
-                    it.createdAtEpochMillis,
-                )
-            }
-            q.deleteFundPaymentsOfPlan(id)
-            bundle.payments.forEach { q.insertFundPayment(it.recordId, id, it.createdAtEpochMillis) }
-            q.deleteTripCategoryPlansOfPlan(id)
-            bundle.categories.forEach { (cat, cents) -> q.upsertTripCategoryPlan(id, cat, cents) }
+            bundle.fund.forEach { database.writeFundEntry(it) }
+            bundle.payments.forEach { database.recordQueries.setPaidFromFund(it.recordId, id) }
+            database.writePlanBudgets(plan.id, bundle.categories)
             bundle.rates?.let { rates ->
                 q.deleteRatesOfPlan(id)
-                rates.forEach { q.upsertPlanRate(id, it.currency.code, it.rateMicros) }
+                rates.forEach { database.writePlanRate(it) }
+            }
+            with(sync) {
+                stampPlan(at, id)
+                stampPlanItems(at, id)
+                stampPlanPeople(at, id)
+                stampPlanFund(at, id)
+                stampPlanBudgets(at, id)
+                stampPlanRates(at, id)
             }
         }
-        sync.setPlanStamp(stamp, id)
     }
 
-    private fun Plan.statusCode(): Long = if (status == PlanStatus.CLOSED) 1L else 0L
-
     private fun uniquePlanName(plan: Plan): String {
-        val q = database.planQueries
-        var name = plan.name.trim()
-        var n = 2
-        while (q.selectAllPlans().executeAsList().any { it.id != plan.id.value && it.name_key == name.lowercase() }) {
-            name = "${plan.name.trim()} ($n)"
-            n++
-        }
-        return name
+        val taken =
+            database.planQueries
+                .selectAllPlans()
+                .executeAsList()
+                .filter { it.id != plan.id.value }
+                .map { it.name_key }
+        val name = plan.name.trim()
+        return generateSequence(2) { it + 1 }
+            .map { "$name ($it)" }
+            .let { sequenceOf(name) + it }
+            .first { it.lowercase() !in taken }
     }
 
     private fun putFriend(
         row: FriendRow,
         stamp: Long,
     ) {
-        val q = database.friendQueries
-        val key = PersonKey.of(row.name)
-        val sameName = q.selectFriendByKey(key).executeAsOneOrNull()
-        if (sameName != null && sameName.id != row.id) {
-            val photo = q.selectPhoto(sameName.id).executeAsOneOrNull()
-            q.deletePhoto(sameName.id)
-            q.rekeyFriend(row.id, sameName.id)
-            if (photo != null) q.upsertPhoto(row.id, photo)
+        database.transaction {
+            database.personQueries.upsertFriend(
+                id = row.id,
+                name = row.name,
+                name_key = PersonKey.of(row.name),
+                avatar_index = row.avatarIndex?.takeIf { it in 0 until FRIEND_AVATAR_COUNT }?.toLong(),
+                phone = row.phone,
+                email = row.email,
+                note = row.note,
+            )
+            sync.stampPerson(version(stamp), row.id)
         }
-        val avatar = row.avatarIndex?.takeIf { it in 0 until FRIEND_AVATAR_COUNT }?.toLong()
-        if (q.selectFriendById(row.id).executeAsOneOrNull() == null) {
-            q.insertFriend(row.id, row.name, key, avatar, 0L, row.phone, row.email, row.note)
-        } else {
-            q.updateFriendFromSync(row.name, key, avatar, row.phone, row.email, row.note, row.id)
-        }
-        sync.setFriendStamp(stamp, row.id)
     }
 
     private fun putLoan(
-        loan: com.arduia.expense.domain.Loan,
+        loan: Loan,
         stamp: Long,
     ) {
-        database.debtQueries.insertDebt(
-            id = loan.id.value,
-            person_name = loan.personName,
-            amount_cents = loan.money.amount.valueInCents,
-            currency_code = loan.money.currency.code,
-            direction = loan.direction.toCode(),
-            due_epoch_millis = loan.dueEpochMillis,
-            is_settled = if (loan.isSettled) 1L else 0L,
-            note = loan.note,
-            recorded_at = loan.recordedAtEpochMillis,
-            record_as_transaction = if (loan.recordAsTransaction) 1L else 0L,
-        )
-        sync.setDebtStamp(stamp, loan.id.value)
+        database.transaction {
+            database.writeLoan(loan)
+            sync.stampLoan(version(stamp), loan.id.value)
+        }
     }
 
     private fun putSharedCost(
-        cost: com.arduia.expense.domain.SharedCost,
+        cost: SharedCost,
         stamp: Long,
     ) {
-        database.sharedCostQueries.insertSharedCost(
-            id = cost.id.value,
-            title = cost.title,
-            total_cents = cost.total.amount.valueInCents,
-            currency_code = cost.total.currency.code,
-            recorded_at = cost.recordedAtEpochMillis,
-            participants_json = cost.participants.toParticipantsJson(),
-            custom_shares_json = cost.splitStrategy.toStrategyJson(),
-            is_archived = if (cost.isArchived) 1L else 0L,
-            record_as_transaction = if (cost.recordAsTransaction) 1L else 0L,
-            payer_participant_id = cost.payerId?.value,
-            settled_participant_ids_json = cost.settledParticipantIds.toIdArrayJson(),
-            event_id = cost.eventId?.value,
-        )
-        sync.setSharedCostStamp(stamp, cost.id.value)
+        database.transaction {
+            database.writeSplit(cost)
+            sync.stampSplit(version(stamp), cost.id.value)
+            sync.stampShares(version(stamp), cost.id.value)
+        }
     }
+
+    // Rows from before change times existed carry 0, which here means "not stamped yet"; 1 loses to any real change.
+    private fun version(stamp: Long): Long = maxOf(stamp, OLDEST)
 
     private suspend fun delete(deletion: SyncDeletion) {
         when (deletion.kind) {
@@ -358,9 +288,12 @@ class SqlDelightSyncDataRepository(
                 // Keep the time it was really deleted: stamping it with now would outrank an Undo made since.
                 adopt(deletion)
             }
-            SyncFiles.KIND_LOAN -> database.debtQueries.deleteDebt(deletion.id)
-            SyncFiles.KIND_SHARED_COST -> database.sharedCostQueries.deleteSharedCost(deletion.id)
-            SyncFiles.KIND_FRIEND -> database.friendQueries.deleteFriend(deletion.id)
+            SyncFiles.KIND_LOAN -> database.loanQueries.deleteLoan(deletion.id)
+            SyncFiles.KIND_SHARED_COST -> database.splitQueries.deleteSplit(deletion.id)
+            SyncFiles.KIND_FRIEND -> {
+                database.personQueries.deletePhoto(deletion.id)
+                database.personQueries.deletePerson(deletion.id)
+            }
             SyncFiles.KIND_PLAN -> planRepository.delete(PlanId(deletion.id))
             SyncFiles.KIND_SETTLEMENT -> database.settlementQueries.deleteSettlement(deletion.id)
         }
@@ -368,13 +301,37 @@ class SqlDelightSyncDataRepository(
 
     // A deletion this phone never had a row for is remembered, so a stale copy cannot bring it back later.
     private fun adopt(deletion: SyncDeletion) {
-        when (deletion.kind) {
-            SyncFiles.KIND_EXPENSE ->
-                database.financeRecordTombstoneQueries.applyRemoteTombstone(deletion.id, NO_MONTH, deletion.deletedAt)
-            SyncFiles.KIND_LOAN, SyncFiles.KIND_SHARED_COST, SyncFiles.KIND_FRIEND,
-            SyncFiles.KIND_PLAN, SyncFiles.KIND_SETTLEMENT,
-            ->
-                database.peopleTombstoneQueries.upsertPeopleTombstone(deletion.kind, deletion.id, deletion.deletedAt)
+        val id = deletion.id
+        val at = version(deletion.deletedAt)
+        database.transaction {
+            People(database).me()
+            when (deletion.kind) {
+                SyncFiles.KIND_EXPENSE -> {
+                    database.categoryQueries.expectCategory(ANY_CATEGORY)
+                    database.recordQueries.expectRecord(id, ANY_CATEGORY)
+                    sync.markRecordDeleted(at, id)
+                }
+                SyncFiles.KIND_LOAN -> {
+                    database.recordQueries.expectLoan(id)
+                    sync.markLoanDeleted(at, id)
+                }
+                SyncFiles.KIND_SHARED_COST -> {
+                    database.recordQueries.expectSplit(id)
+                    sync.markSplitDeleted(at, id)
+                }
+                SyncFiles.KIND_FRIEND -> {
+                    database.personQueries.expectPerson(id)
+                    sync.markPersonDeleted(at, id)
+                }
+                SyncFiles.KIND_PLAN -> {
+                    database.planQueries.expectPlan(id)
+                    sync.markPlanDeleted(at, id)
+                }
+                SyncFiles.KIND_SETTLEMENT -> {
+                    database.recordQueries.expectSettlement(id)
+                    sync.markSettlementDeleted(at, id)
+                }
+            }
         }
     }
 
@@ -385,19 +342,42 @@ class SqlDelightSyncDataRepository(
         }
 
     private class Stamps(
-        q: com.arduia.expense.storage.db.SyncQueries,
+        database: ProExpenseDatabase,
     ) {
-        val expenses = q.selectExpenseStamps().executeAsList().associate { it.id to it.updated_at }
-        val loans = q.selectDebtStamps().executeAsList().associate { it.id to it.updated_at }
-        val sharedCosts = q.selectSharedCostStamps().executeAsList().associate { it.id to it.updated_at }
-        val settlements = q.selectSettlementStamps().executeAsList().associate { it.id to it.updated_at }
-        val friends = q.selectFriendStamps().executeAsList().associate { it.id to it.updated_at }
-        val plans = q.selectPlanStamps().executeAsList().associate { it.id to it.updated_at }
-        val aliases =
-            q.selectAliasStamps().executeAsList().associate { PeopleCsv.aliasId(it.key_a, it.key_b) to it.updated_at }
+        val expenses =
+            database.recordQueries
+                .selectAllRecords()
+                .executeAsList()
+                .associate { it.id to it.changed_at }
+        val loans =
+            database.loanQueries
+                .selectAllLoans()
+                .executeAsList()
+                .associate { it.id to it.changed_at }
+        val sharedCosts =
+            database.splitQueries
+                .selectEverySplit()
+                .executeAsList()
+                .associate { it.id to it.changed_at }
+        val settlements =
+            database.settlementQueries
+                .selectAllSettlements()
+                .executeAsList()
+                .associate { it.id to it.changed_at }
+        val friends =
+            database.personQueries
+                .selectAllFriends()
+                .executeAsList()
+                .associate { it.id to it.changed_at }
+        val plans =
+            database.syncQueries
+                .selectPlanStamps()
+                .executeAsList()
+                .associate { it.id to (it.stamp ?: 0L) }
+        val aliases = emptyMap<String, Long>()
     }
 
     private companion object {
-        const val NO_MONTH = "0000-00"
+        const val OLDEST = 1L
     }
 }

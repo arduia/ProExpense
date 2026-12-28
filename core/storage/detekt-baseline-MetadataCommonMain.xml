@@ -3,22 +3,26 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ClassNaming:App_meta.kt$App_meta</ID>
-    <ID>ClassNaming:Debt_record.kt$Debt_record</ID>
-    <ID>ClassNaming:Finance_record.kt$Finance_record</ID>
-    <ID>ClassNaming:Finance_record_tombstone.kt$Finance_record_tombstone</ID>
-    <ID>ClassNaming:Friend_photo.kt$Friend_photo</ID>
-    <ID>ClassNaming:People_tombstone.kt$People_tombstone</ID>
-    <ID>ClassNaming:Person_alias.kt$Person_alias</ID>
+    <ID>ClassNaming:Duplicate_answer.kt$Duplicate_answer</ID>
+    <ID>ClassNaming:Friend_row.kt$Friend_row</ID>
+    <ID>ClassNaming:Loan_row.kt$Loan_row</ID>
+    <ID>ClassNaming:Person_distinct.kt$Person_distinct</ID>
+    <ID>ClassNaming:Plan_budget.kt$Plan_budget</ID>
     <ID>ClassNaming:Plan_fund_entry.kt$Plan_fund_entry</ID>
-    <ID>ClassNaming:Plan_fund_payment.kt$Plan_fund_payment</ID>
     <ID>ClassNaming:Plan_item.kt$Plan_item</ID>
+    <ID>ClassNaming:Plan_item_row.kt$Plan_item_row</ID>
     <ID>ClassNaming:Plan_person.kt$Plan_person</ID>
     <ID>ClassNaming:Plan_rate.kt$Plan_rate</ID>
     <ID>ClassNaming:Profile_picture.kt$Profile_picture</ID>
     <ID>ClassNaming:Recent_search.kt$Recent_search</ID>
+    <ID>ClassNaming:Record_row.kt$Record_row</ID>
     <ID>ClassNaming:Repeat_rule.kt$Repeat_rule</ID>
-    <ID>ClassNaming:Shared_cost.kt$Shared_cost</ID>
-    <ID>ClassNaming:Trip_category_plan.kt$Trip_category_plan</ID>
+    <ID>ClassNaming:Split_row.kt$Split_row</ID>
+    <ID>ClassNaming:Split_share.kt$Split_share</ID>
+    <ID>ClassNaming:Sync_clock.kt$Sync_clock</ID>
+    <ID>ClassNaming:Sync_file.kt$Sync_file</ID>
+    <ID>ClassNaming:Sync_phone.kt$Sync_phone</ID>
+    <ID>ClassNaming:Sync_unknown.kt$Sync_unknown</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val biometric_enrolled: Long</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val biometric_wrapped_key: ByteArray?</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val default_category_id: String?</ID>
@@ -42,130 +46,276 @@
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val tax_enabled: Long</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val theme_mode: String</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val week_starts_on: String</ID>
+    <ID>ConstructorParameterNaming:Category.kt$Category$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Category.kt$Category$public val changed_by: String</ID>
     <ID>ConstructorParameterNaming:Category.kt$Category$public val color_id: String</ID>
+    <ID>ConstructorParameterNaming:Category.kt$Category$public val deleted_at: Long?</ID>
     <ID>ConstructorParameterNaming:Category.kt$Category$public val icon_id: String</ID>
     <ID>ConstructorParameterNaming:Category.kt$Category$public val is_custom: Long</ID>
     <ID>ConstructorParameterNaming:Category.kt$Category$public val sort_order: Long</ID>
-    <ID>ConstructorParameterNaming:DebtQueries.kt$DebtQueries.SelectDebtsByPersonQuery$public val person_name: String</ID>
-    <ID>ConstructorParameterNaming:Debt_record.kt$Debt_record$public val amount_cents: Long</ID>
-    <ID>ConstructorParameterNaming:Debt_record.kt$Debt_record$public val currency_code: String</ID>
-    <ID>ConstructorParameterNaming:Debt_record.kt$Debt_record$public val due_epoch_millis: Long?</ID>
-    <ID>ConstructorParameterNaming:Debt_record.kt$Debt_record$public val is_settled: Long</ID>
-    <ID>ConstructorParameterNaming:Debt_record.kt$Debt_record$public val person_name: String</ID>
-    <ID>ConstructorParameterNaming:Debt_record.kt$Debt_record$public val record_as_transaction: Long</ID>
-    <ID>ConstructorParameterNaming:Debt_record.kt$Debt_record$public val recorded_at: Long</ID>
-    <ID>ConstructorParameterNaming:Debt_record.kt$Debt_record$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val amount_cents: Long</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val category_id: String</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val currency_code: String</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val home_amount_cents: Long?</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val home_currency_code: String?</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val integrity_algo: String</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val integrity_hash: String</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val last_synced_at: Long?</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val recorded_at: Long</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val tag_id: String?</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val tag_type: String?</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val tax_basis_points: Long?</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val tax_cents: Long?</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val wallet_id: Long?</ID>
-    <ID>ConstructorParameterNaming:Finance_record_tombstone.kt$Finance_record_tombstone$public val deleted_at: Long</ID>
-    <ID>ConstructorParameterNaming:Finance_record_tombstone.kt$Finance_record_tombstone$public val year_month: String</ID>
-    <ID>ConstructorParameterNaming:Friend.kt$Friend$public val avatar_index: Long?</ID>
-    <ID>ConstructorParameterNaming:Friend.kt$Friend$public val has_photo: Long</ID>
-    <ID>ConstructorParameterNaming:Friend.kt$Friend$public val name_key: String</ID>
-    <ID>ConstructorParameterNaming:Friend.kt$Friend$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:FriendQueries.kt$FriendQueries.SelectFriendByKeyQuery$public val name_key: String</ID>
-    <ID>ConstructorParameterNaming:FriendQueries.kt$FriendQueries.SelectPhotoQuery$public val friend_id: String</ID>
-    <ID>ConstructorParameterNaming:Friend_photo.kt$Friend_photo$public val friend_id: String</ID>
-    <ID>ConstructorParameterNaming:People_tombstone.kt$People_tombstone$public val deleted_at: Long</ID>
-    <ID>ConstructorParameterNaming:Person_alias.kt$Person_alias$public val is_same_person: Long</ID>
-    <ID>ConstructorParameterNaming:Person_alias.kt$Person_alias$public val key_a: String</ID>
-    <ID>ConstructorParameterNaming:Person_alias.kt$Person_alias$public val key_b: String</ID>
-    <ID>ConstructorParameterNaming:Person_alias.kt$Person_alias$public val updated_at: Long</ID>
+    <ID>ConstructorParameterNaming:Category.kt$Category$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Duplicate_answer.kt$Duplicate_answer$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Duplicate_answer.kt$Duplicate_answer$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Duplicate_answer.kt$Duplicate_answer$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Duplicate_answer.kt$Duplicate_answer$public val record_a: String</ID>
+    <ID>ConstructorParameterNaming:Duplicate_answer.kt$Duplicate_answer$public val record_b: String</ID>
+    <ID>ConstructorParameterNaming:Duplicate_answer.kt$Duplicate_answer$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Friend_row.kt$Friend_row$public val avatar_index: Long?</ID>
+    <ID>ConstructorParameterNaming:Friend_row.kt$Friend_row$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Friend_row.kt$Friend_row$public val has_photo: Boolean</ID>
+    <ID>ConstructorParameterNaming:Friend_row.kt$Friend_row$public val name_key: String</ID>
+    <ID>ConstructorParameterNaming:Loan.kt$Loan$public val amount_cents: Long</ID>
+    <ID>ConstructorParameterNaming:Loan.kt$Loan$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Loan.kt$Loan$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Loan.kt$Loan$public val currency_code: String</ID>
+    <ID>ConstructorParameterNaming:Loan.kt$Loan$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Loan.kt$Loan$public val due_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Loan.kt$Loan$public val is_settled: Long</ID>
+    <ID>ConstructorParameterNaming:Loan.kt$Loan$public val person_id: String</ID>
+    <ID>ConstructorParameterNaming:Loan.kt$Loan$public val record_as_transaction: Long</ID>
+    <ID>ConstructorParameterNaming:Loan.kt$Loan$public val recorded_at: Long</ID>
+    <ID>ConstructorParameterNaming:Loan.kt$Loan$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Loan_row.kt$Loan_row$public val amount_cents: Long</ID>
+    <ID>ConstructorParameterNaming:Loan_row.kt$Loan_row$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Loan_row.kt$Loan_row$public val currency_code: String</ID>
+    <ID>ConstructorParameterNaming:Loan_row.kt$Loan_row$public val due_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Loan_row.kt$Loan_row$public val is_settled: Long</ID>
+    <ID>ConstructorParameterNaming:Loan_row.kt$Loan_row$public val person_name: String</ID>
+    <ID>ConstructorParameterNaming:Loan_row.kt$Loan_row$public val record_as_transaction: Long</ID>
+    <ID>ConstructorParameterNaming:Loan_row.kt$Loan_row$public val recorded_at: Long</ID>
+    <ID>ConstructorParameterNaming:Person.kt$Person$public val avatar_index: Long?</ID>
+    <ID>ConstructorParameterNaming:Person.kt$Person$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Person.kt$Person$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Person.kt$Person$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Person.kt$Person$public val is_friend: Long</ID>
+    <ID>ConstructorParameterNaming:Person.kt$Person$public val merged_into: String?</ID>
+    <ID>ConstructorParameterNaming:Person.kt$Person$public val name_key: String</ID>
+    <ID>ConstructorParameterNaming:Person.kt$Person$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:PersonQueries.kt$PersonQueries.FindByKeyQuery$public val name_key: String</ID>
+    <ID>ConstructorParameterNaming:PersonQueries.kt$PersonQueries.SelectIdsByKeyQuery$public val name_key: String</ID>
+    <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val person_a: String</ID>
+    <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val person_b: String</ID>
+    <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Photo.kt$Photo$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Photo.kt$Photo$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Photo.kt$Photo$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Photo.kt$Photo$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Plan.kt$Plan$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Plan.kt$Plan$public val changed_by: String</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val closed_at: Long?</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val created_at: Long</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val currency_code: String</ID>
+    <ID>ConstructorParameterNaming:Plan.kt$Plan$public val deleted_at: Long?</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val end_date: String?</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val is_archived: Long</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val limit_cents: Long?</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val name_key: String</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val plan_type: Long</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val start_date: String?</ID>
+    <ID>ConstructorParameterNaming:Plan.kt$Plan$public val sync_month: String?</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val trip_currency_code: String?</ID>
-    <ID>ConstructorParameterNaming:Plan.kt$Plan$public val updated_at: Long</ID>
+    <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectBudgetsOfPlanQuery$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectFundOfPlanQuery$public val plan_id: String</ID>
-    <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectFundPaymentsOfPlanQuery$public val plan_id: String</ID>
+    <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectItemsBoughtWithQuery$public val record_id: String?</ID>
     <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectItemsOfPlanQuery$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectPeopleOfPlanQuery$public val plan_id: String</ID>
+    <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectPlanPersonIdsQuery$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectRatesOfPlanQuery$public val plan_id: String</ID>
-    <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectTripCategoryPlansQuery$public val plan_id: String</ID>
+    <ID>ConstructorParameterNaming:Plan_budget.kt$Plan_budget$public val category_id: String</ID>
+    <ID>ConstructorParameterNaming:Plan_budget.kt$Plan_budget$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Plan_budget.kt$Plan_budget$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Plan_budget.kt$Plan_budget$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Plan_budget.kt$Plan_budget$public val plan_id: String</ID>
+    <ID>ConstructorParameterNaming:Plan_budget.kt$Plan_budget$public val planned_cents: Long</ID>
+    <ID>ConstructorParameterNaming:Plan_budget.kt$Plan_budget$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val changed_by: String</ID>
     <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val created_at: Long</ID>
-    <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val person_key: String</ID>
+    <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val person_id: String</ID>
     <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val settlement_id: String?</ID>
-    <ID>ConstructorParameterNaming:Plan_fund_payment.kt$Plan_fund_payment$public val created_at: Long</ID>
-    <ID>ConstructorParameterNaming:Plan_fund_payment.kt$Plan_fund_payment$public val plan_id: String</ID>
-    <ID>ConstructorParameterNaming:Plan_fund_payment.kt$Plan_fund_payment$public val record_id: String</ID>
+    <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val sync_month: String?</ID>
     <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val category_id: String?</ID>
+    <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val deleted_at: Long?</ID>
     <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val expected_cents: Long?</ID>
-    <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val linked_record_id: String?</ID>
     <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val plan_id: String</ID>
+    <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val record_id: String?</ID>
+    <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Plan_item_row.kt$Plan_item_row$public val category_id: String?</ID>
+    <ID>ConstructorParameterNaming:Plan_item_row.kt$Plan_item_row$public val expected_cents: Long?</ID>
+    <ID>ConstructorParameterNaming:Plan_item_row.kt$Plan_item_row$public val plan_id: String</ID>
+    <ID>ConstructorParameterNaming:Plan_item_row.kt$Plan_item_row$public val record_id: String?</ID>
+    <ID>ConstructorParameterNaming:Plan_person.kt$Plan_person$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Plan_person.kt$Plan_person$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Plan_person.kt$Plan_person$public val deleted_at: Long?</ID>
     <ID>ConstructorParameterNaming:Plan_person.kt$Plan_person$public val holds_fund: Long</ID>
-    <ID>ConstructorParameterNaming:Plan_person.kt$Plan_person$public val person_key: String</ID>
+    <ID>ConstructorParameterNaming:Plan_person.kt$Plan_person$public val person_id: String</ID>
     <ID>ConstructorParameterNaming:Plan_person.kt$Plan_person$public val plan_id: String</ID>
+    <ID>ConstructorParameterNaming:Plan_person.kt$Plan_person$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Plan_rate.kt$Plan_rate$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Plan_rate.kt$Plan_rate$public val changed_by: String</ID>
     <ID>ConstructorParameterNaming:Plan_rate.kt$Plan_rate$public val currency_code: String</ID>
+    <ID>ConstructorParameterNaming:Plan_rate.kt$Plan_rate$public val deleted_at: Long?</ID>
     <ID>ConstructorParameterNaming:Plan_rate.kt$Plan_rate$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:Plan_rate.kt$Plan_rate$public val rate_micros: Long</ID>
+    <ID>ConstructorParameterNaming:Plan_rate.kt$Plan_rate$public val sync_month: String?</ID>
     <ID>ConstructorParameterNaming:Profile_picture.kt$Profile_picture$public val avatar_index: Long?</ID>
     <ID>ConstructorParameterNaming:Recent_search.kt$Recent_search$public val searched_at: Long</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val amount_cents: Long</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val category_id: String</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val currency_code: String</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val home_amount_cents: Long?</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val home_currency_code: String?</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val loan_id: String?</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val made_by: String</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val paid_from_fund: Long</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val plan_id: String?</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val plan_only: Long</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val recorded_at: Long</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val split_id: String?</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val tax_basis_points: Long?</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val tax_cents: Long?</ID>
+    <ID>ConstructorParameterNaming:Record.kt$Record$public val wallet_id: Long?</ID>
+    <ID>ConstructorParameterNaming:RecordQueries.kt$RecordQueries.SelectFundPaymentsOfPlanQuery$public val plan_id: String?</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val amount_cents: Long</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val category_id: String</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val currency_code: String</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val home_amount_cents: Long?</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val home_currency_code: String?</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val made_by: String</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val paid_from_fund: Long</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val recorded_at: Long</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val tag_id: String?</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val tag_type: String?</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val tax_basis_points: Long?</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val tax_cents: Long?</ID>
+    <ID>ConstructorParameterNaming:Record_row.kt$Record_row$public val wallet_id: Long?</ID>
     <ID>ConstructorParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveForRecordQuery$public val source_record_id: String?</ID>
+    <ID>ConstructorParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveIdsForRecordQuery$public val source_record_id: String?</ID>
     <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val amount_cents: Long</ID>
     <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val anchor_day: Long</ID>
     <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val anchor_month: Long?</ID>
     <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val category_id: String</ID>
+    <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val changed_by: String</ID>
     <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val currency_code: String</ID>
+    <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val deleted_at: Long?</ID>
     <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val is_active: Long</ID>
-    <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val last_synced_at: Long?</ID>
     <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val next_due_epoch_day: Long</ID>
     <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val source_record_id: String?</ID>
-    <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:SelectAliasStamps.kt$SelectAliasStamps$public val key_a: String</ID>
-    <ID>ConstructorParameterNaming:SelectAliasStamps.kt$SelectAliasStamps$public val key_b: String</ID>
-    <ID>ConstructorParameterNaming:SelectAliasStamps.kt$SelectAliasStamps$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:SelectAllPlanPersonKeys.kt$SelectAllPlanPersonKeys$public val person_key: String</ID>
-    <ID>ConstructorParameterNaming:SelectAllPlanPersonKeys.kt$SelectAllPlanPersonKeys$public val plan_id: String</ID>
-    <ID>ConstructorParameterNaming:SelectDebtStamps.kt$SelectDebtStamps$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:SelectExpenseStamps.kt$SelectExpenseStamps$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:SelectExpenseTombstones.kt$SelectExpenseTombstones$public val deleted_at: Long</ID>
-    <ID>ConstructorParameterNaming:SelectFriendStamps.kt$SelectFriendStamps$public val updated_at: Long</ID>
+    <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:SelectAllSettlements.kt$SelectAllSettlements$public val amount_cents: Long</ID>
+    <ID>ConstructorParameterNaming:SelectAllSettlements.kt$SelectAllSettlements$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectAllSettlements.kt$SelectAllSettlements$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:SelectAllSettlements.kt$SelectAllSettlements$public val currency_code: String</ID>
+    <ID>ConstructorParameterNaming:SelectAllSettlements.kt$SelectAllSettlements$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:SelectAllSettlements.kt$SelectAllSettlements$public val person_id: String</ID>
+    <ID>ConstructorParameterNaming:SelectAllSettlements.kt$SelectAllSettlements$public val person_key: String</ID>
+    <ID>ConstructorParameterNaming:SelectAllSettlements.kt$SelectAllSettlements$public val recorded_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectAllSettlements.kt$SelectAllSettlements$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:SelectDeletedLoans.kt$SelectDeletedLoans$public val deleted_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectDeletedPersons.kt$SelectDeletedPersons$public val deleted_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectDeletedPlans.kt$SelectDeletedPlans$public val deleted_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectDeletedRecords.kt$SelectDeletedRecords$public val deleted_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectDeletedSettlements.kt$SelectDeletedSettlements$public val deleted_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectDeletedSplits.kt$SelectDeletedSplits$public val deleted_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectFundOfPlan.kt$SelectFundOfPlan$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectFundOfPlan.kt$SelectFundOfPlan$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:SelectFundOfPlan.kt$SelectFundOfPlan$public val created_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectFundOfPlan.kt$SelectFundOfPlan$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:SelectFundOfPlan.kt$SelectFundOfPlan$public val person_id: String</ID>
+    <ID>ConstructorParameterNaming:SelectFundOfPlan.kt$SelectFundOfPlan$public val person_key: String</ID>
+    <ID>ConstructorParameterNaming:SelectFundOfPlan.kt$SelectFundOfPlan$public val plan_id: String</ID>
+    <ID>ConstructorParameterNaming:SelectFundOfPlan.kt$SelectFundOfPlan$public val settlement_id: String?</ID>
+    <ID>ConstructorParameterNaming:SelectFundOfPlan.kt$SelectFundOfPlan$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:SelectFundPaymentsOfPlan.kt$SelectFundPaymentsOfPlan$public val recorded_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectLookalikes.kt$SelectLookalikes$public val earlier_id: String</ID>
+    <ID>ConstructorParameterNaming:SelectLookalikes.kt$SelectLookalikes$public val earlier_maker: String</ID>
+    <ID>ConstructorParameterNaming:SelectLookalikes.kt$SelectLookalikes$public val earlier_phone: String?</ID>
+    <ID>ConstructorParameterNaming:SelectLookalikes.kt$SelectLookalikes$public val later_id: String</ID>
+    <ID>ConstructorParameterNaming:SelectLookalikes.kt$SelectLookalikes$public val later_maker: String</ID>
+    <ID>ConstructorParameterNaming:SelectLookalikes.kt$SelectLookalikes$public val later_phone: String?</ID>
+    <ID>ConstructorParameterNaming:SelectPeopleOfPlan.kt$SelectPeopleOfPlan$public val holds_fund: Long?</ID>
+    <ID>ConstructorParameterNaming:SelectPeopleOfPlan.kt$SelectPeopleOfPlan$public val person_key: String</ID>
+    <ID>ConstructorParameterNaming:SelectPeopleOfPlan.kt$SelectPeopleOfPlan$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:SelectPicture.kt$SelectPicture$public val avatar_index: Long?</ID>
-    <ID>ConstructorParameterNaming:SelectPlanStamps.kt$SelectPlanStamps$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:SelectSettlementStamps.kt$SelectSettlementStamps$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:SelectSharedCostStamps.kt$SelectSharedCostStamps$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:SelectSplitNames.kt$SelectSplitNames$public val participants_json: String</ID>
+    <ID>ConstructorParameterNaming:SelectSettings.kt$SelectSettings$public val value_: String?</ID>
+    <ID>ConstructorParameterNaming:SelectSplitNames.kt$SelectSplitNames$public val person_name: String</ID>
+    <ID>ConstructorParameterNaming:SelectUnsavedPeople.kt$SelectUnsavedPeople$public val name_key: String</ID>
+    <ID>ConstructorParameterNaming:Setting.kt$Setting$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Setting.kt$Setting$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Setting.kt$Setting$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Setting.kt$Setting$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Setting.kt$Setting$public val value_: String?</ID>
     <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val amount_cents: Long</ID>
+    <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val changed_by: String</ID>
     <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val currency_code: String</ID>
-    <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val person_key: String</ID>
+    <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val person_id: String</ID>
     <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val recorded_at: Long</ID>
-    <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:SettlementQueries.kt$SettlementQueries.CountSettlementsByKeyQuery$public val person_key: String</ID>
-    <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val currency_code: String</ID>
-    <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val custom_shares_json: String?</ID>
-    <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val event_id: String?</ID>
-    <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val is_archived: Long</ID>
-    <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val participants_json: String</ID>
-    <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val payer_participant_id: String?</ID>
-    <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val record_as_transaction: Long</ID>
-    <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val recorded_at: Long</ID>
-    <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val settled_participant_ids_json: String</ID>
-    <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val total_cents: Long</ID>
-    <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:Trip_category_plan.kt$Trip_category_plan$public val category_id: String</ID>
-    <ID>ConstructorParameterNaming:Trip_category_plan.kt$Trip_category_plan$public val plan_id: String</ID>
-    <ID>ConstructorParameterNaming:Trip_category_plan.kt$Trip_category_plan$public val planned_cents: Long</ID>
+    <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Split.kt$Split$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Split.kt$Split$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Split.kt$Split$public val currency_code: String</ID>
+    <ID>ConstructorParameterNaming:Split.kt$Split$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Split.kt$Split$public val is_archived: Long</ID>
+    <ID>ConstructorParameterNaming:Split.kt$Split$public val is_equal: Long</ID>
+    <ID>ConstructorParameterNaming:Split.kt$Split$public val plan_id: String?</ID>
+    <ID>ConstructorParameterNaming:Split.kt$Split$public val record_as_transaction: Long</ID>
+    <ID>ConstructorParameterNaming:Split.kt$Split$public val recorded_at: Long</ID>
+    <ID>ConstructorParameterNaming:Split.kt$Split$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Split.kt$Split$public val total_cents: Long</ID>
+    <ID>ConstructorParameterNaming:SplitQueries.kt$SplitQueries.SelectShareIdsQuery$public val split_id: String</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val currency_code: String</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_archived: Long</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_equal: Long</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_paid: Long</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_payer: Long</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val person_name: String</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val plan_id: String?</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val record_as_transaction: Long</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val recorded_at: Long</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val share_cents: Long?</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val share_id: String</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val total_cents: Long</ID>
+    <ID>ConstructorParameterNaming:Split_share.kt$Split_share$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Split_share.kt$Split_share$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Split_share.kt$Split_share$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Split_share.kt$Split_share$public val is_paid: Long</ID>
+    <ID>ConstructorParameterNaming:Split_share.kt$Split_share$public val is_payer: Long</ID>
+    <ID>ConstructorParameterNaming:Split_share.kt$Split_share$public val person_id: String</ID>
+    <ID>ConstructorParameterNaming:Split_share.kt$Split_share$public val share_cents: Long?</ID>
+    <ID>ConstructorParameterNaming:Split_share.kt$Split_share$public val split_id: String</ID>
+    <ID>ConstructorParameterNaming:Split_share.kt$Split_share$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Sync_clock.kt$Sync_clock$public val drive_token: String?</ID>
+    <ID>ConstructorParameterNaming:Sync_clock.kt$Sync_clock$public val phone_id: String</ID>
+    <ID>ConstructorParameterNaming:Sync_file.kt$Sync_file$public val file_id: String</ID>
+    <ID>ConstructorParameterNaming:Sync_file.kt$Sync_file$public val is_damaged: Long</ID>
+    <ID>ConstructorParameterNaming:Sync_file.kt$Sync_file$public val sent_through: Long</ID>
+    <ID>ConstructorParameterNaming:Sync_phone.kt$Sync_phone$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Sync_phone.kt$Sync_phone$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Sync_phone.kt$Sync_phone$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Sync_phone.kt$Sync_phone$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Sync_phone.kt$Sync_phone$public val taken_over_by: String?</ID>
+    <ID>ConstructorParameterNaming:Sync_unknown.kt$Sync_unknown$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Sync_unknown.kt$Sync_unknown$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Sync_unknown.kt$Sync_unknown$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Sync_unknown.kt$Sync_unknown$public val table_name: String</ID>
     <ID>CyclomaticComplexMethod:CsvCodec.kt$internal fun splitCsvRecords(content: String): List&lt;String&gt;</ID>
+    <ID>CyclomaticComplexMethod:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$private fun migrateInternal( driver: SqlDriver, oldVersion: Long, newVersion: Long, ): QueryResult.Value&lt;Unit&gt;</ID>
     <ID>CyclomaticComplexMethod:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$override suspend fun exportGrouped(): Result&lt;Map&lt;String, String&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$override suspend fun importPeopleData(files: Map&lt;String, String&gt;): Result&lt;ImportSummary&gt;</ID>
     <ID>CyclomaticComplexMethod:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$private fun parseJsonRecord(json: String): FinanceRecord?</ID>
@@ -195,45 +345,22 @@
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$tax_enabled: Long</ID>
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$theme_mode: String</ID>
     <ID>FunctionParameterNaming:AppMetaQueries.kt$AppMetaQueries$week_starts_on: String</ID>
-    <ID>FunctionParameterNaming:CategoryQueries.kt$CategoryQueries$category_id: String</ID>
-    <ID>FunctionParameterNaming:CategoryQueries.kt$CategoryQueries$category_id: String?</ID>
     <ID>FunctionParameterNaming:CategoryQueries.kt$CategoryQueries$color_id: String</ID>
     <ID>FunctionParameterNaming:CategoryQueries.kt$CategoryQueries$icon_id: String</ID>
     <ID>FunctionParameterNaming:CategoryQueries.kt$CategoryQueries$is_custom: Long</ID>
     <ID>FunctionParameterNaming:CategoryQueries.kt$CategoryQueries$sort_order: Long</ID>
-    <ID>FunctionParameterNaming:DebtQueries.kt$DebtQueries$amount_cents: Long</ID>
-    <ID>FunctionParameterNaming:DebtQueries.kt$DebtQueries$currency_code: String</ID>
-    <ID>FunctionParameterNaming:DebtQueries.kt$DebtQueries$due_epoch_millis: Long?</ID>
-    <ID>FunctionParameterNaming:DebtQueries.kt$DebtQueries$is_settled: Long</ID>
-    <ID>FunctionParameterNaming:DebtQueries.kt$DebtQueries$person_name: String</ID>
-    <ID>FunctionParameterNaming:DebtQueries.kt$DebtQueries$record_as_transaction: Long</ID>
-    <ID>FunctionParameterNaming:DebtQueries.kt$DebtQueries$recorded_at: Long</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$amount_cents: Long</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$category_id: String</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$currency_code: String</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$home_amount_cents: Long?</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$home_currency_code: String?</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$integrity_algo: String</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$integrity_hash: String</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$linked_record_id: String?</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$plan_id: String</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$recorded_at: Long</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$tag_id: String?</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$tag_type: String?</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$tax_basis_points: Long?</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$tax_cents: Long?</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$updated_at: Long</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$wallet_id: Long?</ID>
-    <ID>FunctionParameterNaming:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries$deleted_at: Long</ID>
-    <ID>FunctionParameterNaming:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries$year_month: String</ID>
-    <ID>FunctionParameterNaming:FriendQueries.kt$FriendQueries$avatar_index: Long?</ID>
-    <ID>FunctionParameterNaming:FriendQueries.kt$FriendQueries$friend_id: String</ID>
-    <ID>FunctionParameterNaming:FriendQueries.kt$FriendQueries$has_photo: Long</ID>
-    <ID>FunctionParameterNaming:FriendQueries.kt$FriendQueries$name_key: String</ID>
-    <ID>FunctionParameterNaming:PeopleTombstoneQueries.kt$PeopleTombstoneQueries$deleted_at: Long</ID>
-    <ID>FunctionParameterNaming:PersonAliasQueries.kt$PersonAliasQueries$is_same_person: Long</ID>
-    <ID>FunctionParameterNaming:PersonAliasQueries.kt$PersonAliasQueries$key_a: String</ID>
-    <ID>FunctionParameterNaming:PersonAliasQueries.kt$PersonAliasQueries$key_b: String</ID>
+    <ID>FunctionParameterNaming:LoanQueries.kt$LoanQueries$amount_cents: Long</ID>
+    <ID>FunctionParameterNaming:LoanQueries.kt$LoanQueries$currency_code: String</ID>
+    <ID>FunctionParameterNaming:LoanQueries.kt$LoanQueries$due_at: Long?</ID>
+    <ID>FunctionParameterNaming:LoanQueries.kt$LoanQueries$is_settled: Long</ID>
+    <ID>FunctionParameterNaming:LoanQueries.kt$LoanQueries$person_id: String</ID>
+    <ID>FunctionParameterNaming:LoanQueries.kt$LoanQueries$record_as_transaction: Long</ID>
+    <ID>FunctionParameterNaming:LoanQueries.kt$LoanQueries$recorded_at: Long</ID>
+    <ID>FunctionParameterNaming:PersonQueries.kt$PersonQueries$avatar_index: Long?</ID>
+    <ID>FunctionParameterNaming:PersonQueries.kt$PersonQueries$merged_into: String?</ID>
+    <ID>FunctionParameterNaming:PersonQueries.kt$PersonQueries$name_key: String</ID>
+    <ID>FunctionParameterNaming:PersonQueries.kt$PersonQueries$person_a: String</ID>
+    <ID>FunctionParameterNaming:PersonQueries.kt$PersonQueries$person_b: String</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$category_id: String</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$category_id: String?</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$closed_at: Long?</ID>
@@ -244,22 +371,34 @@
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$holds_fund: Long</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$is_archived: Long</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$limit_cents: Long?</ID>
-    <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$linked_record_id: String?</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$name_key: String</ID>
-    <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$person_key: String</ID>
-    <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$person_key_: String</ID>
+    <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$person_id: String</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$plan_id: String</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$plan_type: Long</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$planned_cents: Long</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$rate_micros: Long</ID>
-    <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$record_id: String</ID>
+    <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$record_id: String?</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$settlement_id: String?</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$start_date: String?</ID>
-    <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$tag_id: String?</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$trip_currency_code: String?</ID>
     <ID>FunctionParameterNaming:ProfilePictureQueries.kt$ProfilePictureQueries$avatar_index: Long?</ID>
     <ID>FunctionParameterNaming:RecentSearchQueries.kt$RecentSearchQueries$`value`: Long</ID>
     <ID>FunctionParameterNaming:RecentSearchQueries.kt$RecentSearchQueries$searched_at: Long</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$amount_cents: Long</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$category_id: String</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$currency_code: String</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$home_amount_cents: Long?</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$home_currency_code: String?</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$loan_id: String?</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$plan_id: String?</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$plan_only: Long</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$record_a: String</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$record_b: String</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$recorded_at: Long</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$split_id: String?</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$tax_basis_points: Long?</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$tax_cents: Long?</ID>
+    <ID>FunctionParameterNaming:RecordQueries.kt$RecordQueries$wallet_id: Long?</ID>
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$amount_cents: Long</ID>
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$anchor_day: Long</ID>
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$anchor_month: Long?</ID>
@@ -268,52 +407,65 @@
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$is_active: Long</ID>
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$next_due_epoch_day: Long</ID>
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$source_record_id: String?</ID>
-    <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$updated_at: Long</ID>
+    <ID>FunctionParameterNaming:SettingQueries.kt$SettingQueries$`value`: String?</ID>
+    <ID>FunctionParameterNaming:SettingQueries.kt$SettingQueries$value_: String?</ID>
     <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$amount_cents: Long</ID>
     <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$currency_code: String</ID>
-    <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$person_key: String</ID>
-    <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$person_key_: String</ID>
+    <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$person_id: String</ID>
     <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$recorded_at: Long</ID>
-    <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$currency_code: String</ID>
-    <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$custom_shares_json: String?</ID>
-    <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$event_id: String?</ID>
-    <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$is_archived: Long</ID>
-    <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$participants_json: String</ID>
-    <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$payer_participant_id: String?</ID>
-    <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$record_as_transaction: Long</ID>
-    <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$recorded_at: Long</ID>
-    <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$settled_participant_ids_json: String</ID>
-    <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$total_cents: Long</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$currency_code: String</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$is_archived: Long</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$is_equal: Long</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$is_paid: Long</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$is_payer: Long</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$person_id: String</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$plan_id: String?</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$record_as_transaction: Long</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$recorded_at: Long</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$share_cents: Long?</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$split_id: String</ID>
+    <ID>FunctionParameterNaming:SplitQueries.kt$SplitQueries$total_cents: Long</ID>
+    <ID>FunctionParameterNaming:SyncQueries.kt$SyncQueries$changed_at: Long</ID>
+    <ID>FunctionParameterNaming:SyncQueries.kt$SyncQueries$changed_by: String</ID>
+    <ID>FunctionParameterNaming:SyncQueries.kt$SyncQueries$drive_token: String?</ID>
+    <ID>FunctionParameterNaming:SyncQueries.kt$SyncQueries$file_id: String</ID>
+    <ID>FunctionParameterNaming:SyncQueries.kt$SyncQueries$is_damaged: Long</ID>
+    <ID>FunctionParameterNaming:SyncQueries.kt$SyncQueries$sent_through: Long</ID>
+    <ID>FunctionParameterNaming:SyncQueries.kt$SyncQueries$sync_month: String?</ID>
+    <ID>FunctionParameterNaming:SyncQueries.kt$SyncQueries$table_name: String</ID>
     <ID>LargeClass:PlanQueries.kt$PlanQueries : TransacterImpl</ID>
-    <ID>LongMethod:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$override fun &lt;R&gt; execute(mapper: (SqlCursor) -&gt; QueryResult&lt;R&gt;): QueryResult&lt;R&gt;</ID>
-    <ID>LongMethod:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$override fun &lt;R&gt; execute(mapper: (SqlCursor) -&gt; QueryResult&lt;R&gt;): QueryResult&lt;R&gt;</ID>
+    <ID>LargeClass:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl$Schema : SqlSchema</ID>
+    <ID>LargeClass:RecordQueries.kt$RecordQueries : TransacterImpl</ID>
+    <ID>LargeClass:SyncQueries.kt$SyncQueries : TransacterImpl</ID>
     <ID>LongMethod:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$override fun create(driver: SqlDriver): QueryResult.Value&lt;Unit&gt;</ID>
-    <ID>LongMethod:ProExpenseStorage.kt$ProExpenseStorage.Companion$fun create( driverFactory: DatabaseDriverFactory, keyManager: DatabaseKeyManager, keyValueStore: PlatformKeyValueStore, dispatcher: CoroutineDispatcher = Dispatchers.Default, ): ProExpenseStorage</ID>
-    <ID>LongMethod:SqlDelightSyncDataRepository.kt$SqlDelightSyncDataRepository$private fun putPlan( bundle: PlanBundle, stamp: Long, )</ID>
+    <ID>LongMethod:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$private fun migrateInternal( driver: SqlDriver, oldVersion: Long, newVersion: Long, ): QueryResult.Value&lt;Unit&gt;</ID>
+    <ID>LongMethod:ProExpenseStorage.kt$ProExpenseStorage.Companion$fun create( driver: SqlDriver, keyValueStore: PlatformKeyValueStore, deleteOldCopies: () -&gt; Unit = {}, earlySettings: EarlySettings? = null, dispatcher: CoroutineDispatcher = Dispatchers.Default, ): ProExpenseStorage</ID>
+    <ID>LongMethod:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$override fun &lt;R&gt; execute(mapper: (SqlCursor) -&gt; QueryResult&lt;R&gt;): QueryResult&lt;R&gt;</ID>
+    <ID>LongMethod:RecordQueries.kt$RecordQueries.SelectTotalsQuery$override fun &lt;R&gt; execute(mapper: (SqlCursor) -&gt; QueryResult&lt;R&gt;): QueryResult&lt;R&gt;</ID>
     <ID>LongParameterList:AppMetaQueries.kt$AppMetaQueries$( id: Long?, monthly_budget_cents: Long?, home_currency_code: String, failed_attempt_count: Long, lockout_until: Long?, security_answer_hash: String?, security_question_id: String?, biometric_enrolled: Long, biometric_wrapped_key: ByteArray?, display_name: String, onboarding_completed: Long, pin_hash: String?, language_tag: String, default_category_id: String?, theme_mode: String, stay_unlocked_in_background: Long, sync_connected: Long, sync_account_email: String?, sync_last_synced_at: Long?, week_starts_on: String, month_starts_on: Long, tax_enabled: Long, tax_basis_points: Long?, tax_category_ids: String, )</ID>
-    <ID>LongParameterList:CategoryQueries.kt$CategoryQueries$( id: String, name: String, is_custom: Long, sort_order: Long, icon_id: String, type: Long, color_id: String, )</ID>
-    <ID>LongParameterList:DebtQueries.kt$DebtQueries$( id: String, person_name: String, amount_cents: Long, currency_code: String, direction: Long, due_epoch_millis: Long?, is_settled: Long, note: String?, recorded_at: Long, record_as_transaction: Long, )</ID>
-    <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries$( id: String, amount_cents: Long, currency_code: String, home_amount_cents: Long?, category_id: String, type: Long, note: String?, recorded_at: Long, updated_at: Long, tag_type: String?, tag_id: String?, integrity_algo: String, integrity_hash: String, home_currency_code: String?, wallet_id: Long?, tax_cents: Long?, tax_basis_points: Long?, )</ID>
-    <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries$( kind: String?, anyCategory: Long, categoryIds: Collection&lt;String&gt;, currency: String?, fromMillis: Long?, toMillis: Long?, query: String?, searchCategoryIds: Collection&lt;String&gt;, searchSplitIds: Collection&lt;String?&gt;, amountQuery: String?, )</ID>
-    <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries$( kind: String?, anyCategory: Long, categoryIds: Collection&lt;String&gt;, currency: String?, fromMillis: Long?, toMillis: Long?, query: String?, searchCategoryIds: Collection&lt;String&gt;, searchSplitIds: Collection&lt;String?&gt;, amountQuery: String?, beforeRecordedAt: Long?, beforeId: String?, limit: Long, )</ID>
-    <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries$( kind: String?, anyCategory: Long, categoryIds: Collection&lt;String&gt;, currency: String?, fromMillis: Long?, toMillis: Long?, query: String?, searchCategoryIds: Collection&lt;String&gt;, searchSplitIds: Collection&lt;String?&gt;, amountQuery: String?, beforeRecordedAt: Long?, beforeId: String?, limit: Long, mapper: ( id: String, amount_cents: Long, currency_code: String, home_amount_cents: Long?, category_id: String, type: Long, note: String?, recorded_at: Long, updated_at: Long, tag_type: String?, tag_id: String?, integrity_algo: String, integrity_hash: String, home_currency_code: String?, wallet_id: Long?, dirty: Long, last_synced_at: Long?, tax_cents: Long?, tax_basis_points: Long?, ) -&gt; T, )</ID>
-    <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries$( kind: String?, anyCategory: Long, categoryIds: Collection&lt;String&gt;, currency: String?, fromMillis: Long?, toMillis: Long?, query: String?, searchCategoryIds: Collection&lt;String&gt;, searchSplitIds: Collection&lt;String?&gt;, amountQuery: String?, mapper: ( entries: Long, spentCents: Long, incomeCents: Long, ) -&gt; T, )</ID>
-    <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$( public val kind: String?, public val anyCategory: Long, public val categoryIds: Collection&lt;String&gt;, public val currency: String?, public val fromMillis: Long?, public val toMillis: Long?, public val query: String?, public val searchCategoryIds: Collection&lt;String&gt;, public val searchSplitIds: Collection&lt;String?&gt;, public val amountQuery: String?, public val beforeRecordedAt: Long?, public val beforeId: String?, public val limit: Long, mapper: (SqlCursor) -&gt; T, )</ID>
-    <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$( public val kind: String?, public val anyCategory: Long, public val categoryIds: Collection&lt;String&gt;, public val currency: String?, public val fromMillis: Long?, public val toMillis: Long?, public val query: String?, public val searchCategoryIds: Collection&lt;String&gt;, public val searchSplitIds: Collection&lt;String?&gt;, public val amountQuery: String?, mapper: (SqlCursor) -&gt; T, )</ID>
-    <ID>LongParameterList:FriendQueries.kt$FriendQueries$( id: String, name: String, name_key: String, avatar_index: Long?, has_photo: Long, phone: String?, email: String?, note: String?, )</ID>
-    <ID>LongParameterList:FriendQueries.kt$FriendQueries$( name: String, name_key: String, avatar_index: Long?, has_photo: Long, phone: String?, email: String?, note: String?, id: String, )</ID>
-    <ID>LongParameterList:FriendQueries.kt$FriendQueries$( name: String, name_key: String, avatar_index: Long?, phone: String?, email: String?, note: String?, id: String, )</ID>
-    <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, name: String, name_key: String, plan_type: Long, start_date: String?, end_date: String?, currency_code: String, limit_cents: Long?, trip_currency_code: String?, status: Long, is_archived: Long, created_at: Long, closed_at: Long?, description: String?, )</ID>
-    <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, plan_id: String, person_key: String, cents: Long, settlement_id: String?, created_at: Long, )</ID>
-    <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, plan_id: String, title: String, priority: Long, expected_cents: Long?, bought: Long, linked_record_id: String?, position: Long, category_id: String?, )</ID>
-    <ID>LongParameterList:PlanQueries.kt$PlanQueries$( name: String, name_key: String, plan_type: Long, start_date: String?, end_date: String?, currency_code: String, limit_cents: Long?, trip_currency_code: String?, status: Long, is_archived: Long, closed_at: Long?, description: String?, id: String, )</ID>
+    <ID>LongParameterList:CategoryQueries.kt$CategoryQueries$( id: String, name: String, is_custom: Long, sort_order: Long, icon_id: String, color_id: String, type: Long, )</ID>
+    <ID>LongParameterList:LoanQueries.kt$LoanQueries$( id: String, person_id: String, amount_cents: Long, currency_code: String, direction: Long, due_at: Long?, is_settled: Long, record_as_transaction: Long, recorded_at: Long, note: String?, )</ID>
+    <ID>LongParameterList:PersonQueries.kt$PersonQueries$( id: String, name: String, name_key: String, avatar_index: Long?, phone: String?, email: String?, note: String?, )</ID>
+    <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, name: String, name_key: String, plan_type: Long, start_date: String?, end_date: String?, currency_code: String, limit_cents: Long?, trip_currency_code: String?, status: Long, is_archived: Long, description: String?, created_at: Long, closed_at: Long?, )</ID>
+    <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, plan_id: String, person_id: String, settlement_id: String?, cents: Long, created_at: Long, )</ID>
+    <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, plan_id: String, title: String, priority: Long, expected_cents: Long?, bought: Long, record_id: String?, category_id: String?, position: Long, )</ID>
     <ID>LongParameterList:PlanSyncCsv.kt$PlanBundle$( val plan: Plan, val items: List&lt;PlanItem&gt;, val people: List&lt;PlanPerson&gt;, val fund: List&lt;FundEntry&gt;, val payments: List&lt;FundPayment&gt;, val categories: Map&lt;String, Long&gt;, /** Null when the file predates rates; the phone's own rates are then kept. */ val rates: List&lt;PlanRate&gt;? = emptyList(), /** False when the file predates descriptions; the phone's own text is then kept. */ val hasDescription: Boolean = true, )</ID>
-    <ID>LongParameterList:ProExpenseStorage.kt$ProExpenseStorage$( val database: ProExpenseDatabase, val appMetaStore: AppMetaLocalStore, private val dispatcher: CoroutineDispatcher, val financeRecordRepository: FinanceRecordRepository, val categoryRepository: CategoryRepository, val planRepository: PlanRepository, val planItemRepository: PlanItemRepository, val planGroupRepository: PlanGroupRepository, val loanRepository: LoanRepository, val budgetRepository: BudgetRepository, val lockoutRepository: LockoutRepository, val securityStateReader: SecurityStateReader, val currencySettingsRepository: CurrencySettingsRepository, val sharedCostRepository: SharedCostRepository, val importExportRepository: ImportExportRepository, val clearDataRepository: ClearDataRepository, val profileRepository: ProfileRepository, val localeRepository: LocaleRepository, val defaultCategoryRepository: DefaultCategoryRepository, val taxSettingsRepository: TaxSettingsRepository, val themeRepository: ThemeRepository, val calendarStartRepository: CalendarStartRepository, val syncAccountRepository: SyncAccountRepository, val repeatRuleRepository: RepeatRuleRepository, val settlementRepository: SettlementRepository, val personAliasRepository: PersonAliasRepository, val syncDataRepository: SyncDataRepository, val syncStatusRepository: SyncStatusRepository, val friendRepository: FriendRepository, val connectivityModeRepository: ConnectivityModeRepository, val recentSearchRepository: RecentSearchRepository, )</ID>
-    <ID>LongParameterList:RepeatRuleQueries.kt$RepeatRuleQueries$( id: String, source_record_id: String?, amount_cents: Long, currency_code: String, category_id: String, note: String?, frequency: Long, anchor_day: Long, anchor_month: Long?, next_due_epoch_day: Long, is_active: Long, updated_at: Long, )</ID>
-    <ID>LongParameterList:SettlementQueries.kt$SettlementQueries$( id: String, person_key: String, amount_cents: Long, currency_code: String, direction: Long, recorded_at: Long, note: String?, )</ID>
-    <ID>LongParameterList:SharedCostQueries.kt$SharedCostQueries$( id: String, title: String, total_cents: Long, currency_code: String, recorded_at: Long, participants_json: String, custom_shares_json: String?, is_archived: Long, record_as_transaction: Long, payer_participant_id: String?, settled_participant_ids_json: String, event_id: String?, )</ID>
-    <ID>LongParameterList:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$( private val financeRecordRepository: FinanceRecordRepository, private val loanRepository: LoanRepository, private val sharedCostRepository: SharedCostRepository, private val repeatRuleRepository: RepeatRuleRepository? = null, private val settlementRepository: SettlementRepository? = null, private val personAliasRepository: PersonAliasRepository? = null, private val friendRepository: FriendRepository? = null, private val planRepository: PlanRepository? = null, private val planItemRepository: PlanItemRepository? = null, private val planGroupRepository: PlanGroupRepository? = null, private val dispatcher: CoroutineDispatcher = Dispatchers.Default, )</ID>
+    <ID>LongParameterList:ProExpenseStorage.kt$ProExpenseStorage$( val database: ProExpenseDatabase, val appMetaStore: AppMetaLocalStore, private val dispatcher: CoroutineDispatcher, val financeRecordRepository: FinanceRecordRepository, val categoryRepository: CategoryRepository, val planRepository: PlanRepository, val planItemRepository: PlanItemRepository, val planGroupRepository: PlanGroupRepository, val loanRepository: LoanRepository, val budgetRepository: BudgetRepository, val lockoutRepository: LockoutRepository, val securityStateReader: SecurityStateReader, val currencySettingsRepository: CurrencySettingsRepository, val sharedCostRepository: SharedCostRepository, val importExportRepository: ImportExportRepository, val clearDataRepository: ClearDataRepository, val profileRepository: ProfileRepository, val localeRepository: LocaleRepository, val defaultCategoryRepository: DefaultCategoryRepository, val taxSettingsRepository: TaxSettingsRepository, val themeRepository: ThemeRepository, val calendarStartRepository: CalendarStartRepository, val syncAccountRepository: SyncAccountRepository, val repeatRuleRepository: RepeatRuleRepository, val settlementRepository: SettlementRepository, val personAliasRepository: PersonAliasRepository, val syncDataRepository: SyncDataRepository, val syncRowRepository: SyncRowRepository, val duplicateCheckRepository: DuplicateCheckRepository, val syncStatusRepository: SyncStatusRepository, val friendRepository: FriendRepository, val connectivityModeRepository: ConnectivityModeRepository, val recentSearchRepository: RecentSearchRepository, )</ID>
+    <ID>LongParameterList:RecordQueries.kt$RecordQueries$( id: String, type: Long, amount_cents: Long, currency_code: String, home_amount_cents: Long?, home_currency_code: String?, category_id: String, plan_id: String?, plan_only: Long, loan_id: String?, split_id: String?, wallet_id: Long?, tax_cents: Long?, tax_basis_points: Long?, recorded_at: Long, note: String?, )</ID>
+    <ID>LongParameterList:RecordQueries.kt$RecordQueries$( kind: String?, anyCategory: Long, categoryIds: Collection&lt;String&gt;, currency: String?, fromMillis: Long?, toMillis: Long?, query: String?, searchCategoryIds: Collection&lt;String&gt;, searchSplitIds: Collection&lt;String?&gt;, amountQuery: String?, )</ID>
+    <ID>LongParameterList:RecordQueries.kt$RecordQueries$( kind: String?, anyCategory: Long, categoryIds: Collection&lt;String&gt;, currency: String?, fromMillis: Long?, toMillis: Long?, query: String?, searchCategoryIds: Collection&lt;String&gt;, searchSplitIds: Collection&lt;String?&gt;, amountQuery: String?, beforeRecordedAt: Long?, beforeId: String?, limit: Long, )</ID>
+    <ID>LongParameterList:RecordQueries.kt$RecordQueries$( kind: String?, anyCategory: Long, categoryIds: Collection&lt;String&gt;, currency: String?, fromMillis: Long?, toMillis: Long?, query: String?, searchCategoryIds: Collection&lt;String&gt;, searchSplitIds: Collection&lt;String?&gt;, amountQuery: String?, beforeRecordedAt: Long?, beforeId: String?, limit: Long, mapper: ( id: String, made_by: String, type: Long, amount_cents: Long, currency_code: String, home_amount_cents: Long?, home_currency_code: String?, category_id: String, tag_type: String?, tag_id: String?, paid_from_fund: Long, wallet_id: Long?, tax_cents: Long?, tax_basis_points: Long?, recorded_at: Long, note: String?, changed_at: Long, ) -&gt; T, )</ID>
+    <ID>LongParameterList:RecordQueries.kt$RecordQueries$( kind: String?, anyCategory: Long, categoryIds: Collection&lt;String&gt;, currency: String?, fromMillis: Long?, toMillis: Long?, query: String?, searchCategoryIds: Collection&lt;String&gt;, searchSplitIds: Collection&lt;String?&gt;, amountQuery: String?, mapper: ( entries: Long, spentCents: Long, incomeCents: Long, ) -&gt; T, )</ID>
+    <ID>LongParameterList:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$( public val kind: String?, public val anyCategory: Long, public val categoryIds: Collection&lt;String&gt;, public val currency: String?, public val fromMillis: Long?, public val toMillis: Long?, public val query: String?, public val searchCategoryIds: Collection&lt;String&gt;, public val searchSplitIds: Collection&lt;String?&gt;, public val amountQuery: String?, public val beforeRecordedAt: Long?, public val beforeId: String?, public val limit: Long, mapper: (SqlCursor) -&gt; T, )</ID>
+    <ID>LongParameterList:RecordQueries.kt$RecordQueries.SelectTotalsQuery$( public val kind: String?, public val anyCategory: Long, public val categoryIds: Collection&lt;String&gt;, public val currency: String?, public val fromMillis: Long?, public val toMillis: Long?, public val query: String?, public val searchCategoryIds: Collection&lt;String&gt;, public val searchSplitIds: Collection&lt;String?&gt;, public val amountQuery: String?, mapper: (SqlCursor) -&gt; T, )</ID>
+    <ID>LongParameterList:RepeatRuleQueries.kt$RepeatRuleQueries$( id: String, source_record_id: String?, category_id: String, amount_cents: Long, currency_code: String, note: String?, frequency: Long, anchor_day: Long, anchor_month: Long?, next_due_epoch_day: Long, is_active: Long, )</ID>
+    <ID>LongParameterList:SettlementQueries.kt$SettlementQueries$( id: String, person_id: String, amount_cents: Long, currency_code: String, direction: Long, recorded_at: Long, note: String?, )</ID>
+    <ID>LongParameterList:SplitQueries.kt$SplitQueries$( id: String, plan_id: String?, title: String, total_cents: Long, currency_code: String, is_equal: Long, is_archived: Long, record_as_transaction: Long, recorded_at: Long, )</ID>
+    <ID>LongParameterList:SplitQueries.kt$SplitQueries$( id: String, split_id: String, person_id: String, position: Long, share_cents: Long?, is_payer: Long, is_paid: Long, )</ID>
+    <ID>LongParameterList:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$( private val financeRecordRepository: FinanceRecordRepository, private val loanRepository: LoanRepository, private val sharedCostRepository: SharedCostRepository, private val repeatRuleRepository: RepeatRuleRepository? = null, private val settlementRepository: SettlementRepository? = null, private val personAliasRepository: PersonAliasRepository? = null, private val friendRepository: FriendRepository? = null, private val planRepository: PlanRepository? = null, private val planItemRepository: PlanItemRepository? = null, private val planGroupRepository: PlanGroupRepository? = null, private val categoryRepository: CategoryRepository? = null, private val dispatcher: CoroutineDispatcher = Dispatchers.Default, )</ID>
     <ID>LongParameterList:SqlDelightSyncDataRepository.kt$SqlDelightSyncDataRepository$( private val database: ProExpenseDatabase, private val financeRecords: FinanceRecordRepository, private val loans: LoanRepository, private val sharedCosts: SharedCostRepository, private val settlements: SettlementRepository, private val aliases: PersonAliasRepository, private val dispatcher: CoroutineDispatcher = Dispatchers.Default, )</ID>
+    <ID>LongParameterList:SyncQueries.kt$SyncQueries$( file_id: String, owner: String, segment: String, part: Long, checksum: String, sent_through: Long, is_damaged: Long, )</ID>
+    <ID>LongParameterList:SyncQueries.kt$SyncQueries$( table_name: String, id: String, changed_at: Long, changed_by: String, sync_month: String?, body: String, )</ID>
     <ID>LoopWithTooManyJumpStatements:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$while</ID>
     <ID>LoopWithTooManyJumpStatements:SqlDelightImportExportRepository.kt$for</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$10</ID>
@@ -333,6 +485,7 @@
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$23</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$24</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$3</ID>
+    <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$321_586_555</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$4</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$5</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$6</ID>
@@ -340,140 +493,86 @@
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$7</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$8</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$9</ID>
+    <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$10</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$108_691_921</ID>
+    <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$11</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$1_117_951_567</ID>
-    <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$1_150_224_806</ID>
+    <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$1_528_356_881</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$1_540_008_585</ID>
+    <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$1_566_252_741</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$248_190_969</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$2_036_811_585</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$3</ID>
-    <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$333_454_361</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$4</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$5</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$6</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$7</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$10</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$1_081_970_227</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$1_492_958_507</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$3</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$4</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$5</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$518_484_984</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$6</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$694_534_969</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$7</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$771_210_679</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$8</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries$9</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries.SelectDebtByIdQuery$1_745_564_178</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries.SelectDebtsByPersonQuery$2_035_525_725</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$10</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$11</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$12</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$13</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$14</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$15</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$16</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$17</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$18</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$1_155_925_300</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$1_255_195_927</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$1_365_085_908</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$1_810_637_417</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$210_014_678</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$2_058_031_079</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$3</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$4</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$477_876_342</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$5</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$521_804_088</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$6</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$60_092_414</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$7</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$8</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$9</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$970_203_913</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.ExistsByCategoryQuery$1_474_034_018</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordByIdQuery$1_949_318_004</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$10</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$11</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$12</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$13</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$14</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$15</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$16</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$17</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$18</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$19</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$20</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$21</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$22</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$23</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$24</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$25</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$3</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$4</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$5</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$6</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$7</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$8</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$9</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$10</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$11</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$12</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$13</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$14</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$15</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$16</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$17</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$18</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$19</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$3</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$4</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$5</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$6</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$7</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$8</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectTotalsQuery$9</ID>
-    <ID>MagicNumber:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries$1_338_767_835</ID>
-    <ID>MagicNumber:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries$2_069_239_848</ID>
-    <ID>MagicNumber:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries$3</ID>
-    <ID>MagicNumber:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries$645_616_934</ID>
-    <ID>MagicNumber:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries.SelectDeletedAtQuery$1_419_838_988</ID>
+    <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$8</ID>
+    <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$9</ID>
     <ID>MagicNumber:FriendCsv.kt$FriendCsv$3</ID>
     <ID>MagicNumber:FriendCsv.kt$FriendCsv$4</ID>
     <ID>MagicNumber:FriendCsv.kt$FriendCsv$5</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$156_761_823</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$1_365_660_113</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$1_851_086_031</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$1_983_851_164</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$2_055_928_600</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$3</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$336_960_065</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$340_746_226</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$391_022_295</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$4</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$5</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$6</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$7</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$8</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries$828_592_853</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries.SelectFriendByIdQuery$309_141_564</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries.SelectFriendByKeyQuery$993_451_818</ID>
-    <ID>MagicNumber:FriendQueries.kt$FriendQueries.SelectPhotoQuery$28_382_850</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$10</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$1_176_566_508</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$1_485_052_123</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$1_587_802_706</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$3</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$333_387_945</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$4</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$5</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$6</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$636_151_192</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$7</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$8</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$9</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries.SelectLoanByIdQuery$562_402_584</ID>
     <ID>MagicNumber:PeopleCsv.kt$PeopleCsv$11</ID>
     <ID>MagicNumber:PeopleCsv.kt$PeopleCsv$3</ID>
     <ID>MagicNumber:PeopleCsv.kt$PeopleCsv$4</ID>
     <ID>MagicNumber:PeopleCsv.kt$PeopleCsv$7</ID>
     <ID>MagicNumber:PeopleCsv.kt$PeopleCsv$8</ID>
-    <ID>MagicNumber:PeopleTombstoneQueries.kt$PeopleTombstoneQueries$1_577_883_247</ID>
-    <ID>MagicNumber:PeopleTombstoneQueries.kt$PeopleTombstoneQueries$1_580_173_915</ID>
-    <ID>MagicNumber:PeopleTombstoneQueries.kt$PeopleTombstoneQueries$235_988_559</ID>
-    <ID>MagicNumber:PeopleTombstoneQueries.kt$PeopleTombstoneQueries$3</ID>
-    <ID>MagicNumber:PersonAliasQueries.kt$PersonAliasQueries$1_781_087_995</ID>
-    <ID>MagicNumber:PersonAliasQueries.kt$PersonAliasQueries$3</ID>
-    <ID>MagicNumber:PersonAliasQueries.kt$PersonAliasQueries$384_706_916</ID>
-    <ID>MagicNumber:PersonAliasQueries.kt$PersonAliasQueries$66_928_406</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$10</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$11</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$12</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$13</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$176_009_797</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$178_784_311</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_179_995_776</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_531_791_468</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_575_983_410</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_876_762_000</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_990_959_706</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$21_895_463</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$243_577_293</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$287_206_831</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$2_068_858_728</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$3</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$316_301_017</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$4</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$406_042_458</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$5</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$518_144_644</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$585_325_247</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$6</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$621_862_641</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$632_855_462</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$7</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$712_546_781</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$792_587_233</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$8</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$812_580_346</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$9</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$962_560_070</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$973_394_646</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$977_699_954</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries.FindByKeyQuery$1_286_919_712</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries.HadPhotoQuery$335_406_774</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries.IsJoinedQuery$3</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries.IsJoinedQuery$4</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries.SelectFriendQuery$1_481_438_327</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries.SelectIdsByKeyQuery$380_468_005</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries.SelectPersonQuery$1_206_870_976</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries.SelectPhotoQuery$731_581_465</ID>
     <ID>MagicNumber:PlanCsv.kt$PlanCsv$12</ID>
     <ID>MagicNumber:PlanCsv.kt$PlanCsv$3</ID>
     <ID>MagicNumber:PlanCsv.kt$PlanCsv$4</ID>
@@ -484,65 +583,63 @@
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$10</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$11</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$12</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$123_881_734</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$13</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$130_747_641</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$133_454_324</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$14</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_095_327_507</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_199_857_880</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$15</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$16</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$17</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$18</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_045_088_837</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_051_814_477</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_059_574_304</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_081_801_605</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_185_711_935</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_238_858_819</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_291_227_125</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_331_391_524</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_339_151_351</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_353_507_284</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_434_170_050</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_489_683_797</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_363_560_894</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_459_548_555</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_505_975_152</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_562_482_446</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_562_732_763</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_598_614_996</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_605_331_354</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_741_643_291</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_566_637_662</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_608_610_881</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_747_272_430</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_770_132_671</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_796_179_209</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_853_829_541</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_892_435_840</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_951_515_586</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$293_494_900</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$2_017_704_933</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$2_058_954_491</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$3</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$332_731_963</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$373_942_632</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$39_455_988</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$4</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$460_805_879</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$47_459_963</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$413_643_493</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$5</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$519_915_012</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$53_685_856</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$544_917_386</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$567_917_535</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$590_048_873</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$594_197_157</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$6</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$682_637_581</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$693_914_885</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$7</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$720_621_536</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$790_277_836</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$793_500_794</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$8</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$828_889_784</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$833_547_832</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$836_891_323</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$841_307_659</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$857_728</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$875_220_315</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$9</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$943_219_753</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$944_724_111</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectFundEntryByIdQuery$1_315_170_688</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectBudgetsOfPlanQuery$645_180_527</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectFundOfPlanQuery$1_165_378_820</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectFundPaymentsOfPlanQuery$1_866_909_329</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectItemsOfPlanQuery$293_338_847</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectPeopleOfPlanQuery$883_409_294</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectPlanByIdQuery$744_982_886</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectPlanItemByIdQuery$839_450_547</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectPlanPersonIdsQuery$1_527_142_053</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectRatesOfPlanQuery$2_048_130_740</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectTripCategoryPlansQuery$457_657_656</ID>
     <ID>MagicNumber:PlanSyncCsv.kt$PlanSyncCsv$3</ID>
     <ID>MagicNumber:PlanSyncCsv.kt$PlanSyncCsv$4</ID>
     <ID>MagicNumber:PlanSyncCsv.kt$PlanSyncCsv$5</ID>
@@ -551,6 +648,9 @@
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$4</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$5</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$6</ID>
+    <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$7</ID>
+    <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$8</ID>
+    <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$9</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$1_482_623_524</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$1_884_115_533</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$2_086_782_432</ID>
@@ -560,57 +660,148 @@
     <ID>MagicNumber:RecentSearchQueries.kt$RecentSearchQueries$710_925_303</ID>
     <ID>MagicNumber:RecentSearchQueries.kt$RecentSearchQueries$772_754_479</ID>
     <ID>MagicNumber:RecentSearchQueries.kt$RecentSearchQueries.SelectRecentQuery$325_751_084</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$10</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$11</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$113_804_863</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$12</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$13</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$14</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$15</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$16</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_053_803_286</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_130_056_600</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_194_345_803</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_355_448_659</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_468_778_243</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_485_188_014</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_607_956_523</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_635_410_888</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_730_886_699</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_807_482_731</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_927_737_642</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$287_357_630</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$2_033_880_937</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$2_138_740_647</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$3</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$4</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$5</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$6</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$646_970_243</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$658_952_844</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$7</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$8</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$896_193_328</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$9</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$997_561_586</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.ExistsByCategoryQuery$371_391_548</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.IsPaidFromFundQuery$1_498_245_680</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordByIdQuery$103_892_438</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$10</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$11</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$12</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$13</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$14</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$15</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$16</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$17</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$18</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$19</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$20</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$21</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$22</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$23</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$24</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$25</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$3</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$4</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$5</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$6</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$7</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$8</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordsPageQuery$9</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$10</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$11</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$12</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$13</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$14</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$15</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$16</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$17</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$18</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$19</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$3</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$4</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$5</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$6</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$7</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$8</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectTotalsQuery$9</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$10</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$11</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$12</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$13</ID>
+    <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$14</ID>
+    <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$15</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$166_963_664</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$195_649_529</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$1_184_160_268</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$1_404_696_644</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$1_534_856_659</ID>
+    <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$1_597_499_027</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$1_870_308_017</ID>
-    <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$2_034_500_334</ID>
+    <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$2_091_648_991</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$3</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$4</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$5</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$6</ID>
+    <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$605_426_078</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$7</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$8</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$9</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries.SelectByIdQuery$1_945_778_655</ID>
+    <ID>MagicNumber:SettingQueries.kt$SettingQueries$1_536_359_430</ID>
+    <ID>MagicNumber:SettingQueries.kt$SettingQueries$273_873_807</ID>
+    <ID>MagicNumber:SettingQueries.kt$SettingQueries$410_741_199</ID>
+    <ID>MagicNumber:SettingQueries.kt$SettingQueries$481_235_119</ID>
+    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$10</ID>
+    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$11</ID>
+    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$12</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$1_262_004_251</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$1_294_177_367</ID>
-    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$1_530_244_139</ID>
-    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$1_629_622_217</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$2_055_536_072</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$3</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$4</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$5</ID>
+    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$529_628_704</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$6</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$7</ID>
-    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries.CountSettlementsByKeyQuery$29_336_022</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$10</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$11</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$12</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$1_378_007_269</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$1_521_565_911</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$1_662_628_899</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$1_877_127_064</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$20_030_889</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$217_219_767</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$3</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$378_137_071</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$4</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$5</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$6</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$629_839_896</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$7</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$8</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries$9</ID>
-    <ID>MagicNumber:SharedCostQueries.kt$SharedCostQueries.SelectSharedCostByIdQuery$1_344_282_580</ID>
-    <ID>MagicNumber:SqlDelightFriendRepository.kt$16</ID>
-    <ID>MagicNumber:SqlDelightFriendRepository.kt$32</ID>
+    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$8</ID>
+    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$9</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$10</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$101_574_388</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$101_823_023</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$11</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$12</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$13</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$14</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$15</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$1_317_493_640</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$1_582_868_894</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$3</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$4</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$435_244_237</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$435_492_872</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$455_835_223</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$5</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$6</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$7</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$8</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$871_042_071</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$878_749_756</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$9</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$970_789_224</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries.SelectShareIdsQuery$38_429_169</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries.SelectSplitByIdQuery$1_117_475_468</ID>
     <ID>MagicNumber:SqlDelightImportExportRepository.kt$10</ID>
     <ID>MagicNumber:SqlDelightImportExportRepository.kt$11</ID>
     <ID>MagicNumber:SqlDelightImportExportRepository.kt$3</ID>
@@ -619,78 +810,135 @@
     <ID>MagicNumber:SqlDelightImportExportRepository.kt$8</ID>
     <ID>MagicNumber:SqlDelightImportExportRepository.kt$9</ID>
     <ID>MagicNumber:SqlDelightSharedCostRepository.kt$SqlDelightSharedCostRepository$16</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$14_892_915</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_289_271_497</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_349_539_040</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_404_645_651</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_494_879_167</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_601_727_094</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_613_785_253</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_831_609_804</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$136_886_780</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$172_407_710</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_044_466_555</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_054_559_854</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_185_624_130</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_273_854_653</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_276_533_030</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_324_230_650</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_354_384_130</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_442_328_411</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_445_933_122</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_488_960_713</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_492_394_096</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_514_700_894</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_514_817_175</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_561_232_873</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_612_362_042</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_620_446_398</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_670_394_681</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_797_721_593</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_860_018_250</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_956_764_399</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_991_772_008</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_964_158_401</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$203_750_337</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$217_015_391</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_808</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_809</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_810</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_811</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_812</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_813</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_814</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_815</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_816</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_817</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$260_558_013</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$282_407_572</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_272</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_273</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_274</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_275</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_276</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_277</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_278</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_279</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_280</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_281</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_082_738_070</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_089_491_255</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$3</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$302_630_872</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$321_274_990</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$331_424_664</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$554_479_555</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$773_809_837</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$836_609_116</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$379_473_520</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$4</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$40_984_772</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$437_109_732</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$451_191_270</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$48_744_599</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$5</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$552_996_688</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$6</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$7</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$715_771_566</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$719_844_274</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$82_761_350</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$846_649_248</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$898_285_586</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$966_857_054</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries.SelectExpenseStampQuery$1_288_515_396</ID>
     <ID>MatchingDeclarationName:FinanceRecordMapper.kt$RecordLinkTag</ID>
     <ID>MaxLineLength:AppMetaQueries.kt$AppMetaQueries$"SELECT app_meta.id, app_meta.monthly_budget_cents, app_meta.home_currency_code, app_meta.failed_attempt_count, app_meta.lockout_until, app_meta.security_answer_hash, app_meta.security_question_id, app_meta.biometric_enrolled, app_meta.biometric_wrapped_key, app_meta.display_name, app_meta.onboarding_completed, app_meta.pin_hash, app_meta.language_tag, app_meta.default_category_id, app_meta.theme_mode, app_meta.stay_unlocked_in_background, app_meta.sync_connected, app_meta.sync_account_email, app_meta.sync_last_synced_at, app_meta.week_starts_on, app_meta.month_starts_on, app_meta.tax_enabled, app_meta.tax_basis_points, app_meta.tax_category_ids FROM app_meta WHERE id = 1"</ID>
-    <ID>MaxLineLength:CategoryQueries.kt$CategoryQueries$"""INSERT OR IGNORE INTO category(id, name, is_custom, sort_order, icon_id, type, color_id) VALUES (?, ?, ?, ?, ?, ?, ?)"""</ID>
-    <ID>MaxLineLength:CategoryQueries.kt$CategoryQueries$"""INSERT OR REPLACE INTO category(id, name, is_custom, sort_order, icon_id, type, color_id) VALUES (?, ?, ?, ?, ?, ?, ?)"""</ID>
-    <ID>MaxLineLength:CategoryQueries.kt$CategoryQueries$"SELECT category.id, category.name, category.is_custom, category.sort_order, category.icon_id, category.type, category.color_id FROM category ORDER BY sort_order, name"</ID>
-    <ID>MaxLineLength:DebtQueries.kt$DebtQueries$"SELECT debt_record.id, debt_record.person_name, debt_record.amount_cents, debt_record.currency_code, debt_record.direction, debt_record.due_epoch_millis, debt_record.is_settled, debt_record.note, debt_record.recorded_at, debt_record.record_as_transaction, debt_record.updated_at FROM debt_record ORDER BY person_name"</ID>
-    <ID>MaxLineLength:DebtQueries.kt$DebtQueries.SelectDebtByIdQuery$"""SELECT debt_record.id, debt_record.person_name, debt_record.amount_cents, debt_record.currency_code, debt_record.direction, debt_record.due_epoch_millis, debt_record.is_settled, debt_record.note, debt_record.recorded_at, debt_record.record_as_transaction, debt_record.updated_at FROM debt_record WHERE id = ?"""</ID>
-    <ID>MaxLineLength:DebtQueries.kt$DebtQueries.SelectDebtsByPersonQuery$"""SELECT debt_record.id, debt_record.person_name, debt_record.amount_cents, debt_record.currency_code, debt_record.direction, debt_record.due_epoch_millis, debt_record.is_settled, debt_record.note, debt_record.recorded_at, debt_record.record_as_transaction, debt_record.updated_at FROM debt_record WHERE person_name = ? ORDER BY person_name"""</ID>
-    <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries$"""UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type ${ if (tag_type == null) "IS" else "=" } ?"""</ID>
-    <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries$"""UPDATE plan_item SET linked_record_id = NULL WHERE linked_record_id ${ if (linked_record_id == null) "IS" else "=" } ? AND plan_id != ?"""</ID>
-    <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries$"""UPDATE plan_item SET linked_record_id = NULL WHERE linked_record_id ${ if (linked_record_id == null) "IS" else "=" } ?"""</ID>
-    <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries$"SELECT finance_record.id, finance_record.amount_cents, finance_record.currency_code, finance_record.home_amount_cents, finance_record.category_id, finance_record.type, finance_record.note, finance_record.recorded_at, finance_record.updated_at, finance_record.tag_type, finance_record.tag_id, finance_record.integrity_algo, finance_record.integrity_hash, finance_record.home_currency_code, finance_record.wallet_id, finance_record.dirty, finance_record.last_synced_at, finance_record.tax_cents, finance_record.tax_basis_points FROM finance_record ORDER BY recorded_at DESC"</ID>
-    <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordByIdQuery$"""SELECT finance_record.id, finance_record.amount_cents, finance_record.currency_code, finance_record.home_amount_cents, finance_record.category_id, finance_record.type, finance_record.note, finance_record.recorded_at, finance_record.updated_at, finance_record.tag_type, finance_record.tag_id, finance_record.integrity_algo, finance_record.integrity_hash, finance_record.home_currency_code, finance_record.wallet_id, finance_record.dirty, finance_record.last_synced_at, finance_record.tax_cents, finance_record.tax_basis_points FROM finance_record WHERE id = ?"""</ID>
+    <ID>MaxLineLength:CategoryQueries.kt$CategoryQueries$"SELECT category.id, category.name, category.is_custom, category.sort_order, category.icon_id, category.color_id, category.type, category.changed_at, category.changed_by, category.deleted_at, category.sync_month, category.extra FROM category WHERE category.deleted_at IS NULL AND category.changed_at &gt; 0 ORDER BY sort_order, name"</ID>
     <ID>MaxLineLength:FriendCsv.kt$FriendCsv$FriendRow(f[0], f[1], f[2].toIntOrNull(), f[3].ifEmpty { null }, f[4].ifEmpty { null }, f[5].ifEmpty { null })</ID>
-    <ID>MaxLineLength:FriendQueries.kt$FriendQueries$"""UPDATE friend SET name = ?, name_key = ?, avatar_index = ?, has_photo = ?, phone = ?, email = ?, note = ? WHERE id = ?"""</ID>
-    <ID>MaxLineLength:FriendQueries.kt$FriendQueries$"SELECT friend.id, friend.name, friend.name_key, friend.avatar_index, friend.has_photo, friend.phone, friend.email, friend.note, friend.updated_at FROM friend ORDER BY name_key"</ID>
-    <ID>MaxLineLength:FriendQueries.kt$FriendQueries.SelectFriendByIdQuery$"""SELECT friend.id, friend.name, friend.name_key, friend.avatar_index, friend.has_photo, friend.phone, friend.email, friend.note, friend.updated_at FROM friend WHERE id = ?"""</ID>
-    <ID>MaxLineLength:FriendQueries.kt$FriendQueries.SelectFriendByKeyQuery$"""SELECT friend.id, friend.name, friend.name_key, friend.avatar_index, friend.has_photo, friend.phone, friend.email, friend.note, friend.updated_at FROM friend WHERE name_key = ?"""</ID>
-    <ID>MaxLineLength:PersonAliasQueries.kt$PersonAliasQueries$"SELECT person_alias.key_a, person_alias.key_b, person_alias.is_same_person, person_alias.updated_at FROM person_alias ORDER BY key_a, key_b"</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""DELETE FROM settlement WHERE id IN (SELECT settlement_id FROM plan_fund_entry WHERE settlement_id IS NOT NULL)"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""INSERT OR REPLACE INTO plan_fund_entry(id, plan_id, person_key, cents, settlement_id, created_at) VALUES (?, ?, ?, ?, ?, ?)"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type IN ('PLAN', 'PLAN_ONLY') AND tag_id ${ if (tag_id == null) "IS" else "=" } ?"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE plan SET name = ?, name_key = ?, plan_type = ?, start_date = ?, end_date = ?, currency_code = ?, limit_cents = ?, trip_currency_code = ?, status = ?, is_archived = ?, closed_at = ?, description = ? WHERE id = ?"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan.id, plan.name, plan.name_key, plan.plan_type, plan.start_date, plan.end_date, plan.currency_code, plan.limit_cents, plan.trip_currency_code, plan.status, plan.is_archived, plan.created_at, plan.closed_at, plan.updated_at, plan.description FROM plan ORDER BY created_at DESC, id"</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan_fund_entry.id, plan_fund_entry.plan_id, plan_fund_entry.person_key, plan_fund_entry.cents, plan_fund_entry.settlement_id, plan_fund_entry.created_at FROM plan_fund_entry ORDER BY plan_id, created_at, id"</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan_fund_payment.record_id, plan_fund_payment.plan_id, plan_fund_payment.created_at FROM plan_fund_payment ORDER BY plan_id, created_at, record_id"</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan_item.id, plan_item.plan_id, plan_item.title, plan_item.priority, plan_item.expected_cents, plan_item.bought, plan_item.linked_record_id, plan_item.position, plan_item.category_id FROM plan_item ORDER BY plan_id, position, id"</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan_person.plan_id, plan_person.person_key, plan_person.holds_fund FROM plan_person ORDER BY plan_id, person_key"</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan_rate.plan_id, plan_rate.currency_code, plan_rate.rate_micros FROM plan_rate ORDER BY plan_id, currency_code"</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT trip_category_plan.plan_id, trip_category_plan.category_id, trip_category_plan.planned_cents FROM trip_category_plan ORDER BY plan_id, category_id"</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectFundEntryByIdQuery$"""SELECT plan_fund_entry.id, plan_fund_entry.plan_id, plan_fund_entry.person_key, plan_fund_entry.cents, plan_fund_entry.settlement_id, plan_fund_entry.created_at FROM plan_fund_entry WHERE id = ?"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectFundOfPlanQuery$"""SELECT plan_fund_entry.id, plan_fund_entry.plan_id, plan_fund_entry.person_key, plan_fund_entry.cents, plan_fund_entry.settlement_id, plan_fund_entry.created_at FROM plan_fund_entry WHERE plan_id = ? ORDER BY created_at, id"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectFundPaymentsOfPlanQuery$"""SELECT plan_fund_payment.record_id, plan_fund_payment.plan_id, plan_fund_payment.created_at FROM plan_fund_payment WHERE plan_id = ? ORDER BY created_at, record_id"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectItemsOfPlanQuery$"""SELECT plan_item.id, plan_item.plan_id, plan_item.title, plan_item.priority, plan_item.expected_cents, plan_item.bought, plan_item.linked_record_id, plan_item.position, plan_item.category_id FROM plan_item WHERE plan_id = ? ORDER BY position, id"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectPeopleOfPlanQuery$"""SELECT plan_person.plan_id, plan_person.person_key, plan_person.holds_fund FROM plan_person WHERE plan_id = ? ORDER BY person_key"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectPlanByIdQuery$"""SELECT plan.id, plan.name, plan.name_key, plan.plan_type, plan.start_date, plan.end_date, plan.currency_code, plan.limit_cents, plan.trip_currency_code, plan.status, plan.is_archived, plan.created_at, plan.closed_at, plan.updated_at, plan.description FROM plan WHERE id = ?"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectPlanItemByIdQuery$"""SELECT plan_item.id, plan_item.plan_id, plan_item.title, plan_item.priority, plan_item.expected_cents, plan_item.bought, plan_item.linked_record_id, plan_item.position, plan_item.category_id FROM plan_item WHERE id = ?"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectRatesOfPlanQuery$"""SELECT plan_rate.plan_id, plan_rate.currency_code, plan_rate.rate_micros FROM plan_rate WHERE plan_id = ? ORDER BY currency_code"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectTripCategoryPlansQuery$"""SELECT trip_category_plan.plan_id, trip_category_plan.category_id, trip_category_plan.planned_cents FROM trip_category_plan WHERE plan_id = ? ORDER BY category_id"""</ID>
+    <ID>MaxLineLength:LoanQueries.kt$LoanQueries$"""UPDATE loan SET changed_at = -2, amount_cents = 0, due_at = NULL, note = NULL, extra = NULL, deleted_at = NULL"""</ID>
+    <ID>MaxLineLength:LoanQueries.kt$LoanQueries$"SELECT loan_row.id, loan_row.person_name, loan_row.amount_cents, loan_row.currency_code, loan_row.direction, loan_row.due_at, loan_row.is_settled, loan_row.record_as_transaction, loan_row.recorded_at, loan_row.note, loan_row.changed_at FROM loan_row ORDER BY person_name, id"</ID>
+    <ID>MaxLineLength:LoanQueries.kt$LoanQueries.SelectLoanByIdQuery$"""SELECT loan_row.id, loan_row.person_name, loan_row.amount_cents, loan_row.currency_code, loan_row.direction, loan_row.due_at, loan_row.is_settled, loan_row.record_as_transaction, loan_row.recorded_at, loan_row.note, loan_row.changed_at FROM loan_row WHERE id = ?"""</ID>
+    <ID>MaxLineLength:PersonQueries.kt$PersonQueries$"""UPDATE person SET is_friend = 0, avatar_index = NULL, phone = NULL, email = NULL, note = NULL WHERE id = ?"""</ID>
+    <ID>MaxLineLength:PersonQueries.kt$PersonQueries$"SELECT person.id, person.name, person.name_key, person.is_friend, person.avatar_index, person.phone, person.email, person.note, person.merged_into, person.changed_at, person.changed_by, person.deleted_at, person.sync_month, person.extra FROM person WHERE person.deleted_at IS NULL AND person.changed_at &gt; 0 ORDER BY id"</ID>
+    <ID>MaxLineLength:PersonQueries.kt$PersonQueries$"SELECT person_distinct.id, person_distinct.person_a, person_distinct.person_b, person_distinct.changed_at, person_distinct.changed_by, person_distinct.deleted_at, person_distinct.sync_month, person_distinct.extra FROM person_distinct WHERE person_distinct.deleted_at IS NULL AND person_distinct.changed_at &gt; 0 ORDER BY id"</ID>
+    <ID>MaxLineLength:PersonQueries.kt$PersonQueries.SelectFriendQuery$"""SELECT friend_row.id, friend_row.name, friend_row.name_key, friend_row.avatar_index, friend_row.phone, friend_row.email, friend_row.note, friend_row.changed_at, friend_row.has_photo FROM friend_row WHERE id = ?"""</ID>
+    <ID>MaxLineLength:PersonQueries.kt$PersonQueries.SelectIdsByKeyQuery$"""SELECT id FROM person WHERE name_key = ? AND id &lt;&gt; 'me' AND person.deleted_at IS NULL AND person.changed_at &gt; 0 ORDER BY id"""</ID>
+    <ID>MaxLineLength:PersonQueries.kt$PersonQueries.SelectPersonQuery$"""SELECT person.id, person.name, person.name_key, person.is_friend, person.avatar_index, person.phone, person.email, person.note, person.merged_into, person.changed_at, person.changed_by, person.deleted_at, person.sync_month, person.extra FROM person WHERE id = ?"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE plan SET changed_at = -2, name = '', name_key = '', start_date = NULL, end_date = NULL, limit_cents = NULL, trip_currency_code = NULL, description = NULL, extra = NULL, deleted_at = NULL"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE plan_item SET category_id = NULL WHERE category_id ${ if (category_id == null) "IS" else "=" } ? AND plan_item.deleted_at IS NULL AND plan_item.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE plan_item SET record_id = ? WHERE id = ? AND plan_item.deleted_at IS NULL AND plan_item.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE plan_item SET record_id = NULL WHERE record_id ${ if (record_id == null) "IS" else "=" } ? AND plan_id &lt;&gt; ?"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan.id, plan.name, plan.name_key, plan.plan_type, plan.start_date, plan.end_date, plan.currency_code, plan.limit_cents, plan.trip_currency_code, plan.status, plan.is_archived, plan.description, plan.created_at, plan.closed_at, plan.changed_at, plan.changed_by, plan.deleted_at, plan.sync_month, plan.extra FROM plan WHERE plan.deleted_at IS NULL AND plan.changed_at &gt; 0 ORDER BY created_at DESC, id"</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan_item_row.id, plan_item_row.plan_id, plan_item_row.title, plan_item_row.priority, plan_item_row.expected_cents, plan_item_row.bought, plan_item_row.record_id, plan_item_row.category_id, plan_item_row.position FROM plan_item_row ORDER BY plan_id, position, id"</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectBudgetsOfPlanQuery$"""SELECT plan_budget.id, plan_budget.plan_id, plan_budget.category_id, plan_budget.planned_cents, plan_budget.changed_at, plan_budget.changed_by, plan_budget.deleted_at, plan_budget.sync_month, plan_budget.extra FROM plan_budget WHERE plan_id = ? AND plan_budget.deleted_at IS NULL AND plan_budget.changed_at &gt; 0 ORDER BY category_id"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectItemsBoughtWithQuery$"""SELECT id FROM plan_item WHERE record_id ${ if (record_id == null) "IS" else "=" } ? AND plan_item.deleted_at IS NULL AND plan_item.changed_at &gt; 0 ORDER BY id"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectItemsOfPlanQuery$"""SELECT plan_item_row.id, plan_item_row.plan_id, plan_item_row.title, plan_item_row.priority, plan_item_row.expected_cents, plan_item_row.bought, plan_item_row.record_id, plan_item_row.category_id, plan_item_row.position FROM plan_item_row WHERE plan_id = ? ORDER BY position, id"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectPlanByIdQuery$"""SELECT plan.id, plan.name, plan.name_key, plan.plan_type, plan.start_date, plan.end_date, plan.currency_code, plan.limit_cents, plan.trip_currency_code, plan.status, plan.is_archived, plan.description, plan.created_at, plan.closed_at, plan.changed_at, plan.changed_by, plan.deleted_at, plan.sync_month, plan.extra FROM plan WHERE id = ? AND plan.deleted_at IS NULL AND plan.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectPlanItemByIdQuery$"""SELECT plan_item_row.id, plan_item_row.plan_id, plan_item_row.title, plan_item_row.priority, plan_item_row.expected_cents, plan_item_row.bought, plan_item_row.record_id, plan_item_row.category_id, plan_item_row.position FROM plan_item_row WHERE id = ?"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectPlanPersonIdsQuery$"""SELECT id FROM plan_person WHERE plan_id = ? AND plan_person.deleted_at IS NULL AND plan_person.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectRatesOfPlanQuery$"""SELECT plan_rate.id, plan_rate.plan_id, plan_rate.currency_code, plan_rate.rate_micros, plan_rate.changed_at, plan_rate.changed_by, plan_rate.deleted_at, plan_rate.sync_month, plan_rate.extra FROM plan_rate WHERE plan_id = ? AND plan_rate.deleted_at IS NULL AND plan_rate.changed_at &gt; 0 ORDER BY currency_code"""</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'default_category', default_category_id, 1 FROM app_meta WHERE default_category_id IS NOT NULL"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'month_starts_on', CAST(month_starts_on AS TEXT), 1 FROM app_meta WHERE month_starts_on &lt;&gt; 1"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'monthly_budget:' || home_currency_code, CAST(monthly_budget_cents AS TEXT), 1 FROM app_meta WHERE monthly_budget_cents IS NOT NULL"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'tax_categories', tax_category_ids, 1 FROM app_meta WHERE tax_category_ids &lt;&gt; 'shopping'"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'tax_enabled', CAST(tax_enabled AS TEXT), 1 FROM app_meta WHERE tax_enabled &lt;&gt; 0"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'tax_percent', CAST(tax_basis_points AS TEXT), 1 FROM app_meta WHERE tax_basis_points IS NOT NULL"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'week_starts_on', week_starts_on, 1 FROM app_meta WHERE week_starts_on &lt;&gt; 'region'"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT OR IGNORE INTO setting(id, value, changed_at) SELECT 'home_currency', home_currency_code, 1 FROM app_meta WHERE onboarding_completed = 1"</ID>
     <ID>MaxLineLength:RecentSearchQueries.kt$RecentSearchQueries$"""DELETE FROM recent_search WHERE term NOT IN (SELECT term FROM recent_search ORDER BY searched_at DESC, term LIMIT ?)"""</ID>
-    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries$"""UPDATE repeat_rule SET is_active = 0, updated_at = ?, dirty = 1 WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1"""</ID>
-    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries$"SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.category_id, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.updated_at, repeat_rule.dirty, repeat_rule.last_synced_at FROM repeat_rule ORDER BY next_due_epoch_day, id"</ID>
-    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries$"SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.category_id, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.updated_at, repeat_rule.dirty, repeat_rule.last_synced_at FROM repeat_rule WHERE is_active = 1 ORDER BY next_due_epoch_day, id"</ID>
-    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveForRecordQuery$"""SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.category_id, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.updated_at, repeat_rule.dirty, repeat_rule.last_synced_at FROM repeat_rule WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1 LIMIT 1"""</ID>
-    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectByIdQuery$"""SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.category_id, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.updated_at, repeat_rule.dirty, repeat_rule.last_synced_at FROM repeat_rule WHERE id = ?"""</ID>
-    <ID>MaxLineLength:SettlementQueries.kt$SettlementQueries$"SELECT settlement.id, settlement.person_key, settlement.amount_cents, settlement.currency_code, settlement.direction, settlement.recorded_at, settlement.note, settlement.updated_at FROM settlement ORDER BY recorded_at, id"</ID>
-    <ID>MaxLineLength:SharedCostQueries.kt$SharedCostQueries$"SELECT shared_cost.id, shared_cost.title, shared_cost.total_cents, shared_cost.currency_code, shared_cost.recorded_at, shared_cost.participants_json, shared_cost.custom_shares_json, shared_cost.is_archived, shared_cost.record_as_transaction, shared_cost.payer_participant_id, shared_cost.settled_participant_ids_json, shared_cost.event_id, shared_cost.updated_at FROM shared_cost ORDER BY recorded_at DESC"</ID>
-    <ID>MaxLineLength:SharedCostQueries.kt$SharedCostQueries$"SELECT shared_cost.id, shared_cost.title, shared_cost.total_cents, shared_cost.currency_code, shared_cost.recorded_at, shared_cost.participants_json, shared_cost.custom_shares_json, shared_cost.is_archived, shared_cost.record_as_transaction, shared_cost.payer_participant_id, shared_cost.settled_participant_ids_json, shared_cost.event_id, shared_cost.updated_at FROM shared_cost WHERE is_archived = 0 ORDER BY recorded_at DESC"</ID>
-    <ID>MaxLineLength:SharedCostQueries.kt$SharedCostQueries.SelectSharedCostByIdQuery$"""SELECT shared_cost.id, shared_cost.title, shared_cost.total_cents, shared_cost.currency_code, shared_cost.recorded_at, shared_cost.participants_json, shared_cost.custom_shares_json, shared_cost.is_archived, shared_cost.record_as_transaction, shared_cost.payer_participant_id, shared_cost.settled_participant_ids_json, shared_cost.event_id, shared_cost.updated_at FROM shared_cost WHERE id = ?"""</ID>
-    <ID>MaxLineLength:SqlDelightPlanRepositories.kt$SqlDelightPlanItemRepository$checkNotNull(queries.selectPlanItemById(itemId).executeAsOneOrNull()) { "No item with id $itemId" }</ID>
+    <ID>MaxLineLength:RecordQueries.kt$RecordQueries$"""UPDATE record SET plan_id = NULL, plan_only = 0, paid_from_fund = 0 WHERE id = ? AND plan_id ${ if (planId == null) "IS" else "=" } ?"""</ID>
+    <ID>MaxLineLength:RecordQueries.kt$RecordQueries$"SELECT COUNT(*) AS total, COALESCE(MAX(changed_at), 0) AS lastUpdatedAt FROM record WHERE record.deleted_at IS NULL AND record.changed_at &gt; 0"</ID>
+    <ID>MaxLineLength:RecordQueries.kt$RecordQueries$"SELECT record_row.id, record_row.made_by, record_row.type, record_row.amount_cents, record_row.currency_code, record_row.home_amount_cents, record_row.home_currency_code, record_row.category_id, record_row.tag_type, record_row.tag_id, record_row.paid_from_fund, record_row.wallet_id, record_row.tax_cents, record_row.tax_basis_points, record_row.recorded_at, record_row.note, record_row.changed_at FROM record_row ORDER BY recorded_at DESC, id DESC"</ID>
+    <ID>MaxLineLength:RecordQueries.kt$RecordQueries.ExistsByCategoryQuery$"""SELECT EXISTS(SELECT 1 FROM record WHERE category_id = ? AND record.deleted_at IS NULL AND record.changed_at &gt; 0)"""</ID>
+    <ID>MaxLineLength:RecordQueries.kt$RecordQueries.SelectRecordByIdQuery$"""SELECT record_row.id, record_row.made_by, record_row.type, record_row.amount_cents, record_row.currency_code, record_row.home_amount_cents, record_row.home_currency_code, record_row.category_id, record_row.tag_type, record_row.tag_id, record_row.paid_from_fund, record_row.wallet_id, record_row.tax_cents, record_row.tax_basis_points, record_row.recorded_at, record_row.note, record_row.changed_at FROM record_row WHERE id = ?"""</ID>
+    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries$"""UPDATE repeat_rule SET is_active = 0 WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1"""</ID>
+    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries$"""UPDATE repeat_rule SET is_active = 1 WHERE id = ? AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries$"""UPDATE repeat_rule SET source_record_id = ? WHERE id = ? AND source_record_id ${ if (fromRecord == null) "IS" else "=" } ?"""</ID>
+    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries$"SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.category_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.changed_at, repeat_rule.changed_by, repeat_rule.deleted_at, repeat_rule.sync_month, repeat_rule.extra FROM repeat_rule WHERE is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0 ORDER BY next_due_epoch_day, id"</ID>
+    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries$"SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.category_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.changed_at, repeat_rule.changed_by, repeat_rule.deleted_at, repeat_rule.sync_month, repeat_rule.extra FROM repeat_rule WHERE repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0 ORDER BY next_due_epoch_day, id"</ID>
+    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveForRecordQuery$"""SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.category_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.changed_at, repeat_rule.changed_by, repeat_rule.deleted_at, repeat_rule.sync_month, repeat_rule.extra FROM repeat_rule WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0 LIMIT 1"""</ID>
+    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveIdsForRecordQuery$"""SELECT id FROM repeat_rule WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0 ORDER BY id"""</ID>
+    <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectByIdQuery$"""SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.category_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.changed_at, repeat_rule.changed_by, repeat_rule.deleted_at, repeat_rule.sync_month, repeat_rule.extra FROM repeat_rule WHERE id = ? AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:SplitQueries.kt$SplitQueries$"SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name FROM split_row ORDER BY recorded_at DESC, id DESC, position, share_id"</ID>
+    <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectShareIdsQuery$"""SELECT id FROM split_share WHERE split_id = ? AND split_share.deleted_at IS NULL AND split_share.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectSplitByIdQuery$"""SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name FROM split_row WHERE id = ? ORDER BY position, share_id"""</ID>
     <ID>MaxLineLength:SqlDelightRecentSearchRepository.kt$SqlDelightRecentSearchRepository$override fun observe(): Flow&lt;List&lt;String&gt;&gt;</ID>
+    <ID>MaxLineLength:SyncQueries.kt$SyncQueries$"""UPDATE sync_phone SET taken_over_by = (SELECT phone_id FROM sync_clock) WHERE taken_over_by ${ if (oldId == null) "IS" else "=" } ?"""</ID>
+    <ID>MaxLineLength:SyncQueries.kt$SyncQueries$"SELECT file_id, owner, segment, part, checksum, sent_through, is_damaged FROM sync_file ORDER BY owner, segment, part"</ID>
+    <ID>MaxLineLength:SyncQueries.kt$SyncQueries$"SELECT sync_clock.id, sync_clock.phone_id, sync_clock.last, sync_clock.seen, sync_clock.drive_token FROM sync_clock"</ID>
     <ID>NestedBlockDepth:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$private fun parseJson(content: String): List&lt;FinanceRecord&gt;</ID>
     <ID>NestedBlockDepth:SyncMerger.kt$SyncMerger$fun merge( local: Map&lt;String, SyncTable&gt;, remote: Map&lt;String, SyncTable&gt;, localDeletions: List&lt;SyncDeletion&gt;, remoteDeletions: List&lt;SyncDeletion&gt;, ): MergeOutcome</ID>
     <ID>ReturnCount:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$private fun parseJsonRecord(json: String): FinanceRecord?</ID>
+    <ID>SpreadOperator:SqlDelightSyncRowRepository.kt$SqlDelightSyncRowRepository$(*touched.toTypedArray())</ID>
+    <ID>SpreadOperator:SyncRowWriter.kt$SyncRowWriter$( "INSERT INTO $table(${names.joinToString()}) VALUES (${names.joinToString { "?" }})", id, *parents.toTypedArray(), PLACEHOLDER, )</ID>
+    <ID>SpreadOperator:SyncRowWriter.kt$SyncRowWriter$( "INSERT INTO ${row.table}(${names.joinToString()}) VALUES (${names.joinToString { "?" }}) " + "ON CONFLICT(id) DO UPDATE SET " + names.filter { it != "id" }.joinToString { "$it = excluded.$it" }, *values.toTypedArray(), )</ID>
     <ID>SwallowedException:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$e: Exception</ID>
     <ID>SwallowedException:SqlDelightImportExportRepository.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ResultExt.kt$throwable: Throwable</ID>
@@ -699,20 +947,21 @@
     <ID>TooGenericExceptionThrown:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$throw Exception(allResult.message, allResult.cause)</ID>
     <ID>TooGenericExceptionThrown:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$throw Exception(it.message, it.cause)</ID>
     <ID>TooGenericExceptionThrown:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$throw Exception(result.message, result.cause)</ID>
-    <ID>TooManyFunctions:FinanceRecordQueries.kt$FinanceRecordQueries : TransacterImpl</ID>
-    <ID>TooManyFunctions:FriendQueries.kt$FriendQueries : TransacterImpl</ID>
     <ID>TooManyFunctions:PeopleCsv.kt$PeopleCsv</ID>
+    <ID>TooManyFunctions:PersonQueries.kt$PersonQueries : TransacterImpl</ID>
     <ID>TooManyFunctions:PlanCsv.kt$PlanCsv</ID>
     <ID>TooManyFunctions:PlanQueries.kt$PlanQueries : TransacterImpl</ID>
+    <ID>TooManyFunctions:RecordQueries.kt$RecordQueries : TransacterImpl</ID>
     <ID>TooManyFunctions:RepeatRuleQueries.kt$RepeatRuleQueries : TransacterImpl</ID>
     <ID>TooManyFunctions:SharedCostMapper.kt$com.arduia.expense.storage.mapping.SharedCostMapper.kt</ID>
-    <ID>TooManyFunctions:SharedCostQueries.kt$SharedCostQueries : TransacterImpl</ID>
+    <ID>TooManyFunctions:SplitQueries.kt$SplitQueries : TransacterImpl</ID>
     <ID>TooManyFunctions:SqlDelightFinanceRecordRepository.kt$SqlDelightFinanceRecordRepository : FinanceRecordRepository</ID>
     <ID>TooManyFunctions:SqlDelightFriendRepository.kt$SqlDelightFriendRepository : FriendRepository</ID>
     <ID>TooManyFunctions:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository : ImportExportRepository</ID>
     <ID>TooManyFunctions:SqlDelightPlanRepositories.kt$SqlDelightPlanRepository : PlanRepository</ID>
     <ID>TooManyFunctions:SqlDelightSharedCostRepository.kt$SqlDelightSharedCostRepository : SharedCostRepository</ID>
     <ID>TooManyFunctions:SqlDelightSyncDataRepository.kt$SqlDelightSyncDataRepository : SyncDataRepository</ID>
+    <ID>TooManyFunctions:SqlDelightSyncRowRepository.kt$SqlDelightSyncRowRepository : SyncRowRepository</ID>
     <ID>TooManyFunctions:SyncQueries.kt$SyncQueries : TransacterImpl</ID>
     <ID>UseCheckOrError:SqlDelightSharedCostRepository.kt$SqlDelightSharedCostRepository$throw IllegalStateException("No share calculated for participant ${participant.id}")</ID>
   </CurrentIssues>

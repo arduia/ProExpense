@@ -42,6 +42,8 @@ data class ExpenseEntryState(
     val tax: IncludedTax? = null,
     /** The tax the last tap on the chip took off, so the next tap brings the same one back. */
     val removedTax: IncludedTax? = null,
+    /** The ID a new entry will have, kept with the draft so saving it twice gives one (REQ-SYNC-3 R16). */
+    val recordId: String? = null,
 )
 
 /** True when the entry's currency differs from the account's home currency (US-LOG multi-currency). */

@@ -21,22 +21,18 @@ import kotlin.test.assertTrue
 private class PlanPhone {
     val db: ProExpenseDatabase = inMemoryDatabase()
     private val records =
-        SqlDelightFinanceRecordRepository(
-            queries = db.financeRecordQueries,
-            tombstoneQueries = db.financeRecordTombstoneQueries,
-            dispatcher = Dispatchers.Unconfined,
-        )
-    val plans = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
-    val items = SqlDelightPlanItemRepository(db.planQueries, db.financeRecordQueries, Dispatchers.Unconfined)
-    val group = SqlDelightPlanGroupRepository(db.planQueries, Dispatchers.Unconfined)
+        SqlDelightFinanceRecordRepository(db, Dispatchers.Unconfined)
+    val plans = SqlDelightPlanRepository(db, Dispatchers.Unconfined)
+    val items = SqlDelightPlanItemRepository(db, Dispatchers.Unconfined)
+    val group = SqlDelightPlanGroupRepository(db, Dispatchers.Unconfined)
     val sync =
         SqlDelightSyncDataRepository(
             db,
             records,
-            SqlDelightLoanRepository(db.debtQueries, records, Dispatchers.Unconfined),
-            SqlDelightSharedCostRepository(db.sharedCostQueries, records, Dispatchers.Unconfined),
-            SqlDelightSettlementRepository(db.settlementQueries, Dispatchers.Unconfined),
-            SqlDelightPersonAliasRepository(db.personAliasQueries, Dispatchers.Unconfined),
+            SqlDelightLoanRepository(db, records, Dispatchers.Unconfined),
+            SqlDelightSharedCostRepository(db, records, Dispatchers.Unconfined),
+            SqlDelightSettlementRepository(db, Dispatchers.Unconfined),
+            SqlDelightPersonAliasRepository(db, Dispatchers.Unconfined),
             Dispatchers.Unconfined,
         )
 

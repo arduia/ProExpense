@@ -52,12 +52,17 @@ class LoggingViewModelTest {
     fun untilTheSettingIsRead_itIsUnknown_neverOff() =
         runTest {
             val seen = mutableListOf<TaxSettings?>()
-            val job = launch(Dispatchers.Unconfined) { viewModel.uiState.collect { seen += it.taxSettings } }
+            val job =
+                launch(Dispatchers.Unconfined) {
+                    viewModel.uiState.first {
+                        seen += it.taxSettings
+                        it.taxSettings != null
+                    }
+                }
             awaitState { it.tagOptionsLoaded }
             val on = TaxSettings(enabled = true, usualPercent = TaxPercent(800))
             settings.read.value = on
-            awaitState { it.taxSettings != null }
-            job.cancel()
+            job.join()
             viewModel.onCleared()
             assertEquals(listOf(null, on), seen.distinct())
         }

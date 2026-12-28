@@ -1,5 +1,6 @@
 package com.arduia.expense.storage.repository
 
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.arduia.expense.data.RecordPageCursor
 import com.arduia.expense.data.RecordPageFilter
 import com.arduia.expense.data.Result
@@ -22,17 +23,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SqlDelightFinanceRecordRepositoryTest {
     private fun repository(database: ProExpenseDatabase = inMemoryDatabase()) =
-        SqlDelightFinanceRecordRepository(
-            queries = database.financeRecordQueries,
-            tombstoneQueries = database.financeRecordTombstoneQueries,
-            dispatcher = Dispatchers.Unconfined,
-        )
+        SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
 
     private fun record(
         id: String,
@@ -53,7 +49,7 @@ class SqlDelightFinanceRecordRepositoryTest {
     )
 
     @Test
-    fun upsert_thenGetById_returnsStoredRecord_withStampedIntegrity() =
+    fun upsert_thenGetById_returnsStoredRecord() =
         runTest {
             val repo = repository()
             val record = record("rec-1", RecordLink.ToPlan(PlanId("plan-1")))
@@ -62,9 +58,7 @@ class SqlDelightFinanceRecordRepositoryTest {
 
             val fetched = repo.getById(RecordId("rec-1"))
             assertTrue(fetched is Result.Success)
-            // Content matches; the repo stamps an integrity checksum on write.
-            assertEquals(record, fetched.data!!.copy(integrity = null))
-            assertEquals("SHA-256", fetched.data!!.integrity!!.algorithm)
+            assertEquals(record, fetched.data)
         }
 
     @Test
@@ -89,59 +83,6 @@ class SqlDelightFinanceRecordRepositoryTest {
             val fetched = repo.getById(RecordId("rec-1"))
             assertTrue(fetched is Result.Success)
             assertEquals(WalletId(7), fetched.data!!.walletId)
-        }
-
-    @Test
-    fun verifyIntegrity_trueForStoredRecord() =
-        runTest {
-            val repo = repository()
-            repo.upsert(record("rec-1"))
-
-            val verified = repo.verifyIntegrity(RecordId("rec-1"))
-            assertTrue(verified is Result.Success)
-            assertTrue(verified.data)
-        }
-
-    @Test
-    fun verifyIntegrity_falseWhenStoredContentTamperedOutsideRepo() =
-        runTest {
-            val database = inMemoryDatabase()
-            val queries = database.financeRecordQueries
-            val repo = repository(database)
-            repo.upsert(record("rec-1"))
-
-            // Simulate tampering: rewrite the amount but keep the old checksum columns.
-            val stored = queries.selectRecordById("rec-1").executeAsOneOrNull()!!
-            queries.insertRecord(
-                id = stored.id,
-                amount_cents = stored.amount_cents + 1,
-                currency_code = stored.currency_code,
-                home_amount_cents = stored.home_amount_cents,
-                category_id = stored.category_id,
-                type = stored.type,
-                note = stored.note,
-                recorded_at = stored.recorded_at,
-                updated_at = stored.updated_at,
-                tag_type = stored.tag_type,
-                tag_id = stored.tag_id,
-                integrity_algo = stored.integrity_algo,
-                integrity_hash = stored.integrity_hash,
-                home_currency_code = stored.home_currency_code,
-                wallet_id = stored.wallet_id,
-                tax_cents = null,
-                tax_basis_points = null,
-            )
-
-            val verified = repo.verifyIntegrity(RecordId("rec-1"))
-            assertTrue(verified is Result.Success)
-            assertFalse(verified.data)
-        }
-
-    @Test
-    fun verifyIntegrity_errorWhenMissing() =
-        runTest {
-            val repo = repository()
-            assertTrue(repo.verifyIntegrity(RecordId("nope")) is Result.Error)
         }
 
     @Test
@@ -182,31 +123,18 @@ class SqlDelightFinanceRecordRepositoryTest {
         }
 
     @Test
-    fun observeAll_skipsRowWithUnmappableTagType_insteadOfThrowing() =
+    fun observeAll_skipsRowThatCannotBeRead_insteadOfThrowing() =
         runTest {
-            val database = inMemoryDatabase()
+            val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+            val database = inMemoryDatabase(driver)
             val repo = repository(database)
             repo.upsert(record("rec-1"))
-            // A row a mapper can't decode (e.g. left behind by a future-version downgrade) must not
-            // take down the whole flow for every other, perfectly valid row.
-            database.financeRecordQueries.insertRecord(
-                id = "rec-bad",
-                amount_cents = 100,
-                currency_code = "USD",
-                home_amount_cents = null,
-                category_id = "food",
-                type = 0L,
-                note = null,
-                recorded_at = 1_000,
-                updated_at = 1_000,
-                tag_type = "BOGUS",
-                tag_id = "x",
-                integrity_algo = "SHA-256",
-                integrity_hash = "dummy",
-                home_currency_code = null,
-                wallet_id = null,
-                tax_cents = null,
-                tax_basis_points = null,
+            // A row a mapper can't decode (e.g. brought in by a newer version) must not take down the whole
+            // flow for every other, perfectly valid row.
+            driver.execute(
+                null,
+                "INSERT INTO record(id, category_id, currency_code, type, recorded_at) VALUES ('rec-bad', 'food', 'USD', 99, 1000)",
+                0,
             )
 
             val observed = repo.observeAll().first()
@@ -231,7 +159,7 @@ class SqlDelightFinanceRecordRepositoryTest {
 
             repo.upsert(foreign)
 
-            val row = database.financeRecordQueries.selectRecordById("rec-eur").executeAsOne()
+            val row = database.recordQueries.selectRecordById("rec-eur").executeAsOne()
             assertEquals("EUR", row.currency_code)
             assertEquals(4_500, row.amount_cents)
             assertEquals("USD", row.home_currency_code)

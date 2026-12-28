@@ -10,12 +10,15 @@ import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DriveRemoteDataSource
 import com.arduia.expense.feature.sync.LegacyConnection
 import com.arduia.expense.feature.sync.RecordSettings
+import com.arduia.expense.feature.sync.RemoteChanges
 import com.arduia.expense.feature.sync.RemoteFile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 
 internal class FakeAccess(
     override val available: Boolean = true,
@@ -87,12 +90,26 @@ internal class FakeFolder : DriveRemoteDataSource {
         name: String,
         existingFileId: String?,
         bytes: ByteArray,
+        label: String?,
     ): Result<RemoteFile> {
         beforeUpload()?.let { return Result.Error("upload", it) }
         uploads += name
         files[name] = bytes
         return Result.Success(RemoteFile("id-$name", name))
     }
+
+    override suspend fun delete(fileId: String): Result<Unit> {
+        files -= fileId.removePrefix("id-")
+        return Result.Success(Unit)
+    }
+
+    override suspend fun startToken(): Result<String> = Result.Success("0")
+
+    override suspend fun changesSince(token: String): Result<RemoteChanges> =
+        when (val all = listFiles()) {
+            is Result.Success -> Result.Success(RemoteChanges(all.data, emptySet(), token))
+            is Result.Error -> all
+        }
 }
 
 /** Marks the bytes so a test sees whether something left the phone without the cipher. */
@@ -181,6 +198,8 @@ internal class FakePhone(
     }
 
     override suspend fun getHomeCurrency(): Result<CurrencyCode?> = Result.Success(currency)
+
+    override fun observeHomeCurrency(): Flow<CurrencyCode> = emptyFlow()
 
     override suspend fun setHomeCurrency(currency: CurrencyCode): Result<Unit> {
         this.currency = currency

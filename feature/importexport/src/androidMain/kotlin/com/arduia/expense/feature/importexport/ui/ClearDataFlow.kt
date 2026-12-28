@@ -11,8 +11,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.feature.importexport.ClearSelectedDataUseCase
 import com.arduia.expense.feature.importexport.R
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreClearOptions
@@ -29,10 +30,12 @@ fun ClearDataFlow(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     clearSelectedData: ClearSelectedDataUseCase = koinInject(),
+    cloud: CloudRecords = koinInject(),
 ) {
     val colors = ProExpenseTheme.colors
     var checkedIds by remember { mutableStateOf(setOf("expenses")) }
     var showConfirm by remember { mutableStateOf(false) }
+    var isInCloud by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     Box(
@@ -47,31 +50,54 @@ fun ClearDataFlow(
             onToggle = { id ->
                 checkedIds = if (id in checkedIds) checkedIds - id else checkedIds + id
             },
-            onClear = { showConfirm = true },
+            onClear = {
+                scope.launch {
+                    isInCloud = cloud.isOn()
+                    showConfirm = true
+                }
+            },
             onBack = onBack,
         )
 
-        ProAlertDialog(
+        ClearConfirmDialog(
             visible = showConfirm,
-            icon = ProIconGlyph.Close,
-            iconTint = colors.danger,
-            iconBackground = colors.dangerTint,
-            title = stringResource(R.string.more_clear_confirm_title),
-            body = buildAnnotatedString { append(stringResource(R.string.more_clear_confirm_body)) },
-            confirmLabel = stringResource(R.string.more_clear_confirm_action),
+            isInCloud = isInCloud,
             onConfirm = {
+                showConfirm = false
                 scope.launch {
                     clearSelectedData(checkedIds)
-                    showConfirm = false
                     checkedIds = emptySet()
                     onBack()
                 }
             },
-            dismissLabel = stringResource(R.string.more_clear_confirm_cancel),
             onDismiss = { showConfirm = false },
-            confirmVariant = ProButtonVariant.Danger,
         )
     }
+}
+
+/** While records are kept in Drive it says what happens to that copy (REQ-SYNC-3 R18). */
+@Composable
+fun ClearConfirmDialog(
+    visible: Boolean,
+    isInCloud: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val title = if (isInCloud) R.string.more_clear_confirm_title_synced else R.string.more_clear_confirm_title
+    val body = if (isInCloud) R.string.more_clear_confirm_body_synced else R.string.more_clear_confirm_body
+    ProAlertDialog(
+        visible = visible,
+        icon = ProIconGlyph.Close,
+        iconTint = ProExpenseTheme.colors.danger,
+        iconBackground = ProExpenseTheme.colors.dangerTint,
+        title = stringResource(title),
+        body = AnnotatedString(stringResource(body)),
+        confirmLabel = stringResource(R.string.more_clear_confirm_action),
+        onConfirm = onConfirm,
+        dismissLabel = stringResource(R.string.more_clear_confirm_cancel),
+        onDismiss = onDismiss,
+        confirmVariant = ProButtonVariant.Danger,
+    )
 }
 
 @Preview(
@@ -84,5 +110,13 @@ fun ClearDataFlow(
 private fun ClearDataFlowPreview() {
     ProExpenseTheme {
         ClearDataFlow(onBack = {})
+    }
+}
+
+@Preview(name = "Clear dialog, records in Drive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 480)
+@Composable
+private fun ClearConfirmDialogSyncedPreview() {
+    ProExpenseTheme {
+        ClearConfirmDialog(visible = true, isInCloud = true, onConfirm = {}, onDismiss = {})
     }
 }

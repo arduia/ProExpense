@@ -22,12 +22,8 @@ import kotlin.test.assertTrue
 
 private fun loanRepo(database: ProExpenseDatabase): SqlDelightLoanRepository {
     val financeRecordRepository =
-        SqlDelightFinanceRecordRepository(
-            queries = database.financeRecordQueries,
-            tombstoneQueries = database.financeRecordTombstoneQueries,
-            dispatcher = Dispatchers.Unconfined,
-        )
-    return SqlDelightLoanRepository(database.debtQueries, financeRecordRepository, Dispatchers.Unconfined)
+        SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
+    return SqlDelightLoanRepository(database, financeRecordRepository, Dispatchers.Unconfined)
 }
 
 class SqlDelightCategoryEventLoanRepositoryTest {
@@ -36,7 +32,7 @@ class SqlDelightCategoryEventLoanRepositoryTest {
     @Test
     fun category_upsertGetDelete() =
         runTest {
-            val repo = SqlDelightCategoryRepository(inMemoryDatabase().categoryQueries, Dispatchers.Unconfined)
+            val repo = SqlDelightCategoryRepository(inMemoryDatabase(), Dispatchers.Unconfined)
             repo.upsert(Category(CategoryId("custom-1"), "Pets", isCustom = true))
 
             val all = repo.getAll()
@@ -54,7 +50,7 @@ class SqlDelightCategoryEventLoanRepositoryTest {
     @Test
     fun category_upsert_defaultsTypeToExpense() =
         runTest {
-            val repo = SqlDelightCategoryRepository(inMemoryDatabase().categoryQueries, Dispatchers.Unconfined)
+            val repo = SqlDelightCategoryRepository(inMemoryDatabase(), Dispatchers.Unconfined)
             repo.upsert(Category(CategoryId("food"), "Food"))
 
             val all = repo.getAll()
@@ -65,7 +61,7 @@ class SqlDelightCategoryEventLoanRepositoryTest {
     @Test
     fun category_upsert_roundTripsIncomeType() =
         runTest {
-            val repo = SqlDelightCategoryRepository(inMemoryDatabase().categoryQueries, Dispatchers.Unconfined)
+            val repo = SqlDelightCategoryRepository(inMemoryDatabase(), Dispatchers.Unconfined)
             repo.upsert(Category(CategoryId("salary"), "Salary", type = RecordType.INCOME))
 
             val all = repo.getAll()
@@ -76,7 +72,7 @@ class SqlDelightCategoryEventLoanRepositoryTest {
     @Test
     fun category_upsert_roundTripsColorId() =
         runTest {
-            val repo = SqlDelightCategoryRepository(inMemoryDatabase().categoryQueries, Dispatchers.Unconfined)
+            val repo = SqlDelightCategoryRepository(inMemoryDatabase(), Dispatchers.Unconfined)
             repo.upsert(Category(CategoryId("custom-1"), "Gym", isCustom = true, colorId = "shopping"))
 
             val all = repo.getAll()
@@ -87,7 +83,7 @@ class SqlDelightCategoryEventLoanRepositoryTest {
     @Test
     fun category_reorder_persistsSortOrder() =
         runTest {
-            val repo = SqlDelightCategoryRepository(inMemoryDatabase().categoryQueries, Dispatchers.Unconfined)
+            val repo = SqlDelightCategoryRepository(inMemoryDatabase(), Dispatchers.Unconfined)
             repo.upsert(Category(CategoryId("cat-1"), "First"))
             repo.upsert(Category(CategoryId("cat-2"), "Second"))
             repo.upsert(Category(CategoryId("cat-3"), "Third"))
@@ -102,7 +98,7 @@ class SqlDelightCategoryEventLoanRepositoryTest {
     @Test
     fun category_observeAll_emitsOrdered() =
         runTest {
-            val repo = SqlDelightCategoryRepository(inMemoryDatabase().categoryQueries, Dispatchers.Unconfined)
+            val repo = SqlDelightCategoryRepository(inMemoryDatabase(), Dispatchers.Unconfined)
             repo.upsert(Category(CategoryId("cat-1"), "First", sortOrder = 2))
             repo.upsert(Category(CategoryId("cat-2"), "Second", sortOrder = 0))
             repo.upsert(Category(CategoryId("cat-3"), "Third", sortOrder = 1))
@@ -141,18 +137,10 @@ class SqlDelightCategoryEventLoanRepositoryTest {
             val database = inMemoryDatabase()
             val repo = loanRepo(database)
             repo.upsert(loan("d1", "Alice"))
-            database.debtQueries.insertDebt(
-                id = "d-bad",
-                person_name = "Corrupt",
-                amount_cents = 100,
-                currency_code = "USD",
-                direction = 99L,
-                due_epoch_millis = null,
-                is_settled = 0L,
-                note = null,
-                recorded_at = 0,
-                record_as_transaction = 0L,
-            )
+            database.transaction {
+                val personId = People(database).idOf("Corrupt")
+                database.loanQueries.upsertLoan("d-bad", personId, 100, "USD", 99L, null, 0L, 0L, 0, null)
+            }
 
             val all = repo.observeAll().first()
             assertEquals(listOf("d1"), all.map { it.id.value })
@@ -166,7 +154,7 @@ class SqlDelightCategoryEventLoanRepositoryTest {
 
             repo.upsert(loan("d1", "Alice", direction = LoanDirection.OWED_TO_ME, recordAsTransaction = true))
 
-            val record = database.financeRecordQueries.selectRecordById("d1").executeAsOneOrNull()
+            val record = database.recordQueries.selectRecordById("d1").executeAsOneOrNull()
             assertNotNull(record)
             assertEquals(1_000L, record.amount_cents)
             assertEquals(RecordType.EXPENSE.toCode(), record.type)
@@ -180,7 +168,7 @@ class SqlDelightCategoryEventLoanRepositoryTest {
 
             repo.upsert(loan("d1", "Alice", direction = LoanDirection.I_OWE, recordAsTransaction = true))
 
-            val record = database.financeRecordQueries.selectRecordById("d1").executeAsOneOrNull()
+            val record = database.recordQueries.selectRecordById("d1").executeAsOneOrNull()
             assertEquals(RecordType.INCOME.toCode(), record?.type)
         }
 
@@ -192,7 +180,7 @@ class SqlDelightCategoryEventLoanRepositoryTest {
 
             repo.upsert(loan("d1", "Alice", recordAsTransaction = false))
 
-            assertTrue(database.financeRecordQueries.selectRecordById("d1").executeAsOneOrNull() == null)
+            assertTrue(database.recordQueries.selectRecordById("d1").executeAsOneOrNull() == null)
         }
 
     @Test
@@ -201,11 +189,11 @@ class SqlDelightCategoryEventLoanRepositoryTest {
             val database = inMemoryDatabase()
             val repo = loanRepo(database)
             repo.upsert(loan("d1", "Alice", recordAsTransaction = true))
-            assertTrue(database.financeRecordQueries.selectRecordById("d1").executeAsOneOrNull() != null)
+            assertTrue(database.recordQueries.selectRecordById("d1").executeAsOneOrNull() != null)
 
             repo.upsert(loan("d1", "Alice", recordAsTransaction = false))
 
-            assertTrue(database.financeRecordQueries.selectRecordById("d1").executeAsOneOrNull() == null)
+            assertTrue(database.recordQueries.selectRecordById("d1").executeAsOneOrNull() == null)
         }
 
     @Test
@@ -217,7 +205,7 @@ class SqlDelightCategoryEventLoanRepositoryTest {
 
             repo.delete(LoanId("d1"))
 
-            assertTrue(database.financeRecordQueries.selectRecordById("d1").executeAsOneOrNull() == null)
+            assertTrue(database.recordQueries.selectRecordById("d1").executeAsOneOrNull() == null)
         }
 
     private fun loan(

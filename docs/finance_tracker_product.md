@@ -335,9 +335,9 @@ Since the product targets a global audience, multi-currency support is a core re
 - **Export/Import** → foundation for migration, backup and cross-device support
 - **FinanceRecord** → reserves a nullable `walletId` for future multi-wallet support (see
   [US-LOG-8](user_stories/logging/US-LOG-8.md)); no wallet entity or UI yet
-- **FinanceRecord** → gains `dirty`/`last_synced_at` columns and a companion
-  `finance_record_tombstone` table for Drive sync bookkeeping (the earlier `finance_record_month_sync` table was removed; see
-  [US-SYNC-3](user_stories/sync/US-SYNC-3.md)); none of this is exposed on the shared domain model
+- **Drive sync bookkeeping** → every synced table carries its change time, the phone that changed it and a
+  deletion mark; fields of newer app versions are kept ([REQ-SYNC-3](product_requirements/sync/REQ-SYNC-3.md));
+  none of this is exposed on the shared domain model
 
 ---
 
@@ -379,7 +379,7 @@ Since the product targets a global audience, multi-currency support is a core re
 | Layer | Technology |
 |---|---|
 | Core (MVP) | None — fully local |
-| Cloud Sync (opt-in, MVP) | Google Drive REST API v3, `appDataFolder` scope, one SQLite file per calendar month; transport via Ktor Multiplatform client; OAuth via Android Credential Manager / Google Identity Services |
+| Cloud Sync (opt-in, MVP) | Google Drive REST API v3, `appDataFolder` scope, one encrypted file per phone and month (AES-256-GCM, optional 6-digit Drive PIN); transport via Ktor Multiplatform client; OAuth via Android Credential Manager / Google Identity Services |
 
 ---
 

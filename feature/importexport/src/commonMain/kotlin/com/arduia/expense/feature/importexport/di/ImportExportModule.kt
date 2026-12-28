@@ -15,5 +15,5 @@ val importExportModule =
         factory { PreviewImportUseCase(get()) }
         factory { ImportDataUseCase(get()) }
         factory { ImportPeopleDataUseCase(get()) }
-        factory { ClearSelectedDataUseCase(get()) }
+        factory { ClearSelectedDataUseCase(get(), get()) }
     }

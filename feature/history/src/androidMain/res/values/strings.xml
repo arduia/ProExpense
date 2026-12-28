@@ -5,6 +5,7 @@
     <string name="journal_no_matches_title">No matches for “%1$s”</string>
     <string name="journal_no_matches_body">Try a shorter word, an amount, a category or a name.</string>
     <string name="journal_detail_back">Journal</string>
+    <string name="journal_loading_cd">Loading</string>
     <string name="journal_record_loading_cd">Loading the expense</string>
     <string name="journal_more_action">More</string>
     <string name="journal_note_label">Note</string>

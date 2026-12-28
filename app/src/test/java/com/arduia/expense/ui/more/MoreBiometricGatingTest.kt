@@ -28,12 +28,16 @@ import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.FakeCalendarStartRepository
+import com.arduia.expense.testing.FakeDrivePin
 import com.arduia.expense.testing.fakeGoogleDrive
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import io.mockk.mockk
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -77,6 +81,7 @@ class MoreBiometricGatingTest {
             single<TaxSettingsRepository> { FakeTaxSettingsRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
             single { fakeGoogleDrive() }
+            single { FakeDrivePin().controller }
             single<com.arduia.expense.data.GoogleProfile> {
                 com.arduia.expense.testing
                     .FakeGoogleProfile()
@@ -155,6 +160,8 @@ class MoreBiometricGatingTest {
 internal class FakeCurrencyRepository : CurrencyRepository {
     override suspend fun getSettings(): Result<CurrencySettings> = Result.Success(CurrencySettings(CurrencyCode("USD")))
 
+    override fun observeHomeCurrency(): Flow<CurrencyCode> = emptyFlow()
+
     override suspend fun setHomeCurrency(currency: CurrencyCode): Result<Unit> = Result.Success(Unit)
 }
 
@@ -173,11 +180,15 @@ internal class FakeLocaleRepository : LocaleRepository {
 internal class FakeBudgetRepository : BudgetRepository {
     override suspend fun getMonthlyBudget(): Result<Money?> = Result.Success(null)
 
+    override fun observeMonthlyBudget(): Flow<Money?> = emptyFlow()
+
     override suspend fun setMonthlyBudget(money: Money?): Result<Unit> = Result.Success(Unit)
 }
 
 internal class FakeDefaultCategoryRepository : DefaultCategoryRepository {
     override suspend fun getDefaultCategoryId(): Result<String?> = Result.Success("food")
+
+    override fun observeDefaultCategoryId(): Flow<String?> = flowOf("food")
 
     override suspend fun setDefaultCategoryId(categoryId: String?): Result<Unit> = Result.Success(Unit)
 }
@@ -185,12 +196,13 @@ internal class FakeDefaultCategoryRepository : DefaultCategoryRepository {
 /** Only the methods MoreFlow's initial load actually calls need real behavior. */
 internal class FakeGatingPinAuthRepository(
     private val pinConfigured: Boolean,
+    private val pin: String? = null,
 ) : PinAuthRepository {
     override suspend fun isPinConfigured(): Result<Boolean> = Result.Success(pinConfigured)
 
     override suspend fun setPin(pin: String): Result<Unit> = Result.Success(Unit)
 
-    override suspend fun verifyPin(pin: String): Result<Boolean> = Result.Success(false)
+    override suspend fun verifyPin(pin: String): Result<Boolean> = Result.Success(pin == this.pin)
 
     override suspend fun clearPin(): Result<Unit> = Result.Success(Unit)
 

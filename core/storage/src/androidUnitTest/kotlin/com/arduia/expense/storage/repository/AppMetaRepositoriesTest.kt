@@ -50,7 +50,7 @@ class AppMetaRepositoriesTest {
         prefs: PlatformKeyValueStore,
     ) = AppMetaProfileRepository(store, prefs, inMemoryDatabase().profilePictureQueries, Dispatchers.Unconfined)
 
-    private fun store() = AppMetaLocalStore(inMemoryDatabase().appMetaQueries, Dispatchers.Unconfined)
+    private fun store() = AppMetaLocalStore(inMemoryDatabase(), Dispatchers.Unconfined)
 
     @Test
     fun profile_onboardingComplete_survivesSimulatedProcessRestart() =

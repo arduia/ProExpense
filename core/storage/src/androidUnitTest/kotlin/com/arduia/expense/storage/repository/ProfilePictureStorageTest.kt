@@ -25,7 +25,7 @@ class ProfilePictureStorageTest {
 
     private fun repo(db: ProExpenseDatabase = database) =
         AppMetaProfileRepository(
-            store = AppMetaLocalStore(db.appMetaQueries, Dispatchers.Unconfined),
+            store = AppMetaLocalStore(db, Dispatchers.Unconfined),
             keyValueStore =
                 object : PlatformKeyValueStore {
                     override fun getString(key: String) = prefs[key]
@@ -119,27 +119,13 @@ class ProfilePictureStorageTest {
     @Test
     fun savingTheProfile_keepsTheOtherSettingsInTheRow() =
         runTest {
-            val store = AppMetaLocalStore(database.appMetaQueries, Dispatchers.Unconfined)
+            val store = AppMetaLocalStore(database, Dispatchers.Unconfined)
             store.update { it.copy(pinHash = "hash", monthlyBudgetCents = 500) }
 
             repo().saveProfile("Maya", ProfilePicture.Avatar(1))
 
             assertEquals("hash", store.read().pinHash)
             assertEquals(500, store.read().monthlyBudgetCents)
-        }
-
-    // TD-MORE-3 migration: an install at version 2 keeps its data and gains the picture.
-    @Test
-    fun upgradingFromVersion2_keepsTheName_andAddsThePicture() =
-        runTest {
-            repo().saveProfile("Maya")
-            driver.execute(null, "DROP TABLE profile_picture", 0)
-
-            ProExpenseDatabase.Schema.migrate(driver, 2, 3).value
-
-            assertEquals("Maya", AppMetaLocalStore(database.appMetaQueries, Dispatchers.Unconfined).read().displayName)
-            repo().saveProfile("Maya", ProfilePicture.Avatar(2))
-            assertEquals(ProfilePicture.Avatar(2), repo().observePicture().first())
         }
 
     // REQ-ONB-2 R6: what Google or Drive offers only fills what is empty.

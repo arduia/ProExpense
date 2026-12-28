@@ -26,6 +26,7 @@ class ExpenseDraftPrefsTest {
                 note = "Latte",
                 currencyCode = "EUR",
                 recordedAtEpochMillis = 12345L,
+                recordId = "form",
             )
 
         ExpenseDraftPrefs.save(context, draft)
@@ -36,6 +37,7 @@ class ExpenseDraftPrefsTest {
         assertEquals("Latte", loaded?.note)
         assertEquals("EUR", loaded?.currencyCode)
         assertEquals(12345L, loaded?.recordedAtEpochMillis)
+        assertEquals("form", loaded?.recordId)
     }
 
     @Test

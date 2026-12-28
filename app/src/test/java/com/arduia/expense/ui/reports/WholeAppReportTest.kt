@@ -19,6 +19,7 @@ import com.arduia.expense.domain.RecordType
 import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.WholeAppTest
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -78,6 +79,21 @@ class WholeAppReportTest : WholeAppTest() {
         }
         assertEquals(Intent.ACTION_CREATE_DOCUMENT, asked?.action)
         assertEquals("text/csv", asked?.type)
+    }
+
+    // REQ-SYNC-3 C73: the report on screen follows a home currency from another phone.
+    @Test
+    fun anOpenReport_followsTheHomeCurrencyOfAnotherPhone() {
+        openWithLunch()
+        waitForHome()
+        tap("More")
+        rule.onNodeWithText("Reports").performScrollTo()
+        tap("Reports")
+        waitFor("This month")
+        runBlocking { storage.currencySettingsRepository.setHomeCurrency(CurrencyCode("THB")) }
+        rule.waitUntil(WAIT) {
+            rule.onAllNodes(hasText("฿", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     // R14: over whatever was open, on the month that ended, and back leads home.

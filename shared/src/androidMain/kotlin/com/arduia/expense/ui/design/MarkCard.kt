@@ -25,7 +25,7 @@ import com.arduia.expense.shared.R
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
-enum class ProMark { GoogleDrive, Busy, Done, Warning }
+enum class ProMark { GoogleDrive, Busy, Done, Warning, Lock }
 
 /** One line of standing in a card: what it is or how it goes, in a mark, a title and a line. */
 @Composable
@@ -34,29 +34,34 @@ fun ProMarkCard(
     title: String,
     line: String,
     modifier: Modifier = Modifier,
+    /** Rows that belong to the same thing, under a divider of their own. */
+    below: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val shape = ProExpenseTheme.shapes.card
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(colors.surface)
-                .border(BorderStroke(1.dp, colors.line), shape)
-                .padding(dimens.space14),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surface)
+            .border(BorderStroke(1.dp, colors.line), shape),
     ) {
-        MarkTile(mark)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = typography.bodySemiBold, color = colors.onSurface)
-            Text(line, style = typography.caption, color = colors.onSurfaceMuted)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(dimens.space14),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+        ) {
+            MarkTile(mark)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = typography.bodySemiBold, color = colors.onSurface)
+                Text(line, style = typography.caption, color = colors.onSurfaceMuted)
+            }
+            trailing()
         }
-        trailing()
+        below()
     }
 }
 
@@ -69,7 +74,7 @@ private fun MarkTile(mark: ProMark) {
         when (mark) {
             // White in the dark theme too, as Google asks for its icon.
             ProMark.GoogleDrive -> Color.White
-            ProMark.Busy -> colors.primaryTint
+            ProMark.Busy, ProMark.Lock -> colors.primaryTint
             ProMark.Done -> colors.successTint
             ProMark.Warning -> colors.warningTint
         }
@@ -87,6 +92,7 @@ private fun MarkTile(mark: ProMark) {
                     color = colors.onPrimaryTint,
                     strokeWidth = 2.dp,
                 )
+            ProMark.Lock -> ProIcon(ProIconGlyph.Lock, null, tint = colors.onPrimaryTint, size = dimens.iconBrand)
             ProMark.Done -> ProIcon(ProIconGlyph.Check, null, tint = colors.success, size = dimens.iconNav)
             ProMark.Warning -> ProIcon(ProIconGlyph.Alert, null, tint = colors.warning, size = dimens.iconNav)
         }

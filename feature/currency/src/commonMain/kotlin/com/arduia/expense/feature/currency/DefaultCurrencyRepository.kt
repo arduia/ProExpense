@@ -3,6 +3,7 @@ package com.arduia.expense.feature.currency
 import com.arduia.expense.data.CurrencySettingsRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Thin composition over the [CurrencySettingsRepository] contract (design §3.1). Falls back to a
@@ -17,6 +18,8 @@ class DefaultCurrencyRepository(
             is Result.Success -> Result.Success(CurrencySettings(result.data ?: defaultHomeCurrency))
             is Result.Error -> result
         }
+
+    override fun observeHomeCurrency(): Flow<CurrencyCode> = settings.observeHomeCurrency()
 
     override suspend fun setHomeCurrency(currency: CurrencyCode): Result<Unit> = settings.setHomeCurrency(currency)
 }

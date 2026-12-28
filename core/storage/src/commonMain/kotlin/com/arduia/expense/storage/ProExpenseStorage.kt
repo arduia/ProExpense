@@ -1,5 +1,6 @@
 package com.arduia.expense.storage
 
+import app.cash.sqldelight.db.SqlDriver
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.CalendarStartRepository
 import com.arduia.expense.data.CategoryRepository
@@ -7,6 +8,7 @@ import com.arduia.expense.data.ClearDataRepository
 import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.CurrencySettingsRepository
 import com.arduia.expense.data.DefaultCategoryRepository
+import com.arduia.expense.data.DuplicateCheckRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.ImportExportRepository
@@ -25,11 +27,11 @@ import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncDataRepository
+import com.arduia.expense.data.SyncRowRepository
 import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.data.TaxSettingsRepository
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.DEFAULT_CATEGORIES
-import com.arduia.expense.domain.RecordIntegrityVerifier
 import com.arduia.expense.domain.toCode
 import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.repository.AppMetaBudgetRepository
@@ -48,6 +50,7 @@ import com.arduia.expense.storage.repository.KeyValueConnectivityModeRepository
 import com.arduia.expense.storage.repository.KeyValueSyncStatusRepository
 import com.arduia.expense.storage.repository.SqlDelightCategoryRepository
 import com.arduia.expense.storage.repository.SqlDelightClearDataRepository
+import com.arduia.expense.storage.repository.SqlDelightDuplicateCheckRepository
 import com.arduia.expense.storage.repository.SqlDelightFinanceRecordRepository
 import com.arduia.expense.storage.repository.SqlDelightFriendRepository
 import com.arduia.expense.storage.repository.SqlDelightImportExportRepository
@@ -61,6 +64,7 @@ import com.arduia.expense.storage.repository.SqlDelightRepeatRuleRepository
 import com.arduia.expense.storage.repository.SqlDelightSettlementRepository
 import com.arduia.expense.storage.repository.SqlDelightSharedCostRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncDataRepository
+import com.arduia.expense.storage.repository.SqlDelightSyncRowRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -100,6 +104,8 @@ class ProExpenseStorage internal constructor(
     val settlementRepository: SettlementRepository,
     val personAliasRepository: PersonAliasRepository,
     val syncDataRepository: SyncDataRepository,
+    val syncRowRepository: SyncRowRepository,
+    val duplicateCheckRepository: DuplicateCheckRepository,
     val syncStatusRepository: SyncStatusRepository,
     val friendRepository: FriendRepository,
     val connectivityModeRepository: ConnectivityModeRepository,
@@ -113,11 +119,8 @@ class ProExpenseStorage internal constructor(
                     database.categoryQueries.seedCategory(
                         id = category.id.value,
                         name = category.name,
-                        is_custom = if (category.isCustom) 1L else 0L,
                         sort_order = index.toLong(),
-                        icon_id = "",
                         type = category.type.toCode(),
-                        color_id = "",
                     )
                 }
             }
@@ -135,51 +138,53 @@ class ProExpenseStorage internal constructor(
             keyManager: DatabaseKeyManager,
             keyValueStore: PlatformKeyValueStore,
             dispatcher: CoroutineDispatcher = Dispatchers.Default,
+        ): ProExpenseStorage =
+            create(
+                driver = driverFactory.createDriver(keyManager.getOrCreateDatabaseKey()),
+                keyValueStore = keyValueStore,
+                deleteOldCopies = driverFactory::deleteOldCopies,
+                dispatcher = dispatcher,
+            )
+
+        /** [dispatcher] runs everything that touches [driver]; [earlySettings] answers while that is not possible. */
+        fun create(
+            driver: SqlDriver,
+            keyValueStore: PlatformKeyValueStore,
+            deleteOldCopies: () -> Unit = {},
+            earlySettings: EarlySettings? = null,
+            dispatcher: CoroutineDispatcher = Dispatchers.Default,
         ): ProExpenseStorage {
-            val passphrase = keyManager.getOrCreateDatabaseKey()
-            val driver = driverFactory.createDriver(passphrase)
             val database = ProExpenseDatabase(driver)
-            val appMetaStore = AppMetaLocalStore(database.appMetaQueries, dispatcher)
-            val integrityVerifier = RecordIntegrityVerifier()
+            val appMetaStore = AppMetaLocalStore(database, dispatcher, earlySettings)
             val financeRecordRepository =
-                SqlDelightFinanceRecordRepository(
-                    queries = database.financeRecordQueries,
-                    tombstoneQueries = database.financeRecordTombstoneQueries,
-                    integrityVerifier = integrityVerifier,
-                    dispatcher = dispatcher,
-                    repeatRuleQueries = database.repeatRuleQueries,
-                )
+                SqlDelightFinanceRecordRepository(database, dispatcher)
+            val categoryRepository = SqlDelightCategoryRepository(database, dispatcher)
             val loanRepository =
                 SqlDelightLoanRepository(
-                    queries = database.debtQueries,
+                    database = database,
                     financeRecordRepository = financeRecordRepository,
                     dispatcher = dispatcher,
                 )
-            val repeatRuleRepository = SqlDelightRepeatRuleRepository(database.repeatRuleQueries, dispatcher)
-            val settlementRepository = SqlDelightSettlementRepository(database.settlementQueries, dispatcher)
+            val repeatRuleRepository = SqlDelightRepeatRuleRepository(database, dispatcher)
+            val settlementRepository = SqlDelightSettlementRepository(database, dispatcher)
             val friendRepository = SqlDelightFriendRepository(database, dispatcher)
-            val personAliasRepository = SqlDelightPersonAliasRepository(database.personAliasQueries, dispatcher)
+            val personAliasRepository = SqlDelightPersonAliasRepository(database, dispatcher)
             val sharedCostRepository =
                 SqlDelightSharedCostRepository(
-                    queries = database.sharedCostQueries,
+                    database = database,
                     financeRecordRepository = financeRecordRepository,
                     dispatcher = dispatcher,
                 )
-            val planRepo = SqlDelightPlanRepository(database.planQueries, dispatcher)
+            val planRepo = SqlDelightPlanRepository(database, dispatcher)
             val planItemRepo =
-                SqlDelightPlanItemRepository(
-                    database.planQueries,
-                    database.financeRecordQueries,
-                    dispatcher,
-                    integrityVerifier,
-                )
-            val planGroupRepo = SqlDelightPlanGroupRepository(database.planQueries, dispatcher)
+                SqlDelightPlanItemRepository(database, dispatcher)
+            val planGroupRepo = SqlDelightPlanGroupRepository(database, dispatcher)
             return ProExpenseStorage(
                 database = database,
                 appMetaStore = appMetaStore,
                 dispatcher = dispatcher,
                 financeRecordRepository = financeRecordRepository,
-                categoryRepository = SqlDelightCategoryRepository(database.categoryQueries, dispatcher),
+                categoryRepository = categoryRepository,
                 planRepository = planRepo,
                 planItemRepository = planItemRepo,
                 planGroupRepository = planGroupRepo,
@@ -201,9 +206,16 @@ class ProExpenseStorage internal constructor(
                         planRepository = planRepo,
                         planItemRepository = planItemRepo,
                         planGroupRepository = planGroupRepo,
+                        categoryRepository = categoryRepository,
                         dispatcher = dispatcher,
                     ),
-                clearDataRepository = SqlDelightClearDataRepository(database, dispatcher, appMetaStore),
+                clearDataRepository =
+                    SqlDelightClearDataRepository(
+                        database,
+                        dispatcher,
+                        appMetaStore,
+                        deleteOldCopies = deleteOldCopies,
+                    ),
                 profileRepository =
                     AppMetaProfileRepository(
                         store = appMetaStore,
@@ -231,6 +243,8 @@ class ProExpenseStorage internal constructor(
                         aliases = personAliasRepository,
                         dispatcher = dispatcher,
                     ),
+                syncRowRepository = SqlDelightSyncRowRepository(driver, database, dispatcher),
+                duplicateCheckRepository = SqlDelightDuplicateCheckRepository(database, dispatcher),
                 syncStatusRepository = KeyValueSyncStatusRepository(keyValueStore),
                 friendRepository = friendRepository,
                 connectivityModeRepository = KeyValueConnectivityModeRepository(keyValueStore),

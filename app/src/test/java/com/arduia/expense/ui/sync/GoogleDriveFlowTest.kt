@@ -26,6 +26,8 @@ import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.ui.GoogleDriveFlow
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeDrivePin
+import com.arduia.expense.testing.FakeDuplicates
 import com.arduia.expense.testing.fakeGoogleDrive
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -65,7 +67,16 @@ class GoogleDriveFlowTest {
 
     private fun open(state: GoogleDriveUiState = GoogleDriveUiState.SignedOut()) {
         shown.value = state
-        rule.setContent { ProExpenseTheme { GoogleDriveFlow(onBack = { backs++ }, controller = controller) } }
+        rule.setContent {
+            ProExpenseTheme {
+                GoogleDriveFlow(
+                    { backs++ },
+                    controller = controller,
+                    pin = FakeDrivePin().controller,
+                    duplicates = FakeDuplicates().controller,
+                )
+            }
+        }
     }
 
     private fun tap(tag: String) {
@@ -243,7 +254,29 @@ class GoogleDriveFlowTest {
         listOf("google-sign-in", "drive-profile", "drive-sync", "drive-remove").forEach {
             rule.onNodeWithTag(it).assertDoesNotExist()
         }
-        rule.onNodeWithText("Google Drive").assertIsDisplayed()
+        rule.onNodeWithText("Cloud sync").assertIsDisplayed()
+    }
+
+    // REQ-SYNC-3 R38 (C63, C64): the switch asks for the other mode, signed in or not, and connects nothing.
+    @Test
+    fun onlineMode_isTurnedOffAndOn_signedInOrNot() {
+        open(both(DriveLine.DONE))
+        rule.onNodeWithTag("cloud-online").assertIsOn()
+        tap("cloud-online")
+        verify(exactly = 1) { controller.setOffline(true) }
+
+        shown.value = both(DriveLine.DONE).copy(offline = true)
+        rule.waitForIdle()
+        rule.onNodeWithText("Offline").assertIsDisplayed()
+        rule.onNodeWithTag("cloud-online").assertIsOff()
+
+        shown.value = GoogleDriveUiState.SignedOut(offline = true)
+        rule.waitForIdle()
+        rule.onNodeWithTag("cloud-online").assertIsOff()
+        tap("cloud-online")
+        verify(exactly = 1) { controller.setOffline(false) }
+        verify(exactly = 0) { controller.signIn(any(), any()) }
+        verify(exactly = 0) { controller.syncNow() }
     }
 
     private companion object {

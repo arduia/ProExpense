@@ -39,15 +39,11 @@ private fun <T> ok(result: Result<T>): T = (result as Result.Success).data
 private class LinkPhone {
     val db = inMemoryDatabase()
     val records =
-        SqlDelightFinanceRecordRepository(
-            queries = db.financeRecordQueries,
-            tombstoneQueries = db.financeRecordTombstoneQueries,
-            dispatcher = Dispatchers.Unconfined,
-        )
-    val plans = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
-    val items = SqlDelightPlanItemRepository(db.planQueries, db.financeRecordQueries, Dispatchers.Unconfined)
-    val group = SqlDelightPlanGroupRepository(db.planQueries, Dispatchers.Unconfined)
-    val settlements = SqlDelightSettlementRepository(db.settlementQueries, Dispatchers.Unconfined)
+        SqlDelightFinanceRecordRepository(db, Dispatchers.Unconfined)
+    val plans = SqlDelightPlanRepository(db, Dispatchers.Unconfined)
+    val items = SqlDelightPlanItemRepository(db, Dispatchers.Unconfined)
+    val group = SqlDelightPlanGroupRepository(db, Dispatchers.Unconfined)
+    val settlements = SqlDelightSettlementRepository(db, Dispatchers.Unconfined)
     val friends = SqlDelightFriendRepository(db, Dispatchers.Unconfined)
 
     suspend fun seedPlans() {
@@ -79,10 +75,14 @@ private class LinkPhone {
     suspend fun settlementIds() = ok(settlements.getAll()).map { it.id }
 
     fun tombstones() =
-        db.peopleTombstoneQueries
-            .selectPeopleTombstones()
+        db.syncQueries
+            .selectDeletedSettlements()
             .executeAsList()
-            .map { it.kind to it.id }
+            .map { "SETTLEMENT" to it.id } +
+            db.syncQueries
+                .selectDeletedPlans()
+                .executeAsList()
+                .map { "PLAN" to it.id }
 }
 
 // REQ-PLN-5 R11, R15, R16, R19, R20 · C3, C4, C9, C10, C12
@@ -206,7 +206,7 @@ class PlanLinksTest {
             phone.seedPlans()
             phone.plans.setTripCategoryPlans(p1, mapOf("food" to 10, "stay" to 20))
 
-            SqlDelightCategoryRepository(phone.db.categoryQueries, Dispatchers.Unconfined)
+            SqlDelightCategoryRepository(phone.db, Dispatchers.Unconfined)
                 .delete(CategoryId("food"))
 
             assertEquals(mapOf("stay" to 20L), ok(phone.plans.getTripCategoryPlans(p1)))
@@ -239,8 +239,8 @@ class PlanLinksTest {
             val io =
                 SqlDelightImportExportRepository(
                     phone.records,
-                    SqlDelightLoanRepository(phone.db.debtQueries, phone.records, Dispatchers.Unconfined),
-                    SqlDelightSharedCostRepository(phone.db.sharedCostQueries, phone.records, Dispatchers.Unconfined),
+                    SqlDelightLoanRepository(phone.db, phone.records, Dispatchers.Unconfined),
+                    SqlDelightSharedCostRepository(phone.db, phone.records, Dispatchers.Unconfined),
                     planRepository = phone.plans,
                     dispatcher = Dispatchers.Unconfined,
                 )
@@ -255,8 +255,8 @@ class PlanLinksTest {
     private fun io(phone: LinkPhone) =
         SqlDelightImportExportRepository(
             phone.records,
-            SqlDelightLoanRepository(phone.db.debtQueries, phone.records, Dispatchers.Unconfined),
-            SqlDelightSharedCostRepository(phone.db.sharedCostQueries, phone.records, Dispatchers.Unconfined),
+            SqlDelightLoanRepository(phone.db, phone.records, Dispatchers.Unconfined),
+            SqlDelightSharedCostRepository(phone.db, phone.records, Dispatchers.Unconfined),
             planRepository = phone.plans,
             dispatcher = Dispatchers.Unconfined,
         )

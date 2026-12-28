@@ -32,16 +32,12 @@ class ConfirmBoughtTest {
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
     private val db = inMemoryDatabase(driver)
     private val records =
-        SqlDelightFinanceRecordRepository(
-            queries = db.financeRecordQueries,
-            tombstoneQueries = db.financeRecordTombstoneQueries,
-            dispatcher = Dispatchers.Unconfined,
-        )
-    private val items = SqlDelightPlanItemRepository(db.planQueries, db.financeRecordQueries, Dispatchers.Unconfined)
+        SqlDelightFinanceRecordRepository(db, Dispatchers.Unconfined)
+    private val items = SqlDelightPlanItemRepository(db, Dispatchers.Unconfined)
     private val cake = PlanItem("i1", wedding, "Cake", expectedCents = 15_000, categoryId = "shopping")
 
     private suspend fun seed() {
-        SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
+        SqlDelightPlanRepository(db, Dispatchers.Unconfined)
             .upsert(Plan(wedding, "Wedding", PlanType.EVENT, usd, 200_000L))
         items.upsert(cake)
     }
@@ -73,7 +69,6 @@ class ConfirmBoughtTest {
             assertEquals(Result.Success(true), items.confirmBought("i1", expense("r1")))
             assertEquals(cake.copy(bought = true, linkedRecordId = "r1"), stored())
             assertEquals(listOf("r1"), recordIds())
-            assertEquals(Result.Success(true), records.verifyIntegrity(RecordId("r1")))
         }
 
     @Test
@@ -99,7 +94,7 @@ class ConfirmBoughtTest {
     fun anExpenseThatCannotBeSavedLeavesTheItemUnticked() =
         runTest {
             seed()
-            failOn("INSERT ON finance_record")
+            failOn("INSERT ON record")
             assertIs<Result.Error>(items.confirmBought("i1", expense("r1")))
             assertEquals(cake, stored())
             assertTrue(recordIds().isEmpty())
@@ -126,7 +121,7 @@ class ConfirmBoughtTest {
     fun deletingTheCategoryClearsItFromTheItem() =
         runTest {
             seed()
-            SqlDelightCategoryRepository(db.categoryQueries, Dispatchers.Unconfined).delete(CategoryId("shopping"))
+            SqlDelightCategoryRepository(db, Dispatchers.Unconfined).delete(CategoryId("shopping"))
             assertNull(stored().categoryId)
         }
 

@@ -131,8 +131,8 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
         openWithGoogleDrive()
         waitFor("More")
         tap(hasText("More"))
-        waitFor("Google Drive")
-        tap(hasText("Google Drive"))
+        waitFor("Cloud sync")
+        tap(hasText("Cloud sync"))
         leaveAndUnlockOnDrive()
         waitForLabel("Open your profile, Maya")
         rule.onNodeWithTag("profile-save").assertDoesNotExist()
@@ -143,8 +143,8 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
         openWithGoogleDrive()
         waitFor("More")
         tap(hasText("More"))
-        waitFor("Google Drive")
-        tap(hasText("Google Drive"))
+        waitFor("Cloud sync")
+        tap(hasText("Cloud sync"))
         waitForDrive()
 
         pendingDestination = NotificationDestination.Home

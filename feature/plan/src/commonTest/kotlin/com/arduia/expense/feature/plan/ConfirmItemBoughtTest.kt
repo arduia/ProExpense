@@ -2,6 +2,7 @@ package com.arduia.expense.feature.plan
 
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.MakerSignature
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
@@ -26,7 +27,7 @@ class ConfirmItemBoughtTest {
     private val wedding = Plan(pid, "Wedding", PlanType.EVENT, usd, 200_000L)
     private val plans = FakePlans(listOf(wedding))
     private val items = FakeItems()
-    private val confirm = ConfirmItemBought(plans, items, newRecordId = { "r1" }, now = { 42L })
+    private val confirm = ConfirmItemBought(plans, items, now = { 42L })
     private val cake = PlanItem("i1", pid, "Cake", expectedCents = 15_000L, categoryId = "shopping")
 
     private fun seed(item: PlanItem = cake) {
@@ -56,7 +57,7 @@ class ConfirmItemBoughtTest {
             assertEquals(RecordType.EXPENSE, record.type)
             assertEquals(42L, record.recordedAtEpochMillis)
             assertEquals(RecordLink.ToPlan(pid), record.link)
-            assertEquals(cake.copy(bought = true, linkedRecordId = "r1"), item())
+            assertEquals(cake.copy(bought = true, linkedRecordId = MakerSignature.planItem(cake.id).value), item())
         }
 
     @Test

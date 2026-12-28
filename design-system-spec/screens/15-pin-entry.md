@@ -7,13 +7,10 @@
 
 ## States
 
-### 4 of 6 entered
-
-![4 of 6 entered](../screenshots/screens/pin-entry.png)
-
-### Lockout (30s)
-
-![Lockout (30s)](../screenshots/screens/pin-lock.png)
+| State | Shows when | Requirement | Light | Dark | Implementation |
+|---|---|---|---|---|---|
+| 4 of 6 entered | digits are being entered | US-AUTH-4 | ![4 of 6 entered](../screenshots/screens/pin-entry.png) | — | `PinScreenshotTest.pin_entry` |
+| Lockout (30s) | five wrong tries | US-AUTH-5 | ![Lockout (30s)](../screenshots/screens/pin-lock.png) | — | `PinScreenshotTest.pin_lock` |
 
 ## Behavior & interactions
 
@@ -226,6 +223,12 @@ Numbers match the markers on the annotated images. Only product concerns the des
   - Changing or turning off the PIN always requires the current PIN first; wrong tries count toward the same lockout as unlock.
   - Continue enables only when all digits are entered; the PIN is never shown or logged.
 - **Not shown in the design because:** Security gate for settings changes.
+
+#### Reset app while a Google account is in the app (REQ-SYNC-3 R19)
+
+![Reset app · light](../screenshots/screens/pin-reset-synced-light.png) ![Reset app · dark](../screenshots/screens/pin-reset-synced-dark.png)
+
+Removes the PIN, the records and the Google account on this phone; the copy in Drive stays and comes back after signing in again. If removing the records fails, the app stays locked. Baselines: `CloudCopyDialogScreenshotTest.reset`, `reset_dark`.
 
 #### ⑤ Reset the app (last resort)
 

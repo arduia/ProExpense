@@ -66,7 +66,7 @@ script to the APK instead of a user-chosen download. Android's on-device `Speech
   `core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/`: `finance_record`,
   `shared_cost` (participants as JSON, no payer, no settled state), `debt_record` (`is_settled`,
   `due_epoch_millis`), `event`, `category`, `app_meta`, sync bookkeeping tables.
-- **Integrity:** `finance_record.integrity_hash` covers the record's fields (`RecordIntegrity`, canonical
+- **Integrity** *(removed by TD-SYNC-4)***:** `finance_record.integrity_hash` covers the record's fields (`RecordIntegrity`, canonical
   form `v2`); adding a column to `finance_record` bumps it — avoided here.
 - **Export:** `SqlDelightImportExportRepository` — grouped CSV export (records, events, debts,
   shared costs); import restores finance records only.

@@ -35,6 +35,7 @@ enum class ProIconGlyph(
     Calendar(R.drawable.ic_calendar),
     Clock(R.drawable.ic_clock),
     Note(R.drawable.ic_note),
+    CloudDrive(R.drawable.ic_cloud_drive),
     Edit(R.drawable.ic_edit),
     Archive(R.drawable.ic_archive),
     Trash(R.drawable.ic_trash),
@@ -92,6 +93,7 @@ enum class ProIconGlyph(
     ArrowOut(R.drawable.ic_arrow_out),
     Tag(R.drawable.ic_tag),
     Percent(R.drawable.ic_percent),
+    Copy(R.drawable.ic_copy),
 }
 
 private val categoryIconByCatalogueId: Map<String, ProIconGlyph> =

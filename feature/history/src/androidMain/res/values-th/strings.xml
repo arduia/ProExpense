@@ -5,6 +5,7 @@
     <string name="journal_no_matches_title">ไม่พบ “%1$s”</string>
     <string name="journal_no_matches_body">ลองใช้คำที่สั้นลง จำนวนเงิน หมวดหมู่ หรือชื่อคน</string>
     <string name="journal_detail_back">บันทึก</string>
+    <string name="journal_loading_cd">กำลังโหลด</string>
     <string name="journal_record_loading_cd">กำลังโหลดรายจ่าย</string>
     <string name="journal_more_action">เพิ่มเติม</string>
     <string name="journal_note_label">บันทึกย่อ</string>

@@ -8,7 +8,6 @@ import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
-import com.arduia.expense.domain.RecordChecksum
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordLink
@@ -17,7 +16,7 @@ import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.TaxPercent
 import com.arduia.expense.domain.WalletId
 import com.arduia.expense.domain.withUsableTax
-import com.arduia.expense.storage.db.Finance_record as FinanceRecordRow
+import com.arduia.expense.storage.db.Record_row as FinanceRecordRow
 
 /**
  * Row tag columns encode the polymorphic [RecordLink]. Kept as constants so read and write stay in
@@ -45,7 +44,6 @@ internal fun FinanceRecordRow.toDomain(): FinanceRecord =
         note = note,
         recordedAtEpochMillis = recorded_at,
         link = toRecordLink(tag_type, tag_id),
-        integrity = toChecksum(integrity_algo, integrity_hash),
         walletId = wallet_id?.let { WalletId(it.toInt()) },
         tax = toIncludedTax(tax_cents, tax_basis_points),
     ).withUsableTax()
@@ -58,11 +56,6 @@ internal fun toIncludedTax(
     cents
         ?.takeIf { it in 1..Amount.MAX_VALUE_IN_CENTS }
         ?.let { IncludedTax(Amount(it), TaxPercent.ofOrNull(basisPoints)) }
-
-internal fun toChecksum(
-    algorithm: String?,
-    value: String?,
-): RecordChecksum? = if (algorithm != null && value != null) RecordChecksum(algorithm, value) else null
 
 internal fun toRecordLink(
     tagType: String?,
@@ -77,23 +70,7 @@ internal fun toRecordLink(
         else -> error("Unknown tag_type: $tagType")
     }
 
-internal fun RecordLink.tagType(): String? =
-    when (this) {
-        RecordLink.None -> null
-        is RecordLink.ToPlan -> if (personal) RecordLinkTag.PLAN else RecordLinkTag.PLAN_ONLY
-        is RecordLink.ToLoan -> RecordLinkTag.LOAN
-        is RecordLink.ToSharedCost -> RecordLinkTag.SHARED_COST
-    }
-
-internal fun RecordLink.tagId(): String? =
-    when (this) {
-        RecordLink.None -> null
-        is RecordLink.ToPlan -> planId.value
-        is RecordLink.ToLoan -> loanId.value
-        is RecordLink.ToSharedCost -> sharedCostId.value
-    }
-
-/** The kind as `FinanceRecord.sq` compares it. */
+/** The kind as `Record.sq` compares it. */
 internal fun RecordKindFilter.storedKind(): String = if (this == RecordKindFilter.LOAN) RecordLinkTag.LOAN else name
 
 private fun requireTagId(
@@ -109,6 +86,7 @@ internal fun Long.toRecordTypeFromCode(): RecordType =
     when (this) {
         0L -> RecordType.EXPENSE
         1L -> RecordType.INCOME
+        // Of a newer app: neither spending nor income, so it is left out until this app knows it (REQ-SYNC-3 R33).
         else -> error("Unknown RecordType code: $this")
     }
 

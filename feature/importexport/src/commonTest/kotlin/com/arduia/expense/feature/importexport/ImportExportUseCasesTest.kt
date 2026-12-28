@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.importexport
 
 import com.arduia.expense.data.ClearDataRepository
+import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.ImportExportRepository
 import com.arduia.expense.data.ImportSummary
@@ -156,12 +157,48 @@ private class FakeClearDataRepository : ClearDataRepository {
     }
 }
 
+private class FakeCloudRecords(
+    var on: Boolean = false,
+    private val onTurnedOff: () -> Unit = {},
+) : CloudRecords {
+    override suspend fun isOn() = on
+
+    override suspend fun hasAccount() = on
+
+    override suspend fun turnOff() {
+        on = false
+        onTurnedOff()
+    }
+
+    override suspend fun removeAccount() = error("Clear Data keeps the account")
+}
+
 class ClearSelectedDataUseCaseTest {
+    // REQ-SYNC-3 R18 / C22
+    @Test
+    fun invoke_turnsSyncOffBeforeAnythingIsCleared() =
+        runTest {
+            val repo = FakeClearDataRepository()
+            val cloud = FakeCloudRecords(on = true) { repo.cleared += "sync off" }
+
+            ClearSelectedDataUseCase(repo, cloud)(setOf(ClearDataOptionId.EXPENSES))
+
+            assertEquals(listOf("sync off", "expenses"), repo.cleared)
+        }
+
+    @Test
+    fun invoke_withNothingSelected_leavesSyncOn() =
+        runTest {
+            val cloud = FakeCloudRecords(on = true)
+            ClearSelectedDataUseCase(FakeClearDataRepository(), cloud)(emptySet())
+            assertEquals(true, cloud.on)
+        }
+
     @Test
     fun invoke_clearsAllWhenEverythingSelected_ignoringOtherIds() =
         runTest {
             val repo = FakeClearDataRepository()
-            val useCase = ClearSelectedDataUseCase(repo)
+            val useCase = ClearSelectedDataUseCase(repo, FakeCloudRecords())
 
             val result = useCase(setOf(ClearDataOptionId.EVERYTHING, ClearDataOptionId.EXPENSES))
 
@@ -173,7 +210,7 @@ class ClearSelectedDataUseCaseTest {
     fun invoke_clearsOnlySelectedCategories() =
         runTest {
             val repo = FakeClearDataRepository()
-            val useCase = ClearSelectedDataUseCase(repo)
+            val useCase = ClearSelectedDataUseCase(repo, FakeCloudRecords())
 
             val result = useCase(setOf(ClearDataOptionId.LOANS, ClearDataOptionId.SHARED))
 
@@ -185,7 +222,7 @@ class ClearSelectedDataUseCaseTest {
     fun invoke_shortCircuitsOnFirstError() =
         runTest {
             val repo = FakeClearDataRepository().apply { errorOn = "events" }
-            val useCase = ClearSelectedDataUseCase(repo)
+            val useCase = ClearSelectedDataUseCase(repo, FakeCloudRecords())
 
             val result =
                 useCase(
@@ -200,7 +237,7 @@ class ClearSelectedDataUseCaseTest {
     fun invoke_succeedsWithEmptySelection() =
         runTest {
             val repo = FakeClearDataRepository()
-            val useCase = ClearSelectedDataUseCase(repo)
+            val useCase = ClearSelectedDataUseCase(repo, FakeCloudRecords())
 
             val result = useCase(emptySet())
 

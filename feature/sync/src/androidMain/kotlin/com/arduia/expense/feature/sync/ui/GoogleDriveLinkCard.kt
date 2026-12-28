@@ -64,7 +64,7 @@ private val DriveLine.linkTitle: Int
             DriveLine.ASKING, DriveLine.WORKING, DriveLine.NOT_YET -> R.string.drive_link_checking
             DriveLine.ACCESS_NEEDED -> R.string.drive_access_title
             DriveLine.NO_CONNECTION -> R.string.drive_link_no_connection
-            DriveLine.REFUSED, DriveLine.UNREADABLE -> R.string.drive_link_refused
+            DriveLine.REFUSED, DriveLine.UNREADABLE, DriveLine.PIN_NEEDED -> R.string.drive_link_refused
             DriveLine.NEWER_APP -> R.string.drive_link_newer
         }
 
@@ -77,7 +77,8 @@ private fun linkLine(
         DriveLine.NONE -> stringResource(R.string.drive_link_off_line, email)
         DriveLine.ACCESS_NEEDED -> stringResource(R.string.drive_link_access_line)
         DriveLine.NO_CONNECTION -> stringResource(R.string.drive_link_no_connection_line)
-        DriveLine.REFUSED, DriveLine.UNREADABLE -> stringResource(R.string.drive_link_refused_line)
+        DriveLine.REFUSED, DriveLine.UNREADABLE, DriveLine.PIN_NEEDED ->
+            stringResource(R.string.drive_link_refused_line)
         DriveLine.NEWER_APP -> stringResource(R.string.drive_link_newer_line)
         else -> email
     }

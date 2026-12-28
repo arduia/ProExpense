@@ -21,12 +21,8 @@ import kotlin.test.assertTrue
 
 private fun sharedCostRepo(database: ProExpenseDatabase): SqlDelightSharedCostRepository {
     val financeRecordRepository =
-        SqlDelightFinanceRecordRepository(
-            queries = database.financeRecordQueries,
-            tombstoneQueries = database.financeRecordTombstoneQueries,
-            dispatcher = Dispatchers.Unconfined,
-        )
-    return SqlDelightSharedCostRepository(database.sharedCostQueries, financeRecordRepository, Dispatchers.Unconfined)
+        SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
+    return SqlDelightSharedCostRepository(database, financeRecordRepository, Dispatchers.Unconfined)
 }
 
 class SqlDelightSharedCostRepositoryTest {
@@ -172,9 +168,8 @@ class SqlDelightSharedCostRepositoryTest {
 
             val all = repo.observeAll().first()
             assertEquals(listOf("Dinner"), all.map { it.title })
-            val shares = all.single().shares()
-            assertEquals(75_00L, shares[ParticipantId("p1")]?.amount?.valueInCents)
-            assertEquals(45_00L, shares[ParticipantId("p2")]?.amount?.valueInCents)
+            val split = all.single()
+            assertEquals(listOf(75_00L, 45_00L), split.participants.map { split.shares()[it.id]?.amount?.valueInCents })
         }
 
     @Test
@@ -191,22 +186,12 @@ class SqlDelightSharedCostRepositoryTest {
                     recordedAtEpochMillis = 1000,
                 )
             repo.create(input)
-            // An empty participants list fails SharedCost's "at least one participant" invariant on
-            // decode — must not take down the whole flow for every other, valid row.
-            database.sharedCostQueries.insertSharedCost(
-                id = "sc-bad",
-                title = "Corrupt",
-                total_cents = 100_00,
-                currency_code = "USD",
-                recorded_at = 1000,
-                participants_json = "[]",
-                custom_shares_json = null,
-                is_archived = 0,
-                record_as_transaction = 0,
-                payer_participant_id = null,
-                settled_participant_ids_json = "[]",
-                event_id = null,
-            )
+            // A split that cannot be read must not take down the whole flow for every other, valid row.
+            database.splitQueries.upsertSplit("sc-bad", null, "Corrupt", 100_00, "NOT A CURRENCY", 1, 0, 0, 1000)
+            database.transaction {
+                val me = People(database).me()
+                database.splitQueries.upsertShare("sh-bad", "sc-bad", me, 0, null, 0, 0)
+            }
 
             val all = repo.observeAll().first()
             assertEquals(listOf("Dinner"), all.map { it.title })
@@ -234,7 +219,7 @@ class SqlDelightSharedCostRepositoryTest {
             val created = repo.create(input)
             val id = (created as Result.Success<com.arduia.expense.domain.SharedCost>).data.id
 
-            val record = database.financeRecordQueries.selectRecordById(id.value).executeAsOneOrNull()
+            val record = database.recordQueries.selectRecordById(id.value).executeAsOneOrNull()
             assertNotNull(record)
             assertEquals(100_00L, record.amount_cents)
             assertEquals(
@@ -262,7 +247,7 @@ class SqlDelightSharedCostRepositoryTest {
             val created = repo.create(input)
             val id = (created as Result.Success<com.arduia.expense.domain.SharedCost>).data.id
 
-            assertNull(database.financeRecordQueries.selectRecordById(id.value).executeAsOneOrNull())
+            assertNull(database.recordQueries.selectRecordById(id.value).executeAsOneOrNull())
         }
 
     @Test
@@ -285,12 +270,12 @@ class SqlDelightSharedCostRepositoryTest {
 
             assertEquals(
                 1,
-                database.financeRecordQueries
+                database.recordQueries
                     .selectAllRecords()
                     .executeAsList()
                     .size,
             )
-            val record = database.financeRecordQueries.selectRecordById(created.id.value).executeAsOneOrNull()
+            val record = database.recordQueries.selectRecordById(created.id.value).executeAsOneOrNull()
             assertEquals(200_00L, record?.amount_cents)
         }
 
@@ -309,11 +294,11 @@ class SqlDelightSharedCostRepositoryTest {
                     recordAsTransaction = true,
                 )
             val created = (repo.create(input) as Result.Success<com.arduia.expense.domain.SharedCost>).data
-            assertNotNull(database.financeRecordQueries.selectRecordById(created.id.value).executeAsOneOrNull())
+            assertNotNull(database.recordQueries.selectRecordById(created.id.value).executeAsOneOrNull())
 
             repo.update(created.copy(recordAsTransaction = false))
 
-            assertNull(database.financeRecordQueries.selectRecordById(created.id.value).executeAsOneOrNull())
+            assertNull(database.recordQueries.selectRecordById(created.id.value).executeAsOneOrNull())
         }
 
     @Test
@@ -334,7 +319,7 @@ class SqlDelightSharedCostRepositoryTest {
 
             repo.delete(created.id)
 
-            assertNull(database.financeRecordQueries.selectRecordById(created.id.value).executeAsOneOrNull())
+            assertNull(database.recordQueries.selectRecordById(created.id.value).executeAsOneOrNull())
         }
 
     @Test
@@ -453,7 +438,7 @@ class SqlDelightSharedCostRepositoryTest {
 
             repo.archive(created.id)
 
-            assertNotNull(database.financeRecordQueries.selectRecordById(created.id.value).executeAsOneOrNull())
+            assertNotNull(database.recordQueries.selectRecordById(created.id.value).executeAsOneOrNull())
         }
 
     @Test

@@ -92,6 +92,7 @@ fun AddExpenseDetailsScreen(
     tax: EntryTax = EntryTax.None,
     usualTaxPercent: TaxPercent? = null,
     onTaxClick: () -> Unit = {},
+    isSaving: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -206,6 +207,7 @@ fun AddExpenseDetailsScreen(
                     state.selectedCategoryId.isNotBlank() &&
                         state.hasValidExchangeRate() &&
                         tax !is EntryTax.OverAmount,
+                loading = isSaving,
                 size = ProButtonSize.Lg,
                 fillMaxWidth = true,
                 modifier = Modifier.padding(top = dimens.space8).proToastFloor(),

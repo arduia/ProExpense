@@ -59,6 +59,9 @@ interface FriendRepository {
 
     suspend fun photo(id: String): Result<ByteArray?>
 
+    /** Another number whenever a photo changed, also on another phone, so that one on screen is loaded again. */
+    fun observePhotoVersion(): Flow<Long>
+
     /** Creates a friend for every loan, split or payment name that has none yet; idempotent (R9). */
     suspend fun linkAll(): Result<Int>
 

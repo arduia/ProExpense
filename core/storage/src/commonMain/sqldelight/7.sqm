@@ -1,0 +1,44 @@
+-- Version 7 to 8 (REQ-SYNC-3 R41): the settings that are the same on every phone. Change time 1: when they were set is
+-- not known, so any later change wins.
+CREATE TABLE setting (
+    id TEXT NOT NULL PRIMARY KEY,
+    value TEXT,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX setting_segment_idx ON setting(sync_month, changed_by);
+
+CREATE TRIGGER setting_stamp_insert AFTER INSERT ON setting
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE setting SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER setting_stamp_update AFTER UPDATE ON setting
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.value IS NOT old.value
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE setting SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+INSERT INTO setting(id, value, changed_at) SELECT 'monthly_budget:' || home_currency_code, CAST(monthly_budget_cents AS TEXT), 1 FROM app_meta WHERE monthly_budget_cents IS NOT NULL;
+INSERT INTO setting(id, value, changed_at) SELECT 'default_category', default_category_id, 1 FROM app_meta WHERE default_category_id IS NOT NULL;
+INSERT INTO setting(id, value, changed_at) SELECT 'week_starts_on', week_starts_on, 1 FROM app_meta WHERE week_starts_on <> 'region';
+INSERT INTO setting(id, value, changed_at) SELECT 'month_starts_on', CAST(month_starts_on AS TEXT), 1 FROM app_meta WHERE month_starts_on <> 1;
+INSERT INTO setting(id, value, changed_at) SELECT 'tax_enabled', CAST(tax_enabled AS TEXT), 1 FROM app_meta WHERE tax_enabled <> 0;
+INSERT INTO setting(id, value, changed_at) SELECT 'tax_percent', CAST(tax_basis_points AS TEXT), 1 FROM app_meta WHERE tax_basis_points IS NOT NULL;
+INSERT INTO setting(id, value, changed_at) SELECT 'tax_categories', tax_category_ids, 1 FROM app_meta WHERE tax_category_ids <> 'shopping';

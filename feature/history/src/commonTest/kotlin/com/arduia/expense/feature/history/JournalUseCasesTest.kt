@@ -64,8 +64,6 @@ private class FakeFinanceRecordRepository(
 
     override fun observeAll() = MutableStateFlow<List<FinanceRecord>>(emptyList()).asStateFlow()
 
-    override suspend fun verifyIntegrity(id: RecordId): Result<Boolean> = Result.Success(true)
-
     override suspend fun getRecordsPage(
         filter: RecordPageFilter,
         cursor: RecordPageCursor?,

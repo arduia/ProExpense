@@ -81,6 +81,9 @@
 <string name="google_all_restored">Your data is back</string>
 <string name="google_all_restored_line">Profile and records from Google Drive</string>
 <string name="google_keep_section">KEEP IN YOUR GOOGLE DRIVE</string>
-<string name="google_keep_note">In a private folder that only Pro Expense uses. It has no extra password, so Google could still open it. You can change this later in More.</string>
+<string name="google_keep_note">Locked before it leaves your phone, and kept in a private folder. Google could still open it. You can change this later in More.</string>
 <string name="google_profile_section">GOOGLE DRIVE</string>
+<string name="google_profile_pin">Your records need your Drive PIN</string>
+<string name="google_profile_pin_enter">Enter PIN</string>
+<string name="google_records_found">Your records were found</string>
 </resources>

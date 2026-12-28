@@ -32,10 +32,12 @@ class KeyValueSyncStatusRepository(
         sent: Int,
         received: Int,
         atEpochMillis: Long,
+        damagedFiles: Int,
     ) {
         val first = state.value.lastSuccessAtEpochMillis == null && received > 0
-        store.putString(KEY_SUCCESS, "$atEpochMillis,$sent,$received,$first")
+        store.putString(KEY_SUCCESS, "$atEpochMillis,$sent,$received,$first,$damagedFiles")
         store.putString(KEY_FAILURE, "")
+        store.putBoolean(KEY_PIN_NEEDED, false)
         state.value = read()
     }
 
@@ -44,12 +46,21 @@ class KeyValueSyncStatusRepository(
         atEpochMillis: Long,
     ) {
         store.putString(KEY_FAILURE, "${kind.name},$atEpochMillis")
+        // Another failure says nothing about the PIN, so it leaves this as it is.
+        if (kind == SyncFailureKind.PIN_NEEDED) store.putBoolean(KEY_PIN_NEEDED, true)
+        state.value = read()
+    }
+
+    override fun pinEntered() {
+        store.putBoolean(KEY_PIN_NEEDED, false)
+        if (state.value.lastFailure == SyncFailureKind.PIN_NEEDED) store.putString(KEY_FAILURE, "")
         state.value = read()
     }
 
     override fun reset() {
         store.putString(KEY_SUCCESS, "")
         store.putString(KEY_FAILURE, "")
+        store.putBoolean(KEY_PIN_NEEDED, false)
         store.putBoolean(KEY_AUTO, defaults.autoEnabled)
         store.putBoolean(KEY_WIFI, defaults.wifiOnly)
         state.value = read()
@@ -72,8 +83,11 @@ class KeyValueSyncStatusRepository(
             lastSent = success.getOrNull(1)?.toIntOrNull() ?: 0,
             lastReceived = success.getOrNull(2)?.toIntOrNull() ?: 0,
             lastWasFirstSync = success.getOrNull(FIRST_SYNC_INDEX) == "true",
+            damagedFiles = success.getOrNull(DAMAGED_INDEX)?.toIntOrNull() ?: 0,
             lastFailure = failureKind,
             lastFailureAtEpochMillis = if (failureKind == null) null else failure.getOrNull(1)?.toLongOrNull(),
+            // An earlier version stored only the failure.
+            pinNeeded = store.getBoolean(KEY_PIN_NEEDED, failureKind == SyncFailureKind.PIN_NEEDED),
         )
     }
 
@@ -89,7 +103,9 @@ class KeyValueSyncStatusRepository(
         const val KEY_WIFI = "sync_wifi_only"
         const val KEY_SUCCESS = "sync_last_success"
         const val KEY_FAILURE = "sync_last_failure"
+        const val KEY_PIN_NEEDED = "sync_pin_needed"
     }
 }
 
 private const val FIRST_SYNC_INDEX = 3
+private const val DAMAGED_INDEX = 4

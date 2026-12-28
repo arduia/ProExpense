@@ -1,6 +1,5 @@
 package com.arduia.expense.storage.repository
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.Result
@@ -56,13 +55,9 @@ private class Store(
     val db: ProExpenseDatabase = inMemoryDatabase(),
 ) {
     val records =
-        SqlDelightFinanceRecordRepository(
-            queries = db.financeRecordQueries,
-            tombstoneQueries = db.financeRecordTombstoneQueries,
-            dispatcher = Dispatchers.Unconfined,
-        )
-    val loans = SqlDelightLoanRepository(db.debtQueries, records, Dispatchers.Unconfined)
-    val shared = SqlDelightSharedCostRepository(db.sharedCostQueries, records, Dispatchers.Unconfined)
+        SqlDelightFinanceRecordRepository(db, Dispatchers.Unconfined)
+    val loans = SqlDelightLoanRepository(db, records, Dispatchers.Unconfined)
+    val shared = SqlDelightSharedCostRepository(db, records, Dispatchers.Unconfined)
     val transfer =
         SqlDelightImportExportRepository(
             financeRecordRepository = records,
@@ -76,8 +71,8 @@ private class Store(
             records,
             loans,
             shared,
-            SqlDelightSettlementRepository(db.settlementQueries, Dispatchers.Unconfined),
-            SqlDelightPersonAliasRepository(db.personAliasQueries, Dispatchers.Unconfined),
+            SqlDelightSettlementRepository(db, Dispatchers.Unconfined),
+            SqlDelightPersonAliasRepository(db, Dispatchers.Unconfined),
             Dispatchers.Unconfined,
         )
 
@@ -101,7 +96,6 @@ class RecordTaxStorageTest {
             listOf(byPercent, exact, null).forEach { tax ->
                 store.records.upsert(expense(tax = tax))
                 assertEquals(tax, store.tax())
-                assertTrue(store.records.verifyIntegrity(RecordId("e1")).value())
             }
         }
 
@@ -119,7 +113,6 @@ class RecordTaxStorageTest {
                     ?.valueInCents,
             )
             assertNull(store.tax())
-            assertTrue(store.records.verifyIntegrity(RecordId("e1")).value())
         }
 
     @Test
@@ -293,28 +286,7 @@ class RecordTaxStorageTest {
             assertNull(store.tax("d1"), "income has no tax")
         }
 
-    // C2: every expense as it was, and the setting off.
-    @Test
-    fun updatingFromTheVersionBeforeChangesNoExpense() =
-        runTest {
-            val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-            val store = Store(inMemoryDatabase(driver))
-            store.records.upsert(expense())
-            val meta = AppMetaLocalStore(store.db.appMetaQueries, Dispatchers.Unconfined)
-            meta.update { it.copy(homeCurrencyCode = "THB") }
-            val before = store.records.read()
-            driver.dropTaxColumns()
-
-            ProExpenseDatabase.Schema.migrate(driver, 5, ProExpenseDatabase.Schema.version).value
-
-            assertEquals(6, ProExpenseDatabase.Schema.version)
-            assertEquals(before, store.records.read())
-            assertTrue(store.records.verifyIntegrity(RecordId("e1")).value())
-            assertEquals(TaxSettings(), AppMetaTaxSettingsRepository(meta).observe().first())
-            assertEquals("THB", meta.read().homeCurrencyCode)
-        }
-
-    private fun Store.stamp(at: Long) = db.syncQueries.setExpenseStamp(at, "e1")
+    private fun Store.stamp(at: Long) = db.syncQueries.stampRecord(at, "e1")
 
     private fun Map<String, String>.asOlderVersion(): Map<String, String> =
         this + (SyncFiles.EXPENSES to getValue(SyncFiles.EXPENSES).replace(",tax_cents,tax_percent", ""))
@@ -322,7 +294,7 @@ class RecordTaxStorageTest {
 
 // REQ-LOG-2 R1, R3, R4, R9.
 class AppMetaTaxSettingsRepositoryTest {
-    private val meta = AppMetaLocalStore(inMemoryDatabase().appMetaQueries, Dispatchers.Unconfined)
+    private val meta = AppMetaLocalStore(inMemoryDatabase(), Dispatchers.Unconfined)
     private val repository = AppMetaTaxSettingsRepository(meta)
 
     @Test

@@ -21,7 +21,7 @@ agree.
 - The phone home-screen widget — removed from the app (2026-12, `design-system-spec/screens/21-home-widget.md`).
 - Weekly or two-week budgets, a year that starts in another month, "last working day" rules — post-MVP.
 - Dates of repeating bills, loans, plans and entries: none of them change.
-- Backup and sync of the two settings — no setting is in either today (REQ-SYNC-1).
+- Backup of the two settings. They sync since REQ-SYNC-3 R41.
 
 ## Current behaviour
 
@@ -117,7 +117,7 @@ agree.
 | "Widgets" are the in-app week and month cards | REQ-UI-3 "Weekly widgets"; the home-screen widget is removed |
 | Short months use their last day | Monthly repeating bills already do (`RepeatSchedule`) |
 | The default week follows the phone's region | REQ-HOME-2 Q3, REQ-UI-4 R7, REQ-REP-2 R4 |
-| Settings are not in backups or sync | REQ-SYNC-1 scope |
+| Settings are not in backups; they sync | REQ-SYNC-3 R41 |
 
 ## Open questions
 

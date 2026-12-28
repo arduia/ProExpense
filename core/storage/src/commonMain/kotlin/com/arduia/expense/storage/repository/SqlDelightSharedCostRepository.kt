@@ -16,11 +16,9 @@ import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.storage.catchingResult
-import com.arduia.expense.storage.db.SharedCostQueries
-import com.arduia.expense.storage.mapping.toDomain
-import com.arduia.expense.storage.mapping.toIdArrayJson
-import com.arduia.expense.storage.mapping.toParticipantsJson
-import com.arduia.expense.storage.mapping.toStrategyJson
+import com.arduia.expense.storage.db.ProExpenseDatabase
+import com.arduia.expense.storage.db.Split_row
+import com.arduia.expense.storage.mapping.toSharedCost
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -31,10 +29,21 @@ import kotlin.random.Random
 private const val SHARED_COST_DEFAULT_CATEGORY_ID = "shopping"
 
 class SqlDelightSharedCostRepository(
-    private val queries: SharedCostQueries,
+    private val database: ProExpenseDatabase,
     private val financeRecordRepository: FinanceRecordRepository,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : SharedCostRepository {
+    private val queries get() = database.splitQueries
+
+    private fun find(id: SharedCostId): SharedCost? =
+        queries
+            .selectSplitById(id.value)
+            .executeAsList()
+            .takeIf { it.isNotEmpty() }
+            ?.toSharedCost()
+
+    private fun List<Split_row>.bySplit() = groupBy { it.id }.values
+
     override suspend fun create(input: SharedCostInput): Result<SharedCost> =
         withContext(dispatcher) {
             catchingResult {
@@ -53,32 +62,37 @@ class SqlDelightSharedCostRepository(
                         eventId = input.eventId,
                     )
 
-                persist(sharedCost)
+                database.transaction { database.writeSplit(sharedCost) }
                 if (sharedCost.recordAsTransaction) {
                     financeRecordRepository.upsert(sharedCost.toFinanceRecord())
                 }
-                sharedCost
+                // Read back, because the stored shares give the participants their IDs.
+                checkNotNull(find(id))
             }
         }
 
     override suspend fun getAll(): Result<List<SharedCost>> =
         withContext(dispatcher) {
             catchingResult {
-                queries.selectEverySharedCost().executeAsList().map { it.toDomain() }
+                queries
+                    .selectEverySplit()
+                    .executeAsList()
+                    .bySplit()
+                    .map { it.toSharedCost() }
             }
         }
 
     override suspend fun getById(id: SharedCostId): Result<SharedCost?> =
         withContext(dispatcher) {
             catchingResult {
-                queries.selectSharedCostById(id.value).executeAsOneOrNull()?.toDomain()
+                find(id)
             }
         }
 
     override suspend fun update(sharedCost: SharedCost): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                persist(sharedCost)
+                database.transaction { database.writeSplit(sharedCost) }
                 if (sharedCost.recordAsTransaction) {
                     // Same RecordId as create() — this updates the existing linked record in
                     // place rather than creating a second one, and keeps the tax entered on it.
@@ -95,7 +109,10 @@ class SqlDelightSharedCostRepository(
     override suspend fun delete(id: SharedCostId): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.deleteSharedCost(id.value)
+                database.transaction {
+                    queries.deleteSharesOfSplit(id.value)
+                    queries.deleteSplit(id.value)
+                }
                 // Deletion is atomic across both the split and its linked FinanceRecord (US-SHC-5).
                 financeRecordRepository.delete(RecordId(id.value))
                 Unit
@@ -107,7 +124,7 @@ class SqlDelightSharedCostRepository(
             catchingResult {
                 // Archiving only hides the split from the active history list — unlike delete,
                 // its linked FinanceRecord must keep showing in Journal/Reports.
-                queries.archiveSharedCost(id.value)
+                queries.setArchived(1L, id.value)
                 Unit
             }
         }
@@ -115,33 +132,28 @@ class SqlDelightSharedCostRepository(
     override suspend fun unarchive(id: SharedCostId): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.unarchiveSharedCost(id.value)
+                queries.setArchived(0L, id.value)
                 Unit
             }
         }
 
     override fun observeAllIncludingArchived(): Flow<List<SharedCost>> =
         queries
-            .selectEverySharedCost()
+            .selectEverySplit()
             .asFlow()
             .mapToList(dispatcher)
-            .map { rows -> rows.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
+            .map { rows -> rows.bySplit().mapNotNull { runCatching { it.toSharedCost() }.getOrNull() } }
 
     override fun observeAll(): Flow<List<SharedCost>> =
-        queries
-            .selectAllSharedCosts()
-            .asFlow()
-            .mapToList(dispatcher)
-            .map { rows -> rows.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
+        observeAllIncludingArchived().map { all ->
+            all.filterNot { it.isArchived }
+        }
 
     override suspend fun getSettlement(sharedCostId: SharedCostId): Result<SettlementSummary> =
         withContext(dispatcher) {
             catchingResult {
                 val sharedCost =
-                    queries
-                        .selectSharedCostById(sharedCostId.value)
-                        .executeAsOneOrNull()
-                        ?.toDomain()
+                    find(sharedCostId)
                         ?: throw IllegalArgumentException("SharedCost not found: ${sharedCostId.value}")
 
                 val shares = sharedCost.shares()
@@ -158,23 +170,6 @@ class SqlDelightSharedCostRepository(
                 SettlementSummary(sharedCostId, lines)
             }
         }
-
-    private fun persist(sharedCost: SharedCost) {
-        queries.insertSharedCost(
-            id = sharedCost.id.value,
-            title = sharedCost.title,
-            total_cents = sharedCost.total.amount.valueInCents,
-            currency_code = sharedCost.total.currency.code,
-            recorded_at = sharedCost.recordedAtEpochMillis,
-            participants_json = sharedCost.participants.toParticipantsJson(),
-            custom_shares_json = sharedCost.splitStrategy.toStrategyJson(),
-            is_archived = if (sharedCost.isArchived) 1L else 0L,
-            record_as_transaction = if (sharedCost.recordAsTransaction) 1L else 0L,
-            payer_participant_id = sharedCost.payerId?.value,
-            settled_participant_ids_json = sharedCost.settledParticipantIds.toIdArrayJson(),
-            event_id = sharedCost.eventId?.value,
-        )
-    }
 
     /**
      * The shared cost's total is the single [FinanceRecord] the user's own spending history sees

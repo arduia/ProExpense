@@ -79,7 +79,7 @@ fun ProAvatar(
     val colors = ProExpenseTheme.colors
     val diameter = avatarDiameter(size)
     val loader = LocalFriendPhotoLoader.current
-    val loaded by produceState(photo, photoFriendId, photoVersion, photo) {
+    val loaded by produceState(photo, loader, photoFriendId, photoVersion, photo) {
         value = photo ?: photoFriendId?.let { loader.load(it) }
     }
     val image = loaded

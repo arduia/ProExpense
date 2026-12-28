@@ -5,7 +5,6 @@ import com.arduia.expense.data.CalendarStartChoice
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.WeekStart
-import com.arduia.expense.storage.db.ProExpenseDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -21,7 +20,7 @@ import kotlin.test.assertTrue
 class CalendarStartStorageTest {
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
     private val database = inMemoryDatabase(driver)
-    private val store = AppMetaLocalStore(database.appMetaQueries, Dispatchers.Unconfined)
+    private val store = AppMetaLocalStore(database, Dispatchers.Unconfined)
     private val repo = AppMetaCalendarStartRepository(store, database.appMetaQueries, Dispatchers.Unconfined)
 
     private fun exec(sql: String) {
@@ -39,7 +38,7 @@ class CalendarStartStorageTest {
             assertEquals(Result.Success(Unit), repo.setWeekStart(WeekStart.SUNDAY))
             assertEquals(Result.Success(Unit), repo.setMonthDay(31))
 
-            val reopened = AppMetaLocalStore(database.appMetaQueries, Dispatchers.Unconfined)
+            val reopened = AppMetaLocalStore(database, Dispatchers.Unconfined)
             assertEquals(
                 CalendarStartChoice(WeekStart.SUNDAY, 31),
                 AppMetaCalendarStartRepository(reopened, database.appMetaQueries, Dispatchers.Unconfined).observe().first(),
@@ -91,21 +90,5 @@ class CalendarStartStorageTest {
 
             clear.clearAll()
             assertEquals(CalendarStartChoice(), repo.observe().first())
-        }
-
-    @Test
-    fun updatingTheAppKeepsEverySettingAndStartsOnTheDefaults() =
-        runTest {
-            AppMetaThemeRepository(store).setThemeMode(ThemeMode.DARK)
-            driver.dropTaxColumns()
-            exec("ALTER TABLE app_meta DROP COLUMN week_starts_on")
-            exec("ALTER TABLE app_meta DROP COLUMN month_starts_on")
-
-            ProExpenseDatabase.Schema.migrate(driver, 4, ProExpenseDatabase.Schema.version).value
-
-            assertEquals(Result.Success(ThemeMode.DARK), AppMetaThemeRepository(store).getThemeMode())
-            assertEquals(CalendarStartChoice(), repo.observe().first())
-            assertEquals(Result.Success(Unit), repo.setMonthDay(15))
-            assertEquals(15, repo.observe().first().monthDay)
         }
 }

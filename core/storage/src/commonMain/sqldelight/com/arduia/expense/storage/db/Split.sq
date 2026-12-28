@@ -1,0 +1,175 @@
+-- One row per person in split_share. position 0 is the user ('me'). share_cents: null in an equal split.
+-- is_payer: who fronted the money (nobody marked = the user, REQ-PRD-1 R12); is_paid: paid their share back.
+-- record_as_transaction: when 1 the split also has an expense with the same id.
+CREATE TABLE split (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT REFERENCES plan(id),
+    title TEXT NOT NULL DEFAULT '',
+    total_cents INTEGER NOT NULL DEFAULT 0,
+    currency_code TEXT NOT NULL DEFAULT '',
+    is_equal INTEGER NOT NULL DEFAULT 1,
+    is_archived INTEGER NOT NULL DEFAULT 0,
+    record_as_transaction INTEGER NOT NULL DEFAULT 0,
+    recorded_at INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX split_segment_idx ON split(sync_month, changed_by);
+CREATE INDEX split_recorded_at_idx ON split(recorded_at DESC, id DESC);
+CREATE INDEX split_plan_id_idx ON split(plan_id);
+
+CREATE TRIGGER split_stamp_insert AFTER INSERT ON split
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE split SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER split_stamp_update AFTER UPDATE ON split
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.plan_id IS NOT old.plan_id
+    OR new.title IS NOT old.title
+    OR new.total_cents IS NOT old.total_cents
+    OR new.currency_code IS NOT old.currency_code
+    OR new.is_equal IS NOT old.is_equal
+    OR new.is_archived IS NOT old.is_archived
+    OR new.record_as_transaction IS NOT old.record_as_transaction
+    OR new.recorded_at IS NOT old.recorded_at
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE split SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TABLE split_share (
+    id TEXT NOT NULL PRIMARY KEY,
+    split_id TEXT NOT NULL REFERENCES split(id),
+    person_id TEXT NOT NULL REFERENCES person(id),
+    position INTEGER NOT NULL DEFAULT 0,
+    share_cents INTEGER,
+    is_payer INTEGER NOT NULL DEFAULT 0,
+    is_paid INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX split_share_segment_idx ON split_share(sync_month, changed_by);
+CREATE INDEX split_share_split_id_idx ON split_share(split_id);
+CREATE INDEX split_share_person_id_idx ON split_share(person_id);
+
+CREATE TRIGGER split_share_stamp_insert AFTER INSERT ON split_share
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE split_share SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER split_share_stamp_update AFTER UPDATE ON split_share
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.split_id IS NOT old.split_id
+    OR new.person_id IS NOT old.person_id
+    OR new.position IS NOT old.position
+    OR new.share_cents IS NOT old.share_cents
+    OR new.is_payer IS NOT old.is_payer
+    OR new.is_paid IS NOT old.is_paid
+    OR new.deleted_at IS NOT old.deleted_at
+    OR new.sync_month IS NOT old.sync_month
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE split_share SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+-- One row per share; a split and its people always arrive together.
+CREATE VIEW split_row AS
+SELECT
+    s.id, s.title, s.total_cents, s.currency_code, s.is_equal, s.is_archived, s.record_as_transaction, s.recorded_at,
+    s.changed_at, t.id AS plan_id, h.id AS share_id, h.position, h.share_cents, h.is_payer, h.is_paid,
+    COALESCE(NULLIF(p.name, ''), '?') AS person_name
+FROM split s
+JOIN split_share h ON h.split_id = s.id AND h.deleted_at IS NULL AND h.changed_at > 0
+JOIN person p ON p.id = h.person_id
+LEFT JOIN plan t ON t.id = s.plan_id AND t.deleted_at IS NULL AND t.changed_at <> -2
+WHERE s.deleted_at IS NULL AND s.changed_at > 0;
+
+upsertSplit:
+INSERT INTO split(id, plan_id, title, total_cents, currency_code, is_equal, is_archived, record_as_transaction, recorded_at)
+VALUES (:id, :plan_id, :title, :total_cents, :currency_code, :is_equal, :is_archived, :record_as_transaction, :recorded_at)
+ON CONFLICT(id) DO UPDATE SET
+    plan_id = excluded.plan_id,
+    title = excluded.title,
+    total_cents = excluded.total_cents,
+    currency_code = excluded.currency_code,
+    is_equal = excluded.is_equal,
+    is_archived = excluded.is_archived,
+    record_as_transaction = excluded.record_as_transaction,
+    recorded_at = excluded.recorded_at,
+    deleted_at = NULL;
+
+upsertShare:
+INSERT INTO split_share(id, split_id, person_id, position, share_cents, is_payer, is_paid, sync_month)
+VALUES (:id, :split_id, :person_id, :position, :share_cents, :is_payer, :is_paid, (SELECT split.sync_month FROM split WHERE split.id = :split_id))
+ON CONFLICT(id) DO UPDATE SET
+    split_id = excluded.split_id,
+    person_id = excluded.person_id,
+    position = excluded.position,
+    share_cents = excluded.share_cents,
+    is_payer = excluded.is_payer,
+    is_paid = excluded.is_paid,
+    sync_month = excluded.sync_month,
+    deleted_at = NULL;
+
+deleteShare:
+UPDATE split_share SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), share_cents = NULL
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+deleteSharesOfSplit:
+UPDATE split_share SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), share_cents = NULL
+WHERE split_id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+selectShareIds:
+SELECT id FROM split_share WHERE split_id = ? AND split_share.deleted_at IS NULL AND split_share.changed_at > 0;
+
+selectEverySplit:
+SELECT * FROM split_row ORDER BY recorded_at DESC, id DESC, position, share_id;
+
+selectSplitById:
+SELECT * FROM split_row WHERE id = ? ORDER BY position, share_id;
+
+deleteSplit:
+UPDATE split SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), title = '', total_cents = 0
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+setArchived:
+UPDATE split SET is_archived = ? WHERE id = ?;
+
+forgetSplits:
+UPDATE split SET changed_at = -2, title = '', total_cents = 0, extra = NULL, deleted_at = NULL;
+
+wipeShares:
+DELETE FROM split_share;
+
+wipeSplits:
+DELETE FROM split;

@@ -62,6 +62,42 @@ class KeyValueSyncStatusRepositoryTest {
         assertNull(status().lastFailure)
     }
 
+    // REQ-SYNC-3 C56: the PIN is still needed after a sync that failed for another reason, also after a restart.
+    @Test
+    fun theNeedForThePin_isKeptUntilItIsEntered() {
+        KeyValueSyncStatusRepository(store).run {
+            recordFailure(SyncFailureKind.PIN_NEEDED, atEpochMillis = 1_000)
+            recordFailure(SyncFailureKind.OFFLINE, atEpochMillis = 2_000)
+        }
+        assertEquals(true to SyncFailureKind.OFFLINE, status().run { pinNeeded to lastFailure })
+        KeyValueSyncStatusRepository(store).pinEntered()
+        assertEquals(false to SyncFailureKind.OFFLINE, status().run { pinNeeded to lastFailure })
+    }
+
+    @Test
+    fun theNeedForThePin_endsWithTheFailureThatSaidSo() {
+        KeyValueSyncStatusRepository(store).run {
+            recordFailure(SyncFailureKind.PIN_NEEDED, atEpochMillis = 1_000)
+            pinEntered()
+        }
+        assertEquals(false to null, status().run { pinNeeded to lastFailure })
+    }
+
+    @Test
+    fun aFinishedSync_needsNoPin() {
+        KeyValueSyncStatusRepository(store).run {
+            recordFailure(SyncFailureKind.PIN_NEEDED, atEpochMillis = 1_000)
+            recordSuccess(sent = 0, received = 2, atEpochMillis = 2_000)
+        }
+        assertEquals(false, status().pinNeeded)
+    }
+
+    @Test
+    fun aPhoneThatWaitedBeforeTheUpdate_stillNeedsThePin() {
+        texts["sync_last_failure"] = "PIN_NEEDED,1000"
+        assertEquals(true, status().pinNeeded)
+    }
+
     // R10: automatic sync starts on, on any network.
     @Test
     fun aNewConnection_syncsAutomatically_onAnyNetwork() {
@@ -91,6 +127,7 @@ class KeyValueSyncStatusRepositoryTest {
             setAuto(false)
             setWifiOnly(true)
             recordSuccess(sent = 3, received = 2, atEpochMillis = 1_000)
+            recordFailure(SyncFailureKind.PIN_NEEDED, atEpochMillis = 2_000)
             reset()
         }
         assertEquals(SyncStatus(), status())

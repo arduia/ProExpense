@@ -1,7 +1,10 @@
 # TD-SYNC-3 — One Google Drive connection for the profile and the records
 
 > **Service:** `feature:sync`, `core:data`, `core:storage`, `app` · **Requirements:** REQ-SYNC-2 · **Screens:** 13 More → Google Drive, Your profile, More row, Data security
+> **Since [TD-SYNC-4](TD-SYNC-4.md):** the screen is called Cloud sync and Data security is gone.
 > **Status:** ✅ Implemented · **Builds on:** [TD-SYNC-1](TD-SYNC-1.md), [TD-ONB-3](../onboarding/TD-ONB-3.md)
+
+> The Drive files themselves are described in [TD-SYNC-4](TD-SYNC-4.md).
 
 ## Scope
 

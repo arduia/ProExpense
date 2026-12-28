@@ -89,7 +89,7 @@
     <string name="more_budget_edit">แก้ไขงบประมาณ</string>
     <string name="more_budget_not_saved">บันทึกงบประมาณไม่สำเร็จ ลองอีกครั้ง</string>
     <string name="more_tools">เครื่องมือ</string>
-    <string name="more_privacy_note">ข้อมูลของคุณอยู่บนอุปกรณ์นี้เท่านั้น เว้นแต่คุณจะใช้ Google Drive</string>
+    <string name="more_privacy_note">ข้อมูลของคุณอยู่ในเครื่องนี้ เว้นแต่คุณจะใช้ซิงค์คลาวด์</string>
     <string name="quick_access_on_home">บนหน้าหลัก</string>
     <string name="quick_access_available">ที่เลือกได้</string>
     <string name="quick_access_count">%1$d จาก %2$d</string>
@@ -125,31 +125,6 @@
     <string name="reminder_month_ready_dates">รายงานช่วง %1$s ของคุณพร้อมแล้ว</string>
     <string name="reminder_month_ready_body">แตะเพื่อเปิดหลังปลดล็อก</string>
     <string name="month_ready_permission_denied">อนุญาตการแจ้งเตือนในการตั้งค่าระบบเพื่อรับแจ้งเมื่อรายงานเดือนพร้อม</string>
-    <string name="more_data_security_row">ความปลอดภัยของข้อมูล</string>
-    <string name="more_data_security_value_offline">ออฟไลน์ · %1$s</string>
-    <string name="data_security_title">ความปลอดภัยของข้อมูล</string>
-    <string name="data_security_mode_local">ในเครื่อง</string>
-    <string name="data_security_mode_hybrid">ไฮบริด</string>
-    <string name="data_security_mode_drive">คลาวด์ Drive</string>
-    <string name="data_security_mode_third_party">คลาวด์ภายนอก</string>
-    <string name="data_security_mode_local_desc">ทุกอย่างอยู่บนอุปกรณ์นี้ ไม่มีอะไรถูกส่งออกไป</string>
-    <string name="data_security_mode_hybrid_desc">ข้อมูลของคุณซิงก์กับคลาวด์มากกว่าหนึ่งแห่ง</string>
-    <string name="data_security_mode_drive_desc">สำเนาข้อมูลของคุณซิงก์กับ Google Drive ของคุณ</string>
-    <string name="data_security_mode_third_party_desc">สำเนาข้อมูลของคุณซิงก์กับคลาวด์ภายนอก</string>
-    <string name="data_security_mode_loading_desc">กำลังตรวจสอบคลาวด์ของคุณ…</string>
-    <string name="data_security_status_online">ออนไลน์</string>
-    <string name="data_security_status_offline">ออฟไลน์</string>
-    <string name="data_security_switch_title">โหมดออนไลน์</string>
-    <string name="data_security_switch_online_sub">เปิด ฟีเจอร์คลาวด์ที่เชื่อมต่อใช้เครือข่ายได้</string>
-    <string name="data_security_switch_offline_sub">ปิด ไม่มีข้อมูลออกจากอุปกรณ์นี้ คลาวด์ที่เชื่อมต่อจะหยุดชั่วคราวแต่ไม่ถูกตัดการเชื่อมต่อ</string>
-    <string name="data_security_drive_not_connected">ยังไม่เชื่อมต่อ</string>
-    <string name="data_security_drive_connected">เชื่อมต่อเป็น %1$s</string>
-    <string name="data_security_drive_paused">หยุดชั่วคราวขณะออฟไลน์ · %1$s</string>
-    <string name="data_security_drive_loading">กำลังตรวจสอบ…</string>
-    <string name="data_security_drive_line">Google Drive: %1$s</string>
-    <string name="data_security_drive_pointer">เปิดรายการบันทึกที่ เพิ่มเติม → Google Drive โหมดจะเปลี่ยนตามสิ่งที่คุณเก็บไว้ที่นั่น</string>
-    <string name="data_security_banner_loading_title">ความปลอดภัยของข้อมูล</string>
-    <string name="data_security_banner_offline_desc">ออฟไลน์: หยุดซิงก์คลาวด์ชั่วคราว</string>
 
     <!-- REQ-HOME-4: Home for each kind of user -->
     <string name="home_card_per_day">%1$s ต่อวัน</string>
@@ -273,4 +248,6 @@
     <string name="more_tax_kept">ภาษีในรายจ่ายที่บันทึกไว้แล้วยังอยู่ ไม่ว่าจะเปลี่ยนอะไรที่นี่</string>
     <string name="more_tax_usual_body">จะเสนอให้ในหมวดหมู่ที่มีภาษี แต่ละรายจ่ายใช้อัตราอื่นได้</string>
     <string name="more_tax_not_saved">บันทึกการตั้งค่าภาษีไม่สำเร็จ ลองอีกครั้ง</string>
+    <string name="home_drive_pin_message">Cloud drive ต้องใช้ PIN</string>
+    <string name="home_drive_pin_action">ใส่ PIN</string>
 </resources>

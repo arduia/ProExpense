@@ -101,6 +101,7 @@ private fun recordsStatusOf(drive: GoogleDriveUiState.SignedIn): ProfileCopyStat
         }
         DriveLine.NOT_YET -> ProfileCopyStatus.ON
         DriveLine.ACCESS_NEEDED -> ProfileCopyStatus.NEEDS_PERMISSION
+        DriveLine.PIN_NEEDED -> ProfileCopyStatus.PIN_NEEDED
         DriveLine.NO_CONNECTION, DriveLine.PAUSED -> ProfileCopyStatus.OFFLINE
         DriveLine.REFUSED, DriveLine.UNREADABLE -> ProfileCopyStatus.FAILED
         DriveLine.NEWER_APP -> ProfileCopyStatus.NEWER_VERSION

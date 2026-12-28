@@ -19,6 +19,8 @@
 
 ## Description
 
+**Since [REQ-SYNC-3](../../product_requirements/sync/REQ-SYNC-3.md) (replaces older wording on this page where it differs):** The records in the copy are encrypted before they leave the phone; without a Drive PIN Google could still open them, and the sign-in screen says so (R9, R10). An optional 6-digit Drive PIN protects the login of a new phone (R23–R29).
+
 ### Background
 
 Cloud sync is opt-in and off by default (project philosophy belief #4) — nothing about the app's
@@ -34,7 +36,7 @@ identity system — the app still has no server-side auth of its own.
 * One Google account for the whole app: signing in at first launch, in Your profile or on the Google Drive screen is the same sign-in (REQ-SYNC-2).
 * An own choice for the profile and for the records, made before signing in and changeable any time.
 * The Drive permission (`drive.appdata` only), asked for when something is turned on, renewed silently at each sync, and asked for again only after a tap.
-* What the More row, Your profile and Data security say about it.
+* What the More row and Your profile say about it.
 
 **Out of Scope**
 
@@ -71,7 +73,7 @@ identity system — the app still has no server-side auth of its own.
 
 ### Scenario 7 — No Google on this phone
 
-**Given** Google services or the client ID are missing, **When** I open More, Your profile or Data security, **Then** Google Drive is not mentioned.
+**Given** Google services or the client ID are missing, **When** I open More or Your profile, **Then** Google Drive is not mentioned.
 
 ### Scenario 8 — After updating the app
 

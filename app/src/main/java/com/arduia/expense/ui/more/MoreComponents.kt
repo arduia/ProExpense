@@ -190,9 +190,30 @@ fun MoreFeatureRow(
 }
 
 @Composable
-private fun RowDetail(text: String?) {
+internal fun RowDetail(text: String?) {
     if (text != null) {
-        Text(text = text, style = ProExpenseTheme.typography.caption, color = ProExpenseTheme.colors.onSurfaceMuted)
+        Text(text, style = ProExpenseTheme.typography.caption, color = ProExpenseTheme.colors.onSurfaceMuted)
+    }
+}
+
+/** The round icon that starts every settings row. */
+@Composable
+internal fun SettingRowIcon(glyph: ProIconGlyph) {
+    val dimens = ProExpenseTheme.dimensions
+    Box(
+        modifier =
+            Modifier
+                .size(dimens.quickAccessIconSize)
+                .clip(CircleShape)
+                .background(ProExpenseTheme.colors.paperAlt),
+        contentAlignment = Alignment.Center,
+    ) {
+        ProIcon(
+            glyph = glyph,
+            contentDescription = null,
+            tint = ProExpenseTheme.colors.onSurfaceMuted,
+            size = dimens.iconInline,
+        )
     }
 }
 
@@ -233,21 +254,7 @@ fun MoreSettingRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(dimens.quickAccessIconSize)
-                    .clip(CircleShape)
-                    .background(colors.paperAlt),
-            contentAlignment = Alignment.Center,
-        ) {
-            ProIcon(
-                glyph = setting.icon,
-                contentDescription = null,
-                tint = colors.onSurfaceMuted,
-                size = dimens.iconInline,
-            )
-        }
+        SettingRowIcon(setting.icon)
         // At large text the value can't share the line, so it moves under the label instead of
         // squeezing it to an ellipsis ("Goo…"); the label may wrap to keep its meaning.
         val stackValue = setting.value != null && LocalDensity.current.fontScale >= STACKED_VALUE_FONT_SCALE

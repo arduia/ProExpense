@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
+import com.arduia.expense.feature.sync.ui.CloudSyncRowUi
 import com.arduia.expense.ui.design.HomeBottomNav
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProIcon
@@ -43,6 +44,7 @@ import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proHeaderTint
 import com.arduia.expense.ui.design.proIconClickable
+import com.arduia.expense.ui.preview.CLOUD_SYNC_ROW_ID
 import com.arduia.expense.ui.preview.MoreFeatureRowUi
 import com.arduia.expense.ui.preview.MoreHubUiState
 import com.arduia.expense.ui.preview.MoreSettingKind
@@ -60,8 +62,7 @@ fun MoreHubScreen(
     onTabSelected: (HomeNavTab) -> Unit,
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
-    dataSecurity: DataSecurityUiState? = null,
-    onDataSecurityClick: () -> Unit = {},
+    onEnterDrivePin: () -> Unit = {},
     profilePicture: ProfilePictureUi = ProfilePictureUi(),
     onProfileClick: () -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
@@ -97,9 +98,6 @@ fun MoreHubScreen(
                         .padding(top = dimens.space8, bottom = dimens.navShellBottomInset),
                 verticalArrangement = Arrangement.spacedBy(dimens.space16),
             ) {
-                if (dataSecurity != null) {
-                    MoreDataSecurityBanner(state = dataSecurity, onClick = onDataSecurityClick)
-                }
                 MorePrivacyNote()
                 if (switches.isNotEmpty()) {
                     MoreGroupCard(items = switches) { setting ->
@@ -117,11 +115,22 @@ fun MoreHubScreen(
 
                 MoreSection(label = stringResource(R.string.more_settings)) {
                     MoreGroupCard(items = preferences) { setting ->
-                        MoreSettingRow(
-                            setting = setting,
-                            onClick = { onSettingClick(setting.id) },
-                            onToggle = { on -> onSettingToggle(setting.id, on) },
-                        )
+                        val cloud = setting.cloud?.takeIf { it.online != null }
+                        if (cloud != null) {
+                            MoreCloudSyncRow(
+                                icon = setting.icon,
+                                row = cloud,
+                                onClick = { onSettingClick(setting.id) },
+                                onOnlineChange = { on -> onSettingToggle(setting.id, on) },
+                                onEnterPin = onEnterDrivePin,
+                            )
+                        } else {
+                            MoreSettingRow(
+                                setting = setting,
+                                onClick = { onSettingClick(setting.id) },
+                                onToggle = { on -> onSettingToggle(setting.id, on) },
+                            )
+                        }
                     }
                 }
             }
@@ -297,45 +306,43 @@ private fun MoreHubDarkPreview() {
 }
 
 @Preview(
-    name = "More — hub (Drive Cloud banner)",
+    name = "More — hub (records wait for the Drive PIN)",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
     showBackground = true,
 )
 @Composable
-private fun MoreHubDriveBannerPreview() {
+private fun MoreHubDrivePinPreview() {
     ProExpenseTheme {
         MoreHubScreen(
-            state = previewMoreHub,
+            state = previewMoreHub.withCloud(previewCloudPin),
             onFeatureClick = {},
             onSettingClick = {},
             onSettingToggle = { _, _ -> },
             selectedTab = HomeNavTab.More,
             onTabSelected = {},
             onAddClick = {},
-            dataSecurity = DataSecurityUiState(false, DriveDestinationUi.Connected("siti@example.com")),
         )
     }
 }
 
 @Preview(
-    name = "More — hub (offline banner, dark)",
+    name = "More — hub (Online mode off, dark)",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
     showBackground = true,
 )
 @Composable
-private fun MoreHubOfflineBannerDarkPreview() {
+private fun MoreHubOfflineDarkPreview() {
     ProExpenseTheme(darkTheme = true) {
         MoreHubScreen(
-            state = previewMoreHub,
+            state = previewMoreHub.withCloud(previewCloudPaused),
             onFeatureClick = {},
             onSettingClick = {},
             onSettingToggle = { _, _ -> },
             selectedTab = HomeNavTab.More,
             onTabSelected = {},
             onAddClick = {},
-            dataSecurity = DataSecurityUiState(true, DriveDestinationUi.NotConnected),
         )
     }
 }
@@ -361,3 +368,6 @@ private fun MoreHubAvatarPreview() {
         )
     }
 }
+
+internal fun MoreHubUiState.withCloud(row: CloudSyncRowUi): MoreHubUiState =
+    copy(settings = settings.map { if (it.id == CLOUD_SYNC_ROW_ID) it.copy(value = row.value, cloud = row) else it })

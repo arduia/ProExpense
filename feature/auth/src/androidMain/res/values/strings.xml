@@ -45,6 +45,7 @@
     <string name="pin_recover_reset_action">Reset app (clear all data)</string>
     <string name="pin_recover_reset_title">Reset app?</string>
     <string name="pin_recover_reset_body">This is a last resort — your PIN, security question, and all expenses, events, loans, and shared costs will be permanently deleted. This can\'t be undone.</string>
+    <string name="pin_recover_reset_body_synced">This is a last resort — your PIN, security question and all records on this phone will be permanently deleted. Your Google account is removed from the app. The copy in Drive stays, and comes back when you sign in again.</string>
     <string name="pin_recover_reset_confirm">Reset everything</string>
     <string name="pin_recover_reset_cancel">Cancel</string>
     <string name="pin_biometric_prompt_title">Unlock Pro Expense</string>
@@ -64,4 +65,5 @@
     <string name="pin_change_verify_helper">Enter your current PIN to change it</string>
     <string name="pin_change_new_heading">Choose a new 6-digit PIN</string>
     <string name="pin_change_success">PIN changed</string>
+    <string name="pin_drive_verify_helper">Enter your app PIN to change the Drive PIN</string>
 </resources>

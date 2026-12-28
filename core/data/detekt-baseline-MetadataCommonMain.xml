@@ -5,6 +5,8 @@
     <ID>MagicNumber:CalendarStartRepository.kt$WeekStart.SATURDAY$6</ID>
     <ID>MagicNumber:CalendarStartRepository.kt$WeekStart.SUNDAY$7</ID>
     <ID>TooManyFunctions:FinanceRecordRepository.kt$FinanceRecordRepository</ID>
+    <ID>TooManyFunctions:FriendRepository.kt$FriendRepository</ID>
     <ID>TooManyFunctions:PlanRepositories.kt$PlanRepository</ID>
+    <ID>TooManyFunctions:SyncRowRepository.kt$SyncRowRepository</ID>
   </CurrentIssues>
 </SmellBaseline>

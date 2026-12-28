@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import com.arduia.expense.data.GoogleSignInProblem
 import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
+import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.LastSync
 import com.arduia.expense.feature.sync.R
 import java.text.SimpleDateFormat
@@ -86,18 +87,59 @@ private fun sharedLineText(line: DriveLine): String? =
         DriveLine.REFUSED -> R.string.drive_line_refused
         DriveLine.NEWER_APP -> R.string.drive_line_newer
         DriveLine.UNREADABLE -> R.string.drive_line_unreadable
+        DriveLine.PIN_NEEDED -> R.string.drive_line_pin_needed
         DriveLine.PAUSED -> R.string.drive_line_paused
         DriveLine.NONE, DriveLine.DONE, DriveLine.WORKING -> null
     }?.let { stringResource(it) }
+
+/** What the records row says; a copy that is on its way or being moved goes before "Syncing…". */
+@Composable
+internal fun recordsText(state: GoogleDriveUiState.SignedIn): String? {
+    val restore = state.restore
+    return when {
+        state.updatePercent != null -> stringResource(R.string.drive_update_line)
+        restore != null -> restoreText(restore.ready)
+        state.hasDamage -> stringResource(R.string.drive_line_damaged)
+        else -> recordsLineText(state.records.line, state.lastSync)
+    }
+}
+
+/** Synced, but a part of the copy waits for the phone that wrote it. */
+internal val GoogleDriveUiState.SignedIn.hasDamage: Boolean
+    get() = records.line == DriveLine.DONE && damagedFiles > 0
+
+@Composable
+private fun restoreText(ready: List<String>): String =
+    when (ready.size) {
+        0 -> stringResource(R.string.drive_restore_start)
+        1 -> stringResource(R.string.drive_restore_one, monthName(ready[0]))
+        2 -> stringResource(R.string.drive_restore_two, monthName(ready[0]), monthName(ready[1]))
+        else -> stringResource(R.string.drive_restore_more, monthName(ready.last()), monthName(ready.first()))
+    }
+
+/** "December", or "December 2025" when it is not this year's. */
+internal fun monthName(
+    month: String,
+    now: Calendar = Calendar.getInstance(),
+): String {
+    val locale = Locale.getDefault()
+    val date = SimpleDateFormat("yyyy-MM", Locale.US).parse(month) ?: return month
+    val isThisYear = month.startsWith("%04d-".format(Locale.US, now[Calendar.YEAR]))
+    val pattern = if (isThisYear) "LLLL" else DateFormat.getBestDateTimePattern(locale, "yyyyLLLL")
+    return SimpleDateFormat(pattern, locale).format(date)
+}
 
 /** What came of the last sync, or when it was if something else is said above it. */
 @Composable
 internal fun recordsDetailText(
     item: DriveItem,
     lastSync: LastSync?,
+    hasDamage: Boolean = false,
 ): String? =
     when {
-        !item.on || lastSync == null || item.line == DriveLine.ASKING -> null
+        !item.on || lastSync == null -> null
+        item.line == DriveLine.ASKING || item.line == DriveLine.PIN_NEEDED -> null
+        hasDamage -> timeText(R.string.drive_last_synced, lastSync)
         item.line != DriveLine.DONE ->
             timeText(R.string.drive_last_synced, lastSync)
         lastSync.isFirst -> stringResource(R.string.drive_first_sync)

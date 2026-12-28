@@ -7,11 +7,11 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.MakerSignature
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
-import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.byCurrency
@@ -50,7 +50,6 @@ sealed class ItemConfirmResult {
 class ConfirmItemBought(
     private val plans: PlanRepository,
     private val items: PlanItemRepository,
-    private val newRecordId: () -> String,
     private val now: () -> Long,
 ) {
     suspend operator fun invoke(request: ItemConfirmRequest): ItemConfirmResult {
@@ -79,7 +78,7 @@ class ConfirmItemBought(
         return write(
             item,
             FinanceRecord(
-                id = RecordId(newRecordId()),
+                id = MakerSignature.planItem(item.id),
                 money = Money(Amount(cents), plan.currency),
                 homeCurrencyMoney = Money(Amount(home), request.homeCurrency),
                 categoryId = CategoryId(request.categoryFor(item.categoryId)),

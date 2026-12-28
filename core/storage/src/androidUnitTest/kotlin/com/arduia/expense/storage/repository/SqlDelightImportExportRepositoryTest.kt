@@ -21,20 +21,16 @@ import kotlin.test.assertTrue
 
 private fun importExportRepo(database: ProExpenseDatabase): SqlDelightImportExportRepository {
     val financeRecordRepository =
-        SqlDelightFinanceRecordRepository(
-            queries = database.financeRecordQueries,
-            tombstoneQueries = database.financeRecordTombstoneQueries,
-            dispatcher = Dispatchers.Unconfined,
-        )
+        SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
     val loanRepository =
         SqlDelightLoanRepository(
-            queries = database.debtQueries,
+            database = database,
             financeRecordRepository = financeRecordRepository,
             dispatcher = Dispatchers.Unconfined,
         )
     val sharedCostRepository =
         SqlDelightSharedCostRepository(
-            queries = database.sharedCostQueries,
+            database = database,
             financeRecordRepository = financeRecordRepository,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -56,11 +52,7 @@ class SqlDelightImportExportRepositoryTest {
         runTest {
             val database = inMemoryDatabase()
             val financeRecordRepository =
-                SqlDelightFinanceRecordRepository(
-                    queries = database.financeRecordQueries,
-                    tombstoneQueries = database.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
+                SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
             financeRecordRepository.upsert(
                 FinanceRecord(
                     id = RecordId("r1"),
@@ -74,7 +66,7 @@ class SqlDelightImportExportRepositoryTest {
             )
             val loanRepository =
                 SqlDelightLoanRepository(
-                    queries = database.debtQueries,
+                    database = database,
                     financeRecordRepository = financeRecordRepository,
                     dispatcher = Dispatchers.Unconfined,
                 )
@@ -118,12 +110,8 @@ class SqlDelightImportExportRepositoryTest {
         runTest {
             val database = inMemoryDatabase()
             val financeRecordRepository =
-                SqlDelightFinanceRecordRepository(
-                    queries = database.financeRecordQueries,
-                    tombstoneQueries = database.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
-            val splits = SqlDelightSharedCostRepository(database.sharedCostQueries, financeRecordRepository, Dispatchers.Unconfined)
+                SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
+            val splits = SqlDelightSharedCostRepository(database, financeRecordRepository, Dispatchers.Unconfined)
 
             fun input(title: String) =
                 com.arduia.expense.data.SharedCostInput(
@@ -178,11 +166,7 @@ class SqlDelightImportExportRepositoryTest {
         runTest {
             val database = inMemoryDatabase()
             val financeRecordRepository =
-                SqlDelightFinanceRecordRepository(
-                    queries = database.financeRecordQueries,
-                    tombstoneQueries = database.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
+                SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
             val repo = importExportRepo(database)
             // The common case — no note, no @ tag — used to corrupt every column after the first
             // empty field because the CSV parser couldn't tell an empty quoted field ("") apart from
@@ -215,11 +199,7 @@ class SqlDelightImportExportRepositoryTest {
         runTest {
             val database = inMemoryDatabase()
             val financeRecordRepository =
-                SqlDelightFinanceRecordRepository(
-                    queries = database.financeRecordQueries,
-                    tombstoneQueries = database.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
+                SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
             val repo = importExportRepo(database)
             seedForeignCurrencyRecord(repo, financeRecordRepository)
 
@@ -239,11 +219,7 @@ class SqlDelightImportExportRepositoryTest {
         runTest {
             val database = inMemoryDatabase()
             val financeRecordRepository =
-                SqlDelightFinanceRecordRepository(
-                    queries = database.financeRecordQueries,
-                    tombstoneQueries = database.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
+                SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
             val repo = importExportRepo(database)
             seedForeignCurrencyRecord(repo, financeRecordRepository)
 
@@ -264,11 +240,7 @@ class SqlDelightImportExportRepositoryTest {
         runTest {
             val database = inMemoryDatabase()
             val financeRecordRepository =
-                SqlDelightFinanceRecordRepository(
-                    queries = database.financeRecordQueries,
-                    tombstoneQueries = database.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
+                SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
             val repo = importExportRepo(database)
             val multiLineNote = "Team dinner\nsplit the bill\nreimburse Alex"
             financeRecordRepository.upsert(
@@ -307,11 +279,7 @@ class SqlDelightImportExportRepositoryTest {
         runTest {
             val database = inMemoryDatabase()
             val financeRecordRepository =
-                SqlDelightFinanceRecordRepository(
-                    queries = database.financeRecordQueries,
-                    tombstoneQueries = database.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
+                SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
             val repo = importExportRepo(database)
             val noteWithQuotesAndNewlines = "He said \"hi\"\nthen left"
             financeRecordRepository.upsert(

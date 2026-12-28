@@ -317,8 +317,6 @@ class UpdateExpenseUseCaseTest {
 
         override fun observeAll() = MutableStateFlow<List<FinanceRecord>>(emptyList()).asStateFlow()
 
-        override suspend fun verifyIntegrity(id: RecordId): Result<Boolean> = Result.Success(true)
-
         override suspend fun getRecordsPage(
             filter: RecordPageFilter,
             cursor: RecordPageCursor?,
@@ -491,8 +489,6 @@ class LoadExpenseForEditUseCaseTest {
         override suspend fun delete(id: RecordId): Result<Unit> = Result.Success(Unit)
 
         override fun observeAll() = MutableStateFlow<List<FinanceRecord>>(emptyList()).asStateFlow()
-
-        override suspend fun verifyIntegrity(id: RecordId): Result<Boolean> = Result.Success(true)
 
         override suspend fun getRecordsPage(
             filter: RecordPageFilter,

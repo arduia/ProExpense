@@ -26,20 +26,27 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.dp
 import com.arduia.expense.data.GoogleSignInProblem
 import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.LastSync
+import com.arduia.expense.feature.sync.LockInfo
 import com.arduia.expense.feature.sync.R
+import com.arduia.expense.feature.sync.RestoreProgress
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonRing
 import com.arduia.expense.ui.design.ProButtonSize
+import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProGoogleSignInButton
+import com.arduia.expense.ui.design.ProItemDivider
 import com.arduia.expense.ui.design.ProMark
 import com.arduia.expense.ui.design.ProMarkCard
 import com.arduia.expense.ui.design.ProNoteBox
+import com.arduia.expense.ui.design.ProStatePill
+import com.arduia.expense.ui.design.ProSwitchItem
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.theme.ProArtboard
@@ -55,6 +62,11 @@ class GoogleDriveActions(
     val onAuto: (Boolean) -> Unit = {},
     val onWifiOnly: (Boolean) -> Unit = {},
     val onRemove: () -> Unit = {},
+    /** Add, or change, the Drive PIN. */
+    val onPin: () -> Unit = {},
+    val onEnterPin: () -> Unit = {},
+    val onCheck: () -> Unit = {},
+    val onOnline: (Boolean) -> Unit = {},
 )
 
 /** What to keep, as chosen before the first sign-in; both by default (REQ-SYNC-2 R3). */
@@ -65,7 +77,7 @@ data class DriveChoice(
     val isAny: Boolean get() = profile || records
 }
 
-/** Stateless "More → Google Drive": one account, what it keeps, and how that goes (REQ-SYNC-2). */
+/** Stateless "More → Cloud sync": one account, what it keeps, and how that goes (REQ-SYNC-2, REQ-SYNC-3 R38). */
 @Composable
 fun GoogleDriveScreen(
     state: GoogleDriveUiState,
@@ -126,6 +138,7 @@ private fun SignedOutBody(
                     enabled = !state.signingIn,
                 )
             }
+            ProCard(modifier = Modifier.fillMaxWidth(), padding = 0.dp) { OnlineModeRow(state.offline, actions) }
         }
         state.problem?.takeIf { !state.signingIn }?.let {
             ProNoteBox(
@@ -172,7 +185,18 @@ private fun SignedInBody(
                 .padding(horizontal = dimens.screenPadding, vertical = dimens.space18),
         verticalArrangement = Arrangement.spacedBy(dimens.space18),
     ) {
-        ProMarkCard(ProMark.GoogleDrive, title = state.email, line = stringResource(R.string.drive_account_line))
+        ProMarkCard(
+            mark = ProMark.GoogleDrive,
+            title = state.email,
+            line = stringResource(R.string.drive_account_line),
+            below = {
+                ProItemDivider()
+                OnlineModeRow(state.offline, actions)
+            },
+        ) {
+            val status = if (state.isOnline) R.string.cloud_online else R.string.cloud_offline
+            ProStatePill(stringResource(status), positive = state.isOnline, modifier = Modifier.testTag("cloud-status"))
+        }
         if (state.accessNeeded) {
             ProNoteBox(
                 title = stringResource(R.string.drive_access_title),
@@ -186,8 +210,12 @@ private fun SignedInBody(
                 records = state.records,
                 onProfile = actions.onProfile,
                 onRecords = actions.onRecords,
-                lastSync = state.lastSync,
+                signedIn = state,
+                onPin = actions.onPin,
             )
+        }
+        if (state.toCheck > 0) {
+            Section(R.string.drive_section_check) { ToCheckCard(state.toCheck, actions.onCheck) }
         }
         if (state.hasRecordSettings) {
             Section(R.string.drive_section_records) {
@@ -202,7 +230,24 @@ private fun SignedInBody(
             modifier = Modifier.align(Alignment.CenterHorizontally).testTag("drive-remove"),
         )
     }
-    if (state.isOn) BottomBar { SyncButton(state, actions) }
+    // The bar in the card already says how it goes, and there is nothing to start.
+    val isMoving = state.restore != null || state.updatePercent != null
+    if (state.isOn && !isMoving) BottomBar { SyncButton(state, actions) }
+}
+
+/** Pauses every cloud feature at once; nothing is disconnected (REQ-SYNC-3 R38). */
+@Composable
+private fun OnlineModeRow(
+    offline: Boolean,
+    actions: GoogleDriveActions,
+) {
+    ProSwitchItem(
+        title = stringResource(R.string.cloud_online_mode),
+        subtitle = stringResource(if (offline) R.string.cloud_online_mode_off else R.string.cloud_online_mode_on),
+        checked = !offline,
+        onChange = actions.onOnline,
+        modifier = Modifier.testTag("cloud-online"),
+    )
 }
 
 @Composable
@@ -246,11 +291,13 @@ private fun SyncButton(
     actions: GoogleDriveActions,
 ) {
     val isWorking = state.isWorking && !state.isAsking
+    val isPinNeeded = state.pinNeeded && !state.isAsking
     val text =
         when {
             isWorking -> R.string.drive_line_syncing
             state.offline -> R.string.drive_paused_offline
             state.accessNeeded && !state.isAsking -> R.string.drive_allow_access
+            isPinNeeded -> R.string.drive_enter_pin
             else -> R.string.drive_sync_now
         }
     ProButton(
@@ -259,6 +306,7 @@ private fun SyncButton(
             when {
                 isWorking -> Unit
                 state.accessNeeded -> actions.onAllowAccess()
+                isPinNeeded -> actions.onEnterPin()
                 else -> actions.onSyncNow()
             }
         },
@@ -282,6 +330,7 @@ private class DrivePreviewStates : PreviewParameterProvider<GoogleDriveUiState> 
             records = done,
             lastSync = LastSync(System.currentTimeMillis(), sent = 3, received = 2, isFirst = false),
             autoEnabled = true,
+            lock = LockInfo(hasPin = false, hint = null),
         )
 
     private fun both(line: DriveLine) = on.copy(profile = DriveItem(true, line), records = DriveItem(true, line))
@@ -305,6 +354,18 @@ private class DrivePreviewStates : PreviewParameterProvider<GoogleDriveUiState> 
             on.copy(records = DriveItem(true, DriveLine.REFUSED)),
             on.copy(records = DriveItem(true, DriveLine.NEWER_APP)),
             on.copy(records = DriveItem(true, DriveLine.UNREADABLE)),
+            on.copy(lock = LockInfo(hasPin = true, hint = null)),
+            on.copy(records = DriveItem(true, DriveLine.PIN_NEEDED), lock = null, pinNeeded = true),
+            on.copy(records = DriveItem(true, DriveLine.NO_CONNECTION), lock = null, pinNeeded = true),
+            GoogleDriveUiState.SignedOut(offline = true),
+            on.copy(
+                records = DriveItem(true, DriveLine.WORKING),
+                restore = RestoreProgress(listOf("2026-12", "2026-11", "2026-10"), total = 12),
+            ),
+            on.copy(records = DriveItem(true, DriveLine.WORKING), updatePercent = 60, lock = null),
+            on.copy(damagedFiles = 1),
+            on.copy(toCheck = 1),
+            on.copy(toCheck = 3),
         )
 }
 

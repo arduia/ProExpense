@@ -12,10 +12,13 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.preview.MoreSettingKind
@@ -98,8 +101,8 @@ class MoreSettingRowConsistencyTest {
                         setting =
                             MoreSettingRowUi(
                                 "sync",
-                                ProIconGlyph.Note,
-                                "Google Drive",
+                                ProIconGlyph.CloudDrive,
+                                "Cloud sync",
                                 "Not connected",
                                 MoreSettingKind.Nav,
                             ),
@@ -109,8 +112,32 @@ class MoreSettingRowConsistencyTest {
                 }
             }
         }
-        val label = rule.onNodeWithText("Google Drive", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val label = rule.onNodeWithText("Cloud sync", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val value = rule.onNodeWithText("Not connected", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertTrue("value top ${value.top} should be below label bottom ${label.bottom}", value.top >= label.bottom)
+    }
+
+    // REQ-SYNC-3 R40: the switch does not make the row taller, and both halves can be tapped.
+    @Test
+    fun cloudRow_matchesNavRowHeight_withATargetForEachHalf() {
+        rule.setContent {
+            ProExpenseTheme {
+                Column {
+                    MoreSettingRow(
+                        setting = MoreSettingRowUi("theme", ProIconGlyph.Sparkle, "Theme", "System"),
+                        onClick = {},
+                        onToggle = {},
+                    )
+                    MoreCloudSyncRow(ProIconGlyph.CloudDrive, previewCloudSynced, {}, {}, {})
+                }
+            }
+        }
+        val nav = rule.onNodeWithText("Theme").getUnclippedBoundsInRoot()
+        val open = rule.onNodeWithTag(CLOUD_SYNC_ROW_TAG).getUnclippedBoundsInRoot()
+        val switch = rule.onNodeWithTag(CLOUD_SYNC_SWITCH_TAG).getUnclippedBoundsInRoot()
+        assertTrue("cloud ${open.height} vs nav ${nav.height}", (nav.height - open.height).value.absoluteValue < 1f)
+        assertTrue("switch ${switch.width} x ${switch.height}", switch.width >= 48.dp && switch.height >= 48.dp)
+        assertTrue("the halves touch and do not overlap", open.right <= switch.left)
+        assertTrue("the switch ends where the row ends", (nav.right - switch.right).value.absoluteValue < 1f)
     }
 }

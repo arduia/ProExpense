@@ -1,56 +1,73 @@
--- Payments between the user and one person (REQ-PRD-1 R13). person_key = PersonKey.of(name).
+-- Payments between the user and one person (REQ-PRD-1 R13).
 -- direction: explicit codes THEY_PAID_ME=1, I_PAID_THEM=2 — never Kotlin .ordinal.
 CREATE TABLE settlement (
     id TEXT NOT NULL PRIMARY KEY,
-    person_key TEXT NOT NULL,
-    amount_cents INTEGER NOT NULL,
-    currency_code TEXT NOT NULL,
-    direction INTEGER NOT NULL,
-    recorded_at INTEGER NOT NULL,
+    person_id TEXT NOT NULL REFERENCES person(id),
+    amount_cents INTEGER NOT NULL DEFAULT 0,
+    currency_code TEXT NOT NULL DEFAULT '',
+    direction INTEGER NOT NULL DEFAULT 0,
+    recorded_at INTEGER NOT NULL DEFAULT 0,
     note TEXT,
-    updated_at INTEGER NOT NULL DEFAULT 0
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
 );
 
--- REQ-SYNC-1 R5: every write stamps the row, every delete leaves a tombstone, whichever code path wrote it.
--- A sync merge re-stamps explicitly afterwards with the remote time (the stamp query is not in the OF list).
+CREATE INDEX settlement_segment_idx ON settlement(sync_month, changed_by);
+CREATE INDEX settlement_recorded_at_idx ON settlement(recorded_at);
+CREATE INDEX settlement_person_id_idx ON settlement(person_id);
+
 CREATE TRIGGER settlement_stamp_insert AFTER INSERT ON settlement
+WHEN new.changed_at = 0
 BEGIN
-    UPDATE settlement SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE settlement SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
 END;
 
-CREATE TRIGGER settlement_stamp_update AFTER UPDATE OF person_key, amount_cents, currency_code, direction, recorded_at, note ON settlement
+CREATE TRIGGER settlement_stamp_update AFTER UPDATE ON settlement
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.person_id IS NOT old.person_id
+    OR new.amount_cents IS NOT old.amount_cents
+    OR new.currency_code IS NOT old.currency_code
+    OR new.direction IS NOT old.direction
+    OR new.recorded_at IS NOT old.recorded_at
+    OR new.note IS NOT old.note
+    OR new.deleted_at IS NOT old.deleted_at
+)
 BEGIN
-    UPDATE settlement SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE settlement SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
 END;
-
-
-CREATE TRIGGER settlement_tombstone AFTER DELETE ON settlement
-BEGIN
-    INSERT OR REPLACE INTO people_tombstone(kind, id, deleted_at) VALUES ('SETTLEMENT', old.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
-END;
-
-CREATE TRIGGER settlement_tombstone_clear AFTER INSERT ON settlement
-BEGIN
-    DELETE FROM people_tombstone WHERE kind = 'SETTLEMENT' AND id = new.id;
-END;
-
-CREATE INDEX settlement_person_idx ON settlement(person_key);
 
 insertSettlement:
-INSERT OR REPLACE INTO settlement(id, person_key, amount_cents, currency_code, direction, recorded_at, note)
-VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT INTO settlement(id, person_id, amount_cents, currency_code, direction, recorded_at, note)
+VALUES (:id, :person_id, :amount_cents, :currency_code, :direction, :recorded_at, :note)
+ON CONFLICT(id) DO UPDATE SET
+    person_id = excluded.person_id,
+    amount_cents = excluded.amount_cents,
+    currency_code = excluded.currency_code,
+    direction = excluded.direction,
+    recorded_at = excluded.recorded_at,
+    note = excluded.note,
+    deleted_at = NULL;
 
 selectAllSettlements:
-SELECT * FROM settlement ORDER BY recorded_at, id;
-
-deleteAllSettlements:
-DELETE FROM settlement;
-
-renameSettlementKey:
-UPDATE settlement SET person_key = ? WHERE person_key = ?;
-
-countSettlementsByKey:
-SELECT COUNT(*) FROM settlement WHERE person_key = ?;
+SELECT s.*, p.name_key AS person_key FROM settlement s JOIN person p ON p.id = s.person_id
+WHERE s.deleted_at IS NULL AND s.changed_at > 0 ORDER BY s.recorded_at, s.id;
 
 deleteSettlement:
-DELETE FROM settlement WHERE id = ?;
+UPDATE settlement SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), note = NULL, amount_cents = 0
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+wipeSettlements:
+DELETE FROM settlement;

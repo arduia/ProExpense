@@ -8,7 +8,7 @@ import com.arduia.expense.domain.Category
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.toCode
 import com.arduia.expense.storage.catchingResult
-import com.arduia.expense.storage.db.CategoryQueries
+import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.mapping.toDomain
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -17,9 +17,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class SqlDelightCategoryRepository(
-    private val queries: CategoryQueries,
+    private val database: ProExpenseDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : CategoryRepository {
+    private val queries get() = database.categoryQueries
+
     override suspend fun getAll(): Result<List<Category>> =
         withContext(dispatcher) {
             catchingResult { queries.selectAllCategories().executeAsList().map { it.toDomain() } }
@@ -46,8 +48,8 @@ class SqlDelightCategoryRepository(
             catchingResult {
                 queries.transaction {
                     queries.deleteCategory(id.value)
-                    queries.deleteTripCategoryPlansOfCategory(id.value)
-                    queries.clearItemCategory(id.value)
+                    database.planQueries.deleteBudgetsOfCategory(id.value)
+                    database.planQueries.clearItemCategory(id.value)
                 }
                 Unit
             }
@@ -70,5 +72,5 @@ class SqlDelightCategoryRepository(
             .selectAllCategories()
             .asFlow()
             .mapToList(dispatcher)
-            .map { rows -> rows.map { it.toDomain() } }
+            .map { rows -> rows.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
 }

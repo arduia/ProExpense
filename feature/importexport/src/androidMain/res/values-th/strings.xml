@@ -32,7 +32,9 @@
     <string name="more_clear_subtitle">เลือกสิ่งที่จะล้าง การล้างแต่ละครั้งจะขอการยืนยันและไม่สามารถย้อนกลับได้</string>
     <string name="more_clear_action">ล้างที่เลือก…</string>
     <string name="more_clear_confirm_title">ล้างข้อมูลที่เลือกหรือไม่?</string>
+    <string name="more_clear_confirm_title_synced">ล้างในโทรศัพท์เครื่องนี้หรือไม่?</string>
     <string name="more_clear_confirm_body">การดำเนินการนี้จะลบรายการที่เลือกออกจากอุปกรณ์นี้อย่างถาวร ไม่สามารถย้อนกลับได้</string>
+    <string name="more_clear_confirm_body_synced">รายการที่เลือกจะถูกนำออกจากโทรศัพท์เครื่องนี้ การซิงค์รายการกับ Google Drive จะปิดลง และสำเนาใน Drive ยังอยู่ หากเปิดซิงค์อีกครั้ง รายการจะกลับมา</string>
     <string name="more_clear_confirm_action">ล้าง</string>
     <string name="more_clear_confirm_cancel">ยกเลิก</string>
     <string name="more_import_newer_title">นำเข้าข้อมูลสำรองนี้ไม่ได้</string>

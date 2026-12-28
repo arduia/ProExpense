@@ -2,8 +2,10 @@ package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToOneOrNull
+import com.arduia.expense.storage.EarlySettings
 import com.arduia.expense.storage.db.AppMetaQueries
 import com.arduia.expense.storage.db.App_meta
+import com.arduia.expense.storage.db.ProExpenseDatabase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -82,14 +84,16 @@ data class AppMetaSnapshot(
  * races that three independent writers on the same row would otherwise cause (design §3.2).
  */
 class AppMetaLocalStore(
-    private val queries: AppMetaQueries,
+    private val database: ProExpenseDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val early: EarlySettings? = null,
 ) : AppMetaStore {
     private val mutex = Mutex()
+    private val queries get() = database.appMetaQueries
 
     override suspend fun read(): AppMetaSnapshot =
-        withContext(dispatcher) {
-            mutex.withLock { currentSnapshot() }
+        early?.read() ?: withContext(dispatcher) {
+            mutex.withLock { queries.snapshot() }
         }
 
     fun observe(): Flow<AppMetaSnapshot> =
@@ -101,11 +105,9 @@ class AppMetaLocalStore(
 
     /** Atomically read-modify-write the row; returns the persisted snapshot. */
     override suspend fun update(transform: (AppMetaSnapshot) -> AppMetaSnapshot): AppMetaSnapshot =
-        withContext(dispatcher) {
+        early?.update(transform) ?: withContext(dispatcher) {
             mutex.withLock {
-                val updated = transform(currentSnapshot())
-                persist(updated)
-                updated
+                queries.transactionWithResult { change(transform) }
             }
         }
 
@@ -117,77 +119,82 @@ class AppMetaLocalStore(
         withContext(dispatcher) {
             mutex.withLock {
                 queries.transaction {
-                    persist(transform(currentSnapshot()))
+                    change(transform)
                     alongside()
                 }
             }
         }
     }
 
-    private fun currentSnapshot(): AppMetaSnapshot {
-        val stored = queries.selectMeta().executeAsOneOrNull()
-        return stored?.toSnapshot() ?: AppMetaSnapshot.DEFAULT
+    private fun change(transform: (AppMetaSnapshot) -> AppMetaSnapshot): AppMetaSnapshot {
+        val old = queries.snapshot()
+        val new = SharedSettings(database.settingQueries).changed(old, transform(old))
+        queries.write(new)
+        return new
     }
+}
 
-    private fun App_meta.toSnapshot(): AppMetaSnapshot {
-        val row = this
-        return AppMetaSnapshot(
-            monthlyBudgetCents = row.monthly_budget_cents,
-            homeCurrencyCode = row.home_currency_code,
-            failedAttemptCount = row.failed_attempt_count,
-            lockoutUntil = row.lockout_until,
-            securityAnswerHash = row.security_answer_hash,
-            securityQuestionId = row.security_question_id,
-            biometricEnrolled = row.biometric_enrolled != 0L,
-            biometricWrappedKey = row.biometric_wrapped_key,
-            displayName = row.display_name,
-            onboardingCompleted = row.onboarding_completed != 0L,
-            pinHash = row.pin_hash,
-            languageTag = row.language_tag,
-            defaultCategoryId = row.default_category_id,
-            themeMode = row.theme_mode,
-            stayUnlockedInBackground = row.stay_unlocked_in_background != 0L,
-            syncConnected = row.sync_connected != 0L,
-            syncAccountEmail = row.sync_account_email,
-            syncLastSyncedAt = row.sync_last_synced_at,
-            weekStartsOn = row.week_starts_on,
-            monthStartsOn = row.month_starts_on,
-            taxEnabled = row.tax_enabled != 0L,
-            taxBasisPoints = row.tax_basis_points,
-            taxCategoryIds = row.tax_category_ids,
-        )
-    }
+private const val SINGLETON_ROW_ID = 1L
 
-    private fun persist(snapshot: AppMetaSnapshot) {
-        queries.insertMeta(
-            id = SINGLETON_ROW_ID,
-            monthly_budget_cents = snapshot.monthlyBudgetCents,
-            home_currency_code = snapshot.homeCurrencyCode,
-            failed_attempt_count = snapshot.failedAttemptCount,
-            lockout_until = snapshot.lockoutUntil,
-            security_answer_hash = snapshot.securityAnswerHash,
-            security_question_id = snapshot.securityQuestionId,
-            biometric_enrolled = if (snapshot.biometricEnrolled) 1L else 0L,
-            biometric_wrapped_key = snapshot.biometricWrappedKey,
-            display_name = snapshot.displayName,
-            onboarding_completed = if (snapshot.onboardingCompleted) 1L else 0L,
-            pin_hash = snapshot.pinHash,
-            language_tag = snapshot.languageTag,
-            default_category_id = snapshot.defaultCategoryId,
-            theme_mode = snapshot.themeMode,
-            stay_unlocked_in_background = if (snapshot.stayUnlockedInBackground) 1L else 0L,
-            sync_connected = if (snapshot.syncConnected) 1L else 0L,
-            sync_account_email = snapshot.syncAccountEmail,
-            sync_last_synced_at = snapshot.syncLastSyncedAt,
-            week_starts_on = snapshot.weekStartsOn,
-            month_starts_on = snapshot.monthStartsOn,
-            tax_enabled = if (snapshot.taxEnabled) 1L else 0L,
-            tax_basis_points = snapshot.taxBasisPoints,
-            tax_category_ids = snapshot.taxCategoryIds,
-        )
-    }
+internal fun AppMetaQueries.snapshot(): AppMetaSnapshot {
+    val stored = selectMeta().executeAsOneOrNull()
+    return stored?.toSnapshot() ?: AppMetaSnapshot.DEFAULT
+}
 
-    private companion object {
-        const val SINGLETON_ROW_ID = 1L
-    }
+internal fun App_meta.toSnapshot(): AppMetaSnapshot {
+    val row = this
+    return AppMetaSnapshot(
+        monthlyBudgetCents = row.monthly_budget_cents,
+        homeCurrencyCode = row.home_currency_code,
+        failedAttemptCount = row.failed_attempt_count,
+        lockoutUntil = row.lockout_until,
+        securityAnswerHash = row.security_answer_hash,
+        securityQuestionId = row.security_question_id,
+        biometricEnrolled = row.biometric_enrolled != 0L,
+        biometricWrappedKey = row.biometric_wrapped_key,
+        displayName = row.display_name,
+        onboardingCompleted = row.onboarding_completed != 0L,
+        pinHash = row.pin_hash,
+        languageTag = row.language_tag,
+        defaultCategoryId = row.default_category_id,
+        themeMode = row.theme_mode,
+        stayUnlockedInBackground = row.stay_unlocked_in_background != 0L,
+        syncConnected = row.sync_connected != 0L,
+        syncAccountEmail = row.sync_account_email,
+        syncLastSyncedAt = row.sync_last_synced_at,
+        weekStartsOn = row.week_starts_on,
+        monthStartsOn = row.month_starts_on,
+        taxEnabled = row.tax_enabled != 0L,
+        taxBasisPoints = row.tax_basis_points,
+        taxCategoryIds = row.tax_category_ids,
+    )
+}
+
+internal fun AppMetaQueries.write(snapshot: AppMetaSnapshot) {
+    insertMeta(
+        id = SINGLETON_ROW_ID,
+        monthly_budget_cents = snapshot.monthlyBudgetCents,
+        home_currency_code = snapshot.homeCurrencyCode,
+        failed_attempt_count = snapshot.failedAttemptCount,
+        lockout_until = snapshot.lockoutUntil,
+        security_answer_hash = snapshot.securityAnswerHash,
+        security_question_id = snapshot.securityQuestionId,
+        biometric_enrolled = if (snapshot.biometricEnrolled) 1L else 0L,
+        biometric_wrapped_key = snapshot.biometricWrappedKey,
+        display_name = snapshot.displayName,
+        onboarding_completed = if (snapshot.onboardingCompleted) 1L else 0L,
+        pin_hash = snapshot.pinHash,
+        language_tag = snapshot.languageTag,
+        default_category_id = snapshot.defaultCategoryId,
+        theme_mode = snapshot.themeMode,
+        stay_unlocked_in_background = if (snapshot.stayUnlockedInBackground) 1L else 0L,
+        sync_connected = if (snapshot.syncConnected) 1L else 0L,
+        sync_account_email = snapshot.syncAccountEmail,
+        sync_last_synced_at = snapshot.syncLastSyncedAt,
+        week_starts_on = snapshot.weekStartsOn,
+        month_starts_on = snapshot.monthStartsOn,
+        tax_enabled = if (snapshot.taxEnabled) 1L else 0L,
+        tax_basis_points = snapshot.taxBasisPoints,
+        tax_category_ids = snapshot.taxCategoryIds,
+    )
 }

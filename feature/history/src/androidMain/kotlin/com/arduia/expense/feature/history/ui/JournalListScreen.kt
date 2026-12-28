@@ -232,7 +232,7 @@ private fun LazyListScope.journalBody(
 ) {
     val notice = state.notice
     when {
-        state.isLoading -> item(key = "journal-loading") { JournalProgress(ProExpenseTheme.dimensions.space24) }
+        state.isLoading -> item(key = "journal-loading") { JournalLoading() }
         notice != null -> item(key = "journal-notice") { JournalNoticeContent(notice, actions) }
         else -> journalDays(state.days, rowActions, swipeGroup)
     }

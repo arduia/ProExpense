@@ -1,0 +1,53 @@
+-- Version 8 to 9 (REQ-SYNC-3 R42, R43): friend photos and the home currency sync too. Change time 1: when they were set
+-- is not known, so any later change wins.
+DROP VIEW friend_row;
+
+CREATE TABLE photo (
+    id TEXT NOT NULL PRIMARY KEY REFERENCES person(id),
+    jpeg BLOB,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX photo_segment_idx ON photo(sync_month, changed_by);
+
+CREATE TRIGGER photo_stamp_insert AFTER INSERT ON photo
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE photo SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER photo_stamp_update AFTER UPDATE ON photo
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.jpeg IS NOT old.jpeg
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE photo SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+INSERT INTO photo(id, jpeg, changed_at, sync_month)
+SELECT person_id, jpeg, 1, 'photo-' || lower(substr(hex(person_id), -16)) FROM person_photo;
+
+DROP TABLE person_photo;
+
+CREATE VIEW friend_row AS
+SELECT
+    p.id, p.name, p.name_key, p.avatar_index, p.phone, p.email, p.note, p.changed_at,
+    EXISTS(SELECT 1 FROM photo h WHERE h.id = p.id AND h.deleted_at IS NULL AND h.changed_at > 0) AS has_photo
+FROM person p
+WHERE p.is_friend = 1 AND p.deleted_at IS NULL AND p.changed_at > 0;
+
+-- An app of version 8 already keeps the row of a phone that was updated earlier; that one stays.
+INSERT OR IGNORE INTO setting(id, value, changed_at) SELECT 'home_currency', home_currency_code, 1 FROM app_meta WHERE onboarding_completed = 1;

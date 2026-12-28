@@ -5,14 +5,17 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.arduia.expense.data.ClearDataRepository
+import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.Result
 import com.arduia.expense.feature.auth.DisablePinUseCase
 import com.arduia.expense.feature.auth.PinAuthRepository
+import com.arduia.expense.feature.auth.ResetAppUseCase
 import com.arduia.expense.feature.auth.ResetPinUseCase
 import com.arduia.expense.feature.auth.VerifyPinUseCase
 import com.arduia.expense.feature.auth.VerifyRecoveryAnswerUseCase
 import com.arduia.expense.feature.auth.ui.PinLockFlow
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeCloudRecords
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -56,6 +59,8 @@ class PinLockFlowFallbackTest {
                 single { ResetPinUseCase(get()) }
                 single { DisablePinUseCase(get()) }
                 single<ClearDataRepository> { FakeClearDataRepository() }
+                single<CloudRecords> { FakeCloudRecords() }
+                single { ResetAppUseCase(get(), get(), get()) }
             }
 
         rule.setContent {

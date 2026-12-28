@@ -2,7 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>CyclomaticComplexMethod:DatabaseDriverFactory.android.kt$fun Cursor.toSettings(): AppMetaSnapshot</ID>
     <ID>ReturnCount:AndroidDatabaseKeyManager.kt$AndroidDatabaseKeyManager$private fun readWrappedKey(): ByteArray?</ID>
-    <ID>TooGenericExceptionCaught:AndroidIntegrityKeyManager.kt$AndroidIntegrityKeyManager$e: Exception</ID>
   </CurrentIssues>
 </SmellBaseline>

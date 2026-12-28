@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
@@ -21,16 +22,22 @@ import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.LastSync
+import com.arduia.expense.feature.sync.LockInfo
+import com.arduia.expense.feature.sync.R
+import com.arduia.expense.feature.sync.RestoreProgress
 import com.arduia.expense.feature.sync.ui.DriveChoice
 import com.arduia.expense.feature.sync.ui.GoogleDriveActions
 import com.arduia.expense.feature.sync.ui.GoogleDriveScreen
 import com.arduia.expense.feature.sync.ui.RemoveAccountDialog
+import com.arduia.expense.feature.sync.ui.cloudSyncRow
 import com.arduia.expense.feature.sync.ui.driveDeclinedToast
-import com.arduia.expense.feature.sync.ui.googleDriveRowValue
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
+import com.arduia.expense.ui.more.MoreCloudSyncRow
 import com.arduia.expense.ui.more.MoreSettingRow
 import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.theme.ProArtboard
@@ -77,7 +84,21 @@ class GoogleDriveScreenshotTest {
             records = item(DriveLine.DONE),
             lastSync = synced,
             autoEnabled = true,
+            lock = LockInfo(hasPin = false, hint = null),
         )
+    private val needsPin = on.copy(records = item(DriveLine.PIN_NEEDED), lastSync = null, lock = null, pinNeeded = true)
+    private val pinNoConnection =
+        item(DriveLine.NO_CONNECTION).let { needsPin.copy(profile = it, records = it) }
+
+    // Months of this year, so the images do not change with the calendar.
+    private val year = Calendar.getInstance()[Calendar.YEAR]
+    private val restoring =
+        on.copy(
+            records = item(DriveLine.WORKING),
+            lastSync = null,
+            restore = RestoreProgress(listOf("$year-12", "$year-11"), total = 12),
+        )
+    private val updating = on.copy(records = item(DriveLine.WORKING), updatePercent = 60, lock = null)
     private val profileOnly = on.copy(records = off, hasRecordSettings = false)
     private val nothing = DriveChoice(profile = false, records = false)
     private val failed = GoogleDriveUiState.SignedOut(problem = GoogleSignInProblem.FAILED)
@@ -126,26 +147,42 @@ class GoogleDriveScreenshotTest {
             ProToastHost(remember { driveDeclinedToast(context, DriveDeclined.RECORDS) }, onDismiss = {})
         }
 
-    private fun rows(dark: Boolean = false) =
-        capture(dark) {
-            Column(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
-                listOf(
-                    GoogleDriveUiState.Loading,
-                    GoogleDriveUiState.SignedOut(),
-                    on.copy(records = off),
-                    on,
-                    working,
-                    both(DriveLine.ACCESS_NEEDED).copy(accessNeeded = true),
-                    both(DriveLine.PAUSED).copy(offline = true),
-                    both(DriveLine.REFUSED),
-                    on.copy(profile = off, records = off),
-                ).forEach {
-                    val value = googleDriveRowValue(it)
-                    val row = MoreSettingRowUi("sync", ProIconGlyph.Note, "Google Drive", value = value)
+    private val withPin = on.copy(lock = LockInfo(hasPin = true, hint = null))
+    private val pinIsOnToast =
+        @Composable {
+            val text = stringResource(R.string.drive_pin_is_on)
+            ProToastHost(remember(text) { ProToastData(ProToastKind.Done, text) }, onDismiss = {})
+        }
+
+    private fun rows(
+        dark: Boolean = false,
+        fontScale: Float = 1f,
+    ) = capture(dark, fontScale) {
+        Column(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
+            listOf(
+                GoogleDriveUiState.Loading,
+                GoogleDriveUiState.SignedOut(),
+                on.copy(records = off),
+                on,
+                working,
+                both(DriveLine.ACCESS_NEEDED).copy(accessNeeded = true),
+                both(DriveLine.PAUSED).copy(offline = true),
+                both(DriveLine.REFUSED),
+                on.copy(profile = off, records = off),
+                needsPin,
+                pinNoConnection.copy(pinNeeded = false),
+                on.copy(toCheck = 1),
+            ).forEach {
+                val cloud = cloudSyncRow(it) ?: return@forEach
+                val row = MoreSettingRowUi("sync", ProIconGlyph.CloudDrive, cloud.label, cloud.value)
+                if (cloud.online == null) {
                     MoreSettingRow(row, onClick = {}, onToggle = {})
+                } else {
+                    MoreCloudSyncRow(row.icon, cloud, onClick = {}, onOnlineChange = {}, onEnterPin = {})
                 }
             }
         }
+    }
 
     @Test
     fun start() = show(GoogleDriveUiState.SignedOut())
@@ -262,10 +299,80 @@ class GoogleDriveScreenshotTest {
     fun unreadable_dark() = show(on.copy(records = item(DriveLine.UNREADABLE)), dark = true)
 
     @Test
+    fun pinOn() = show(withPin)
+
+    @Test
+    fun pinOn_dark() = show(withPin, dark = true)
+
+    @Test
+    fun pinJustOn() = show(withPin, over = pinIsOnToast)
+
+    @Test
+    fun pinJustOn_dark() = show(withPin, dark = true, over = pinIsOnToast)
+
+    @Test
+    fun twoThings() = show(withPin.copy(damagedFiles = 1, toCheck = 3))
+
+    @Test
+    fun twoThings_dark() = show(withPin.copy(damagedFiles = 1, toCheck = 3), dark = true)
+
+    @Test
+    fun pinNeeded() = show(needsPin)
+
+    @Test
+    fun pinNeeded_dark() = show(needsPin, dark = true)
+
+    @Test
+    fun restoring() = show(restoring)
+
+    @Test
+    fun restoring_dark() = show(restoring, dark = true)
+
+    @Test
+    fun restoreStart() = show(restoring.copy(restore = RestoreProgress(emptyList(), total = 12)))
+
+    @Test
+    fun restoreStart_dark() = show(restoring.copy(restore = RestoreProgress(emptyList(), total = 12)), dark = true)
+
+    @Test
+    fun updating() = show(updating)
+
+    @Test
+    fun updating_dark() = show(updating, dark = true)
+
+    @Test
+    fun damaged() = show(on.copy(damagedFiles = 1))
+
+    @Test
+    fun damaged_dark() = show(on.copy(damagedFiles = 1), dark = true)
+
+    @Test
+    fun toCheck() = show(on.copy(toCheck = 1))
+
+    @Test
+    fun toCheck_dark() = show(on.copy(toCheck = 1), dark = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun stress_toCheck_compact_font130() = show(on.copy(toCheck = 12), fontScale = 1.3f)
+
+    @Test
     fun paused() = show(both(DriveLine.PAUSED).copy(offline = true))
 
     @Test
     fun paused_dark() = show(both(DriveLine.PAUSED).copy(offline = true), dark = true)
+
+    @Test
+    fun pinNeeded_noConnection() = show(pinNoConnection)
+
+    @Test
+    fun pinNeeded_noConnection_dark() = show(pinNoConnection, dark = true)
+
+    @Test
+    fun startOffline() = show(GoogleDriveUiState.SignedOut(offline = true))
+
+    @Test
+    fun startOffline_dark() = show(GoogleDriveUiState.SignedOut(offline = true), dark = true)
 
     @Test
     fun remove() = show(on, over = removal)
@@ -278,6 +385,28 @@ class GoogleDriveScreenshotTest {
 
     @Test
     fun row_dark() = rows(dark = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h1200dp")
+    fun stress_row_compact_font130() = rows(fontScale = 1.3f)
+
+    @Test
+    @Config(qualifiers = "w427dp-h2400dp")
+    fun stress_row_font200() = rows(fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = "my-w360dp-h1000dp")
+    fun stress_row_burmese() = rows()
+
+    @Test
+    @Config(qualifiers = "th-w360dp-h1000dp")
+    fun stress_row_thai() = rows()
+
+    @Test
+    fun stress_pinNeeded_font200() = show(needsPin, fontScale = 2f)
+
+    @Test
+    fun stress_restoring_font200() = show(restoring, fontScale = 2f)
 
     @Test
     fun stress_problem_font200() = show(failed, fontScale = 2f)

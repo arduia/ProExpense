@@ -29,7 +29,14 @@ class RenewingDriveRemote(
         name: String,
         existingFileId: String?,
         bytes: ByteArray,
-    ): Result<RemoteFile> = request { it.upload(name, existingFileId, bytes) }
+        label: String?,
+    ): Result<RemoteFile> = request { it.upload(name, existingFileId, bytes, label) }
+
+    override suspend fun delete(fileId: String): Result<Unit> = request { it.delete(fileId) }
+
+    override suspend fun startToken(): Result<String> = request { it.startToken() }
+
+    override suspend fun changesSince(token: String): Result<RemoteChanges> = request { it.changesSince(token) }
 
     private suspend fun <T> request(call: suspend (DriveRemoteDataSource) -> Result<T>): Result<T> {
         val first = once(call)

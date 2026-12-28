@@ -205,6 +205,7 @@ fun ProAlertDialog(
                                 size = ProButtonSize.Lg,
                                 fillMaxWidth = true,
                                 enabled = confirmEnabled,
+                                maxLines = 2,
                                 loading = busy,
                             )
                         }

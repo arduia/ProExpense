@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sync.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -21,10 +23,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
+import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.LastSync
+import com.arduia.expense.feature.sync.LockInfo
 import com.arduia.expense.feature.sync.R
+import com.arduia.expense.ui.design.ProActionItem
+import com.arduia.expense.ui.design.ProBar
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProDriveChoiceCard
+import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProInlineTextAction
 import com.arduia.expense.ui.design.ProItemDivider
 import com.arduia.expense.ui.design.ProSwitchItem
 import com.arduia.expense.ui.theme.ProArtboard
@@ -38,8 +46,10 @@ internal fun DriveItemsCard(
     onProfile: (Boolean) -> Unit,
     onRecords: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    lastSync: LastSync? = null,
     enabled: Boolean = true,
+    /** How the records go; null before there is an account. */
+    signedIn: GoogleDriveUiState.SignedIn? = null,
+    onPin: () -> Unit = {},
 ) {
     ProDriveChoiceCard(
         profile = profile.on,
@@ -49,10 +59,117 @@ internal fun DriveItemsCard(
         modifier = modifier,
         enabled = enabled,
         profileState = { StateLine(profile.line, profileLineText(profile.line), detail = null) },
-        recordsState = {
-            StateLine(records.line, recordsLineText(records.line, lastSync), recordsDetailText(records, lastSync))
-        },
+        recordsState = { signedIn?.let { RecordsState(it) } },
+        below = signedIn?.lockRow?.let { row -> { ProtectedRow(row, onPin) } },
     )
+}
+
+/** While the copy is on its way or being moved, one bar says so and nothing else turns (REQ-SYNC-3 R8). */
+@Composable
+private fun RecordsState(state: GoogleDriveUiState.SignedIn) {
+    val restore = state.restore
+    val percent = state.updatePercent
+    val colors = ProExpenseTheme.colors
+    val text = recordsText(state) ?: return
+    when {
+        percent != null ->
+            BarState(text, colors.onSurfaceMuted, percent / PERCENT, stringResource(R.string.drive_update_once))
+        restore != null ->
+            BarState(
+                text = text,
+                ink = if (restore.ready.isEmpty()) colors.onSurfaceMuted else colors.success,
+                fraction = restore.ready.size / restore.total.coerceAtLeast(1).toFloat(),
+                detail = stringResource(R.string.drive_restore_older, restore.ready.size, restore.total),
+            )
+        else -> {
+            val line = if (state.hasDamage) DriveLine.UNREADABLE else state.records.line
+            StateLine(line, text, recordsDetailText(state.records, state.lastSync, state.hasDamage))
+        }
+    }
+}
+
+@Composable
+private fun BarState(
+    text: String,
+    ink: Color,
+    fraction: Float,
+    detail: String,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    Column(verticalArrangement = Arrangement.spacedBy(dimens.space6)) {
+        Text(
+            text = text,
+            style = typography.captionSemiBold,
+            color = ink,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        ProBar(fraction = fraction, height = dimens.space6)
+        Text(detail, style = typography.caption, color = ProExpenseTheme.colors.onSurfaceMuted)
+    }
+}
+
+/** What keeps the records shut, and what can be done about it now. */
+internal enum class LockRow(
+    @StringRes val line: Int,
+    @StringRes val action: Int?,
+) {
+    ACCOUNT(R.string.drive_protected_account, R.string.drive_protected_add),
+    PIN(R.string.drive_protected_pin, R.string.drive_protected_change),
+    PIN_NEEDED(R.string.drive_protected_waiting, null),
+    WORKING(R.string.drive_protected_working, null),
+}
+
+/** Null while there is nothing to say: records are off, or this phone does not know the copy yet. */
+internal val GoogleDriveUiState.SignedIn.lockRow: LockRow?
+    get() =
+        when {
+            !records.on || !hasRecordSettings -> null
+            updatePercent != null -> LockRow.WORKING
+            pinNeeded -> LockRow.PIN_NEEDED
+            else -> lock?.let { if (it.hasPin) LockRow.PIN else LockRow.ACCOUNT }
+        }
+
+@Composable
+private fun ProtectedRow(
+    row: LockRow,
+    onPin: () -> Unit,
+) {
+    ProActionItem(
+        title = stringResource(R.string.drive_protected),
+        subtitle = stringResource(row.line),
+        glyph = ProIconGlyph.Lock,
+        modifier = Modifier.testTag("drive-protected"),
+    ) {
+        row.action?.let {
+            ProInlineTextAction(text = stringResource(it), onClick = onPin, modifier = Modifier.testTag("drive-pin"))
+        }
+    }
+}
+
+private const val PERCENT = 100f
+
+/** Entries that may be one expense, typed on two phones (REQ-SYNC-3 R17). */
+@Composable
+internal fun ToCheckCard(
+    count: Int,
+    onCheck: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ProCard(modifier = modifier.fillMaxWidth(), padding = 0.dp) {
+        ProActionItem(
+            title = pluralStringResource(R.plurals.drive_check_title, count, count),
+            subtitle = stringResource(R.string.drive_check_line),
+            glyph = ProIconGlyph.Copy,
+            modifier = Modifier.testTag("drive-to-check"),
+        ) {
+            ProInlineTextAction(
+                stringResource(R.string.drive_check),
+                onClick = onCheck,
+                modifier = Modifier.testTag("drive-check"),
+            )
+        }
+    }
 }
 
 /** When records are sent; only shown while records are kept in Drive. */
@@ -133,7 +250,9 @@ private fun DriveItemsPreview() {
             DriveLine.entries.forEach {
                 val item = DriveItem(on = it != DriveLine.NONE, line = it)
                 val lastSync = LastSync(System.currentTimeMillis(), sent = 1, received = 2, isFirst = false)
-                DriveItemsCard(item, item, {}, {}, lastSync = lastSync)
+                val lock = LockInfo(hasPin = it == DriveLine.DONE, hint = null)
+                val signedIn = GoogleDriveUiState.SignedIn("", item, item, lastSync = lastSync, lock = lock)
+                DriveItemsCard(item, item, {}, {}, signedIn = signedIn)
             }
             RecordSettingsCard(autoEnabled = true, wifiOnly = true, onAuto = {}, onWifiOnly = {})
         }

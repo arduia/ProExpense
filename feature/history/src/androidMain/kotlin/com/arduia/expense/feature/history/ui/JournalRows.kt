@@ -21,15 +21,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.history.R
 import com.arduia.expense.feature.history.ui.preview.JournalDayUi
 import com.arduia.expense.feature.history.ui.preview.previewJournalMixedDays
 import com.arduia.expense.ui.design.DayHeader
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProLoadingBar
 import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.design.ProSwipeAction
 import com.arduia.expense.ui.design.ProSwipeActionTone
@@ -147,14 +150,27 @@ private fun JournalRow(
 
 fun journalSwipeKey(rowId: String): String = "journal:$rowId"
 
+/** The first entries are not here yet: the same bar as on Home, above the place where they will be. */
 @Composable
-internal fun JournalProgress(size: Dp = ProExpenseTheme.dimensions.iconInline) {
+internal fun JournalLoading() {
+    val dimens = ProExpenseTheme.dimensions
+    val loading = stringResource(R.string.journal_loading_cd)
+    ProLoadingBar(
+        Modifier
+            .padding(horizontal = dimens.screenPadding, vertical = dimens.space16)
+            .testTag("journal_loading")
+            .semantics { contentDescription = loading },
+    )
+}
+
+@Composable
+internal fun JournalProgress() {
     Box(
         modifier = Modifier.fillMaxWidth().padding(vertical = ProExpenseTheme.dimensions.space16),
         contentAlignment = Alignment.Center,
     ) {
         CircularProgressIndicator(
-            modifier = Modifier.size(size),
+            modifier = Modifier.size(ProExpenseTheme.dimensions.iconInline),
             color = ProExpenseTheme.colors.onSurfaceMuted,
             strokeWidth = 2.dp,
         )

@@ -1,13 +1,16 @@
 package com.arduia.expense.feature.sync
 
+import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.feature.sync.profile.DriveAccessResult
 import com.arduia.expense.feature.sync.profile.ProfileCopy
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -15,6 +18,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -27,6 +36,9 @@ class RecordSync(
     val engine: SyncEngine,
     val status: SyncStatusRepository,
     val auto: AutoSyncControl,
+    val parts: SyncParts,
+    /** How many pairs of entries wait for an answer (REQ-SYNC-3 R17). */
+    val toCheck: Flow<Int>,
 )
 
 /**
@@ -38,13 +50,27 @@ class GoogleDriveController(
     private val connection: DriveConnection,
     private val profile: ProfileCopy,
     private val records: RecordSync,
-    connectivity: ConnectivityModeRepository,
-) {
+    private val connectivity: ConnectivityModeRepository,
+) : CloudRecords {
     private val steps = MutableStateFlow(DriveSteps())
+
+    /** Looked for only while signed in: without an account there is no second phone. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val toCheck =
+        connection.state
+            .map { it is DriveConnectionState.SignedIn }
+            .distinctUntilChanged()
+            .flatMapLatest { if (it) records.toCheck else flowOf(0) }
     private val sync =
-        combine(records.status.status, records.engine.phase, connectivity.offline) { status, phase, offline ->
-            SyncNow(status, phase == SyncPhase.Running, offline)
-        }
+        combine(
+            records.status.status,
+            records.engine.phase,
+            connectivity.offline,
+            records.parts.keys.lock,
+            toCheck,
+        ) { status, phase, offline, lock, toCheck ->
+            SyncNow(status, phase as? SyncPhase.Running, offline, lock, toCheck)
+        }.onStart { records.parts.keys.current() }
 
     val state: StateFlow<GoogleDriveUiState> =
         combine(connection.state, profile.copyStatus, steps, sync, ::googleDriveUiState)
@@ -142,8 +168,17 @@ class GoogleDriveController(
         records.auto.apply(records.status.status.value.autoEnabled, wifiOnly)
     }
 
+    /** The same switch for every cloud feature, wherever it is shown (REQ-SYNC-3 R38, R40). */
+    fun setOffline(offline: Boolean) = connectivity.setOffline(offline)
+
     /** Brings everything that is on up to date; the retry for every problem but missing access. */
     fun syncNow() = forWhatIsOn { keepProfile, keepRecords -> run(keepProfile, keepRecords) }
+
+    /** The copy can be read again; said before the sync, so that nothing asks for the PIN once more. */
+    fun pinEntered() {
+        records.status.pinEntered()
+        syncNow()
+    }
 
     /** Opens Google's window when it is needed. A no leaves everything as it is. */
     fun allowAccess() =
@@ -154,17 +189,38 @@ class GoogleDriveController(
 
     /** Forgets the account on this phone. The profile, the records and the files in Drive stay (R9). */
     fun remove() {
-        val shown = state.value as? GoogleDriveUiState.SignedIn ?: return
-        scope.launch {
-            steps.update { it.copy(frozen = shown) }
-            listOf(profileJob, recordsJob).forEach { it.value?.cancelAndJoin() }
-            stopRecords()
-            profile.leave {
-                records.status.reset()
-                connection.forget()
-            }
-            steps.value = DriveSteps()
-        }
+        scope.launch { removeAccount() }
+    }
+
+    override suspend fun isOn(): Boolean = connection.recordsOn()
+
+    override suspend fun hasAccount(): Boolean = connection.ready() is DriveConnectionState.SignedIn
+
+    /** Runs in the app's own scope, so leaving the screen does not leave it half done. */
+    override suspend fun turnOff() {
+        connection.ready()
+        setRecords(false)
+        recordsJob.value?.join()
+        records.parts.keys.forget()
+    }
+
+    override suspend fun removeAccount() {
+        connection.ready()
+        val shown = state.first { it != GoogleDriveUiState.Loading } as? GoogleDriveUiState.SignedIn ?: return
+        scope
+            .launch {
+                steps.update { it.copy(frozen = shown) }
+                listOf(profileJob, recordsJob).forEach { it.value?.cancelAndJoin() }
+                stopRecords()
+                profile.leave {
+                    records.status.reset()
+                    // Another account has another copy.
+                    records.parts.keys.forget()
+                    records.parts.rows.forgetFiles()
+                    connection.forget()
+                }
+                steps.value = DriveSteps()
+            }.join()
     }
 
     private suspend fun turnOn(isProfile: Boolean) = keep(isProfile, !isProfile) { tellDeclined(isProfile, !isProfile) }

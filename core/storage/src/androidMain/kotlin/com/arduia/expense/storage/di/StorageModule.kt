@@ -1,13 +1,14 @@
 package com.arduia.expense.storage.di
 
-import com.arduia.expense.storage.ProExpenseStorage
-import com.arduia.expense.storage.create
+import com.arduia.expense.storage.BackgroundStorage
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
-/** Opens the encrypted database once; the shared [storageBindings] expose `core:data` contracts. */
+/** The shared [storageBindings] expose `core:data` contracts; what they do waits until the opener is done. */
 val storageModule =
     module {
         includes(storageBindings)
-        single { ProExpenseStorage.create(androidContext()) }
+        single { BackgroundStorage(androidContext()) }
+        single { get<BackgroundStorage>().opener }
+        single { get<BackgroundStorage>().storage }
     }

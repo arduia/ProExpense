@@ -46,6 +46,9 @@ enum class ProfileCopyStatus {
 
     /** The file was written by a newer app: never read, never overwritten. */
     NEWER_VERSION,
+
+    /** Records only: the copy waits for the Drive PIN, and nothing of it is shown before that. */
+    PIN_NEEDED,
 }
 
 sealed interface GoogleProfileState {

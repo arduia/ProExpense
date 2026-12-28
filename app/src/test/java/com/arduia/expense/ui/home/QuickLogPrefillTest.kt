@@ -4,6 +4,7 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.MakerSignature
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordId
@@ -67,6 +68,16 @@ class QuickLogPrefillTest {
         val taxed = coffee.copy(tax = TaxCalculator.included(coffee.money, TaxPercent(800)))
         assertNotNull(taxed.tax)
         assertNull(taxed.toCopyEntryState(now).tax)
+    }
+
+    // REQ-SYNC-3 C18: the due date names the entry, so the same bill logged on two phones is one.
+    @Test
+    fun dueLog_carriesTheIdOfItsDueDate_andACopyDoesNot() {
+        val rent = rule("USD")
+        val expected = MakerSignature.bill(rent.id, 20_400L).value
+        assertEquals(expected, rent.toDueEntryState(now, "USD").recordId)
+        assertEquals(expected, rent.toDueEntryState(now + 5_000, "EUR").recordId)
+        assertNull(coffee.toCopyEntryState(now).recordId)
     }
 
     // R4: a home-currency bill keeps rate 1; a foreign one asks for today's rate (D14).

@@ -37,7 +37,7 @@ class RenewingDriveRemoteTest {
                 folder
             }
         }
-        return SyncEngine(remote, FakeData(), status, connection::recordsOn, FakeConnectivity()) { 1L }
+        return SyncEngine(remote, fakeParts(), status, connection::recordsOn, FakeConnectivity()) { 1L }
     }
 
     // C4: nothing is remembered between two syncs, so the age of the sign-in does not matter.
@@ -105,7 +105,7 @@ class RenewingDriveRemoteTest {
             assertIs<Result.Success<*>>(remote.listFiles())
             var rejections = 1
             folder.beforeUpload = { if (rejections-- > 0) DriveSignInExpiredException() else null }
-            assertIs<Result.Success<*>>(remote.upload("expenses.csv", null, byteArrayOf(1)))
-            assertEquals(listOf("expenses.csv"), folder.uploads)
+            assertIs<Result.Success<*>>(remote.upload("key-1", null, byteArrayOf(1)))
+            assertEquals(listOf("key-1"), folder.uploads)
         }
 }

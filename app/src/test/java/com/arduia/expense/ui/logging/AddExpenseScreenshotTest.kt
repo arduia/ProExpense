@@ -113,6 +113,40 @@ class AddExpenseScreenshotTest {
         }
     }
 
+    // REQ-SYNC-3 R35: saving waits while the database is still being updated.
+    @Test
+    fun add_amount_saving() {
+        capture {
+            AddExpenseAmountScreen(
+                state = previewExpenseAmountTyped,
+                onClose = {},
+                onKey = {},
+                onBackspace = {},
+                onCategorySelected = {},
+                onSave = {},
+                onNext = {},
+                isSaving = true,
+            )
+        }
+    }
+
+    // REQ-SYNC-3 R35: saving waits while the database is still being updated.
+    @Test
+    fun add_amount_saving_dark() {
+        capture(darkTheme = true) {
+            AddExpenseAmountScreen(
+                state = previewExpenseAmountTyped,
+                onClose = {},
+                onKey = {},
+                onBackspace = {},
+                onCategorySelected = {},
+                onSave = {},
+                onNext = {},
+                isSaving = true,
+            )
+        }
+    }
+
     @Test
     fun add_zero() {
         capture {
@@ -189,6 +223,26 @@ class AddExpenseScreenshotTest {
                 onTagSelected = {},
                 onClearTag = {},
                 onSave = {},
+            )
+        }
+    }
+
+    // REQ-PLN-1 E12 / C19 — an event expense left out of the expense list.
+    @Test
+    fun add_details_saving() {
+        capture {
+            AddExpenseDetailsScreen(
+                state = previewExpenseDetails,
+                onBackToAmount = {},
+                onCategorySelected = {},
+                onNoteChange = {},
+                onDateClick = {},
+                onOpenTagSheet = {},
+                onCloseTagSheet = {},
+                onTagSelected = {},
+                onClearTag = {},
+                onSave = {},
+                isSaving = true,
             )
         }
     }

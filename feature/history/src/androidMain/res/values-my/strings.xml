@@ -5,6 +5,7 @@
     <string name="journal_no_matches_title">“%1$s” ကို ရှာမတွေ့ပါ</string>
     <string name="journal_no_matches_body">စကားလုံးတိုတို၊ ပမာဏ၊ အမျိုးအစား သို့မဟုတ် အမည်ဖြင့် စမ်းကြည့်ပါ။</string>
     <string name="journal_detail_back">မှတ်တမ်း</string>
+    <string name="journal_loading_cd">ဖွင့်နေသည်</string>
     <string name="journal_record_loading_cd">အသုံးစရိတ် ဖွင့်နေသည်</string>
     <string name="journal_more_action">နောက်ထပ်</string>
     <string name="journal_note_label">မှတ်ချက်</string>

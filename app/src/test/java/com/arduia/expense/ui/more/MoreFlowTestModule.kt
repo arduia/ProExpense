@@ -10,6 +10,7 @@ import com.arduia.expense.data.TaxSettingsRepository
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.feature.auth.DisablePinUseCase
 import com.arduia.expense.feature.auth.PinAuthRepository
+import com.arduia.expense.feature.auth.VerifyPinUseCase
 import com.arduia.expense.feature.currency.CurrencyRepository
 import com.arduia.expense.feature.currency.SaveHomeCurrencyUseCase
 import com.arduia.expense.feature.notifications.NotificationSettingsStore
@@ -20,6 +21,8 @@ import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.testing.FakeCalendarStartRepository
+import com.arduia.expense.testing.FakeDrivePin
+import com.arduia.expense.testing.FakeDuplicates
 import com.arduia.expense.testing.FakeGoogleProfile
 import com.arduia.expense.testing.fakeGoogleDrive
 import io.mockk.mockk
@@ -32,6 +35,7 @@ internal fun moreFlowTestModule(
     budget: BudgetRepository = FakeBudgetRepository(),
     drive: GoogleDriveController = fakeGoogleDrive(),
     tax: TaxSettingsRepository = FakeTaxSettingsRepository(),
+    appPin: String? = null,
 ) = module {
     single<ProfileRepository> { profile }
     single<CurrencyRepository> { FakeCurrencyRepository() }
@@ -39,12 +43,15 @@ internal fun moreFlowTestModule(
     single<ThemeRepository> { FakeThemeRepository() }
     single<CalendarStartRepository> { FakeCalendarStartRepository() }
     single<LocaleRepository> { FakeLocaleRepository() }
-    single<PinAuthRepository> { FakeGatingPinAuthRepository(pinConfigured = false) }
+    single<PinAuthRepository> { FakeGatingPinAuthRepository(pinConfigured = appPin != null, pin = appPin) }
     single { DisablePinUseCase(get()) }
+    single { VerifyPinUseCase(get()) }
     single<BudgetRepository> { budget }
     single<TaxSettingsRepository> { tax }
     single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
     single { drive }
+    single { FakeDrivePin().controller }
+    single { FakeDuplicates().controller }
     single<GoogleProfile> { google }
     single<com.arduia.expense.data.ConnectivityModeRepository> { fakeConnectivity }
     single {

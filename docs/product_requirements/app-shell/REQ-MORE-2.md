@@ -1,7 +1,8 @@
 # REQ-MORE-2 — Data security: see where my data lives and switch every cloud feature online or offline
 
 > **Service:** `app` (More) · **Screens:** 13 More (hub row) · Data security (new) · Google Drive (affected) · **Priority:** 🔴 Must
-> **Status:** ✅ Approved — option B with the Settings row kept (stage 1, 2026-12-17)
+> **Status:** ✅ Implemented; its screens replaced by REQ-SYNC-3
+> **Changed by [REQ-SYNC-3](../sync/REQ-SYNC-3.md) R37–R40:** the banner, the Data security row and its screen are gone (R1–R4, R10, R12, C1, C2, C7–C9). The Online mode switch and the Online / Offline status are in More → Cloud sync; what the switch does stays (R5–R9, R11).
 > **Builds on:** REQ-MORE-1, US-SYNC-1…7 (Google Drive sync), REQ-PRD-1 (open core: no network, on-device only for outside code)
 
 ## Summary

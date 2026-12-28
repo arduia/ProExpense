@@ -3,6 +3,8 @@
 > **Service:** `feature:sync` · **Screens:** 13 More → Google Drive · **Priority:** 🔴 Must
 > **Status:** ✅ Approved (stage 1, option B) · closes [REQ-PRD-2](../product/REQ-PRD-2.md) R2 · supersedes the monthly-payload design of US-SYNC-2…5
 
+> **Changed by [REQ-SYNC-3](REQ-SYNC-3.md):** what is synced (R1, now also categories, plans and repeating bills), how changes are merged (R3–R5), the form of the Drive copy (R2, R6: encrypted monthly files instead of the export files) and the privacy note (R12). R7–R11, R13 and R14 stay.
+
 ## Summary
 
 Connected users can keep their notebook on their own Google Drive: the app pushes local changes and
@@ -44,7 +46,7 @@ portable backup. Nothing leaves the phone until the user connects, and syncing s
 | R10 | Sync shall run only after the user has connected, on the user's tap or, when the user has turned **Sync automatically** on, after a local change; and only talks to Google Drive's `appDataFolder` with the narrow Drive scope. Tokens stay in encrypted storage; nothing in sync is logged with record content. *Changed by REQ-SYNC-2 R6: no Drive token is stored.* |
 | R11 | Sync shall work behind the PIN lock (never draws above it), and all synced data is also in export and import. Disconnect keeps local and Drive data (US-SYNC-6). *Changed by REQ-SYNC-2 R9, R10: Records off or Remove Google account replaces Disconnect.* |
 | R12 | The sync screen and More row shall name what syncs ("Expenses and income", "People") and no longer claim less or more than R1. The Drive copy's privacy note is shown on connect: stored in the user's private app folder, readable by Google as any Drive file, not encrypted by the app. *Changed by REQ-SYNC-2: the row is named "Google Drive".* |
-| R13 | The sync screen shall offer **Sync automatically** (default off) and **Wi-Fi only** (default on, shown only while automatic is on). With automatic on, a local change to a synced record starts a sync about 30 seconds after the last change, only when connected to the allowed network; changes made meanwhile are carried by that run. It runs on app open too if the last sync is older than 1 hour. An automatic sync that fails shows "Sync paused" with the reason, retries only on the next change or app open, never notifies, and never blocks logging. Turning the switch off cancels a waiting sync. Disconnect turns it off. *Changed by REQ-SYNC-2 R10, R11: for a new connection automatic is on and Wi-Fi only is off; existing connections keep their settings.* |
+| R13 | The sync screen shall offer **Sync automatically** (default off) and **Wi-Fi only** (default on, shown only while automatic is on). With automatic on, a local change to a synced record starts a sync about 30 seconds after the last change, only when connected to the allowed network; changes made meanwhile are carried by that run. It runs on app open too if the last sync is older than 1 hour or a change was not sent yet. An automatic sync that fails shows "Sync paused" with the reason, retries by itself when the problem may pass (REQ-SYNC-3 R44), else on the next change or app open, never notifies, and never blocks logging. Turning the switch off cancels a waiting sync. Disconnect turns it off. *Changed by REQ-SYNC-2 R10, R11: for a new connection automatic is on and Wi-Fi only is off; existing connections keep their settings.* |
 | R14 | The superseded monthly-file sync shall be removed: its repository contract and implementation, the per-month bookkeeping table and queries, the monthly payload database and its file format code. Nothing in the app shall read or write them. The record-level `dirty` / `last_synced_at` columns stay for now (stage 1 option B). |
 | R15 | Removing them shall change nothing the user can see or any file Export, Import or sync reads or writes: sync, export, import, backup and the sync screen behave as before. |
 
@@ -67,7 +69,7 @@ portable backup. Nothing leaves the phone until the user connects, and syncing s
 | C13 | Not connected | No Drive call is made anywhere | R10 |
 | C15 | Automatic on, user logs 3 expenses in a minute | One sync ~30 s after the last, carrying all 3 | R13 |
 | C16 | Automatic on, Wi-Fi only on, phone on mobile data | "Waiting for Wi-Fi"; syncs when Wi-Fi returns or on tap of Sync now | R13 |
-| C17 | Automatic sync fails offline | "Sync paused", no notification, next change or app open retries | R9, R13 |
+| C17 | Automatic sync fails offline | "Sync paused", no notification; tried again by itself with growing waits, and on the next change or app open | R9, R13 |
 | C18 | Switch turned off while a sync is waiting | Waiting sync cancelled; none runs | R13 |
 | C14 | Records from before R5 on both phones | Treated as oldest; Drive wins ties; no record lost | R3, R5 |
 | C19 | The app builds, all tests pass and the iOS klibs compile with the monthly sync code, tables, queries and columns removed | No reference to the removed code, table, queries or payload database remains in code, schema, docs or tests; a search for their names finds none | R14 |

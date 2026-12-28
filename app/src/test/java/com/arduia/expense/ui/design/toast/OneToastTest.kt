@@ -40,6 +40,8 @@ class OneToastTest {
                 "QuickLogFlow.kt",
                 "SharedCostsFlow.kt",
                 "GoogleDriveFlow.kt",
+                "DuplicateHost.kt",
+                "DrivePinHost.kt",
                 "ExportSettingsFlow.kt",
                 "ReportHandover.kt",
                 "DownloadSheet.kt",

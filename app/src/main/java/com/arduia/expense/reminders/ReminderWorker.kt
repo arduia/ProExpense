@@ -28,6 +28,7 @@ import com.arduia.expense.feature.notifications.ReminderFacts
 import com.arduia.expense.feature.notifications.ReminderKind
 import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.RemindersController
+import com.arduia.expense.feature.sync.StartsOnDemand
 import com.arduia.expense.storage.repository.peekLanguageTag
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.design.DateRangeText
@@ -58,6 +59,7 @@ class ReminderWorker(
     private val calendarStarts: CalendarStartRepository by inject()
 
     override suspend fun doWork(): Result {
+        (context.applicationContext as? StartsOnDemand)?.ensureStarted()
         val poster = NotificationPoster(context)
         val words = context.inAppLanguage()
         val calendarStart = calendarStarts.observe().first().resolve(regionFirstDayOfWeek())

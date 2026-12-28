@@ -1,61 +1,250 @@
--- Read and stamp queries of the sync engine (REQ-SYNC-1): change times per synced row, the stamps
--- a merge writes back, and the token the auto-sync scheduler watches.
-selectExpenseStamps:
-SELECT id, updated_at FROM finance_record;
+-- sync_clock: this phone's identity, its last change time and the highest one received; a new change is always
+-- later than both, so it wins over what it replaced even when the phone's clock is behind (REQ-SYNC-3 R3).
+-- sync_file: every known file in Drive. sync_unknown: rows of tables this app version does not know (R15).
+CREATE TABLE sync_clock (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    phone_id TEXT NOT NULL,
+    last INTEGER NOT NULL DEFAULT 0,
+    seen INTEGER NOT NULL DEFAULT 0,
+    drive_token TEXT
+);
+
+INSERT INTO sync_clock(id, phone_id) VALUES (1, lower(hex(randomblob(16))));
+
+CREATE TABLE sync_file (
+    file_id TEXT NOT NULL PRIMARY KEY,
+    owner TEXT NOT NULL,
+    segment TEXT NOT NULL,
+    part INTEGER NOT NULL DEFAULT 0,
+    checksum TEXT NOT NULL DEFAULT '',
+    sent_through INTEGER NOT NULL DEFAULT 0,
+    is_damaged INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE sync_unknown (
+    table_name TEXT NOT NULL,
+    id TEXT NOT NULL,
+    changed_at INTEGER NOT NULL,
+    changed_by TEXT NOT NULL,
+    sync_month TEXT,
+    body TEXT NOT NULL,
+    PRIMARY KEY (table_name, id)
+);
+
+CREATE TABLE sync_phone (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    taken_over_by TEXT,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX sync_phone_segment_idx ON sync_phone(sync_month, changed_by);
+
+CREATE TRIGGER sync_phone_stamp_insert AFTER INSERT ON sync_phone
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE sync_phone SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER sync_phone_stamp_update AFTER UPDATE ON sync_phone
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.name IS NOT old.name
+    OR new.taken_over_by IS NOT old.taken_over_by
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE sync_phone SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+selectClock:
+SELECT * FROM sync_clock;
+
+-- Moves with every change made on this phone, never with one received.
+selectChangeToken:
+SELECT last FROM sync_clock;
 
 selectExpenseStamp:
-SELECT updated_at FROM finance_record WHERE id = :id;
+SELECT changed_at FROM record WHERE id = ? AND record.deleted_at IS NULL AND record.changed_at > 0;
 
-selectDebtStamps:
-SELECT id, updated_at FROM debt_record;
-
-selectSharedCostStamps:
-SELECT id, updated_at FROM shared_cost;
-
-selectSettlementStamps:
-SELECT id, updated_at FROM settlement;
-
-selectAliasStamps:
-SELECT key_a, key_b, updated_at FROM person_alias;
-
-selectFriendStamps:
-SELECT id, updated_at FROM friend;
-
-setFriendStamp:
-UPDATE friend SET updated_at = :stamp WHERE id = :id;
-
+-- The change time of a plan and everything in it, as one bundle of the first Drive format.
 selectPlanStamps:
-SELECT id, updated_at FROM plan;
+SELECT p.id, MAX(
+    p.changed_at,
+    COALESCE((SELECT MAX(changed_at) FROM plan_item WHERE plan_id = p.id), 0),
+    COALESCE((SELECT MAX(changed_at) FROM plan_person WHERE plan_id = p.id), 0),
+    COALESCE((SELECT MAX(changed_at) FROM plan_fund_entry WHERE plan_id = p.id), 0),
+    COALESCE((SELECT MAX(changed_at) FROM plan_budget WHERE plan_id = p.id), 0),
+    COALESCE((SELECT MAX(changed_at) FROM plan_rate WHERE plan_id = p.id), 0)
+) AS stamp
+FROM plan p WHERE p.deleted_at IS NULL AND p.changed_at > 0;
 
-setPlanStamp:
-UPDATE plan SET updated_at = :stamp WHERE id = :id;
+newIdentity:
+UPDATE sync_clock SET phone_id = lower(hex(randomblob(16))), drive_token = NULL;
 
-selectExpenseTombstones:
-SELECT id, deleted_at FROM finance_record_tombstone;
+-- No phone owns them until the next sync: the one whose file has them, or else this one.
+disownRows {
+    UPDATE category SET changed_by = '' WHERE changed_at > 0;
+    UPDATE person SET changed_by = '' WHERE changed_at > 0;
+    UPDATE person_distinct SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan_person SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan_budget SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan_rate SET changed_by = '' WHERE changed_at > 0;
+    UPDATE settlement SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan_fund_entry SET changed_by = '' WHERE changed_at > 0;
+    UPDATE loan SET changed_by = '' WHERE changed_at > 0;
+    UPDATE split SET changed_by = '' WHERE changed_at > 0;
+    UPDATE split_share SET changed_by = '' WHERE changed_at > 0;
+    UPDATE repeat_rule SET changed_by = '' WHERE changed_at > 0;
+    UPDATE record SET changed_by = '' WHERE changed_at > 0;
+    UPDATE plan_item SET changed_by = '' WHERE changed_at > 0;
+    UPDATE duplicate_answer SET changed_by = '' WHERE changed_at > 0;
+    UPDATE setting SET changed_by = '' WHERE changed_at > 0;
+    UPDATE photo SET changed_by = '' WHERE changed_at > 0;
+    UPDATE sync_phone SET changed_by = '' WHERE changed_at > 0;
+    UPDATE sync_unknown SET changed_by = '' WHERE changed_at > 0;
+}
 
-setExpenseStamp:
-UPDATE finance_record SET updated_at = :stamp WHERE id = :id;
+wipeFiles:
+DELETE FROM sync_file;
 
-setDebtStamp:
-UPDATE debt_record SET updated_at = :stamp WHERE id = :id;
+wipeUnknown:
+DELETE FROM sync_unknown;
 
-setSharedCostStamp:
-UPDATE shared_cost SET updated_at = :stamp WHERE id = :id;
+-- What another phone is called, kept with the copy so that every phone can say where an entry was added.
+namePhone:
+INSERT INTO sync_phone(id, name) VALUES ((SELECT phone_id FROM sync_clock), :name)
+ON CONFLICT(id) DO UPDATE SET name = excluded.name, deleted_at = NULL;
 
-setSettlementStamp:
-UPDATE settlement SET updated_at = :stamp WHERE id = :id;
+-- This phone goes on under a new ID; entries that name the old one are still its own.
+takeOver:
+INSERT INTO sync_phone(id, taken_over_by) VALUES (:oldId, (SELECT phone_id FROM sync_clock))
+ON CONFLICT(id) DO UPDATE SET taken_over_by = excluded.taken_over_by;
 
-setAliasStamp:
-UPDATE person_alias SET updated_at = :stamp WHERE key_a = :keyA AND key_b = :keyB;
+takeOverEarlier:
+UPDATE sync_phone SET taken_over_by = (SELECT phone_id FROM sync_clock) WHERE taken_over_by = :oldId;
 
-selectChangeToken:
-SELECT
-    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM finance_record) +
-    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM debt_record) +
-    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM shared_cost) +
-    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM settlement) +
-    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM person_alias) +
-    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM friend) +
-    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM plan) +
-    (SELECT COUNT(*) FROM finance_record_tombstone) +
-    (SELECT COUNT(*) FROM people_tombstone) AS token;
+wipeOtherPhones:
+DELETE FROM sync_phone WHERE taken_over_by IS NULL OR taken_over_by <> (SELECT phone_id FROM sync_clock);
+
+-- The first Drive format (REQ-SYNC-1) brings its own change times.
+stampRecord:
+UPDATE record SET changed_at = :at, changed_by = '' WHERE id = :id;
+
+markRecordDeleted:
+UPDATE record SET deleted_at = :at, changed_at = :at, changed_by = '' WHERE id = :id;
+
+selectDeletedRecords:
+SELECT id, deleted_at FROM record WHERE deleted_at IS NOT NULL;
+
+stampLoan:
+UPDATE loan SET changed_at = :at, changed_by = '' WHERE id = :id;
+
+markLoanDeleted:
+UPDATE loan SET deleted_at = :at, changed_at = :at, changed_by = '' WHERE id = :id;
+
+selectDeletedLoans:
+SELECT id, deleted_at FROM loan WHERE deleted_at IS NOT NULL;
+
+stampSplit:
+UPDATE split SET changed_at = :at, changed_by = '' WHERE id = :id;
+
+markSplitDeleted:
+UPDATE split SET deleted_at = :at, changed_at = :at, changed_by = '' WHERE id = :id;
+
+selectDeletedSplits:
+SELECT id, deleted_at FROM split WHERE deleted_at IS NOT NULL;
+
+stampSettlement:
+UPDATE settlement SET changed_at = :at, changed_by = '' WHERE id = :id;
+
+markSettlementDeleted:
+UPDATE settlement SET deleted_at = :at, changed_at = :at, changed_by = '' WHERE id = :id;
+
+selectDeletedSettlements:
+SELECT id, deleted_at FROM settlement WHERE deleted_at IS NOT NULL;
+
+stampPerson:
+UPDATE person SET changed_at = :at, changed_by = '' WHERE id = :id;
+
+markPersonDeleted:
+UPDATE person SET deleted_at = :at, changed_at = :at, changed_by = '' WHERE id = :id;
+
+selectDeletedPersons:
+SELECT id, deleted_at FROM person WHERE deleted_at IS NOT NULL;
+
+stampPlan:
+UPDATE plan SET changed_at = :at, changed_by = '' WHERE id = :id;
+
+markPlanDeleted:
+UPDATE plan SET deleted_at = :at, changed_at = :at, changed_by = '' WHERE id = :id;
+
+selectDeletedPlans:
+SELECT id, deleted_at FROM plan WHERE deleted_at IS NOT NULL;
+
+stampShares:
+UPDATE split_share SET changed_at = :at, changed_by = '' WHERE split_id = :id;
+
+stampPlanItems:
+UPDATE plan_item SET changed_at = :at, changed_by = '' WHERE plan_id = :id;
+
+stampPlanPeople:
+UPDATE plan_person SET changed_at = :at, changed_by = '' WHERE plan_id = :id;
+
+stampPlanFund:
+UPDATE plan_fund_entry SET changed_at = :at, changed_by = '' WHERE plan_id = :id;
+
+stampPlanBudgets:
+UPDATE plan_budget SET changed_at = :at, changed_by = '' WHERE plan_id = :id;
+
+stampPlanRates:
+UPDATE plan_rate SET changed_at = :at, changed_by = '' WHERE plan_id = :id;
+
+raiseSeen:
+UPDATE sync_clock SET seen = max(seen, :at);
+
+setDriveToken:
+UPDATE sync_clock SET drive_token = ?;
+
+selectFiles:
+SELECT file_id, owner, segment, part, checksum, sent_through, is_damaged FROM sync_file ORDER BY owner, segment, part;
+
+upsertFile:
+INSERT INTO sync_file(file_id, owner, segment, part, checksum, sent_through, is_damaged)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(file_id) DO UPDATE SET
+    owner = excluded.owner,
+    segment = excluded.segment,
+    part = excluded.part,
+    checksum = excluded.checksum,
+    sent_through = excluded.sent_through,
+    is_damaged = excluded.is_damaged;
+
+forgetFile:
+DELETE FROM sync_file WHERE file_id = ?;
+
+markSegmentUnsent:
+UPDATE sync_file SET sent_through = 0 WHERE owner = :owner AND segment = :segment;
+
+keepUnknown:
+INSERT INTO sync_unknown(table_name, id, changed_at, changed_by, sync_month, body)
+VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT(table_name, id) DO UPDATE SET
+    changed_at = excluded.changed_at,
+    changed_by = excluded.changed_by,
+    sync_month = excluded.sync_month,
+    body = excluded.body
+WHERE excluded.changed_at > sync_unknown.changed_at
+    OR (excluded.changed_at = sync_unknown.changed_at AND excluded.changed_by > sync_unknown.changed_by);

@@ -63,6 +63,8 @@ private class FakeFriends : FriendRepository {
 
     override suspend fun photo(id: String) = Result.Success<ByteArray?>(null)
 
+    override fun observePhotoVersion(): Flow<Long> = flowOf(0L)
+
     override suspend fun linkAll() = Result.Success(0)
 
     override suspend fun ensure(name: String): Result<Friend> {

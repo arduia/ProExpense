@@ -25,6 +25,7 @@ import com.arduia.expense.R
 import com.arduia.expense.domain.HomeSection
 import com.arduia.expense.ui.design.EmptyStateContent
 import com.arduia.expense.ui.design.ProCard
+import com.arduia.expense.ui.design.ProLoadingBar
 import com.arduia.expense.ui.design.ProSwipeGroupState
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.rememberProSwipeGroupState
@@ -148,6 +149,7 @@ private fun HomeSectionPlaceholder(modifier: Modifier = Modifier) {
                 .clearAndSetSemantics { contentDescription = loading },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(dimens.space16)) {
+            ProLoadingBar()
             PlaceholderBar(BAR_ONE, dimens.space14)
             PlaceholderBar(BAR_TWO, dimens.space14)
             PlaceholderBar(BAR_THREE, dimens.space14)

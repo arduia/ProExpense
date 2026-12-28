@@ -41,8 +41,6 @@ class DefaultHistoryRepositoryTest {
 
         override fun observeAll(): Flow<List<FinanceRecord>> = flowOf(records)
 
-        override suspend fun verifyIntegrity(id: RecordId): Result<Boolean> = Result.Success(records.any { it.id == id })
-
         override suspend fun getRecordsPage(
             filter: RecordPageFilter,
             cursor: RecordPageCursor?,

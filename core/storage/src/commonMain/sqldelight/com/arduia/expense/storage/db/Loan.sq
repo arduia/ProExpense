@@ -1,0 +1,97 @@
+-- direction: loan direction code (OWED_TO_ME=0, I_OWE=1) — explicit codes, never Kotlin .ordinal
+-- recorded_at: 0 for loans from before it existed; they sort to the very back.
+-- record_as_transaction: when 1 the loan also has an expense or income with the same id.
+CREATE TABLE loan (
+    id TEXT NOT NULL PRIMARY KEY,
+    person_id TEXT NOT NULL REFERENCES person(id),
+    amount_cents INTEGER NOT NULL DEFAULT 0,
+    currency_code TEXT NOT NULL DEFAULT '',
+    direction INTEGER NOT NULL DEFAULT 0,
+    due_at INTEGER,
+    is_settled INTEGER NOT NULL DEFAULT 0,
+    record_as_transaction INTEGER NOT NULL DEFAULT 0,
+    recorded_at INTEGER NOT NULL DEFAULT 0,
+    note TEXT,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX loan_segment_idx ON loan(sync_month, changed_by);
+CREATE INDEX loan_recorded_at_idx ON loan(recorded_at DESC, id DESC);
+CREATE INDEX loan_person_id_idx ON loan(person_id);
+
+CREATE TRIGGER loan_stamp_insert AFTER INSERT ON loan
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE loan SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER loan_stamp_update AFTER UPDATE ON loan
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.person_id IS NOT old.person_id
+    OR new.amount_cents IS NOT old.amount_cents
+    OR new.currency_code IS NOT old.currency_code
+    OR new.direction IS NOT old.direction
+    OR new.due_at IS NOT old.due_at
+    OR new.is_settled IS NOT old.is_settled
+    OR new.record_as_transaction IS NOT old.record_as_transaction
+    OR new.recorded_at IS NOT old.recorded_at
+    OR new.note IS NOT old.note
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE loan SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock),
+        sync_month = CASE WHEN recorded_at > 0 THEN strftime('%Y-%m', recorded_at / 1000, 'unixepoch') END
+    WHERE id = new.id;
+END;
+
+CREATE VIEW loan_row AS
+SELECT
+    l.id, COALESCE(NULLIF(p.name, ''), '?') AS person_name, l.amount_cents, l.currency_code, l.direction, l.due_at,
+    l.is_settled, l.record_as_transaction, l.recorded_at, l.note, l.changed_at
+FROM loan l
+JOIN person p ON p.id = l.person_id
+WHERE l.deleted_at IS NULL AND l.changed_at > 0;
+
+upsertLoan:
+INSERT INTO loan(id, person_id, amount_cents, currency_code, direction, due_at, is_settled, record_as_transaction, recorded_at, note)
+VALUES (:id, :person_id, :amount_cents, :currency_code, :direction, :due_at, :is_settled, :record_as_transaction, :recorded_at, :note)
+ON CONFLICT(id) DO UPDATE SET
+    person_id = excluded.person_id,
+    amount_cents = excluded.amount_cents,
+    currency_code = excluded.currency_code,
+    direction = excluded.direction,
+    due_at = excluded.due_at,
+    is_settled = excluded.is_settled,
+    record_as_transaction = excluded.record_as_transaction,
+    recorded_at = excluded.recorded_at,
+    note = excluded.note,
+    deleted_at = NULL;
+
+deleteLoan:
+UPDATE loan SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), note = NULL, amount_cents = 0, due_at = NULL
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+selectAllLoans:
+SELECT * FROM loan_row ORDER BY person_name, id;
+
+selectLoanById:
+SELECT * FROM loan_row WHERE id = ?;
+
+-- Cleared on this phone only: the row stays as an empty target for the links that point at it.
+forgetLoans:
+UPDATE loan SET changed_at = -2, amount_cents = 0, due_at = NULL, note = NULL, extra = NULL, deleted_at = NULL;
+
+wipeLoans:
+DELETE FROM loan;

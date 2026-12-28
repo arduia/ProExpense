@@ -1,15 +1,22 @@
 package com.arduia.expense.storage.repository
 
+import com.arduia.expense.domain.Amount
+import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.FundEntry
 import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.ItemPriority
+import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanPerson
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
+import com.arduia.expense.domain.RecordId
+import com.arduia.expense.domain.RecordLink
+import com.arduia.expense.domain.RecordType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -46,7 +53,7 @@ class SqlDelightPlanRepositoriesTest {
     fun planRoundTripsAndClosedAtIsSetOnceOnTheClosingTransition() =
         runTest {
             val db = inMemoryDatabase()
-            val repo = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
+            val repo = SqlDelightPlanRepository(db, Dispatchers.Unconfined)
             repo.upsert(plan())
             val saved = planOf(repo)
             assertEquals(plan().copy(createdAtEpochMillis = saved!!.createdAtEpochMillis), saved)
@@ -68,7 +75,7 @@ class SqlDelightPlanRepositoriesTest {
     @Test
     fun aDescriptionIsSavedChangedAndCleared() =
         runTest {
-            val repo = SqlDelightPlanRepository(inMemoryDatabase().planQueries, Dispatchers.Unconfined)
+            val repo = SqlDelightPlanRepository(inMemoryDatabase(), Dispatchers.Unconfined)
             repo.upsert(plan().copy(description = "Villa Senja\nCode 5512"))
             assertEquals("Villa Senja\nCode 5512", planOf(repo)!!.description)
             repo.upsert(planOf(repo)!!.copy(description = "Villa Bulan"))
@@ -81,7 +88,7 @@ class SqlDelightPlanRepositoriesTest {
     fun nameIsUniqueCaseInsensitively() =
         runTest {
             val db = inMemoryDatabase()
-            val repo = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
+            val repo = SqlDelightPlanRepository(db, Dispatchers.Unconfined)
             repo.upsert(plan("a", "Bali"))
             val second = repo.upsert(plan("b", " bali "))
             assertTrue(second is com.arduia.expense.data.Result.Error)
@@ -91,9 +98,9 @@ class SqlDelightPlanRepositoriesTest {
     fun deletingAPlanRemovesItsRowsAndKeepsLinkedRecordsUnlinked() =
         runTest {
             val db = inMemoryDatabase()
-            val plans = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
-            val items = SqlDelightPlanItemRepository(db.planQueries, db.financeRecordQueries, Dispatchers.Unconfined)
-            val group = SqlDelightPlanGroupRepository(db.planQueries, Dispatchers.Unconfined)
+            val plans = SqlDelightPlanRepository(db, Dispatchers.Unconfined)
+            val items = SqlDelightPlanItemRepository(db, Dispatchers.Unconfined)
+            val group = SqlDelightPlanGroupRepository(db, Dispatchers.Unconfined)
             plans.upsert(plan(type = PlanType.GROUP))
             items.upsert(PlanItem("i1", PlanId("p1"), "Venue", ItemPriority.NICE_TO_HAVE, 5_000, true, "r1", 2))
             group.setPeople(PlanId("p1"), listOf(PlanPerson(PlanId("p1"), "me", true), PlanPerson(PlanId("p1"), "min")))
@@ -142,17 +149,13 @@ class PlanExportImportTest {
     fun groupedExportThenImportRestoresEveryPlanTable() =
         runTest {
             val db = inMemoryDatabase()
-            val plans = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
-            val items = SqlDelightPlanItemRepository(db.planQueries, db.financeRecordQueries, Dispatchers.Unconfined)
-            val group = SqlDelightPlanGroupRepository(db.planQueries, Dispatchers.Unconfined)
+            val plans = SqlDelightPlanRepository(db, Dispatchers.Unconfined)
+            val items = SqlDelightPlanItemRepository(db, Dispatchers.Unconfined)
+            val group = SqlDelightPlanGroupRepository(db, Dispatchers.Unconfined)
             val records =
-                SqlDelightFinanceRecordRepository(
-                    queries = db.financeRecordQueries,
-                    tombstoneQueries = db.financeRecordTombstoneQueries,
-                    dispatcher = Dispatchers.Unconfined,
-                )
-            val loans = SqlDelightLoanRepository(db.debtQueries, records, Dispatchers.Unconfined)
-            val shared = SqlDelightSharedCostRepository(db.sharedCostQueries, records, Dispatchers.Unconfined)
+                SqlDelightFinanceRecordRepository(db, Dispatchers.Unconfined)
+            val loans = SqlDelightLoanRepository(db, records, Dispatchers.Unconfined)
+            val shared = SqlDelightSharedCostRepository(db, records, Dispatchers.Unconfined)
             val io =
                 SqlDelightImportExportRepository(
                     records,
@@ -172,6 +175,19 @@ class PlanExportImportTest {
             )
             group.setPeople(PlanId("g"), listOf(PlanPerson(PlanId("g"), "me", true), PlanPerson(PlanId("g"), "min")))
             group.addFundEntry(FundEntry("f", PlanId("g"), "min", 5_000, null, 9))
+            val price = Money(Amount(100), CurrencyCode("USD"))
+            records.upsert(
+                FinanceRecord(
+                    RecordId("r9"),
+                    price,
+                    price,
+                    CategoryId("food"),
+                    RecordType.EXPENSE,
+                    null,
+                    10,
+                    RecordLink.ToPlan(PlanId("g")),
+                ),
+            )
             group.addFundPayment(FundPayment("r9", PlanId("g"), 10))
             plans.setTripCategoryPlans(PlanId("g"), mapOf("food" to 20_000))
 

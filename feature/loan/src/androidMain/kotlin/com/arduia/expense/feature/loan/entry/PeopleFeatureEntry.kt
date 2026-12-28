@@ -30,6 +30,7 @@ import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonBalance
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.feature.loan.AnswerSamePersonUseCase
 import com.arduia.expense.feature.loan.FriendFilter
 import com.arduia.expense.feature.loan.FriendFilterChoice
@@ -182,12 +183,15 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val startedOnDetail = remember { initialPersonKey != null }
 
         val data = dataOrNull
+        // While a rename is stored the old name can be gone before Edit closes; the page then follows the new one.
+        var savingKey by remember { mutableStateOf<String?>(null) }
+        val shownKey = savingKey?.takeIf { data?.knows(selected) == false && data.knows(it) } ?: selected
         val detailBalance =
             data?.let { d ->
-                selected?.let { d.ledger.mainBalance(it, selectedCurrency) }
+                shownKey?.let { d.ledger.mainBalance(it, selectedCurrency) }
             }
-        val selectedFriend = selected?.let { data?.friend(it) }
-        val unsavedFriend = selected?.let { data?.unsavedFriend(it) }
+        val selectedFriend = shownKey?.let { data?.friend(it) }
+        val unsavedFriend = shownKey?.let { data?.unsavedFriend(it) }
         val editable = selectedFriend ?: unsavedFriend
         // A person who disappears (their last item removed and no saved friend) leaves the detail rather than showing a blank one.
         LaunchedEffect(data, selected, editing) {
@@ -217,7 +221,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                         emptyList(),
                     )
                 }
-        val personPlans = selected?.let { plansOf(it) }.orEmpty()
+        val personPlans = shownKey?.let { plansOf(it) }.orEmpty()
         if (sheetBalance != null) {
             val symbol = symbolFor(sheetBalance.currency.code, homeCurrencySymbol, homeCurrencyCode)
             val others = data?.ledger?.otherSettled(sheetBalance.personKey, sheetBalance.currency).orEmpty()
@@ -371,6 +375,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                         onPicture = { editPictureOpen = true },
                         onSave = {
                             scope.launch {
+                                savingKey = PersonKey.of(editUi.name)
                                 val out = editController.save()
                                 if (out is FriendFormOutcome.Saved) {
                                     val key = out.friend.key
@@ -381,6 +386,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                                     selected = key
                                     editing = false
                                 }
+                                savingKey = null
                             }
                         },
                         onDelete = { deleteAsk = true },

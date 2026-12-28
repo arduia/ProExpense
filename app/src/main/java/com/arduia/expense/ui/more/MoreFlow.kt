@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -29,7 +30,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.arduia.expense.R
 import com.arduia.expense.data.BudgetRepository
-import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.data.LocaleRepository
@@ -53,8 +53,7 @@ import com.arduia.expense.feature.notifications.NotificationsController
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.feature.onboarding.ui.rememberGoogleProfileUi
 import com.arduia.expense.feature.sync.GoogleDriveController
-import com.arduia.expense.feature.sync.GoogleDriveUiState
-import com.arduia.expense.feature.sync.ui.googleDriveRowValue
+import com.arduia.expense.feature.sync.ui.cloudSyncRow
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
@@ -70,6 +69,7 @@ import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.expenseCategoryLabel
+import com.arduia.expense.ui.preview.CLOUD_SYNC_ROW_ID
 import com.arduia.expense.ui.preview.MONTH_START_ROW_ID
 import com.arduia.expense.ui.preview.MoreSettingKind
 import com.arduia.expense.ui.preview.MoreSettingRowUi
@@ -88,7 +88,7 @@ import com.arduia.expense.shared.R as SharedR
 
 private const val REMINDERS_BLOCKED_ROW_ID = "remindersBlocked"
 
-private enum class MoreStep {
+internal enum class MoreStep {
     Hub,
     Profile,
     Currency,
@@ -96,7 +96,6 @@ private enum class MoreStep {
     Import,
     Clear,
     Sync,
-    DataSecurity,
     Categories,
     Budget,
     Tax,
@@ -104,6 +103,13 @@ private enum class MoreStep {
     Theme,
     Language,
 }
+
+/** By name, so a step saved by a version that had other screens opens the hub. */
+internal val MoreStepSaver =
+    Saver<MoreStep, String>(
+        save = { it.name },
+        restore = { name -> MoreStep.entries.firstOrNull { it.name == name } ?: MoreStep.Hub },
+    )
 
 @Composable
 fun MoreFlow(
@@ -132,6 +138,7 @@ fun MoreFlow(
     calendarStart: CalendarStartEditor = rememberCalendarStartEditor(),
     // Empty until the categories are read.
     taxCategories: TaxCategories = TaxCategories(),
+    onEnterDrivePin: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -152,8 +159,6 @@ fun MoreFlow(
     val taxRepository: TaxSettingsRepository = koinInject()
     val driveController: GoogleDriveController = koinInject()
     val drive by driveController.state.collectAsState()
-    val connectivity: ConnectivityModeRepository = koinInject()
-    val offline by connectivity.offline.collectAsState()
     val googleProfile: GoogleProfile = koinInject()
     val google = rememberGoogleProfileUi(googleProfile)
     val notificationsController: NotificationsController = koinInject()
@@ -163,7 +168,7 @@ fun MoreFlow(
     val themeSystemLabel = stringResource(R.string.theme_system)
 
     // Saveable: the More tab leaves composition while a pushed screen covers it (TD-UI-2 D2).
-    var step by rememberSaveable { mutableStateOf(MoreStep.Hub) }
+    var step by rememberSaveable(stateSaver = MoreStepSaver) { mutableStateOf(MoreStep.Hub) }
     val profile by profileEditor.state.collectAsState()
     // The editor alone says whether Your profile is open: it outlives the PIN lock, this step does not.
     // Google Drive lies over where it was opened from, so back finds the unsaved edits (REQ-SYNC-2 R9).
@@ -187,13 +192,15 @@ fun MoreFlow(
     var showPinManageSheet by remember { mutableStateOf(false) }
     var showDisablePinConfirm by remember { mutableStateOf(false) }
     var showDisablePinVerify by remember { mutableStateOf(false) }
+    // What the app PIN was asked for, outside the PIN settings.
+    var afterAppPin by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showPinChangeFlow by remember { mutableStateOf(false) }
     var budget by remember { mutableStateOf<BudgetOnScreen>(BudgetOnScreen.Reading) }
     var appVersion by remember { mutableStateOf("1.0.0") }
     var homeCurrencyCode by remember { mutableStateOf(CurrencyCode("USD")) }
     val monthlyBudgetLabel =
         (budget as? BudgetOnScreen.Known)?.money?.let {
-            AmountInput.formatMoney(it.amount.valueInCents, currencySymbol(homeCurrencyCode.code))
+            AmountInput.formatMoney(it.amount.valueInCents, currencySymbol(it.currency.code))
         } ?: "Off"
     var taxSettings by remember { mutableStateOf<TaxSettings?>(null) }
     LaunchedEffect(taxRepository) { taxRepository.observe().collect { taxSettings = it } }
@@ -210,14 +217,7 @@ fun MoreFlow(
     fun showNote(textRes: Int) {
         toast = ProToastData(ProToastKind.Note, context.getString(textRes))
     }
-    val dataSecurity = DataSecurityUiState(offline = offline, drive = drive.asDestination())
-    val dataSecurityOfflineFormat = stringResource(R.string.more_data_security_value_offline)
-    val dataSecurityRowLabel = stringResource(R.string.more_data_security_row)
-    val dataSecurityModeLabel = dataSecurity.mode?.let { dataSecurityModeLabel(it) }
-    val dataSecurityRowValue =
-        dataSecurityModeLabel?.let { if (offline) dataSecurityOfflineFormat.format(it) else it }
-    val syncRowValue = googleDriveRowValue(drive)
-    val hasGoogleDrive = drive != GoogleDriveUiState.Unavailable
+    val cloudRow = cloudSyncRow(drive)
     // Mirrors the stored choice synchronously: setEnabled persists in a coroutine that can land after ON_RESUME.
     var notificationsStored by remember { mutableStateOf(notificationsController.isEnabled()) }
 
@@ -294,6 +294,17 @@ fun MoreFlow(
             is Result.Error -> Unit
         }
     }
+    // They can also change on another phone (REQ-SYNC-3 R41).
+    LaunchedEffect(Unit) { budgetRepository.observeMonthlyBudget().collect { budget = BudgetOnScreen.Known(it) } }
+    LaunchedEffect(Unit) {
+        currencyRepository.observeHomeCurrency().collect {
+            selectedCurrency = it.code
+            homeCurrencyCode = it
+        }
+    }
+    LaunchedEffect(Unit) {
+        defaultCategoryRepository.observeDefaultCategoryId().collect { id -> id?.let { defaultCategoryId = it } }
+    }
     LaunchedEffect(Unit) {
         // Load display name
         when (val result = profileRepository.getDisplayName()) {
@@ -321,11 +332,6 @@ fun MoreFlow(
         // Load per-session unlock setting
         when (val result = pinAuthRepository.isStayUnlockedInBackgroundEnabled()) {
             is Result.Success -> stayUnlockedInBackground = result.data
-            is Result.Error -> Unit
-        }
-        // Load default category
-        when (val result = defaultCategoryRepository.getDefaultCategoryId()) {
-            is Result.Success -> result.data?.let { defaultCategoryId = it }
             is Result.Error -> Unit
         }
         // Load theme
@@ -372,10 +378,7 @@ fun MoreFlow(
             defaultCategoryId,
             themeMode,
             languageTag,
-            syncRowValue,
-            hasGoogleDrive,
-            dataSecurityRowValue,
-            dataSecurityRowLabel,
+            cloudRow,
             notificationsOn,
             remindersOn,
             themeLightLabel,
@@ -407,9 +410,12 @@ fun MoreFlow(
                                             ),
                                     )
                                 "language" -> setting.copy(value = AppLanguage.fromTag(languageTag).displayName)
-                                "sync" -> setting.copy(value = syncRowValue)
-                                "dataSecurity" ->
-                                    setting.copy(label = dataSecurityRowLabel, value = dataSecurityRowValue)
+                                CLOUD_SYNC_ROW_ID ->
+                                    setting.copy(
+                                        label = cloudRow?.label ?: setting.label,
+                                        value = cloudRow?.value,
+                                        cloud = cloudRow,
+                                    )
                                 "notifications" -> setting.copy(toggleOn = notificationsOn)
                                 "reminders" -> setting.copy(toggleOn = remindersOn)
                                 "version" -> setting.copy(value = appVersion)
@@ -430,8 +436,8 @@ fun MoreFlow(
                                         kind = MoreSettingKind.Nav,
                                     ),
                                 )
-                            } else if (setting.id == "sync") {
-                                listOfNotNull(setting.takeIf { hasGoogleDrive })
+                            } else if (setting.id == CLOUD_SYNC_ROW_ID) {
+                                listOfNotNull(setting.takeIf { cloudRow != null })
                             } else if (setting.id == "pin" && pinEnabled) {
                                 listOf(
                                     setting,
@@ -517,8 +523,7 @@ fun MoreFlow(
                 MoreStep.Hub ->
                     MoreHubScreen(
                         state = hubState,
-                        dataSecurity = dataSecurity,
-                        onDataSecurityClick = { step = MoreStep.DataSecurity },
+                        onEnterDrivePin = onEnterDrivePin,
                         profilePicture = profile.savedPicture,
                         onProfileClick = { profileEditor.open(displayName) },
                         scrollState = hubScroll,
@@ -537,7 +542,7 @@ fun MoreFlow(
                                 "export" -> step = MoreStep.Export
                                 "import" -> step = MoreStep.Import
                                 "clear" -> step = MoreStep.Clear
-                                "sync" -> isDriveOpen = true
+                                CLOUD_SYNC_ROW_ID -> isDriveOpen = true
                                 "pin" -> if (pinEnabled) showPinManageSheet = true else onPinClick()
                                 "budget" -> step = MoreStep.Budget
                                 WEEK_START_ROW_ID -> calendarStart.openWeek()
@@ -545,7 +550,6 @@ fun MoreFlow(
                                 "tax" -> step = MoreStep.Tax
                                 "category" -> step = MoreStep.DefaultCategory
                                 "theme" -> step = MoreStep.Theme
-                                "dataSecurity" -> step = MoreStep.DataSecurity
                                 "language" -> step = MoreStep.Language
                                 REMINDERS_BLOCKED_ROW_ID -> {
                                     if (!NotificationPermission.openSystemSettings(context)) {
@@ -561,6 +565,8 @@ fun MoreFlow(
                                     if (on) pinAuthRepository.enrollBiometric() else pinAuthRepository.clearBiometric()
                                     biometricEnrolled = on
                                 }
+                            } else if (id == CLOUD_SYNC_ROW_ID) {
+                                driveController.setOffline(!on)
                             } else if (id == "notifications") {
                                 val action =
                                     NotificationToggle.onToggle(
@@ -643,12 +649,7 @@ fun MoreFlow(
                 MoreStep.Sync ->
                     features.sync.GoogleDrive(
                         onBack = { isDriveOpen = false },
-                    )
-                MoreStep.DataSecurity ->
-                    MoreDataSecurityScreen(
-                        state = dataSecurity,
-                        onOfflineChange = connectivity::setOffline,
-                        onBack = { step = MoreStep.Hub },
+                        confirm = { then -> if (pinEnabled) afterAppPin = then else then() },
                     )
                 MoreStep.Categories ->
                     features.categories.CategoryListFlow(
@@ -781,6 +782,19 @@ fun MoreFlow(
             )
         }
 
+        afterAppPin?.let { then ->
+            features.auth.PinVerifyFlow(
+                headingRes = AuthR.string.pin_disable_verify_heading,
+                helperRes = AuthR.string.pin_drive_verify_helper,
+                onVerified = {
+                    afterAppPin = null
+                    then()
+                },
+                onCancel = { afterAppPin = null },
+                modifier = Modifier,
+            )
+        }
+
         if (showPinChangeFlow) {
             features.auth.PinChangeFlow(
                 onDone = {
@@ -811,16 +825,6 @@ private fun taxRowValue(
         else -> "$percent%"
     }
 }
-
-/** "Drive Cloud" means that records are kept there; a profile copy alone is not (REQ-SYNC-2 R13). */
-internal fun GoogleDriveUiState.asDestination(): DriveDestinationUi =
-    when (this) {
-        GoogleDriveUiState.Unavailable -> DriveDestinationUi.Unavailable
-        GoogleDriveUiState.Loading -> DriveDestinationUi.Loading
-        is GoogleDriveUiState.SignedOut -> DriveDestinationUi.NotConnected
-        is GoogleDriveUiState.SignedIn ->
-            if (hasRecordSettings) DriveDestinationUi.Connected(email) else DriveDestinationUi.NotConnected
-    }
 
 /** Change vs. disable choice for an already-enabled PIN (US-AUTH-7). */
 @Composable

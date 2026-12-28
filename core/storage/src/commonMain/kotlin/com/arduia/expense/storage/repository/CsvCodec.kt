@@ -70,3 +70,30 @@ internal fun parseCsvLine(line: String): List<String> {
     fields.add(current.toString().trim())
     return fields
 }
+
+internal class ParsedRows<T>(
+    val items: List<T>,
+    val skipped: Int,
+)
+
+/** A table with every field quoted; null is an empty field. */
+internal fun csvOf(
+    columns: List<String>,
+    rows: List<List<Any?>>,
+): String =
+    (
+        listOf(columns.joinToString(",")) +
+            rows.map { row -> row.joinToString(",") { "\"${escapeCsvQuotes(it?.toString().orEmpty())}\"" } }
+    ).joinToString("\n")
+
+/** By name, so a file with more or fewer columns still opens. A row that cannot be built is counted. */
+internal fun <T : Any> parseRows(
+    content: String,
+    build: (Map<String, String>) -> T,
+): ParsedRows<T> {
+    val lines = splitCsvRecords(content).filter { it.isNotBlank() }
+    if (lines.isEmpty()) return ParsedRows(emptyList(), 0)
+    val columns = parseCsvLine(lines.first())
+    val rows = lines.drop(1).map { line -> runCatching { build(columns.zip(parseCsvLine(line)).toMap()) }.getOrNull() }
+    return ParsedRows(rows.filterNotNull(), rows.count { it == null })
+}

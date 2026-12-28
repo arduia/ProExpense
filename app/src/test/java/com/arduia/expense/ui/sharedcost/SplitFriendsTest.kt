@@ -337,11 +337,12 @@ class SplitFriendsTest {
         assertEquals("Mia", savedNames[2])
     }
 
-    // PC30 and P21: nobody to offer, or the user's own row, opens the keyboard at once.
+    // REQ-SYNC-3 R30: the user is one person on all phones, so the own row has an amount but no name to type.
     @Test
-    fun editPerson_you_startsTypingWithoutFriends() {
+    fun editPerson_you_hasNoNameToType() {
         open()
         rule.onNodeWithContentDescription("Edit You").performScrollTo().performClick()
-        rule.onAllNodes(isFocused() and hasSetTextAction()).assertCountEquals(1)
+        rule.onAllNodes(hasSetTextAction() and hasText("You")).assertCountEquals(0)
+        rule.onAllNodes(hasTestTag("friend-picture") and hasText("Zed")).assertCountEquals(1)
     }
 }

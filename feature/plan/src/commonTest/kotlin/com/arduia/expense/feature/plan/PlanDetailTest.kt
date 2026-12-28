@@ -40,8 +40,6 @@ internal class SlowRecords : FinanceRecordRepository {
 
     override suspend fun delete(id: RecordId): Result<Unit> = Result.Success(Unit)
 
-    override suspend fun verifyIntegrity(id: RecordId): Result<Boolean> = Result.Success(true)
-
     override suspend fun getRecordsPage(
         filter: RecordPageFilter,
         cursor: RecordPageCursor?,
