@@ -334,6 +334,9 @@
     <ID>FunctionNaming:ProCheckbox.kt$@Composable fun ProCheckbox( checked: Boolean, onCheckedChange: ((Boolean) -&gt; Unit)?, contentDescription: String?, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ProCheckbox.kt$@Preview(name = "Check mark — on, part, off, nothing to tick", widthDp = 160, showBackground = true) @Composable private fun ProCheckMarkPreview()</ID>
     <ID>FunctionNaming:ProCheckbox.kt$@Preview(name = "Checkbox — checked and not", widthDp = 160, showBackground = true) @Composable private fun ProCheckboxPreview()</ID>
+    <ID>FunctionNaming:ProCloudStatusIcon.kt$@Composable fun ProCloudStatusIcon( sign: ProCloudSign, modifier: Modifier = Modifier, size: Dp = ProExpenseTheme.dimensions.cloudSign, )</ID>
+    <ID>FunctionNaming:ProCloudStatusIcon.kt$@Composable internal fun CloudSignsSample()</ID>
+    <ID>FunctionNaming:ProCloudStatusIcon.kt$@Preview(name = "Cloud signs", showBackground = true) @Composable private fun ProCloudStatusIconPreview()</ID>
     <ID>FunctionNaming:ProFoldCard.kt$@Composable fun ProFoldArrow( open: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ProFoldCard.kt$@Composable fun ProFoldCard( title: String, summary: String, open: Boolean, onToggle: (() -&gt; Unit)?, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ProFoldCard.kt$@Composable fun ProFoldCardSample(modifier: Modifier = Modifier)</ID>
@@ -1009,6 +1012,7 @@
     <ID>MatchingDeclarationName:OnboardingIllustrations.kt$OnboardingIllustration</ID>
     <ID>MatchingDeclarationName:PinKeypad.kt$PinKeypadState</ID>
     <ID>MatchingDeclarationName:PinScreen.kt$ProPinEntry</ID>
+    <ID>MatchingDeclarationName:ProCloudStatusIcon.kt$ProCloudSign</ID>
     <ID>MatchingDeclarationName:Shape.kt$ProShapes</ID>
     <ID>MatchingDeclarationName:TaxChip.kt$ProTaxChipState</ID>
     <ID>MaxLineLength:AvatarIllustration.kt$private val Shirts = longArrayOf(0xFF0277BD, 0xFF2E7D32, 0xFFC2185B, 0xFF6A1B9A, 0xFFEF6C00, 0xFF00838F, 0xFF5D4037, 0xFF3949AB)</ID>
@@ -1136,6 +1140,7 @@
     <ID>UnusedPrivateMember:ProCalendarTiles.kt$@Preview(name = "Calendar days, months and legend", widthDp = 360, showBackground = true) @Composable private fun ProCalendarTilesPreview()</ID>
     <ID>UnusedPrivateMember:ProCheckbox.kt$@Preview(name = "Check mark — on, part, off, nothing to tick", widthDp = 160, showBackground = true) @Composable private fun ProCheckMarkPreview()</ID>
     <ID>UnusedPrivateMember:ProCheckbox.kt$@Preview(name = "Checkbox — checked and not", widthDp = 160, showBackground = true) @Composable private fun ProCheckboxPreview()</ID>
+    <ID>UnusedPrivateMember:ProCloudStatusIcon.kt$@Preview(name = "Cloud signs", showBackground = true) @Composable private fun ProCloudStatusIconPreview()</ID>
     <ID>UnusedPrivateMember:ProFoldCard.kt$@Preview(name = "Fold card — open, folded, always open", widthDp = 360, showBackground = true) @Composable private fun ProFoldCardPreview()</ID>
     <ID>UnusedPrivateMember:ProLoadingBar.kt$@Preview(name = "Loading bar", widthDp = 360, showBackground = true) @Composable private fun ProLoadingBarPreview()</ID>
     <ID>UnusedPrivateMember:ProLoadingMessage.kt$@Preview(name = "Loading message", widthDp = 360, showBackground = true) @Composable private fun ProLoadingMessagePreview()</ID>

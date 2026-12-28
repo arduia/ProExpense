@@ -61,7 +61,7 @@ val previewMoreHub =
             listOf(
                 MoreSettingRowUi("currency", ProIconGlyph.Budget, "Currency", value = "USD", kind = MoreSettingKind.Nav),
                 MoreSettingRowUi("budget", ProIconGlyph.Note, "Monthly budget", value = "Off", kind = MoreSettingKind.Nav),
-                MoreSettingRowUi(CLOUD_SYNC_ROW_ID, ProIconGlyph.CloudDrive, "Cloud sync", value = "Not connected"),
+                MoreSettingRowUi(CLOUD_SYNC_ROW_ID, ProIconGlyph.Cloud, "Cloud sync", value = "Not connected"),
                 MoreSettingRowUi(WEEK_START_ROW_ID, ProIconGlyph.Calendar, "Week starts on", value = "Monday"),
                 MoreSettingRowUi(MONTH_START_ROW_ID, ProIconGlyph.Calendar, "Month starts on", value = "Day 1"),
                 MoreSettingRowUi("pin", ProIconGlyph.Eye, "PIN authentication", value = "Off", kind = MoreSettingKind.Nav),

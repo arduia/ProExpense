@@ -35,7 +35,7 @@ enum class ProIconGlyph(
     Calendar(R.drawable.ic_calendar),
     Clock(R.drawable.ic_clock),
     Note(R.drawable.ic_note),
-    CloudDrive(R.drawable.ic_cloud_drive),
+    Cloud(R.drawable.ic_cloud),
     Edit(R.drawable.ic_edit),
     Archive(R.drawable.ic_archive),
     Trash(R.drawable.ic_trash),

@@ -129,6 +129,9 @@ internal fun monthName(
     return SimpleDateFormat(pattern, locale).format(date)
 }
 
+@Composable
+internal fun lastSyncedText(lastSync: LastSync?): String? = lastSync?.let { timeText(R.string.drive_last_synced, it) }
+
 /** What came of the last sync, or when it was if something else is said above it. */
 @Composable
 internal fun recordsDetailText(

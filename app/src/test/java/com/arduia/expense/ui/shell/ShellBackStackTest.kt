@@ -118,6 +118,7 @@ class ShellBackStackTest {
                 ShellRoute.QuickLog,
                 ShellRoute.EditRecord("rec-1"),
                 ShellRoute.Categories,
+                ShellRoute.CloudSync,
                 ShellRoute.SharedCosts,
                 ShellRoute.Loan,
                 ShellRoute.PinSetup,

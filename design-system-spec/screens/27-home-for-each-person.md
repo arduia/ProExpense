@@ -140,3 +140,7 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
   - When offline → it stays. When Online mode is off or Google's permission is missing → hidden.
   - From 130% text → **Enter PIN** stands under the message.
   - It says nothing about amounts, names or the hint, and is covered by the PIN lock.
+
+### Cloud sign on the main card (REQ-SYNC-4)
+
+The small cloud in the top right corner, its states, tap and hold are in [36 · Cloud sync status](36-cloud-sync-status.md). The images here show Home without Google services, where there is no cloud.

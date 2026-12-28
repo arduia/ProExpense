@@ -69,6 +69,11 @@ class SyncEngine(
     private val mutablePhase = MutableStateFlow<SyncPhase>(SyncPhase.Idle)
     val phase: StateFlow<SyncPhase> = mutablePhase.asStateFlow()
 
+    private val mutableEnded = MutableStateFlow(0)
+
+    /** Syncs that have ended since the app started; counted before [phase] is idle again. */
+    val ended: StateFlow<Int> = mutableEnded.asStateFlow()
+
     private val running = MutableStateFlow<Deferred<SyncOutcome>?>(null)
 
     suspend fun sync(): SyncOutcome {
@@ -80,6 +85,7 @@ class SyncEngine(
             stoppable().also(::record)
         } finally {
             running.value = null
+            mutableEnded.value++
             mutablePhase.value = SyncPhase.Idle
             lock.unlock()
         }

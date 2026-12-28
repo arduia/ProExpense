@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
+import com.arduia.expense.feature.sync.CloudStatus
 import com.arduia.expense.ui.design.HeroGreeting
 import com.arduia.expense.ui.design.NoticeBanner
 import com.arduia.expense.ui.design.ProAlertBanner
@@ -91,9 +92,20 @@ internal fun HomeTop(
             )
         }
         val model = state.model
-        HomeMainCard(model.card, model.labels, model.selectedLabel, actions.card)
+        HomeMainCard(
+            card = model.card,
+            labels = model.labels,
+            selectedLabel = model.selectedLabel,
+            actions = actions.card,
+            cloud = homeCloud(state.cloud, actions.page),
+        )
     }
 }
+
+private fun homeCloud(
+    status: CloudStatus,
+    actions: HomePageActions,
+) = HomeCloud(status, onTap = { actions.onCloudTap(status) }, onHold = actions::onOpenCloudSync)
 
 @Composable
 private fun HomeHeader(

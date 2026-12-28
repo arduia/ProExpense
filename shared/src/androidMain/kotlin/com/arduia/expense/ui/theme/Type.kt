@@ -148,6 +148,8 @@ data class ProTypography(
     val pickerDaySelected: TextStyle,
     /** Supporting text under a row title — between [body] and [caption] (Notifications rows). */
     val bodyCompact: TextStyle,
+    /** A sentence under the title of a card. */
+    val cardNote: TextStyle,
     val caption: TextStyle,
     val captionMedium: TextStyle,
     /** The line in a row that says how it goes, e.g. "Synced today". */
@@ -386,6 +388,13 @@ val ProDefaultTypography =
                 fontFamily = ManropeFamily,
                 fontSize = 12.5.sp,
                 lineHeight = proLineHeight(12.5f, 1.4f),
+                fontWeight = FontWeight.Normal,
+            ),
+        cardNote =
+            TextStyle(
+                fontFamily = ManropeFamily,
+                fontSize = 13.sp,
+                lineHeight = proLineHeight(13f, 1.4f),
                 fontWeight = FontWeight.Normal,
             ),
         caption =

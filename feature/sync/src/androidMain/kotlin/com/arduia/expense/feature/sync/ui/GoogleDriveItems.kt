@@ -21,12 +21,14 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.feature.sync.CloudStatus
 import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.LastSync
 import com.arduia.expense.feature.sync.LockInfo
 import com.arduia.expense.feature.sync.R
+import com.arduia.expense.feature.sync.settledCloudStatus
 import com.arduia.expense.ui.design.ProActionItem
 import com.arduia.expense.ui.design.ProBar
 import com.arduia.expense.ui.design.ProCard
@@ -38,6 +40,12 @@ import com.arduia.expense.ui.design.ProSwitchItem
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
+/** The records as Drive has them, and whether that is everything on this phone. */
+internal data class SignedInRecords(
+    val drive: GoogleDriveUiState.SignedIn,
+    val cloud: CloudStatus,
+)
+
 /** Profile and Records, each with its own switch; the same card before and after signing in (REQ-SYNC-2 R3). */
 @Composable
 internal fun DriveItemsCard(
@@ -48,7 +56,7 @@ internal fun DriveItemsCard(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     /** How the records go; null before there is an account. */
-    signedIn: GoogleDriveUiState.SignedIn? = null,
+    signedIn: SignedInRecords? = null,
     onPin: () -> Unit = {},
 ) {
     ProDriveChoiceCard(
@@ -60,13 +68,14 @@ internal fun DriveItemsCard(
         enabled = enabled,
         profileState = { StateLine(profile.line, profileLineText(profile.line), detail = null) },
         recordsState = { signedIn?.let { RecordsState(it) } },
-        below = signedIn?.lockRow?.let { row -> { ProtectedRow(row, onPin) } },
+        below = signedIn?.drive?.lockRow?.let { row -> { ProtectedRow(row, onPin) } },
     )
 }
 
 /** While the copy is on its way or being moved, one bar says so and nothing else turns (REQ-SYNC-3 R8). */
 @Composable
-private fun RecordsState(state: GoogleDriveUiState.SignedIn) {
+private fun RecordsState(records: SignedInRecords) {
+    val state = records.drive
     val restore = state.restore
     val percent = state.updatePercent
     val colors = ProExpenseTheme.colors
@@ -81,6 +90,11 @@ private fun RecordsState(state: GoogleDriveUiState.SignedIn) {
                 fraction = restore.ready.size / restore.total.coerceAtLeast(1).toFloat(),
                 detail = stringResource(R.string.drive_restore_older, restore.ready.size, restore.total),
             )
+        // "Synced" would not be true for what was changed since (REQ-SYNC-4 R17).
+        state.records.line == DriveLine.DONE && !state.hasDamage && records.cloud != CloudStatus.Synced ->
+            lastSyncedText(state.lastSync)?.let {
+                Text(it, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
+            }
         else -> {
             val line = if (state.hasDamage) DriveLine.UNREADABLE else state.records.line
             StateLine(line, text, recordsDetailText(state.records, state.lastSync, state.hasDamage))
@@ -252,7 +266,8 @@ private fun DriveItemsPreview() {
                 val lastSync = LastSync(System.currentTimeMillis(), sent = 1, received = 2, isFirst = false)
                 val lock = LockInfo(hasPin = it == DriveLine.DONE, hint = null)
                 val signedIn = GoogleDriveUiState.SignedIn("", item, item, lastSync = lastSync, lock = lock)
-                DriveItemsCard(item, item, {}, {}, signedIn = signedIn)
+                val records = SignedInRecords(signedIn, settledCloudStatus(signedIn))
+                DriveItemsCard(item, item, {}, {}, signedIn = records)
             }
             RecordSettingsCard(autoEnabled = true, wifiOnly = true, onAuto = {}, onWifiOnly = {})
         }

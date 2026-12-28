@@ -53,6 +53,9 @@ sealed class ShellRoute(
 
     data object QuickAccess : ShellRoute("quick-access")
 
+    /** Opened by holding the cloud on Home; in More it is a page of that tab (REQ-SYNC-4 R13). */
+    data object CloudSync : ShellRoute("cloud-sync")
+
     companion object {
         private const val EDIT_PREFIX = "edit:"
         private const val PLAN_PREFIX = "plan:"
@@ -81,6 +84,7 @@ sealed class ShellRoute(
                 Notifications,
                 CustomizeHome,
                 QuickAccess,
+                CloudSync,
             )
         }
 
