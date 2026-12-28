@@ -1,7 +1,7 @@
 # TD-SYNC-4 — Normalized schema and segmented Drive format
 
 > **Service:** `core:storage`, `feature:sync` · **Requirements:** [REQ-SYNC-3](../../product_requirements/sync/REQ-SYNC-3.md) · **Screens:** 01, 02P, 13, 15, Drive PIN, Same expense?
-> **Status:** ✅ Implemented
+> **Status:** ✅ Implemented; "Reminders on Home and More" 📝 Proposed
 
 ## Scope
 
@@ -308,6 +308,45 @@ Each step can be repeated. An old phone that had already started may upload read
 
 **How the model rules them out:** `loading` is its own value and never an empty list; "Drive PIN needed" comes from the key file, not from a missing key alone; a change of PIN state is shown only after Drive has stored the key file; `shellGate` stays on `Splash` until `StorageState.Ready`.
 
+## Reminders on Home and More
+
+R36 and R37. Not built yet.
+
+| Part | Solution | Where |
+|---|---|---|
+| Remember that the PIN is needed | `SyncStatus.pinNeeded`, stored as `sync_pin_needed` beside the last failure. Set by a run that ends with `PIN_NEEDED`; other failures leave it; cleared by a finished sync, `reset()` and the new `pinEntered()`. A phone that already stored `PIN_NEEDED` counts as set | `core:data`, `core:storage` |
+| One answer for all screens | `GoogleDriveUiState.SignedIn.pinNeeded`: records on and stored on, and the flag set. The last failure keeps deciding the message on the Google Drive screen | `feature:sync` |
+| Clear at once | `DrivePinController.onOpen` and deleting the copy call `pinEntered()` before the sync starts | `feature:sync` |
+| PIN entry over Home and More | `WithDrivePin` around the tabs, below the PIN lock. It shows the page only when it opened it, so the host inside Google Drive never shows it twice. Who opened it is kept above the lock | `feature:sync`, `ExpenseApp` |
+| Closed card | A value in `HomeHost`, in memory only; cleared when the app goes to the background, not when the phone is turned | `app` |
+| Card | `ProAlertBanner` with a `Reminder` tone and an optional close button; the tones used today do not change | `shared` |
+| Row | `MoreSettingRowUi` gains an action; `MoreHubScreen` draws `sync` first in its own `MoreGroupCard` | `app` |
+
+| Screen | State | Condition |
+|---|---|---|
+| Home | No card | Not read yet, no account, records off, PIN not needed |
+| Home | Card | `pinNeeded` and not closed |
+| Home | Closed | `pinNeeded` and closed since the app was opened |
+| More | Row without reminder | Everything except the two below |
+| More | PIN reminder | `pinNeeded` |
+| More | Permission reminder | `accessNeeded` for the records, Google is not being asked, `pinNeeded` not set |
+
+| Before | Trigger | Allowed while settling | After | Forbidden in between |
+|---|---|---|---|---|
+| App start | State is read | No card, row without reminder | Card and reminder, or neither | Card for someone who does not need it |
+| Card | Right PIN | PIN page | Home without the card | Card once more, also when the sync after it fails |
+| Card | Phone offline, or a sync starts or fails | Card | Card | No card |
+| Card | Close, then another tab and back | Closed | Closed | Card |
+| Closed | App left and opened again | PIN lock | Card | – |
+| Reminder in More | Right PIN | PIN page | More without the reminder | Reminder, "A copy of your data is kept in sync" before the sync ended well |
+| PIN page | App lock, then unlocked | PIN lock | PIN page | PIN page above the lock, two PIN pages |
+
+| Screen | Entered from | On-screen and system back → | Owner |
+|---|---|---|---|
+| Drive PIN, entering | Home → Enter PIN, More → Enter PIN | The tab it was opened from | the shared header in `DrivePinHost`, composed after the tab handler, so it runs first |
+
+**Rejected:** deriving the reminder from the last failure (an offline run hides it), or letting other failures not replace `PIN_NEEDED` (Google Drive could no longer say "No connection"). A shell route for the PIN page would need the controller's page and the route kept equal.
+
 ## Navigation stack
 
 | Screen | Entered from | On-screen and system back → | `BackHandler` owner · order |
@@ -465,6 +504,7 @@ All steps are built on one branch and reach users in **one release**, so no step
 | R18, R19 | One "turn sync off first" step before clearing | `app` wiring of Clear Data and `PinLockFlow` |
 | R20 | Repeatable change-over | `LegacyDriveImport` |
 | R21, R22, R35 | One transaction, compared sums, copy, `BackgroundStorage`, `SettingsDuringUpdate`, `ProLoadingBar` | `core:storage`, `HomeScreen`, `JournalListScreen`, `QuickLogFlow` |
+| R36, R37 | `pinNeeded` kept apart from the last failure; one host over the tabs | "Reminders on Home and More" |
 | R23–R29 | Key file with replaceable lock, own try counter | `SyncKeyStore`, `GoogleDriveFlow` |
 
 ## Module impact
