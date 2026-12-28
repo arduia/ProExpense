@@ -1,7 +1,7 @@
 # REQ-SYNC-3 — Segmented and protected Drive sync
 
 > **Service:** `feature:sync`, `core:storage` · **Screens:** 01 Splash, 13 More → Google Drive, Drive PIN (new), Same expense? (new), Clear Data, 02P first-launch profile, 15 PIN entry (reset), 27 Home (Drive PIN card), 13 More (Google Drive row) · **Priority:** 🔴 Must
-> **Status:** ✅ Implemented (approved by the requester); R36, R37 ✅ Approved, not built yet · **Technical design:** [TD-SYNC-4](../../technical_designs/sync/TD-SYNC-4.md)
+> **Status:** ✅ Implemented (approved by the requester); R36 ✅ Approved, R37 📝 Proposed, both not built yet · **Technical design:** [TD-SYNC-4](../../technical_designs/sync/TD-SYNC-4.md)
 
 ## Problem statement
 
