@@ -249,8 +249,14 @@
     <ID>ConstructorParameterNaming:SelectPeopleOfPlan.kt$SelectPeopleOfPlan$public val person_key: String</ID>
     <ID>ConstructorParameterNaming:SelectPeopleOfPlan.kt$SelectPeopleOfPlan$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:SelectPicture.kt$SelectPicture$public val avatar_index: Long?</ID>
+    <ID>ConstructorParameterNaming:SelectSettings.kt$SelectSettings$public val value_: String?</ID>
     <ID>ConstructorParameterNaming:SelectSplitNames.kt$SelectSplitNames$public val person_name: String</ID>
     <ID>ConstructorParameterNaming:SelectUnsavedPeople.kt$SelectUnsavedPeople$public val name_key: String</ID>
+    <ID>ConstructorParameterNaming:Setting.kt$Setting$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Setting.kt$Setting$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Setting.kt$Setting$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Setting.kt$Setting$public val sync_month: String?</ID>
+    <ID>ConstructorParameterNaming:Setting.kt$Setting$public val value_: String?</ID>
     <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val amount_cents: Long</ID>
     <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val changed_at: Long</ID>
     <ID>ConstructorParameterNaming:Settlement.kt$Settlement$public val changed_by: String</ID>
@@ -308,6 +314,7 @@
     <ID>ConstructorParameterNaming:Sync_unknown.kt$Sync_unknown$public val sync_month: String?</ID>
     <ID>ConstructorParameterNaming:Sync_unknown.kt$Sync_unknown$public val table_name: String</ID>
     <ID>CyclomaticComplexMethod:CsvCodec.kt$internal fun splitCsvRecords(content: String): List&lt;String&gt;</ID>
+    <ID>CyclomaticComplexMethod:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$private fun migrateInternal( driver: SqlDriver, oldVersion: Long, newVersion: Long, ): QueryResult.Value&lt;Unit&gt;</ID>
     <ID>CyclomaticComplexMethod:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$override suspend fun exportGrouped(): Result&lt;Map&lt;String, String&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$override suspend fun importPeopleData(files: Map&lt;String, String&gt;): Result&lt;ImportSummary&gt;</ID>
     <ID>CyclomaticComplexMethod:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$private fun parseJsonRecord(json: String): FinanceRecord?</ID>
@@ -400,6 +407,7 @@
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$is_active: Long</ID>
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$next_due_epoch_day: Long</ID>
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$source_record_id: String?</ID>
+    <ID>FunctionParameterNaming:SettingQueries.kt$SettingQueries$`value`: String?</ID>
     <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$amount_cents: Long</ID>
     <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$currency_code: String</ID>
     <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$person_id: String</ID>
@@ -638,6 +646,7 @@
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$5</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$6</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$7</ID>
+    <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$8</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$1_482_623_524</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$1_884_115_533</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$2_086_782_432</ID>
@@ -746,6 +755,9 @@
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$8</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$9</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries.SelectByIdQuery$1_945_778_655</ID>
+    <ID>MagicNumber:SettingQueries.kt$SettingQueries$273_873_807</ID>
+    <ID>MagicNumber:SettingQueries.kt$SettingQueries$410_741_199</ID>
+    <ID>MagicNumber:SettingQueries.kt$SettingQueries$481_235_119</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$10</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$11</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$12</ID>
@@ -825,6 +837,7 @@
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_813</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_814</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_815</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_816</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$260_558_013</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$282_407_572</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_272</ID>
@@ -860,6 +873,8 @@
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$966_857_054</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries.SelectExpenseStampQuery$1_288_515_396</ID>
     <ID>MatchingDeclarationName:FinanceRecordMapper.kt$RecordLinkTag</ID>
+    <ID>MaxLineLength:AppMetaBudgetRepository.kt$AppMetaBudgetRepository$private fun AppMetaSnapshot.budget()</ID>
+    <ID>MaxLineLength:AppMetaLocalStore.kt$internal fun AppMetaQueries.snapshot(): AppMetaSnapshot</ID>
     <ID>MaxLineLength:AppMetaQueries.kt$AppMetaQueries$"SELECT app_meta.id, app_meta.monthly_budget_cents, app_meta.home_currency_code, app_meta.failed_attempt_count, app_meta.lockout_until, app_meta.security_answer_hash, app_meta.security_question_id, app_meta.biometric_enrolled, app_meta.biometric_wrapped_key, app_meta.display_name, app_meta.onboarding_completed, app_meta.pin_hash, app_meta.language_tag, app_meta.default_category_id, app_meta.theme_mode, app_meta.stay_unlocked_in_background, app_meta.sync_connected, app_meta.sync_account_email, app_meta.sync_last_synced_at, app_meta.week_starts_on, app_meta.month_starts_on, app_meta.tax_enabled, app_meta.tax_basis_points, app_meta.tax_category_ids FROM app_meta WHERE id = 1"</ID>
     <ID>MaxLineLength:CategoryQueries.kt$CategoryQueries$"SELECT category.id, category.name, category.is_custom, category.sort_order, category.icon_id, category.color_id, category.type, category.changed_at, category.changed_by, category.deleted_at, category.sync_month, category.extra FROM category WHERE category.deleted_at IS NULL AND category.changed_at &gt; 0 ORDER BY sort_order, name"</ID>
     <ID>MaxLineLength:FriendCsv.kt$FriendCsv$FriendRow(f[0], f[1], f[2].toIntOrNull(), f[3].ifEmpty { null }, f[4].ifEmpty { null }, f[5].ifEmpty { null })</ID>
@@ -885,6 +900,13 @@
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectPlanItemByIdQuery$"""SELECT plan_item_row.id, plan_item_row.plan_id, plan_item_row.title, plan_item_row.priority, plan_item_row.expected_cents, plan_item_row.bought, plan_item_row.record_id, plan_item_row.category_id, plan_item_row.position FROM plan_item_row WHERE id = ?"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectPlanPersonIdsQuery$"""SELECT id FROM plan_person WHERE plan_id = ? AND plan_person.deleted_at IS NULL AND plan_person.changed_at &gt; 0"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectRatesOfPlanQuery$"""SELECT plan_rate.id, plan_rate.plan_id, plan_rate.currency_code, plan_rate.rate_micros, plan_rate.changed_at, plan_rate.changed_by, plan_rate.deleted_at, plan_rate.sync_month, plan_rate.extra FROM plan_rate WHERE plan_id = ? AND plan_rate.deleted_at IS NULL AND plan_rate.changed_at &gt; 0 ORDER BY currency_code"""</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'default_category', default_category_id, 1 FROM app_meta WHERE default_category_id IS NOT NULL"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'month_starts_on', CAST(month_starts_on AS TEXT), 1 FROM app_meta WHERE month_starts_on &lt;&gt; 1"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'monthly_budget:' || home_currency_code, CAST(monthly_budget_cents AS TEXT), 1 FROM app_meta WHERE monthly_budget_cents IS NOT NULL"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'tax_categories', tax_category_ids, 1 FROM app_meta WHERE tax_category_ids &lt;&gt; 'shopping'"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'tax_enabled', CAST(tax_enabled AS TEXT), 1 FROM app_meta WHERE tax_enabled &lt;&gt; 0"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'tax_percent', CAST(tax_basis_points AS TEXT), 1 FROM app_meta WHERE tax_basis_points IS NOT NULL"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'week_starts_on', week_starts_on, 1 FROM app_meta WHERE week_starts_on &lt;&gt; 'region'"</ID>
     <ID>MaxLineLength:RecentSearchQueries.kt$RecentSearchQueries$"""DELETE FROM recent_search WHERE term NOT IN (SELECT term FROM recent_search ORDER BY searched_at DESC, term LIMIT ?)"""</ID>
     <ID>MaxLineLength:RecordQueries.kt$RecordQueries$"""UPDATE record SET plan_id = NULL, plan_only = 0, paid_from_fund = 0 WHERE id = ? AND plan_id ${ if (planId == null) "IS" else "=" } ?"""</ID>
     <ID>MaxLineLength:RecordQueries.kt$RecordQueries$"SELECT COUNT(*) AS total, COALESCE(MAX(changed_at), 0) AS lastUpdatedAt FROM record WHERE record.deleted_at IS NULL AND record.changed_at &gt; 0"</ID>
@@ -899,6 +921,8 @@
     <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveForRecordQuery$"""SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.category_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.changed_at, repeat_rule.changed_by, repeat_rule.deleted_at, repeat_rule.sync_month, repeat_rule.extra FROM repeat_rule WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0 LIMIT 1"""</ID>
     <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveIdsForRecordQuery$"""SELECT id FROM repeat_rule WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0 ORDER BY id"""</ID>
     <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectByIdQuery$"""SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.category_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.changed_at, repeat_rule.changed_by, repeat_rule.deleted_at, repeat_rule.sync_month, repeat_rule.extra FROM repeat_rule WHERE id = ? AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:SharedSettings.kt$SharedSettings$/** Carries the settings that sync between `app_meta` and the `setting` rows (REQ-SYNC-3 R41). Call it in a transaction. */</ID>
+    <ID>MaxLineLength:SharedSettings.kt$SharedSettings$return (others + budgetIn(settings.homeCurrencyCode)).fold(settings) { taken, setting -&gt; setting.takenFrom(rows, taken) }</ID>
     <ID>MaxLineLength:SplitQueries.kt$SplitQueries$"SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name FROM split_row ORDER BY recorded_at DESC, id DESC, position, share_id"</ID>
     <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectShareIdsQuery$"""SELECT id FROM split_share WHERE split_id = ? AND split_share.deleted_at IS NULL AND split_share.changed_at &gt; 0"""</ID>
     <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectSplitByIdQuery$"""SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name FROM split_row WHERE id = ? ORDER BY position, share_id"""</ID>

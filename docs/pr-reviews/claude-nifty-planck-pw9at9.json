@@ -8,11 +8,12 @@
   "All later database changes have to go through the new storage schema class, which also shows data kept from newer app versions."
  ],
  "overview": {
-  "not_included": "No sharing with other people, no iOS sign-in for sync, and friend photos and settings stay on the phone.",
+  "not_included": "No sharing with other people, no iOS sign-in for sync, and friend photos, home currency, look and lock stay on the phone.",
   "key_points": [
    "One new expense moves about 14 KB, a sync without news under 5 KB.",
    "Drive holds only encrypted files, one per phone and month.",
    "A Drive PIN is optional. It is asked once on each new phone, and the hint helps to remember it.",
+   "The monthly budget, default category, week and month start and tax settings sync too.",
    "A new phone shows the newest two months first.",
    "The same expense typed on two phones is asked about, never removed silently.",
    "Clear Data no longer deletes the copy in Drive.",
@@ -111,6 +112,12 @@
    {
     "id": "REQ-SYNC-3 R36–R40",
     "title": "A reminder for the Drive PIN, and one Cloud sync item",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R41",
+    "title": "The budget and other notebook settings on every phone",
     "change": "added",
     "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
    }
@@ -785,6 +792,61 @@
     "status": "pass"
    },
    {
+    "id": "REQ-SYNC-3 / C68",
+    "scenario": "Budget set, changed and removed on one phone",
+    "requirement": "REQ-SYNC-3 R41",
+    "verifies": "The other phone follows, also an open Home; lock and look stay.",
+    "tests": [
+     "SharedSettingsTest.the budget reaches the other phone, and so does removing it",
+     "SharedSettingsTest.every shared setting reaches the other phone and nothing of the lock, look or account does",
+     "SharedSettingsTest.an open screen hears of a budget from another phone",
+     "HomeInTheWholeAppTest.home_showsABudgetFromAnotherPhoneAtOnce"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C69",
+    "scenario": "A new phone joins",
+    "requirement": "REQ-SYNC-3 R41",
+    "verifies": "It gets the settings and sends no defaults; unusable values change nothing.",
+    "tests": [
+     "SharedSettingsTest.a new phone sends no defaults",
+     "SharedSettingsTest.a value that this version cannot use changes nothing"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C70",
+    "scenario": "Different home currencies",
+    "requirement": "REQ-SYNC-3 R41",
+    "verifies": "Each phone keeps its own budget.",
+    "tests": [
+     "SharedSettingsTest.a budget is only used in its own currency"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C71",
+    "scenario": "Everything cleared on one phone",
+    "requirement": "REQ-SYNC-3 R41",
+    "verifies": "The other phones keep their settings, and they come back.",
+    "tests": [
+     "SharedSettingsTest.clearing one phone leaves the settings of the others, and they come back"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C72",
+    "scenario": "App update with a budget set",
+    "requirement": "REQ-SYNC-3 R41",
+    "verifies": "Sent once; settings kept from a newer app are used.",
+    "tests": [
+     "SharedSettingsTest.settings from before the update are sent once",
+     "SharedSettingsTest.settings that arrived before the update are used after it"
+    ],
+    "status": "pass"
+   },
+   {
     "id": "REQ-SYNC-3 / Real Drive",
     "scenario": "A real Google account, two phones",
     "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
@@ -840,6 +902,7 @@
   "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/home/DrivePinReminderInTheWholeAppTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/home/HomeForEachPersonScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeInTheWholeAppTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/home/QuickLogPrefillTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/logging/AddExpenseScreenshotTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/logging/ExpenseDraftPrefsTest.kt": {},
@@ -872,9 +935,11 @@
   "app/src/test/java/com/arduia/expense/ui/sync/GoogleDriveFlowTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/sync/GoogleDriveScreenshotTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/sync/GoogleDriveWordingTest.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/BudgetRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/CloudRecords.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/ConnectivityModeRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/DataSecurity.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/DefaultCategoryRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/DuplicateCheckRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/FinanceRecordRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/GoogleProfile.kt": {},
@@ -953,6 +1018,7 @@
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/SyncedTablesTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/mapping/LoanStoredNamesTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/migration/SchemaUpgradeTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/AppMetaRepositoriesTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/BackupRoundTripTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/CalendarStartStorageTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/ConfirmBoughtTest.kt": {},
@@ -963,6 +1029,7 @@
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PlanLinksTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/ProfilePictureStorageTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/RecordTaxStorageTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SharedSettingsTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightCategoryEventLoanRepositoryTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepositoryTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightDuplicateCheckRepositoryTest.kt": {},
@@ -996,6 +1063,8 @@
     "Runs once on every existing install and cannot be undone inside the app; the old database is kept for 30 days."
    ]
   },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaBudgetRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaDefaultCategoryRepository.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaLocalStore.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/CategoryCsv.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/CsvCodec.kt": {},
@@ -1007,6 +1076,13 @@
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/RecordWriter.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/RepeatRuleCsv.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/RowIds.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SharedSettings.kt": {
+   "critical": true,
+   "review": "The list of settings that sync; a budget is kept per home currency.",
+   "resolved": [
+    "The monthly budget and other notebook settings were never sent to Drive. A test now fails when a new setting is on neither list."
+   ]
+  },
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SplitWriter.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightCategoryRepository.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {
@@ -1043,6 +1119,10 @@
    "critical": true,
    "review": "Generated together with the table files; the test compares an updated with a new database."
   },
+  "core/storage/src/commonMain/sqldelight/7.sqm": {
+   "critical": true,
+   "review": "Second database update: fills the synced settings from the ones on the phone."
+  },
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/AppMeta.sq": {},
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Category.sq": {},
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Debt.sq": {},
@@ -1059,6 +1139,7 @@
    "review": "The table of all expenses and the two triggers that stamp a change."
   },
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/RepeatRule.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Setting.sq": {},
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Settlement.sq": {},
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/SharedCost.sq": {},
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Split.sq": {},
@@ -1080,6 +1161,7 @@
   "docs/module_structure.md": {},
   "docs/product_requirements/README.md": {},
   "docs/product_requirements/app-shell/REQ-MORE-2.md": {},
+  "docs/product_requirements/app-shell/REQ-MORE-4.md": {},
   "docs/product_requirements/app-shell/index.md": {},
   "docs/product_requirements/importexport/REQ-IE-1.md": {},
   "docs/product_requirements/logging/REQ-LOG-2.md": {},
