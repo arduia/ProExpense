@@ -8,12 +8,14 @@
   "All later database changes have to go through the new storage schema class, which also shows data kept from newer app versions."
  ],
  "overview": {
-  "not_included": "No sharing with other people, no iOS sign-in for sync, and friend photos, home currency, look and lock stay on the phone.",
+  "not_included": "No sharing with other people, no iOS sign-in for sync, and look, language and lock stay on the phone.",
   "key_points": [
    "One new expense moves about 14 KB, a sync without news under 5 KB.",
    "Drive holds only encrypted files, one per phone and month.",
    "A Drive PIN is optional. It is asked once on each new phone, and the hint helps to remember it.",
-   "The monthly budget, default category, week and month start and tax settings sync too.",
+   "Friend photos are sent as one encrypted file each, only when they change.",
+   "While automatic sync is on, every change is sent by itself, and tried again after a connection problem.",
+   "The monthly budget, home currency, default category, week and month start and tax settings sync too.",
    "A new phone shows the newest two months first.",
    "The same expense typed on two phones is asked about, never removed silently.",
    "Clear Data no longer deletes the copy in Drive.",
@@ -42,7 +44,7 @@
   },
   "network": {
    "status": "ok",
-   "note": "Only Google Drive’s private folder, as before; less is sent, and the records are encrypted first."
+   "note": "Only Google Drive’s private folder, as before; less is sent, and the records and friend photos are encrypted first."
   },
   "permissions": {
    "status": "untouched"
@@ -118,6 +120,24 @@
    {
     "id": "REQ-SYNC-3 R41",
     "title": "The budget and other notebook settings on every phone",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R42",
+    "title": "The home currency on every phone",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R43",
+    "title": "Friend photos on every phone",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R44",
+    "title": "Every change is sent by itself",
     "change": "added",
     "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
    }
@@ -847,6 +867,102 @@
     "status": "pass"
    },
    {
+    "id": "REQ-SYNC-3 / C73",
+    "scenario": "Home currency changed on one phone",
+    "requirement": "REQ-SYNC-3 R42",
+    "verifies": "The other phone, an open Home and an open report show it with its budget.",
+    "tests": [
+     "SharedSettingsTest.the home currency reaches the other phone with its budget",
+     "HomeInTheWholeAppTest.home_showsTheHomeCurrencyFromAnotherPhoneAtOnce",
+     "WholeAppReportTest.anOpenReport_followsTheHomeCurrencyOfAnotherPhone"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C74",
+    "scenario": "A phone set up with another currency joins",
+    "requirement": "REQ-SYNC-3 R42",
+    "verifies": "It takes the currency of the copy; nothing is sent before setup or for an invalid value.",
+    "tests": [
+     "SharedSettingsTest.a phone that joins takes the home currency of the copy",
+     "SharedSettingsTest.before the setup is finished no home currency is sent",
+     "SharedSettingsTest.a home currency that is none changes nothing"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C75",
+    "scenario": "Photo added, replaced, removed; friend deleted or joined; one phone cleared",
+    "requirement": "REQ-SYNC-3 R43",
+    "verifies": "The other phone follows; a removed photo is erased in Drive and stays away.",
+    "tests": [
+     "FriendPhotoSyncTest.a photo reaches the other phone, and so do a new one and its removal",
+     "FriendPhotoSyncTest.deleting a friend deletes the photo everywhere",
+     "FriendPhotoSyncTest.friends that are joined share the photo, and a removed one does not come back",
+     "FriendPhotoSyncTest.clearing one phone leaves the photos of the others",
+     "FriendPhotoSyncTest.an open screen hears of a photo from another phone",
+     "FriendsInteractionTest.aNewLoaderReadsThePhotoOnScreenAgain"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C76",
+    "scenario": "One expense added beside photos",
+    "requirement": "REQ-SYNC-3 R43",
+    "verifies": "No photo is sent again; photos go and arrive after the records.",
+    "tests": [
+     "FriendPhotoSyncTest.each photo is a file of its own and nothing else sends it again",
+     "FriendPhotoSyncTest.photos are sent last",
+     "SeveralPhonesTest.aFriendsPhoto_isSentOnce_andNeverWithAnExpense",
+     "SyncEngineTest.newPhone_getsTheNewestMonthsFirst_andContinuesAfterAnInterruption"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C77",
+    "scenario": "App update with photos and a home currency",
+    "requirement": "REQ-SYNC-3 R43",
+    "verifies": "Each is kept and sent once; later changes win.",
+    "tests": [
+     "SchemaUpgradeTest.anUpdatedDatabaseHasTheSameTablesAsANewOne",
+     "SharedSettingsTest.settings from before the update are sent once"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C78",
+    "scenario": "App closed before a change was sent",
+    "requirement": "REQ-SYNC-3 R44",
+    "verifies": "Opening the app sends it.",
+    "tests": [
+     "AutoSyncCoordinatorTest.openingTheApp_sendsWhatWaits_evenRightAfterASync",
+     "FriendPhotoSyncTest.a photo is a change to send",
+     "FriendPhotoSyncTest.what an update left to send is something to send"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C79",
+    "scenario": "Sync automatically turned on with a change waiting",
+    "requirement": "REQ-SYNC-3 R44",
+    "verifies": "A sync is queued at once; none when nothing waits.",
+    "tests": [
+     "AutoSyncCoordinatorTest.turningAutomaticSyncOn_sendsWhatWaits",
+     "AutoSyncCoordinatorTest.turningAutomaticSyncOn_withNothingToSend_queuesNothing"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C80",
+    "scenario": "An automatic sync fails",
+    "requirement": "REQ-SYNC-3 R44",
+    "verifies": "Connection and Google problems are tried again, up to 8 times.",
+    "tests": [
+     "AutoSyncCoordinatorTest.onlyConnectionProblems_areTriedAgain"
+    ],
+    "status": "pass"
+   },
+   {
     "id": "REQ-SYNC-3 / Real Drive",
     "scenario": "A real Google account, two phones",
     "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
@@ -870,6 +986,7 @@
    "critical": true,
    "review": "The start waits for the database; Reset app removes account, records and PIN."
   },
+  "app/src/main/java/com/arduia/expense/ui/MainActivity.kt": {},
   "app/src/main/java/com/arduia/expense/ui/home/HomeActions.kt": {},
   "app/src/main/java/com/arduia/expense/ui/home/HomeHost.kt": {},
   "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
@@ -897,6 +1014,7 @@
   "app/src/test/java/com/arduia/expense/testing/FakeCloudRecords.kt": {},
   "app/src/test/java/com/arduia/expense/testing/FakeDrivePin.kt": {},
   "app/src/test/java/com/arduia/expense/testing/FakeDuplicates.kt": {},
+  "app/src/test/java/com/arduia/expense/testing/NoFriendsRepository.kt": {},
   "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/StartDuringUpdateTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
@@ -924,8 +1042,10 @@
   "app/src/test/java/com/arduia/expense/ui/more/ProfileInTheWholeAppTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/onboarding/GoogleSetupInTheWholeAppTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/onboarding/ProfileSetupScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/people/FriendsInteractionTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/pin/PinLockFlowFallbackTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/pin/PinScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/reports/WholeAppReportTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostNameEditingTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitFriendsTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/sync/DrivePinFlowTest.kt": {},
@@ -938,10 +1058,12 @@
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/BudgetRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/CloudRecords.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/ConnectivityModeRepository.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/CurrencySettingsRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/DataSecurity.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/DefaultCategoryRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/DuplicateCheckRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/FinanceRecordRepository.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/FriendRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/GoogleProfile.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncDataRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncRowRepository.kt": {},
@@ -1022,6 +1144,7 @@
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/BackupRoundTripTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/CalendarStartStorageTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/ConfirmBoughtTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/FriendPhotoSyncTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/FriendSyncAndExportTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/JournalQueriesTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/MixedVersionsTest.kt": {},
@@ -1064,6 +1187,7 @@
    ]
   },
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaBudgetRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaCurrencySettingsRepository.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaDefaultCategoryRepository.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaLocalStore.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/CategoryCsv.kt": {},
@@ -1123,6 +1247,16 @@
    "critical": true,
    "review": "Second database update: fills the synced settings from the ones on the phone."
   },
+  "core/storage/src/commonMain/sqldelight/8.sqm": {
+   "critical": true,
+   "review": "Third database update: moves the photos into a synced table and gives the home currency a row.",
+   "security": [
+    {
+     "severity": "low",
+     "point": "Friend photos now leave the phone. They are encrypted like the records and go only to the private Drive folder of the user, and only while Sync records is on. Requested by the requester."
+    }
+   ]
+  },
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/AppMeta.sq": {},
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Category.sq": {},
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Debt.sq": {},
@@ -1166,6 +1300,7 @@
   "docs/product_requirements/importexport/REQ-IE-1.md": {},
   "docs/product_requirements/logging/REQ-LOG-2.md": {},
   "docs/product_requirements/product/REQ-PRD-2.md": {},
+  "docs/product_requirements/product/REQ-PRD-3.md": {},
   "docs/product_requirements/product/index.md": {},
   "docs/product_requirements/sync/REQ-SYNC-1.md": {},
   "docs/product_requirements/sync/REQ-SYNC-2.md": {},
@@ -1206,6 +1341,10 @@
   },
   "feature/auth/src/commonTest/kotlin/com/arduia/expense/feature/auth/AuthUseCasesTest.kt": {},
   "feature/categories/src/commonTest/kotlin/com/arduia/expense/feature/categories/CategoryUseCasesTest.kt": {},
+  "feature/currency/src/commonMain/kotlin/com/arduia/expense/feature/currency/CurrencyRepository.kt": {},
+  "feature/currency/src/commonMain/kotlin/com/arduia/expense/feature/currency/DefaultCurrencyRepository.kt": {},
+  "feature/currency/src/commonTest/kotlin/com/arduia/expense/feature/currency/DefaultCurrencyRepositoryTest.kt": {},
+  "feature/currency/src/commonTest/kotlin/com/arduia/expense/feature/currency/SaveHomeCurrencyUseCaseTest.kt": {},
   "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalListScreen.kt": {},
   "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalRows.kt": {},
   "feature/history/src/androidMain/res/values-my/strings.xml": {},
@@ -1229,6 +1368,7 @@
    ]
   },
   "feature/loan/src/commonMain/kotlin/com/arduia/expense/feature/loan/PeopleUseCases.kt": {},
+  "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/FriendFormControllerTest.kt": {},
   "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/LoanUseCasesTest.kt": {},
   "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/PeopleUseCasesTest.kt": {},
   "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {},
@@ -1254,11 +1394,13 @@
   "feature/onboarding/src/androidMain/res/values-my/strings.xml": {},
   "feature/onboarding/src/androidMain/res/values-th/strings.xml": {},
   "feature/onboarding/src/androidMain/res/values/strings.xml": {},
+  "feature/onboarding/src/commonTest/kotlin/com/arduia/expense/feature/onboarding/OnboardingUseCasesTest.kt": {},
   "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/ConfirmItemBought.kt": {},
   "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/di/PlanModule.kt": {},
   "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/ConfirmItemBoughtTest.kt": {},
   "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/ItemConfirmHolderTest.kt": {},
   "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanDetailTest.kt": {},
+  "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ObserveReportInputs.kt": {},
   "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostDraft.kt": {},
   "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsEditPersonSheet.kt": {},
   "feature/sync/build.gradle.kts": {
@@ -1277,7 +1419,11 @@
    "review": "The key of the copy is kept only sealed by the phone’s key store."
   },
   "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/KtorDriveRemoteDataSource.kt": {},
-  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/WorkManagerAutoSync.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/WorkManagerAutoSync.kt": {
+   "concerns": [
+    "The growing waits of WorkManager were not tried on a real phone; the test covers which failures are tried again and how often."
+   ]
+  },
   "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/di/SyncPlatformModule.kt": {},
   "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/entry/SyncFeatureEntry.kt": {},
   "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/DrivePinHost.kt": {
@@ -1306,7 +1452,13 @@
   "feature/sync/src/androidMain/res/values/strings.xml": {},
   "feature/sync/src/androidUnitTest/kotlin/com/arduia/expense/feature/sync/DriveFilesTest.kt": {},
   "feature/sync/src/androidUnitTest/kotlin/com/arduia/expense/feature/sync/SeveralPhonesTest.kt": {},
-  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/AutoSyncCoordinator.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/AutoSyncCoordinator.kt": {
+   "critical": true,
+   "review": "What starts an automatic sync.",
+   "resolved": [
+    "A change written just before the app closed, or while the switch was off, waited until the next change or up to an hour. It is now found when the app opens and when a switch changes."
+   ]
+  },
   "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DrivePin.kt": {
    "critical": true,
    "review": "The hint check, the wait after wrong tries and starting a new copy."
@@ -1370,6 +1522,7 @@
    ]
   },
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AlertDialog.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Avatar.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/LabeledField.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MarkCard.kt": {},
