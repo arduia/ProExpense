@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 class CalendarStartStorageTest {
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
     private val database = inMemoryDatabase(driver)
-    private val store = AppMetaLocalStore(database.appMetaQueries, Dispatchers.Unconfined)
+    private val store = AppMetaLocalStore(database, Dispatchers.Unconfined)
     private val repo = AppMetaCalendarStartRepository(store, database.appMetaQueries, Dispatchers.Unconfined)
 
     private fun exec(sql: String) {
@@ -38,7 +38,7 @@ class CalendarStartStorageTest {
             assertEquals(Result.Success(Unit), repo.setWeekStart(WeekStart.SUNDAY))
             assertEquals(Result.Success(Unit), repo.setMonthDay(31))
 
-            val reopened = AppMetaLocalStore(database.appMetaQueries, Dispatchers.Unconfined)
+            val reopened = AppMetaLocalStore(database, Dispatchers.Unconfined)
             assertEquals(
                 CalendarStartChoice(WeekStart.SUNDAY, 31),
                 AppMetaCalendarStartRepository(reopened, database.appMetaQueries, Dispatchers.Unconfined).observe().first(),

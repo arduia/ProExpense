@@ -35,6 +35,9 @@ import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import io.mockk.mockk
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -175,11 +178,15 @@ internal class FakeLocaleRepository : LocaleRepository {
 internal class FakeBudgetRepository : BudgetRepository {
     override suspend fun getMonthlyBudget(): Result<Money?> = Result.Success(null)
 
+    override fun observeMonthlyBudget(): Flow<Money?> = emptyFlow()
+
     override suspend fun setMonthlyBudget(money: Money?): Result<Unit> = Result.Success(Unit)
 }
 
 internal class FakeDefaultCategoryRepository : DefaultCategoryRepository {
     override suspend fun getDefaultCategoryId(): Result<String?> = Result.Success("food")
+
+    override fun observeDefaultCategoryId(): Flow<String?> = flowOf("food")
 
     override suspend fun setDefaultCategoryId(categoryId: String?): Result<Unit> = Result.Success(Unit)
 }

@@ -294,6 +294,11 @@ fun MoreFlow(
             is Result.Error -> Unit
         }
     }
+    // They can also change on another phone (REQ-SYNC-3 R41).
+    LaunchedEffect(Unit) { budgetRepository.observeMonthlyBudget().collect { budget = BudgetOnScreen.Known(it) } }
+    LaunchedEffect(Unit) {
+        defaultCategoryRepository.observeDefaultCategoryId().collect { id -> id?.let { defaultCategoryId = it } }
+    }
     LaunchedEffect(Unit) {
         // Load display name
         when (val result = profileRepository.getDisplayName()) {
@@ -321,11 +326,6 @@ fun MoreFlow(
         // Load per-session unlock setting
         when (val result = pinAuthRepository.isStayUnlockedInBackgroundEnabled()) {
             is Result.Success -> stayUnlockedInBackground = result.data
-            is Result.Error -> Unit
-        }
-        // Load default category
-        when (val result = defaultCategoryRepository.getDefaultCategoryId()) {
-            is Result.Success -> result.data?.let { defaultCategoryId = it }
             is Result.Error -> Unit
         }
         // Load theme

@@ -13,7 +13,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import com.arduia.expense.R
+import com.arduia.expense.data.BASE_SEGMENT
 import com.arduia.expense.data.Result
+import com.arduia.expense.data.SyncFile
 import com.arduia.expense.domain.HomeShortcut
 import com.arduia.expense.feature.loan.ui.LOAN_LIST_TAG
 import com.arduia.expense.storage.ProExpenseStorage
@@ -83,6 +86,21 @@ class HomeInTheWholeAppTest : WholeAppTest() {
         assertEquals(2, savedAmounts().size)
         rule.waitUntilExactlyOneExists(hasTestTag("home_list"), WAIT_MILLIS)
         rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithText("Due today").fetchSemanticsNodes().isEmpty() }
+    }
+
+    // REQ-SYNC-3 C68: Home is open while the budget arrives from another phone.
+    @Test
+    fun home_showsABudgetFromAnotherPhoneAtOnce() {
+        openHome { financeRecordRepository.upsert(testRecord("groceries", 1_420, Calendar.getInstance())) }
+        val card = rule.activity.getString(R.string.home_safe_to_spend_eyebrow)
+        assertTrue(rule.onAllNodesWithText(card, ignoreCase = true).fetchSemanticsNodes().isEmpty())
+
+        val row = """["setting",{"id":"monthly_budget:USD","value":"500000","changed_at":9,"changed_by":"other"}]"""
+        runBlocking { storage.syncRowRepository.merge(SyncFile("f", "other", BASE_SEGMENT), listOf(row)) }
+
+        rule.waitUntil(WAIT_MILLIS) {
+            rule.onAllNodesWithText(card, ignoreCase = true).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     // US-HOME-11 Scenarios 1 and 5: the screen, no sheet; both backs go Home, which shows no name.

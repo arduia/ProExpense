@@ -155,7 +155,7 @@ class ProExpenseStorage internal constructor(
             dispatcher: CoroutineDispatcher = Dispatchers.Default,
         ): ProExpenseStorage {
             val database = ProExpenseDatabase(driver)
-            val appMetaStore = AppMetaLocalStore(database.appMetaQueries, dispatcher, earlySettings)
+            val appMetaStore = AppMetaLocalStore(database, dispatcher, earlySettings)
             val financeRecordRepository =
                 SqlDelightFinanceRecordRepository(database, dispatcher)
             val categoryRepository = SqlDelightCategoryRepository(database, dispatcher)

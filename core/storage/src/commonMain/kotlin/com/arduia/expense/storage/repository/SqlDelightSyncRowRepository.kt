@@ -66,6 +66,7 @@ class SqlDelightSyncRowRepository(
                             val row = DriveRow.parse(line)
                             if (writer.write(row) && row.isEntry()) changed++
                         }
+                        if ("setting" in writer.touched) database.takeInSettings()
                         store(file)
                         writer.touched
                     }

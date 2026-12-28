@@ -12,7 +12,7 @@ class SqlDelightClearDataRepository(
     private val database: ProExpenseDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
     // The app passes its one store, so a settings write running at the same time is not lost.
-    private val settings: AppMetaStore = AppMetaLocalStore(database.appMetaQueries, dispatcher),
+    private val settings: AppMetaStore = AppMetaLocalStore(database, dispatcher),
     private val deleteOldCopies: () -> Unit = {},
 ) : ClearDataRepository {
     override suspend fun clearExpenses(): Result<Unit> =
@@ -61,6 +61,8 @@ class SqlDelightClearDataRepository(
                         monthStartsOn = AppMetaSnapshot.DEFAULT.monthStartsOn,
                     )
                 }
+                // The start of the week and month on the other phones stays as it is.
+                SharedSettings(database.settingQueries).forgetCalendar()
                 deleteOldCopies()
             }
         }

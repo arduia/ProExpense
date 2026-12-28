@@ -49,7 +49,7 @@ internal class RowPhone(
         sync = SqlDelightSyncRowRepository(driver, database, Dispatchers.Unconfined)
     }
 
-    val phoneId = runBlocking { sync.phoneId() }
+    val phoneId get() = runBlocking { sync.phoneId() }
 
     fun put(
         table: String,

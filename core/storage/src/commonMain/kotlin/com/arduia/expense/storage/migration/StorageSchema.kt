@@ -6,6 +6,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.repository.KeptRows
+import com.arduia.expense.storage.repository.takeInSettings
 
 /** The database with everything an update has to do beside the `.sqm` files, the same on both platforms. */
 internal object StorageSchema : SqlSchema<QueryResult.Value<Unit>> {
@@ -22,6 +23,7 @@ internal object StorageSchema : SqlSchema<QueryResult.Value<Unit>> {
     ): QueryResult.Value<Unit> {
         schema.migrate(driver, oldVersion, newVersion, SchemaSeven, *callbacks).value
         KeptRows(driver).unpack()
+        ProExpenseDatabase(driver).takeInSettings()
         return QueryResult.Unit
     }
 }

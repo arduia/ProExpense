@@ -384,11 +384,10 @@ fun ExpenseApp(
         budgetRead = ReadState(if (isRead) Unit else budgetRead.value, failed = !isRead, attempt = homeHost.attempt)
     }
 
-    LaunchedEffect(onboardingComplete) {
-        when (val result = defaultCategoryRepository.getDefaultCategoryId()) {
-            is Result.Success -> result.data?.let { defaultCategoryId = it }
-            is Result.Error -> Unit
-        }
+    // They can also change on another phone (REQ-SYNC-3 R41).
+    LaunchedEffect(Unit) { budgetRepository.observeMonthlyBudget().collect { monthlyBudget = it } }
+    LaunchedEffect(Unit) {
+        defaultCategoryRepository.observeDefaultCategoryId().collect { id -> id?.let { defaultCategoryId = it } }
     }
 
     val homeWeekOffset = HomeWeekNavigation.weekOffsetOf(homeSelectedDayMillis, homeCalendar(firstDayOfWeek))

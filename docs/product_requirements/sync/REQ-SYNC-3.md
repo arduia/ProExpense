@@ -79,6 +79,7 @@ Sync shall send and fetch only the parts that changed, lock them before they lea
 | R38 | The Google Drive screen shall be called **Cloud sync** and include what Data security held: beside the account whether the cloud is **Online** or **Offline**, and below it the **Online mode** switch, which stops and allows every cloud feature as before. Signed out, the switch is shown below the choice of what to keep. The status is Offline while Online mode is off and while Drive cannot be reached. The Data security screen goes. Where Google's service, account or sign-in is meant, the name Google Drive stays. |
 | R39 | While the PIN is needed, Cloud sync shall offer **Enter Drive PIN** and say "Locked with your Drive PIN" until the PIN is entered, also after a later sync failed for another reason. While Online mode is off the button says that sync is paused. |
 | R40 | While an account is connected and something is kept, the Cloud sync row in More shall have the same **Online mode** switch as the screen, on the right, with the status under the name. The switch acts at once and stays in More; the rest of the row opens Cloud sync. With the switch off the row says "Paused" and shows no reminder; without a connection it says "No connection". Without an account, or with nothing kept, there is no switch: the row says so and opens Cloud sync. |
+| R41 | The settings that belong to the notebook shall sync with the records: the monthly budget, the default category, the days on which a week and a month start, and tax. The newest change wins (R3), a removed budget is removed everywhere, and open screens follow at once. A budget is used only on phones with the same home currency. A phone on which a setting was never changed shall not send its default. App lock, language, look, home currency, notifications and the arrangement of Home stay on each phone. |
 
 R11–R13 and C11–C14 are not used.
 
@@ -149,6 +150,11 @@ R11–R13 and C11–C14 are not used.
 | C65 | PIN needed, then a sync without a connection | Cloud sync says Offline and "No connection", and still offers **Enter Drive PIN** | R39 |
 | C66 | The switch on the row is turned off and on | Paused at once, More stays open, no sync starts; then one automatic sync. Cloud sync shows the same position, and the other way round | R38, R40 |
 | C67 | The switch is turned off while the PIN is needed, then on | The reminder and **Enter PIN** go with "Paused" and come back; the card on Home follows | R36, R37, R40 |
+| C68 | Monthly budget set, changed and removed on one of two phones | The other phone shows the same, also on an open Home; the other notebook settings follow too, and nothing of the lock, language or look | R41 |
+| C69 | A new phone that never changed a setting joins | It gets the settings and sends none; a value it cannot use changes nothing | R41 |
+| C70 | Two phones with different home currencies | Each keeps its own budget; after changing to the other currency the budget known there is used | R41 |
+| C71 | Clear Data → Everything on one phone, then sync again | The settings of the other phones stay and come back | R18, R41 |
+| C72 | App update on a phone with a budget | The budget is sent once; a later change on another phone wins. Settings kept from a newer app are used after the update | R32, R41 |
 
 ## Wording
 
@@ -183,7 +189,7 @@ Thai and Burmese keep the same calm tone and need a native reader.
 
 ## Required verification
 
-- Unit tests for C1–C67 with simulated phones and a stand-in for Drive, plus random runs.
+- Unit tests for C1–C72 with simulated phones and a stand-in for Drive, plus random runs.
 - Migration tests from every earlier database version, with sums compared.
 - Traffic measured on a real Google account for C1 and C2.
 - State matrix with every in-between state; Roborazzi for every designed state in light, dark and at 200% font size; touch targets.

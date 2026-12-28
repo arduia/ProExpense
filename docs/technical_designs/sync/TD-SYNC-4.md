@@ -11,7 +11,7 @@ REQ-SYNC-3 as a whole. Not covered: iOS sign-in and encryption, friend photos in
 
 | Surface | Before → after | App writes or reads it | Existing installs and data |
 |---------|----------------|------------------------|----------------------------|
-| Database schema | version 6 → 7: 17 synced tables, 7 local tables | both | migration, one time |
+| Database schema | version 6 → 8: 18 synced tables, 7 local tables | both | migration, one time |
 | Shared preferences & keys | adds the Drive key, sealed by the Android Keystore | both | safe |
 | Files on the device | a copy of the old encrypted database for 30 days | writes, then deletes | safe |
 | Export & import format | version 2 → 3: adds `categories.csv` and a readable `repeat_rules.csv` | both | older backups still import |
@@ -68,6 +68,7 @@ One encrypted file per phone and month. Each file has one writer, so two phones 
 | **plan_item** | `plan_id` → plan, `title`, `priority`, `expected_cents`?, `bought`, `record_id` → record?, `category_id` → category?, `position` | `base` | `plan_item` |
 | **duplicate_answer** | `record_a` → record, `record_b` → record | `base` | new |
 | **sync_phone** | `name`, `taken_over_by`? | `base` | new |
+| **setting** | `value`?; the ID is the setting's name | `base` | new in version 8, filled from `app_meta` |
 
 **All tables, columns and links**
 
@@ -92,6 +93,8 @@ One encrypted file per phone and month. Each file has one writer, so two phones 
 - **Uniqueness:** only the ID is unique. Unique names caused the endless sync failure and are now checked when typing.
 - **Indexes:** `(sync_month, changed_by)` on every synced table; `recorded_at` on `record`, `loan` and `settlement`; every foreign key; `(amount_cents, currency_code, type)` on `record` for the pair check.
 - **Removed:** `finance_record_tombstone`, `people_tombstone`, `person_alias`, `plan_fund_payment`, `dirty`, `last_synced_at`, `integrity_algo` and `integrity_hash` (the encryption detects changes in Drive, SQLCipher on the phone).
+
+**Settings (R41, version 8).** The app goes on reading and writing `app_meta`. `AppMetaLocalStore` writes a changed notebook setting into `setting` in the same transaction, and `takeInSettings()` copies received ones back; both use the one list in `SharedSettings`. The budget has one row per home currency, `monthly_budget:USD`. A setting nobody changed has no row, so a new phone cannot push its defaults. The update gives existing settings change time 1, so any later change wins. `SyncedTablesTest` fails when a new table or setting is on neither the synced nor the local list. Older apps keep the rows in `sync_unknown`; the Drive format stays 4.
 
 **Change time, in the database.** Triggers stamp every local change, so no query can forget it. Rows from Drive bring their own time and are left alone:
 
@@ -461,7 +464,7 @@ All steps are built on one branch and reach users in **one release**, so no step
 | 8 phones, random edits, deletions and syncs | 6 of 6 runs end equal, a ninth new phone too |
 | 3 phones with wrong clocks | all random runs end equal, no broken link |
 | Old and new app versions, 4 phones | 60 of 60 runs end equal; updating uploads nothing |
-| Update of the database from versions 1–6 | same counts and sums; same tables as a new install |
+| Update of the database from versions 1–7 | same counts and sums; same tables as a new install |
 | Pairs in 10,000 expenses | 9–45 ms on a computer |
 
 ## Test plan
@@ -469,7 +472,7 @@ All steps are built on one branch and reach users in **one release**, so no step
 | Item | Test type | Location |
 |------|-----------|----------|
 | Merge, change time, signature | Unit, with random runs | `core:storage` and `core:domain` tests |
-| Migration from versions 1–6 | Unit with saved databases | `core/storage/src/androidUnitTest` |
+| Migration from versions 1–7 | Unit with saved databases | `core/storage/src/androidUnitTest` |
 | Engine, segments, change-over | Unit with a stand-in for Drive | `feature/sync/src/commonTest` |
 | Encryption | Unit with fixed test values | `feature/sync/src/androidUnitTest` |
 | Screens and transitions | Roborazzi, Compose tests | `app/src/test` |
@@ -514,6 +517,7 @@ All steps are built on one branch and reach users in **one release**, so no step
 | R17 | Pairs from an indexed query, answers as synced rows | `DuplicateCheckRepository` |
 | R18, R19 | One "turn sync off first" step before clearing | `app` wiring of Clear Data and `PinLockFlow` |
 | R20 | Repeatable change-over | `LegacyDriveImport` |
+| R41 | `setting` table, `SharedSettings`, budget and default category observed by Home and More | `core:storage`, `core:data`, `app` |
 | R21, R22, R35 | One transaction, compared sums, copy, `BackgroundStorage`, `SettingsDuringUpdate`, `ProLoadingBar` | `core:storage`, `HomeScreen`, `JournalListScreen`, `QuickLogFlow` |
 | R36–R40 | `pinNeeded` kept apart from the last failure; one host over the tabs | "Reminders on Home and More" |
 | R23–R29 | Key file with replaceable lock, own try counter | `SyncKeyStore`, `GoogleDriveFlow` |
@@ -526,7 +530,7 @@ All steps are built on one branch and reach users in **one release**, so no step
 
 | Area | The design | When this changes later |
 |---|---|---|
-| Database schema | 17 synced tables with the same five sync columns; 7 local tables | A new column or table is one migration step; other phones keep what they do not know |
+| Database schema | 18 synced tables with the same five sync columns; 7 local tables | A new column or table is one migration step; other phones keep what they do not know |
 | Code relationships | Screens → existing contracts → new tables; the engine sees rows, never tables | Encryption, transport and storage can each be replaced alone |
 | Data storage | Encrypted database; data key in the Android Keystore; encrypted files in Drive | Two version numbers, changed independently |
 | APIs and contracts | Existing repository contracts stay; four new ones | New fields are optional with a default |

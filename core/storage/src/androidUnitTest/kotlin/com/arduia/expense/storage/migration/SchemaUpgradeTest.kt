@@ -40,11 +40,11 @@ class SchemaUpgradeTest {
     @Test
     fun anUpdatedDatabaseHasTheSameTablesAsANewOne() {
         val new = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { inMemoryDatabase(it) }
-        for (version in 1..6) {
+        for (version in 1..7) {
             val updated = oldDatabase(version).also { it.update(version) }
             assertEquals(schemaOf(new), schemaOf(updated), "from version $version")
         }
-        assertEquals(7, ProExpenseDatabase.Schema.version)
+        assertEquals(8, ProExpenseDatabase.Schema.version)
     }
 
     @Test

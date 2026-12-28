@@ -240,7 +240,7 @@ class SqlDelightDuplicateCheckRepositoryTest {
         SqlDelightClearDataRepository(
             database,
             Dispatchers.Unconfined,
-            AppMetaLocalStore(database.appMetaQueries, Dispatchers.Unconfined),
+            AppMetaLocalStore(database, Dispatchers.Unconfined),
         )
 
     // State matrix: while one pair is answered the list goes from both pairs to the other one, never through empty.

@@ -294,7 +294,7 @@ class RecordTaxStorageTest {
 
 // REQ-LOG-2 R1, R3, R4, R9.
 class AppMetaTaxSettingsRepositoryTest {
-    private val meta = AppMetaLocalStore(inMemoryDatabase().appMetaQueries, Dispatchers.Unconfined)
+    private val meta = AppMetaLocalStore(inMemoryDatabase(), Dispatchers.Unconfined)
     private val repository = AppMetaTaxSettingsRepository(meta)
 
     @Test

@@ -2,6 +2,7 @@ package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.arduia.expense.storage.db.ProExpenseDatabase
+import com.arduia.expense.storage.migration.SchemaSeven
 import com.arduia.expense.storage.migration.StorageSchema
 
 /** In-memory, unencrypted database for storage-layer tests — exercises real SQL, mappers and foreign keys. */
@@ -13,6 +14,7 @@ internal fun inMemoryDatabase(driver: JdbcSqliteDriver = JdbcSqliteDriver(JdbcSq
 
 /** A database as version [version] of the app left it, without its rows. `schema-6.sql` is version 6 as released. */
 internal fun oldDatabase(version: Int): JdbcSqliteDriver {
+    if (version == 7) return oldDatabase(6).also { ProExpenseDatabase.Schema.migrate(it, 6, 7, SchemaSeven).value }
     val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
     val sql = checkNotNull(JdbcSqliteDriver::class.java.classLoader?.getResource("schema-6.sql")).readText()
     sql.split(Regex(";\\s*\\n(?=CREATE )")).forEach { driver.execute(null, it, 0) }

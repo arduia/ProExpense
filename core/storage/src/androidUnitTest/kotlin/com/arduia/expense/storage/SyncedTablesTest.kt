@@ -21,13 +21,55 @@ class SyncedTablesTest {
 
     @Test
     fun everySyncedTableHasTheFiveSyncColumnsAndBothStamps() {
-        assertEquals(17, synced.size)
+        assertEquals(18, synced.size)
         synced.forEach { table ->
             val columns = driver.rows("SELECT name FROM pragma_table_info('$table')") { it.text(0) }
             assertTrue(columns.containsAll(listOf("id", "changed_at", "changed_by", "deleted_at", "sync_month", "extra")), table)
             val triggers = driver.rows("SELECT sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = '$table'") { it.text(0) }
             assertTrue(triggers.any { "AFTER INSERT" in it } && triggers.any { "AFTER UPDATE" in it }, table)
         }
+    }
+
+    // R41: a table or setting that is added later has to be put on one of the two sides, so none is forgotten.
+    @Test
+    fun whatDoesNotSyncIsNamedHere() {
+        val tables = driver.rows("SELECT name FROM sqlite_master WHERE type = 'table'") { it.text(0) }
+        assertEquals(
+            setOf("app_meta", "person_photo", "profile_picture", "recent_search", "sync_clock", "sync_file", "sync_unknown"),
+            tables.toSet() - synced.toSet(),
+        )
+        val settings = driver.rows("SELECT name FROM pragma_table_info('app_meta')") { it.text(0) }
+        val shared =
+            setOf(
+                "monthly_budget_cents",
+                "default_category_id",
+                "week_starts_on",
+                "month_starts_on",
+                "tax_enabled",
+                "tax_basis_points",
+                "tax_category_ids",
+            )
+        val ofThisPhone =
+            setOf(
+                "id",
+                "home_currency_code",
+                "failed_attempt_count",
+                "lockout_until",
+                "security_answer_hash",
+                "security_question_id",
+                "biometric_enrolled",
+                "biometric_wrapped_key",
+                "display_name",
+                "onboarding_completed",
+                "pin_hash",
+                "language_tag",
+                "theme_mode",
+                "stay_unlocked_in_background",
+                "sync_connected",
+                "sync_account_email",
+                "sync_last_synced_at",
+            )
+        assertEquals(shared + ofThisPhone, settings.toSet())
     }
 
     // It deletes the old row first: links would break, and unknown fields and the deletion mark would be lost.

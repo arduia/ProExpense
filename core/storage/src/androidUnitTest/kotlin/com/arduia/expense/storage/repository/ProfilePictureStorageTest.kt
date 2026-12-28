@@ -25,7 +25,7 @@ class ProfilePictureStorageTest {
 
     private fun repo(db: ProExpenseDatabase = database) =
         AppMetaProfileRepository(
-            store = AppMetaLocalStore(db.appMetaQueries, Dispatchers.Unconfined),
+            store = AppMetaLocalStore(db, Dispatchers.Unconfined),
             keyValueStore =
                 object : PlatformKeyValueStore {
                     override fun getString(key: String) = prefs[key]
@@ -119,7 +119,7 @@ class ProfilePictureStorageTest {
     @Test
     fun savingTheProfile_keepsTheOtherSettingsInTheRow() =
         runTest {
-            val store = AppMetaLocalStore(database.appMetaQueries, Dispatchers.Unconfined)
+            val store = AppMetaLocalStore(database, Dispatchers.Unconfined)
             store.update { it.copy(pinHash = "hash", monthlyBudgetCents = 500) }
 
             repo().saveProfile("Maya", ProfilePicture.Avatar(1))

@@ -103,7 +103,7 @@ class DatabaseUpdateOnAndroidTest {
             }
         assertEquals("v2:hash", before.pinHash)
         assertEquals(3L to 77L, before.failedAttemptCount to before.lockoutUntil)
-        val after = runBlocking { AppMetaLocalStore(open().appMetaQueries).read() }
+        val after = runBlocking { AppMetaLocalStore(open()).read() }
         assertEquals(before, after)
     }
 
