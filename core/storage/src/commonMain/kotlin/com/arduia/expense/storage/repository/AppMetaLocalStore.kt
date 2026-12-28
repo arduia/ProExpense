@@ -136,7 +136,10 @@ class AppMetaLocalStore(
 
 private const val SINGLETON_ROW_ID = 1L
 
-internal fun AppMetaQueries.snapshot(): AppMetaSnapshot = selectMeta().executeAsOneOrNull()?.toSnapshot() ?: AppMetaSnapshot.DEFAULT
+internal fun AppMetaQueries.snapshot(): AppMetaSnapshot {
+    val stored = selectMeta().executeAsOneOrNull()
+    return stored?.toSnapshot() ?: AppMetaSnapshot.DEFAULT
+}
 
 internal fun App_meta.toSnapshot(): AppMetaSnapshot {
     val row = this

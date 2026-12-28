@@ -32,5 +32,8 @@ class AppMetaBudgetRepository(
             Unit
         }
 
-    private fun AppMetaSnapshot.budget() = monthlyBudgetCents?.let { cents -> Money(Amount(cents), CurrencyCode(homeCurrencyCode)) }
+    private fun AppMetaSnapshot.budget(): Money? {
+        val cents = monthlyBudgetCents ?: return null
+        return Money(Amount(cents), CurrencyCode(homeCurrencyCode))
+    }
 }

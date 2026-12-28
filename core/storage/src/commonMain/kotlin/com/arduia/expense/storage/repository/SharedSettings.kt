@@ -33,7 +33,10 @@ private fun budgetIn(currency: String) =
         if (value != null && cents == null) null else copy(monthlyBudgetCents = cents)
     })
 
-/** Carries the settings that sync between `app_meta` and the `setting` rows (REQ-SYNC-3 R41). Call it in a transaction. */
+/**
+ * Carries the settings that sync between `app_meta` and the `setting` rows (REQ-SYNC-3 R41).
+ * Call it in a transaction.
+ */
 internal class SharedSettings(
     private val queries: SettingQueries,
 ) {
@@ -55,7 +58,8 @@ internal class SharedSettings(
     /** [settings] with everything the other phones changed. */
     fun received(settings: AppMetaSnapshot): AppMetaSnapshot {
         val rows = rows()
-        return (others + budgetIn(settings.homeCurrencyCode)).fold(settings) { taken, setting -> setting.takenFrom(rows, taken) }
+        val shared = others + budgetIn(settings.homeCurrencyCode)
+        return shared.fold(settings) { taken, setting -> setting.takenFrom(rows, taken) }
     }
 
     fun forgetCalendar() = listOf(WEEK, MONTH).forEach { queries.forgetSetting(it) }
