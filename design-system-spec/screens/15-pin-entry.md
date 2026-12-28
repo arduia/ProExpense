@@ -7,13 +7,10 @@
 
 ## States
 
-### 4 of 6 entered
-
-![4 of 6 entered](../screenshots/screens/pin-entry.png)
-
-### Lockout (30s)
-
-![Lockout (30s)](../screenshots/screens/pin-lock.png)
+| State | Shows when | Requirement | Light | Dark | Implementation |
+|---|---|---|---|---|---|
+| 4 of 6 entered | digits are being entered | US-AUTH-4 | ![4 of 6 entered](../screenshots/screens/pin-entry.png) | — | `PinScreenshotTest.pin_entry` |
+| Lockout (30s) | five wrong tries | US-AUTH-5 | ![Lockout (30s)](../screenshots/screens/pin-lock.png) | — | `PinScreenshotTest.pin_lock` |
 
 ## Behavior & interactions
 

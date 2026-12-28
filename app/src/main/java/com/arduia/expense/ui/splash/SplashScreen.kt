@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,9 +50,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
 import com.arduia.expense.data.StorageState
-import com.arduia.expense.ui.design.ProButton
-import com.arduia.expense.ui.design.ProButtonSize
-import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.ProMotion
@@ -78,39 +76,38 @@ private val SplashStatusGap = 72.dp
 private val SplashSpinner = 18.dp
 private const val SPLASH_STATUS_ALPHA = 0.85f
 
-/** An update that is done sooner says nothing (REQ-SYNC-3 R35). */
-private const val UPDATE_SHOWN_AFTER_MILLIS = 1_000L
+private const val SPLASH_DURATION_MILLIS = 1_800L
 
-enum class SplashStatus {
-    None,
-    Updating,
-    UpdateFailed,
+/** False during the first moments of the app, which belong to the brand alone. */
+@Composable
+fun rememberSplashOver(): Boolean {
+    var isOver by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(SPLASH_DURATION_MILLIS)
+        isOver = true
+    }
+    return isOver
 }
 
-/** What to say while the database opens; [StorageState.Updating] only counts once it takes a while. */
+/**
+ * The update runs from the first moment, but is mentioned only when it outlasts the start screen (REQ-SYNC-3 R35).
+ * Once shown it stays until the app opens, so nothing flickers in between.
+ */
 @Composable
-fun rememberSplashStatus(state: StorageState): SplashStatus {
-    var slow by remember { mutableStateOf(false) }
-    LaunchedEffect(state) {
-        // A second try starts from the failed screen, so it says at once that it is working.
-        if (state == StorageState.Failed) slow = true
-        if (state == StorageState.Updating && !slow) {
-            delay(UPDATE_SHOWN_AFTER_MILLIS)
-            slow = true
-        }
-    }
-    return when {
-        state == StorageState.Failed -> SplashStatus.UpdateFailed
-        state == StorageState.Updating && slow -> SplashStatus.Updating
-        else -> SplashStatus.None
-    }
+fun rememberIsUpdateShown(
+    state: StorageState,
+    isSplashOver: Boolean,
+): Boolean {
+    var wasShown by remember { mutableStateOf(false) }
+    val isShown = wasShown || (isSplashOver && state == StorageState.Updating)
+    LaunchedEffect(isShown) { wasShown = isShown }
+    return isShown
 }
 
 @Composable
 fun SplashScreen(
     modifier: Modifier = Modifier,
-    status: SplashStatus = SplashStatus.None,
-    onRetry: () -> Unit = {},
+    isUpdating: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val reduceMotion = rememberProReduceMotion()
@@ -131,50 +128,32 @@ fun SplashScreen(
             minHeight = maxHeight,
             modifier = Modifier.verticalScroll(rememberScrollState()),
             brand = { SplashBrand(Modifier.alpha(entrance)) },
-            status = { SplashStatusText(status) },
-            action = {
-                if (status == SplashStatus.UpdateFailed) {
-                    ProButton(
-                        text = stringResource(R.string.splash_update_retry),
-                        onClick = onRetry,
-                        variant = ProButtonVariant.OnBrand,
-                        size = ProButtonSize.Lg,
-                        fillMaxWidth = true,
-                    )
-                }
-            },
+            status = { if (isUpdating) SplashUpdateText() },
         )
         // The line would read as a second progress sign beside the spinner.
-        if (status == SplashStatus.None) SplashAccentLine(modifier = Modifier.align(Alignment.BottomCenter))
+        if (!isUpdating) SplashAccentLine(modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
-/**
- * The brand stays where it is whatever is said below it. On a short window or with large text the button moves
- * down below the words and the screen scrolls.
- */
+/** The brand stays where it is when something is said below it; on a short window it moves up before anything scrolls. */
 @Composable
 private fun SplashLayout(
     minHeight: Dp,
     modifier: Modifier,
     brand: @Composable () -> Unit,
     status: @Composable () -> Unit,
-    action: @Composable () -> Unit,
 ) {
     val margin = ProExpenseTheme.dimensions.space24
     Layout(
-        contents = listOf(brand, status, action),
+        contents = listOf(brand, status),
         modifier = modifier.fillMaxWidth().padding(horizontal = margin),
-    ) { (brandPart, statusPart, actionPart), constraints ->
+    ) { (brandPart, statusPart), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val brandBox = brandPart.first().measure(loose)
         val statusBox = statusPart.firstOrNull()?.measure(loose)
-        val actionBox = actionPart.firstOrNull()?.measure(loose)
         val gap = margin.roundToPx()
         val window = minHeight.roundToPx()
-        val actionHeight = actionBox?.let { it.height + gap } ?: 0
-        // On a short window the brand moves up and the gap closes before anything has to scroll.
-        val said = statusBox?.let { it.height + gap + actionHeight } ?: 0
+        val said = statusBox?.let { it.height + gap } ?: 0
         val room = (window - brandBox.height - said).coerceAtLeast(gap)
         val statusGap = if (statusBox == null) 0 else minOf(SplashStatusGap.roundToPx(), room / 2).coerceAtLeast(gap)
         val centred = ((window - brandBox.height) / 2f).roundToInt() - SplashContentLift.roundToPx()
@@ -184,7 +163,6 @@ private fun SplashLayout(
         layout(constraints.maxWidth, height) {
             brandBox.placeRelative(((constraints.maxWidth - brandBox.width) / 2f).roundToInt(), brandTop)
             statusBox?.placeRelative((constraints.maxWidth - statusBox.width) / 2, statusTop)
-            actionBox?.placeRelative(0, height - actionHeight)
         }
     }
 }
@@ -208,9 +186,7 @@ private fun SplashBrand(modifier: Modifier) {
 }
 
 @Composable
-private fun SplashStatusText(status: SplashStatus) {
-    if (status == SplashStatus.None) return
-    val updating = status == SplashStatus.Updating
+private fun SplashUpdateText() {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
@@ -223,22 +199,20 @@ private fun SplashStatusText(status: SplashStatus) {
             horizontalArrangement = Arrangement.spacedBy(dimens.space10),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (updating) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(SplashSpinner).clearAndSetSemantics {},
-                    color = colors.primarySoft,
-                    strokeWidth = 2.dp,
-                )
-            }
+            CircularProgressIndicator(
+                modifier = Modifier.size(SplashSpinner).clearAndSetSemantics {},
+                color = colors.primarySoft,
+                strokeWidth = 2.dp,
+            )
             Text(
-                text = stringResource(if (updating) R.string.splash_updating else R.string.splash_update_failed),
+                text = stringResource(R.string.splash_updating),
                 style = typography.messageTitle,
                 color = colors.onBrand,
                 textAlign = TextAlign.Center,
             )
         }
         Text(
-            text = stringResource(if (updating) R.string.splash_updating_hint else R.string.splash_update_failed_hint),
+            text = stringResource(R.string.splash_updating_hint),
             style = typography.body,
             color = colors.onBrand.copy(alpha = SPLASH_STATUS_ALPHA),
             textAlign = TextAlign.Center,
@@ -353,19 +327,7 @@ private fun SplashScreenDarkPreview() {
 @Composable
 private fun SplashScreenUpdatingPreview() {
     ProExpenseTheme {
-        SplashScreen(status = SplashStatus.Updating)
-    }
-}
-
-@Preview(
-    name = "Splash — update failed",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-)
-@Composable
-private fun SplashScreenUpdateFailedPreview() {
-    ProExpenseTheme {
-        SplashScreen(status = SplashStatus.UpdateFailed)
+        SplashScreen(isUpdating = true)
     }
 }
 
@@ -377,18 +339,6 @@ private fun SplashScreenUpdateFailedPreview() {
 @Composable
 private fun SplashScreenUpdatingDarkPreview() {
     ProExpenseTheme(darkTheme = true) {
-        SplashScreen(status = SplashStatus.Updating)
-    }
-}
-
-@Preview(
-    name = "Splash — update failed, dark",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-)
-@Composable
-private fun SplashScreenUpdateFailedDarkPreview() {
-    ProExpenseTheme(darkTheme = true) {
-        SplashScreen(status = SplashStatus.UpdateFailed)
+        SplashScreen(isUpdating = true)
     }
 }

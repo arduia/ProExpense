@@ -3,10 +3,11 @@ package com.arduia.expense.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import com.arduia.expense.data.StorageState
 import com.arduia.expense.data.StorageStatus
 import com.arduia.expense.testing.ComposeUiTests
@@ -19,7 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-// REQ-SYNC-3 R35, C49 — nothing opens before the update is done, and the words come only when it takes a while.
+// REQ-SYNC-3 R35, C49 — nothing opens before the update is done, and the loading is shown only after the start screen had its time.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "w427dp-h952dp")
 @Category(ComposeUiTests::class)
@@ -30,20 +31,14 @@ class StartGateTest {
     private val storage =
         object : StorageStatus {
             override val state = MutableStateFlow(StorageState.Opening)
-            var retries = 0
-
-            override fun retry() {
-                retries++
-                state.value = StorageState.Updating
-            }
         }
     private var starts = 0
 
     private fun show() =
         rule.setContent {
-            StartGate(storage) {
+            StartGate(storage) { isSplashOver, splash ->
                 LaunchedEffect(Unit) { starts++ }
-                Text("the app")
+                if (isSplashOver) Text("the app") else splash()
             }
         }
 
@@ -52,35 +47,40 @@ class StartGateTest {
     private fun isAbsent(text: String) = rule.onNodeWithText(text).assertDoesNotExist()
 
     @Test
-    fun aQuickUpdateSaysNothing_aSlowOneSaysSo_thenTheAppOpens() {
+    fun anUpdateWithinTheStartScreenSaysNothing_andTheAppOpensWhenItsTimeIsOver() {
         rule.mainClock.autoAdvance = false
         show()
         storage.state.value = StorageState.Updating
-        rule.mainClock.advanceTimeBy(900)
+        repeat(15) {
+            rule.mainClock.advanceTimeBy(100)
+            isAbsent(UPDATING)
+        }
+        storage.state.value = StorageState.Ready
+        repeat(5) {
+            rule.mainClock.advanceTimeBy(100)
+            isAbsent(UPDATING)
+        }
+        isShown("the app")
+        assertEquals(1, starts)
+    }
+
+    @Test
+    fun aLongerUpdateIsShownAfterTheStartScreen_withoutAButton_andTheAppOpensAtOnceWhenItIsDone() {
+        rule.mainClock.autoAdvance = false
+        show()
+        storage.state.value = StorageState.Updating
+        rule.mainClock.advanceTimeBy(1_700)
         isAbsent(UPDATING)
         rule.mainClock.advanceTimeBy(300)
         isShown(UPDATING)
+        rule.mainClock.advanceTimeBy(60_000)
+        isShown(UPDATING)
+        rule.onAllNodes(hasClickAction()).assertCountEquals(0)
         assertEquals(0, starts)
         storage.state.value = StorageState.Ready
         rule.mainClock.advanceTimeBy(100)
         isShown("the app")
         isAbsent(UPDATING)
-    }
-
-    @Test
-    fun aFailedUpdateOffersTryAgain_andSaysAtOnceThatItIsTrying() {
-        rule.mainClock.autoAdvance = false
-        show()
-        storage.state.value = StorageState.Failed
-        rule.mainClock.advanceTimeBy(100)
-        isShown("The update didn’t finish")
-        isAbsent("the app")
-        rule.onNodeWithText("Try again").performClick()
-        rule.mainClock.advanceTimeBy(100)
-        isShown(UPDATING)
-        isAbsent("Try again")
-        assertEquals(1, storage.retries)
-        assertEquals(0, starts)
     }
 
     private companion object {

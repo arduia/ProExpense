@@ -120,13 +120,13 @@ A new change is later than everything made or received here (`last`, `seen`), so
 
 **Migration 6 → 7,** in one transaction, with the hashing done in Kotlin (`AfterVersion`):
 
-1. Before opening: read the version with the key, write pending changes into the file, copy the encrypted file. The copy is deleted after 30 days, or at once by Reset app and Clear Data → Everything.
+1. Before opening: read the version with the key, write pending changes into the file, copy the encrypted file if there is room for it. The copy is deleted after 30 days, or at once by Reset app and Clear Data → Everything.
 2. Create the new tables. Turn every friend and every typed name into a `person`; a name without a friend gets an ID from its name, so all phones make the same one.
 3. Move plans, splits with their shares, loans, settlements, bills and expenses. `PLAN`, `PLAN_ONLY`, `DEBT` and `SHARED_COST` links become `plan_id`, `plan_id` with `plan_only`, `loan_id` and `split_id`. A link to something that no longer exists is removed.
 4. Turn the deletion tables into rows with a deletion mark.
 5. Compare counts and sums per table and currency. On any difference, roll back and keep the old database.
 
-`ProExpenseStorage` reports the update as `StorageState`: `Opening`, `Updating`, `Ready` or `Failed`. The start screen waits for `Ready`; `ExpenseApplication` starts seeding, repairs and sync only then.
+`ProExpenseStorage` reports the update as `StorageState`: `Opening`, `Updating` or `Ready`. `StorageOpener` repeats a failed update by itself, after 1, 2, 4 … and at most 60 seconds. The start screen waits for `Ready`; `ExpenseApplication` starts seeding, repairs and sync only then.
 
 Migrated rows have an empty `changed_by`. At the first sync a phone adopts the owner found in Drive, or claims the row when Drive does not have it.
 
@@ -283,8 +283,7 @@ Each step can be repeated. An old phone that had already started may upload read
 | Google Drive | Restoring | First run on this phone; at least one month missing |
 | Google Drive | Updating | Old files found, not yet deleted |
 | Google Drive, More, first launch | Drive PIN needed | The key file has a PIN lock and the data key is not on this phone |
-| Start | Updating | The update runs longer than 1 second |
-| Start | Update failed | The update was rolled back |
+| Start | Updating | The update is not done after the 1.8 seconds of the start screen |
 | Google Drive | Damaged part | The last run skipped at least one file |
 | Google Drive | To check | At least one unanswered pair |
 | Drive PIN, adding | Choose · again · differs · hint · hint refused · turning on · offline | Steps in this order; differs when both entries are not equal; refused when the hint contains the PIN; turning on while the key file is sent; offline when it could not be sent |
@@ -303,7 +302,7 @@ Each step can be repeated. An old phone that had already started may upload read
 | Turning on | Key file stored | Turning on | Google Drive, "Drive PIN is on" | PIN off, Drive PIN needed on this phone |
 | Turning on | No connection | Turning on | Offline, entry kept | Drive PIN on |
 | Start | Update ends | Updating | PIN lock or Home | Home or first launch before the data is there |
-| Start, update failed | Try again | Updating | PIN lock, Home, or failed again | First launch |
+| Start, updating | A try fails | Updating | Updating, then PIN lock or Home | A message, a button, Home without records |
 | Sync on | Clear confirmed | Dialog closing | Records off | Syncing |
 
 **How the model rules them out:** `loading` is its own value and never an empty list; "Drive PIN needed" comes from the key file, not from a missing key alone; a change of PIN state is shown only after Drive has stored the key file; `shellGate` stays on `Splash` until `StorageState.Ready`.
@@ -334,7 +333,7 @@ Root rule: tab → Home → exit. The PIN lock covers all of them.
 | Messages with Undo | reuse | `ProToast` with `ProToastAction` |
 | "Stays with Keep one" mark | reuse | the tint pill of the design system |
 | Expense card with its phone | new, one screen | `DuplicateEntryCard` in `feature:sync` |
-| Start screen | extend | `SplashScreen` with a status line and a button |
+| Start screen | extend | `SplashScreen` with a status line |
 
 ## UX description
 
@@ -432,7 +431,7 @@ All steps are built on one branch and reach users in **one release**, so no step
 - **Large change at once** — seven steps, each with its own tests and commits.
 - **The app data folder is deleted by the user in Drive** — phones write their files again at the next sync.
 
-- **A phone without free space** — the copy needs as much space as the database; the update stops before it starts and the start screen says so.
+- **A phone without free space** — the update goes on without the copy of the old database. If even the update has no room, it is undone and repeated; the start screen keeps loading until there is space.
 
 ## Security considerations
 
@@ -495,7 +494,7 @@ All steps are built on one branch and reach users in **one release**, so no step
 - **Reading Drive:** the change list is used when only row files changed; anything else reads the full list. The start token of the app folder has not been tried on a real account; if Google refuses it, every sync reads the full list, which costs traffic and nothing else.
 - **Labels** are encrypted the same way each time for the same content, so a phone finds its own file again after an interruption.
 - **Reset app** removes the records before the PIN. If that fails, the app stays locked.
-- **Update of the database:** needs three times the size of the database, checked before anything is written; opens in the background.
+- **Update of the database:** opens in the background. The copy of the old database is made only when three times the size of the database is free. An update that fails is undone as a whole and repeated.
 - **Rows whose plan no longer exists** were already unreachable and are left out; links to a missing loan, plan or split are removed.
 - **The old checksum per expense** was removed: nothing checked it, and the encrypted database and files detect changes.
 - **An own name in a split** is the fixed person `me`, shown as "You" in the language of each phone.

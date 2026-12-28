@@ -85,44 +85,32 @@ class SplashScreenshotTest {
     @Test
     fun updating() =
         capture {
-            SplashScreen(status = SplashStatus.Updating)
+            SplashScreen(isUpdating = true)
         }
 
     @Test
     fun updating_dark() =
         capture(darkTheme = true) {
-            SplashScreen(status = SplashStatus.Updating)
-        }
-
-    @Test
-    fun updateFailed() =
-        capture {
-            SplashScreen(status = SplashStatus.UpdateFailed)
-        }
-
-    @Test
-    fun updateFailed_dark() =
-        capture(darkTheme = true) {
-            SplashScreen(status = SplashStatus.UpdateFailed)
+            SplashScreen(isUpdating = true)
         }
 
     @Test
     @Config(qualifiers = "w844dp-h390dp")
-    fun updateFailed_landscape() =
+    fun updating_landscape() =
         capture {
-            SplashScreen(status = SplashStatus.UpdateFailed)
+            SplashScreen(isUpdating = true)
         }
 
     @Test
-    fun updateFailed_font200() =
+    fun updating_font200() =
         capture(fontScale = 2f) {
-            SplashScreen(status = SplashStatus.UpdateFailed)
+            SplashScreen(isUpdating = true)
         }
 
     @Test
     @Config(qualifiers = "w360dp-h640dp")
     fun updating_compact() =
         capture {
-            SplashScreen(status = SplashStatus.Updating)
+            SplashScreen(isUpdating = true)
         }
 }

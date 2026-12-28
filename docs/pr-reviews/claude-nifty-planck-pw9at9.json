@@ -2,7 +2,7 @@
  "title": "Segmented and protected Google Drive sync",
  "summary": "Google Drive sync now sends only what changed. One new expense moves about 14 KB instead of the whole notebook. The records are encrypted on the phone before they leave it, and an optional 6-digit Drive PIN with a hint protects the login of a new phone. Several phones, also with different app versions, end with the same records, and look-alike expenses from two phones are shown to be checked. For this the database was reordered; existing records are moved once at the first start.",
  "impact": [
-  "Every existing install updates its database once at the first start. The old database is kept for 30 days.",
+  "Every existing install updates its database once at the first start. The old database is kept for 30 days if there is room.",
   "The Drive copy gets a new form. Phones that are not updated stop syncing with \"Update the app to sync\" and keep working offline.",
   "Backups are version 3 and also hold categories and repeating bills. An older app refuses them; older backups can still be imported.",
   "All later database changes have to go through the new storage schema class, which also shows data kept from newer app versions."
@@ -404,13 +404,16 @@
    },
    {
     "id": "REQ-SYNC-3 / C49",
-    "scenario": "The database update fails",
+    "scenario": "The database update fails, or the phone is full",
     "requirement": "REQ-SYNC-3 R20–R21, R35",
-    "verifies": "The old database is unchanged and Try again works.",
+    "verifies": "It is undone and repeated by itself; the start screen only shows loading. Without room the copy is left out.",
     "tests": [
+     "StorageOpenerTest.aFailedUpdateIsRepeatedByItself_andStaysAnUpdateUntilItIsDone",
+     "StorageOpenerTest.theTriesOfAnUpdateThatKeepsFailing_comeOnceAMinute",
      "DatabaseUpdateOnAndroidTest.anUpdateThatFailsLeavesTheOldDatabaseAsItWas",
-     "StartGateTest.aFailedUpdateOffersTryAgain_andSaysAtOnceThatItIsTrying",
-     "DatabaseCopiesTest.aFullPhoneStopsBeforeAnythingIsWritten"
+     "DatabaseCopiesTest.aFullPhoneGetsNoCopy_andGoesOn",
+     "StartGateTest.aLongerUpdateIsShownAfterTheStartScreen_withoutAButton_andTheAppOpensAtOnceWhenItIsDone",
+     "StartGateTest.anUpdateWithinTheStartScreenSaysNothing_andTheAppOpensWhenItsTimeIsOver"
     ],
     "status": "pass"
    },
@@ -704,7 +707,7 @@
   },
   "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/DatabaseCopies.kt": {
    "critical": true,
-   "review": "Copy of the old database before the update.",
+   "review": "Copy of the old database before the update; left out when the phone has no room.",
    "security": [
     {
      "severity": "low",
@@ -722,7 +725,10 @@
   "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/ProExpenseStorageAndroid.kt": {},
   "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/StorageOpener.kt": {
    "critical": true,
-   "review": "Try again after a failed update; background work waits for the same opening."
+   "review": "A failed update repeats itself after 1 to 60 seconds; background work waits for the same opening.",
+   "concerns": [
+    "If an update can never succeed, for example because a phone stays completely full, the start screen keeps loading. The records cannot be shown without the update."
+   ]
   },
   "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/di/StorageModule.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/DatabaseCopiesTest.kt": {},
@@ -1018,7 +1024,6 @@
    "review": "One new library: kotlinx-serialization-json."
   },
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AlertDialog.kt": {},
-  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Buttons.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/LabeledField.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MarkCard.kt": {},
@@ -1173,33 +1178,25 @@
    "screen": "Profile Setup",
    "description": "The Google sheet names what is kept and that Google could still open it."
   },
-  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updateFailed.png": {
-   "screen": "Splash",
-   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updateFailed_dark.png": {
-   "screen": "Splash",
-   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updateFailed_font200.png": {
-   "screen": "Splash",
-   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updateFailed_landscape.png": {
-   "screen": "Splash",
-   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
-  },
   "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating.png": {
    "screen": "Splash",
-   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
+   "description": "One-time database update that outlasts the splash: a spinner with text. The line at the bottom is hidden."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating_compact.png": {
    "screen": "Splash",
-   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
+   "description": "One-time database update that outlasts the splash: a spinner with text. The line at the bottom is hidden."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating_dark.png": {
    "screen": "Splash",
-   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
+   "description": "One-time database update that outlasts the splash: a spinner with text. The line at the bottom is hidden."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating_font200.png": {
+   "screen": "Splash",
+   "description": "One-time database update that outlasts the splash: a spinner with text. The line at the bottom is hidden."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating_landscape.png": {
+   "screen": "Splash",
+   "description": "One-time database update that outlasts the splash: a spinner with text. The line at the bottom is hidden."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.checking.png": {
    "screen": "Drive PIN",

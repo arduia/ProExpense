@@ -6,15 +6,16 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Opens the database away from the main thread and says how far it is. [create] is told by its argument when an
- * update begins; a failure after that keeps the old database and waits for [retry]. A failure without an update
- * is not something the user can fix, so it is thrown.
+ * Opens the database away from the main thread. [create] is told by its argument when an update begins. A failed
+ * update keeps the old database and is tried again by itself, without a word to the user (REQ-SYNC-3 R35). A
+ * failure without an update does not pass by itself, so it is thrown.
  */
 class StorageOpener<S : Any>(
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -28,38 +29,35 @@ class StorageOpener<S : Any>(
 
     fun start() {
         scope.launch {
-            try {
-                open()
-            } catch (
-                @Suppress("TooGenericExceptionCaught") e: Exception,
-            ) {
-                if (current.value != StorageState.Failed) throw e
+            var pause = FIRST_PAUSE_MILLIS
+            while (!isOpen()) {
+                delay(pause)
+                pause = (pause * 2).coerceAtMost(LONGEST_PAUSE_MILLIS)
             }
         }
     }
 
-    override fun retry() {
-        if (current.compareAndSet(StorageState.Failed, StorageState.Updating)) start()
-    }
-
-    /** Waits for an opening that is under way, so background work and the screens share one database. */
-    @Synchronized
-    fun open(): S {
-        storage?.let { return it }
-        var updating = false
-        return try {
-            create {
-                updating = true
-                current.value = StorageState.Updating
-            }.also {
-                storage = it
-                current.value = StorageState.Ready
-            }
+    private fun isOpen(): Boolean =
+        try {
+            open()
+            true
         } catch (
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
-            if (updating) current.value = StorageState.Failed
-            throw e
+            if (current.value != StorageState.Updating) throw e
+            false
         }
+
+    /** Waits for an opening that is under way, so background work and the screens share one database. */
+    @Synchronized
+    fun open(): S =
+        storage ?: create { current.value = StorageState.Updating }.also {
+            storage = it
+            current.value = StorageState.Ready
+        }
+
+    private companion object {
+        const val FIRST_PAUSE_MILLIS = 1_000L
+        const val LONGEST_PAUSE_MILLIS = 60_000L
     }
 }

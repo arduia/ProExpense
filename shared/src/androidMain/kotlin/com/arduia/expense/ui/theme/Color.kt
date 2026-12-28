@@ -22,9 +22,8 @@ data class ProColors(
     val navy: Color,
     // Full-bleed brand background (splash): navy in light, app paper in dark.
     val brandBackground: Color,
-    /** Text and the one button on [brandBackground]; the same in both themes. */
+    /** Text on [brandBackground]; the same in both themes. */
     val onBrand: Color,
-    val brandInk: Color,
     val primary: Color,
     val primaryDeep: Color,
     val primarySoft: Color,
@@ -138,7 +137,6 @@ val ProLightColors =
         navy = Color(0xFF01579B),
         brandBackground = Color(0xFF01579B),
         onBrand = Color(0xFFFFFFFF),
-        brandInk = Color(0xFF01579B),
         primary = Color(0xFF0277BD),
         primaryDeep = Color(0xFF0288D1),
         primarySoft = Color(0xFF4FC3F7),
@@ -227,7 +225,6 @@ val ProDarkColors =
         navy = Color(0xFF081726),
         brandBackground = Color(0xFF0D1622),
         onBrand = Color(0xFFFFFFFF),
-        brandInk = Color(0xFF01579B),
         primary = Color(0xFF0277BD),
         primaryDeep = Color(0xFF0D4368),
         primarySoft = Color(0xFF4FC3F7),

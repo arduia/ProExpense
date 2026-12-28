@@ -412,7 +412,4 @@
     <string name="more_tax_not_saved">Не удалось сохранить настройку налога. Попробуйте ещё раз.</string>
     <string name="splash_updating">Обновляем ваш блокнот</string>
     <string name="splash_updating_hint">Это происходит один раз. Ваши записи остаются на этом телефоне.</string>
-    <string name="splash_update_failed">Обновление не завершилось</string>
-    <string name="splash_update_failed_hint">Ваши записи в сохранности и не изменились. Если на телефоне мало места, освободите немного и попробуйте снова.</string>
-    <string name="splash_update_retry">Попробовать снова</string>
 </resources>

@@ -13,15 +13,19 @@ internal class DatabaseCopies(
     private val nowMillis: () -> Long = System::currentTimeMillis,
     private val freeBytes: () -> Long = { database.usableSpace },
 ) {
-    /** Throws when the phone has no room for the copy and for the update itself. */
+    /**
+     * Makes no copy when the phone has no room for it beside the update itself: a full phone must not keep the
+     * user out, and an update that fails is undone as a whole anyway.
+     */
     fun make(version: Int) {
-        if (freeBytes() < database.length() * ROOM) throw IOException("Not enough space to update the database")
+        if (freeBytes() < database.length() * ROOM) return
         val unfinished = File(database.path + UNFINISHED)
         try {
             database.copyTo(unfinished, overwrite = true)
             val copy = File("${database.path}$MARK$version")
-            if (!unfinished.renameTo(copy)) throw IOException("The copy of the database could not be kept")
-            copy.setLastModified(nowMillis())
+            if (unfinished.renameTo(copy)) copy.setLastModified(nowMillis())
+        } catch (_: IOException) {
+            // The phone filled up meanwhile.
         } finally {
             unfinished.delete()
         }

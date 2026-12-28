@@ -3,11 +3,9 @@ package com.arduia.expense.storage
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 // REQ-SYNC-3 R21, C49 — the old encrypted database is kept beside the new one for 30 days.
 class DatabaseCopiesTest {
@@ -33,10 +31,18 @@ class DatabaseCopiesTest {
     }
 
     @Test
-    fun aFullPhoneStopsBeforeAnythingIsWritten() {
+    fun aFullPhoneGetsNoCopy_andGoesOn() {
         free = database.length()
-        assertFailsWith<IOException> { copies.make(6) }
+        copies.make(6)
         assertEquals(listOf("proexpense.db"), files())
+    }
+
+    @Test
+    fun aCopyThatCannotBeWritten_leavesNothingBehind_andGoesOn() {
+        File(folder.root, "proexpense.db.copying/in the way").mkdirs()
+        copies.make(6)
+        assertEquals("old records", database.readText())
+        assertEquals(false, File(folder.root, "proexpense.db.before-update-from-6").exists())
     }
 
     @Test

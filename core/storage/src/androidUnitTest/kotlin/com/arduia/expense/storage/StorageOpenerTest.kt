@@ -1,15 +1,18 @@
 package com.arduia.expense.storage
 
 import com.arduia.expense.data.StorageState
-import com.arduia.expense.data.StorageState.Failed
 import com.arduia.expense.data.StorageState.Opening
 import com.arduia.expense.data.StorageState.Ready
 import com.arduia.expense.data.StorageState.Updating
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import java.io.IOException
 import kotlin.test.Test
@@ -17,7 +20,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 
-// REQ-SYNC-3 R35, C49 — the start screen is told every step, and a failed update can be tried again.
+// REQ-SYNC-3 R35, C49 — the start screen is told every step, and a failed update repeats itself.
 @OptIn(ExperimentalCoroutinesApi::class)
 class StorageOpenerTest {
     private val storage = "database"
@@ -32,24 +35,46 @@ class StorageOpenerTest {
         }
 
     @Test
-    fun aFailedUpdateWaitsForTryAgain_thenOpensOnce() {
-        val seen = mutableListOf<StorageState>()
-        lateinit var opener: StorageOpener<String>
-        opener =
-            StorageOpener(Dispatchers.Unconfined) { onUpdate ->
-                onUpdate()
-                seen += opener.state.value
-                if (++tries < 3) throw IOException("full")
-                storage
-            }
-        opener.start()
-        repeat(3) {
-            seen += opener.state.value
-            opener.retry()
+    fun aFailedUpdateIsRepeatedByItself_andStaysAnUpdateUntilItIsDone() =
+        runTest {
+            val opener =
+                StorageOpener(StandardTestDispatcher(testScheduler)) { onUpdate ->
+                    onUpdate()
+                    if (++tries < 4) throw IOException("full")
+                    storage
+                }
+            val seen =
+                statesOf(opener) {
+                    opener.start()
+                    runCurrent()
+                    assertEquals(1, tries)
+                    advanceTimeBy(1_001)
+                    assertEquals(2, tries)
+                    advanceTimeBy(2_000)
+                    assertEquals(3, tries)
+                    advanceUntilIdle()
+                }
+            assertEquals(listOf(Opening, Updating, Ready), seen)
+            assertEquals(4, tries)
+            assertSame(storage, opener.open())
         }
-        assertEquals(listOf(Updating, Failed, Updating, Failed, Updating, Ready), seen)
-        assertEquals(3, tries)
-    }
+
+    @Test
+    fun theTriesOfAnUpdateThatKeepsFailing_comeOnceAMinute() =
+        runTest {
+            val opener =
+                StorageOpener<String>(StandardTestDispatcher(testScheduler)) { onUpdate ->
+                    onUpdate()
+                    if (++tries > 20) "done" else error("full")
+                }
+            opener.start()
+            advanceTimeBy(120_000)
+            val before = tries
+            advanceTimeBy(60_000)
+            assertEquals(before + 1, tries)
+            assertEquals(Updating, opener.state.value)
+            advanceUntilIdle()
+        }
 
     @Test
     fun aFailureWithoutAnUpdateIsNotShownAsOne() {

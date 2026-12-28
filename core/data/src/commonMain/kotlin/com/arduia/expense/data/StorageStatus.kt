@@ -6,17 +6,11 @@ import kotlinx.coroutines.flow.StateFlow
 enum class StorageState {
     Opening,
 
-    /** The database is being moved to this app version. */
+    /** The database is being moved to this app version; a try that failed is undone and repeated. */
     Updating,
     Ready,
-
-    /** The update was undone; the records are as they were. */
-    Failed,
 }
 
 interface StorageStatus {
     val state: StateFlow<StorageState>
-
-    /** Tries the update once more after [StorageState.Failed]. */
-    fun retry()
 }

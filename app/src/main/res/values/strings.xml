@@ -133,9 +133,6 @@
     <string name="splash_tagline">Your private money notebook</string>
     <string name="splash_updating">Updating your notebook</string>
     <string name="splash_updating_hint">This happens once. Your records stay on this phone.</string>
-    <string name="splash_update_failed">The update didn’t finish</string>
-    <string name="splash_update_failed_hint">Your records are safe and unchanged. Free some space on this phone if it is full, then try again.</string>
-    <string name="splash_update_retry">Try again</string>
     <string name="journal_empty">No records yet — tap + to log your first expense</string>
     <string name="pin_change_title">Change your PIN</string>
     <string name="shared_history">History</string>

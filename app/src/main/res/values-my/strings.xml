@@ -275,7 +275,4 @@
     <string name="more_tax_not_saved">အခွန်ဆက်တင်ကို မသိမ်းနိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
     <string name="splash_updating">သင့်မှတ်စုစာအုပ်ကို အပ်ဒိတ်လုပ်နေသည်</string>
     <string name="splash_updating_hint">တစ်ကြိမ်သာ လုပ်ရသည်။ သင့်မှတ်တမ်းများသည် ဤဖုန်းထဲတွင်ပင် ရှိနေသည်။</string>
-    <string name="splash_update_failed">အပ်ဒိတ် မပြီးသေးပါ</string>
-    <string name="splash_update_failed_hint">သင့်မှတ်တမ်းများ လုံခြုံပြီး မပြောင်းလဲပါ။ ဖုန်းနေရာပြည့်နေပါက နေရာအနည်းငယ် ရှင်းပြီး ထပ်စမ်းကြည့်ပါ။</string>
-    <string name="splash_update_retry">ထပ်စမ်းကြည့်ပါ</string>
 </resources>

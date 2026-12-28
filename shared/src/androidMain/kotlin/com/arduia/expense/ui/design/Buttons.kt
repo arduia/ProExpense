@@ -46,9 +46,6 @@ enum class ProButtonVariant {
     /** [Secondary] with a coloured label: the one action of a card. */
     SecondaryAccent,
     Ghost,
-
-    /** White with a blue label, on the brand colour of the start screen. */
-    OnBrand,
 }
 
 enum class ProButtonSize {
@@ -301,33 +298,6 @@ fun ProButton(
                         contentColor = colors.paper,
                         disabledContainerColor = colors.onSurface.copy(alpha = motion.disabledOpacity),
                         disabledContentColor = colors.paper.copy(alpha = motion.disabledOpacity),
-                    ),
-                contentPadding = contentPadding,
-                interactionSource = interactionSource,
-            ) {
-                ProButtonLabel(
-                    text = text,
-                    textStyle = textStyle,
-                    leading = leading,
-                    trailing = trailing,
-                    loading = loading,
-                    maxLines = maxLines,
-                )
-            }
-        }
-        ProButtonVariant.OnBrand -> {
-            Button(
-                onClick = onClick,
-                modifier = scaledModifier,
-                enabled = isEnabled,
-                shape = shape,
-                border = BorderStroke(dimens.buttonBorderWidth, colors.onBrand),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = colors.onBrand,
-                        contentColor = colors.brandInk,
-                        disabledContainerColor = colors.onBrand.copy(alpha = motion.disabledOpacity),
-                        disabledContentColor = colors.brandInk.copy(alpha = motion.disabledOpacity),
                     ),
                 contentPadding = contentPadding,
                 interactionSource = interactionSource,

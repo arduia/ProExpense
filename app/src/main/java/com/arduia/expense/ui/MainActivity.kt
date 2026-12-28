@@ -53,9 +53,10 @@ class MainActivity : FragmentActivity() {
             window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         }
         setContent {
-            StartGate { splash ->
+            StartGate { isSplashOver, splash ->
                 ThemedExpenseApp(
                     splash = splash,
+                    isSplashOver = isSplashOver,
                     onLanguageChanged = { recreate() },
                     pendingDestination = pendingDestination,
                     onDestinationHandled = { pendingDestination = null },
@@ -87,6 +88,7 @@ private fun Context.withLocale(languageTag: String): Context {
 @Composable
 private fun ThemedExpenseApp(
     splash: @Composable () -> Unit,
+    isSplashOver: Boolean,
     onLanguageChanged: () -> Unit,
     pendingDestination: NotificationDestination?,
     onDestinationHandled: () -> Unit,
@@ -117,6 +119,7 @@ private fun ThemedExpenseApp(
         com.arduia.expense.ui.design.ProProvideFriendPhotos(photoSource) {
             ExpenseApp(
                 splash = splash,
+                isSplashOver = isSplashOver,
                 onThemeModeChanged = { themeMode = it },
                 // The language is already persisted by the caller before this fires (see MoreFlow /
                 // FirstLaunchFlow) — attachBaseContext() re-reads it fresh on recreate().

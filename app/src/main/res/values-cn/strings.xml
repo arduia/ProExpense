@@ -394,7 +394,4 @@
     <string name="more_tax_not_saved">未能保存税额设置。请重试。</string>
     <string name="splash_updating">正在更新你的账本</string>
     <string name="splash_updating_hint">仅此一次。你的记录会留在这部手机上。</string>
-    <string name="splash_update_failed">更新未完成</string>
-    <string name="splash_update_failed_hint">你的记录安全无恙，没有改变。如果手机空间已满，请先腾出一些空间，然后重试。</string>
-    <string name="splash_update_retry">重试</string>
 </resources>
