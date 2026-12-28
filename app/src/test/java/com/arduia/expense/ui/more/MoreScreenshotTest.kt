@@ -22,6 +22,7 @@ import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportEmpty
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportError
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportLocked
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportPicked
+import com.arduia.expense.feature.sync.ui.CloudSyncRowUi
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.HomeNavTab
@@ -384,77 +385,28 @@ class MoreScreenshotTest {
             )
         }
 
-    @Test
-    fun more_hub_data_security_local() =
-        capture {
-            hubWith(DataSecurityUiState(false, DriveDestinationUi.NotConnected))
-        }
-
-    @Test
-    fun more_hub_data_security_drive() =
-        capture {
-            hubWith(DataSecurityUiState(false, DriveDestinationUi.Connected("siti@example.com")))
-        }
-
-    @Test
-    fun more_hub_data_security_offline_dark() =
-        capture(darkTheme = true) {
-            hubWith(DataSecurityUiState(true, DriveDestinationUi.NotConnected))
-        }
-
-    @Test
-    fun more_hub_data_security_loading() =
-        capture {
-            hubWith(DataSecurityUiState(false, DriveDestinationUi.Loading))
-        }
-
-    @Test
-    fun more_data_security_loading() =
-        capture {
-            MoreDataSecurityScreen(DataSecurityUiState(false, DriveDestinationUi.Loading), {}, {})
-        }
-
     @Composable
-    private fun hubWith(dataSecurity: DataSecurityUiState) {
+    private fun hubWith(cloud: CloudSyncRowUi) {
         MoreHubScreen(
-            state = previewMoreHub,
+            state = previewMoreHub.withCloud(cloud),
             onFeatureClick = {},
             onSettingClick = {},
             onSettingToggle = { _, _ -> },
             selectedTab = HomeNavTab.More,
             onTabSelected = {},
             onAddClick = {},
-            dataSecurity = dataSecurity,
         )
     }
 
     @Test
-    fun more_data_security_local() =
-        capture {
-            MoreDataSecurityScreen(DataSecurityUiState(false, DriveDestinationUi.NotConnected), {}, {})
-        }
+    fun more_hub_cloud_pin() = capture { hubWith(previewCloudPin) }
 
     @Test
-    fun more_data_security_without_google() =
-        capture {
-            MoreDataSecurityScreen(DataSecurityUiState(false, DriveDestinationUi.Unavailable), {}, {})
-        }
+    fun more_hub_cloud_pin_dark() = capture(darkTheme = true) { hubWith(previewCloudPin) }
 
     @Test
-    fun more_data_security_drive_cloud() =
-        capture {
-            MoreDataSecurityScreen(DataSecurityUiState(false, DriveDestinationUi.Connected("siti@example.com")), {}, {})
-        }
+    fun more_hub_cloud_synced() = capture { hubWith(previewCloudSynced) }
 
     @Test
-    fun more_data_security_offline() =
-        capture {
-            MoreDataSecurityScreen(DataSecurityUiState(true, DriveDestinationUi.Connected("siti@example.com")), {}, {})
-        }
-
-    @Test
-    fun more_data_security_offline_dark() =
-        capture(darkTheme = true) {
-            MoreDataSecurityScreen(DataSecurityUiState(true, DriveDestinationUi.NotConnected), {}, {})
-        }
+    fun more_hub_cloud_synced_dark() = capture(darkTheme = true) { hubWith(previewCloudSynced) }
 }

@@ -1,12 +1,12 @@
 <resources>
-    <string name="drive_title">Google Drive</string>
+    <string name="drive_title">Cloud sync</string>
     <string name="drive_heading">သင့် Drive တွင် မိတ္တူ ထားပါ</string>
     <string name="drive_intro">မလုပ်လည်း ရပါသည်။ တစ်ကြိမ်သာ ဝင်ပြီး ဘာထားမည်ကို ရွေးပါ။ ဖုန်းအသစ်တွင် သင့်ဒေတာ ပြန်ရပါမည်။</string>
     <string name="drive_section_choose">ဘာ ထားမလဲ</string>
     <string name="drive_folder_note">သင့်ဖုန်းမှ မထွက်မီ သော့ခတ်ပြီး သီးသန့်ဖိုင်တွဲတွင် ထားပါသည်။ Google က ဖွင့်နိုင်ပါသေးသည်။</string>
     <string name="drive_before">သင် ဆက်မလုပ်မီ ဘာမျှ မပို့ပါ။</string>
     <string name="drive_choose_one">ဆက်လုပ်ရန် အနည်းဆုံး တစ်ခု ဖွင့်ပါ။</string>
-    <string name="drive_account_line">ပရိုဖိုင်နှင့် မှတ်တမ်းများအတွက် အကောင့်တစ်ခုတည်း</string>
+    <string name="drive_account_line">ပရိုဖိုင်နှင့် မှတ်တမ်းများအတွက် Google Drive</string>
     <string name="drive_section_kept">သင့် Drive တွင် ထားသည်များ</string>
     <string name="drive_section_records">မှတ်တမ်းများ</string>
     <string name="drive_nothing_sent">ဘာမျှ မပို့ပါ။ Drive တွင် ရှိပြီးသား မိတ္တူသည် ဆက်ရှိနေပါမည်။</string>
@@ -92,7 +92,7 @@
     <string name="drive_pin_off_body">ထို့နောက် Pro Expense တွင် သင့် Google အကောင့်ဖြင့် ဝင်သူတိုင်း သင့်မှတ်တမ်းများကို ၎င်းတို့ဖုန်းသို့ ယူနိုင်ပါမည်။ သင့်မှတ်တမ်းများ မပြောင်းလဲပါ။</string>
     <string name="drive_pin_forgot">Drive PIN မေ့နေသလား?</string>
     <string name="drive_pin_forgot_title">သင့် Drive PIN ကို မေ့နေသလား?</string>
-    <string name="drive_pin_forgot_body">ထပ်တူပြုနေသေးသော ဖုန်း ရှိပါက ထိုဖုန်းတွင် PIN အသစ် သတ်မှတ်ပါ - နောက်ထပ်၊ Google Drive၊ ပြောင်းရန်။ သင့်မှတ်တမ်းများ မည်သည့်ဖုန်းတွင်မျှ မရှိတော့ပါက Drive ရှိ မိတ္တူကို ဖွင့်၍ မရပါ။ ၎င်းကို ဖျက်ပြီး ဤဖုန်းမှ အသစ် စတင်နိုင်ပါသည်။</string>
+    <string name="drive_pin_forgot_body">ထပ်တူပြုနေသေးသော ဖုန်း ရှိပါက ထိုဖုန်းတွင် PIN အသစ် သတ်မှတ်ပါ - နောက်ထပ်၊ Cloud sync၊ ပြောင်းရန်။ သင့်မှတ်တမ်းများ မည်သည့်ဖုန်းတွင်မျှ မရှိတော့ပါက Drive ရှိ မိတ္တူကို ဖွင့်၍ မရပါ။ ၎င်းကို ဖျက်ပြီး ဤဖုန်းမှ အသစ် စတင်နိုင်ပါသည်။</string>
     <string name="drive_pin_start_new">မိတ္တူကို ဖျက်ပြီး အသစ်စရန်</string>
     <string name="drive_pin_enter">သင့် Drive PIN ကို ထည့်ပါ</string>
     <string name="drive_pin_enter_line">သင့်မှတ်တမ်းများကို ဤဖုန်းသို့ ယူလာပါမည်</string>
@@ -124,7 +124,6 @@
     <string name="drive_update_line">Drive ရှိ သင့်မိတ္တူကို အပ်ဒိတ်လုပ်နေသည်…</string>
     <string name="drive_update_once">တစ်ကြိမ်သာ ဖြစ်ပါသည်။ ဆက်သုံးနိုင်ပါသည်။</string>
     <string name="drive_line_damaged">မိတ္တူ၏ တစ်စိတ်တစ်ပိုင်းကို ဖတ်၍ မရပါ။ ဤဖုန်းရှိ မှတ်တမ်းများ လုံခြုံပါသည်။</string>
-    <string name="drive_row_pin">မှတ်တမ်းများက သင့် Drive PIN ကို စောင့်နေသည်</string>
     <string name="drive_section_check">စစ်ဆေးရန်</string>
     <string name="drive_check_line">ဖုန်းနှစ်လုံးမှ တူညီသော ပမာဏနှင့် နေ့ရက်</string>
     <string name="drive_check">စစ်ဆေးမည်</string>
@@ -150,4 +149,15 @@
     <plurals name="drive_row_check">
         <item quantity="other">စစ်ဆေးရန် အသုံးစရိတ် %1$d ခု</item>
     </plurals>
+    <string name="cloud_online">အွန်လိုင်း</string>
+    <string name="cloud_offline">အော့ဖ်လိုင်း</string>
+    <string name="cloud_online_mode">အွန်လိုင်း မုဒ်</string>
+    <string name="cloud_online_mode_on">ဖွင့်ထားသည်။ ချိတ်ဆက်ထားသော ကလောဒ်လုပ်ဆောင်ချက်များ ကွန်ရက်ကို အသုံးပြုနိုင်သည်။</string>
+    <string name="cloud_online_mode_off">ပိတ်ထားသည်။ ဤစက်မှ ဘာမျှ မထွက်ပါ။ ချိတ်ဆက်ထားသော ကလောဒ်များကို ခေတ္တရပ်ထားပြီး မဖြုတ်ပါ။</string>
+    <string name="cloud_pin_required">Cloud drive အတွက် PIN လိုအပ်ပါသည်</string>
+    <string name="cloud_enter_pin">PIN ထည့်ရန်</string>
+    <string name="cloud_permission_needed">Cloud drive အတွက် ခွင့်ပြုချက် လိုအပ်ပါသည်</string>
+    <string name="cloud_row_waiting_pin">PIN စောင့်နေသည်</string>
+    <string name="cloud_row_waiting_permission">ခွင့်ပြုချက် စောင့်နေသည်</string>
+    <string name="cloud_row_no_connection">အင်တာနက် မရှိပါ</string>
 </resources>

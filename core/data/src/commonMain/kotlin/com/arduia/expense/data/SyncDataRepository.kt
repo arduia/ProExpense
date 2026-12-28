@@ -52,6 +52,8 @@ data class SyncStatus(
     val damagedFiles: Int = 0,
     val lastFailure: SyncFailureKind? = null,
     val lastFailureAtEpochMillis: Long? = null,
+    /** The records in Drive are locked for this phone; another failure after that does not open them. */
+    val pinNeeded: Boolean = false,
 )
 
 interface SyncStatusRepository {
@@ -72,6 +74,9 @@ interface SyncStatusRepository {
         kind: SyncFailureKind,
         atEpochMillis: Long,
     )
+
+    /** The right PIN was given, or the locked copy is gone: nothing asks for it any more (REQ-SYNC-3 R36). */
+    fun pinEntered()
 
     /** Forgets the last result and the settings — used when the account is removed (R13). */
     fun reset()

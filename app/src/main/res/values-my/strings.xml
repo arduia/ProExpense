@@ -89,7 +89,7 @@
     <string name="more_budget_edit">ဘတ်ဂျက် ပြင်ရန်</string>
     <string name="more_budget_not_saved">ဘတ်ဂျက်ကို မသိမ်းနိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
     <string name="more_tools">ကိရိယာများ</string>
-    <string name="more_privacy_note">Google Drive မသုံးသရွေ့ သင့်ဒေတာများသည် ဤဖုန်းပေါ်တွင်သာ ရှိနေပါသည်။</string>
+    <string name="more_privacy_note">Cloud sync ကို မသုံးပါက သင့်ဒေတာသည် ဤဖုန်းထဲတွင်သာ ရှိပါသည်။</string>
     <string name="quick_access_on_home">ပင်မစာမျက်နှာတွင်</string>
     <string name="quick_access_available">ထည့်နိုင်သည်များ</string>
     <string name="quick_access_count">%2$d ခုအနက် %1$d</string>
@@ -125,31 +125,6 @@
     <string name="reminder_month_ready_dates">သင်၏ %1$s အစီရင်ခံစာ အသင့်ဖြစ်ပါပြီ</string>
     <string name="reminder_month_ready_body">လော့ခ်ဖွင့်ပြီးနောက် ကြည့်ရန် နှိပ်ပါ</string>
     <string name="month_ready_permission_denied">လစဉ်အစီရင်ခံစာ အသင့်ဖြစ်ချိန် သိရန် စနစ်ဆက်တင်တွင် အကြောင်းကြားချက်များကို ခွင့်ပြုပါ။</string>
-    <string name="more_data_security_row">ဒေတာ လုံခြုံရေး</string>
-    <string name="more_data_security_value_offline">အော့ဖ်လိုင်း · %1$s</string>
-    <string name="data_security_title">ဒေတာ လုံခြုံရေး</string>
-    <string name="data_security_mode_local">ဤစက်တွင်</string>
-    <string name="data_security_mode_hybrid">ပေါင်းစပ်</string>
-    <string name="data_security_mode_drive">Drive ကလောဒ်</string>
-    <string name="data_security_mode_third_party">ပြင်ပ ကလောဒ်</string>
-    <string name="data_security_mode_local_desc">အားလုံးသည် ဤစက်ပေါ်တွင်သာ ရှိနေပြီး မည်သည့်နေရာသို့မျှ မပို့ပါ။</string>
-    <string name="data_security_mode_hybrid_desc">သင့်ဒေတာကို ကလောဒ်တစ်ခုထက်ပိုမို ထပ်တူပြုထားသည်။</string>
-    <string name="data_security_mode_drive_desc">သင့်ဒေတာ မိတ္တူကို သင့် Google Drive နှင့် ထပ်တူပြုထားသည်။</string>
-    <string name="data_security_mode_third_party_desc">သင့်ဒေတာ မိတ္တူကို ပြင်ပ ကလောဒ်နှင့် ထပ်တူပြုထားသည်။</string>
-    <string name="data_security_mode_loading_desc">သင့်ကလောဒ်များကို စစ်ဆေးနေသည်…</string>
-    <string name="data_security_status_online">အွန်လိုင်း</string>
-    <string name="data_security_status_offline">အော့ဖ်လိုင်း</string>
-    <string name="data_security_switch_title">အွန်လိုင်း မုဒ်</string>
-    <string name="data_security_switch_online_sub">ဖွင့်ထားသည်။ ချိတ်ဆက်ထားသော ကလောဒ်လုပ်ဆောင်ချက်များ ကွန်ရက်ကို အသုံးပြုနိုင်သည်။</string>
-    <string name="data_security_switch_offline_sub">ပိတ်ထားသည်။ ဤစက်မှ ဘာမျှ မထွက်ပါ။ ချိတ်ဆက်ထားသော ကလောဒ်များကို ခေတ္တရပ်ထားပြီး မဖြုတ်ပါ။</string>
-    <string name="data_security_drive_not_connected">မချိတ်ဆက်ရသေးပါ</string>
-    <string name="data_security_drive_connected">%1$s အဖြစ် ချိတ်ဆက်ထားသည်</string>
-    <string name="data_security_drive_paused">အော့ဖ်လိုင်းတွင် ခေတ္တရပ်ထားသည် · %1$s</string>
-    <string name="data_security_drive_loading">စစ်ဆေးနေသည်…</string>
-    <string name="data_security_drive_line">Google Drive: %1$s</string>
-    <string name="data_security_drive_pointer">နောက်ထပ် → Google Drive တွင် မှတ်တမ်းများကို ဖွင့်ပါ။ မုဒ်သည် ထိုနေရာတွင် သင်ထားသည့်အရာအတိုင်း ပြောင်းလဲသည်။</string>
-    <string name="data_security_banner_loading_title">ဒေတာ လုံခြုံရေး</string>
-    <string name="data_security_banner_offline_desc">အော့ဖ်လိုင်း: ကလောဒ် ထပ်တူပြုမှု ရပ်ထားသည်</string>
 
     <!-- REQ-HOME-4: Home for each kind of user -->
     <string name="home_card_per_day">တစ်ရက် %1$s</string>
@@ -273,4 +248,6 @@
     <string name="more_tax_kept">ဤနေရာတွင် ဘာပြောင်းပြောင်း သိမ်းပြီးသား အသုံးစရိတ်များ၏ အခွန်ကို ဆက်ထားပါသည်။</string>
     <string name="more_tax_usual_body">အခွန်ပါသော အမျိုးအစားများတွင် ပြပါမည်။ အသုံးစရိတ်တိုင်း အခြားနှုန်း သုံးနိုင်ပါသည်။</string>
     <string name="more_tax_not_saved">အခွန်ဆက်တင်ကို မသိမ်းနိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
+    <string name="home_drive_pin_message">Cloud drive အတွက် PIN လိုအပ်ပါသည်</string>
+    <string name="home_drive_pin_action">PIN ထည့်ရန်</string>
 </resources>

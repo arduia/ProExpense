@@ -50,7 +50,7 @@ This is step 1 of the Drive alignment. What the files contain and how they are u
 | R10 | Turning records off shall stop a running or waiting sync, and nothing syncs by itself while they are off. Records on the phone and in Drive stay, and the profile copy continues. The choice for automatic sync is kept and applies again when records are turned on. |
 | R11 | Turning records on shall start the first sync at once. For a new connection **Sync automatically** is on and **Wi-Fi only** is off. |
 | R12 | Without Google services or a client ID, no Google Drive entry shall be shown anywhere. |
-| R13 | The Data security mode "Drive Cloud" shall mean that records are on. A profile copy alone is not "Drive Cloud". |
+| R13 | The Data security mode "Drive Cloud" shall mean that records are on. A profile copy alone is not "Drive Cloud". *Replaced by REQ-SYNC-3 R37: the modes are gone; the row says "Profile only".* |
 | R14 | A profile account from before this change shall be kept with its choice. A record connection from before this change has no Google account id, so it is kept only when its email address is that of the profile account; otherwise records are off and the user signs in once. No record is changed. A kept record connection also keeps its settings for automatic sync and Wi-Fi, never the new defaults. |
 | R15 | The state shall be shown only after it has been read; "signed out" or "off" never flashes first. |
 | R16 | The app's offline switch shall pause both and change no choice. |
@@ -72,7 +72,7 @@ This is step 1 of the Drive alignment. What the files contain and how they are u
 | C10 | Removes the account while both are on | Both off, automatic off, account gone everywhere; data and Drive files stay | R9 |
 | C11 | Drive offline for records | Records say so; the profile keeps its own last state | R8 |
 | C12 | No client ID | No row in More, no section in Your profile | R12 |
-| C13 | Only the profile copy is on | Data security says "Local" | R13 |
+| C13 | Only the profile copy is on | The row says "Profile only" (since REQ-SYNC-3 R37) | R13 |
 | C14 | Earlier version: same email address in both | Both choices kept, no sign-in | R14 |
 | C15 | Earlier version: two different accounts | The profile account stays; records off; no record changed | R14 |
 | C16 | Earlier version: record sync only | Signed out, records off; one sign-in restores it | R14 |

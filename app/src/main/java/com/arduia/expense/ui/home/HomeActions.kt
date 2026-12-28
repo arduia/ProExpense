@@ -50,7 +50,17 @@ interface HomePageActions {
     fun onCustomize() = Unit
 
     fun onLogFirstExpense() = Unit
+
+    fun onEnterDrivePin() = Unit
+
+    fun onCloseDrivePinCard() = Unit
 }
+
+/** The Drive PIN page belongs to the shell around the tabs, so its opener arrives there. */
+internal fun HomePageActions.enteringDrivePin(enterPin: () -> Unit): HomePageActions =
+    object : HomePageActions by this {
+        override fun onEnterDrivePin() = enterPin()
+    }
 
 class HomeActions(
     val card: HomeCardActions = object : HomeCardActions {},

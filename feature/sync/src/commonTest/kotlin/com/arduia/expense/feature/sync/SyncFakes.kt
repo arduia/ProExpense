@@ -367,6 +367,7 @@ internal class FakeStatus : SyncStatusRepository {
                 lastWasFirstSync = isFirst,
                 damagedFiles = damagedFiles,
                 lastFailure = null,
+                pinNeeded = false,
             )
     }
 
@@ -375,7 +376,14 @@ internal class FakeStatus : SyncStatusRepository {
         atEpochMillis: Long,
     ) {
         failure = kind
-        flow.value = flow.value.copy(lastFailure = kind, lastFailureAtEpochMillis = atEpochMillis)
+        val pinNeeded = flow.value.pinNeeded || kind == SyncFailureKind.PIN_NEEDED
+        flow.value =
+            flow.value.copy(lastFailure = kind, lastFailureAtEpochMillis = atEpochMillis, pinNeeded = pinNeeded)
+    }
+
+    override fun pinEntered() {
+        val left = flow.value.lastFailure.takeIf { it != SyncFailureKind.PIN_NEEDED }
+        flow.value = flow.value.copy(lastFailure = left, pinNeeded = false)
     }
 
     override fun reset() {

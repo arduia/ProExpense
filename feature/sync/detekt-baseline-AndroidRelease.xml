@@ -2,9 +2,8 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:GoogleDriveRow.kt$@Composable private fun signedInRowValue(state: GoogleDriveUiState.SignedIn): String?</ID>
     <ID>CyclomaticComplexMethod:GoogleDriveScreen.kt$@Composable private fun SyncButton( state: GoogleDriveUiState.SignedIn, actions: GoogleDriveActions, )</ID>
-    <ID>FunctionNaming:DrivePinHost.kt$@Composable fun DrivePinHost( controller: DrivePinController, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DrivePinHost.kt$@Composable fun DrivePinHost( controller: DrivePinController, modifier: Modifier = Modifier, opener: DrivePinOpener = DrivePinOpener.CLOUD_SYNC, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:DrivePinHost.kt$@Composable fun DrivePinOffDialog( visible: Boolean, answer: PinSaving, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:DrivePinHost.kt$@Composable fun DrivePinSheetContent( hint: String?, onChangePin: () -&gt; Unit, onChangeHint: () -&gt; Unit, onTurnOff: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:DrivePinHost.kt$@Composable fun ForgotDrivePinDialog( visible: Boolean, answer: PinSaving, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
@@ -51,6 +50,7 @@
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable fun GoogleDriveScreen( state: GoogleDriveUiState, choice: DriveChoice, actions: GoogleDriveActions, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun BottomBar(content: @Composable () -&gt; Unit)</ID>
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun Intro()</ID>
+    <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun OnlineModeRow( offline: Boolean, actions: GoogleDriveActions, )</ID>
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun Section( title: Int, note: Int? = null, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun SignedInBody( state: GoogleDriveUiState.SignedIn, actions: GoogleDriveActions, modifier: Modifier, )</ID>
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun SignedOutBody( state: GoogleDriveUiState.SignedOut, choice: DriveChoice, actions: GoogleDriveActions, modifier: Modifier, )</ID>
@@ -65,7 +65,7 @@
     <ID>LongParameterList:DrivePinHost.kt$( visible: Boolean, answer: PinSaving, title: Int, body: Int, confirm: Int, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>LongParameterList:GoogleDriveFlow.kt$( onBack: () -&gt; Unit, modifier: Modifier = Modifier, controller: GoogleDriveController = koinInject(), pin: DrivePinController = koinInject(), duplicates: DuplicateController = koinInject(), /** Asks for the app's own PIN first when there is one, then goes on. */ confirm: (then: () -&gt; Unit) -&gt; Unit = { it() }, )</ID>
     <ID>LongParameterList:GoogleDriveItems.kt$( profile: DriveItem, records: DriveItem, onProfile: (Boolean) -&gt; Unit, onRecords: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, /** How the records go; null before there is an account. */ signedIn: GoogleDriveUiState.SignedIn? = null, onPin: () -&gt; Unit = {}, )</ID>
-    <ID>LongParameterList:GoogleDriveScreen.kt$GoogleDriveActions$( val onBack: () -&gt; Unit = {}, val onProfile: (Boolean) -&gt; Unit = {}, val onRecords: (Boolean) -&gt; Unit = {}, val onSignIn: () -&gt; Unit = {}, val onSyncNow: () -&gt; Unit = {}, val onAllowAccess: () -&gt; Unit = {}, val onAuto: (Boolean) -&gt; Unit = {}, val onWifiOnly: (Boolean) -&gt; Unit = {}, val onRemove: () -&gt; Unit = {}, /** Add, or change, the Drive PIN. */ val onPin: () -&gt; Unit = {}, val onEnterPin: () -&gt; Unit = {}, val onCheck: () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:GoogleDriveScreen.kt$GoogleDriveActions$( val onBack: () -&gt; Unit = {}, val onProfile: (Boolean) -&gt; Unit = {}, val onRecords: (Boolean) -&gt; Unit = {}, val onSignIn: () -&gt; Unit = {}, val onSyncNow: () -&gt; Unit = {}, val onAllowAccess: () -&gt; Unit = {}, val onAuto: (Boolean) -&gt; Unit = {}, val onWifiOnly: (Boolean) -&gt; Unit = {}, val onRemove: () -&gt; Unit = {}, /** Add, or change, the Drive PIN. */ val onPin: () -&gt; Unit = {}, val onEnterPin: () -&gt; Unit = {}, val onCheck: () -&gt; Unit = {}, val onOnline: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>MagicNumber:DuplicateScreen.kt$DuplicatePreviewStates$15</ID>
     <ID>MagicNumber:DuplicateScreen.kt$DuplicatePreviewStates$1_250</ID>
     <ID>MagicNumber:DuplicateScreen.kt$DuplicatePreviewStates$60_000L</ID>

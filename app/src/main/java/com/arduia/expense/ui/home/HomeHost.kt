@@ -1,5 +1,6 @@
 package com.arduia.expense.ui.home
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -10,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.domain.LateLoanDot
 import com.arduia.expense.domain.LoanNudge
@@ -22,9 +25,13 @@ import java.util.Calendar
 internal class HomeHost(
     private val store: HomeLayoutStore,
     cardLabel: MutableState<String?>,
+    drivePinCardClosed: MutableState<Boolean> = mutableStateOf(false),
 ) {
     /** The label tapped since the app started (REQ-HOME-4 R4). */
     var cardLabel by cardLabel
+
+    /** Closed for as long as the app stays open (REQ-SYNC-3 R36). */
+    var isDrivePinCardClosed by drivePinCardClosed
 
     /** The week card's list of weeks; it floats above the page, so it closes on lock. */
     var isWeekMenuOpen by mutableStateOf(false)
@@ -62,7 +69,17 @@ internal class HomeHost(
 internal fun rememberHomeHost(): HomeHost {
     val context = LocalContext.current
     val cardLabel = rememberSaveable { mutableStateOf<String?>(null) }
-    return remember { HomeHost(HomeLayoutStore(context), cardLabel) }
+    val drivePinCardClosed = rememberSaveable { mutableStateOf(false) }
+    return remember { HomeHost(HomeLayoutStore(context), cardLabel, drivePinCardClosed) }
+}
+
+/** A closed Drive PIN card is back the next time the app is opened, but not after a turn of the phone. */
+@Composable
+internal fun DrivePinCardReturns(host: HomeHost) {
+    val activity = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations != true) host.isDrivePinCardClosed = false
+    }
 }
 
 /** The list of weeks never comes back by itself after the app was locked (REQ-HOME-5 C17). */

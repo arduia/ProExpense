@@ -1,6 +1,6 @@
 # 35 · Same expense?
 
-**Flow:** More → Google Drive → Check · REQ-SYNC-3 R17  
+**Flow:** More → Cloud sync → Check · REQ-SYNC-3 R17  
 **Purpose:** Decide whether two look-alike entries from two phones are one expense.
 
 ---
@@ -19,7 +19,7 @@
 - **Keep both** → never asked again. **Keep one** → the marked, earlier entry stays. The answer applies on every phone after its next sync.
 - **Undo** brings the removed entry back on every phone, and the pair is asked again.
 - Buttons do not react while an answer is stored, so a double tap never answers the next pair.
-- Back → Google Drive.
+- Back → Cloud sync.
 
 ## Component composition
 

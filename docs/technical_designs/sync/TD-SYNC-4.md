@@ -310,31 +310,32 @@ Each step can be repeated. An old phone that had already started may upload read
 
 ## Reminders on Home and More
 
-R36–R40. Not built yet.
+R36–R40.
 
 | Part | Solution | Where |
 |---|---|---|
 | Remember that the PIN is needed | `SyncStatus.pinNeeded`, stored as `sync_pin_needed` beside the last failure. Set by a run that ends with `PIN_NEEDED`; other failures leave it; cleared by a finished sync, `reset()` and the new `pinEntered()`. A phone that already stored `PIN_NEEDED` counts as set | `core:data`, `core:storage` |
-| One answer for all screens | `GoogleDriveUiState.SignedIn.pinNeeded`: records on and stored on, and the flag set. The last failure keeps deciding the message on the Google Drive screen | `feature:sync` |
+| One answer for all screens | `GoogleDriveUiState.SignedIn.pinNeeded`: records on and stored on, the flag set, and Google's permission not missing, because no PIN can be tried without it. `asksForPin` adds that Online mode is on. The last failure keeps deciding the message on the Google Drive screen | `feature:sync` |
 | Clear at once | `DrivePinController.onOpen` and deleting the copy call `pinEntered()` before the sync starts | `feature:sync` |
-| PIN entry over Home and More | `WithDrivePin` around the tabs, below the PIN lock. It shows the page only when it opened it, so the host inside Google Drive never shows it twice. Who opened it is kept above the lock | `feature:sync`, `ExpenseApp` |
-| Closed card | A value in `HomeHost`, in memory only; cleared when the app goes to the background, not when the phone is turned | `app` |
+| PIN entry over Home and More | `WithDrivePin` around the tabs, below the PIN lock. It shows the page only when it opened it, so the host inside Cloud sync never shows it twice. `DrivePinController.opener` remembers who did; the controller outlives the lock | `feature:sync`, `ExpenseApp` |
+| Closed card | A saveable value in `HomeHost`; cleared when the app goes to the background, not when the phone is turned | `app` |
 | Card | `ProAlertBanner` with a `Reminder` tone and an optional close button; the tones used today do not change | `shared` |
-| Row | `MoreSettingRowUi` gains an action; `sync` follows `budget` in the settings list | `app` |
+| Row | `cloudSyncRow(state)` gives the label, status, switch and reminder as one value; `MoreCloudSyncRow` draws it with the icon and paddings of the other rows; `sync` follows `budget` | `feature:sync`, `app` |
+| Reminder strip | `ProReminderStrip`: one target set into the list item, on the new colour `surfaceInset`, because `paperAlt` cannot be told from `surface` in dark | `shared` |
 | Cloud sync row | A single-colour `CloudDrive` icon that `ProIcon` tints like the others; label from `feature:sync`, so the row and the screen cannot differ | `shared`, `feature:sync`, `app` |
-| Switch on the row | `MoreSettingRowUi` can carry a switch beside its navigation: two targets, `proClickable` on the row and `proSwitchRow` (at least 48dp, own label "Online mode") at its end. Both switches call the same `setOffline` and read the same flow, so they cannot differ | `app` |
+| Switch on the row | Two targets side by side in one row, `proClickable` on the row and `proSwitchRow` (at least 48dp, own label "Online mode") at its end. Both switches call the same `setOffline` and read the same flow, so they cannot differ | `app` |
 | Online mode on Cloud sync | `GoogleDriveController` gets `setOffline` over the existing `ConnectivityModeRepository`; the stored switch and its key do not change. `SignedOut` gains `offline`, `SignedIn` has it. `ProMarkCard` can hold rows below its first line | `feature:sync`, `shared` |
-| Data security removed | `MoreDataSecurityScreen`, its components, `MoreStep.DataSecurity`, `ProStatusBanner`, `DataSecurityMode` with `resolveDataSecurityMode`, and their texts in all languages. `ProStatePill` stays. A saved step that no longer exists opens the hub | `app`, `shared`, `core:data` |
+| Data security removed | `MoreDataSecurityScreen`, its components, `MoreStep.DataSecurity`, `ProStatusBanner`, `DataSecurityMode` with `resolveDataSecurityMode`, and their texts in all languages. `ProStatePill` stays. The open step is saved by name (`MoreStepSaver`), so one that no longer exists opens the hub | `app`, `shared`, `core:data` |
 | Button and lock line | Read `pinNeeded` instead of the last failure | `feature:sync` |
 
 | Screen | State | Condition |
 |---|---|---|
 | Home | No card | Not read yet, no account, records off, PIN not needed |
-| Home | Card | `pinNeeded` and not closed |
-| Home | Closed | `pinNeeded` and closed since the app was opened |
+| Home | Card | `asksForPin` and not closed |
+| Home | Closed | `asksForPin` and closed since the app was opened |
 | More | Row without reminder | Everything except the two below |
-| More | PIN reminder | `pinNeeded` |
-| More | Permission reminder | `accessNeeded` for the records, Google is not being asked, `pinNeeded` not set |
+| More | Permission strip | Online mode on, `accessNeeded`, Google is not being asked |
+| More | PIN strip | Online mode on, `pinNeeded`, permission there |
 
 | Before | Trigger | Allowed while settling | After | Forbidden in between |
 |---|---|---|---|---|
@@ -361,7 +362,7 @@ R36–R40. Not built yet.
 
 | Screen | Entered from | On-screen and system back → | `BackHandler` owner · order |
 |--------|--------------|-----------------------------|-----------------------------|
-| Google Drive | More, or Your profile | Where it was opened from | the screen's shared header, `FlatHeader` (existing) |
+| Cloud sync | More, or Your profile | Where it was opened from | the screen's shared header, `FlatHeader` (existing) |
 | Drive PIN, adding or changing | Google Drive | The step before; from the first step Google Drive. Nothing is saved before the last step; no way back while turning on | `GoogleDriveFlow` through the shared header; it is composed inside `MoreFlow`, so it runs before that flow's own handler |
 | Drive PIN, entering | Google Drive, or first launch → Enter PIN | Where it was opened from | the shared header in `GoogleDriveFlow`; in the first launch `FirstLaunchFlow` through a slot filled by `app` |
 | Same expense? | Google Drive → Check | Google Drive | the shared header in `GoogleDriveFlow` |

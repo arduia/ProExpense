@@ -36,7 +36,7 @@ identity system — the app still has no server-side auth of its own.
 * One Google account for the whole app: signing in at first launch, in Your profile or on the Google Drive screen is the same sign-in (REQ-SYNC-2).
 * An own choice for the profile and for the records, made before signing in and changeable any time.
 * The Drive permission (`drive.appdata` only), asked for when something is turned on, renewed silently at each sync, and asked for again only after a tap.
-* What the More row, Your profile and Data security say about it.
+* What the More row and Your profile say about it.
 
 **Out of Scope**
 
@@ -73,7 +73,7 @@ identity system — the app still has no server-side auth of its own.
 
 ### Scenario 7 — No Google on this phone
 
-**Given** Google services or the client ID are missing, **When** I open More, Your profile or Data security, **Then** Google Drive is not mentioned.
+**Given** Google services or the client ID are missing, **When** I open More or Your profile, **Then** Google Drive is not mentioned.
 
 ### Scenario 8 — After updating the app
 

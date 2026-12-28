@@ -1,12 +1,12 @@
 <resources>
-    <string name="drive_title">Google Drive</string>
+    <string name="drive_title">ซิงค์คลาวด์</string>
     <string name="drive_heading">เก็บสำเนาไว้ใน Drive ของคุณเอง</string>
     <string name="drive_intro">ไม่บังคับ ลงชื่อเข้าใช้ครั้งเดียว แล้วเลือกว่าจะเก็บอะไร ข้อมูลของคุณจะกลับมาเมื่อใช้เครื่องใหม่</string>
     <string name="drive_section_choose">สิ่งที่จะเก็บ</string>
     <string name="drive_folder_note">ล็อกก่อนออกจากเครื่องของคุณ และเก็บในโฟลเดอร์ส่วนตัว Google ยังอาจเปิดได้</string>
     <string name="drive_before">จะไม่ส่งอะไรจนกว่าคุณจะดำเนินการต่อ</string>
     <string name="drive_choose_one">เปิดอย่างน้อยหนึ่งอย่างเพื่อดำเนินการต่อ</string>
-    <string name="drive_account_line">บัญชีเดียวสำหรับโปรไฟล์และรายการบันทึก</string>
+    <string name="drive_account_line">Google Drive สำหรับโปรไฟล์และรายการ</string>
     <string name="drive_section_kept">เก็บใน Drive ของคุณ</string>
     <string name="drive_section_records">รายการบันทึก</string>
     <string name="drive_nothing_sent">ไม่มีการส่งข้อมูล สำเนาที่มีอยู่แล้วใน Drive ยังอยู่ที่นั่น</string>
@@ -92,7 +92,7 @@
     <string name="drive_pin_off_body">หลังจากนี้ ใครก็ตามที่ลงชื่อเข้าใช้บัญชี Google ของคุณใน Pro Expense จะนำบันทึกของคุณไปไว้ในเครื่องของเขาได้ บันทึกของคุณไม่เปลี่ยนแปลง</string>
     <string name="drive_pin_forgot">ลืม PIN ของ Drive?</string>
     <string name="drive_pin_forgot_title">ลืม PIN ของ Drive ใช่ไหม?</string>
-    <string name="drive_pin_forgot_body">ถ้ายังมีเครื่องอื่นที่ซิงก์อยู่ ตั้ง PIN ใหม่ในเครื่องนั้น: เพิ่มเติม, Google Drive, เปลี่ยน ถ้าไม่มีเครื่องไหนมีบันทึกของคุณแล้ว จะเปิดสำเนาใน Drive ไม่ได้ คุณลบสำเนานั้นแล้วเริ่มใหม่จากเครื่องนี้ได้</string>
+    <string name="drive_pin_forgot_body">ถ้ายังมีเครื่องอื่นที่ซิงก์อยู่ ตั้ง PIN ใหม่ในเครื่องนั้น: เพิ่มเติม, ซิงค์คลาวด์, เปลี่ยน ถ้าไม่มีเครื่องไหนมีบันทึกของคุณแล้ว จะเปิดสำเนาใน Drive ไม่ได้ คุณลบสำเนานั้นแล้วเริ่มใหม่จากเครื่องนี้ได้</string>
     <string name="drive_pin_start_new">ลบสำเนาแล้วเริ่มใหม่</string>
     <string name="drive_pin_enter">ใส่ PIN ของ Drive</string>
     <string name="drive_pin_enter_line">เพื่อนำบันทึกของคุณมาไว้ในเครื่องนี้</string>
@@ -124,7 +124,6 @@
     <string name="drive_update_line">กำลังอัปเดตสำเนาของคุณใน Drive…</string>
     <string name="drive_update_once">เกิดขึ้นครั้งเดียว คุณใช้งานต่อได้</string>
     <string name="drive_line_damaged">อ่านสำเนาบางส่วนไม่ได้ บันทึกในเครื่องนี้ปลอดภัย</string>
-    <string name="drive_row_pin">บันทึกกำลังรอ PIN ของ Drive</string>
     <string name="drive_section_check">รอตรวจสอบ</string>
     <string name="drive_check_line">จำนวนเงินและวันเดียวกัน จากโทรศัพท์สองเครื่อง</string>
     <string name="drive_check">ตรวจสอบ</string>
@@ -150,4 +149,15 @@
     <plurals name="drive_row_check">
         <item quantity="other">มี %1$d รายการให้ตรวจสอบ</item>
     </plurals>
+    <string name="cloud_online">ออนไลน์</string>
+    <string name="cloud_offline">ออฟไลน์</string>
+    <string name="cloud_online_mode">โหมดออนไลน์</string>
+    <string name="cloud_online_mode_on">เปิด ฟีเจอร์คลาวด์ที่เชื่อมต่อใช้เครือข่ายได้</string>
+    <string name="cloud_online_mode_off">ปิด ไม่มีข้อมูลออกจากอุปกรณ์นี้ คลาวด์ที่เชื่อมต่อจะหยุดชั่วคราวแต่ไม่ถูกตัดการเชื่อมต่อ</string>
+    <string name="cloud_pin_required">Cloud drive ต้องใช้ PIN</string>
+    <string name="cloud_enter_pin">ใส่ PIN</string>
+    <string name="cloud_permission_needed">Cloud drive ต้องได้รับอนุญาต</string>
+    <string name="cloud_row_waiting_pin">รอ PIN</string>
+    <string name="cloud_row_waiting_permission">รอการอนุญาต</string>
+    <string name="cloud_row_no_connection">ไม่มีการเชื่อมต่อ</string>
 </resources>

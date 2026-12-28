@@ -85,7 +85,7 @@ val syncModule =
                         now = { currentEpochMillis() },
                     ),
                 keys = get(),
-                onOpen = drive::syncNow,
+                onOpen = drive::pinEntered,
             )
         }
         single {

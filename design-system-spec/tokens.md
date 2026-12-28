@@ -36,6 +36,7 @@ Banking.html` / `variant-blue-app.jsx`). **1 CSS px = 1 dp.**
 | `dangerTint` | `#FDEAEA` | `Color(0xFFFDEAEA)` | Danger badge tint |
 | `paper` | `#F5F5F5` | `Color(0xFFF5F5F5)` | App background / sheet surface |
 | `card` | `#FFFFFF` | `Color(0xFFFFFFFF)` | Cards, sheets, nav, fields, keys |
+| `surfaceInset` | `#EEEEEE` | `Color(0xFFEEEEEE)` | A part set into a card or row (reminder strip) |
 | `ink` | `#212121` | `Color(0xFF212121)` | Primary text; selected filter chip bg |
 | `ink2` | `#424242` | `Color(0xFF424242)` | Secondary text, icon buttons |
 | `ink3` | `#757575` | `Color(0xFF757575)` | Captions, labels, de-emphasized decimals |
@@ -64,6 +65,7 @@ Banking.html` / `variant-blue-app.jsx`). **1 CSS px = 1 dp.**
 | `dangerTint` | `#FF6F6B` α0.18 | `Color(0x2EFF6F6B)` | Danger wash |
 | `paper` | `#0D1622` | `Color(0xFF0D1622)` | App background |
 | `card` | `#18232F` | `Color(0xFF18232F)` | Cards, sheets, nav, fields |
+| `surfaceInset` | `#223140` | `Color(0xFF223140)` | A part set into a card or row (reminder strip) |
 | `ink` | `#F2F6FB` | `Color(0xFFF2F6FB)` | Primary text |
 | `ink2` | `#C2CEDB` | `Color(0xFFC2CEDB)` | Secondary text |
 | `ink3` | `#8A97A7` | `Color(0xFF8A97A7)` | Captions |

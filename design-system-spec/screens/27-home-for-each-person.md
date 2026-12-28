@@ -28,6 +28,8 @@
 | Home · long shortcut names | a label does not fit a quarter of the width (R23) | ![](../screenshots/screens/27-home-wide-light.png) | ![](../screenshots/screens/27-home-wide-dark.png) | `HomeForEachPersonScreenshotTest.long_shortcuts` |
 | Home · loading | main card or section data not ready (R27). Since REQ-SYNC-3 R35 the section card also has the thin loading bar (`ProLoadingBar`) above its placeholders, newer than the mockup | ![](../screenshots/screens/27-home-loading-light.png) | ![](../screenshots/screens/27-home-loading-dark.png) | `HomeForEachPersonScreenshotTest.loading` |
 | Home · text 200% | font scale 2.0 (C31) | ![](../screenshots/screens/27-home-large-light.png) | ![](../screenshots/screens/27-home-large-dark.png) | `HomeForEachPersonScreenshotTest.budget_font200` |
+| Home · Drive PIN needed | the records in Drive wait for the PIN and the card was not closed (REQ-SYNC-3 R36) | ![](../screenshots/screens/27-home-drive-pin-light.png) | ![](../screenshots/screens/27-home-drive-pin-dark.png) | `HomeForEachPersonScreenshotTest.drive_pin` `HomeForEachPersonScreenshotTest.drive_pin_dark` |
+| Home · Drive PIN needed, first day | the same with no entry yet (REQ-SYNC-3 R36) | ![](../screenshots/screens/27-home-drive-pin-first-light.png) | ![](../screenshots/screens/27-home-drive-pin-first-dark.png) | `HomeForEachPersonScreenshotTest.drive_pin_first_day` `HomeForEachPersonScreenshotTest.drive_pin_first_day_dark` |
 | Card · 80% used | spent ≥ 80% of the budget (R13) | ![](../screenshots/screens/27-card-warning-light.png) | ![](../screenshots/screens/27-card-warning-dark.png) | `HomeForEachPersonScreenshotTest.card_warning` |
 | Card · bills more than what is left | bills > budget − spent (R12) | ![](../screenshots/screens/27-card-bills-over-light.png) | ![](../screenshots/screens/27-card-bills-over-dark.png) | `HomeForEachPersonScreenshotTest.card_bills_short` |
 | Card · over budget | spent > budget (R12) | ![](../screenshots/screens/27-card-over-light.png) | ![](../screenshots/screens/27-card-over-dark.png) | `HomeForEachPersonScreenshotTest.card_over` |
@@ -47,6 +49,7 @@
 | Element | Component · tokens |
 |---------|--------------------|
 | Greeting, bell, PIN reminder | unchanged `HomeHeader`, `NoticeBanner` |
+| Drive PIN card | `ProAlertBanner` with the `Reminder` tone: `surface`, `line`, amber icon only, **Enter PIN** and a close icon |
 | Main card | new `HomeMainCard` on `ProCard`; plan states have a `tagSoft` border at half strength |
 | Card labels | new `ProCardLabels`: 32dp pills in 48dp targets, selected `primaryTint` and `onPrimaryTint`; amber dot `tag` |
 | Main figure | Prompt; `success` safe to spend, `danger` over, `onSurface` otherwise; the unit is smaller, on the same line |
@@ -127,3 +130,13 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
 
 1. **Last shortcut** (rule · R23): When one is left → its check is pale and does nothing.
 2. **Fifth shortcut** (rule · R23): When four are on Home and plus is tapped → the message; nothing changes.
+
+### Drive PIN card (REQ-SYNC-3 R36)
+
+- **Concern:** state change · privacy
+- **What happens:**
+  - When closed → hidden until the app is opened again, also from the background; turning the phone does not bring it back. More goes on saying it.
+  - When the PIN is right → gone at once, also if the sync after it fails.
+  - When offline → it stays. When Online mode is off or Google's permission is missing → hidden.
+  - From 130% text → **Enter PIN** stands under the message.
+  - It says nothing about amounts, names or the hint, and is covered by the PIN lock.

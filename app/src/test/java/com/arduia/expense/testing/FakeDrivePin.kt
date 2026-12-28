@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 /** The Drive PIN with its real steps; [pins] answers in Drive's place and [lock] is what this phone knows. */
 internal class FakeDrivePin(
     hint: String? = null,
+    onOpen: () -> Unit = {},
 ) {
     val lock = MutableStateFlow<LockInfo?>(null)
     val pins =
@@ -28,6 +29,9 @@ internal class FakeDrivePin(
             scope = CoroutineScope(Dispatchers.Unconfined),
             pins = pins,
             keys = mockk<SyncKeyStore> { every { lock } returns this@FakeDrivePin.lock },
-            onOpen = { opened++ },
+            onOpen = {
+                opened++
+                onOpen()
+            },
         )
 }

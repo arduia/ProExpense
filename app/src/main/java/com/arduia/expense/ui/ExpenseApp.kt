@@ -73,6 +73,8 @@ import com.arduia.expense.feature.plan.ui.events.ItemCategories
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.reports.entry.ReportsLinks
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
+import com.arduia.expense.feature.sync.GoogleDriveController
+import com.arduia.expense.feature.sync.asksForPin
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.design.HomeNavTab
@@ -86,6 +88,7 @@ import com.arduia.expense.ui.design.rememberLast
 import com.arduia.expense.ui.design.rememberProSwipeGroupState
 import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.home.CustomizeHomeScreen
+import com.arduia.expense.ui.home.DrivePinCardReturns
 import com.arduia.expense.ui.home.HomeActions
 import com.arduia.expense.ui.home.HomeBudget
 import com.arduia.expense.ui.home.HomeCardActions
@@ -103,6 +106,7 @@ import com.arduia.expense.ui.home.HomeWeekControl
 import com.arduia.expense.ui.home.QuickAccessScreen
 import com.arduia.expense.ui.home.ReadState
 import com.arduia.expense.ui.home.WeekMenuClosesOnLock
+import com.arduia.expense.ui.home.enteringDrivePin
 import com.arduia.expense.ui.home.homeCalendar
 import com.arduia.expense.ui.home.isRetrying
 import com.arduia.expense.ui.home.lateLoanIds
@@ -263,6 +267,8 @@ fun ExpenseApp(
     }
     val homeSettling by homeCapture.settling.collectAsState()
     val homeHost = rememberHomeHost()
+    val driveController: GoogleDriveController = koinInject()
+    val drive by driveController.state.collectAsState()
     // Null until read, so Home never shows the figures of another week or month first (REQ-MORE-4 C15).
     val calendarStartEditor = rememberCalendarStartEditor()
     val calendarStart = calendarStartEditor.current
@@ -687,6 +693,10 @@ fun ExpenseApp(
             override fun onCustomize() = shellStack.open(ShellRoute.CustomizeHome)
 
             override fun onLogFirstExpense() = shellStack.open(ShellRoute.QuickLog)
+
+            override fun onCloseDrivePinCard() {
+                homeHost.isDrivePinCardClosed = true
+            }
         }
     // The same actions as on Home, for any entry the Journal lists.
     val journalEntryActions =
@@ -796,6 +806,7 @@ fun ExpenseApp(
         )
     val motion = ProExpenseTheme.motion
     WeekMenuClosesOnLock(homeHost, gate)
+    DrivePinCardReturns(homeHost)
 
     val pinSetupOpen = ShellRoute.PinSetup in shellStack
     LaunchedEffect(pinSetupOpen) {
@@ -965,112 +976,126 @@ fun ExpenseApp(
                         ShellRoute.Tabs -> {
                             HomeTabBackHandler(selectedTab = selectedTab, onHome = { selectedTab = HomeNavTab.Home })
                             // REQ-UI-2 R5: tabs are peers — a cross-fade in place, never a slide.
-                            AnimatedContent(
-                                targetState = selectedTab,
-                                transitionSpec = { motion.tabTransition() },
-                                label = "shellTabs",
-                            ) { tab ->
-                                // R9 backstop: the held outgoing tab is opaque even if a tab root is not.
-                                Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
-                                    when (tab) {
-                                        HomeNavTab.Budget ->
-                                            plansScreen(null)
-                                        HomeNavTab.Journal ->
-                                            features.history.JournalTab(
-                                                state = journalTabState,
-                                                selectedTab = tab,
-                                                onTabSelected = onTabSelected,
-                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                                initialSelectedRowId = homeSelectedRecordId,
-                                                entryActions = journalEntryActions,
-                                                categories = categories,
-                                                events = events,
-                                                loans = loans,
-                                                sharedCosts = sharedCosts,
-                                                homeCurrencySymbol = homeSymbol,
-                                                onOpenLinkedEvent = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
-                                                partOfSlot = { recordId ->
-                                                    allRecords.firstOrNull { it.id.value == recordId }?.let { record ->
-                                                        features.plans.PartOfPlan(
-                                                            record = record,
-                                                            onOpenPlan = {
-                                                                shellStack.openOrReturn(
-                                                                    ShellRoute.Plan(it),
-                                                                )
-                                                            },
-                                                        )
-                                                    }
-                                                },
-                                                onOpenSplit = { splitId ->
-                                                    sharedCostInitialViewingId = splitId
-                                                    sharedCostDeepLinkOrigin = HomeNavTab.Journal
-                                                    shellStack.open(ShellRoute.SharedCosts)
-                                                },
-                                                onOpenLoan = { loanId ->
-                                                    loanInitialSelectedRecordId = loanId
-                                                    loanDeepLinkOrigin = HomeNavTab.Journal
-                                                    shellStack.open(ShellRoute.Loan)
-                                                },
-                                                repeatControl = journalRepeatBridge,
-                                                isNoteLocked = { it in itemLinkedRecordIds },
-                                                onAddForDay = { year, month, dayOfMonth ->
-                                                    val now = Calendar.getInstance()
-                                                    val dayStart =
-                                                        (now.clone() as Calendar)
-                                                            .apply {
-                                                                set(year, month - 1, dayOfMonth, 0, 0, 0)
-                                                                set(Calendar.MILLISECOND, 0)
-                                                            }.timeInMillis
-                                                    quickLogRecordedAtMillis =
-                                                        HomeWeekNavigation.dateAtCurrentTime(dayStart, now)
-                                                    shellStack.open(ShellRoute.QuickLog)
-                                                },
-                                            )
-                                        HomeNavTab.More ->
-                                            MoreFlow(
-                                                features = features,
-                                                selectedTab = tab,
-                                                onTabSelected = onTabSelected,
-                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                                onLoanClick = openLoans,
-                                                onSharedClick = { shellStack.open(ShellRoute.SharedCosts) },
-                                                onPeopleClick = {
-                                                    peopleInitialKey = null
-                                                    shellStack.open(ShellRoute.People)
-                                                },
-                                                onReportsClick = { shellStack.open(ShellRoute.Reports) },
-                                                onPinClick = { shellStack.open(ShellRoute.PinSetup) },
-                                                pinConfigured = pinConfigured,
-                                                initialDisplayName = userName.ifBlank { null },
-                                                onCurrencyChanged = { homeCurrencyCode = it.code },
-                                                onBudgetChanged = { monthlyBudget = it },
-                                                onDefaultCategoryChanged = { defaultCategoryId = it },
-                                                onThemeModeChanged = onThemeModeChanged,
-                                                onLanguageChanged = onLanguageChanged,
-                                                onLockNowClick = { unlocked = false },
-                                                onStayUnlockedInBackgroundChanged = { stayUnlockedInBackground = it },
-                                                onDisplayNameChanged = { userName = it },
-                                                profileEditor = profileEditor,
-                                                googleDriveOpen = googleDriveOpen,
-                                                calendarStart = calendarStartEditor,
-                                                taxCategories =
-                                                    TaxCategories(itemCategories.default, itemCategories.custom),
-                                            )
-                                        else ->
-                                            HomeShell(
-                                                state =
-                                                    HomeUiState(
-                                                        greetingName = userName,
-                                                        dateLabel = dateLabel,
-                                                        model = homeModel,
-                                                    ),
-                                                selectedTab = tab,
-                                                onTabSelected = onTabSelected,
-                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                                actions = HomeActions(homeCardActions, homeRowActions, homePageActions),
-                                                weekControl = homeWeekControl,
-                                                swipeGroup = homeSwipeGroup,
-                                            )
+                            features.sync.WithDrivePin { enterDrivePin ->
+                                AnimatedContent(
+                                    targetState = selectedTab,
+                                    transitionSpec = { motion.tabTransition() },
+                                    label = "shellTabs",
+                                ) { tab ->
+                                    // R9 backstop: the held outgoing tab is opaque even if a tab root is not.
+                                    Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
+                                        when (tab) {
+                                            HomeNavTab.Budget ->
+                                                plansScreen(null)
+                                            HomeNavTab.Journal ->
+                                                features.history.JournalTab(
+                                                    state = journalTabState,
+                                                    selectedTab = tab,
+                                                    onTabSelected = onTabSelected,
+                                                    onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                    initialSelectedRowId = homeSelectedRecordId,
+                                                    entryActions = journalEntryActions,
+                                                    categories = categories,
+                                                    events = events,
+                                                    loans = loans,
+                                                    sharedCosts = sharedCosts,
+                                                    homeCurrencySymbol = homeSymbol,
+                                                    onOpenLinkedEvent = {
+                                                        shellStack.openOrReturn(ShellRoute.Plan(it))
+                                                    },
+                                                    partOfSlot = { recordId ->
+                                                        allRecords.firstOrNull { it.id.value == recordId }?.let { record ->
+                                                            features.plans.PartOfPlan(
+                                                                record = record,
+                                                                onOpenPlan = {
+                                                                    shellStack.openOrReturn(
+                                                                        ShellRoute.Plan(it),
+                                                                    )
+                                                                },
+                                                            )
+                                                        }
+                                                    },
+                                                    onOpenSplit = { splitId ->
+                                                        sharedCostInitialViewingId = splitId
+                                                        sharedCostDeepLinkOrigin = HomeNavTab.Journal
+                                                        shellStack.open(ShellRoute.SharedCosts)
+                                                    },
+                                                    onOpenLoan = { loanId ->
+                                                        loanInitialSelectedRecordId = loanId
+                                                        loanDeepLinkOrigin = HomeNavTab.Journal
+                                                        shellStack.open(ShellRoute.Loan)
+                                                    },
+                                                    repeatControl = journalRepeatBridge,
+                                                    isNoteLocked = { it in itemLinkedRecordIds },
+                                                    onAddForDay = { year, month, dayOfMonth ->
+                                                        val now = Calendar.getInstance()
+                                                        val dayStart =
+                                                            (now.clone() as Calendar)
+                                                                .apply {
+                                                                    set(year, month - 1, dayOfMonth, 0, 0, 0)
+                                                                    set(Calendar.MILLISECOND, 0)
+                                                                }.timeInMillis
+                                                        quickLogRecordedAtMillis =
+                                                            HomeWeekNavigation.dateAtCurrentTime(dayStart, now)
+                                                        shellStack.open(ShellRoute.QuickLog)
+                                                    },
+                                                )
+                                            HomeNavTab.More ->
+                                                MoreFlow(
+                                                    features = features,
+                                                    selectedTab = tab,
+                                                    onTabSelected = onTabSelected,
+                                                    onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                    onLoanClick = openLoans,
+                                                    onSharedClick = { shellStack.open(ShellRoute.SharedCosts) },
+                                                    onPeopleClick = {
+                                                        peopleInitialKey = null
+                                                        shellStack.open(ShellRoute.People)
+                                                    },
+                                                    onReportsClick = { shellStack.open(ShellRoute.Reports) },
+                                                    onPinClick = { shellStack.open(ShellRoute.PinSetup) },
+                                                    pinConfigured = pinConfigured,
+                                                    initialDisplayName = userName.ifBlank { null },
+                                                    onCurrencyChanged = { homeCurrencyCode = it.code },
+                                                    onBudgetChanged = { monthlyBudget = it },
+                                                    onDefaultCategoryChanged = { defaultCategoryId = it },
+                                                    onThemeModeChanged = onThemeModeChanged,
+                                                    onLanguageChanged = onLanguageChanged,
+                                                    onLockNowClick = { unlocked = false },
+                                                    onStayUnlockedInBackgroundChanged = {
+                                                        stayUnlockedInBackground = it
+                                                    },
+                                                    onDisplayNameChanged = { userName = it },
+                                                    profileEditor = profileEditor,
+                                                    googleDriveOpen = googleDriveOpen,
+                                                    calendarStart = calendarStartEditor,
+                                                    taxCategories =
+                                                        TaxCategories(itemCategories.default, itemCategories.custom),
+                                                    onEnterDrivePin = enterDrivePin,
+                                                )
+                                            else ->
+                                                HomeShell(
+                                                    state =
+                                                        HomeUiState(
+                                                            greetingName = userName,
+                                                            dateLabel = dateLabel,
+                                                            model = homeModel,
+                                                            showDrivePinCard =
+                                                                drive.asksForPin && !homeHost.isDrivePinCardClosed,
+                                                        ),
+                                                    selectedTab = tab,
+                                                    onTabSelected = onTabSelected,
+                                                    onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                    actions =
+                                                        HomeActions(
+                                                            homeCardActions,
+                                                            homeRowActions,
+                                                            homePageActions.enteringDrivePin(enterDrivePin),
+                                                        ),
+                                                    weekControl = homeWeekControl,
+                                                    swipeGroup = homeSwipeGroup,
+                                                )
+                                        }
                                     }
                                 }
                             }

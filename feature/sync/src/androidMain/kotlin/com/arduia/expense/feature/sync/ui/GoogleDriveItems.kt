@@ -126,7 +126,7 @@ internal val GoogleDriveUiState.SignedIn.lockRow: LockRow?
         when {
             !records.on || !hasRecordSettings -> null
             updatePercent != null -> LockRow.WORKING
-            records.line == DriveLine.PIN_NEEDED -> LockRow.PIN_NEEDED
+            pinNeeded -> LockRow.PIN_NEEDED
             else -> lock?.let { if (it.hasPin) LockRow.PIN else LockRow.ACCOUNT }
         }
 

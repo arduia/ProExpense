@@ -50,7 +50,7 @@ class GoogleDriveController(
     private val connection: DriveConnection,
     private val profile: ProfileCopy,
     private val records: RecordSync,
-    connectivity: ConnectivityModeRepository,
+    private val connectivity: ConnectivityModeRepository,
 ) : CloudRecords {
     private val steps = MutableStateFlow(DriveSteps())
 
@@ -168,8 +168,17 @@ class GoogleDriveController(
         records.auto.apply(records.status.status.value.autoEnabled, wifiOnly)
     }
 
+    /** The same switch for every cloud feature, wherever it is shown (REQ-SYNC-3 R38, R40). */
+    fun setOffline(offline: Boolean) = connectivity.setOffline(offline)
+
     /** Brings everything that is on up to date; the retry for every problem but missing access. */
     fun syncNow() = forWhatIsOn { keepProfile, keepRecords -> run(keepProfile, keepRecords) }
+
+    /** The copy can be read again; said before the sync, so that nothing asks for the PIN once more. */
+    fun pinEntered() {
+        records.status.pinEntered()
+        syncNow()
+    }
 
     /** Opens Google's window when it is needed. A no leaves everything as it is. */
     fun allowAccess() =

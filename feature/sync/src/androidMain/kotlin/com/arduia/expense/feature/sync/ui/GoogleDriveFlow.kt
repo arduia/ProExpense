@@ -34,7 +34,7 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.koin.compose.koinInject
 
-/** "More → Google Drive": the choice before sign-in, the removal question and the toast around the screen. */
+/** "More → Cloud sync": the choice before sign-in, the removal question and the toast around the screen. */
 @Composable
 fun GoogleDriveFlow(
     onBack: () -> Unit,
@@ -89,6 +89,7 @@ fun GoogleDriveFlow(
                         onPin = { if (lock?.hasPin == true) confirm { isManagingPin = true } else pin.startSetup() },
                         onEnterPin = pin::startEntry,
                         onCheck = { isChecking = true },
+                        onOnline = { controller.setOffline(!it) },
                     ),
             )
             RemoveAccountDialog(

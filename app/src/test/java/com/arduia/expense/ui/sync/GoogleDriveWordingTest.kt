@@ -66,7 +66,8 @@ class GoogleDriveWordingTest {
         val words = "only you can|nobody|no one can|100%|delete|disconnect|unsafe|error|denied|failed|expired|token"
         val banned = Regex(words, RegexOption.IGNORE_CASE)
         // Leaving a copy behind that nobody can open does delete it, and must say so.
-        val honest = setOf("drive_pin_forgot_body", "drive_pin_start_new")
+        // Online mode says that nothing is disconnected.
+        val honest = setOf("drive_pin_forgot_body", "drive_pin_start_new", "cloud_online_mode_off")
         val offenders = drive("").filter { (key, text) -> key !in honest && banned.containsMatchIn(text) }
         assertTrue(offenders.toString(), offenders.isEmpty())
     }
@@ -84,12 +85,38 @@ class GoogleDriveWordingTest {
         assertTrue(text.filterKeys { it.startsWith("same_") }.values.none { "duplicate" in it.lowercase() })
     }
 
-    // The screen has one name everywhere (REQ-SYNC-2 R1).
+    // The screen has one name everywhere (REQ-SYNC-3 R38), and what Google keeps is still called Google Drive.
     @Test
-    fun theOldNameIsGone() {
+    fun theScreenHasOneName() {
+        listOf("", "-th", "-my").forEach { locale ->
+            val text = drive(locale)
+            val name = text.getValue("drive_title")
+            assertTrue(locale, name != "Google Drive" && name in text.getValue("drive_pin_forgot_body"))
+            assertTrue(locale, "Google Drive" in text.getValue("drive_account_line"))
+        }
+    }
+
+    // REQ-SYNC-3 R36, R37: one step is left and nothing is wrong; Home and More say it in the same words.
+    @Test
+    fun theReminder_isCalm_andTheSameOnHomeAndMore() {
+        listOf("", "-th", "-my").forEach { locale ->
+            val app = strings("app/src/main/res/values$locale/strings.xml")
+            val sync = drive(locale)
+            assertEquals(sync.getValue("cloud_pin_required"), app.getValue("home_drive_pin_message"))
+            assertEquals(sync.getValue("cloud_enter_pin"), app.getValue("home_drive_pin_action"))
+        }
+        val harsh = Regex("lost|locked|blocked|must|warning|failed|!", RegexOption.IGNORE_CASE)
+        drive("").filterKeys { it.startsWith("cloud_") }.forEach { (key, text) ->
+            assertTrue(key, !harsh.containsMatchIn(text))
+        }
+    }
+
+    @Test
+    fun thePrivacyNote_namesTheScreen_inEveryLanguage() {
         listOf("", "-cn", "-ru", "-th", "-my", "-de").forEach { locale ->
-            val pointer = strings("app/src/main/res/values$locale/strings.xml").getValue("data_security_drive_pointer")
-            assertTrue(locale, "Google Drive" in pointer && "Google Drive Sync" !in pointer)
+            val note = strings("app/src/main/res/values$locale/strings.xml").getValue("more_privacy_note")
+            val name = if (locale == "-th") drive("-th").getValue("drive_title") else "Cloud sync"
+            assertTrue(locale, name in note)
         }
     }
 }

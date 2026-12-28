@@ -1,6 +1,6 @@
 {
  "title": "Segmented and protected Google Drive sync",
- "summary": "Google Drive sync now sends only what changed. One new expense moves about 14 KB instead of the whole notebook. The records are encrypted on the phone before they leave it, and an optional 6-digit Drive PIN with a hint protects the login of a new phone. Several phones, also with different app versions, end with the same records, and look-alike expenses from two phones are shown to be checked. For this the database was reordered; existing records are moved once at the first start.",
+ "summary": "Google Drive sync now sends only what changed. One new expense moves about 14 KB instead of the whole notebook. The records are encrypted on the phone before they leave it, and an optional 6-digit Drive PIN with a hint protects the login of a new phone. Several phones, also with different app versions, end with the same records, and look-alike expenses from two phones are shown to be checked. While the records wait for the PIN, Home and More say so. More has one item for the cloud, Cloud sync, in place of Google Drive and Data security. For this the database was reordered; existing records are moved once at the first start.",
  "impact": [
   "Every existing install updates its database once at the first start. The old database is kept for 30 days if there is room.",
   "The Drive copy gets a new form. Phones that are not updated stop syncing with \"Update the app to sync\" and keep working offline.",
@@ -15,12 +15,14 @@
    "A Drive PIN is optional. It is asked once on each new phone, and the hint helps to remember it.",
    "A new phone shows the newest two months first.",
    "The same expense typed on two phones is asked about, never removed silently.",
-   "Clear Data no longer deletes the copy in Drive."
+   "Clear Data no longer deletes the copy in Drive.",
+   "A quiet reminder on Home and in More leads to the PIN when it was skipped.",
+   "Cloud sync replaces Google Drive and Data security in More, with an Online mode switch on the row."
   ],
   "risks": [
    "The database update runs on every install. It compares counts and sums, and goes back to the old database if anything differs.",
    "Not tried yet with a real Google account or on a phone.",
-   "New texts in Thai and Burmese need a native reader."
+   "New texts in Thai, Burmese, Chinese, Russian and German need a native reader."
   ],
   "checked": "The whole test suite, a comparison of every new screen with its approved design in light and dark, random runs with up to eight phones, and updates from every earlier database version. Google Drive was replaced by a stand-in."
  },
@@ -103,6 +105,12 @@
    {
     "id": "REQ-SYNC-3 R15, R31–R34",
     "title": "Old and new app versions together",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R36–R40",
+    "title": "A reminder for the Drive PIN, and one Cloud sync item",
     "change": "added",
     "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
    }
@@ -608,6 +616,175 @@
     "status": "pass"
    },
    {
+    "id": "REQ-SYNC-3 / C52",
+    "scenario": "PIN skipped at the first launch",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "Home shows the card, also when it is empty.",
+    "tests": [
+     "DrivePinReminderInTheWholeAppTest.theCard_opensThePin_andBothBacksLeadHome",
+     "HomeForEachPersonScreenshotTest.drive_pin_first_day"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C53",
+    "scenario": "Right PIN entered from the card",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "Back on Home without the card, also when the next sync fails.",
+    "tests": [
+     "DrivePinReminderInTheWholeAppTest.theCard_opensThePin_andBothBacksLeadHome",
+     "GoogleDriveControllerTest.afterTheRightPin_nothingAsksForItAgain"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C54",
+    "scenario": "Back from the PIN page",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "Home as it was, with the card.",
+    "tests": [
+     "DrivePinReminderInTheWholeAppTest.theCard_opensThePin_andBothBacksLeadHome"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C55",
+    "scenario": "Card closed",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "Hidden until the app is opened again; More goes on saying it.",
+    "tests": [
+     "DrivePinReminderInTheWholeAppTest.closingTheCard_lastsUntilTheAppIsOpenedAgain"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C56",
+    "scenario": "Offline while the PIN is needed",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "The need is kept through other failures and a restart.",
+    "tests": [
+     "KeyValueSyncStatusRepositoryTest.theNeedForThePin_isKeptUntilItIsEntered",
+     "GoogleDriveControllerTest.theNeedForThePin_staysThroughOtherFailures_andBelongsToTheRecords"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C57",
+    "scenario": "PIN not needed, or not known yet",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "No card in any frame.",
+    "tests": [
+     "DrivePinReminderInTheWholeAppTest.theCard_waitsForTheAnswer"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C58",
+    "scenario": "More with any cloud state",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "One row below Monthly budget; the old card, row and screen are gone.",
+    "tests": [
+     "MoreFlowBackTest.oneItemForTheCloud_directlyBelowTheBudget",
+     "MoreFlowBackTest.theRow_saysNothingUntilTheAccountIsRead",
+     "MoreFlowBackTest.aSavedStepThatIsGone_opensMore"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C59",
+    "scenario": "Enter PIN in More",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "One PIN page, then back to More.",
+    "tests": [
+     "DrivePinReminderInTheWholeAppTest.theStrip_opensThePin_andBackLeadsToMore"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C60",
+    "scenario": "Google asks for permission again",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "That strip comes first and opens Cloud sync.",
+    "tests": [
+     "MoreFlowBackTest.missingPermission_leadsToCloudSync",
+     "GoogleDriveControllerTest.missingPermission_comesBeforeThePin"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C61",
+    "scenario": "Nothing the user can do",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "The row has no strip.",
+    "tests": [
+     "GoogleDriveScreenshotTest.row"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C62",
+    "scenario": "App locked on the PIN page",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "The lock covers it; afterwards the page is there once.",
+    "tests": [
+     "DrivePinReminderInTheWholeAppTest.thePinPage_isBehindTheAppLock"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C63",
+    "scenario": "Online mode off and on in Cloud sync",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "Offline at once, no sync starts, the account stays.",
+    "tests": [
+     "GoogleDriveFlowTest.onlineMode_isTurnedOffAndOn_signedInOrNot",
+     "GoogleDriveControllerTest.onlineMode_isOneSwitch_signedInOrNot_andStartsNoSync"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C64",
+    "scenario": "Online mode was off before the update",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "Still off, and can be turned on signed in or not.",
+    "tests": [
+     "GoogleDriveFlowTest.onlineMode_isTurnedOffAndOn_signedInOrNot"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C65",
+    "scenario": "PIN needed, then no connection",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "Offline is shown and Enter Drive PIN stays.",
+    "tests": [
+     "GoogleDriveScreenshotTest.pinNeeded_noConnection",
+     "GoogleDriveControllerTest.theNeedForThePin_staysThroughOtherFailures_andBelongsToTheRecords"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C66",
+    "scenario": "Switch on the row",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "Pauses and resumes without leaving More.",
+    "tests": [
+     "MoreFlowBackTest.theSwitch_pausesWithoutLeavingMore"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C67",
+    "scenario": "Switch off while the PIN is needed",
+    "requirement": "REQ-SYNC-3 R36–R40",
+    "verifies": "The strip and the card go and come back.",
+    "tests": [
+     "MoreFlowBackTest.theStrip_opensThePin_andGoesWithTheSwitch",
+     "DrivePinReminderInTheWholeAppTest.theCard_waitsForTheAnswer"
+    ],
+    "status": "pass"
+   },
+   {
     "id": "REQ-SYNC-3 / Real Drive",
     "scenario": "A real Google account, two phones",
     "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
@@ -630,10 +807,25 @@
    "critical": true,
    "review": "The start waits for the database; Reset app removes account, records and PIN."
   },
+  "app/src/main/java/com/arduia/expense/ui/home/HomeActions.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeHost.kt": {},
   "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeTop.kt": {},
   "app/src/main/java/com/arduia/expense/ui/more/MoreComponents.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/more/MoreDataSecurity*.kt": {
+   "critical": true,
+   "review": "Deleted: what they held is in Cloud sync now."
+  },
   "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/more/MoreHubScreen.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
   "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
+  "app/src/main/res/values-*/strings.xml": {
+   "concerns": [
+    "The new texts in five languages were not read by native speakers."
+   ]
+  },
+  "app/src/main/res/values/strings.xml": {},
   "app/src/test/java/com/arduia/expense/storage/DatabaseUpdateOnAndroidTest.kt": {},
   "app/src/test/java/com/arduia/expense/testing/FakeCloudRecords.kt": {},
   "app/src/test/java/com/arduia/expense/testing/FakeDrivePin.kt": {},
@@ -641,14 +833,26 @@
   "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/StartDuringUpdateTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeForEachPersonScreenshotTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/home/QuickLogPrefillTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/logging/AddExpenseScreenshotTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/logging/ExpenseDraftPrefsTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/more/ClearDataFlowInteractionTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/more/CloudCopyDialogScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/DataSecurityUiStateTest.kt": {
+   "critical": true,
+   "review": "Deleted with the screen it tested."
+  },
   "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/MoreDataSecurityFlowTest.kt": {
+   "critical": true,
+   "review": "Deleted with the screen it tested; the switch is tested in MoreFlowBackTest and GoogleDriveFlowTest."
+  },
   "app/src/test/java/com/arduia/expense/ui/more/MoreFlowBackTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/more/MoreFlowTestModule.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/MoreScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/MoreSettingRowConsistencyTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/ProfileInTheWholeAppTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/onboarding/GoogleSetupInTheWholeAppTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/onboarding/ProfileSetupScreenshotTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/pin/PinLockFlowFallbackTest.kt": {},
@@ -663,11 +867,17 @@
   "app/src/test/java/com/arduia/expense/ui/sync/GoogleDriveScreenshotTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/sync/GoogleDriveWordingTest.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/CloudRecords.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/ConnectivityModeRepository.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/DataSecurity.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/DuplicateCheckRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/FinanceRecordRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/GoogleProfile.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncDataRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncRowRepository.kt": {},
+  "core/data/src/commonTest/kotlin/com/arduia/expense/data/DataSecurityModeTest.kt": {
+   "critical": true,
+   "review": "Deleted with the modes it tested."
+  },
   "core/data/src/commonTest/kotlin/com/arduia/expense/data/DeleteWithUndoTest.kt": {},
   "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/ContentId.kt": {},
   "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/FinanceRecord.kt": {},
@@ -849,6 +1059,7 @@
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Sync.sq": {},
   "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapperTest.kt": {},
   "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/LoanMapperTest.kt": {},
+  "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/repository/KeyValueSyncStatusRepositoryTest.kt": {},
   "core/storage/src/iosMain/kotlin/com/arduia/expense/storage/DatabaseDriverFactory.ios.kt": {},
   "design-system-spec/screens/02P-profile-setup.md": {},
   "design-system-spec/screens/05-journal.md": {},
@@ -858,9 +1069,12 @@
   "design-system-spec/screens/34-drive-pin.md": {},
   "design-system-spec/screens/35-same-expense.md": {},
   "design-system-spec/screens/README.md": {},
+  "design-system-spec/tokens.md": {},
   "docs/finance_tracker_product.md": {},
   "docs/module_structure.md": {},
   "docs/product_requirements/README.md": {},
+  "docs/product_requirements/app-shell/REQ-MORE-2.md": {},
+  "docs/product_requirements/app-shell/index.md": {},
   "docs/product_requirements/importexport/REQ-IE-1.md": {},
   "docs/product_requirements/logging/REQ-LOG-2.md": {},
   "docs/product_requirements/product/REQ-PRD-2.md": {},
@@ -870,11 +1084,16 @@
   "docs/product_requirements/sync/REQ-SYNC-3.md": {},
   "docs/product_requirements/sync/index.md": {},
   "docs/project_philosophy.md": {},
+  "docs/technical_designs/app-shell/TD-MORE-2.md": {},
+  "docs/technical_designs/app-shell/index.md": {},
   "docs/technical_designs/product/TD-PRD-1.md": {},
   "docs/technical_designs/sync/TD-SYNC-3.md": {},
   "docs/technical_designs/sync/TD-SYNC-4.md": {},
   "docs/technical_designs/sync/images/TD-SYNC-4-schema.png": {},
   "docs/technical_designs/sync/index.md": {},
+  "docs/user_stories/README.md": {},
+  "docs/user_stories/app-shell/US-MORE-5.md": {},
+  "docs/user_stories/app-shell/user-stories.md": {},
   "docs/user_stories/logging/US-LOG-8.md": {},
   "docs/user_stories/sync/US-SYNC-1.md": {},
   "docs/user_stories/sync/US-SYNC-2.md": {},
@@ -997,7 +1216,10 @@
   "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DriveRemoteDataSource.kt": {},
   "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DuplicateController.kt": {},
   "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/GoogleDriveController.kt": {},
-  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/GoogleDriveUiState.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/GoogleDriveUiState.kt": {
+   "critical": true,
+   "review": "When the PIN counts as needed; Home, More and Cloud sync all read it from here."
+  },
   "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/GoogleSetup.kt": {},
   "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/KeyFile.kt": {
    "critical": true,
@@ -1041,6 +1263,13 @@
    "critical": true,
    "review": "One new library: kotlinx-serialization-json."
   },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AlertBanner.kt": {
+   "critical": true,
+   "review": "Shared banner: a new quiet look and a close button; the looks used before do not change.",
+   "resolved": [
+    "At large text sizes Enter PIN did not line up with the message."
+   ]
+  },
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AlertDialog.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/LabeledField.kt": {},
@@ -1051,13 +1280,29 @@
    "review": "The keypad page is shared by the app lock and the Drive PIN."
   },
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProLoadingBar.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/StatePill.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/StatusBanner.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SwitchItems.kt": {},
-  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Color.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Color.kt": {
+   "critical": true,
+   "review": "One new colour, surfaceInset, for a part set into a card."
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {},
   "shared/src/androidMain/res/drawable/ic_copy.xml": {},
   "shared/src/androidMain/res/values-my/strings.xml": {},
   "shared/src/androidMain/res/values-th/strings.xml": {},
   "shared/src/androidMain/res/values/strings.xml": {},
   "shared/src/commonMain/kotlin/com/arduia/expense/shared/PlatformDigest.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/more/MoreCloudSyncRow.kt": {
+   "critical": true,
+   "review": "Two targets in one row: the switch must never open the screen."
+  },
+  "app/src/test/java/com/arduia/expense/ui/home/DrivePinReminderInTheWholeAppTest.kt": {},
+  "shared/src/androidMain/res/drawable/ic_cloud_drive.xml": {
+   "concerns": [
+    "Google may require its icon in the original colours. Check before a store release; a plain cloud icon is the fallback."
+   ]
+  },
   "app/src/test/screenshots/*.png": {},
   "design-system-spec/screenshots/screens/*.png": {}
  },
@@ -1113,6 +1358,58 @@
   "app/src/test/screenshots/com.arduia.expense.ui.more.CloudCopyDialogScreenshotTest.stress_reset_compact_font200.png": {
    "screen": "Clear Data and Reset app",
    "description": "The questions say that the copy in Drive stays."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.edge_more_hub_pin_on.png": {
+   "screen": "More",
+   "description": "One Cloud sync row below Monthly budget; the cloud card at the top is gone."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_drive_cloud.png": {
+   "screen": "Data security",
+   "description": "Removed; its switch and status are in Cloud sync now."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_loading.png": {
+   "screen": "Data security",
+   "description": "Removed; its switch and status are in Cloud sync now."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_local.png": {
+   "screen": "Data security",
+   "description": "Removed; its switch and status are in Cloud sync now."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_offline.png": {
+   "screen": "Data security",
+   "description": "Removed; its switch and status are in Cloud sync now."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_offline_dark.png": {
+   "screen": "Data security",
+   "description": "Removed; its switch and status are in Cloud sync now."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_without_google.png": {
+   "screen": "Data security",
+   "description": "Removed; its switch and status are in Cloud sync now."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub.png": {
+   "screen": "More",
+   "description": "One Cloud sync row below Monthly budget; the cloud card at the top is gone."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_dark.png": {
+   "screen": "More",
+   "description": "One Cloud sync row below Monthly budget; the cloud card at the top is gone."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_drive.png": {
+   "screen": "More",
+   "description": "Removed with the Data security card."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_loading.png": {
+   "screen": "More",
+   "description": "Removed with the Data security card."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_local.png": {
+   "screen": "More",
+   "description": "Removed with the Data security card."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_offline_dark.png": {
+   "screen": "More",
+   "description": "Removed with the Data security card."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_records_pin.png": {
    "screen": "Profile Setup",
@@ -1483,268 +1780,364 @@
    "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.access.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.access_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.asking.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.asking_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.closed.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.closed_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.damaged.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "One part of the copy could not be read; records are safe."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.damaged_dark.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "One part of the copy could not be read; records are safe."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.declined.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.declined_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.loading.png": {
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.loading_dark.png": {
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.merged.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.merged_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.newer.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.newer_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.none.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.none_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.offline.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.offline_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.on.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.on_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.opening.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.opening_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.paused.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Online mode is off: Offline and Paused."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.paused_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Online mode is off: Offline and Paused."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinJustOn.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "Message after the Drive PIN was turned on."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinJustOn_dark.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "Message after the Drive PIN was turned on."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinNeeded.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "The records wait for the Drive PIN; the button opens it."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinNeeded_dark.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "The records wait for the Drive PIN; the button opens it."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinOn.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "Protected row: new phones need the Drive PIN."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinOn_dark.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "Protected row: new phones need the Drive PIN."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.problem.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.problem_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.profileOnly.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.profileOnly_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.recordsOnly.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.recordsOnly_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.refused.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.refused_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.remove.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.remove_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.restoreStart.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "The first sync has begun; months are counted."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.restoreStart_dark.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "The first sync has begun; months are counted."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.restoring.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "The newest two months are here; older ones are counted."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.restoring_dark.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "The newest two months are here; older ones are counted."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.row.png": {
-   "screen": "Google Drive",
-   "description": "More row: a line for expenses to check or a needed PIN."
+   "screen": "Cloud sync",
+   "description": "Cloud sync row in every state: a switch, a short status and the reminder strip."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.row_dark.png": {
-   "screen": "Google Drive",
-   "description": "More row: a line for expenses to check or a needed PIN."
+   "screen": "Cloud sync",
+   "description": "Cloud sync row in every state: a switch, a short status and the reminder strip."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.start.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Signed out: Online mode has its own card."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.startNone.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.startNone_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.start_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Signed out: Online mode has its own card."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_access_compact.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_access_font200.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_problem_font200.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_problem_landscape.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_restoring_font200.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "The newest two months are here; older ones are counted."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_toCheck_compact_font130.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "The check card on a small phone with large text."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.toCheck.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "A card asks to check an expense that may be in twice."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.toCheck_dark.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "A card asks to check an expense that may be in twice."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.twoThings.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "A damaged part and expenses to check are shown together."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.twoThings_dark.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "A damaged part and expenses to check are shown together."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.unreadable.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.unreadable_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.updating.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "One-time update of the copy, with its share done."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.updating_dark.png": {
-   "screen": "Google Drive",
+   "screen": "Cloud sync",
    "description": "One-time update of the copy, with its share done."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.working.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.working_dark.png": {
-   "screen": "Google Drive",
-   "description": "New Protected row and wording for the encrypted copy."
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_burmese.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_compact.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_dark.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_first_day.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_first_day_dark.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_font130.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_font200.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_landscape.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_pin.png": {
+   "screen": "More",
+   "description": "Cloud sync has a switch and a strip with Enter PIN."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_pin_dark.png": {
+   "screen": "More",
+   "description": "Cloud sync has a switch and a strip with Enter PIN."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_synced.png": {
+   "screen": "More",
+   "description": "One Cloud sync row below Monthly budget; the cloud card at the top is gone."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_synced_dark.png": {
+   "screen": "More",
+   "description": "One Cloud sync row below Monthly budget; the cloud card at the top is gone."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinNeeded_noConnection.png": {
+   "screen": "Cloud sync",
+   "description": "Offline is shown and Enter Drive PIN stays."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinNeeded_noConnection_dark.png": {
+   "screen": "Cloud sync",
+   "description": "Offline is shown and Enter Drive PIN stays."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.startOffline.png": {
+   "screen": "Cloud sync",
+   "description": "Signed out with Online mode off."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.startOffline_dark.png": {
+   "screen": "Cloud sync",
+   "description": "Signed out with Online mode off."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_pinNeeded_font200.png": {
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_burmese.png": {
+   "screen": "Cloud sync",
+   "description": "The Cloud sync row in every state, with large text or in another language."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_compact_font130.png": {
+   "screen": "Cloud sync",
+   "description": "The Cloud sync row in every state, with large text or in another language."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_font200.png": {
+   "screen": "Cloud sync",
+   "description": "The Cloud sync row in every state, with large text or in another language."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_thai.png": {
+   "screen": "Cloud sync",
+   "description": "The Cloud sync row in every state, with large text or in another language."
   }
  }
 }

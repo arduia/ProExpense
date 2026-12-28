@@ -34,29 +34,34 @@ fun ProMarkCard(
     title: String,
     line: String,
     modifier: Modifier = Modifier,
+    /** Rows that belong to the same thing, under a divider of their own. */
+    below: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val shape = ProExpenseTheme.shapes.card
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(colors.surface)
-                .border(BorderStroke(1.dp, colors.line), shape)
-                .padding(dimens.space14),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surface)
+            .border(BorderStroke(1.dp, colors.line), shape),
     ) {
-        MarkTile(mark)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = typography.bodySemiBold, color = colors.onSurface)
-            Text(line, style = typography.caption, color = colors.onSurfaceMuted)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(dimens.space14),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+        ) {
+            MarkTile(mark)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = typography.bodySemiBold, color = colors.onSurface)
+                Text(line, style = typography.caption, color = colors.onSurfaceMuted)
+            }
+            trailing()
         }
-        trailing()
+        below()
     }
 }
 

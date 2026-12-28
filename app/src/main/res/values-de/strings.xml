@@ -195,7 +195,7 @@
     <string name="more_budget_edit">Budget bearbeiten</string>
     <string name="more_budget_not_saved">Dein Budget konnte nicht gespeichert werden. Versuch es noch einmal.</string>
     <string name="more_tools">WERKZEUGE</string>
-    <string name="more_privacy_note">Deine Daten bleiben auf diesem Gerät, solange du Google Drive nicht nutzt.</string>
+    <string name="more_privacy_note">Deine Daten bleiben auf diesem Gerät, solange du Cloud sync nicht nutzt.</string>
     <string name="quick_access_on_home">AUF DER STARTSEITE</string>
     <string name="quick_access_available">VERFÜGBAR</string>
     <string name="quick_access_count">%1$d von %2$d</string>
@@ -231,31 +231,6 @@
     <string name="reminder_month_ready_dates">Dein Bericht für %1$s ist fertig</string>
     <string name="reminder_month_ready_body">Zum Öffnen tippen und entsperren</string>
     <string name="month_ready_permission_denied">Erlaube Benachrichtigungen in den Systemeinstellungen, um zu erfahren, wann ein Monat fertig ist.</string>
-    <string name="more_data_security_row">Datensicherheit</string>
-    <string name="more_data_security_value_offline">Offline · %1$s</string>
-    <string name="data_security_title">Datensicherheit</string>
-    <string name="data_security_mode_local">Lokal</string>
-    <string name="data_security_mode_hybrid">Hybrid</string>
-    <string name="data_security_mode_drive">Drive-Cloud</string>
-    <string name="data_security_mode_third_party">Fremd-Cloud</string>
-    <string name="data_security_mode_local_desc">Alles bleibt auf diesem Gerät. Nichts wird irgendwohin gesendet.</string>
-    <string name="data_security_mode_hybrid_desc">Deine Daten werden mit mehr als einer Cloud synchron gehalten.</string>
-    <string name="data_security_mode_drive_desc">Eine Kopie deiner Daten wird mit deinem Google Drive synchron gehalten.</string>
-    <string name="data_security_mode_third_party_desc">Eine Kopie deiner Daten wird mit einer Fremd-Cloud synchron gehalten.</string>
-    <string name="data_security_mode_loading_desc">Deine Clouds werden geprüft…</string>
-    <string name="data_security_status_online">Online</string>
-    <string name="data_security_status_offline">Offline</string>
-    <string name="data_security_switch_title">Online-Modus</string>
-    <string name="data_security_switch_online_sub">An. Verbundene Cloud-Funktionen dürfen das Netzwerk nutzen.</string>
-    <string name="data_security_switch_offline_sub">Aus. Nichts verlässt dieses Gerät. Verbundene Clouds sind pausiert, nicht getrennt.</string>
-    <string name="data_security_drive_not_connected">Nicht verbunden</string>
-    <string name="data_security_drive_connected">Verbunden als %1$s</string>
-    <string name="data_security_drive_paused">Pausiert im Offline-Modus · %1$s</string>
-    <string name="data_security_drive_loading">Wird geprüft…</string>
-    <string name="data_security_drive_line">Google Drive: %1$s</string>
-    <string name="data_security_drive_pointer">Schalte „Records“ unter Mehr → Google Drive ein. Der Modus folgt dem, was du dort aufbewahrst.</string>
-    <string name="data_security_banner_loading_title">Datensicherheit</string>
-    <string name="data_security_banner_offline_desc">Offline: Cloud-Sync pausiert</string>
 
     <!-- REQ-HOME-4: Home for each kind of user -->
     <string name="home_card_per_day">%1$s pro Tag</string>
@@ -398,4 +373,6 @@
     <string name="more_tax_kept">Die Steuer bereits gespeicherter Ausgaben bleibt erhalten, egal was hier geändert wird.</string>
     <string name="more_tax_usual_body">Wird bei den Kategorien mit Steuer angeboten. Jede Ausgabe kann einen anderen Satz haben.</string>
     <string name="more_tax_not_saved">Die Steuereinstellung konnte nicht gespeichert werden. Bitte noch einmal versuchen.</string>
+    <string name="home_drive_pin_message">Cloud-Speicher benötigt die PIN</string>
+    <string name="home_drive_pin_action">PIN eingeben</string>
 </resources>

@@ -181,25 +181,32 @@ These states add to the table above and win where an older image differs: every 
 - **More row:** a grey line when there is something to check, an amber one when the Drive PIN is needed.
 - **Clear Data** first turns records off, then clears this phone. The copy in Drive stays and comes back when records are turned on again.
 
-### Data security (US-MORE-5)
+### Cloud sync — one row, one screen (REQ-SYNC-3 R37–R40)
 
-> No hi-fi mockup PNG yet — built from existing components (settings row, `ProFlatHeader`, `ProCard`,
-> `ProSwitch` switch row) (see US-MORE-5). Flag for a follow-up design pass.
+Replaces the Data security row, banner and screen. The Google Drive screen above is now called **Cloud sync**; where its older images differ, these win.
 
-- Settings row "Data security" (lock glyph) before Data export; value = mode label (**Local**,
-  **Hybrid**, **Drive Cloud**, **Third-party Cloud**), or "Offline · Local" while the master switch is
-  off; no value until the Drive account has been read.
-- Screen: status card (mode label, one-line description, Online / Offline pill with icon + word);
-  switch row "Online mode" (whole row toggles; sub-line explains the current state); "Where your data
-  lives" card: This device (always) and Google Drive (Not connected / Connected as {email} / Paused
-  while offline · {email}).
-- Offline never disconnects; the Google Drive screen's "Sync now" becomes a disabled "Paused ·
-  offline mode is on".
+| State | Shows when | Requirement | Light | Dark | Implementation |
+|---|---|---|---|---|---|
+| Row · PIN needed | the records wait for the Drive PIN | R37, R40 | ![Row · PIN needed · light](../screenshots/screens/more-cloud-row-pin-light.png) | ![Row · PIN needed · dark](../screenshots/screens/more-cloud-row-pin-dark.png) | `MoreScreenshotTest.more_hub_cloud_pin` `MoreScreenshotTest.more_hub_cloud_pin_dark` |
+| Row · synced | the last sync worked | R37, R40 | ![Row · synced · light](../screenshots/screens/more-cloud-row-synced-light.png) | as the light one | `MoreScreenshotTest.more_hub_cloud_synced` `MoreScreenshotTest.more_hub_cloud_synced_dark` |
+| Row · switched off | Online mode is off | R40 | ![Row · switched off · light](../screenshots/screens/more-cloud-row-paused-light.png) | as the light one | `GoogleDriveScreenshotTest.row` `GoogleDriveScreenshotTest.row_dark` |
+| Cloud sync · synced | signed in, last sync worked | R38 | ![Cloud sync · synced · light](../screenshots/screens/more-cloud-on-light.png) | ![Cloud sync · synced · dark](../screenshots/screens/more-cloud-on-dark.png) | `GoogleDriveScreenshotTest.on` `GoogleDriveScreenshotTest.on_dark` |
+| Cloud sync · Online mode off | the switch is off, here or on the row | R38 | ![Cloud sync · Online mode off · light](../screenshots/screens/more-cloud-offline-light.png) | ![Cloud sync · Online mode off · dark](../screenshots/screens/more-cloud-offline-dark.png) | `GoogleDriveScreenshotTest.paused` `GoogleDriveScreenshotTest.paused_dark` |
+| Cloud sync · PIN needed | the records wait for the Drive PIN | R39 | ![Cloud sync · PIN needed · light](../screenshots/screens/more-cloud-pin-light.png) | ![Cloud sync · PIN needed · dark](../screenshots/screens/more-cloud-pin-dark.png) | `GoogleDriveScreenshotTest.pinNeeded` `GoogleDriveScreenshotTest.pinNeeded_dark` |
+| Cloud sync · PIN needed, no connection | as above, and the last sync found no connection | R38, R39 | ![Cloud sync · PIN needed, no connection · light](../screenshots/screens/more-cloud-pin-noconn-light.png) | ![Cloud sync · PIN needed, no connection · dark](../screenshots/screens/more-cloud-pin-noconn-dark.png) | `GoogleDriveScreenshotTest.pinNeeded_noConnection` `GoogleDriveScreenshotTest.pinNeeded_noConnection_dark` |
+| Cloud sync · signed out | no Google account in the app | R38 | ![Cloud sync · signed out · light](../screenshots/screens/more-cloud-start-light.png) | ![Cloud sync · signed out · dark](../screenshots/screens/more-cloud-start-dark.png) | `GoogleDriveScreenshotTest.start` `GoogleDriveScreenshotTest.start_dark` `GoogleDriveScreenshotTest.startOffline` `GoogleDriveScreenshotTest.startOffline_dark` |
+
+- **Row:** directly below Monthly budget. Gray Drive icon in the settings tile, name, one status line, `ProSwitch`. Not connected, off or not read yet: a value and a chevron, no switch.
+- **Reminder strip:** `ProReminderStrip` inside the same list item, 16dp from its sides, `surfaceInset`, `tileSmall`; amber icon, `caption` message, `captionBold` action. All of it is one target. For permission an arrow stands in place of the action.
+- **Account card:** Google Drive mark, address, what is kept, and the Online / Offline pill (icon and word); below a line the Online mode switch. Signed out, the switch has its own card under the choice of what to keep.
+- **Large text:** from 130% the action goes under the message and starts where the message starts. Nothing is cut at 200% or on 360dp.
+- **Stress baselines:** `GoogleDriveScreenshotTest.stress_row_compact_font130`, `stress_row_font200`, `stress_row_burmese`, `stress_row_thai`, `stress_pinNeeded_font200`.
+- **Navigation:** a tap on the row or on the permission strip → Cloud sync; **Enter PIN** → the Drive PIN entry, and back → More. The switch opens nothing.
 
 ## Behavior & interactions
 
 - Feature links: Loans, Shared Costs, Reports, Category List.
-- Settings: PIN auth, Biometric (greyed until PIN on), Currency, Monthly budget (drives Budget-Planner header; resets on the day the month starts on, REQ-MORE-4), Default category, Language, Theme (Light/Dark/System), Data export, Clear data, Google Drive (opt-in, off by default), App version.
+- Settings: PIN auth, Biometric (greyed until PIN on), Currency, Monthly budget (drives Budget-Planner header; resets on the day the month starts on, REQ-MORE-4), Default category, Language, Theme (Light/Dark/System), Data export, Clear data, Cloud sync (below Monthly budget; opt-in, off by default), App version.
 - Notifications (REQ-NOTIF-1): a Toggle row (`ProIconGlyph.Bell`, "Notifications") directly after
   Theme, **off by default**. Reuses the existing Toggle row (same as Biometric unlock); no new
   component or token. The whole row is the switch's touch target (`toggleable`, role Switch), so a
@@ -209,7 +216,7 @@ These states add to the table above and win where an older image differs: every 
   "Not connected") moves under the label instead of squeezing it to an ellipsis.
 - Bottom nav: tab labels stop growing at 130% font scale (the bar and Add disc are fixed-size) and
   stay on one line; TalkBack still reads each tab's full label.
-- Google Drive: the row opens one screen for the account, the profile copy and record sync. Nothing is sent before Continue with Google, and never by a switch alone while signed out.
+- Cloud sync: the row opens one screen for the account, the profile copy and record sync. Nothing is sent before Continue with Google, and never by a switch alone while signed out.
 - Currency: single default applied to all entries; selector for common currencies. Tapping a currency only **stages** the pick (Save button disabled until it differs from the current selection); tapping Save opens a confirm dialog — title “Change home currency?”, body “New entries will use {currency name} ({code}) going forward. Existing records keep their original currency.”, actions Save / Cancel. The change only applies on confirm.
 - Data export: separate CSVs (expenses / events / loans / shared_costs) zipped into one file — nothing uploaded.
 - Clear data: selective — user picks what to wipe; each option requires a confirmation dialog; irreversible.
@@ -632,21 +639,6 @@ Numbers match the markers on the annotated images. Only product concerns the des
 1. **Notifications blocked row** — When Reminders was switched on and the system refused or blocked the permission → the switch stays off and a "Notifications are blocked" row with **Open settings** appears; it opens the app's own notification settings and disappears on return once the permission is granted (R4).
 2. **Newer backup dialog (Import)** — When a backup's `format.json` names a newer version → nothing is imported; the dialog offers **Choose another file** and **Close**. A `format.json` with no readable version is refused as unreadable; a backup without the file imports as version 1 (R1; `ExportImportZipRoundTripTest`).
 
-## REQ-MORE-2 additions (draft — stage 2)
-
-> Data security status. Option B with the Settings row kept (approved at stage 1). Mockups: every state in light and dark (names `hub-*`, `detail-*`, `sync-offline`). Draft until the stage 3 approval; the mockup hub rows are schematic (the real list is unchanged apart from the new row).
-
-| State | Where | Shows when |
-|---|---|---|
-| Hub · Local / Online | More hub | Drive not connected, Online on |
-| Hub · Drive Cloud | More hub | Drive connected, Online on |
-| Hub · Offline | More hub | Online off (any cloud): banner pill "Offline", row value "Offline · <mode>" |
-| Hub · Loading | More hub | Drive account not yet settled: banner "Data security · Checking your clouds…", row has no value |
-| Data security · Local / Drive Cloud / Offline / Loading | Data security detail | same conditions; master "Online mode" switch first, then status card, then one Drive line |
-| Google Drive · Paused | Sync screen | Online off while signed in: "Sync now" disabled, text "Paused · offline mode is on" |
-
-Rules: the status is always icon + word + colour (never colour alone); the switch is a `ProSwitch` row (48dp target) and its status card is a live region; flat header with the shared back control; the banner is a new shared `ui/design` component (also the row). Third-party cloud has no provider and is not drawn.
-
 ## Your profile (REQ-MORE-3)
 
 > Opened from the corner of More. Mockups: canvas "Pro Expense — Profile (REQ-MORE-3)".
@@ -823,3 +815,30 @@ States, mockups and their tests: the first table under [States](#states).
 - **What happens:**
   - Phones with different app versions sync together as long as the form of the copy is the same. What an older app cannot show is kept and appears after its update.
   - Only when the form changes → "Update the app to sync"; the app keeps working offline.
+
+## Annotations — Cloud sync row and reminder (REQ-SYNC-3 R37–R40)
+
+### ① Reminder strip
+
+- **Concern:** rule · state change
+- **Requirement:** R37, C59–C61, C67
+- **What happens:**
+  - Only a step the user must do shows it: the Drive PIN or Google's permission. Offline, syncing and errors that repeat by themselves do not.
+  - When both are missing → permission first; the PIN is asked for after it.
+  - When Online mode is turned off → the strip goes at once, and returns with the switch.
+
+### ② Switch on the row
+
+- **Concern:** behaviour
+- **Requirement:** R40, C66
+- **What happens:**
+  - When switched → acts at once and stays in More. Turning on starts one automatic sync.
+  - The switch in Cloud sync always has the same position.
+
+### ③ Online / Offline
+
+- **Concern:** state change · accessibility
+- **Requirement:** R38, C63, C65
+- **What happens:**
+  - Offline while the switch is off or Drive cannot be reached. The last known state stays until the next try.
+  - The account stays connected; nothing is deleted.

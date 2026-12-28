@@ -460,6 +460,75 @@ class GoogleDriveControllerTest {
             assertNull(status.failure)
         }
 
+    // REQ-SYNC-3 C63, C66
+    @Test
+    fun onlineMode_isOneSwitch_signedInOrNot_andStartsNoSync() =
+        test {
+            val controller = controller()
+            controller.setOffline(true)
+            assertEquals(GoogleDriveUiState.SignedOut(offline = true), controller.state.value)
+            controller.setOffline(false)
+            assertEquals(GoogleDriveUiState.SignedOut(), controller.state.value)
+
+            accounts.stored = bothOn
+            val signedIn = controller()
+            signedIn.setOffline(true)
+            settle()
+            assertFalse(signedIn.now.isOnline)
+            assertEquals(DriveLine.PAUSED, signedIn.now.records.line)
+            assertTrue(drive.uploads.isEmpty())
+        }
+
+    // REQ-SYNC-3 C56, C57, C65
+    @Test
+    fun theNeedForThePin_staysThroughOtherFailures_andBelongsToTheRecords() =
+        test {
+            accounts.stored = bothOn
+            status.recordFailure(SyncFailureKind.PIN_NEEDED, 1L)
+            val controller = controller()
+            assertTrue(signedIn.first().pinNeeded)
+            status.recordFailure(SyncFailureKind.OFFLINE, 2L)
+            assertTrue(controller.now.pinNeeded)
+            assertEquals(DriveLine.NO_CONNECTION, controller.now.records.line)
+            assertFalse(controller.now.isOnline)
+            controller.setOffline(true)
+            assertTrue(controller.now.pinNeeded)
+            assertTrue(signedIn.all { it.pinNeeded })
+            controller.setRecords(false)
+            settle()
+            assertFalse(controller.now.pinNeeded)
+        }
+
+    // Without permission no PIN can be tried, so the permission comes first.
+    @Test
+    fun missingPermission_comesBeforeThePin() =
+        test {
+            accounts.stored = bothOn
+            status.recordFailure(SyncFailureKind.PIN_NEEDED, 1L)
+            status.recordFailure(SyncFailureKind.ACCESS_NEEDED, 2L)
+            val controller = controller()
+            assertTrue(controller.now.accessNeeded)
+            assertFalse(controller.now.pinNeeded)
+        }
+
+    // REQ-SYNC-3 C53: also when the sync that follows fails.
+    @Test
+    fun afterTheRightPin_nothingAsksForItAgain() =
+        test {
+            accounts.stored = bothOn
+            status.recordFailure(SyncFailureKind.PIN_NEEDED, 1L)
+            val controller = controller()
+            drive.listGate = CompletableDeferred()
+            controller.pinEntered()
+            settle()
+            assertFalse(controller.now.pinNeeded)
+            assertEquals(DriveLine.WORKING, controller.now.records.line)
+            drive.listGate?.complete(Unit)
+            settle()
+            status.recordFailure(SyncFailureKind.DRIVE_ERROR, 3L)
+            assertEquals(listOf(true, false), signedIn.map { it.pinNeeded }.inOrder())
+        }
+
     // C11 / R8
     @Test
     fun aProblemWithTheRecords_isNotAProblemWithTheProfile() =

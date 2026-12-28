@@ -3,6 +3,7 @@ package com.arduia.expense.feature.sync.entry
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.arduia.expense.feature.sync.DrivePinController
+import com.arduia.expense.feature.sync.DrivePinOpener
 import com.arduia.expense.feature.sync.ui.DrivePinHost
 import com.arduia.expense.feature.sync.ui.GoogleDriveFlow
 import org.koin.compose.koinInject
@@ -15,7 +16,7 @@ interface SyncFeatureEntry {
         confirm: (then: () -> Unit) -> Unit = { it() },
     )
 
-    /** Lets the Drive PIN page open over a screen outside Google Drive, such as the first launch. */
+    /** Lets the Drive PIN page open over a screen outside Cloud sync: the first launch, Home and More. */
     @Composable
     fun WithDrivePin(content: @Composable (enterPin: () -> Unit) -> Unit)
 }
@@ -33,7 +34,7 @@ internal class SyncFeatureEntryImpl : SyncFeatureEntry {
     @Composable
     override fun WithDrivePin(content: @Composable (enterPin: () -> Unit) -> Unit) {
         val pin = koinInject<DrivePinController>()
-        DrivePinHost(pin) { content(pin::startEntry) }
+        DrivePinHost(pin, opener = DrivePinOpener.APP) { content { pin.startEntry(DrivePinOpener.APP) } }
     }
 }
 

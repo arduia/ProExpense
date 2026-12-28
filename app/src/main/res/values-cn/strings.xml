@@ -193,7 +193,7 @@
     <string name="more_budget_edit">编辑预算</string>
     <string name="more_budget_not_saved">预算未能保存，请重试。</string>
     <string name="more_tools">工具</string>
-    <string name="more_privacy_note">除非使用 Google Drive，你的数据只保存在这台设备上。</string>
+    <string name="more_privacy_note">除非使用 Cloud sync，你的数据只保存在这台设备上。</string>
     <string name="quick_access_on_home">首页显示</string>
     <string name="quick_access_available">可添加</string>
     <string name="quick_access_count">%1$d / %2$d</string>
@@ -229,31 +229,6 @@
     <string name="reminder_month_ready_dates">您的%1$s报告已准备好</string>
     <string name="reminder_month_ready_body">解锁后点按即可打开</string>
     <string name="month_ready_permission_denied">请在系统设置中允许通知，以便在月度报告准备好时收到提醒。</string>
-    <string name="more_data_security_row">数据安全</string>
-    <string name="more_data_security_value_offline">离线 · %1$s</string>
-    <string name="data_security_title">数据安全</string>
-    <string name="data_security_mode_local">本地</string>
-    <string name="data_security_mode_hybrid">混合</string>
-    <string name="data_security_mode_drive">Drive 云端</string>
-    <string name="data_security_mode_third_party">第三方云端</string>
-    <string name="data_security_mode_local_desc">所有内容都保存在此设备上，不会发送到任何地方。</string>
-    <string name="data_security_mode_hybrid_desc">你的数据与多个云端保持同步。</string>
-    <string name="data_security_mode_drive_desc">你的数据副本与你的 Google Drive 保持同步。</string>
-    <string name="data_security_mode_third_party_desc">你的数据副本与第三方云端保持同步。</string>
-    <string name="data_security_mode_loading_desc">正在检查你的云端…</string>
-    <string name="data_security_status_online">在线</string>
-    <string name="data_security_status_offline">离线</string>
-    <string name="data_security_switch_title">在线模式</string>
-    <string name="data_security_switch_online_sub">开启。已连接的云功能可以使用网络。</string>
-    <string name="data_security_switch_offline_sub">关闭。数据不会离开此设备。已连接的云端会暂停，但不会断开。</string>
-    <string name="data_security_drive_not_connected">未连接</string>
-    <string name="data_security_drive_connected">已连接为 %1$s</string>
-    <string name="data_security_drive_paused">离线时已暂停 · %1$s</string>
-    <string name="data_security_drive_loading">检查中…</string>
-    <string name="data_security_drive_line">Google Drive：%1$s</string>
-    <string name="data_security_drive_pointer">请在 更多 → Google Drive 中打开“Records”。模式会随你在那里保存的内容而变化。</string>
-    <string name="data_security_banner_loading_title">数据安全</string>
-    <string name="data_security_banner_offline_desc">离线：云同步已暂停</string>
 
     <!-- REQ-HOME-4: Home for each kind of user -->
     <string name="home_card_per_day">每天 %1$s</string>
@@ -392,4 +367,6 @@
     <string name="more_tax_kept">无论在此更改什么，已保存支出的税额都会保留。</string>
     <string name="more_tax_usual_body">在含税类别中提供。每笔支出都可使用其他税率。</string>
     <string name="more_tax_not_saved">未能保存税额设置。请重试。</string>
+    <string name="home_drive_pin_message">云端硬盘需要 PIN</string>
+    <string name="home_drive_pin_action">输入 PIN</string>
 </resources>

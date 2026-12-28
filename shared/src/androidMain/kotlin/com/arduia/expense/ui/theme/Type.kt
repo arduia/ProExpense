@@ -129,6 +129,8 @@ data class ProTypography(
     val body: TextStyle,
     val bodyMedium: TextStyle,
     val bodySemiBold: TextStyle,
+    /** The one thing to tap in a reminder, where weight alone sets it off from the text beside it. */
+    val bodyBold: TextStyle,
     /** Row names and values on the dense report and file cards. */
     val rowLabel: TextStyle,
     /** The amount at the end of a report row, one step below [listAmount]. */
@@ -150,6 +152,8 @@ data class ProTypography(
     val captionMedium: TextStyle,
     /** The line in a row that says how it goes, e.g. "Synced today". */
     val captionSemiBold: TextStyle,
+    /** [bodyBold] beside caption text. */
+    val captionBold: TextStyle,
     val chipLabel: TextStyle,
     val chipLabelSelected: TextStyle,
     val eyebrow: TextStyle,
@@ -321,6 +325,13 @@ val ProDefaultTypography =
                 lineHeight = proLineHeight(14f, 1.4f),
                 fontWeight = FontWeight.SemiBold,
             ),
+        bodyBold =
+            TextStyle(
+                fontFamily = ManropeFamily,
+                fontSize = 14.sp,
+                lineHeight = proLineHeight(14f, 1.4f),
+                fontWeight = FontWeight.Bold,
+            ),
         rowLabel =
             TextStyle(
                 fontFamily = ManropeFamily,
@@ -397,6 +408,13 @@ val ProDefaultTypography =
                 fontSize = 12.sp,
                 lineHeight = proLineHeight(12f, 1.4f),
                 fontWeight = FontWeight.SemiBold,
+            ),
+        captionBold =
+            TextStyle(
+                fontFamily = ManropeFamily,
+                fontSize = 12.sp,
+                lineHeight = proLineHeight(12f, 1.4f),
+                fontWeight = FontWeight.Bold,
             ),
         chipLabel =
             TextStyle(

@@ -60,7 +60,7 @@ class DrivePinFlowTest {
     private val item = DriveItem(on = true, line = DriveLine.DONE)
     private val on = GoogleDriveUiState.SignedIn("maya@example.com", item, item, lock = LockInfo(false, null))
     private val withPin = on.copy(lock = LockInfo(true, HINT))
-    private val needsPin = on.copy(records = item.copy(line = DriveLine.PIN_NEEDED), lock = null)
+    private val needsPin = on.copy(records = item.copy(line = DriveLine.PIN_NEEDED), lock = null, pinNeeded = true)
     private val shown = MutableStateFlow<GoogleDriveUiState>(on)
     private val pin = FakeDrivePin(HINT)
     private var backs = 0

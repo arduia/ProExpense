@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.sync.DrivePinController
 import com.arduia.expense.feature.sync.DrivePinDone
+import com.arduia.expense.feature.sync.DrivePinOpener
 import com.arduia.expense.feature.sync.DrivePinPage
 import com.arduia.expense.feature.sync.PinSaving
 import com.arduia.expense.feature.sync.R
@@ -45,16 +46,20 @@ import com.arduia.expense.ui.theme.stepTransition
 fun DrivePinHost(
     controller: DrivePinController,
     modifier: Modifier = Modifier,
+    opener: DrivePinOpener = DrivePinOpener.CLOUD_SYNC,
     content: @Composable () -> Unit,
 ) {
-    val page by controller.page.collectAsState()
+    val openPage by controller.page.collectAsState()
+    val page = if (controller.opener == opener) openPage else null
     val context = LocalContext.current
     var toast by remember { mutableStateOf<ProToastData?>(null) }
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
     val rtl = rememberProRtl()
     LaunchedEffect(controller) {
-        controller.done.collect { toast = ProToastData(ProToastKind.Done, context.getString(it.message)) }
+        controller.done.collect {
+            if (controller.opener == opener) toast = ProToastData(ProToastKind.Done, context.getString(it.message))
+        }
     }
     Box(modifier.fillMaxSize()) {
         // Covered, so a screen reader must not walk into it.

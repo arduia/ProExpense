@@ -19,12 +19,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
 import com.arduia.expense.ui.design.HeroGreeting
 import com.arduia.expense.ui.design.NoticeBanner
+import com.arduia.expense.ui.design.ProAlertBanner
+import com.arduia.expense.ui.design.ProAlertTone
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proIconClickable
@@ -75,6 +78,16 @@ internal fun HomeTop(
                 onClick = actions.page::onSetUpPin,
                 onDismiss = actions.page::onDismissPinBanner,
                 dismissContentDescription = stringResource(R.string.dismiss),
+            )
+        }
+        if (state.showDrivePinCard) {
+            ProAlertBanner(
+                message = stringResource(R.string.home_drive_pin_message),
+                tone = ProAlertTone.Reminder,
+                actionLabel = stringResource(R.string.home_drive_pin_action),
+                onAction = actions.page::onEnterDrivePin,
+                modifier = Modifier.testTag("home-drive-pin"),
+                onDismiss = actions.page::onCloseDrivePinCard,
             )
         }
         val model = state.model
@@ -144,5 +157,13 @@ private fun HomeHeader(
 private fun HomeTopPreview() {
     ProExpenseTheme {
         HomeTop(previewHomeNoBudget.copy(showPinSetupBanner = true), HomeActions())
+    }
+}
+
+@Preview(name = "Home top, Drive PIN needed", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Composable
+private fun HomeTopDrivePinPreview() {
+    ProExpenseTheme {
+        HomeTop(previewHomeNoBudget.copy(showDrivePinCard = true), HomeActions())
     }
 }

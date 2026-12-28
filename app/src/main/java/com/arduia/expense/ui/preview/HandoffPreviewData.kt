@@ -24,6 +24,8 @@ data class HomeUiState(
     val dateLabel: String = "",
     val model: HomeModel = HomeModel(),
     val showPinSetupBanner: Boolean = false,
+    /** The records in Drive wait for the Drive PIN (REQ-SYNC-3 R36). */
+    val showDrivePinCard: Boolean = false,
 )
 
 data class HomeWeekDay(

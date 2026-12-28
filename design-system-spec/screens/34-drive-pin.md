@@ -1,6 +1,6 @@
 # 34 · Drive PIN
 
-**Flow:** More → Google Drive, and the first launch → Enter PIN · REQ-SYNC-3  
+**Flow:** More → Cloud sync; **Enter PIN** also from the card on Home, the row in More and the first launch · REQ-SYNC-3  
 **Purpose:** Add, change, turn off and enter the optional 6-digit PIN that a new phone needs before it gets the records from Drive.
 
 ---
@@ -20,7 +20,7 @@
 | Change | Change was tapped and the app lock passed | R28 | ![Change · light](../screenshots/screens/drive-pin-manage-light.png) | ![Change · dark](../screenshots/screens/drive-pin-manage-dark.png) | `DrivePinScreenshotTest.manage` `DrivePinScreenshotTest.manage_dark` |
 | Turn off? | Turn off was tapped | R28 | ![Turn off? · light](../screenshots/screens/drive-pin-off-light.png) | ![Turn off? · dark](../screenshots/screens/drive-pin-off-dark.png) | `DrivePinScreenshotTest.turnOff` `DrivePinScreenshotTest.turnOff_dark` |
 | Forgotten | Forgot Drive PIN? was tapped | R29 | ![Forgotten · light](../screenshots/screens/drive-pin-forgot-light.png) | ![Forgotten · dark](../screenshots/screens/drive-pin-forgot-dark.png) | `DrivePinScreenshotTest.forgot` `DrivePinScreenshotTest.forgot_dark` |
-| Enter | opened from Google Drive or the first launch | R24, R25 | ![Enter · light](../screenshots/screens/drive-pin-enter-light.png) | ![Enter · dark](../screenshots/screens/drive-pin-enter-dark.png) | `DrivePinScreenshotTest.enter` `DrivePinScreenshotTest.enter_dark` |
+| Enter | opened from Cloud sync, Home, More or the first launch | R24, R25 | ![Enter · light](../screenshots/screens/drive-pin-enter-light.png) | ![Enter · dark](../screenshots/screens/drive-pin-enter-dark.png) | `DrivePinScreenshotTest.enter` `DrivePinScreenshotTest.enter_dark` |
 | Hint shown | Show hint was tapped | R26 | ![Hint shown · light](../screenshots/screens/drive-pin-enter-hint-light.png) | ![Hint shown · dark](../screenshots/screens/drive-pin-enter-hint-dark.png) | `DrivePinScreenshotTest.enterHint` `DrivePinScreenshotTest.enterHint_dark` |
 | Checking | 6 digits are entered | R25 | ![Checking · light](../screenshots/screens/drive-pin-enter-checking-light.png) | ![Checking · dark](../screenshots/screens/drive-pin-enter-checking-dark.png) | `DrivePinScreenshotTest.checking` `DrivePinScreenshotTest.checking_dark` |
 | Wrong | the PIN does not open the copy | R25, R26 | ![Wrong · light](../screenshots/screens/drive-pin-enter-wrong-light.png) | ![Wrong · dark](../screenshots/screens/drive-pin-enter-wrong-dark.png) | `DrivePinScreenshotTest.wrong` `DrivePinScreenshotTest.wrong_dark` |
@@ -29,7 +29,7 @@
 
 ## Behavior & interactions
 
-- **Adding:** choose → repeat → optional hint → on. Back goes one step back, and from the first step to Google Drive. Nothing is stored before the last step.
+- **Adding:** choose → repeat → optional hint → on. Back goes one step back, and from the first step to Cloud sync. When entering, back goes to where it was opened: Cloud sync, Home, More or the first launch. Nothing is stored before the last step.
 - **Entering:** the 6th digit starts the check. The app stays usable without the PIN; new entries wait on the phone.
 - **App lock:** if it is on, its PIN is asked before the Drive PIN can be changed. The two PINs are separate.
 - **Scroll:** headings, dots, hint and messages scroll; keypad and buttons stay in reach.

@@ -43,6 +43,9 @@ data class DrivePinSetupState(
 /** Which PIN page covers the screen that opened it. */
 enum class DrivePinPage { SETUP, ENTRY }
 
+/** Which screen the page lies over; the others on the way there must not show it too. */
+enum class DrivePinOpener { CLOUD_SYNC, APP }
+
 enum class DrivePinDone { ON, CHANGED, HINT_CHANGED, OFF, NEW_COPY }
 
 /** Lives as long as the app, so turning the phone does not end what is being stored. */
@@ -54,6 +57,10 @@ class DrivePinController(
 ) {
     private val mutablePage = MutableStateFlow<DrivePinPage?>(null)
     val page: StateFlow<DrivePinPage?> = mutablePage.asStateFlow()
+
+    /** Kept here and not on the screen, because the app lock takes the screen away (REQ-SYNC-3 C62). */
+    var opener = DrivePinOpener.CLOUD_SYNC
+        private set
 
     private val mutableEntry = MutableStateFlow(DrivePinEntryState())
     val entry: StateFlow<DrivePinEntryState> = mutableEntry.asStateFlow()
@@ -74,7 +81,8 @@ class DrivePinController(
 
     // --- Entering ---
 
-    fun startEntry() {
+    fun startEntry(from: DrivePinOpener = DrivePinOpener.CLOUD_SYNC) {
+        opener = from
         mutablePage.value = DrivePinPage.ENTRY
         // Left and opened again while a PIN is being checked: that answer is still to come.
         if (mutableEntry.value.phase == PinEntryPhase.CHECKING) return
@@ -119,8 +127,9 @@ class DrivePinController(
             when (result) {
                 DrivePinResult.DONE -> {
                     mutableEntry.update { it.copy(phase = PinEntryPhase.OPEN) }
-                    mutablePage.value = null
+                    // First, so that the screen below no longer asks for it when the page goes.
                     onOpen()
+                    mutablePage.value = null
                 }
                 DrivePinResult.OFFLINE -> mutableEntry.update { it.copy(digits = 0, phase = PinEntryPhase.OFFLINE) }
                 DrivePinResult.WRONG_PIN ->
@@ -151,6 +160,7 @@ class DrivePinController(
     // --- Adding and changing ---
 
     fun startSetup(isHintOnly: Boolean = false) {
+        opener = DrivePinOpener.CLOUD_SYNC
         mutablePage.value = DrivePinPage.SETUP
         chosen = ""
         val hint =
@@ -252,8 +262,8 @@ class DrivePinController(
             mutableAnswer.value = result.asSaving()
             if (result == DrivePinResult.DONE) {
                 if (done == DrivePinDone.NEW_COPY) {
-                    leaveEntry()
                     onOpen()
+                    leaveEntry()
                 }
                 mutableDone.emit(done)
             }

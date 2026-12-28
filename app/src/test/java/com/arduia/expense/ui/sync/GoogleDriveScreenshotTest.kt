@@ -29,16 +29,15 @@ import com.arduia.expense.feature.sync.ui.DriveChoice
 import com.arduia.expense.feature.sync.ui.GoogleDriveActions
 import com.arduia.expense.feature.sync.ui.GoogleDriveScreen
 import com.arduia.expense.feature.sync.ui.RemoveAccountDialog
+import com.arduia.expense.feature.sync.ui.cloudSyncRow
 import com.arduia.expense.feature.sync.ui.driveDeclinedToast
-import com.arduia.expense.feature.sync.ui.googleDriveRowDetail
-import com.arduia.expense.feature.sync.ui.googleDriveRowNotice
-import com.arduia.expense.feature.sync.ui.googleDriveRowValue
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
+import com.arduia.expense.ui.more.MoreCloudSyncRow
 import com.arduia.expense.ui.more.MoreSettingRow
 import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.theme.ProArtboard
@@ -87,7 +86,9 @@ class GoogleDriveScreenshotTest {
             autoEnabled = true,
             lock = LockInfo(hasPin = false, hint = null),
         )
-    private val needsPin = on.copy(records = item(DriveLine.PIN_NEEDED), lastSync = null, lock = null)
+    private val needsPin = on.copy(records = item(DriveLine.PIN_NEEDED), lastSync = null, lock = null, pinNeeded = true)
+    private val pinNoConnection =
+        item(DriveLine.NO_CONNECTION).let { needsPin.copy(profile = it, records = it) }
 
     // Months of this year, so the images do not change with the calendar.
     private val year = Calendar.getInstance()[Calendar.YEAR]
@@ -153,36 +154,35 @@ class GoogleDriveScreenshotTest {
             ProToastHost(remember(text) { ProToastData(ProToastKind.Done, text) }, onDismiss = {})
         }
 
-    private fun rows(dark: Boolean = false) =
-        capture(dark) {
-            Column(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
-                listOf(
-                    GoogleDriveUiState.Loading,
-                    GoogleDriveUiState.SignedOut(),
-                    on.copy(records = off),
-                    on,
-                    working,
-                    both(DriveLine.ACCESS_NEEDED).copy(accessNeeded = true),
-                    both(DriveLine.PAUSED).copy(offline = true),
-                    both(DriveLine.REFUSED),
-                    on.copy(profile = off, records = off),
-                    needsPin,
-                    on.copy(toCheck = 1),
-                ).forEach {
-                    val value = googleDriveRowValue(it)
-                    val row =
-                        MoreSettingRowUi(
-                            id = "sync",
-                            icon = ProIconGlyph.Note,
-                            label = "Google Drive",
-                            value = value,
-                            detail = googleDriveRowDetail(it),
-                            notice = googleDriveRowNotice(it),
-                        )
+    private fun rows(
+        dark: Boolean = false,
+        fontScale: Float = 1f,
+    ) = capture(dark, fontScale) {
+        Column(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
+            listOf(
+                GoogleDriveUiState.Loading,
+                GoogleDriveUiState.SignedOut(),
+                on.copy(records = off),
+                on,
+                working,
+                both(DriveLine.ACCESS_NEEDED).copy(accessNeeded = true),
+                both(DriveLine.PAUSED).copy(offline = true),
+                both(DriveLine.REFUSED),
+                on.copy(profile = off, records = off),
+                needsPin,
+                pinNoConnection.copy(pinNeeded = false),
+                on.copy(toCheck = 1),
+            ).forEach {
+                val cloud = cloudSyncRow(it) ?: return@forEach
+                val row = MoreSettingRowUi("sync", ProIconGlyph.CloudDrive, cloud.label, cloud.value)
+                if (cloud.online == null) {
                     MoreSettingRow(row, onClick = {}, onToggle = {})
+                } else {
+                    MoreCloudSyncRow(row.icon, cloud, onClick = {}, onOnlineChange = {}, onEnterPin = {})
                 }
             }
         }
+    }
 
     @Test
     fun start() = show(GoogleDriveUiState.SignedOut())
@@ -363,6 +363,18 @@ class GoogleDriveScreenshotTest {
     fun paused_dark() = show(both(DriveLine.PAUSED).copy(offline = true), dark = true)
 
     @Test
+    fun pinNeeded_noConnection() = show(pinNoConnection)
+
+    @Test
+    fun pinNeeded_noConnection_dark() = show(pinNoConnection, dark = true)
+
+    @Test
+    fun startOffline() = show(GoogleDriveUiState.SignedOut(offline = true))
+
+    @Test
+    fun startOffline_dark() = show(GoogleDriveUiState.SignedOut(offline = true), dark = true)
+
+    @Test
     fun remove() = show(on, over = removal)
 
     @Test
@@ -373,6 +385,25 @@ class GoogleDriveScreenshotTest {
 
     @Test
     fun row_dark() = rows(dark = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h1200dp")
+    fun stress_row_compact_font130() = rows(fontScale = 1.3f)
+
+    @Test
+    @Config(qualifiers = "w427dp-h2400dp")
+    fun stress_row_font200() = rows(fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = "my-w360dp-h1000dp")
+    fun stress_row_burmese() = rows()
+
+    @Test
+    @Config(qualifiers = "th-w360dp-h1000dp")
+    fun stress_row_thai() = rows()
+
+    @Test
+    fun stress_pinNeeded_font200() = show(needsPin, fontScale = 2f)
 
     @Test
     fun stress_restoring_font200() = show(restoring, fontScale = 2f)

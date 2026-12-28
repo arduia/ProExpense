@@ -49,6 +49,7 @@ sealed interface GoogleDriveUiState {
     data class SignedOut(
         val signingIn: Boolean = false,
         val problem: GoogleSignInProblem? = null,
+        val offline: Boolean = false,
     ) : GoogleDriveUiState
 
     data class SignedIn(
@@ -72,10 +73,16 @@ sealed interface GoogleDriveUiState {
         val lock: LockInfo? = null,
         /** Pairs of entries that may be one expense, typed on two phones. */
         val toCheck: Int = 0,
+        /** Kept through other failures; false while Drive access is missing, because no PIN can be tried then. */
+        val pinNeeded: Boolean = false,
     ) : GoogleDriveUiState {
         val isAsking: Boolean get() = profile.line == DriveLine.ASKING || records.line == DriveLine.ASKING
         val isWorking: Boolean get() = profile.line == DriveLine.WORKING || records.line == DriveLine.WORKING
         val isOn: Boolean get() = profile.on || records.on
+
+        /** False also when Drive could not be reached (REQ-SYNC-3 R38). */
+        val isOnline: Boolean
+            get() = !offline && profile.line != DriveLine.NO_CONNECTION && records.line != DriveLine.NO_CONNECTION
     }
 }
 
@@ -107,7 +114,8 @@ internal fun googleDriveUiState(
     when (connection) {
         DriveConnectionState.Unavailable -> GoogleDriveUiState.Unavailable
         DriveConnectionState.Loading -> GoogleDriveUiState.Loading
-        is DriveConnectionState.SignedOut -> GoogleDriveUiState.SignedOut(connection.signingIn, connection.problem)
+        is DriveConnectionState.SignedOut ->
+            GoogleDriveUiState.SignedOut(connection.signingIn, connection.problem, sync.offline)
         is DriveConnectionState.SignedIn -> steps.frozen ?: signedIn(connection, copy, steps, sync)
     }
 
@@ -123,15 +131,16 @@ private fun signedIn(
     val recordsNow = if (sync.running != null) DriveLine.WORKING else recordsSettled
     val profile = item(account.copyOn, steps.profile, profileSettled, sync.offline)
     val records = item(account.recordsOn, steps.records, recordsNow, sync.offline)
+    val hasRecordSettings = records.on && account.recordsOn
+    // Stays while Google is asked, because the answer may be no.
+    val accessNeeded =
+        needsAccess(profile, account.copyOn, profileSettled) || needsAccess(records, account.recordsOn, recordsSettled)
     return GoogleDriveUiState.SignedIn(
         email = account.email,
         profile = profile,
         records = records,
-        hasRecordSettings = records.on && account.recordsOn,
-        // Stays while Google is asked, because the answer may be no.
-        accessNeeded =
-            needsAccess(profile, account.copyOn, profileSettled) ||
-                needsAccess(records, account.recordsOn, recordsSettled),
+        hasRecordSettings = hasRecordSettings,
+        accessNeeded = accessNeeded,
         lastSync =
             sync.status.lastSuccessAtEpochMillis?.let {
                 LastSync(it, sync.status.lastSent, sync.status.lastReceived, sync.status.lastWasFirstSync)
@@ -144,6 +153,7 @@ private fun signedIn(
         damagedFiles = sync.status.damagedFiles,
         lock = sync.lock,
         toCheck = sync.toCheck,
+        pinNeeded = hasRecordSettings && sync.status.pinNeeded && !accessNeeded,
     )
 }
 
@@ -195,3 +205,7 @@ private fun recordsLine(status: SyncStatus): DriveLine =
         SyncFailureKind.PIN_NEEDED -> DriveLine.PIN_NEEDED
         null -> if (status.lastSuccessAtEpochMillis == null) DriveLine.NOT_YET else DriveLine.DONE
     }
+
+/** Never while Online mode is off: that is the user's choice, and no PIN could be tried (REQ-SYNC-3 R36). */
+val GoogleDriveUiState.asksForPin: Boolean
+    get() = this is GoogleDriveUiState.SignedIn && pinNeeded && !offline

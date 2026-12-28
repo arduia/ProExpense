@@ -1,7 +1,8 @@
 # TD-MORE-2 — Data security status and master Online / Offline switch
 
 > **Service:** `feature:sync`, `core:data`, `core:storage`, `app` · **Requirements:** REQ-MORE-2 · **Screens:** More hub, Data security (new), Google Drive Sync
-> **Status:** 📝 Proposed
+> **Status:** ✅ Implemented
+> **Changed by [TD-SYNC-4](../sync/TD-SYNC-4.md), "Reminders on Home and More":** the mode, its screen and the banner were removed. The stored switch and the offline gate are unchanged.
 
 ## Scope
 

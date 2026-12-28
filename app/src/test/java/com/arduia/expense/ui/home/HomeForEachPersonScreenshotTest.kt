@@ -352,6 +352,54 @@ class HomeForEachPersonScreenshotTest {
     }
 
     @Test
+    fun drive_pin() {
+        capture { Home(previewHomeBudget.copy(showDrivePinCard = true)) }
+    }
+
+    @Test
+    fun drive_pin_dark() {
+        capture(dark = true) { Home(previewHomeBudget.copy(showDrivePinCard = true)) }
+    }
+
+    @Test
+    fun drive_pin_first_day() {
+        capture { Home(previewHomeFirstDay.copy(showDrivePinCard = true)) }
+    }
+
+    @Test
+    fun drive_pin_first_day_dark() {
+        capture(dark = true) { Home(previewHomeFirstDay.copy(showDrivePinCard = true)) }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun drive_pin_compact() {
+        capture { Home(previewHomeBudget.copy(showDrivePinCard = true)) }
+    }
+
+    @Test
+    @Config(qualifiers = "my-w360dp-h640dp")
+    fun drive_pin_burmese() {
+        capture { Home(previewHomeBudget.copy(showDrivePinCard = true)) }
+    }
+
+    @Test
+    fun drive_pin_font130() {
+        capture(fontScale = 1.3f) { Home(previewHomeBudget.copy(showDrivePinCard = true)) }
+    }
+
+    @Test
+    fun drive_pin_font200() {
+        capture(fontScale = 2f) { Home(previewHomeBudget.copy(showDrivePinCard = true)) }
+    }
+
+    @Test
+    @Config(qualifiers = "w844dp-h390dp")
+    fun drive_pin_landscape() {
+        capture { Home(previewHomeBudget.copy(showDrivePinCard = true)) }
+    }
+
+    @Test
     @Config(qualifiers = "w${ProArtboard.COMPACT_PHONE_WIDTH_DP}dp-h${ProArtboard.COMPACT_PHONE_HEIGHT_DP}dp")
     fun long_shortcuts_compact() {
         capture { Home(previewHomeLongShortcuts) }
