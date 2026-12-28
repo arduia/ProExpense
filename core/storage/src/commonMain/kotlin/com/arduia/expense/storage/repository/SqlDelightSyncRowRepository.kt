@@ -202,6 +202,8 @@ class SqlDelightSyncRowRepository(
         val ENTRIES =
             setOf("record", "loan", "split", "settlement", "plan", "plan_item", "person", "category", "repeat_rule")
         val newestFirst =
-            compareByDescending<String> { it == BASE_SEGMENT }.thenByDescending(::isMonthSegment).thenByDescending { it }
+            compareByDescending<String> { it == BASE_SEGMENT }
+                .thenByDescending { isMonthSegment(it) }
+                .thenByDescending { it }
     }
 }

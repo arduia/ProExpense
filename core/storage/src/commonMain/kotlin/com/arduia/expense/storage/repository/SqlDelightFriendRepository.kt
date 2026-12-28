@@ -125,7 +125,10 @@ class SqlDelightFriendRepository(
             catchingResult { q.selectFriend(id).executeAsOneOrNull()?.let { countRecords(it.name_key) } ?: 0 }
         }
 
-    override suspend fun photo(id: String): Result<ByteArray?> = withContext(dispatcher) { catchingResult { q.photoOf(id) } }
+    override suspend fun photo(id: String): Result<ByteArray?> =
+        withContext(dispatcher) {
+            catchingResult { q.photoOf(id) }
+        }
 
     override fun observePhotoVersion(): Flow<Long> = q.selectPhotoVersion().asFlow().mapToOne(dispatcher)
 

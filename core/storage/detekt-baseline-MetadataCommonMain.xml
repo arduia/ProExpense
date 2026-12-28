@@ -7,7 +7,6 @@
     <ID>ClassNaming:Friend_row.kt$Friend_row</ID>
     <ID>ClassNaming:Loan_row.kt$Loan_row</ID>
     <ID>ClassNaming:Person_distinct.kt$Person_distinct</ID>
-    <ID>ClassNaming:Person_photo.kt$Person_photo</ID>
     <ID>ClassNaming:Plan_budget.kt$Plan_budget</ID>
     <ID>ClassNaming:Plan_fund_entry.kt$Plan_fund_entry</ID>
     <ID>ClassNaming:Plan_item.kt$Plan_item</ID>
@@ -94,14 +93,16 @@
     <ID>ConstructorParameterNaming:Person.kt$Person$public val sync_month: String?</ID>
     <ID>ConstructorParameterNaming:PersonQueries.kt$PersonQueries.FindByKeyQuery$public val name_key: String</ID>
     <ID>ConstructorParameterNaming:PersonQueries.kt$PersonQueries.SelectIdsByKeyQuery$public val name_key: String</ID>
-    <ID>ConstructorParameterNaming:PersonQueries.kt$PersonQueries.SelectPhotoQuery$public val person_id: String</ID>
     <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val changed_at: Long</ID>
     <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val changed_by: String</ID>
     <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val deleted_at: Long?</ID>
     <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val person_a: String</ID>
     <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val person_b: String</ID>
     <ID>ConstructorParameterNaming:Person_distinct.kt$Person_distinct$public val sync_month: String?</ID>
-    <ID>ConstructorParameterNaming:Person_photo.kt$Person_photo$public val person_id: String</ID>
+    <ID>ConstructorParameterNaming:Photo.kt$Photo$public val changed_at: Long</ID>
+    <ID>ConstructorParameterNaming:Photo.kt$Photo$public val changed_by: String</ID>
+    <ID>ConstructorParameterNaming:Photo.kt$Photo$public val deleted_at: Long?</ID>
+    <ID>ConstructorParameterNaming:Photo.kt$Photo$public val sync_month: String?</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val changed_at: Long</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val changed_by: String</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val closed_at: Long?</ID>
@@ -360,7 +361,6 @@
     <ID>FunctionParameterNaming:PersonQueries.kt$PersonQueries$name_key: String</ID>
     <ID>FunctionParameterNaming:PersonQueries.kt$PersonQueries$person_a: String</ID>
     <ID>FunctionParameterNaming:PersonQueries.kt$PersonQueries$person_b: String</ID>
-    <ID>FunctionParameterNaming:PersonQueries.kt$PersonQueries$person_id: String</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$category_id: String</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$category_id: String?</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$closed_at: Long?</ID>
@@ -408,6 +408,7 @@
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$next_due_epoch_day: Long</ID>
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$source_record_id: String?</ID>
     <ID>FunctionParameterNaming:SettingQueries.kt$SettingQueries$`value`: String?</ID>
+    <ID>FunctionParameterNaming:SettingQueries.kt$SettingQueries$value_: String?</ID>
     <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$amount_cents: Long</ID>
     <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$currency_code: String</ID>
     <ID>FunctionParameterNaming:SettlementQueries.kt$SettlementQueries$person_id: String</ID>
@@ -553,6 +554,7 @@
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$518_144_644</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$585_325_247</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$6</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$621_862_641</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$632_855_462</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$7</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$712_546_781</ID>
@@ -564,6 +566,7 @@
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$973_394_646</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$977_699_954</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries.FindByKeyQuery$1_286_919_712</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries.HadPhotoQuery$335_406_774</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries.IsJoinedQuery$3</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries.IsJoinedQuery$4</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries.SelectFriendQuery$1_481_438_327</ID>
@@ -647,6 +650,7 @@
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$6</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$7</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$8</ID>
+    <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$9</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$1_482_623_524</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$1_884_115_533</ID>
     <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$2_086_782_432</ID>
@@ -755,6 +759,7 @@
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$8</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$9</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries.SelectByIdQuery$1_945_778_655</ID>
+    <ID>MagicNumber:SettingQueries.kt$SettingQueries$1_536_359_430</ID>
     <ID>MagicNumber:SettingQueries.kt$SettingQueries$273_873_807</ID>
     <ID>MagicNumber:SettingQueries.kt$SettingQueries$410_741_199</ID>
     <ID>MagicNumber:SettingQueries.kt$SettingQueries$481_235_119</ID>
@@ -838,6 +843,7 @@
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_814</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_815</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_816</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$232_242_817</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$260_558_013</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$282_407_572</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_272</ID>
@@ -905,6 +911,7 @@
     <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'tax_enabled', CAST(tax_enabled AS TEXT), 1 FROM app_meta WHERE tax_enabled &lt;&gt; 0"</ID>
     <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'tax_percent', CAST(tax_basis_points AS TEXT), 1 FROM app_meta WHERE tax_basis_points IS NOT NULL"</ID>
     <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT INTO setting(id, value, changed_at) SELECT 'week_starts_on', week_starts_on, 1 FROM app_meta WHERE week_starts_on &lt;&gt; 'region'"</ID>
+    <ID>MaxLineLength:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$"INSERT OR IGNORE INTO setting(id, value, changed_at) SELECT 'home_currency', home_currency_code, 1 FROM app_meta WHERE onboarding_completed = 1"</ID>
     <ID>MaxLineLength:RecentSearchQueries.kt$RecentSearchQueries$"""DELETE FROM recent_search WHERE term NOT IN (SELECT term FROM recent_search ORDER BY searched_at DESC, term LIMIT ?)"""</ID>
     <ID>MaxLineLength:RecordQueries.kt$RecordQueries$"""UPDATE record SET plan_id = NULL, plan_only = 0, paid_from_fund = 0 WHERE id = ? AND plan_id ${ if (planId == null) "IS" else "=" } ?"""</ID>
     <ID>MaxLineLength:RecordQueries.kt$RecordQueries$"SELECT COUNT(*) AS total, COALESCE(MAX(changed_at), 0) AS lastUpdatedAt FROM record WHERE record.deleted_at IS NULL AND record.changed_at &gt; 0"</ID>
