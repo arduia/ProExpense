@@ -49,7 +49,8 @@ fun DrivePinHost(
     opener: DrivePinOpener = DrivePinOpener.CLOUD_SYNC,
     content: @Composable () -> Unit,
 ) {
-    val openPage by controller.page.collectAsState()
+    // Read before the opener is compared: the opener is no state, so only the page brings this back here.
+    val openPage = controller.page.collectAsState().value
     val page = if (controller.opener == opener) openPage else null
     val context = LocalContext.current
     var toast by remember { mutableStateOf<ProToastData?>(null) }
