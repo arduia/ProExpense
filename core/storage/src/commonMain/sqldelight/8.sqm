@@ -49,4 +49,5 @@ SELECT
 FROM person p
 WHERE p.is_friend = 1 AND p.deleted_at IS NULL AND p.changed_at > 0;
 
-INSERT INTO setting(id, value, changed_at) SELECT 'home_currency', home_currency_code, 1 FROM app_meta WHERE onboarding_completed = 1;
+-- An app of version 8 already keeps the row of a phone that was updated earlier; that one stays.
+INSERT OR IGNORE INTO setting(id, value, changed_at) SELECT 'home_currency', home_currency_code, 1 FROM app_meta WHERE onboarding_completed = 1;

@@ -269,4 +269,20 @@ class SharedSettingsTest {
 
         assertEquals(50_000, settings.monthlyBudgetCents)
     }
+
+    // C77: the other phone was updated first, and version 8 already kept its home currency.
+    @Test
+    fun `a home currency that arrived before the update is used after it`() {
+        val driver = oldDatabase(8)
+        driver.exec(
+            "INSERT INTO app_meta(id, home_currency_code, failed_attempt_count, biometric_enrolled, onboarding_completed) " +
+                "VALUES (1, 'USD', 0, 0, 1)",
+        )
+        driver.exec("INSERT INTO setting(id, value, changed_at, changed_by) VALUES ('home_currency', 'THB', 9, 'b')")
+
+        val updated = driver.update(8)
+
+        assertEquals("THB", updated.appMetaQueries.snapshot().homeCurrencyCode)
+        assertEquals(listOf("THB@9"), driver.rows("SELECT value || '@' || changed_at FROM setting") { it.text(0) })
+    }
 }

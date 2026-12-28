@@ -925,7 +925,8 @@
     "verifies": "Each is kept and sent once; later changes win.",
     "tests": [
      "SchemaUpgradeTest.anUpdatedDatabaseHasTheSameTablesAsANewOne",
-     "SharedSettingsTest.settings from before the update are sent once"
+     "SharedSettingsTest.settings from before the update are sent once",
+     "SharedSettingsTest.a home currency that arrived before the update is used after it"
     ],
     "status": "pass"
    },
