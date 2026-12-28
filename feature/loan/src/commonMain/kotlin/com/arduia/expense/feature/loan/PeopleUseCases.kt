@@ -32,6 +32,12 @@ data class PeopleData(
 ) {
     fun friend(personKey: String): Friend? = friends.firstOrNull { it.key == personKey }
 
+    /** True while somebody of this name is a friend or has records. */
+    fun knows(personKey: String?): Boolean {
+        if (personKey == null) return false
+        return friend(personKey) != null || ledger.balancesFor(personKey).isNotEmpty()
+    }
+
     /** True once a saved name has reached both the friends and, for someone with records, the ledger. */
     fun shows(
         personKey: String,

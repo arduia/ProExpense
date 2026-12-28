@@ -99,6 +99,26 @@ class PeopleUseCasesTest {
             )
         }
 
+    // US-PPL-5 Scenario 10: the page of a renamed person never closes for a moment.
+    @Test
+    fun `during a rename the old or the new name is known at every moment`() =
+        runTest {
+            listOf(true, false).forEach { friendsFirst ->
+                val loans = MutableStateFlow(listOf(loan("Person 2", 3_000)))
+                val friends = MutableStateFlow(listOf(Friend("p", "Person 2")))
+                val none = flowOf(emptyList<PersonAlias>())
+                val observe = ObservePeopleUseCase(flowOf(emptyList()), loans, flowOf(emptyList()), none, friends)
+                val seen = mutableListOf<PeopleData>()
+                val job = launch(UnconfinedTestDispatcher(testScheduler)) { observe().toList(seen) }
+                val steps = listOf({ friends.value = listOf(Friend("p", "Mir")) }, { loans.value = listOf(loan("Mir", 3_000)) })
+                (if (friendsFirst) steps else steps.reversed()).forEach { it() }
+                assertTrue(seen.all { it.knows(PersonKey.of("Person 2")) || it.knows(PersonKey.of("Mir")) })
+                assertEquals(false, seen.last().knows(PersonKey.of("Person 2")))
+                assertEquals(false, seen.last().knows(null))
+                job.cancel()
+            }
+        }
+
     @Test
     fun `an answer arriving later changes the result in one emission without a people gap`() =
         runTest {

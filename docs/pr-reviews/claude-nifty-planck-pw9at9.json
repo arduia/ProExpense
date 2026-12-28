@@ -1223,7 +1223,14 @@
   "feature/importexport/src/commonMain/kotlin/com/arduia/expense/feature/importexport/ImportExportUseCases.kt": {},
   "feature/importexport/src/commonMain/kotlin/com/arduia/expense/feature/importexport/di/ImportExportModule.kt": {},
   "feature/importexport/src/commonTest/kotlin/com/arduia/expense/feature/importexport/ImportExportUseCasesTest.kt": {},
+  "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/entry/PeopleFeatureEntry.kt": {
+   "resolved": [
+    "After renaming a friend the Friends list could flash for one frame; the page now follows the new name. The fault was there before this PR and made a test fail now and then."
+   ]
+  },
+  "feature/loan/src/commonMain/kotlin/com/arduia/expense/feature/loan/PeopleUseCases.kt": {},
   "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/LoanUseCasesTest.kt": {},
+  "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/PeopleUseCasesTest.kt": {},
   "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {},
   "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseAmountScreen.kt": {},
   "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseDetailsScreen.kt": {},
