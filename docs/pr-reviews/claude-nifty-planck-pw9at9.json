@@ -797,6 +797,7 @@
   ]
  },
  "files": {
+  ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
   "*detekt-baseline*.xml": {
    "critical": true,
    "review": "Written anew by the tool. New rows are generated code, previews and parameter lists."
@@ -811,6 +812,10 @@
   "app/src/main/java/com/arduia/expense/ui/home/HomeHost.kt": {},
   "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
   "app/src/main/java/com/arduia/expense/ui/home/HomeTop.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/more/MoreCloudSyncRow.kt": {
+   "critical": true,
+   "review": "Two targets in one row: the switch must never open the screen."
+  },
   "app/src/main/java/com/arduia/expense/ui/more/MoreComponents.kt": {},
   "app/src/main/java/com/arduia/expense/ui/more/MoreDataSecurity*.kt": {
    "critical": true,
@@ -833,6 +838,7 @@
   "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/StartDuringUpdateTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/DrivePinReminderInTheWholeAppTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/home/HomeForEachPersonScreenshotTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/home/QuickLogPrefillTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/logging/AddExpenseScreenshotTest.kt": {},
@@ -1185,7 +1191,11 @@
   "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/WorkManagerAutoSync.kt": {},
   "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/di/SyncPlatformModule.kt": {},
   "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/entry/SyncFeatureEntry.kt": {},
-  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/DrivePinHost.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/DrivePinHost.kt": {
+   "resolved": [
+    "The PIN page did not appear when opened from Home or More; its state is now read before the opener is compared."
+   ]
+  },
   "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/DrivePinScreens.kt": {},
   "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/DuplicateHost.kt": {
    "resolved": [
@@ -1288,25 +1298,56 @@
    "review": "One new colour, surfaceInset, for a part set into a card."
   },
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {},
-  "shared/src/androidMain/res/drawable/ic_copy.xml": {},
-  "shared/src/androidMain/res/values-my/strings.xml": {},
-  "shared/src/androidMain/res/values-th/strings.xml": {},
-  "shared/src/androidMain/res/values/strings.xml": {},
-  "shared/src/commonMain/kotlin/com/arduia/expense/shared/PlatformDigest.kt": {},
-  "app/src/main/java/com/arduia/expense/ui/more/MoreCloudSyncRow.kt": {
-   "critical": true,
-   "review": "Two targets in one row: the switch must never open the screen."
-  },
-  "app/src/test/java/com/arduia/expense/ui/home/DrivePinReminderInTheWholeAppTest.kt": {},
   "shared/src/androidMain/res/drawable/ic_cloud_drive.xml": {
    "concerns": [
     "Google may require its icon in the original colours. Check before a store release; a plain cloud icon is the fallback."
    ]
   },
+  "shared/src/androidMain/res/drawable/ic_copy.xml": {},
+  "shared/src/androidMain/res/values-my/strings.xml": {},
+  "shared/src/androidMain/res/values-th/strings.xml": {},
+  "shared/src/androidMain/res/values/strings.xml": {},
+  "shared/src/commonMain/kotlin/com/arduia/expense/shared/PlatformDigest.kt": {},
   "app/src/test/screenshots/*.png": {},
   "design-system-spec/screenshots/screens/*.png": {}
  },
  "screens": {
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_burmese.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_compact.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_dark.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_first_day.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_first_day_dark.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_font130.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_font200.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_landscape.png": {
+   "screen": "Home",
+   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
+  },
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.loading.png": {
    "screen": "Home",
    "description": "A thin loading bar at the top of the list while records load."
@@ -1388,6 +1429,22 @@
    "description": "Removed; its switch and status are in Cloud sync now."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub.png": {
+   "screen": "More",
+   "description": "One Cloud sync row below Monthly budget; the cloud card at the top is gone."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_pin.png": {
+   "screen": "More",
+   "description": "Cloud sync has a switch and a strip with Enter PIN."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_pin_dark.png": {
+   "screen": "More",
+   "description": "Cloud sync has a switch and a strip with Enter PIN."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_synced.png": {
+   "screen": "More",
+   "description": "One Cloud sync row below Monthly budget; the cloud card at the top is gone."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_synced_dark.png": {
    "screen": "More",
    "description": "One Cloud sync row below Monthly budget; the cloud card at the top is gone."
   },
@@ -1899,6 +1956,14 @@
    "screen": "Cloud sync",
    "description": "The records wait for the Drive PIN; the button opens it."
   },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinNeeded_noConnection.png": {
+   "screen": "Cloud sync",
+   "description": "Offline is shown and Enter Drive PIN stays."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinNeeded_noConnection_dark.png": {
+   "screen": "Cloud sync",
+   "description": "Offline is shown and Enter Drive PIN stays."
+  },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinOn.png": {
    "screen": "Cloud sync",
    "description": "Protected row: new phones need the Drive PIN."
@@ -1983,6 +2048,14 @@
    "screen": "Cloud sync",
    "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.startOffline.png": {
+   "screen": "Cloud sync",
+   "description": "Signed out with Online mode off."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.startOffline_dark.png": {
+   "screen": "Cloud sync",
+   "description": "Signed out with Online mode off."
+  },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.start_dark.png": {
    "screen": "Cloud sync",
    "description": "Signed out: Online mode has its own card."
@@ -1992,6 +2065,10 @@
    "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_access_font200.png": {
+   "screen": "Cloud sync",
+   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_pinNeeded_font200.png": {
    "screen": "Cloud sync",
    "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
   },
@@ -2006,6 +2083,22 @@
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_restoring_font200.png": {
    "screen": "Cloud sync",
    "description": "The newest two months are here; older ones are counted."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_burmese.png": {
+   "screen": "Cloud sync",
+   "description": "The Cloud sync row in every state, with large text or in another language."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_compact_font130.png": {
+   "screen": "Cloud sync",
+   "description": "The Cloud sync row in every state, with large text or in another language."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_font200.png": {
+   "screen": "Cloud sync",
+   "description": "The Cloud sync row in every state, with large text or in another language."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_thai.png": {
+   "screen": "Cloud sync",
+   "description": "The Cloud sync row in every state, with large text or in another language."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_toCheck_compact_font130.png": {
    "screen": "Cloud sync",
@@ -2050,94 +2143,6 @@
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.working_dark.png": {
    "screen": "Cloud sync",
    "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin.png": {
-   "screen": "Home",
-   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_burmese.png": {
-   "screen": "Home",
-   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_compact.png": {
-   "screen": "Home",
-   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_dark.png": {
-   "screen": "Home",
-   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_first_day.png": {
-   "screen": "Home",
-   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_first_day_dark.png": {
-   "screen": "Home",
-   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_font130.png": {
-   "screen": "Home",
-   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_font200.png": {
-   "screen": "Home",
-   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.drive_pin_landscape.png": {
-   "screen": "Home",
-   "description": "A quiet card says that the records in Drive wait for the PIN, with Enter PIN and a close button."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_pin.png": {
-   "screen": "More",
-   "description": "Cloud sync has a switch and a strip with Enter PIN."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_pin_dark.png": {
-   "screen": "More",
-   "description": "Cloud sync has a switch and a strip with Enter PIN."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_synced.png": {
-   "screen": "More",
-   "description": "One Cloud sync row below Monthly budget; the cloud card at the top is gone."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_cloud_synced_dark.png": {
-   "screen": "More",
-   "description": "One Cloud sync row below Monthly budget; the cloud card at the top is gone."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinNeeded_noConnection.png": {
-   "screen": "Cloud sync",
-   "description": "Offline is shown and Enter Drive PIN stays."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinNeeded_noConnection_dark.png": {
-   "screen": "Cloud sync",
-   "description": "Offline is shown and Enter Drive PIN stays."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.startOffline.png": {
-   "screen": "Cloud sync",
-   "description": "Signed out with Online mode off."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.startOffline_dark.png": {
-   "screen": "Cloud sync",
-   "description": "Signed out with Online mode off."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_pinNeeded_font200.png": {
-   "screen": "Cloud sync",
-   "description": "Now called Cloud sync, with Online or Offline and the Online mode switch."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_burmese.png": {
-   "screen": "Cloud sync",
-   "description": "The Cloud sync row in every state, with large text or in another language."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_compact_font130.png": {
-   "screen": "Cloud sync",
-   "description": "The Cloud sync row in every state, with large text or in another language."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_font200.png": {
-   "screen": "Cloud sync",
-   "description": "The Cloud sync row in every state, with large text or in another language."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_row_thai.png": {
-   "screen": "Cloud sync",
-   "description": "The Cloud sync row in every state, with large text or in another language."
   }
  }
 }
