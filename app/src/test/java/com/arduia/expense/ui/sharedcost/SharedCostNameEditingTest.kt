@@ -97,11 +97,11 @@ class SharedCostEditPersonSheetContentTest {
     @Test
     fun nameField_editingActivePerson_invokesOnNameChange() {
         var edited: String? = null
-        setSheet(activeIndex = 0, onNameChange = { edited = it })
+        setSheet(activeIndex = 1, onNameChange = { edited = it })
 
-        // "Aiko" also appears in the read-only roster row above the editable field — narrow to
+        // "Ben" also appears in the read-only roster row above the editable field — narrow to
         // the node that actually accepts text input.
-        rule.onNode(hasText("Aiko") and hasSetTextAction()).performTextReplacement("Maya")
+        rule.onNode(hasText("Ben") and hasSetTextAction()).performTextReplacement("Maya")
 
         assertEquals("Maya", edited)
     }

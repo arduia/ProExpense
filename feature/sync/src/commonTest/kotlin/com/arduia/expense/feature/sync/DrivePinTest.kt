@@ -90,6 +90,22 @@ class DrivePinTest {
             assertTrue(drive.uploads.none { it.length == 32 }, "no record was sent again")
         }
 
+    // C39
+    @Test
+    fun aForgottenPin_isReplacedOnAPhoneThatStillSyncs() =
+        test {
+            val phone1 = Phone("a", "2026-12" to "lunch")
+            phone1.sync()
+            phone1.pins.change(PIN)
+            val phone2 = Phone("b")
+            assertEquals(needsPin, phone2.sync())
+
+            assertEquals(DrivePinResult.DONE, phone1.pins.change("111222"))
+            assertEquals(DrivePinResult.DONE, phone2.pins.open("111222"))
+            phone2.sync()
+            assertEquals(listOf("lunch"), phone2.rows.received)
+        }
+
     // C33
     @Test
     fun expensesAddedBeforeThePin_waitOnThePhone_andFollowAfterIt() =

@@ -271,6 +271,20 @@ class SqlDelightSyncRowRepositoryTest {
             listOf(a, b).forEach { assertEquals("null", it.value("SELECT tag_type FROM record_row")) }
         }
 
+    // R18, C22, C23
+    @Test
+    fun `expenses cleared on one phone stay on the other and come back with the next sync`() =
+        runBlocking {
+            a.expense("r", "ferry")
+            settleAll(drive, a, b)
+            assertIs<Result.Success<*>>(SqlDelightClearDataRepository(a.database).clearExpenses())
+            assertEquals("", a.value("SELECT note FROM record_row"))
+
+            a.sync.forgetFiles()
+            settleAll(drive, a, b)
+            listOf(a, b).forEach { assertEquals("ferry", it.value("SELECT note FROM record_row")) }
+        }
+
     // R14: nothing of a file that cannot be used stays behind.
     @Test
     fun `a file with one bad row changes nothing`() =
@@ -300,7 +314,23 @@ class SqlDelightSyncRowRepositoryTest {
         assertEquals(setOf("a/base", "a/2026-12"), drive.files.keys)
     }
 
-    // R22: the same person added on two phones becomes one.
+    // R3, R22, C28: a name that is free again on one phone never stops the sync.
+    @Test
+    fun `a deleted name given to somebody else ends as one person on both phones`() {
+        a.put("person", "p1", "name" to "Rob", "name_key" to "rob")
+        a.put("person", "p2", "name" to "Bob", "name_key" to "bob")
+        settleAll(drive, a, b)
+        a.delete("person", "p1")
+        a.put("person", "p2", "name" to "Rob", "name_key" to "rob")
+        settleAll(drive, a, b)
+
+        listOf(a, b).forEach {
+            assertEquals("p2", it.value("SELECT id FROM person WHERE name = 'Rob' AND deleted_at IS NULL AND merged_into IS NULL"))
+        }
+        assertEquals(a.content(), b.content())
+    }
+
+    // R22, C29: the same person added on two phones becomes one.
     @Test
     fun `the same name on two phones is joined the same way`() {
         a.put("person", "p1", "name" to "Rob", "name_key" to "rob")

@@ -3,11 +3,13 @@ package com.arduia.expense.storage.repository
 import com.arduia.expense.data.BASE_SEGMENT
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SyncFile
+import com.arduia.expense.domain.MakerSignature
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RepeatRule
+import com.arduia.expense.domain.RepeatRuleId
 import com.arduia.expense.storage.migration.exec
 import kotlinx.coroutines.runBlocking
 import kotlin.random.Random
@@ -163,6 +165,16 @@ class MixedVersionsTest {
         }
     }
 
+    // C48, R16: the ID comes from the bill and its day, so the app version does not matter.
+    @Test
+    fun `one bill logged on an old and a new app is one entry`() {
+        val id = MakerSignature.bill(RepeatRuleId("rent"), DUE).value
+        today.expense(id, "rent")
+        later.expense(id, "rent", DECEMBER, "emoji" to "R")
+        settleAll(drive, today, later)
+        listOf(today, later).forEach { assertEquals("1", it.value("SELECT count(*) FROM record_row")) }
+    }
+
     // C45, R33
     @Test
     fun `a plan of a later kind is a plan and keeps its kind when renamed`() =
@@ -202,5 +214,6 @@ class MixedVersionsTest {
     private companion object {
         const val RUNS = 60
         const val STEPS = 50
+        const val DUE = 20_820L
     }
 }
