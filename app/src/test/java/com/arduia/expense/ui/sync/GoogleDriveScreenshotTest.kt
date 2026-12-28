@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
@@ -22,6 +23,7 @@ import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.LastSync
 import com.arduia.expense.feature.sync.LockInfo
+import com.arduia.expense.feature.sync.R
 import com.arduia.expense.feature.sync.RestoreProgress
 import com.arduia.expense.feature.sync.ui.DriveChoice
 import com.arduia.expense.feature.sync.ui.GoogleDriveActions
@@ -34,7 +36,9 @@ import com.arduia.expense.feature.sync.ui.googleDriveRowValue
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.more.MoreSettingRow
 import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.theme.ProArtboard
@@ -140,6 +144,13 @@ class GoogleDriveScreenshotTest {
         @Composable {
             val context = LocalContext.current
             ProToastHost(remember { driveDeclinedToast(context, DriveDeclined.RECORDS) }, onDismiss = {})
+        }
+
+    private val withPin = on.copy(lock = LockInfo(hasPin = true, hint = null))
+    private val pinIsOnToast =
+        @Composable {
+            val text = stringResource(R.string.drive_pin_is_on)
+            ProToastHost(remember(text) { ProToastData(ProToastKind.Done, text) }, onDismiss = {})
         }
 
     private fun rows(dark: Boolean = false) =
@@ -288,10 +299,22 @@ class GoogleDriveScreenshotTest {
     fun unreadable_dark() = show(on.copy(records = item(DriveLine.UNREADABLE)), dark = true)
 
     @Test
-    fun pinOn() = show(on.copy(lock = LockInfo(hasPin = true, hint = null)))
+    fun pinOn() = show(withPin)
 
     @Test
-    fun pinOn_dark() = show(on.copy(lock = LockInfo(hasPin = true, hint = null)), dark = true)
+    fun pinOn_dark() = show(withPin, dark = true)
+
+    @Test
+    fun pinJustOn() = show(withPin, over = pinIsOnToast)
+
+    @Test
+    fun pinJustOn_dark() = show(withPin, dark = true, over = pinIsOnToast)
+
+    @Test
+    fun twoThings() = show(withPin.copy(damagedFiles = 1, toCheck = 3))
+
+    @Test
+    fun twoThings_dark() = show(withPin.copy(damagedFiles = 1, toCheck = 3), dark = true)
 
     @Test
     fun pinNeeded() = show(needsPin)

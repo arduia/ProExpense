@@ -20,6 +20,8 @@ down the first time I connect
 
 ## Description
 
+**Since [REQ-SYNC-3](../../product_requirements/sync/REQ-SYNC-3.md) (replaces older wording on this page where it differs):** The first sync fetches the newest two months first, so they can be used before older ones arrive (R8). A copy with a Drive PIN is opened only after the PIN is entered; the profile comes back without it (R24, R25).
+
 ### Background
 
 The first sync after connecting is a merge, not a one-directional copy — a user could be

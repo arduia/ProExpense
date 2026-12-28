@@ -19,6 +19,8 @@
 
 ## Description
 
+**Since [REQ-SYNC-3](../../product_requirements/sync/REQ-SYNC-3.md) (replaces older wording on this page where it differs):** A damaged file is skipped and written again by the phone that owns it (R14). A copy in a newer form stops the sync with "Update the app to sync"; logging goes on (R34).
+
 ### Background
 
 Sync is additive and opt-in (belief #4) — a sync failure must never degrade the core offline

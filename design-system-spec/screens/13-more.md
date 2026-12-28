@@ -156,6 +156,31 @@ Stress: [200% text, failed sign-in](../screenshots/screens/more-drive-start-prob
 - **Edge cases:** a long address wraps, never cut; button texts wrap and the button grows; records on but never synced says "Not synced yet"; the switch and tile stay centred beside tall text.
 - **Navigation:** back → the screen it was opened from (More, or Your profile with its edits kept). The dialog closes first.
 
+### Google Drive — protected copy, new phone and checks (REQ-SYNC-3)
+
+These states add to the table above and win where an older image differs: every signed-in state now has the **Protected** row.
+
+| State | Shows when | Requirement | Light | Dark | Implementation |
+|---|---|---|---|---|---|
+| Signed out, how the copy is locked | no Google account in the app | R10 | ![Signed out, how the copy is locked · light](../screenshots/screens/more-drive-start-protected-light.png) | ![Signed out, how the copy is locked · dark](../screenshots/screens/more-drive-start-protected-dark.png) | `GoogleDriveScreenshotTest.start` `GoogleDriveScreenshotTest.start_dark` |
+| Synced, no Drive PIN | the last sync worked | R23 | ![Synced, no Drive PIN · light](../screenshots/screens/more-drive-synced-light.png) | ![Synced, no Drive PIN · dark](../screenshots/screens/more-drive-synced-dark.png) | `GoogleDriveScreenshotTest.on` `GoogleDriveScreenshotTest.on_dark` |
+| Synced, Drive PIN on | the PIN is on, set on this or another phone | R24 | ![Synced, Drive PIN on · light](../screenshots/screens/more-drive-pin-on-light.png) | ![Synced, Drive PIN on · dark](../screenshots/screens/more-drive-pin-on-dark.png) | `GoogleDriveScreenshotTest.pinOn` `GoogleDriveScreenshotTest.pinOn_dark` |
+| PIN just turned on | Drive has stored the PIN | R23 | ![PIN just turned on · light](../screenshots/screens/more-drive-pin-changed-light.png) | ![PIN just turned on · dark](../screenshots/screens/more-drive-pin-changed-dark.png) | `GoogleDriveScreenshotTest.pinJustOn` `GoogleDriveScreenshotTest.pinJustOn_dark` |
+| New phone, PIN needed | the copy has a Drive PIN and this phone has not entered it | R24, R25 | ![New phone, PIN needed · light](../screenshots/screens/more-drive-needs-pin-light.png) | ![New phone, PIN needed · dark](../screenshots/screens/more-drive-needs-pin-dark.png) | `GoogleDriveScreenshotTest.pinNeeded` `GoogleDriveScreenshotTest.pinNeeded_dark` |
+| Newest months first | the first sync on this phone is running | R8 | ![Newest months first · light](../screenshots/screens/more-drive-restoring-light.png) | ![Newest months first · dark](../screenshots/screens/more-drive-restoring-dark.png) | `GoogleDriveScreenshotTest.restoring` `GoogleDriveScreenshotTest.restoring_dark` `GoogleDriveScreenshotTest.restoreStart` `GoogleDriveScreenshotTest.restoreStart_dark` |
+| One-time update of the copy | the copy still has the old form | R20 | ![One-time update of the copy · light](../screenshots/screens/more-drive-updating-light.png) | ![One-time update of the copy · dark](../screenshots/screens/more-drive-updating-dark.png) | `GoogleDriveScreenshotTest.updating` `GoogleDriveScreenshotTest.updating_dark` |
+| One part not readable | a file in Drive was damaged | R14 | ![One part not readable · light](../screenshots/screens/more-drive-damaged-light.png) | ![One part not readable · dark](../screenshots/screens/more-drive-damaged-dark.png) | `GoogleDriveScreenshotTest.damaged` `GoogleDriveScreenshotTest.damaged_dark` |
+| Something to check | at least one pair has no answer | R17 | ![Something to check · light](../screenshots/screens/more-drive-to-check-light.png) | ![Something to check · dark](../screenshots/screens/more-drive-to-check-dark.png) | `GoogleDriveScreenshotTest.toCheck` `GoogleDriveScreenshotTest.toCheck_dark` |
+| Two things at once | a damaged part and pairs to check | R14, R17 | ![Two things at once · light](../screenshots/screens/more-drive-both-light.png) | ![Two things at once · dark](../screenshots/screens/more-drive-both-dark.png) | `GoogleDriveScreenshotTest.twoThings` `GoogleDriveScreenshotTest.twoThings_dark` |
+| Row · something to check | pairs wait for an answer | R17 | ![Row · something to check · light](../screenshots/screens/more-drive-row-check-light.png) | ![Row · something to check · dark](../screenshots/screens/more-drive-row-check-dark.png) | `GoogleDriveScreenshotTest.row` `GoogleDriveScreenshotTest.row_dark` |
+| Row · PIN needed | this phone still needs the Drive PIN | R24 | ![Row · PIN needed · light](../screenshots/screens/more-drive-row-pin-light.png) | ![Row · PIN needed · dark](../screenshots/screens/more-drive-row-pin-dark.png) | `GoogleDriveScreenshotTest.row` `GoogleDriveScreenshotTest.row_dark` |
+| Clear while records are in Drive | records are kept in Drive | R18 | ![Clear while records are in Drive · light](../screenshots/screens/more-clear-synced-light.png) | ![Clear while records are in Drive · dark](../screenshots/screens/more-clear-synced-dark.png) | `CloudCopyDialogScreenshotTest.clear` `CloudCopyDialogScreenshotTest.clear_dark` |
+
+- **Protected row:** hidden until the lock of the copy is known. **Add PIN** or **Change** opens [Drive PIN](34-drive-pin.md).
+- **Something to check:** **Check** opens [Same expense?](35-same-expense.md). It never hides a damaged part.
+- **More row:** a grey line when there is something to check, an amber one when the Drive PIN is needed.
+- **Clear Data** first turns records off, then clears this phone. The copy in Drive stays and comes back when records are turned on again.
+
 ### Data security (US-MORE-5)
 
 > No hi-fi mockup PNG yet — built from existing components (settings row, `ProFlatHeader`, `ProCard`,
@@ -773,3 +798,28 @@ States, mockups and their tests: the first table under [States](#states).
 - **Concern:** behaviour · **Requirement:** REQ-SYNC-2 R2, R3
 - **What happens:** When tapped → Google Drive; back returns here with the unsaved name and picture. When signed out → the sign-in offer as before. When the app locks → the same screen is there after unlocking.
 - **Not shown in the design because:** it happens between screens.
+
+## Annotations — Google Drive, protected copy (REQ-SYNC-3)
+
+### ① Newest months first
+
+- **Concern:** state change
+- **Requirement:** R8, C9
+- **What happens:**
+  - The newest two months can be used at once; older ones follow. "Synced" is not said while one is missing.
+  - When the sync stops half-way → the next one continues with the missing months.
+
+### ② One part not readable
+
+- **Concern:** failure
+- **Requirement:** R14, C15
+- **What happens:**
+  - All other parts still sync. The phone that wrote the part writes it again; the line goes away after the next good sync.
+
+### ③ Drive copy from a newer app
+
+- **Concern:** rule
+- **Requirement:** R31–R34, C43–C46
+- **What happens:**
+  - Phones with different app versions sync together as long as the form of the copy is the same. What an older app cannot show is kept and appears after its update.
+  - Only when the form changes → "Update the app to sync"; the app keeps working offline.

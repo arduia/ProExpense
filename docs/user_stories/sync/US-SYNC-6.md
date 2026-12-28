@@ -19,6 +19,8 @@
 
 ## Description
 
+**Since [REQ-SYNC-3](../../product_requirements/sync/REQ-SYNC-3.md) (replaces older wording on this page where it differs):** Clear Data turns records off first and leaves the Drive copy (R18). Reset app also removes the Google account from the phone (R19).
+
 ### Background
 
 Data ownership is a non-negotiable product constraint (mirrors [US-IE-1](../importexport/US-IE-1.md)'s

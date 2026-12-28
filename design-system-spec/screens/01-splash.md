@@ -7,15 +7,18 @@
 
 ## States
 
-### Splash
-
-![Splash](../screenshots/screens/splash.png)
+| State | Shows when | Requirement | Light | Dark | Implementation |
+|---|---|---|---|---|---|
+| Splash | the app starts | REQ-ONB-1 | ![Splash · light](../screenshots/screens/v2/Splash-light.png) | ![Splash · dark](../screenshots/screens/v2/Splash-dark.png) | `SplashScreenshotTest.splash` `SplashScreenshotTest.splashDark` |
+| Updating | the one-time database update takes longer than one second | REQ-SYNC-3 R35 | ![Updating · light](../screenshots/screens/splash-updating-light.png) | ![Updating · dark](../screenshots/screens/splash-updating-dark.png) | `SplashScreenshotTest.updating` `SplashScreenshotTest.updating_dark` |
+| Update failed | the update could not finish; everything was put back | REQ-SYNC-3 R35 | ![Update failed · light](../screenshots/screens/splash-update-failed-light.png) | ![Update failed · dark](../screenshots/screens/splash-update-failed-dark.png) | `SplashScreenshotTest.updateFailed` `SplashScreenshotTest.updateFailed_dark` |
 
 ## Behavior & interactions
 
 - Displays ~1.5–2s, no user interaction.
 - Routes on dismiss: first launch → Onboarding; returning + PIN on → PIN Entry; returning + PIN off → Home.
 - If an unfinished Add-Expense draft exists, the restore prompt is shown before PIN Entry (see Add Expense → Draft restore).
+- **Database update (REQ-SYNC-3 R35):** shown only when it takes longer than one second. The spinner is the only sign of progress; the line at the bottom is hidden. Nothing else opens until the update is done; then the PIN lock or Home follows. **Try again** starts the update once more; the old records are unchanged.
 - No tagline, no auth prompt. Logo + wordmark only.
 
 ## Component composition · M3 mapping

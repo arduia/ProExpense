@@ -3,6 +3,8 @@
 > **Service:** `feature:sync` · **Screens:** 13 More → Google Drive · **Priority:** 🔴 Must
 > **Status:** ✅ Approved (stage 1, option B) · closes [REQ-PRD-2](../product/REQ-PRD-2.md) R2 · supersedes the monthly-payload design of US-SYNC-2…5
 
+> **Changed by [REQ-SYNC-3](REQ-SYNC-3.md):** what is synced (R1, now also categories, plans and repeating bills), how changes are merged (R3–R5), the form of the Drive copy (R2, R6: encrypted monthly files instead of the export files) and the privacy note (R12). R7–R11, R13 and R14 stay.
+
 ## Summary
 
 Connected users can keep their notebook on their own Google Drive: the app pushes local changes and

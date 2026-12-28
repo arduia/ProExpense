@@ -54,7 +54,7 @@ This is step 1 of the Drive alignment. What the files contain and how they are u
 | R14 | A profile account from before this change shall be kept with its choice. A record connection from before this change has no Google account id, so it is kept only when its email address is that of the profile account; otherwise records are off and the user signs in once. No record is changed. A kept record connection also keeps its settings for automatic sync and Wi-Fi, never the new defaults. |
 | R15 | The state shall be shown only after it has been read; "signed out" or "off" never flashes first. |
 | R16 | The app's offline switch shall pause both and change no choice. |
-| R17 | The Drive files read and written shall be the same as before this change. |
+| R17 | The Drive files read and written shall be the same as before this change. *Ended by [REQ-SYNC-3](REQ-SYNC-3.md), which brings its own files.* |
 
 ## Cases
 

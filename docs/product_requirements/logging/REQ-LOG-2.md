@@ -124,7 +124,7 @@ Designs: [04 Add expense](../../../design-system-spec/screens/04-add-expense.md)
 | Area | Result |
 |------|--------|
 | PIN lock | ✅ Every tax screen is behind the lock. A draft reopened before unlocking shows only what was typed into it |
-| Storage | ✅ Same encrypted local database; the record's checksum also covers the tax |
+| Storage | ✅ Same encrypted local database |
 | Export and import | ⚠️ The tax leaves the device in an export the user makes, like the amount does; an unusable tax value is ignored and the expense is still imported |
 | Network | ✅ No new call. With Drive sync turned on by the user, the tax is part of the synced expense |
 | Permissions | ✅ None |

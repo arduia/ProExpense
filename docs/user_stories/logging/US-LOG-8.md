@@ -36,7 +36,7 @@ existed. Landing the column now — while the v2 schema is still pre-launch (see
   other domain ID which wraps a `String` UUID — wallets are expected to be a small, locally-numbered
   set, not globally unique).
 * Round-trip through `FinanceRecordRepository.upsert` / `getById` / `getAll`.
-* Included in the record's integrity checksum (`canonicalPayload`, bumped to `v2`).
+* No checksum per record any more: the encrypted database detects changes (REQ-SYNC-3).
 
 **Out of Scope**
 
@@ -62,7 +62,7 @@ by the Functional Requirements below and their backing unit tests.
 * [x] `FinanceRecord.walletId: WalletId?` defaults to `null` and round-trips through
       `SqlDelightFinanceRecordRepository`.
 * [x] `WalletId` rejects non-positive values (`0` or negative).
-* [x] `walletId` participates in the record's integrity checksum so tampering with it is detectable.
+* [x] `walletId` is stored and synced with the record (its checksum was removed with REQ-SYNC-3).
 
 ---
 

@@ -19,6 +19,8 @@
 
 ## Description
 
+**Since [REQ-SYNC-3](../../product_requirements/sync/REQ-SYNC-3.md) (replaces older wording on this page where it differs):** Each phone writes its own files, so both edits arrive. For one record the newest change wins on every phone, also when a clock is wrong (R3). Two look-alike expenses from two phones are asked about once (R17).
+
 ### Background
 
 Because the sync unit is a whole month's file, naively overwriting the remote file with the local

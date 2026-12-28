@@ -19,6 +19,8 @@
 
 ## Description
 
+**Since [REQ-SYNC-3](../../product_requirements/sync/REQ-SYNC-3.md) (replaces older wording on this page where it differs):** The records in the copy are encrypted before they leave the phone; without a Drive PIN Google could still open them, and the sign-in screen says so (R9, R10). An optional 6-digit Drive PIN protects the login of a new phone (R23–R29).
+
 ### Background
 
 Cloud sync is opt-in and off by default (project philosophy belief #4) — nothing about the app's

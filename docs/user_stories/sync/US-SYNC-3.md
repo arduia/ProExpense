@@ -19,6 +19,8 @@
 
 ## Description
 
+**Since [REQ-SYNC-3](../../product_requirements/sync/REQ-SYNC-3.md) (replaces older wording on this page where it differs):** Only the months with a change are sent, as encrypted files of this phone (R1, R2, R9). Categories, plans and repeating bills are included (R7).
+
 ### Background
 
 Bandwidth is reduced by batching at the calendar-month level: every edit within a month marks that

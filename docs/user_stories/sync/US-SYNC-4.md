@@ -19,6 +19,8 @@
 
 ## Description
 
+**Since [REQ-SYNC-3](../../product_requirements/sync/REQ-SYNC-3.md) (replaces older wording on this page where it differs):** Only files that changed since the last sync are fetched (R1). A row with fields this app does not know is kept whole and sent on (R15, R31–R33).
+
 ### Background
 
 Pull only re-downloads month files whose remote copy is newer than what's already merged locally

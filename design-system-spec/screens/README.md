@@ -35,9 +35,9 @@ the mockup ⇄ baseline page that is reviewed before push.
 
 | # | Screen | Flow | States |
 |---|---|---|---|
-| 01 | [Splash](01-splash.md) | First launch | 1 |
+| 01 | [Splash](01-splash.md) | First launch | 3 |
 | 02 | [Onboarding](02-onboarding.md) | First launch | 5 |
-| 02·P | [Profile Setup](02P-profile-setup.md) | First launch · between Onboarding & Home | 21 |
+| 02·P | [Profile Setup](02P-profile-setup.md) | First launch · between Onboarding & Home | 22 |
 | 03 | [Home](03-home.md) | Central hub | 4 |
 | 04 | [Add Expense](04-add-expense.md) | Quick Log · core | 6 |
 | 05 | [Journal](05-journal.md) | Browse history | 23 |
@@ -67,6 +67,8 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 31 | [Download report](31-download-report.md) | Reports | 17 |
 | 32 | [Entries behind a figure](32-report-entries.md) | Reports | 1 |
 | 33 | [Tax on expenses](33-tax-on-expenses.md) | More | 9 |
+| 34 | [Drive PIN](34-drive-pin.md) | More, first launch | 17 |
+| 35 | [Same expense?](35-same-expense.md) | More | 4 |
 
 _17 screens · 60 states & edge cases total._
 

@@ -68,9 +68,9 @@ These beliefs guide every product and engineering decision. When in doubt, retur
 - PIN auth is **local only** (Keystore / Keychain); it protects the device, not a remote identity.
 - **No server, own storage** (product core 3, REQ-PRD-1): there is no Pro Expense server or account.
   Any AI or recognition runs on the phone — no cloud AI or cloud speech, ever (product core 4).
-- The remote Drive copy relies on Drive's own storage/transport encryption plus the private
-  `appDataFolder` scope, not a second app-level encryption layer like local SQLCipher storage has —
-  this trade-off is disclosed to the user before they connect (see `docs/user_stories/sync/`).
+- The records in the Drive copy are encrypted on the phone before they are sent. Without a Drive PIN the key
+  lies in the same private folder, so Google could still open them; an optional 6-digit Drive PIN protects
+  the login of a new phone. The user reads this before signing in (REQ-SYNC-3).
 
 ### 5. Accessible to everyone
 

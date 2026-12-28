@@ -1,0 +1,1726 @@
+{
+ "title": "Segmented and protected Google Drive sync",
+ "summary": "Google Drive sync now sends only what changed. One new expense moves about 14 KB instead of the whole notebook. The records are encrypted on the phone before they leave it, and an optional 6-digit Drive PIN with a hint protects the login of a new phone. Several phones, also with different app versions, end with the same records, and look-alike expenses from two phones are shown to be checked. For this the database was reordered; existing records are moved once at the first start.",
+ "impact": [
+  "Every existing install updates its database once at the first start. The old database is kept for 30 days.",
+  "The Drive copy gets a new form. Phones that are not updated stop syncing with \"Update the app to sync\" and keep working offline.",
+  "Backups are version 3 and also hold categories and repeating bills. An older app refuses them; older backups can still be imported.",
+  "All later database changes have to go through the new storage schema class, which also shows data kept from newer app versions."
+ ],
+ "overview": {
+  "not_included": "No sharing with other people, no iOS sign-in for sync, and friend photos and settings stay on the phone.",
+  "key_points": [
+   "One new expense moves about 14 KB, a sync without news under 5 KB.",
+   "Drive holds only encrypted files, one per phone and month.",
+   "A Drive PIN is optional. It is asked once on each new phone, and the hint helps to remember it.",
+   "A new phone shows the newest two months first.",
+   "The same expense typed on two phones is asked about, never removed silently.",
+   "Clear Data no longer deletes the copy in Drive."
+  ],
+  "risks": [
+   "The database update runs on every install. It compares counts and sums, and goes back to the old database if anything differs.",
+   "Not tried yet with a real Google account or on a phone.",
+   "New texts (Thai and Burmese; the start screen also in German, Russian and Chinese) need a native reader."
+  ],
+  "checked": "The whole test suite, a comparison of every new screen with its approved design in light and dark, random runs with up to eight phones, and updates from every earlier database version. Google Drive was replaced by a stand-in."
+ },
+ "security": {
+  "pin-lock": {
+   "status": "ok",
+   "note": "The start waits for the database and then opens the PIN lock. If the app lock is on, its PIN is asked before the Drive PIN can be changed. A failed Reset app stays locked."
+  },
+  "data-export": {
+   "status": "ok",
+   "note": "Backups also hold categories and repeating bills. Password protection is unchanged."
+  },
+  "storage": {
+   "status": "ok",
+   "note": "Still one encrypted database. The key of the Drive copy is kept sealed by the phone’s key store."
+  },
+  "network": {
+   "status": "ok",
+   "note": "Only Google Drive’s private folder, as before; less is sent, and the records are encrypted first."
+  },
+  "permissions": {
+   "status": "untouched"
+  },
+  "secrets-config": {
+   "status": "untouched"
+  },
+  "personal-data-logs": {
+   "status": "ok",
+   "note": "No record, name, PIN or hint is logged."
+  },
+  "dependencies": {
+   "status": "ok",
+   "note": "One library added: kotlinx-serialization-json by JetBrains, for reading the sync files."
+  }
+ },
+ "tests": {
+  "requirements": [
+   {
+    "id": "REQ-SYNC-3 R1–R2, R8",
+    "title": "Little traffic, newest months first",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R3–R7, R22, R30",
+    "title": "The same records on every phone",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R9–R10, R14",
+    "title": "Encrypted files; a damaged one does not stop the rest",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R16–R17",
+    "title": "No expense twice",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R18–R19",
+    "title": "Clear Data and Reset app",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R20–R21, R35",
+    "title": "One-time change of the Drive copy and the database",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R23–R29",
+    "title": "Drive PIN with a hint",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   },
+   {
+    "id": "REQ-SYNC-3 R15, R31–R34",
+    "title": "Old and new app versions together",
+    "change": "added",
+    "source": "docs/product_requirements/sync/REQ-SYNC-3.md"
+   }
+  ],
+  "scenarios": [
+   {
+    "id": "REQ-SYNC-3 / C1",
+    "scenario": "One expense added to 3,000",
+    "requirement": "REQ-SYNC-3 R1–R2, R8",
+    "verifies": "Under 20 KB is moved; one file is sent.",
+    "tests": [
+     "SeveralPhonesTest.oneExpenseInThreeThousand_staysUnder20KB_andNothingNewUnder5KB",
+     "SyncEngineTest.oneChange_sendsItsSegment_andTheOtherPhoneReadsOnlyThat"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C2",
+    "scenario": "Sync with nothing new",
+    "requirement": "REQ-SYNC-3 R1–R2, R8",
+    "verifies": "No record file moves; under 5 KB.",
+    "tests": [
+     "SyncEngineTest.nothingNew_movesNoFile",
+     "SeveralPhonesTest.oneExpenseInThreeThousand_staysUnder20KB_andNothingNewUnder5KB"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C9",
+    "scenario": "New phone, sync interrupted",
+    "requirement": "REQ-SYNC-3 R1–R2, R8",
+    "verifies": "The newest months arrive first; the rest follows at the next sync.",
+    "tests": [
+     "SyncEngineTest.newPhone_getsTheNewestMonthsFirst_andContinuesAfterAnInterruption"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C3",
+    "scenario": "One expense edited on two phones, one clock wrong",
+    "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
+    "verifies": "The later edit wins on both phones.",
+    "tests": [
+     "SqlDelightSyncRowRepositoryTest.the later change wins although one clock is wrong"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C4",
+    "scenario": "Money put into one plan on two phones",
+    "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
+    "verifies": "Both entries stay.",
+    "tests": [
+     "SqlDelightSyncRowRepositoryTest.money put into one plan on two phones is all there"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C5",
+    "scenario": "Expense deleted and logged again",
+    "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
+    "verifies": "It is there on both phones.",
+    "tests": [
+     "SqlDelightSyncRowRepositoryTest.an expense deleted and logged again is there on both phones"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C6",
+    "scenario": "Plan with plan-only expenses deleted",
+    "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
+    "verifies": "Its expenses return to the Journal on both phones.",
+    "tests": [
+     "SqlDelightSyncRowRepositoryTest.the expenses of a deleted plan come back to the journal on both phones"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C7",
+    "scenario": "Own category and repeating bill on a new phone",
+    "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
+    "verifies": "Both arrive with the expenses that use them.",
+    "tests": [
+     "SqlDelightSyncRowRepositoryTest.an expense reaches the other phone with everything it points at"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C8",
+    "scenario": "Backup on an empty phone",
+    "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
+    "verifies": "Own categories and repeating bills come back; unreadable rows are counted.",
+    "tests": [
+     "BackupRoundTripTest.ownCategoriesAndRepeatingBillsComeBack",
+     "BackupRoundTripTest.aRowThatCannotBeReadIsCountedAndTheRestIsImported"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C28",
+    "scenario": "A deleted name given to somebody else",
+    "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
+    "verifies": "One person on both phones; sync goes on.",
+    "tests": [
+     "SqlDelightSyncRowRepositoryTest.a deleted name given to somebody else ends as one person on both phones"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C29",
+    "scenario": "The same friend added on two phones",
+    "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
+    "verifies": "Joined into one with all loans.",
+    "tests": [
+     "SqlDelightSyncRowRepositoryTest.the same name on two phones is joined the same way"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C42",
+    "scenario": "Eight phones in any order",
+    "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
+    "verifies": "All end with the same records.",
+    "tests": [
+     "SeveralPhonesTest.eightPhones_inAnyOrder_endWithTheSameRecords",
+     "SqlDelightSyncRowRepositoryTest.random use of three phones with wrong clocks always ends equal"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C10",
+    "scenario": "Files in Drive inspected",
+    "requirement": "REQ-SYNC-3 R9–R10, R14",
+    "verifies": "No name, amount, note or month is readable.",
+    "tests": [
+     "SeveralPhonesTest.nothingInDriveIsReadable",
+     "DriveFilesTest.nothingIsReadable_andTheSizeSaysLittle"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C15",
+    "scenario": "One damaged file",
+    "requirement": "REQ-SYNC-3 R9–R10, R14",
+    "verifies": "The others sync; it is reported and written again by its owner.",
+    "tests": [
+     "SyncEngineTest.aDamagedFile_isSkippedAndReported_andItsOwnerWritesItAgain"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C17",
+    "scenario": "Save tapped twice",
+    "requirement": "REQ-SYNC-3 R16–R17",
+    "verifies": "One entry.",
+    "tests": [
+     "DefaultLoggingRepositoryTest",
+     "MakerSignatureTest.theSameSourceAlwaysGivesTheSameId_andAnyOtherSourceAnotherOne"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C18",
+    "scenario": "One bill logged on two phones",
+    "requirement": "REQ-SYNC-3 R16–R17",
+    "verifies": "One entry.",
+    "tests": [
+     "MakerSignatureTest.theFormulasNeverChange",
+     "MixedVersionsTest.one bill logged on an old and a new app is one entry"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C19",
+    "scenario": "One taxi ride typed on two phones",
+    "requirement": "REQ-SYNC-3 R16–R17",
+    "verifies": "Both stay and are asked about as one pair.",
+    "tests": [
+     "SqlDelightDuplicateCheckRepositoryTest.the same taxi typed on two phones is one pair on both, and both entries stay"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C20",
+    "scenario": "Two equal fares on one phone",
+    "requirement": "REQ-SYNC-3 R16–R17",
+    "verifies": "Not questioned.",
+    "tests": [
+     "SqlDelightDuplicateCheckRepositoryTest.two equal fares on one phone are not questioned"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C21",
+    "scenario": "Keep one on both phones at once",
+    "requirement": "REQ-SYNC-3 R16–R17",
+    "verifies": "The same entry stays on both.",
+    "tests": [
+     "SqlDelightDuplicateCheckRepositoryTest.both phones keep one at the same time and the same entry stays"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C50",
+    "scenario": "Undo after Keep one",
+    "requirement": "REQ-SYNC-3 R16–R17",
+    "verifies": "The entry is back on every phone and asked again.",
+    "tests": [
+     "SqlDelightDuplicateCheckRepositoryTest.undo brings the entry back on every phone and asks again",
+     "DuplicateFlowTest.keepOne_holdsThePair_showsTheNext_andUndoBringsItBack"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C51",
+    "scenario": "The later entry has a repeat or plan item",
+    "requirement": "REQ-SYNC-3 R16–R17",
+    "verifies": "They move to the entry that stays.",
+    "tests": [
+     "SqlDelightDuplicateCheckRepositoryTest.the repeat, the plan and the item of the later entry go to the one that stays, and come back with undo"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C22",
+    "scenario": "Expenses cleared while sync is on",
+    "requirement": "REQ-SYNC-3 R18–R19",
+    "verifies": "Sync is off, the copy in Drive is unchanged.",
+    "tests": [
+     "ClearDataFlowInteractionTest.whileRecordsAreInDrive_theDialogSaysTheCopyStays_andSyncIsOffAfterwards",
+     "SqlDelightClearDataRepositoryTest.clearing_leavesTheOtherRecordsToBeSentByThisPhone"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C23",
+    "scenario": "Sync turned on again",
+    "requirement": "REQ-SYNC-3 R18–R19",
+    "verifies": "The cleared expenses come back.",
+    "tests": [
+     "SqlDelightSyncRowRepositoryTest.expenses cleared on one phone stay on the other and come back with the next sync"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C24",
+    "scenario": "Reset app after a forgotten PIN",
+    "requirement": "REQ-SYNC-3 R18–R19",
+    "verifies": "Account, records and PIN go, in this order; a failure stays locked.",
+    "tests": [
+     "AuthUseCasesTest.removesTheAccount_thenTheRecords_thenThePin",
+     "AuthUseCasesTest.recordsThatCouldNotBeCleared_stayBehindThePin",
+     "GoogleDriveControllerTest.removeForReset_waitsForTheStoredAccount_andForgetsIt"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C25",
+    "scenario": "Change of the Drive copy interrupted",
+    "requirement": "REQ-SYNC-3 R20–R21, R35",
+    "verifies": "It continues; nothing is lost; no readable file is left.",
+    "tests": [
+     "SyncEngineTest.theOldCopy_isMoved_andAnInterruptionLosesNothing"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C26",
+    "scenario": "A phone that is not updated uploads a readable file later",
+    "requirement": "REQ-SYNC-3 R20–R21, R35",
+    "verifies": "It is moved too.",
+    "tests": [
+     "SyncEngineTest.aReadableFileUploadedLater_isMovedToo",
+     "SyncEngineTest.aNewerFormat_stopsBeforeAnything"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C27",
+    "scenario": "Database with every kind of data updated",
+    "requirement": "REQ-SYNC-3 R20–R21, R35",
+    "verifies": "Same counts and sums.",
+    "tests": [
+     "SchemaUpgradeTest.everyKindOfDataIsThereAfterTheUpdate",
+     "DatabaseUpdateOnAndroidTest.theOldDatabaseIsUpdatedAndItsLinksAreGuarded"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C47",
+    "scenario": "Update from every earlier version",
+    "requirement": "REQ-SYNC-3 R20–R21, R35",
+    "verifies": "Same data, same tables as a new install.",
+    "tests": [
+     "SchemaUpgradeTest.everyVersionUpdatesDirectlyAndKeepsWhatItHad",
+     "SchemaUpgradeTest.anUpdatedDatabaseHasTheSameTablesAsANewOne"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C49",
+    "scenario": "The database update fails",
+    "requirement": "REQ-SYNC-3 R20–R21, R35",
+    "verifies": "The old database is unchanged and Try again works.",
+    "tests": [
+     "DatabaseUpdateOnAndroidTest.anUpdateThatFailsLeavesTheOldDatabaseAsItWas",
+     "StartGateTest.aFailedUpdateOffersTryAgain_andSaysAtOnceThatItIsTrying",
+     "DatabaseCopiesTest.aFullPhoneStopsBeforeAnythingIsWritten"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C30",
+    "scenario": "PIN turned on while another phone syncs",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "The other phone goes on; one small file changes.",
+    "tests": [
+     "DrivePinTest.aPin_isAskedOnNewPhonesOnly_andChangesOneSmallFile"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C31",
+    "scenario": "New phone, PIN on",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "Nothing arrives before the PIN; the first launch offers it.",
+    "tests": [
+     "SyncEngineTest.aCopyWithAPin_asksForIt_andSendsNothing",
+     "GoogleSetupInTheWholeAppTest.recordsBehindAPin_areAskedForFromTheCard"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C32",
+    "scenario": "Right PIN",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "The records follow, newest first.",
+    "tests": [
+     "DrivePinTest.expensesAddedBeforeThePin_waitOnThePhone_andFollowAfterIt"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C33",
+    "scenario": "Expense added before the PIN",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "It waits on the phone and is sent after the PIN.",
+    "tests": [
+     "DrivePinTest.expensesAddedBeforeThePin_waitOnThePhone_andFollowAfterIt"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C34",
+    "scenario": "Wrong PIN",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "Message and hint; nothing is loaded.",
+    "tests": [
+     "DrivePinTest.entering_isCheckedAfterTheSixthDigit_andWrongShowsTheHint"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C35",
+    "scenario": "Hint that contains the PIN",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "Refused, however it is written.",
+    "tests": [
+     "DrivePinTest.aHintWithThePin_isRefused_howeverItIsWritten"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C36",
+    "scenario": "Five wrong tries",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "A wait that doubles up to one hour and outlives the app.",
+    "tests": [
+     "DrivePinTest.fiveWrongTries_startAWait_thatDoubles_andStopsAtOneHour",
+     "DrivePinTest.theWait_countsDown_andGoesOnAfterTheAppWasClosed"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C37",
+    "scenario": "PIN changed",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "Only the new PIN opens the copy; no record file is sent.",
+    "tests": [
+     "DrivePinTest.aPin_isAskedOnNewPhonesOnly_andChangesOneSmallFile"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C38",
+    "scenario": "PIN turned off",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "Signing in is enough.",
+    "tests": [
+     "DrivePinTest.withThePinOff_signingInIsEnoughAgain"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C39",
+    "scenario": "PIN forgotten, another phone syncs",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "A new PIN set there opens the copy.",
+    "tests": [
+     "DrivePinTest.aForgottenPin_isReplacedOnAPhoneThatStillSyncs"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C40",
+    "scenario": "PIN forgotten, no other phone",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "After a question a new copy starts; the profile stays.",
+    "tests": [
+     "DrivePinTest.aForgottenPin_canBeLeftBehindWithANewCopy_andTheProfileStays",
+     "DrivePinFlowTest.forgotten_startsANewCopyOnlyAfterTheQuestion"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C41",
+    "scenario": "PIN changed on two phones at once",
+    "requirement": "REQ-SYNC-3 R23–R29",
+    "verifies": "One counts; no record is lost.",
+    "tests": [
+     "DrivePinTest.twoPinsAtOnce_oneOfThemCounts_andBothPhonesGoOn"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C16",
+    "scenario": "An older app edits a row with an unknown field",
+    "requirement": "REQ-SYNC-3 R15, R31–R34",
+    "verifies": "The field survives.",
+    "tests": [
+     "SqlDelightSyncRowRepositoryTest.what this app does not know is kept and sent on"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C43",
+    "scenario": "Old and new apps edit in any order",
+    "requirement": "REQ-SYNC-3 R15, R31–R34",
+    "verifies": "All end equal in 60 random runs.",
+    "tests": [
+     "MixedVersionsTest.random use of old and new apps always ends equal"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C44",
+    "scenario": "App updated after receiving unknown fields",
+    "requirement": "REQ-SYNC-3 R15, R31–R34",
+    "verifies": "They appear; nothing is sent.",
+    "tests": [
+     "MixedVersionsTest.after the update the kept fields and rows appear and nothing is sent"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C45",
+    "scenario": "A plan of an unknown kind",
+    "requirement": "REQ-SYNC-3 R15, R31–R34",
+    "verifies": "Shown as a plan; the kind survives a rename.",
+    "tests": [
+     "MixedVersionsTest.a plan of a later kind is a plan and keeps its kind when renamed"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C46",
+    "scenario": "A later Drive format",
+    "requirement": "REQ-SYNC-3 R15, R31–R34",
+    "verifies": "Sync stops before anything changes.",
+    "tests": [
+     "SyncEngineTest.aNewerFormat_stopsBeforeAnything",
+     "SyncEngineTest.aFormatThatBecomesNewer_isSeenAtTheNextSync"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / C48",
+    "scenario": "One bill logged on an old and a new app",
+    "requirement": "REQ-SYNC-3 R15, R31–R34",
+    "verifies": "One entry.",
+    "tests": [
+     "MixedVersionsTest.one bill logged on an old and a new app is one entry"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-SYNC-3 / Real Drive",
+    "scenario": "A real Google account, two phones",
+    "requirement": "REQ-SYNC-3 R3–R7, R22, R30",
+    "verifies": "Needs two phones and a Google account; steps are in the technical design. All sync tests use a stand-in for Drive.",
+    "tests": [
+     "By hand"
+    ],
+    "status": "not-run"
+   }
+  ]
+ },
+ "files": {
+  "*detekt-baseline*.xml": {
+   "critical": true,
+   "review": "Written anew by the tool. New rows are generated code, previews and parameter lists."
+  },
+  "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
+  "app/src/main/java/com/arduia/expense/reminders/ReminderWorker.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+   "critical": true,
+   "review": "The start waits for the database; Reset app removes account, records and PIN."
+  },
+  "app/src/main/java/com/arduia/expense/ui/MainActivity.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/StartGate.kt": {
+   "critical": true,
+   "review": "Nothing opens before the database is ready; then the PIN lock follows."
+  },
+  "app/src/main/java/com/arduia/expense/ui/more/MoreComponents.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/splash/SplashScreen.kt": {},
+  "app/src/main/res/values-*/strings.xml": {
+   "concerns": [
+    "The new start-screen texts in Thai, Burmese, German, Russian and Chinese were not read by a native speaker."
+   ],
+   "resolved": [
+    "The new start-screen texts were missing in German, Russian and Chinese; they are translated now."
+   ]
+  },
+  "app/src/main/res/values/strings.xml": {},
+  "app/src/test/java/com/arduia/expense/storage/DatabaseUpdateOnAndroidTest.kt": {},
+  "app/src/test/java/com/arduia/expense/testing/FakeCloudRecords.kt": {},
+  "app/src/test/java/com/arduia/expense/testing/FakeDrivePin.kt": {},
+  "app/src/test/java/com/arduia/expense/testing/FakeDuplicates.kt": {},
+  "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/StartGateTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/QuickLogPrefillTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/logging/ExpenseDraftPrefsTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/ClearDataFlowInteractionTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/CloudCopyDialogScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/MoreFlowBackTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/MoreFlowTestModule.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/onboarding/GoogleSetupInTheWholeAppTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/onboarding/ProfileSetupScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/pin/PinLockFlowFallbackTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/pin/PinScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostNameEditingTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitFriendsTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/splash/SplashScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/sync/DrivePinFlowTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/sync/DrivePinScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/sync/DuplicateFlowTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/sync/DuplicateScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/sync/GoogleDriveFlowTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/sync/GoogleDriveScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/sync/GoogleDriveWordingTest.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/CloudRecords.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/DuplicateCheckRepository.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/FinanceRecordRepository.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/GoogleProfile.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/StorageStatus.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncDataRepository.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncRowRepository.kt": {},
+  "core/data/src/commonTest/kotlin/com/arduia/expense/data/DeleteWithUndoTest.kt": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/ContentId.kt": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/FinanceRecord.kt": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/IntegrityDigester.kt": {
+   "critical": true,
+   "review": "Deleted together with the checksum."
+  },
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/MakerSignature.kt": {
+   "critical": true,
+   "review": "The formula of the entry IDs must never change after the release."
+  },
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/RecordIntegrity.kt": {
+   "critical": true,
+   "review": "Deleted: the checksum per expense was written but never checked. The encrypted database detects changes."
+  },
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/RecordLink.kt": {},
+  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/IncludedTaxTest.kt": {},
+  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/MakerSignatureTest.kt": {},
+  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/RecordIntegrityTest.kt": {},
+  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/RecordLinkTest.kt": {},
+  "core/storage/build.gradle.kts": {
+   "critical": true,
+   "review": "Adds kotlinx-serialization-json."
+  },
+  "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/AndroidIntegrityKeyManager.kt": {
+   "critical": true,
+   "review": "Deleted: the key of the removed checksum."
+  },
+  "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/DatabaseCopies.kt": {
+   "critical": true,
+   "review": "Copy of the old database before the update.",
+   "security": [
+    {
+     "severity": "low",
+     "point": "After the update the old database stays on the phone for 30 days, still encrypted. Reset app and clearing everything delete it at once; clearing only some records does not."
+    }
+   ]
+  },
+  "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/DatabaseDriverFactory.android.kt": {
+   "critical": true,
+   "review": "The database is opened in the background now; foreign keys are switched on after the update.",
+   "concerns": [
+    "The encrypted database was not run on a real phone in this session; the tests use the same SQL without encryption."
+   ]
+  },
+  "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/ProExpenseStorageAndroid.kt": {},
+  "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/StorageOpener.kt": {
+   "critical": true,
+   "review": "Try again after a failed update; background work waits for the same opening."
+  },
+  "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/di/StorageModule.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/DatabaseCopiesTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/StorageOpenerTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/SyncedTablesTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/mapping/LoanStoredNamesTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/migration/SchemaUpgradeTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/BackupRoundTripTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/CalendarStartStorageTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/ConfirmBoughtTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/FriendSyncAndExportTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/JournalQueriesTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/MixedVersionsTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PlanDescriptionUpgradeTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PlanLinksTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/ProfilePictureStorageTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/RecordTaxStorageTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightCategoryEventLoanRepositoryTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepositoryTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightDuplicateCheckRepositoryTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepositoryTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightFriendRepositoryTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepositoryTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPeopleRepositoriesTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanRepositoriesTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanSyncTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightRepeatRuleRepositoryTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSharedCostRepositoryTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepositoryTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncRowRepositoryTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SyncFormatCompatibilityTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/TestDatabase.kt": {},
+  "core/storage/src/androidUnitTest/resources/schema-6.sql": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/DatabaseDriverFactory.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/IntegrityKeyManager.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/CategoryMapper.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapper.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/LoanMapper.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/RepeatRuleMapper.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/SharedCostMapper.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/migration/*.kt": {
+   "critical": true,
+   "review": "The one-time database update: what is moved, joined or left out, and the counts and sums compared at the end.",
+   "impact": [
+    "Runs once on every existing install and cannot be undone inside the app; the old database is kept for 30 days."
+   ]
+  },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/CategoryCsv.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/CsvCodec.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/DriveRow.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/KeptRows.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/KeyValueSyncStatusRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/People.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/PlanWriter.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/RecordWriter.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/RepeatRuleCsv.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/RowIds.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SplitWriter.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightCategoryRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {
+   "critical": true,
+   "review": "Clearing hides records on this phone without deleting them in Drive."
+  },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightDuplicateCheckRepository.kt": {
+   "critical": true,
+   "review": "What counts as a pair and which entry stays."
+  },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightFriendRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
+   "critical": true,
+   "review": "The backup is version 3 now, with categories and repeating bills; older backups are still read."
+  },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightLoanRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightPeopleRepositories.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanRepositories.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightRepeatRuleRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSharedCostRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncRowRepository.kt": {
+   "critical": true,
+   "review": "Which rows are sent, and whose rows this phone takes over."
+  },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SyncMerger.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SyncRowWriter.kt": {
+   "critical": true,
+   "review": "The newest change wins; a row that arrives before its parent."
+  },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SyncTables.kt": {},
+  "core/storage/src/commonMain/sqldelight/6.sqm": {
+   "critical": true,
+   "review": "Generated together with the table files; the test compares an updated with a new database."
+  },
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Category.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Debt.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecord.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecordTombstone.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Friend.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Loan.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/PeopleTombstone.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Person.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/PersonAlias.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Plan.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Record.sq": {
+   "critical": true,
+   "review": "The table of all expenses and the two triggers that stamp a change."
+  },
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/RepeatRule.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Settlement.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/SharedCost.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Split.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Sync.sq": {},
+  "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapperTest.kt": {},
+  "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/LoanMapperTest.kt": {},
+  "core/storage/src/iosMain/kotlin/com/arduia/expense/storage/DatabaseDriverFactory.ios.kt": {},
+  "design-system-spec/screens/01-splash.md": {},
+  "design-system-spec/screens/02P-profile-setup.md": {},
+  "design-system-spec/screens/13-more.md": {},
+  "design-system-spec/screens/15-pin-entry.md": {},
+  "design-system-spec/screens/README.md": {},
+  "docs/finance_tracker_product.md": {},
+  "docs/module_structure.md": {},
+  "docs/product_requirements/README.md": {},
+  "docs/product_requirements/importexport/REQ-IE-1.md": {},
+  "docs/product_requirements/logging/REQ-LOG-2.md": {},
+  "docs/product_requirements/product/REQ-PRD-2.md": {},
+  "docs/product_requirements/product/index.md": {},
+  "docs/product_requirements/sync/REQ-SYNC-1.md": {},
+  "docs/product_requirements/sync/REQ-SYNC-2.md": {},
+  "docs/product_requirements/sync/index.md": {},
+  "docs/project_philosophy.md": {},
+  "docs/technical_designs/product/TD-PRD-1.md": {},
+  "docs/technical_designs/sync/TD-SYNC-3.md": {},
+  "docs/technical_designs/sync/index.md": {},
+  "docs/user_stories/logging/US-LOG-8.md": {},
+  "docs/user_stories/sync/US-SYNC-1.md": {},
+  "docs/user_stories/sync/US-SYNC-2.md": {},
+  "docs/user_stories/sync/US-SYNC-3.md": {},
+  "docs/user_stories/sync/US-SYNC-4.md": {},
+  "docs/user_stories/sync/US-SYNC-5.md": {},
+  "docs/user_stories/sync/US-SYNC-6.md": {},
+  "docs/user_stories/sync/US-SYNC-7.md": {},
+  "docs/user_stories/sync/user-stories.md": {},
+  "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/di/AuthModule.kt": {},
+  "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/ui/PinLockFlow.kt": {},
+  "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/ui/PinSetPinScreen.kt": {},
+  "feature/auth/src/androidMain/res/values-my/strings.xml": {},
+  "feature/auth/src/androidMain/res/values-th/strings.xml": {},
+  "feature/auth/src/androidMain/res/values/strings.xml": {},
+  "feature/auth/src/commonMain/kotlin/com/arduia/expense/feature/auth/AuthUseCases.kt": {
+   "critical": true,
+   "review": "Reset app: account first, then records, then PIN; a failure leaves the app locked.",
+   "resolved": [
+    "A failed reset left an app without a PIN and with all records. The PIN is now removed last."
+   ]
+  },
+  "feature/auth/src/commonTest/kotlin/com/arduia/expense/feature/auth/AuthUseCasesTest.kt": {},
+  "feature/categories/src/commonTest/kotlin/com/arduia/expense/feature/categories/CategoryUseCasesTest.kt": {},
+  "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/DefaultHistoryRepositoryTest.kt": {},
+  "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalUseCasesTest.kt": {},
+  "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/ClearDataFlow.kt": {
+   "critical": true,
+   "review": "Sync is off before anything is cleared."
+  },
+  "feature/importexport/src/androidMain/res/values-my/strings.xml": {},
+  "feature/importexport/src/androidMain/res/values-th/strings.xml": {},
+  "feature/importexport/src/androidMain/res/values/strings.xml": {},
+  "feature/importexport/src/commonMain/kotlin/com/arduia/expense/feature/importexport/ImportExportUseCases.kt": {},
+  "feature/importexport/src/commonMain/kotlin/com/arduia/expense/feature/importexport/di/ImportExportModule.kt": {},
+  "feature/importexport/src/commonTest/kotlin/com/arduia/expense/feature/importexport/ImportExportUseCasesTest.kt": {},
+  "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/LoanUseCasesTest.kt": {},
+  "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {},
+  "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/ExpenseDraftPrefs.kt": {},
+  "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/ExpenseEntryStateSaver.kt": {},
+  "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/preview/ExpenseEntryPreviewData.kt": {},
+  "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/DefaultLoggingRepository.kt": {},
+  "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/LoggingRepository.kt": {},
+  "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCases.kt": {},
+  "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/DefaultLoggingRepositoryTest.kt": {},
+  "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/RepeatUseCasesTest.kt": {},
+  "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCasesTest.kt": {},
+  "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/GoogleProfileCard.kt": {},
+  "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/GoogleProfileUi.kt": {},
+  "feature/onboarding/src/androidMain/res/values-my/strings.xml": {},
+  "feature/onboarding/src/androidMain/res/values-th/strings.xml": {},
+  "feature/onboarding/src/androidMain/res/values/strings.xml": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/ConfirmItemBought.kt": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/di/PlanModule.kt": {},
+  "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/ConfirmItemBoughtTest.kt": {},
+  "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/ItemConfirmHolderTest.kt": {},
+  "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanDetailTest.kt": {},
+  "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostDraft.kt": {},
+  "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsEditPersonSheet.kt": {},
+  "feature/sync/build.gradle.kts": {
+   "critical": true,
+   "review": "Adds kotlinx-serialization-json."
+  },
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/JvmSegmentCipher.kt": {
+   "critical": true,
+   "review": "AES-256-GCM, and PBKDF2 written out because Android 7 has no version with SHA-256.",
+   "concerns": [
+    "The time of the PIN check was measured on a computer only. An old phone may need a few seconds; the screen shows \"Checking…\" meanwhile."
+   ]
+  },
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/KeystoreLocalKeyStore.kt": {
+   "critical": true,
+   "review": "The key of the copy is kept only sealed by the phone’s key store."
+  },
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/KtorDriveRemoteDataSource.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/WorkManagerAutoSync.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/di/SyncPlatformModule.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/entry/SyncFeatureEntry.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/DrivePinHost.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/DrivePinScreens.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/DuplicateHost.kt": {
+   "resolved": [
+    "The message bar was opened from a file outside the shared list; the host now has its own file."
+   ]
+  },
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/DuplicateScreen.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveFlow.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveItems.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveLinkCard.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveRow.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveScreen.kt": {},
+  "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveText.kt": {},
+  "feature/sync/src/androidMain/res/values-*/strings.xml": {
+   "concerns": [
+    "The Thai and Burmese texts were not read by a native speaker."
+   ]
+  },
+  "feature/sync/src/androidMain/res/values/strings.xml": {},
+  "feature/sync/src/androidUnitTest/kotlin/com/arduia/expense/feature/sync/DriveFilesTest.kt": {},
+  "feature/sync/src/androidUnitTest/kotlin/com/arduia/expense/feature/sync/SeveralPhonesTest.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/AutoSyncCoordinator.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DrivePin.kt": {
+   "critical": true,
+   "review": "The hint check, the wait after wrong tries and starting a new copy."
+  },
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DrivePinController.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DriveRemoteDataSource.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DuplicateController.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/GoogleDriveController.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/GoogleDriveUiState.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/GoogleSetup.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/KeyFile.kt": {
+   "critical": true,
+   "review": "How the key of the copy is locked with the account and the PIN.",
+   "security": [
+    {
+     "severity": "medium",
+     "point": "A Drive PIN has only 6 digits. The app slows guessing, but somebody who holds the files themselves (Google, or an app with this account’s access) could try all of them. It protects the login of a new phone; the app says that Google could open the copy when no PIN is set."
+    }
+   ]
+  },
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/LegacyDriveImport.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/RenewingDriveRemote.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SegmentCipher.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SegmentCodec.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncEngine.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncKeyStore.kt": {
+   "critical": true,
+   "review": "Two phones making or changing the key at the same moment."
+  },
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncRun.kt": {
+   "critical": true,
+   "review": "Order of a sync: read first, then send, format file last, old readable files deleted only after that.",
+   "concerns": [
+    "The start token of the private Drive folder was never tried on a real account. If Google refuses it, every sync lists the whole folder: more traffic, same result."
+   ]
+  },
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncStopped.kt": {},
+  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/di/SyncModule.kt": {},
+  "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/AutoSyncCoordinatorTest.kt": {},
+  "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/DrivePinTest.kt": {},
+  "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/DuplicateControllerTest.kt": {},
+  "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/GoogleDriveControllerTest.kt": {},
+  "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/GoogleSetupTest.kt": {},
+  "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/RenewingDriveRemoteTest.kt": {},
+  "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncEngineTest.kt": {},
+  "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncFakes.kt": {},
+  "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileControllerTest.kt": {},
+  "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileFakes.kt": {},
+  "gradle/libs.versions.toml": {
+   "critical": true,
+   "review": "One new library: kotlinx-serialization-json."
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AlertDialog.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Buttons.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/LabeledField.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MarkCard.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/PinScreen.kt": {
+   "critical": true,
+   "review": "The keypad page is shared by the app lock and the Drive PIN."
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SwitchItems.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Color.kt": {},
+  "shared/src/androidMain/res/drawable/ic_copy.xml": {},
+  "shared/src/androidMain/res/values-my/strings.xml": {},
+  "shared/src/androidMain/res/values-th/strings.xml": {},
+  "shared/src/androidMain/res/values/strings.xml": {},
+  "shared/src/commonMain/kotlin/com/arduia/expense/shared/PlatformDigest.kt": {},
+  "design-system-spec/screens/34-drive-pin.md": {},
+  "design-system-spec/screens/35-same-expense.md": {},
+  "docs/product_requirements/sync/REQ-SYNC-3.md": {},
+  "docs/technical_designs/sync/TD-SYNC-4.md": {},
+  "docs/technical_designs/sync/images/TD-SYNC-4-schema.png": {},
+  "app/src/test/screenshots/*.png": {},
+  "design-system-spec/screenshots/screens/*.png": {},
+  "docs/pr-reviews/claude-nifty-planck-pw9at9.json": {}
+ },
+ "screens": {
+  "app/src/test/screenshots/com.arduia.expense.ui.more.CloudCopyDialogScreenshotTest.clear.png": {
+   "screen": "Clear Data and Reset app",
+   "description": "The questions say that the copy in Drive stays."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.CloudCopyDialogScreenshotTest.clear_dark.png": {
+   "screen": "Clear Data and Reset app",
+   "description": "The questions say that the copy in Drive stays."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.CloudCopyDialogScreenshotTest.reset.png": {
+   "screen": "Clear Data and Reset app",
+   "description": "The questions say that the copy in Drive stays."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.CloudCopyDialogScreenshotTest.reset_dark.png": {
+   "screen": "Clear Data and Reset app",
+   "description": "The questions say that the copy in Drive stays."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.CloudCopyDialogScreenshotTest.stress_clear_compact_font130.png": {
+   "screen": "Clear Data and Reset app",
+   "description": "The questions say that the copy in Drive stays."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.CloudCopyDialogScreenshotTest.stress_reset_compact_font200.png": {
+   "screen": "Clear Data and Reset app",
+   "description": "The questions say that the copy in Drive stays."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_records_pin.png": {
+   "screen": "Profile Setup",
+   "description": "The profile is back; the records wait for the Drive PIN."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_records_pin_dark.png": {
+   "screen": "Profile Setup",
+   "description": "The profile is back; the records wait for the Drive PIN."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_both_off.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_both_off_dark.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_both_on.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_both_on_dark.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_closed.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_closed_dark.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_failed.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_failed_dark.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_no_account.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_no_account_dark.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_not_kept.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_not_kept_dark.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_offline.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_offline_dark.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_opening.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_opening_dark.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_play_services.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_play_services_dark.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_unreachable.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_unreachable_dark.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_burmese.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_font200.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_landscape.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_message_font200.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_small.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_thai.png": {
+   "screen": "Profile Setup",
+   "description": "The Google sheet names what is kept and that Google could still open it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updateFailed.png": {
+   "screen": "Splash",
+   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updateFailed_dark.png": {
+   "screen": "Splash",
+   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updateFailed_font200.png": {
+   "screen": "Splash",
+   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updateFailed_landscape.png": {
+   "screen": "Splash",
+   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating.png": {
+   "screen": "Splash",
+   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating_compact.png": {
+   "screen": "Splash",
+   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating_dark.png": {
+   "screen": "Splash",
+   "description": "One-time database update: a spinner with text, or Try again. The line at the bottom is hidden."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.checking.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.checking_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.choose.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.choose_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.differs.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.differs_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.enter.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.enterFailed.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.enterFailed_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.enterHint.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.enterHint_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.enterOffline.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.enterOffline_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.enter_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.forgot.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.forgot_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.hint.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.hintOnly.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.hintOnly_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.hintRefused.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.hintRefused_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.hint_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.manage.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.manage_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.repeat.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.repeat_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.saveFailed.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.saveFailed_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.saveOffline.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.saveOffline_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.saving.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.saving_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.stress_choose_font130.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.stress_driveNeedsPin_compact.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.stress_forgot_compact_font130.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.stress_offline_font200.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.stress_refused_compact.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.stress_waiting_compact.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.stress_waiting_font200.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.stress_waiting_landscape.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.turnOff.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.turnOff_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.waiting.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.waiting_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.wrong.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.wrong_dark.png": {
+   "screen": "Drive PIN",
+   "description": "Drive PIN: choose, repeat, hint, change, turn off, forgotten and enter, with wrong PIN, wait and no connection."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.answering.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.answering_dark.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.loading.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.loading_dark.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.nothing.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.nothing_dark.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.pair.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.pair_dark.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.stress_long.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.stress_long_font200.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.stress_nothing_landscape_font200.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.stress_pair_burmese.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.stress_pair_font130.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.stress_pair_landscape.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.stress_pair_thai.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.stress_undo_compact_font130.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.undo.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.DuplicateScreenshotTest.undo_dark.png": {
+   "screen": "Same expense?",
+   "description": "Two look-alike entries side by side with Keep both, Keep one and Undo."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.access.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.access_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.asking.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.asking_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.closed.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.closed_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.damaged.png": {
+   "screen": "Google Drive",
+   "description": "One part of the copy could not be read; records are safe."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.damaged_dark.png": {
+   "screen": "Google Drive",
+   "description": "One part of the copy could not be read; records are safe."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.declined.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.declined_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.merged.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.merged_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.newer.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.newer_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.none.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.none_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.offline.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.offline_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.on.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.on_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.opening.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.opening_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.paused.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.paused_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinNeeded.png": {
+   "screen": "Google Drive",
+   "description": "The records wait for the Drive PIN; the button opens it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinNeeded_dark.png": {
+   "screen": "Google Drive",
+   "description": "The records wait for the Drive PIN; the button opens it."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinOn.png": {
+   "screen": "Google Drive",
+   "description": "Protected row: new phones need the Drive PIN."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinOn_dark.png": {
+   "screen": "Google Drive",
+   "description": "Protected row: new phones need the Drive PIN."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.problem.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.problem_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.profileOnly.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.profileOnly_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.recordsOnly.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.recordsOnly_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.refused.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.refused_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.remove.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.remove_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.restoreStart.png": {
+   "screen": "Google Drive",
+   "description": "The first sync has begun; months are counted."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.restoreStart_dark.png": {
+   "screen": "Google Drive",
+   "description": "The first sync has begun; months are counted."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.restoring.png": {
+   "screen": "Google Drive",
+   "description": "The newest two months are here; older ones are counted."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.restoring_dark.png": {
+   "screen": "Google Drive",
+   "description": "The newest two months are here; older ones are counted."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.row.png": {
+   "screen": "Google Drive",
+   "description": "More row: a line for expenses to check or a needed PIN."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.row_dark.png": {
+   "screen": "Google Drive",
+   "description": "More row: a line for expenses to check or a needed PIN."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.start.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.startNone.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.startNone_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.start_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_access_compact.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_access_font200.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_problem_font200.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_problem_landscape.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_restoring_font200.png": {
+   "screen": "Google Drive",
+   "description": "The newest two months are here; older ones are counted."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.stress_toCheck_compact_font130.png": {
+   "screen": "Google Drive",
+   "description": "The check card on a small phone with large text."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.toCheck.png": {
+   "screen": "Google Drive",
+   "description": "A card asks to check an expense that may be in twice."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.toCheck_dark.png": {
+   "screen": "Google Drive",
+   "description": "A card asks to check an expense that may be in twice."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.unreadable.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.unreadable_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.updating.png": {
+   "screen": "Google Drive",
+   "description": "One-time update of the copy, with its share done."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.updating_dark.png": {
+   "screen": "Google Drive",
+   "description": "One-time update of the copy, with its share done."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.working.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.working_dark.png": {
+   "screen": "Google Drive",
+   "description": "New Protected row and wording for the encrypted copy."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinJustOn.png": {
+   "screen": "Google Drive",
+   "description": "Message after the Drive PIN was turned on."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinJustOn_dark.png": {
+   "screen": "Google Drive",
+   "description": "Message after the Drive PIN was turned on."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.twoThings.png": {
+   "screen": "Google Drive",
+   "description": "A damaged part and expenses to check are shown together."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.twoThings_dark.png": {
+   "screen": "Google Drive",
+   "description": "A damaged part and expenses to check are shown together."
+  }
+ }
+}

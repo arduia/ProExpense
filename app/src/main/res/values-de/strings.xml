@@ -398,4 +398,9 @@
     <string name="more_tax_kept">Die Steuer bereits gespeicherter Ausgaben bleibt erhalten, egal was hier geändert wird.</string>
     <string name="more_tax_usual_body">Wird bei den Kategorien mit Steuer angeboten. Jede Ausgabe kann einen anderen Satz haben.</string>
     <string name="more_tax_not_saved">Die Steuereinstellung konnte nicht gespeichert werden. Bitte noch einmal versuchen.</string>
+    <string name="splash_updating">Dein Notizbuch wird aktualisiert</string>
+    <string name="splash_updating_hint">Das passiert nur einmal. Deine Einträge bleiben auf diesem Handy.</string>
+    <string name="splash_update_failed">Die Aktualisierung wurde nicht fertig</string>
+    <string name="splash_update_failed_hint">Deine Einträge sind sicher und unverändert. Schaffe etwas Platz, falls der Speicher voll ist, und versuche es noch einmal.</string>
+    <string name="splash_update_retry">Erneut versuchen</string>
 </resources>
