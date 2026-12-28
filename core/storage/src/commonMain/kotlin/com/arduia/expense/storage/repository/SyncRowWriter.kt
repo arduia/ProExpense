@@ -7,6 +7,7 @@ import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.migration.exec
 import com.arduia.expense.storage.migration.text
 import kotlinx.serialization.json.JsonObject
+import kotlin.io.encoding.Base64
 
 /** Writes rows from Drive (REQ-SYNC-3 R3, R5, R15). Call it inside a transaction. */
 internal class SyncRowWriter(
@@ -57,7 +58,13 @@ internal class SyncRowWriter(
     }
 
     private fun SyncColumn.valueIn(row: DriveRow): Any? {
-        val value = (if (isNumber) row.number(name) else row.text(name)) ?: default
+        val sent: Any? =
+            when {
+                isNumber -> row.number(name)
+                isBytes -> row.text(name)?.let(Base64::decode)
+                else -> row.text(name)
+            }
+        val value = sent ?: default
         require(value != null || !isRequired) { "${row.table} without $name" }
         return value
     }

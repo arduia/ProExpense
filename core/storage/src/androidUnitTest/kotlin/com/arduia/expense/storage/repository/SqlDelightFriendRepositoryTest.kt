@@ -192,7 +192,7 @@ class SqlDelightFriendRepositoryTest {
         runBlocking {
             val f = (ok(repo.create(FriendDraft("Ken"), photo = byteArrayOf(9))) as FriendSaveResult.Saved).friend
             ok(repo.delete(f.id))
-            assertNull(db.personQueries.selectPhoto(f.id).executeAsOneOrNull())
+            assertNull(db.personQueries.photoOf(f.id))
             assertTrue(
                 db.syncQueries
                     .selectDeletedPersons()

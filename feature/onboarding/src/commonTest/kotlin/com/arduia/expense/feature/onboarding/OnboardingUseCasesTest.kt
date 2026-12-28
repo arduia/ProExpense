@@ -7,6 +7,7 @@ import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.ProfilePicture
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -58,6 +59,8 @@ private class FakeCurrencySettingsRepository(
     var setHomeCurrencyError: String? = null,
 ) : CurrencySettingsRepository {
     override suspend fun getHomeCurrency(): Result<CurrencyCode?> = Result.Success(current)
+
+    override fun observeHomeCurrency(): Flow<CurrencyCode> = emptyFlow()
 
     override suspend fun setHomeCurrency(currency: CurrencyCode): Result<Unit> {
         setHomeCurrencyError?.let { return Result.Error(it) }

@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,11 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        (application as ExpenseApplication).onAppShown()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -107,7 +113,9 @@ private fun ThemedExpenseApp(
         }
 
     val friendRepository: com.arduia.expense.data.FriendRepository = koinInject()
-    val photoSource = remember(friendRepository) { FriendPhotoSource(friendRepository) }
+    // Another loader after a photo changed, also on another phone, so that the pictures on screen are read again.
+    val photoVersion by remember(friendRepository) { friendRepository.observePhotoVersion() }.collectAsState(0L)
+    val photoSource = remember(friendRepository, photoVersion) { FriendPhotoSource(friendRepository) }
 
     ProExpenseTheme(darkTheme = darkTheme) {
         com.arduia.expense.ui.design.ProProvideFriendPhotos(photoSource) {

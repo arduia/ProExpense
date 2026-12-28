@@ -14,7 +14,7 @@ internal fun inMemoryDatabase(driver: JdbcSqliteDriver = JdbcSqliteDriver(JdbcSq
 
 /** A database as version [version] of the app left it, without its rows. `schema-6.sql` is version 6 as released. */
 internal fun oldDatabase(version: Int): JdbcSqliteDriver {
-    if (version == 7) return oldDatabase(6).also { ProExpenseDatabase.Schema.migrate(it, 6, 7, SchemaSeven).value }
+    if (version > 6) return oldDatabase(6).also { ProExpenseDatabase.Schema.migrate(it, 6, version.toLong(), SchemaSeven).value }
     val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
     val sql = checkNotNull(JdbcSqliteDriver::class.java.classLoader?.getResource("schema-6.sql")).readText()
     sql.split(Regex(";\\s*\\n(?=CREATE )")).forEach { driver.execute(null, it, 0) }

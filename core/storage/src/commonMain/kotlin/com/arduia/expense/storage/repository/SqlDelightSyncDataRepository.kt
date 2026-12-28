@@ -290,7 +290,10 @@ class SqlDelightSyncDataRepository(
             }
             SyncFiles.KIND_LOAN -> database.loanQueries.deleteLoan(deletion.id)
             SyncFiles.KIND_SHARED_COST -> database.splitQueries.deleteSplit(deletion.id)
-            SyncFiles.KIND_FRIEND -> database.personQueries.deletePerson(deletion.id)
+            SyncFiles.KIND_FRIEND -> {
+                database.personQueries.deletePhoto(deletion.id)
+                database.personQueries.deletePerson(deletion.id)
+            }
             SyncFiles.KIND_PLAN -> planRepository.delete(PlanId(deletion.id))
             SyncFiles.KIND_SETTLEMENT -> database.settlementQueries.deleteSettlement(deletion.id)
         }

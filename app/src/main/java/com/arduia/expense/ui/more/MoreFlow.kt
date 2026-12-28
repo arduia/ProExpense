@@ -200,7 +200,7 @@ fun MoreFlow(
     var homeCurrencyCode by remember { mutableStateOf(CurrencyCode("USD")) }
     val monthlyBudgetLabel =
         (budget as? BudgetOnScreen.Known)?.money?.let {
-            AmountInput.formatMoney(it.amount.valueInCents, currencySymbol(homeCurrencyCode.code))
+            AmountInput.formatMoney(it.amount.valueInCents, currencySymbol(it.currency.code))
         } ?: "Off"
     var taxSettings by remember { mutableStateOf<TaxSettings?>(null) }
     LaunchedEffect(taxRepository) { taxRepository.observe().collect { taxSettings = it } }
@@ -296,6 +296,12 @@ fun MoreFlow(
     }
     // They can also change on another phone (REQ-SYNC-3 R41).
     LaunchedEffect(Unit) { budgetRepository.observeMonthlyBudget().collect { budget = BudgetOnScreen.Known(it) } }
+    LaunchedEffect(Unit) {
+        currencyRepository.observeHomeCurrency().collect {
+            selectedCurrency = it.code
+            homeCurrencyCode = it
+        }
+    }
     LaunchedEffect(Unit) {
         defaultCategoryRepository.observeDefaultCategoryId().collect { id -> id?.let { defaultCategoryId = it } }
     }

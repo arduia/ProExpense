@@ -17,7 +17,10 @@ interface StartsOnDemand {
     fun ensureStarted()
 }
 
-/** Runs one automatic sync; a failure is recorded by the engine and never notifies (REQ-SYNC-1 R13). */
+/**
+ * Runs one automatic sync; a failure is recorded by the engine and never notifies (REQ-SYNC-1 R13). One that may
+ * pass is tried again, each time after a longer wait (REQ-SYNC-3 R44).
+ */
 class AutoSyncWorker(
     context: Context,
     params: WorkerParameters,
@@ -27,8 +30,7 @@ class AutoSyncWorker(
 
     override suspend fun doWork(): Result {
         (applicationContext as? StartsOnDemand)?.ensureStarted()
-        engine.sync()
-        return Result.success()
+        return if (engine.sync().isWorthARetry(runAttemptCount)) Result.retry() else Result.success()
     }
 }
 

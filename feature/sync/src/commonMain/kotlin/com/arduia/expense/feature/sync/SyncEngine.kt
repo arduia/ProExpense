@@ -44,6 +44,15 @@ sealed interface SyncOutcome {
     data object Skipped : SyncOutcome
 }
 
+/** With WorkManager's growing waits from half a minute to about two hours; then the next change or start sends it. */
+private const val MAX_RETRIES = 8
+
+/** Whether an automatic sync is worth another try: only the connection or Google may be better by themselves. */
+internal fun SyncOutcome.isWorthARetry(triesBefore: Int): Boolean {
+    val mayPass = setOf(SyncFailureKind.OFFLINE, SyncFailureKind.DRIVE_ERROR)
+    return this is SyncOutcome.Failed && kind in mayPass && triesBefore < MAX_RETRIES
+}
+
 /**
  * Runs one sync at a time (REQ-SYNC-3); [SyncRun] is the sync itself. Nothing runs unless records are on
  * (REQ-SYNC-2 R10); [remote] is opened anew for every run.

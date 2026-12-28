@@ -14,6 +14,14 @@ private const val DAYS_IN_A_MONTH = 31L
 private const val WEEK = "week_starts_on"
 private const val MONTH = "month_starts_on"
 
+/** The rule of `CurrencyCode`; a code this version has no symbol for is shown as it is. */
+private val currencyCode = Regex("[A-Z]{3}")
+
+private val homeCurrency =
+    SharedSetting("home_currency", { it.homeCurrencyCode }, { code ->
+        code?.takeIf(currencyCode::matches)?.let { copy(homeCurrencyCode = it) }
+    })
+
 private val others =
     listOf(
         SharedSetting("default_category", { it.defaultCategoryId }, { copy(defaultCategoryId = it) }),
@@ -48,6 +56,8 @@ internal class SharedSettings(
         others.filter { it.read(new) != it.read(old) }.forEach { send(it, new) }
         val budget = budgetIn(new.homeCurrencyCode)
         val isOtherCurrency = new.homeCurrencyCode != old.homeCurrencyCode
+        // Not before the first sync: a phone that joins a copy takes the currency of the copy (R42).
+        if (isOtherCurrency && homeCurrency.id in rows()) send(homeCurrency, new)
         return when {
             isOtherCurrency && new.monthlyBudgetCents == null -> budget.takenFrom(rows(), new)
             isOtherCurrency || new.monthlyBudgetCents != old.monthlyBudgetCents -> new.also { send(budget, it) }
@@ -58,8 +68,16 @@ internal class SharedSettings(
     /** [settings] with everything the other phones changed. */
     fun received(settings: AppMetaSnapshot): AppMetaSnapshot {
         val rows = rows()
-        val shared = others + budgetIn(settings.homeCurrencyCode)
-        return shared.fold(settings) { taken, setting -> setting.takenFrom(rows, taken) }
+        val inCurrency = homeCurrency.takenFrom(rows, settings)
+        val isOtherCurrency = inCurrency.homeCurrencyCode != settings.homeCurrencyCode
+        val start = if (isOtherCurrency) inCurrency.copy(monthlyBudgetCents = null) else inCurrency
+        val shared = others + budgetIn(start.homeCurrencyCode)
+        return shared.fold(start) { taken, setting -> setting.takenFrom(rows, taken) }
+    }
+
+    /** After everything in Drive was read: without a home currency there, the one of this phone is it. */
+    fun offerHomeCurrency(settings: AppMetaSnapshot) {
+        if (settings.onboardingCompleted) queries.offerSetting(homeCurrency.id, homeCurrency.read(settings))
     }
 
     fun forgetCalendar() = listOf(WEEK, MONTH).forEach { queries.forgetSetting(it) }

@@ -5,6 +5,7 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.data.SyncFailureKind
 import com.arduia.expense.data.SyncFile
 import com.arduia.expense.data.SyncRowRepository
+import com.arduia.expense.data.isMonthSegment
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -199,8 +200,10 @@ internal class SyncRun(
         key: ByteArray,
     ): Int {
         val bySegment = files.groupBy { it.label.segment }
-        val months = (bySegment.keys - BASE_SEGMENT).sortedDescending()
-        val ready = (here.orEmpty() - BASE_SEGMENT - months.toSet()).filter { it.isNotEmpty() }.toMutableSet()
+        val months = bySegment.keys.filter(::isMonthSegment).sortedDescending()
+        // Photos last: the records are what the user waits for, so only months are counted.
+        val rest = bySegment.keys - BASE_SEGMENT - months.toSet()
+        val ready = (here.orEmpty() - months.toSet()).filter(::isMonthSegment).toMutableSet()
         val total = months.size + ready.size
 
         fun tell() {
@@ -209,9 +212,9 @@ internal class SyncRun(
         }
         tell()
         var received = 0
-        (listOf(BASE_SEGMENT) + months).forEach { segment ->
+        (listOf(BASE_SEGMENT) + months + rest).forEach { segment ->
             bySegment[segment].orEmpty().forEach { received += take(it, key) }
-            if (segment != BASE_SEGMENT) ready += segment
+            if (isMonthSegment(segment)) ready += segment
             tell()
         }
         return received

@@ -5,13 +5,13 @@
 
 ## Scope
 
-REQ-SYNC-3 as a whole. Not covered: iOS sign-in and encryption, friend photos in Drive.
+REQ-SYNC-3 as a whole. Not covered: iOS sign-in and encryption.
 
 ## External interactions
 
 | Surface | Before → after | App writes or reads it | Existing installs and data |
 |---------|----------------|------------------------|----------------------------|
-| Database schema | version 6 → 8: 18 synced tables, 7 local tables | both | migration, one time |
+| Database schema | version 6 → 9: 19 synced tables, 6 local tables | both | migration, one time |
 | Shared preferences & keys | adds the Drive key, sealed by the Android Keystore | both | safe |
 | Files on the device | a copy of the old encrypted database for 30 days | writes, then deletes | safe |
 | Export & import format | version 2 → 3: adds `categories.csv` and a readable `repeat_rules.csv` | both | older backups still import |
@@ -69,6 +69,7 @@ One encrypted file per phone and month. Each file has one writer, so two phones 
 | **duplicate_answer** | `record_a` → record, `record_b` → record | `base` | new |
 | **sync_phone** | `name`, `taken_over_by`? | `base` | new |
 | **setting** | `value`?; the ID is the setting's name | `base` | new in version 8, filled from `app_meta` |
+| **photo** | `jpeg`? (bytes); the ID is the person's | one per photo, `photo-…` | version 9, from `person_photo` |
 
 **All tables, columns and links**
 
@@ -87,7 +88,7 @@ One encrypted file per phone and month. Each file has one writer, so two phones 
 | `sync_clock` | Phone ID and last change time |
 | `sync_file` | Every known Drive file: ID, label, checksum last read or written |
 | `sync_unknown` | Rows of tables this app version does not know |
-| `app_meta`, `profile_picture`, `person_photo`, `recent_search` | As today |
+| `app_meta`, `profile_picture`, `recent_search` | As today |
 
 - **IDs from content:** `record` uses the maker signature. `split_share`, `plan_person`, `plan_budget`, `plan_rate`, `person_distinct` and `duplicate_answer` use a hash of the IDs they connect, so two phones create the same row. The user is the person `me`.
 - **Uniqueness:** only the ID is unique. Unique names caused the endless sync failure and are now checked when typing.
@@ -95,6 +96,12 @@ One encrypted file per phone and month. Each file has one writer, so two phones 
 - **Removed:** `finance_record_tombstone`, `people_tombstone`, `person_alias`, `plan_fund_payment`, `dirty`, `last_synced_at`, `integrity_algo` and `integrity_hash` (the encryption detects changes in Drive, SQLCipher on the phone).
 
 **Settings (R41, version 8).** The app goes on reading and writing `app_meta`. `AppMetaLocalStore` writes a changed notebook setting into `setting` in the same transaction, and `takeInSettings()` copies received ones back; both use the one list in `SharedSettings`. The budget has one row per home currency, `monthly_budget:USD`. A setting nobody changed has no row, so a new phone cannot push its defaults. The update gives existing settings change time 1, so any later change wins. `SyncedTablesTest` fails when a new table or setting is on neither the synced nor the local list. Older apps keep the rows in `sync_unknown`; the Drive format stays 4.
+
+**Home currency (R42, version 9).** One more shared setting, taken in before the budget because the budget row depends on it. Its row is written with change time 1 by `settle()`, after everything in Drive was read and only when there is none, so the first phone of a copy decides and a phone that joins follows. From then on a change is stamped like any other.
+
+**Friend photos (R43, version 9).** `photo` replaces the local `person_photo`. It is the only synced table with a BLOB column; in a Drive file the bytes are Base64. `sync_month` holds `photo-` and the last 8 bytes of the ID in hex: short enough for Drive's limit of 124 bytes for a file property, and two photos that share it only share a file. `SyncRun` reads these segments after the months and leaves them out of the restore progress. Removing a photo clears the bytes and keeps the deletion mark. `observePhotoVersion()` gives the app a new photo loader after each change, so that pictures on screen are read again.
+
+**What starts an automatic sync (R44).** Every write of a synced table moves `sync_clock` through its stamp trigger, and `AutoSyncCoordinator` listens to that. `hasSomethingToSend()` finds what the clock does not tell: changes left from before the app was closed, and rows an update filled in, which have no owner yet. It is asked when the app comes to the front, after a sync and when a switch changes. `AutoSyncWorker` asks WorkManager for another try with its growing waits while `isWorthARetry` holds.
 
 **Change time, in the database.** Triggers stamp every local change, so no query can forget it. Rows from Drive bring their own time and are left alone:
 
@@ -518,6 +525,9 @@ All steps are built on one branch and reach users in **one release**, so no step
 | R18, R19 | One "turn sync off first" step before clearing | `app` wiring of Clear Data and `PinLockFlow` |
 | R20 | Repeatable change-over | `LegacyDriveImport` |
 | R41 | `setting` table, `SharedSettings`, budget and default category observed by Home and More | `core:storage`, `core:data`, `app` |
+| R42 | `home_currency` setting, `settle()`, home currency observed by Home, More and Reports | `core:storage`, `feature:currency`, `feature:reports`, `app` |
+| R43 | `photo` table, BLOB columns in the row reader and writer, photo segments, photo loader | `core:storage`, `feature:sync`, `app` |
+| R44 | `AutoSyncCoordinator`, `hasSomethingToSend()`, `isWorthARetry`, `onAppShown()` | `feature:sync`, `core:storage`, `app` |
 | R21, R22, R35 | One transaction, compared sums, copy, `BackgroundStorage`, `SettingsDuringUpdate`, `ProLoadingBar` | `core:storage`, `HomeScreen`, `JournalListScreen`, `QuickLogFlow` |
 | R36–R40 | `pinNeeded` kept apart from the last failure; one host over the tabs | "Reminders on Home and More" |
 | R23–R29 | Key file with replaceable lock, own try counter | `SyncKeyStore`, `GoogleDriveFlow` |
@@ -530,7 +540,7 @@ All steps are built on one branch and reach users in **one release**, so no step
 
 | Area | The design | When this changes later |
 |---|---|---|
-| Database schema | 18 synced tables with the same five sync columns; 7 local tables | A new column or table is one migration step; other phones keep what they do not know |
+| Database schema | 19 synced tables with the same five sync columns; 6 local tables | A new column or table is one migration step; other phones keep what they do not know |
 | Code relationships | Screens → existing contracts → new tables; the engine sees rows, never tables | Encryption, transport and storage can each be replaced alone |
 | Data storage | Encrypted database; data key in the Android Keystore; encrypted files in Drive | Two version numbers, changed independently |
 | APIs and contracts | Existing repository contracts stay; four new ones | New fields are optional with a default |

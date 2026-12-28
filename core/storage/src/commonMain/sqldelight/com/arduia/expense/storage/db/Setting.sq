@@ -45,3 +45,7 @@ ON CONFLICT(id) DO UPDATE SET value = excluded.value, deleted_at = NULL;
 -- Without a mark: what the other phones have stays, and comes back from there.
 forgetSetting:
 DELETE FROM setting WHERE id = ?;
+
+-- Change time 1 loses to any version of another phone.
+offerSetting:
+INSERT OR IGNORE INTO setting(id, value, changed_at) VALUES (?, ?, 1);

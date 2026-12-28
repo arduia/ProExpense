@@ -107,7 +107,7 @@ class SyncEngineTest {
     @Test
     fun newPhone_getsTheNewestMonthsFirst_andContinuesAfterAnInterruption() =
         runTest(UnconfinedTestDispatcher()) {
-            other("phone-b", "base" to "food", "2026-09" to "c", "2026-12" to "a", "2026-11" to "b").first.sync()
+            other("phone-b", "base" to "food", "photo-61" to "face", "2026-09" to "c", "2026-12" to "a", "2026-11" to "b").first.sync()
             drive.downloads.clear()
             // Key, format, base and two months arrive.
             var left = 5
@@ -122,7 +122,8 @@ class SyncEngineTest {
             phases.clear()
             drive.beforeDownload = { yield() }
             engine.sync()
-            assertEquals(listOf("food", "a", "b", "c"), rows.received)
+            // REQ-SYNC-3 R43: photos come last and are not counted as months.
+            assertEquals(listOf("food", "a", "b", "c", "face"), rows.received)
             val progress = phases.filterIsInstance<SyncPhase.Running>().mapNotNull { it.restore }
             assertEquals(listOf("2026-12", "2026-11"), progress.first().ready)
             assertEquals(3, progress.last().ready.size)

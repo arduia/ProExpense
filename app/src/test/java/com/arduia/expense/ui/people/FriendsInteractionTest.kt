@@ -6,6 +6,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -30,8 +32,10 @@ import com.arduia.expense.feature.loan.ui.people.PeopleScreen
 import com.arduia.expense.feature.loan.ui.people.previewFriendFilled
 import com.arduia.expense.feature.loan.ui.people.previewPeopleLateLoan
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.design.FriendPhotoLoader
 import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProAvatarSize
+import com.arduia.expense.ui.design.ProProvideFriendPhotos
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,6 +82,27 @@ class FriendsInteractionTest {
                 rule.onNodeWithTag("$size-$kind").assertWidthIsEqualTo(expected).assertHeightIsEqualTo(expected)
             }
         }
+    }
+
+    /** REQ-SYNC-3 C75: a photo that another phone changed is read again while it is on screen. */
+    @Test
+    fun aNewLoaderReadsThePhotoOnScreenAgain() {
+        val read = mutableListOf<Int>()
+        var version by mutableIntStateOf(1)
+        rule.setContent {
+            val loader =
+                remember(version) {
+                    FriendPhotoLoader {
+                        read += version
+                        null
+                    }
+                }
+            ProExpenseTheme { ProProvideFriendPhotos(loader) { ProAvatar("A", photoFriendId = "f1") } }
+        }
+        rule.waitForIdle()
+        version = 2
+        rule.waitForIdle()
+        assertEquals(listOf(1, 2), read)
     }
 
     @Test

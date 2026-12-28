@@ -112,6 +112,7 @@ disownRows {
     UPDATE plan_item SET changed_by = '' WHERE changed_at > 0;
     UPDATE duplicate_answer SET changed_by = '' WHERE changed_at > 0;
     UPDATE setting SET changed_by = '' WHERE changed_at > 0;
+    UPDATE photo SET changed_by = '' WHERE changed_at > 0;
     UPDATE sync_phone SET changed_by = '' WHERE changed_at > 0;
     UPDATE sync_unknown SET changed_by = '' WHERE changed_at > 0;
 }

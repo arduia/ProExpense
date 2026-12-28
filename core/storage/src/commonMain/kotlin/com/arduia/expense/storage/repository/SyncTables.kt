@@ -3,10 +3,12 @@ package com.arduia.expense.storage.repository
 import app.cash.sqldelight.db.SqlDriver
 import com.arduia.expense.storage.migration.rows
 import com.arduia.expense.storage.migration.text
+import kotlin.io.encoding.Base64
 
 internal class SyncColumn(
     val name: String,
     val isNumber: Boolean,
+    val isBytes: Boolean,
     val isRequired: Boolean,
     /** What a row without this field means; it must be the same on every phone. */
     val default: Any?,
@@ -36,12 +38,14 @@ internal class SyncTables(
                 .toMap()
         return driver
             .rows("SELECT name, type, \"notnull\", dflt_value FROM pragma_table_info('$table')") {
-                val isNumber = it.text(1) == "INTEGER"
+                val type = it.text(1)
+                val isNumber = type == "INTEGER"
                 val default = it.getString(3)
                 val isRequired = it.getLong(2) == 1L
                 SyncColumn(
                     name = it.text(0),
                     isNumber = isNumber,
+                    isBytes = type == "BLOB",
                     isRequired = isRequired,
                     default = if (isNumber) default?.toLong() else default?.trim('\''),
                     parent = parents[it.text(0)],
@@ -60,7 +64,12 @@ internal fun SqlDriver.syncRows(
         val fields =
             columns
                 .mapIndexed { index, column ->
-                    column to if (column.isNumber) cursor.getLong(index) else cursor.getString(index)
+                    column to
+                        when {
+                            column.isNumber -> cursor.getLong(index)
+                            column.isBytes -> cursor.getBytes(index)?.let(Base64::encode)
+                            else -> cursor.getString(index)
+                        }
                 }.filter { (column, value) -> value != null && value != column.default }
                 .associate { (column, value) -> column.name to jsonOf(value) }
         DriveRow(table, fields)

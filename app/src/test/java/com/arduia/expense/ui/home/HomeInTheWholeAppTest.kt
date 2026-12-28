@@ -103,6 +103,26 @@ class HomeInTheWholeAppTest : WholeAppTest() {
         }
     }
 
+    // REQ-SYNC-3 C73: Home is open while the home currency is changed on another phone.
+    @Test
+    fun home_showsTheHomeCurrencyFromAnotherPhoneAtOnce() {
+        openHome { budgetRepository.setMonthlyBudget(money(500_000)) }
+        rule.waitUntil(WAIT_MILLIS) { shows("$") }
+
+        val rows =
+            listOf("home_currency" to "THB", "monthly_budget:THB" to "900000").map { (id, value) ->
+                """["setting",{"id":"$id","value":"$value","changed_at":9999999999999,"changed_by":"other"}]"""
+            }
+        runBlocking { storage.syncRowRepository.merge(SyncFile("f", "other", BASE_SEGMENT), rows) }
+
+        rule.waitUntil(WAIT_MILLIS) { shows("฿") && !shows("$") }
+    }
+
+    private fun shows(symbol: String): Boolean {
+        val nodes = rule.onAllNodesWithText(symbol, substring = true)
+        return nodes.fetchSemanticsNodes().isNotEmpty()
+    }
+
     // US-HOME-11 Scenarios 1 and 5: the screen, no sheet; both backs go Home, which shows no name.
     @Test
     fun loans_opensTheScreen_clearsTheDot_andBackIsHomeWithoutANameOnIt() {

@@ -35,6 +35,8 @@ class NoFriendsRepository : FriendRepository {
 
     override suspend fun photo(id: String): Result<ByteArray?> = Result.Success(null)
 
+    override fun observePhotoVersion(): Flow<Long> = flowOf(0L)
+
     override suspend fun linkAll(): Result<Int> = Result.Success(0)
 
     override suspend fun ensure(name: String): Result<Friend> = Result.Success(Friend(id = "f", name = name))

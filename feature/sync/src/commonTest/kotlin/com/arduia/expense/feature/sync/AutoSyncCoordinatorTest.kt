@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sync
 
+import com.arduia.expense.data.SyncFailureKind
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -107,4 +108,59 @@ class AutoSyncCoordinatorTest {
             engine.sync()
             assertEquals(1, control.scheduled)
         }
+
+    // REQ-SYNC-3 R44, C78: the app was closed before the change was sent, or an update left something to send.
+    @Test
+    fun openingTheApp_sendsWhatWaits_evenRightAfterASync() =
+        runTest(UnconfinedTestDispatcher()) {
+            status.recordSuccess(sent = 1, received = 0, atEpochMillis = 0L)
+            val auto = coordinator(FakeConnectivity(offline = false))
+            auto.onAppOpen()
+            assertEquals(0, control.scheduled)
+
+            rows.add("2026-12", "lunch")
+            auto.onAppOpen()
+            assertEquals(1, control.scheduled)
+
+            status.setAuto(false)
+            auto.onAppOpen()
+            assertEquals(1, control.scheduled)
+        }
+
+    // REQ-SYNC-3 R44, C79
+    @Test
+    fun turningAutomaticSyncOn_sendsWhatWaits() =
+        runTest(UnconfinedTestDispatcher()) {
+            status.setAuto(false)
+            coordinator(FakeConnectivity(offline = false)).start()
+            rows.add("2026-12", "lunch")
+            assertEquals(0, control.scheduled)
+
+            status.setAuto(true)
+            assertEquals(1, control.scheduled)
+
+            // The waiting sync has to follow the other network too.
+            status.setWifiOnly(true)
+            assertEquals(2, control.scheduled)
+        }
+
+    // REQ-SYNC-3 C79
+    @Test
+    fun turningAutomaticSyncOn_withNothingToSend_queuesNothing() =
+        runTest(UnconfinedTestDispatcher()) {
+            status.setAuto(false)
+            coordinator(FakeConnectivity(offline = false)).start()
+            status.setAuto(true)
+            assertEquals(0, control.scheduled)
+        }
+
+    // REQ-SYNC-3 R44, C80: only what may pass by itself is tried again.
+    @Test
+    fun onlyConnectionProblems_areTriedAgain() {
+        val passing = SyncFailureKind.entries.filter { SyncOutcome.Failed(it).isWorthARetry(triesBefore = 0) }
+        assertEquals(listOf(SyncFailureKind.OFFLINE, SyncFailureKind.DRIVE_ERROR), passing)
+        assertEquals(false, SyncOutcome.Done(1, 0).isWorthARetry(0) || SyncOutcome.Skipped.isWorthARetry(0))
+        val tries = generateSequence(0) { it + 1 }.takeWhile { SyncOutcome.Failed(SyncFailureKind.OFFLINE).isWorthARetry(it) }
+        assertEquals(8, tries.count())
+    }
 }

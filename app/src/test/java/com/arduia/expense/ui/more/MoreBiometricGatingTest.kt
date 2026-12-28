@@ -160,6 +160,8 @@ class MoreBiometricGatingTest {
 internal class FakeCurrencyRepository : CurrencyRepository {
     override suspend fun getSettings(): Result<CurrencySettings> = Result.Success(CurrencySettings(CurrencyCode("USD")))
 
+    override fun observeHomeCurrency(): Flow<CurrencyCode> = emptyFlow()
+
     override suspend fun setHomeCurrency(currency: CurrencyCode): Result<Unit> = Result.Success(Unit)
 }
 

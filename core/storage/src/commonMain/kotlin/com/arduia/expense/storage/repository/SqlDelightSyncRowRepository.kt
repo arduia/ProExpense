@@ -8,6 +8,7 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.data.SegmentRows
 import com.arduia.expense.data.SyncFile
 import com.arduia.expense.data.SyncRowRepository
+import com.arduia.expense.data.isMonthSegment
 import com.arduia.expense.storage.catchingResult
 import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.migration.exec
@@ -79,16 +80,16 @@ class SqlDelightSyncRowRepository(
         inBackground {
             database.transaction {
                 val me = ownId()
+                SharedSettings(database.settingQueries).offerHomeCurrency(database.appMetaQueries.snapshot())
                 (tables.keys + UNOPENED).forEach { table ->
-                    val unowned = "changed_by = '' AND changed_at > 0"
                     driver
-                        .rows("SELECT DISTINCT $SEGMENT FROM $table WHERE $unowned") { it.text(0) }
+                        .rows("SELECT DISTINCT $SEGMENT FROM $table WHERE $UNOWNED") { it.text(0) }
                         .forEach { sync.markSegmentUnsent(me, it) }
                     driver.exec(
                         "UPDATE sync_clock SET seen = max(seen, coalesce((SELECT max(changed_at) FROM $table), 0))",
                     )
                     // Not a change of the row, so its time stays and another phone's edit still wins.
-                    driver.exec("UPDATE $table SET changed_by = ? WHERE $unowned", me)
+                    driver.exec("UPDATE $table SET changed_by = ? WHERE $UNOWNED", me)
                 }
                 People(database).joinSameNames()
             }
@@ -110,6 +111,14 @@ class SqlDelightSyncRowRepository(
             val changed = newest.filter { (segment, at) -> at > (sent[segment] ?: -1L) }.keys
             (changed + sent.filterValues { it == 0L }.keys).sortedWith(newestFirst)
         }
+
+    override suspend fun hasSomethingToSend(): Boolean =
+        segmentsToSend().isNotEmpty() ||
+            inBackground {
+                (tables.keys + UNOPENED).any { table ->
+                    driver.rows("SELECT EXISTS(SELECT 1 FROM $table WHERE $UNOWNED)") { it.number(0) }.single() == 1L
+                }
+            }
 
     override suspend fun read(segment: String): SegmentRows =
         inBackground {
@@ -184,11 +193,15 @@ class SqlDelightSyncRowRepository(
         const val SEGMENT = "coalesce(sync_month, '$BASE_SEGMENT')"
         const val SEEDED = 1L
         const val UNOPENED = "sync_unknown"
+
+        /** From before the last update, or cleared of its owner; [settle] gives it one. */
+        const val UNOWNED = "changed_by = '' AND changed_at > 0"
         val OF_DELETED = setOf("id", "changed_at", "changed_by", "deleted_at", "sync_month")
 
         /** What a person would call one entry; shares, budgets and the like belong to one of these. */
         val ENTRIES =
             setOf("record", "loan", "split", "settlement", "plan", "plan_item", "person", "category", "repeat_rule")
-        val newestFirst = compareByDescending<String> { it == BASE_SEGMENT }.thenByDescending { it }
+        val newestFirst =
+            compareByDescending<String> { it == BASE_SEGMENT }.thenByDescending(::isMonthSegment).thenByDescending { it }
     }
 }

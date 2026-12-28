@@ -162,6 +162,7 @@ import java.util.Calendar
 import java.util.Locale
 import com.arduia.expense.feature.sharedcost.R as SharedCostR
 
+private const val DEFAULT_HOME_CURRENCY = "USD"
 private const val SPLASH_DURATION_MILLIS = 1800L
 private const val SPLIT_STATE = "split"
 
@@ -235,7 +236,7 @@ fun ExpenseApp(
     var draftCategoriesOpen by rememberSaveable { mutableStateOf(false) }
     var userName by rememberSaveable { mutableStateOf("") }
     var userCurrency by rememberSaveable { mutableStateOf("") }
-    var homeCurrencyCode by rememberSaveable { mutableStateOf("USD") }
+    var homeCurrencyCode by rememberSaveable { mutableStateOf(DEFAULT_HOME_CURRENCY) }
     var monthlyBudget by remember { mutableStateOf<Money?>(null) }
     var budgetRead by remember { mutableStateOf(ReadState<Unit>()) }
     var defaultCategoryId by rememberSaveable { mutableStateOf("food") }
@@ -386,6 +387,7 @@ fun ExpenseApp(
 
     // They can also change on another phone (REQ-SYNC-3 R41).
     LaunchedEffect(Unit) { budgetRepository.observeMonthlyBudget().collect { monthlyBudget = it } }
+    LaunchedEffect(Unit) { currencyRepository.observeHomeCurrency().collect { homeCurrencyCode = it.code } }
     LaunchedEffect(Unit) {
         defaultCategoryRepository.observeDefaultCategoryId().collect { id -> id?.let { defaultCategoryId = it } }
     }
@@ -829,7 +831,12 @@ fun ExpenseApp(
                             profileEditor.toSetupDraft(
                                 draft,
                                 rememberGoogleProfileUi(googleProfile, enterPin),
-                                found,
+                                // Records that are already here bring the home currency (REQ-SYNC-3 R42).
+                                if (homeCurrencyCode == DEFAULT_HOME_CURRENCY) {
+                                    found
+                                } else {
+                                    found.copy(currencyCode = homeCurrencyCode)
+                                },
                             ),
                         language = introLanguage,
                         themeMode = introThemeMode,

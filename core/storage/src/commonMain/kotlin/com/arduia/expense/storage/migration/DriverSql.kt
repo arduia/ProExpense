@@ -13,6 +13,7 @@ internal fun SqlDriver.exec(
             when (value) {
                 is Long? -> bindLong(index, value)
                 is String -> bindString(index, value)
+                is ByteArray -> bindBytes(index, value)
                 else -> error("Unsupported value")
             }
         }

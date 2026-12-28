@@ -1,6 +1,7 @@
 package com.arduia.expense.data
 
 import com.arduia.expense.domain.CurrencyCode
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Storage-facing contract for the user's home currency (backed by the single `app_meta` row). The
@@ -8,6 +9,9 @@ import com.arduia.expense.domain.CurrencyCode
  */
 interface CurrencySettingsRepository {
     suspend fun getHomeCurrency(): Result<CurrencyCode?>
+
+    /** Again after every change, also one made on another phone. */
+    fun observeHomeCurrency(): Flow<CurrencyCode>
 
     suspend fun setHomeCurrency(currency: CurrencyCode): Result<Unit>
 }

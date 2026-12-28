@@ -1,7 +1,7 @@
 -- Everybody a loan, split, payment or plan names (REQ-SYNC-3 R22); is_friend marks the ones saved in People.
 -- The user is the row 'me'. name_key = PersonKey.of(name); it is not unique, because two phones can add the
 -- same person: joinSameNames() then points one at the other with merged_into.
--- avatar_index: 0..23 or NULL. person_photo stays on this phone.
+-- avatar_index: 0..23 or NULL.
 CREATE TABLE person (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL DEFAULT '',
@@ -92,15 +92,47 @@ BEGIN
     WHERE id = new.id;
 END;
 
-CREATE TABLE person_photo (
-    person_id TEXT NOT NULL PRIMARY KEY REFERENCES person(id),
-    jpeg BLOB NOT NULL
+-- A friend's photo; its ID is the person's. Photos are the only large rows, so each is a segment, and with it a file
+-- in Drive, of its own: changing one, or anything else, never sends the others again (REQ-SYNC-3 R43).
+CREATE TABLE photo (
+    id TEXT NOT NULL PRIMARY KEY REFERENCES person(id),
+    jpeg BLOB,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
 );
+
+CREATE INDEX photo_segment_idx ON photo(sync_month, changed_by);
+
+CREATE TRIGGER photo_stamp_insert AFTER INSERT ON photo
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE photo SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER photo_stamp_update AFTER UPDATE ON photo
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.jpeg IS NOT old.jpeg
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE photo SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
 
 CREATE VIEW friend_row AS
 SELECT
     p.id, p.name, p.name_key, p.avatar_index, p.phone, p.email, p.note, p.changed_at,
-    EXISTS(SELECT 1 FROM person_photo h WHERE h.person_id = p.id) AS has_photo
+    EXISTS(SELECT 1 FROM photo h WHERE h.id = p.id AND h.deleted_at IS NULL AND h.changed_at > 0) AS has_photo
 FROM person p
 WHERE p.is_friend = 1 AND p.deleted_at IS NULL AND p.changed_at > 0;
 
@@ -222,19 +254,29 @@ selectDistinct:
 SELECT * FROM person_distinct WHERE person_distinct.deleted_at IS NULL AND person_distinct.changed_at > 0 ORDER BY id;
 
 upsertPhoto:
-INSERT OR REPLACE INTO person_photo(person_id, jpeg) VALUES (?, ?);
+INSERT INTO photo(id, jpeg, sync_month) VALUES (:id, :jpeg, 'photo-' || lower(substr(hex(:id), -16)))
+ON CONFLICT(id) DO UPDATE SET jpeg = excluded.jpeg, deleted_at = NULL;
 
 selectPhoto:
-SELECT jpeg FROM person_photo WHERE person_id = ?;
+SELECT jpeg FROM photo WHERE id = ? AND photo.deleted_at IS NULL AND photo.changed_at > 0;
+
+-- Also true for one that was removed.
+hadPhoto:
+SELECT EXISTS(SELECT 1 FROM photo WHERE id = ? AND photo.changed_at > 0);
+
+-- Another number after every change, also one received.
+selectPhotoVersion:
+SELECT CAST(coalesce(sum(changed_at), 0) AS INTEGER) FROM photo;
 
 deletePhoto:
-DELETE FROM person_photo WHERE person_id = ?;
+UPDATE photo SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), jpeg = NULL
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 
 wipeDistinct:
 DELETE FROM person_distinct;
 
 wipePhotos:
-DELETE FROM person_photo;
+DELETE FROM photo;
 
 wipePeople:
 DELETE FROM person;

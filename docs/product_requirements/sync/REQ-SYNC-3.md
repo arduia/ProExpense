@@ -15,7 +15,7 @@ Sync shall send and fetch only the parts that changed, lock them before they lea
 
 **In scope**
 - New database schema (version 7) and its one-time update from every earlier version.
-- 17 synced tables, including categories and repeating bills; categories and repeating bills in backups.
+- 19 synced tables, including categories and repeating bills; categories and repeating bills in backups.
 - Drive format 4: encrypted monthly files, one writer per file, and the change-over from format 3.
 - Optional 6-digit Drive PIN with a hint; any number of phones and tablets on one account.
 - One entry per source, and the "Same expense?" check.
@@ -23,7 +23,7 @@ Sync shall send and fetch only the parts that changed, lock them before they lea
 
 **Out of scope**
 - Protection against Google itself; a password for the Drive copy.
-- Friend photos and receipts in Drive; sharing between Google accounts; a list of phones; choosing what to sync.
+- Receipts in Drive; sharing between Google accounts; a list of phones; choosing what to sync.
 - iOS sign-in and iOS encryption (the shared code compiles for iOS); totals in mixed home currencies.
 
 ## Current behaviour
@@ -79,7 +79,10 @@ Sync shall send and fetch only the parts that changed, lock them before they lea
 | R38 | The Google Drive screen shall be called **Cloud sync** and include what Data security held: beside the account whether the cloud is **Online** or **Offline**, and below it the **Online mode** switch, which stops and allows every cloud feature as before. Signed out, the switch is shown below the choice of what to keep. The status is Offline while Online mode is off and while Drive cannot be reached. The Data security screen goes. Where Google's service, account or sign-in is meant, the name Google Drive stays. |
 | R39 | While the PIN is needed, Cloud sync shall offer **Enter Drive PIN** and say "Locked with your Drive PIN" until the PIN is entered, also after a later sync failed for another reason. While Online mode is off the button says that sync is paused. |
 | R40 | While an account is connected and something is kept, the Cloud sync row in More shall have the same **Online mode** switch as the screen, on the right, with the status under the name. The switch acts at once and stays in More; the rest of the row opens Cloud sync. With the switch off the row says "Paused" and shows no reminder; without a connection it says "No connection". Without an account, or with nothing kept, there is no switch: the row says so and opens Cloud sync. |
-| R41 | The settings that belong to the notebook shall sync with the records: the monthly budget, the default category, the days on which a week and a month start, and tax. The newest change wins (R3), a removed budget is removed everywhere, and open screens follow at once. A budget is used only on phones with the same home currency. A phone on which a setting was never changed shall not send its default. App lock, language, look, home currency, notifications and the arrangement of Home stay on each phone. |
+| R41 | The settings that belong to the notebook shall sync with the records: the monthly budget, the default category, the days on which a week and a month start, and tax. The newest change wins (R3), a removed budget is removed everywhere, and open screens follow at once. A budget is used only on phones with the same home currency. A phone on which a setting was never changed shall not send its default. App lock, language, look, notifications and the arrangement of Home stay on each phone. |
+| R42 | The home currency shall sync too; the newest change wins and open screens follow at once, with the budget known in that currency. Entries keep the amounts they were recorded with. A phone that joins an existing copy takes the home currency of the copy, whatever was picked while setting it up; the first phone of a copy gives it its own. |
+| R43 | The photo of a friend shall sync, encrypted like the records, on add, change and removal. Each photo is a file of its own, sent only when it changed and loaded after the records, so that other changes stay as small as R1 and R2 ask. A removed photo, or the photo of a deleted friend, is erased from Drive. |
+| R44 | While **Sync automatically** is on, every change on this phone shall be sent without a tap: about 30 seconds after the last one, once the allowed network is there. What is still waiting is queued when the app comes to the front and when the switch or **Wi-Fi only** changes. A failure that may pass by itself (no connection, a problem at Google) is tried again up to 8 times over about two hours, also with the app closed. |
 
 R11–R13 and C11–C14 are not used.
 
@@ -155,6 +158,14 @@ R11–R13 and C11–C14 are not used.
 | C70 | Two phones with different home currencies | Each keeps its own budget; after changing to the other currency the budget known there is used | R41 |
 | C71 | Clear Data → Everything on one phone, then sync again | The settings of the other phones stay and come back | R18, R41 |
 | C72 | App update on a phone with a budget | The budget is sent once; a later change on another phone wins. Settings kept from a newer app are used after the update | R32, R41 |
+| C73 | Home currency changed on one of two phones | The other phone shows it with the budget known in it, also on an open Home and report | R41, R42 |
+| C74 | A phone set up with another currency joins | It takes the home currency of the copy and changes nothing on the first phone; nothing is sent before the setup is finished or for a value that is no currency | R42 |
+| C75 | Friend's photo added, replaced and removed; the friend deleted, joined with the same friend of another phone, or everything cleared on one phone | The other phone follows, also on an open screen; a removed photo is erased in Drive and does not come back; clearing is for one phone | R18, R43 |
+| C76 | One expense added beside friends with photos | No photo is sent again: under 20 KB; each photo is a file of its own, sent and loaded after the records | R2, R43 |
+| C77 | App update on a phone with photos and a home currency | Each is sent once; a later change on another phone wins | R32, R42, R43 |
+| C78 | App closed before a change was sent, or an update left something to send | Opening the app sends it, however short ago the last sync was | R44 |
+| C79 | **Sync automatically** turned on, or **Wi-Fi only** changed, with a change waiting | A sync is queued at once for the network that is allowed now; with nothing waiting, none | R44 |
+| C80 | An automatic sync fails without connection or by a Google problem | It is tried again up to 8 times with growing waits; a PIN, access or version problem waits for the user | R44 |
 
 ## Wording
 
@@ -189,7 +200,7 @@ Thai and Burmese keep the same calm tone and need a native reader.
 
 ## Required verification
 
-- Unit tests for C1–C72 with simulated phones and a stand-in for Drive, plus random runs.
+- Unit tests for C1–C80 with simulated phones and a stand-in for Drive, plus random runs.
 - Migration tests from every earlier database version, with sums compared.
 - Traffic measured on a real Google account for C1 and C2.
 - State matrix with every in-between state; Roborazzi for every designed state in light, dark and at 200% font size; touch targets.
@@ -207,7 +218,8 @@ Thai and Burmese keep the same calm tone and need a native reader.
 
 | Assumption | Source |
 |------------|--------|
-| Account key by default; Clear Data on this phone only; one person with several phones; no friend photos | Approved by the requester |
+| Account key by default; Clear Data on this phone only; one person with several phones | Approved by the requester |
+| Friend photos and the home currency sync; every change is sent by itself while automatic sync is on | Requested by the requester; replaces the earlier choice to keep photos on the phone |
 | Equal names mean the same person | `friend.name_key` is unique today |
 | 180 days, 300 rows, 30 days, 5 tries, 60 characters, optional hint | Agent's proposals, approved by the requester |
 

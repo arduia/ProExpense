@@ -15,8 +15,10 @@ import com.arduia.expense.feature.sync.RemoteFile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 
 internal class FakeAccess(
     override val available: Boolean = true,
@@ -196,6 +198,8 @@ internal class FakePhone(
     }
 
     override suspend fun getHomeCurrency(): Result<CurrencyCode?> = Result.Success(currency)
+
+    override fun observeHomeCurrency(): Flow<CurrencyCode> = emptyFlow()
 
     override suspend fun setHomeCurrency(currency: CurrencyCode): Result<Unit> {
         this.currency = currency

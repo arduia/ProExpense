@@ -2,8 +2,12 @@ package com.arduia.expense.data
 
 import kotlinx.coroutines.flow.Flow
 
-/** The part of a phone's rows that is not dated; every other segment is a month, "2026-12". */
+/** The part of a phone's rows that is not dated; the others are months, "2026-12", and single photos. */
 const val BASE_SEGMENT = "base"
+
+private val month = Regex("\\d{4}-\\d{2}")
+
+fun isMonthSegment(segment: String): Boolean = month.matches(segment)
 
 /**
  * One file in Drive as this phone last saw it. Only the phone [owner] writes it (REQ-SYNC-3).
@@ -67,6 +71,9 @@ interface SyncRowRepository {
 
     /** Segments with a change of this phone, and own ones that are missing in Drive. */
     suspend fun segmentsToSend(): List<String>
+
+    /** Whether a sync now would send anything, also what no change on this phone tells: rows from before an update. */
+    suspend fun hasSomethingToSend(): Boolean
 
     suspend fun read(segment: String): SegmentRows
 }

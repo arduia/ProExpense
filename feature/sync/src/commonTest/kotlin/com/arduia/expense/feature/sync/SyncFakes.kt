@@ -242,6 +242,8 @@ internal class FakeRows(
     override suspend fun segmentsToSend() =
         (unsent + files().filter { it.owner == phone && it.sentThrough == 0L }.map { it.segment }).toList()
 
+    override suspend fun hasSomethingToSend() = segmentsToSend().isNotEmpty()
+
     override suspend fun read(segment: String) =
         segments[segment].orEmpty().let { SegmentRows(it.toList(), through = 1, changes = it.size) }
 

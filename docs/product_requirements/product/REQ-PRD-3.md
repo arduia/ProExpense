@@ -53,7 +53,7 @@ an edit action and the friend's info are added to them.
 | R11 | The picture shall show — through one shared avatar component, same size for the same role — in the list rows, detail header, Home card rows, person-field suggestions and split participant rows. While a photo loads, or if its file is missing, the initial shows: never a blank or broken image. |
 | R12 | In **Contact info** (R17), tapping the phone shall hand it to the phone's dialer and tapping the email to the mail app, without calling or sending; the app requests no phone or contacts permission. Long-press copies the value. |
 | R13 | Export and import shall carry friends (name, avatar id, phone, email, note) and the links of splits, loans and settlements, with each photo as a JPEG inside the ZIP. The format version increases; a backup from before this version imports with R9's move applied. |
-| R14 | Drive sync (REQ-SYNC-1) shall carry friends and their links, including phone, email, note and avatar choice; the **photo never leaves the phone** except in an export the user starts. On another device a friend with a photo shows the initial until a photo is chosen there. |
+| R14 | Drive sync (REQ-SYNC-1) shall carry friends and their links, including phone, email, note, avatar choice and, since REQ-SYNC-3 R43, the photo. A photo leaves the phone only encrypted, to the user's own Drive while records sync is on, or in an export the user starts. |
 | R15 | Friends' pictures, phone, email and note shall never appear in a notification, the widget, or while the app is locked (PRD-1 R10, R18, R24); the share summary contains the name only. Photo files are excluded from Android cloud backup and device transfer like the database, and deleted with the friend, with **Delete all data** and on uninstall. |
 | R16 | Every new control shall have a content description ("Photo of <name>", "Avatar <n> of 24", "Add friend", "Edit <name>", "Call <name>", "Email <name>"), a 48 dp target and work at 200% font; the picker grid and the form scroll. |
 | R17 | Friend detail shall not show phone, email or note. The header **Info** button (ⓘ) opens the **Contact info** sheet directly. |
@@ -83,7 +83,7 @@ an edit action and the friend's info are added to them.
 | C14 | Tap Ken's phone on detail | Dialer opens with the number; no call made, no permission asked | R12 |
 | C15 | Export ZIP, import on a fresh install | Friends, links, info and photos restored | R13 |
 | C16 | Import a backup from before this version | Friends created as in C1 | R9, R13 |
-| C17 | Drive sync to a second phone | Friends, info and avatars appear; photo friend shows initial | R14 |
+| C17 | Drive sync to a second phone | Friends, info, avatars and photos appear | R14 |
 | C20 | Open Aiko's detail (phone, email, note set) | Header: picture, name, Edit, Info; no Share, no Info card; first screen is balance and items | R4, R17, R20 |
 | C21 | Tap Info | Contact info sheet opens with picture, name and the set values | R17, R18 |
 | C22 | In Contact info tap the phone | Dialer opens with the number; no call, no permission | R12, R18 |
@@ -124,7 +124,7 @@ an edit action and the friend's info are added to them.
 | Contact info = phone, email, note (the fields people expect from a contact, nothing more) | requester ("similar as contact"); philosophy: simplicity |
 | Typing a new name and saving still creates the friend in one step | `docs/project_philosophy.md` belief 2 (speed at log time) |
 | No phone-contacts import; dialer/mail hand-off needs no permission | AGENTS.md product constraints; Android intents `ACTION_DIAL`, `ACTION_SENDTO` (confirmed at stage 3) |
-| Photos stay on the phone; info syncs like names already do | REQ-SYNC-1 already syncs names; photos are large and are other people's faces |
+| Photos stayed on the phone until REQ-SYNC-3 R43; info syncs like names already do | REQ-SYNC-1 already syncs names; photos are large and are other people's faces |
 | Name limit 30 characters | as built: loan person field counter |
 
 ## Open questions
@@ -134,4 +134,4 @@ an edit action and the friend's info are added to them.
 | Q1 Where does a friend with no splits or loans show | Under All, "No splits or loans yet" (REQ-PRD-4; was the Settled tab) |
 | Q2 Delete a friend who has records | Not allowed (R6); archive is post-MVP |
 | Q3 Avatar style | Simple illustrated faces and animals, 24 |
-| Q4 Photo in Drive sync | Never (R14) |
+| Q4 Photo in Drive sync | Never at first; since REQ-SYNC-3 R43 encrypted with the records (R14) |

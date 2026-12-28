@@ -3,6 +3,7 @@ package com.arduia.expense.storage.repository
 import com.arduia.expense.domain.ContentId
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.storage.db.Person
+import com.arduia.expense.storage.db.PersonQueries
 import com.arduia.expense.storage.db.ProExpenseDatabase
 import kotlin.random.Random
 
@@ -83,11 +84,14 @@ internal class People(
         from: List<String>,
         to: String,
     ) {
-        if (q.selectPhoto(to).executeAsOneOrNull() != null) return
-        val photo = from.firstNotNullOfOrNull { q.selectPhoto(it).executeAsOneOrNull() } ?: return
+        // Also when it was removed: it must not come back from the other one.
+        if (q.hadPhoto(to).executeAsOne()) return
+        val photo = from.firstNotNullOfOrNull { q.photoOf(it) } ?: return
         q.upsertPhoto(to, photo)
     }
 }
+
+internal fun PersonQueries.photoOf(id: String): ByteArray? = selectPhoto(id).executeAsOneOrNull()?.jpeg
 
 private fun <T : Any> List<Person>.firstFilled(
     best: Person,

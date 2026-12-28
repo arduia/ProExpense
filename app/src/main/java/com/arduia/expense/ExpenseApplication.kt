@@ -86,6 +86,14 @@ class ExpenseApplication :
         }
     }
 
+    /** The app came to the front; its process may have been there for days (REQ-SYNC-3 R44). */
+    fun onAppShown() {
+        appScope.launch {
+            val isReady = get<BackgroundStorage>().opener.state.value == StorageState.Ready
+            if (isReady) get<AutoSyncCoordinator>().onAppOpen()
+        }
+    }
+
     private suspend fun onStorageReady() =
         coroutineScope {
             launch { get<ProExpenseStorage>().seedDefaultCategories() }

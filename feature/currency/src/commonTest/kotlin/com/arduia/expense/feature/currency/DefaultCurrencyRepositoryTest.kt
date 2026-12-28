@@ -3,6 +3,8 @@ package com.arduia.expense.feature.currency
 import com.arduia.expense.data.CurrencySettingsRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,6 +15,8 @@ class DefaultCurrencyRepositoryTest {
         var current: CurrencyCode? = null,
     ) : CurrencySettingsRepository {
         override suspend fun getHomeCurrency(): Result<CurrencyCode?> = Result.Success(current)
+
+        override fun observeHomeCurrency(): Flow<CurrencyCode> = emptyFlow()
 
         override suspend fun setHomeCurrency(currency: CurrencyCode): Result<Unit> {
             current = currency
@@ -51,6 +55,8 @@ class DefaultCurrencyRepositoryTest {
                 DefaultCurrencyRepository(
                     object : CurrencySettingsRepository {
                         override suspend fun getHomeCurrency(): Result<CurrencyCode?> = Result.Error("boom")
+
+                        override fun observeHomeCurrency(): Flow<CurrencyCode> = emptyFlow()
 
                         override suspend fun setHomeCurrency(currency: CurrencyCode): Result<Unit> = Result.Success(Unit)
                     },

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
@@ -31,6 +32,7 @@ private class Phone(
         }
     private val database = ProExpenseDatabase(driver)
     private val rows = SqlDelightSyncRowRepository(driver, database, Dispatchers.Unconfined)
+    val people get() = database.personQueries
     val duplicates = SqlDelightDuplicateCheckRepository(database, Dispatchers.Unconfined)
     val engine =
         SyncEngine(
@@ -108,6 +110,35 @@ class SeveralPhonesTest {
                         .isEmpty(),
                 )
             }
+        }
+
+    // REQ-SYNC-3 R43, C76
+    @Test
+    fun aFriendsPhoto_isSentOnce_andNeverWithAnExpense() =
+        runTest {
+            val phone = Phone(drive)
+            val id = Random(1).id()
+            val face = Random(2).nextBytes(60 * 1024)
+            phone.run("INSERT INTO person(id, name, name_key, is_friend) VALUES ('$id', 'Aiko', 'aiko', 1)")
+            phone.people.upsertPhoto(id, face)
+            phone.sync()
+            // Drive refuses a property of more than 124 bytes, its one-letter name included.
+            assertTrue(drive.everything.all { (_, label, _) -> label.orEmpty().length <= 123 })
+
+            phone.expense("e1")
+            drive.traffic = 0
+            phone.sync()
+            assertTrue(drive.traffic < 20 * 1024, "one expense beside a photo: ${drive.traffic} bytes")
+
+            val yours = Phone(drive)
+            yours.sync()
+            assertContentEquals(
+                face,
+                yours.people
+                    .selectPhoto(id)
+                    .executeAsOne()
+                    .jpeg,
+            )
         }
 
     private fun Random.id() = buildString { repeat(32) { append("0123456789abcdef"[nextInt(16)]) } }

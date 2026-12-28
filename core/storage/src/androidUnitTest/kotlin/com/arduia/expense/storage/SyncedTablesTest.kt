@@ -21,7 +21,7 @@ class SyncedTablesTest {
 
     @Test
     fun everySyncedTableHasTheFiveSyncColumnsAndBothStamps() {
-        assertEquals(18, synced.size)
+        assertEquals(19, synced.size)
         synced.forEach { table ->
             val columns = driver.rows("SELECT name FROM pragma_table_info('$table')") { it.text(0) }
             assertTrue(columns.containsAll(listOf("id", "changed_at", "changed_by", "deleted_at", "sync_month", "extra")), table)
@@ -35,12 +35,13 @@ class SyncedTablesTest {
     fun whatDoesNotSyncIsNamedHere() {
         val tables = driver.rows("SELECT name FROM sqlite_master WHERE type = 'table'") { it.text(0) }
         assertEquals(
-            setOf("app_meta", "person_photo", "profile_picture", "recent_search", "sync_clock", "sync_file", "sync_unknown"),
+            setOf("app_meta", "profile_picture", "recent_search", "sync_clock", "sync_file", "sync_unknown"),
             tables.toSet() - synced.toSet(),
         )
         val settings = driver.rows("SELECT name FROM pragma_table_info('app_meta')") { it.text(0) }
         val shared =
             setOf(
+                "home_currency_code",
                 "monthly_budget_cents",
                 "default_category_id",
                 "week_starts_on",
@@ -52,7 +53,6 @@ class SyncedTablesTest {
         val ofThisPhone =
             setOf(
                 "id",
-                "home_currency_code",
                 "failed_attempt_count",
                 "lockout_until",
                 "security_answer_hash",

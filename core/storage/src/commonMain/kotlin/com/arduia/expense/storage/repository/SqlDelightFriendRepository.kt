@@ -2,6 +2,7 @@ package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOne
 import com.arduia.expense.data.FriendDeleteResult
 import com.arduia.expense.data.FriendDraft
 import com.arduia.expense.data.FriendRepository
@@ -124,8 +125,9 @@ class SqlDelightFriendRepository(
             catchingResult { q.selectFriend(id).executeAsOneOrNull()?.let { countRecords(it.name_key) } ?: 0 }
         }
 
-    override suspend fun photo(id: String): Result<ByteArray?> =
-        withContext(dispatcher) { catchingResult { q.selectPhoto(id).executeAsOneOrNull() } }
+    override suspend fun photo(id: String): Result<ByteArray?> = withContext(dispatcher) { catchingResult { q.photoOf(id) } }
+
+    override fun observePhotoVersion(): Flow<Long> = q.selectPhotoVersion().asFlow().mapToOne(dispatcher)
 
     override suspend fun linkAll(): Result<Int> =
         withContext(dispatcher) {

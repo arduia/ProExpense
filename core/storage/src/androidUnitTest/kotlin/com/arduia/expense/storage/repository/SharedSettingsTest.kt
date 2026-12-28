@@ -21,7 +21,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 
-/** REQ-SYNC-3 R41, C68 to C72: the settings that are the same on every phone. */
+/** REQ-SYNC-3 R41 and R42, C68 to C74: the settings that are the same on every phone. */
 class SharedSettingsTest {
     private val drive = RowDrive()
     private val a = Phone("a")
@@ -30,6 +30,7 @@ class SharedSettingsTest {
     private class Phone(
         id: String,
         currency: String = "USD",
+        isSetUp: Boolean = true,
     ) {
         val rows = RowPhone(id)
         val store = AppMetaLocalStore(rows.database, Unconfined)
@@ -38,6 +39,7 @@ class SharedSettingsTest {
 
         init {
             currency(currency)
+            runBlocking { store.update { it.copy(onboardingCompleted = isSetUp) } }
         }
 
         fun currency(code: String) = done(runBlocking { AppMetaCurrencySettingsRepository(store).setHomeCurrency(CurrencyCode(code)) })
@@ -107,7 +109,7 @@ class SharedSettingsTest {
                 drive.files.values
                     .flatMap { it.second }
                     .filter { it.startsWith("[\"setting\"") }
-            assertEquals(6, sent.size)
+            assertEquals(7, sent.size)
             assertEquals(emptyList(), sent.filter { "secret" in it || "answer" in it || "dark" in it || "Maya" in it })
         }
 
@@ -131,18 +133,71 @@ class SharedSettingsTest {
     // C70
     @Test
     fun `a budget is only used in its own currency`() {
-        val yen = Phone("yen", currency = "JPY")
         a.budget(50_000)
-        sync(a, yen)
-        assertNull(yen.settings().monthlyBudgetCents)
+        sync(a, b)
+        a.rows.put("setting", "home_currency", "value" to "JPY")
+        sync(a, b)
+        assertEquals("JPY" to null, b.settings().homeCurrencyCode to b.settings().monthlyBudgetCents)
 
-        yen.budget(3_000_000)
-        sync(a, yen)
-        assertEquals(50_000, a.settings().monthlyBudgetCents)
+        b.budget(3_000_000)
+        b.currency("USD")
+        b.budget(50_000)
+        sync(a, b)
+        assertEquals("USD" to 50_000L, a.settings().homeCurrencyCode to a.settings().monthlyBudgetCents)
+        assertEquals("3000000", a.rows.value("SELECT value FROM setting WHERE id = 'monthly_budget:JPY'"))
+    }
 
-        yen.budget(null)
-        yen.currency("USD")
-        assertEquals(50_000, yen.settings().monthlyBudgetCents)
+    // C73
+    @Test
+    fun `the home currency reaches the other phone with its budget`() =
+        runTest {
+            a.budget(50_000)
+            sync(a, b)
+            val seen = mutableListOf<String>()
+            val job = launch(Unconfined) { AppMetaCurrencySettingsRepository(b.store).observeHomeCurrency().collect { seen += it.code } }
+
+            a.currency("THB")
+            a.budget(900_000)
+            sync(a, b)
+            assertEquals("THB" to 900_000L, b.settings().homeCurrencyCode to b.settings().monthlyBudgetCents)
+
+            b.currency("JPY")
+            sync(a, b)
+            job.cancel()
+            assertEquals("JPY", a.settings().homeCurrencyCode)
+            assertEquals(listOf("USD", "THB", "JPY"), seen)
+            assertEquals(a.rows.content(), b.rows.content())
+        }
+
+    // C74: what was picked while setting up a second phone is no wish to change the first one.
+    @Test
+    fun `a phone that joins takes the home currency of the copy`() {
+        a.currency("THB")
+        sync(a)
+        val yours = Phone("z", currency = "EUR")
+        assertEquals("0", yours.rows.value("SELECT count(*) FROM setting"))
+
+        sync(yours, a)
+
+        assertEquals("THB" to "THB", a.settings().homeCurrencyCode to yours.settings().homeCurrencyCode)
+    }
+
+    // C74
+    @Test
+    fun `before the setup is finished no home currency is sent`() {
+        val new = Phone("new", isSetUp = false)
+        sync(new)
+        assertEquals("0", new.rows.value("SELECT count(*) FROM setting"))
+    }
+
+    // C74
+    @Test
+    fun `a home currency that is none changes nothing`() {
+        a.budget(50_000)
+        sync(a, b)
+        a.rows.put("setting", "home_currency", "value" to "dollars")
+        sync(a, b)
+        assertEquals("USD" to 50_000L, b.settings().homeCurrencyCode to b.settings().monthlyBudgetCents)
     }
 
     // C68: Home and More follow without being opened again.
@@ -191,11 +246,11 @@ class SharedSettingsTest {
             val driver = oldDatabase(version)
             driver.exec(
                 "INSERT INTO app_meta(id, monthly_budget_cents, home_currency_code, failed_attempt_count, biometric_enrolled, " +
-                    "month_starts_on, tax_basis_points, pin_hash) VALUES (1, 50000, 'USD', 0, 0, 25, 700, 'v2:hash')",
+                    "month_starts_on, tax_basis_points, pin_hash, onboarding_completed) VALUES (1, 50000, 'USD', 0, 0, 25, 700, 'v2:hash', 1)",
             )
             driver.update(version)
             assertEquals(
-                listOf("month_starts_on=25@1", "monthly_budget:USD=50000@1", "tax_percent=700@1"),
+                listOf("home_currency=USD@1", "month_starts_on=25@1", "monthly_budget:USD=50000@1", "tax_percent=700@1"),
                 driver.rows("SELECT id || '=' || value || '@' || changed_at FROM setting ORDER BY id") { it.text(0) },
                 "from version $version",
             )
