@@ -144,11 +144,11 @@ import com.arduia.expense.ui.shell.rememberRouteArrived
 import com.arduia.expense.ui.shell.rememberShellBackStack
 import com.arduia.expense.ui.shell.shellGate
 import com.arduia.expense.ui.splash.SplashScreen
-import com.arduia.expense.ui.splash.rememberSplashOver
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.tabTransition
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.atStartOfDayIn
@@ -158,15 +158,13 @@ import java.util.Calendar
 import java.util.Locale
 import com.arduia.expense.feature.sharedcost.R as SharedCostR
 
+private const val SPLASH_DURATION_MILLIS = 1800L
 private const val SPLIT_STATE = "split"
 
 @Composable
 fun ExpenseApp(
     features: FeatureUiRegistry = FeatureUiRegistry(),
     modifier: Modifier = Modifier,
-    // The start screen is on already while the database opens; the caller hands it over so it does not start again.
-    splash: @Composable () -> Unit = { SplashScreen() },
-    isSplashOver: Boolean = rememberSplashOver(),
     getOnboardingStatus: GetOnboardingStatusUseCase = koinInject(),
     completeOnboarding: CompleteOnboardingUseCase = koinInject(),
     financeRecordRepository: FinanceRecordRepository = koinInject(),
@@ -188,6 +186,7 @@ fun ExpenseApp(
     pendingDestination: NotificationDestination? = null,
     onDestinationHandled: () -> Unit = {},
 ) {
+    var showSplash by rememberSaveable { mutableStateOf(true) }
     var onboardingComplete by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var pinConfigured by remember { mutableStateOf<Boolean?>(null) }
     // Deliberately `remember`, not `rememberSaveable` — on API < 29, onSaveInstanceState can run
@@ -757,6 +756,11 @@ fun ExpenseApp(
         onDestinationHandled()
     }
 
+    LaunchedEffect(Unit) {
+        delay(SPLASH_DURATION_MILLIS)
+        showSplash = false
+    }
+
     LaunchedEffect(onboardingComplete) {
         if (onboardingComplete == true) {
             when (val result = pinAuthRepository.isPinConfigured()) {
@@ -784,7 +788,7 @@ fun ExpenseApp(
 
     val gate =
         shellGate(
-            showSplash = !isSplashOver,
+            showSplash = showSplash,
             onboardingComplete = onboardingComplete,
             hasPendingDraft = pendingDraftState != null,
             pinConfigured = pinConfigured,
@@ -805,7 +809,7 @@ fun ExpenseApp(
 
     ShellBox(shownCalendarStart, modifier) {
         when (gate) {
-            ShellGate.Splash -> splash()
+            ShellGate.Splash -> SplashScreen()
             ShellGate.Onboarding -> {
                 val draft by profileEditor.state.collectAsState()
                 val found by googleProfile.found.collectAsState()

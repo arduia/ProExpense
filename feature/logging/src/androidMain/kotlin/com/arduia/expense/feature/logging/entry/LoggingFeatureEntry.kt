@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import com.arduia.expense.domain.ExchangeRate
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.MakerSignature
@@ -29,6 +30,7 @@ import com.arduia.expense.feature.logging.SaveExpenseInput
 import com.arduia.expense.feature.logging.SaveExpenseOutcome
 import com.arduia.expense.feature.logging.TagOption
 import com.arduia.expense.feature.logging.TagOptionKind
+import com.arduia.expense.feature.logging.ui.ExpenseDraftPrefs
 import com.arduia.expense.feature.logging.ui.QuickLogFlow
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.shared.Identifiers
@@ -126,6 +128,8 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
             }
         val linkedEvent = initialLinkedEventId?.let { id -> tagEvents.firstOrNull { it.id == id } }
         var failedSaves by remember { mutableIntStateOf(0) }
+        var isSaving by remember { mutableStateOf(false) }
+        val context = LocalContext.current
         val newRecordId = remember { MakerSignature.typed(Identifiers.newId()).value }
 
         // A pre-tagged "Add tagged expense" (US-PLN-1) needs the tag catalog resolved before the
@@ -151,19 +155,27 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
             showDraftPrompt = initialDraftState != null,
             draftAmountLabel = initialDraftState?.let { homeCurrencySymbol + AmountInput.formatDisplay(it.rawAmount) },
             onSaved = { state ->
-                scope.launch {
-                    when (val outcome = viewModel.save(state.toSaveInput())) {
-                        is SaveExpenseOutcome.Saved -> onSaved(state.toHandoff())
-                        SaveExpenseOutcome.InvalidAmount -> {} // UI already has inline validation
-                        SaveExpenseOutcome.InvalidExchangeRate -> {} // UI blocks Save until the rate is valid
-                        SaveExpenseOutcome.InvalidTax -> {} // UI opens Details with the reason
-                        is SaveExpenseOutcome.Failed -> {
-                            failedSaves++
-                            onSaveFailed(outcome.message)
+                if (!isSaving) {
+                    isSaving = true
+                    scope.launch {
+                        when (val outcome = viewModel.save(state.toSaveInput())) {
+                            is SaveExpenseOutcome.Saved -> {
+                                ExpenseDraftPrefs.clear(context)
+                                onSaved(state.toHandoff())
+                            }
+                            SaveExpenseOutcome.InvalidAmount -> {} // UI already has inline validation
+                            SaveExpenseOutcome.InvalidExchangeRate -> {} // UI blocks Save until the rate is valid
+                            SaveExpenseOutcome.InvalidTax -> {} // UI opens Details with the reason
+                            is SaveExpenseOutcome.Failed -> {
+                                failedSaves++
+                                onSaveFailed(outcome.message)
+                            }
                         }
+                        isSaving = false
                     }
                 }
             },
+            isSaving = isSaving,
             tagEvents = tagEvents,
             tagLoans = tagLoans,
             defaultCategories = defaultCategories,

@@ -1,5 +1,6 @@
 package com.arduia.expense.storage
 
+import app.cash.sqldelight.db.SqlDriver
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.CalendarStartRepository
 import com.arduia.expense.data.CategoryRepository
@@ -137,11 +138,24 @@ class ProExpenseStorage internal constructor(
             keyManager: DatabaseKeyManager,
             keyValueStore: PlatformKeyValueStore,
             dispatcher: CoroutineDispatcher = Dispatchers.Default,
+        ): ProExpenseStorage =
+            create(
+                driver = driverFactory.createDriver(keyManager.getOrCreateDatabaseKey()),
+                keyValueStore = keyValueStore,
+                deleteOldCopies = driverFactory::deleteOldCopies,
+                dispatcher = dispatcher,
+            )
+
+        /** [dispatcher] runs everything that touches [driver]; [earlySettings] answers while that is not possible. */
+        fun create(
+            driver: SqlDriver,
+            keyValueStore: PlatformKeyValueStore,
+            deleteOldCopies: () -> Unit = {},
+            earlySettings: EarlySettings? = null,
+            dispatcher: CoroutineDispatcher = Dispatchers.Default,
         ): ProExpenseStorage {
-            val passphrase = keyManager.getOrCreateDatabaseKey()
-            val driver = driverFactory.createDriver(passphrase)
             val database = ProExpenseDatabase(driver)
-            val appMetaStore = AppMetaLocalStore(database.appMetaQueries, dispatcher)
+            val appMetaStore = AppMetaLocalStore(database.appMetaQueries, dispatcher, earlySettings)
             val financeRecordRepository =
                 SqlDelightFinanceRecordRepository(database, dispatcher)
             val categoryRepository = SqlDelightCategoryRepository(database, dispatcher)
@@ -200,7 +214,7 @@ class ProExpenseStorage internal constructor(
                         database,
                         dispatcher,
                         appMetaStore,
-                        deleteOldCopies = driverFactory::deleteOldCopies,
+                        deleteOldCopies = deleteOldCopies,
                     ),
                 profileRepository =
                     AppMetaProfileRepository(

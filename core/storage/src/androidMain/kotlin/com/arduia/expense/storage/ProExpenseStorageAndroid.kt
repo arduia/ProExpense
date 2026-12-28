@@ -1,22 +1,17 @@
 package com.arduia.expense.storage
 
 import android.content.Context
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 
-/** Android convenience overload: builds the driver/key-manager/key-value-store from [context]. */
-fun ProExpenseStorage.Companion.create(
+/** Builds the driver, key manager and key-value store from [context]; nothing is opened before the opener starts. */
+fun BackgroundStorage(
     context: Context,
     keyManager: DatabaseKeyManager = AndroidDatabaseKeyManager(context.applicationContext),
-    dispatcher: CoroutineDispatcher = Dispatchers.Default,
-    onUpdate: () -> Unit = {},
-): ProExpenseStorage {
+): BackgroundStorage {
     val appContext = context.applicationContext
     val onboardingPrefs = appContext.getSharedPreferences("onboarding_state", Context.MODE_PRIVATE)
-    return ProExpenseStorage.create(
-        driverFactory = DatabaseDriverFactory(appContext, onUpdate),
-        keyManager = keyManager,
+    val driverFactory = DatabaseDriverFactory(appContext)
+    return BackgroundStorage(
         keyValueStore = AndroidPlatformKeyValueStore(onboardingPrefs),
-        dispatcher = dispatcher,
-    )
+        deleteOldCopies = driverFactory::deleteOldCopies,
+    ) { onUpdate -> driverFactory.createDriver(keyManager.getOrCreateDatabaseKey(), onUpdate) }
 }

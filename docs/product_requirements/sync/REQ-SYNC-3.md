@@ -73,7 +73,7 @@ Sync shall send and fetch only the parts that changed, lock them before they lea
 | R32 | After an app update, fields and rows kept from newer versions shall appear without a new download. The update alone shall upload nothing. |
 | R33 | A value that an app version does not know shall be kept, shown in a neutral way and not overwritten by an edit of other fields. |
 | R34 | A new Drive format shall be used only for changes that older apps cannot handle. Phones that are not updated shall then stop syncing with "Update the app to sync" and keep working offline. |
-| R35 | The one-time database update shall run in the background from the first moment of the start screen. The start screen shall show that it is loading only when the update outlasts its normal time (1.8 seconds). A failed update shall be repeated without a message or a button, and a phone without room for the copy of the old database (R21) shall update without it. Nothing that reads records opens until the update is done, and the PIN lock follows it. |
+| R35 | The one-time database update shall run in the background and never hold up the start: the start screen takes its normal time and says nothing about the update, and the app opens behind the PIN lock as always. Until the update is done, the lists of Home and Journal shall show a thin loading bar and never an empty state, and a new expense that is saved shall wait, show that it is being saved, keep its draft and be stored afterwards. Wrong PINs shall count during the update, also when the app is closed in between. A failed update shall be repeated without a message or a button, and a phone without room for the copy of the old database (R21) shall update without it. |
 
 R11–R13 and C11–C14 are not used.
 
@@ -125,7 +125,7 @@ R11–R13 and C11–C14 are not used.
 | C46 | A future Drive format is found | Sync stops with the message; expenses can still be logged | R34 |
 | C47 | A database of any earlier version is updated directly to the newest | Same counts and sums | R21 |
 | C48 | The same repeating bill is logged on an old and a new app version | One entry | R16, R31 |
-| C49 | The database update fails, or the phone has no room for the copy of the old database | A failed update is undone and repeated by itself; the start screen only shows that it is loading. Without room for the copy the update goes on without it | R21, R35 |
+| C49 | The database update takes long or fails, or the phone has no room for the copy of the old database | The app opens and can be locked; Home and Journal go on loading. A failed update is undone and repeated by itself. Without room for the copy the update goes on without it | R21, R35 |
 | C50 | **Undo** after **Keep one** | The removed entry is back on every phone and the pair is asked again | R17 |
 | C51 | The later entry of a pair has a repeat or a plan item; **Keep one** | The repeat or plan item points to the entry that stays | R17 |
 
@@ -145,7 +145,6 @@ R11–R13 and C11–C14 are not used.
 | Keep both / Keep one | Both answers are fine |
 | Stays with Keep one | Shows before the tap which entry stays |
 | Later entry removed · Undo | It can be taken back |
-| Updating your notebook · This happens once. | Wait a moment; nothing is wrong |
 | The update didn’t finish · Your records are safe and unchanged. | Nothing is lost; what to do next |
 | Clear on this phone? … the copy in Drive stays | It is clear what goes and what stays |
 

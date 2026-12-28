@@ -66,6 +66,7 @@ fun AddExpenseAmountScreen(
     amountLocked: Boolean = false,
     tax: EntryTax = EntryTax.None,
     onTaxToggle: () -> Unit = {},
+    isSaving: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -160,6 +161,7 @@ fun AddExpenseAmountScreen(
                     onKey = onKey,
                     onBackspace = onBackspace,
                     onSave = onSave,
+                    isSaving = isSaving,
                     onNext = onNext,
                     saveLabel = stringResource(R.string.save),
                     nextLabel = stringResource(R.string.next_with_chevron),
@@ -196,6 +198,28 @@ private fun AddExpenseAmountTypedPreview() {
             onBackspace = {},
             onCategorySelected = {},
             onSave = {},
+            onNext = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Add expense — amount typed, saving",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun AddExpenseAmountTypedSavingPreview() {
+    ProExpenseTheme {
+        AddExpenseAmountScreen(
+            state = previewExpenseAmountTyped,
+            onClose = {},
+            onKey = {},
+            onBackspace = {},
+            onCategorySelected = {},
+            onSave = {},
+            isSaving = true,
             onNext = {},
         )
     }

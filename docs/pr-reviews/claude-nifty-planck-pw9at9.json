@@ -20,14 +20,14 @@
   "risks": [
    "The database update runs on every install. It compares counts and sums, and goes back to the old database if anything differs.",
    "Not tried yet with a real Google account or on a phone.",
-   "New texts (Thai and Burmese; the start screen also in German, Russian and Chinese) need a native reader."
+   "New texts in Thai and Burmese need a native reader."
   ],
   "checked": "The whole test suite, a comparison of every new screen with its approved design in light and dark, random runs with up to eight phones, and updates from every earlier database version. Google Drive was replaced by a stand-in."
  },
  "security": {
   "pin-lock": {
    "status": "ok",
-   "note": "The start waits for the database and then opens the PIN lock. If the app lock is on, its PIN is asked before the Drive PIN can be changed. A failed Reset app stays locked."
+   "note": "The PIN lock works while the database is updated, and wrong PINs count then too. If the app lock is on, its PIN is asked before the Drive PIN can be changed. A failed Reset app stays locked."
   },
   "data-export": {
    "status": "ok",
@@ -404,16 +404,22 @@
    },
    {
     "id": "REQ-SYNC-3 / C49",
-    "scenario": "The database update fails, or the phone is full",
+    "scenario": "The database update takes long or fails, or the phone is full",
     "requirement": "REQ-SYNC-3 R20–R21, R35",
-    "verifies": "It is undone and repeated by itself; the start screen only shows loading. Without room the copy is left out.",
+    "verifies": "The app opens and can be locked; Home and Journal go on loading, and a saved expense waits. A failed update repeats itself.",
     "tests": [
      "StorageOpenerTest.aFailedUpdateIsRepeatedByItself_andStaysAnUpdateUntilItIsDone",
      "StorageOpenerTest.theTriesOfAnUpdateThatKeepsFailing_comeOnceAMinute",
      "DatabaseUpdateOnAndroidTest.anUpdateThatFailsLeavesTheOldDatabaseAsItWas",
+     "DatabaseUpdateOnAndroidTest.theSettingsOfAnOldDatabaseAreReadBeforeItsUpdate_andAreTheSameAfterIt",
      "DatabaseCopiesTest.aFullPhoneGetsNoCopy_andGoesOn",
-     "StartGateTest.aLongerUpdateIsShownAfterTheStartScreen_withoutAButton_andTheAppOpensAtOnceWhenItIsDone",
-     "StartGateTest.anUpdateWithinTheStartScreenSaysNothing_andTheAppOpensWhenItsTimeIsOver"
+     "BackgroundStorageTest.thePinIsKnownDuringTheUpdate_andTheRecordsWaitForItsEnd",
+     "BackgroundStorageTest.whatIsSavedDuringTheUpdateIsStoredAfterIt",
+     "BackgroundStorageTest.wrongPinsCountDuringTheUpdate_andAfterTheAppWasClosedInTheMiddleOfIt",
+     "BackgroundStorageTest.aPinThatCannotBeReadYetIsWaitedFor_neverTakenAsNone",
+     "StartDuringUpdateTest.homeAndJournalOpenAndLoad_thenShowTheRecords",
+     "StartDuringUpdateTest.aPinLocksTheAppDuringTheUpdate",
+     "StartDuringUpdateTest.anExpenseSavedDuringTheUpdateShowsThatItIsBeingSaved_andIsThereAfterwards"
     ],
     "status": "pass"
    },
@@ -624,32 +630,19 @@
    "critical": true,
    "review": "The start waits for the database; Reset app removes account, records and PIN."
   },
-  "app/src/main/java/com/arduia/expense/ui/MainActivity.kt": {},
-  "app/src/main/java/com/arduia/expense/ui/StartGate.kt": {
-   "critical": true,
-   "review": "Nothing opens before the database is ready; then the PIN lock follows."
-  },
+  "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
   "app/src/main/java/com/arduia/expense/ui/more/MoreComponents.kt": {},
   "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
   "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
-  "app/src/main/java/com/arduia/expense/ui/splash/SplashScreen.kt": {},
-  "app/src/main/res/values-*/strings.xml": {
-   "concerns": [
-    "The new start-screen texts in Thai, Burmese, German, Russian and Chinese were not read by a native speaker."
-   ],
-   "resolved": [
-    "The new start-screen texts were missing in German, Russian and Chinese; they are translated now."
-   ]
-  },
-  "app/src/main/res/values/strings.xml": {},
   "app/src/test/java/com/arduia/expense/storage/DatabaseUpdateOnAndroidTest.kt": {},
   "app/src/test/java/com/arduia/expense/testing/FakeCloudRecords.kt": {},
   "app/src/test/java/com/arduia/expense/testing/FakeDrivePin.kt": {},
   "app/src/test/java/com/arduia/expense/testing/FakeDuplicates.kt": {},
   "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
-  "app/src/test/java/com/arduia/expense/ui/StartGateTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/StartDuringUpdateTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/home/QuickLogPrefillTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/logging/AddExpenseScreenshotTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/logging/ExpenseDraftPrefsTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/more/ClearDataFlowInteractionTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/more/CloudCopyDialogScreenshotTest.kt": {},
@@ -662,7 +655,6 @@
   "app/src/test/java/com/arduia/expense/ui/pin/PinScreenshotTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostNameEditingTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitFriendsTest.kt": {},
-  "app/src/test/java/com/arduia/expense/ui/splash/SplashScreenshotTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/sync/DrivePinFlowTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/sync/DrivePinScreenshotTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/sync/DuplicateFlowTest.kt": {},
@@ -674,7 +666,6 @@
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/DuplicateCheckRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/FinanceRecordRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/GoogleProfile.kt": {},
-  "core/data/src/commonMain/kotlin/com/arduia/expense/data/StorageStatus.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncDataRepository.kt": {},
   "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncRowRepository.kt": {},
   "core/data/src/commonTest/kotlin/com/arduia/expense/data/DeleteWithUndoTest.kt": {},
@@ -705,6 +696,10 @@
    "critical": true,
    "review": "Deleted: the key of the removed checksum."
   },
+  "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/BackgroundStorage.kt": {
+   "critical": true,
+   "review": "Reads and writes wait for the update without holding a thread, and none is lost."
+  },
   "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/DatabaseCopies.kt": {
    "critical": true,
    "review": "Copy of the old database before the update; left out when the phone has no room.",
@@ -723,14 +718,20 @@
    ]
   },
   "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/ProExpenseStorageAndroid.kt": {},
+  "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/SettingsDuringUpdate.kt": {
+   "critical": true,
+   "review": "The app lock works from a copy of the settings while the database is updated; wrong PINs still count after the app is closed."
+  },
   "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/StorageOpener.kt": {
    "critical": true,
-   "review": "A failed update repeats itself after 1 to 60 seconds; background work waits for the same opening.",
+   "review": "A failed update repeats itself after 1 to 60 seconds.",
    "concerns": [
-    "If an update can never succeed, for example because a phone stays completely full, the start screen keeps loading. The records cannot be shown without the update."
+    "If an update can never succeed, for example because a phone stays completely full, Home and Journal keep loading and new entries wait.",
+    "Only a new expense shows that it is being saved and keeps a draft. Loans, splits and plans saved during the update wait too, but show nothing and are lost if the form is closed first."
    ]
   },
   "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/di/StorageModule.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/BackgroundStorageTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/DatabaseCopiesTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/StorageOpenerTest.kt": {},
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/SyncedTablesTest.kt": {},
@@ -763,6 +764,7 @@
   "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/TestDatabase.kt": {},
   "core/storage/src/androidUnitTest/resources/schema-6.sql": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/DatabaseDriverFactory.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/EarlySettings.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/IntegrityKeyManager.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
@@ -778,6 +780,7 @@
     "Runs once on every existing install and cannot be undone inside the app; the old database is kept for 30 days."
    ]
   },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaLocalStore.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/CategoryCsv.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/CsvCodec.kt": {},
   "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/DriveRow.kt": {},
@@ -824,6 +827,7 @@
    "critical": true,
    "review": "Generated together with the table files; the test compares an updated with a new database."
   },
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/AppMeta.sq": {},
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Category.sq": {},
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Debt.sq": {},
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecord.sq": {},
@@ -846,10 +850,11 @@
   "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapperTest.kt": {},
   "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/LoanMapperTest.kt": {},
   "core/storage/src/iosMain/kotlin/com/arduia/expense/storage/DatabaseDriverFactory.ios.kt": {},
-  "design-system-spec/screens/01-splash.md": {},
   "design-system-spec/screens/02P-profile-setup.md": {},
+  "design-system-spec/screens/05-journal.md": {},
   "design-system-spec/screens/13-more.md": {},
   "design-system-spec/screens/15-pin-entry.md": {},
+  "design-system-spec/screens/27-home-for-each-person.md": {},
   "design-system-spec/screens/34-drive-pin.md": {},
   "design-system-spec/screens/35-same-expense.md": {},
   "design-system-spec/screens/README.md": {},
@@ -894,6 +899,11 @@
   },
   "feature/auth/src/commonTest/kotlin/com/arduia/expense/feature/auth/AuthUseCasesTest.kt": {},
   "feature/categories/src/commonTest/kotlin/com/arduia/expense/feature/categories/CategoryUseCasesTest.kt": {},
+  "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalListScreen.kt": {},
+  "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalRows.kt": {},
+  "feature/history/src/androidMain/res/values-my/strings.xml": {},
+  "feature/history/src/androidMain/res/values-th/strings.xml": {},
+  "feature/history/src/androidMain/res/values/strings.xml": {},
   "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/DefaultHistoryRepositoryTest.kt": {},
   "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalUseCasesTest.kt": {},
   "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/ClearDataFlow.kt": {
@@ -908,8 +918,11 @@
   "feature/importexport/src/commonTest/kotlin/com/arduia/expense/feature/importexport/ImportExportUseCasesTest.kt": {},
   "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/LoanUseCasesTest.kt": {},
   "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {},
+  "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseAmountScreen.kt": {},
+  "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseDetailsScreen.kt": {},
   "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/ExpenseDraftPrefs.kt": {},
   "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/ExpenseEntryStateSaver.kt": {},
+  "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/QuickLogFlow.kt": {},
   "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/preview/ExpenseEntryPreviewData.kt": {},
   "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/DefaultLoggingRepository.kt": {},
   "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/LoggingRepository.kt": {},
@@ -1032,10 +1045,12 @@
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/LabeledField.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MarkCard.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/NumericKeypad.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/PinScreen.kt": {
    "critical": true,
    "review": "The keypad page is shared by the app lock and the Drive PIN."
   },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProLoadingBar.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SwitchItems.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Color.kt": {},
   "shared/src/androidMain/res/drawable/ic_copy.xml": {},
@@ -1047,6 +1062,34 @@
   "design-system-spec/screenshots/screens/*.png": {}
  },
  "screens": {
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.loading.png": {
+   "screen": "Home",
+   "description": "A thin loading bar at the top of the list while records load."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.loading_dark.png": {
+   "screen": "Home",
+   "description": "A thin loading bar at the top of the list while records load."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_loading.png": {
+   "screen": "Journal",
+   "description": "The same thin loading bar above the place of the first entries."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_loading_dark.png": {
+   "screen": "Journal",
+   "description": "The same thin loading bar above the place of the first entries."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_amount_saving.png": {
+   "screen": "New expense",
+   "description": "Save shows a spinner while the entry waits to be stored."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_amount_saving_dark.png": {
+   "screen": "New expense",
+   "description": "Save shows a spinner while the entry waits to be stored."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_saving.png": {
+   "screen": "New expense",
+   "description": "Save shows a spinner while the entry waits to be stored."
+  },
   "app/src/test/screenshots/com.arduia.expense.ui.more.CloudCopyDialogScreenshotTest.clear.png": {
    "screen": "Clear Data and Reset app",
    "description": "The questions say that the copy in Drive stays."
@@ -1182,26 +1225,6 @@
   "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_thai.png": {
    "screen": "Profile Setup",
    "description": "The Google sheet names what is kept and that Google could still open it."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating.png": {
-   "screen": "Splash",
-   "description": "One-time database update that outlasts the splash: a spinner with text. The line at the bottom is hidden."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating_compact.png": {
-   "screen": "Splash",
-   "description": "One-time database update that outlasts the splash: a spinner with text. The line at the bottom is hidden."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating_dark.png": {
-   "screen": "Splash",
-   "description": "One-time database update that outlasts the splash: a spinner with text. The line at the bottom is hidden."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating_font200.png": {
-   "screen": "Splash",
-   "description": "One-time database update that outlasts the splash: a spinner with text. The line at the bottom is hidden."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.splash.SplashScreenshotTest.updating_landscape.png": {
-   "screen": "Splash",
-   "description": "One-time database update that outlasts the splash: a spinner with text. The line at the bottom is hidden."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.DrivePinScreenshotTest.checking.png": {
    "screen": "Drive PIN",

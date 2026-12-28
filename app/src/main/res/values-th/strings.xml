@@ -273,6 +273,4 @@
     <string name="more_tax_kept">ภาษีในรายจ่ายที่บันทึกไว้แล้วยังอยู่ ไม่ว่าจะเปลี่ยนอะไรที่นี่</string>
     <string name="more_tax_usual_body">จะเสนอให้ในหมวดหมู่ที่มีภาษี แต่ละรายจ่ายใช้อัตราอื่นได้</string>
     <string name="more_tax_not_saved">บันทึกการตั้งค่าภาษีไม่สำเร็จ ลองอีกครั้ง</string>
-    <string name="splash_updating">กำลังอัปเดตสมุดบันทึกของคุณ</string>
-    <string name="splash_updating_hint">ทำเพียงครั้งเดียว ข้อมูลของคุณยังอยู่ในโทรศัพท์เครื่องนี้</string>
 </resources>

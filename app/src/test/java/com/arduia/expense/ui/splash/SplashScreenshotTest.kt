@@ -81,36 +81,4 @@ class SplashScreenshotTest {
         capture(fontScale = 2f) {
             SplashScreen()
         }
-
-    @Test
-    fun updating() =
-        capture {
-            SplashScreen(isUpdating = true)
-        }
-
-    @Test
-    fun updating_dark() =
-        capture(darkTheme = true) {
-            SplashScreen(isUpdating = true)
-        }
-
-    @Test
-    @Config(qualifiers = "w844dp-h390dp")
-    fun updating_landscape() =
-        capture {
-            SplashScreen(isUpdating = true)
-        }
-
-    @Test
-    fun updating_font200() =
-        capture(fontScale = 2f) {
-            SplashScreen(isUpdating = true)
-        }
-
-    @Test
-    @Config(qualifiers = "w360dp-h640dp")
-    fun updating_compact() =
-        capture {
-            SplashScreen(isUpdating = true)
-        }
 }

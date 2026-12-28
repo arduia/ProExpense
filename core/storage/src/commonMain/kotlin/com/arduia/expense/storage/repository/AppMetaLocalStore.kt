@@ -2,6 +2,7 @@ package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToOneOrNull
+import com.arduia.expense.storage.EarlySettings
 import com.arduia.expense.storage.db.AppMetaQueries
 import com.arduia.expense.storage.db.App_meta
 import kotlinx.coroutines.CoroutineDispatcher
@@ -84,11 +85,12 @@ data class AppMetaSnapshot(
 class AppMetaLocalStore(
     private val queries: AppMetaQueries,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val early: EarlySettings? = null,
 ) : AppMetaStore {
     private val mutex = Mutex()
 
     override suspend fun read(): AppMetaSnapshot =
-        withContext(dispatcher) {
+        early?.read() ?: withContext(dispatcher) {
             mutex.withLock { currentSnapshot() }
         }
 
@@ -101,7 +103,7 @@ class AppMetaLocalStore(
 
     /** Atomically read-modify-write the row; returns the persisted snapshot. */
     override suspend fun update(transform: (AppMetaSnapshot) -> AppMetaSnapshot): AppMetaSnapshot =
-        withContext(dispatcher) {
+        early?.update(transform) ?: withContext(dispatcher) {
             mutex.withLock {
                 val updated = transform(currentSnapshot())
                 persist(updated)

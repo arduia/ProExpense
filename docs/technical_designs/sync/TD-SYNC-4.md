@@ -126,7 +126,7 @@ A new change is later than everything made or received here (`last`, `seen`), so
 4. Turn the deletion tables into rows with a deletion mark.
 5. Compare counts and sums per table and currency. On any difference, roll back and keep the old database.
 
-`ProExpenseStorage` reports the update as `StorageState`: `Opening`, `Updating` or `Ready`. `StorageOpener` repeats a failed update by itself, after 1, 2, 4 … and at most 60 seconds. The start screen waits for `Ready`; `ExpenseApplication` starts seeding, repairs and sync only then.
+`ProExpenseStorage` exists at once; only its database is late. `StorageOpener` opens and updates the database in the background and repeats a failed update by itself, after 1, 2, 4 … and at most 60 seconds. Until then `HeldDispatcher` keeps every read and write without holding a thread, and `LateDriver` keeps the listeners, so screens go on loading and get their data when the database is ready. `SettingsDuringUpdate` answers for the settings row (PIN, theme, currency, first launch) with a copy read before the update; the count of wrong PINs is kept in the app's preferences meanwhile and moved into the database at the end. If that copy cannot be read, the start screen stays until the PIN is known; the app never takes "unknown" for "no PIN". `ExpenseApplication` starts seeding, repairs and sync only when the database is ready.
 
 Migrated rows have an empty `changed_by`. At the first sync a phone adopts the owner found in Drive, or claims the row when Drive does not have it.
 
@@ -238,7 +238,7 @@ classDiagram
 
 Three new types stand outside the engine:
 
-- `StorageState` (`core:data`): what the start screen shows.
+- `EarlySettings` (`core:storage`): the settings while the database is still being updated.
 - `MakerSignature` (`core:domain`): `typed(form)`, `bill(rule, due)` and `planItem(item)` return the ID of a new expense.
 - `DuplicateCheckRepository` (`core:data`): `observePairs()` lists the pairs to check, `keepBoth(pair)` and `keepOne(pair)` store the answer, and `undo(removed)` takes back a `keepOne`.
 
@@ -283,7 +283,8 @@ Each step can be repeated. An old phone that had already started may upload read
 | Google Drive | Restoring | First run on this phone; at least one month missing |
 | Google Drive | Updating | Old files found, not yet deleted |
 | Google Drive, More, first launch | Drive PIN needed | The key file has a PIN lock and the data key is not on this phone |
-| Start | Updating | The update is not done after the 1.8 seconds of the start screen |
+| Home, Journal | Loading | The records have not been read, also because the update is not done; the bar shows after 0.3 seconds |
+| New expense | Saving | Save was tapped and the entry is not stored after 0.3 seconds |
 | Google Drive | Damaged part | The last run skipped at least one file |
 | Google Drive | To check | At least one unanswered pair |
 | Drive PIN, adding | Choose · again · differs · hint · hint refused · turning on · offline | Steps in this order; differs when both entries are not equal; refused when the hint contains the PIN; turning on while the key file is sent; offline when it could not be sent |
@@ -301,8 +302,8 @@ Each step can be repeated. An old phone that had already started may upload read
 | Pair | Keep one, then Undo | Message with Undo over the next pair | The first pair again | Both entries gone |
 | Turning on | Key file stored | Turning on | Google Drive, "Drive PIN is on" | PIN off, Drive PIN needed on this phone |
 | Turning on | No connection | Turning on | Offline, entry kept | Drive PIN on |
-| Start | Update ends | Updating | PIN lock or Home | Home or first launch before the data is there |
-| Start, updating | A try fails | Updating | Updating, then PIN lock or Home | A message, a button, Home without records |
+| Start | Its 1.8 seconds end during the update | Start | PIN lock, Home or first launch | Home while a PIN is set, a message about the update |
+| Home, Journal | Update ends, also after failed tries | Loading | The records | An empty state, a message |
 | Sync on | Clear confirmed | Dialog closing | Records off | Syncing |
 
 **How the model rules them out:** `loading` is its own value and never an empty list; "Drive PIN needed" comes from the key file, not from a missing key alone; a change of PIN state is shown only after Drive has stored the key file; `shellGate` stays on `Splash` until `StorageState.Ready`.
@@ -393,7 +394,7 @@ Production files that name each contract, found by search:
 | # | Step | Verified by |
 |---|------|-------------|
 | 1 | Reset app and Clear Data turn sync off (R18, R19) | C22–C24 |
-| 2 | Schema 7, triggers, migration, repositories, start screen (R3–R7, R21, R22, R35) | C3–C8, C27–C29, C47, C49, all existing tests |
+| 2 | Schema 7, triggers, migration, repositories, start during the update (R3–R7, R21, R22, R35) | C3–C8, C27–C29, C47, C49, all existing tests |
 | 3 | Maker signature (R16) | C17, C18 |
 | 4 | Segment format, encryption with the account key, new engine, change-over (R1, R2, R8–R10, R14, R15, R20) | C1, C2, C9, C10, C15, C16, C25, C26 |
 | 5 | Drive PIN and hint, several devices (R23–R30) | C30–C42 |
@@ -431,7 +432,7 @@ All steps are built on one branch and reach users in **one release**, so no step
 - **Large change at once** — seven steps, each with its own tests and commits.
 - **The app data folder is deleted by the user in Drive** — phones write their files again at the next sync.
 
-- **A phone without free space** — the update goes on without the copy of the old database. If even the update has no room, it is undone and repeated; the start screen keeps loading until there is space.
+- **A phone without free space** — the update goes on without the copy of the old database. If even the update has no room, it is undone and repeated; the app is open, but Home and Journal keep loading until there is space.
 
 ## Security considerations
 
@@ -463,12 +464,12 @@ All steps are built on one branch and reach users in **one release**, so no step
 | R17 | Pairs from an indexed query, answers as synced rows | `DuplicateCheckRepository` |
 | R18, R19 | One "turn sync off first" step before clearing | `app` wiring of Clear Data and `PinLockFlow` |
 | R20 | Repeatable change-over | `LegacyDriveImport` |
-| R21, R22, R35 | One transaction, compared sums, copy, `StorageState` | `core:storage`, `SplashScreen` |
+| R21, R22, R35 | One transaction, compared sums, copy, `BackgroundStorage`, `SettingsDuringUpdate`, `ProLoadingBar` | `core:storage`, `HomeScreen`, `JournalListScreen`, `QuickLogFlow` |
 | R23–R29 | Key file with replaceable lock, own try counter | `SyncKeyStore`, `GoogleDriveFlow` |
 
 ## Module impact
 
-`core:domain` (maker signature, person ID) → `core:data` (contracts, `StorageState`) → `core:storage` (schema, migration, repositories) → `feature:sync` (engine, format, encryption, screens) → `feature:logging`, `feature:plan`, `feature:importexport`, `feature:auth`, `feature:onboarding` (small changes) → `app` (wiring, start screen, dialogs). No feature depends on another; slots filled by `app` connect them. Shared code compiles for `iosArm64` and `iosSimulatorArm64`; iOS encryption stays a stub.
+`core:domain` (maker signature, person ID) → `core:data` (contracts) → `core:storage` (schema, migration, repositories) → `feature:sync` (engine, format, encryption, screens) → `feature:logging`, `feature:plan`, `feature:importexport`, `feature:auth`, `feature:onboarding` (small changes) → `app` (wiring, dialogs). No feature depends on another; slots filled by `app` connect them. Shared code compiles for `iosArm64` and `iosSimulatorArm64`; iOS encryption stays a stub.
 
 ## Engineering report
 
@@ -484,7 +485,7 @@ All steps are built on one branch and reach users in **one release**, so no step
 
 | Assumption | Source |
 |---|---|
-| The start screen waits for the update instead of opening the app without data | `shellGate` already waits on `Splash` while settings load |
+| The app opens during the update and its lists load, instead of the start screen waiting | Home and Journal already have a loading state; reads and writes are suspending |
 | Deleting the copy of the old database after 30 days is enough | Agent's proposal |
 | Everything ships in one release | Approved open question below |
 

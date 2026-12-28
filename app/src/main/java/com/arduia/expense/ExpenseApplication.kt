@@ -3,7 +3,6 @@ package com.arduia.expense
 import android.app.Application
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.PlanRepository
-import com.arduia.expense.data.StorageState
 import com.arduia.expense.di.appModule
 import com.arduia.expense.feature.auth.di.authModule
 import com.arduia.expense.feature.categories.di.categoriesModule
@@ -24,8 +23,9 @@ import com.arduia.expense.feature.sync.AutoSyncCoordinator
 import com.arduia.expense.feature.sync.StartsOnDemand
 import com.arduia.expense.feature.sync.di.syncModule
 import com.arduia.expense.feature.sync.di.syncPlatformModule
+import com.arduia.expense.storage.BackgroundStorage
 import com.arduia.expense.storage.ProExpenseStorage
-import com.arduia.expense.storage.StorageOpener
+import com.arduia.expense.storage.StorageState
 import com.arduia.expense.storage.di.storageModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -78,7 +78,7 @@ class ExpenseApplication :
                 appModule,
             )
         }
-        val opener = get<StorageOpener<ProExpenseStorage>>()
+        val opener = get<BackgroundStorage>().opener
         opener.start()
         appScope.launch {
             opener.state.first { it == StorageState.Ready }

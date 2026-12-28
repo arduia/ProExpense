@@ -48,6 +48,7 @@ fun NumericKeypad(
     // as two identical or one dead button reads as a bug, not a choice.
     showSaveAction: Boolean = true,
     showDecimalKey: Boolean = true,
+    isSaving: Boolean = false,
     // Give the keypad a weight in a bounded Column: keys then shrink (48–64dp) so Save/Next always fit.
     fitHeight: Boolean = false,
     // Off when the amount is fixed (an expense recorded for a plan item): digits dim and ignore taps.
@@ -92,6 +93,7 @@ fun NumericKeypad(
                     variant = ProButtonVariant.Secondary,
                     size = ProButtonSize.Lg,
                     enabled = actionsEnabled,
+                    loading = isSaving,
                 )
             }
             ProButton(

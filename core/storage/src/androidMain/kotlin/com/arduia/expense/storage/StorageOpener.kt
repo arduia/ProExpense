@@ -1,7 +1,5 @@
 package com.arduia.expense.storage
 
-import com.arduia.expense.data.StorageState
-import com.arduia.expense.data.StorageStatus
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -12,6 +10,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+enum class StorageState {
+    Opening,
+
+    /** The database is being moved to this app version; a try that failed is undone and repeated. */
+    Updating,
+    Ready,
+}
+
 /**
  * Opens the database away from the main thread. [create] is told by its argument when an update begins. A failed
  * update keeps the old database and is tried again by itself, without a word to the user (REQ-SYNC-3 R35). A
@@ -20,12 +26,14 @@ import kotlinx.coroutines.launch
 class StorageOpener<S : Any>(
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val create: (onUpdate: () -> Unit) -> S,
-) : StorageStatus {
+) {
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val current = MutableStateFlow(StorageState.Opening)
+
+    @Volatile
     private var storage: S? = null
 
-    override val state: StateFlow<StorageState> = current.asStateFlow()
+    val state: StateFlow<StorageState> = current.asStateFlow()
 
     fun start() {
         scope.launch {
@@ -48,9 +56,11 @@ class StorageOpener<S : Any>(
             false
         }
 
-    /** Waits for an opening that is under way, so background work and the screens share one database. */
+    /** Waits for an opening that is under way, so everybody shares one database. */
+    fun open(): S = storage ?: openOnce()
+
     @Synchronized
-    fun open(): S =
+    private fun openOnce(): S =
         storage ?: create { current.value = StorageState.Updating }.also {
             storage = it
             current.value = StorageState.Ready

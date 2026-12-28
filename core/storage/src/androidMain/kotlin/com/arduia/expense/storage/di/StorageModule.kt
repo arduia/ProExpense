@@ -1,20 +1,14 @@
 package com.arduia.expense.storage.di
 
-import com.arduia.expense.data.StorageStatus
-import com.arduia.expense.storage.ProExpenseStorage
-import com.arduia.expense.storage.StorageOpener
-import com.arduia.expense.storage.create
+import com.arduia.expense.storage.BackgroundStorage
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
-/**
- * Nothing is opened until somebody asks for a repository or calls [StorageOpener.start]; the shared
- * [storageBindings] expose `core:data` contracts.
- */
+/** The shared [storageBindings] expose `core:data` contracts; what they do waits until the opener is done. */
 val storageModule =
     module {
         includes(storageBindings)
-        single { StorageOpener { onUpdate -> ProExpenseStorage.create(androidContext(), onUpdate = onUpdate) } }
-        single<StorageStatus> { get<StorageOpener<ProExpenseStorage>>() }
-        single { get<StorageOpener<ProExpenseStorage>>().open() }
+        single { BackgroundStorage(androidContext()) }
+        single { get<BackgroundStorage>().opener }
+        single { get<BackgroundStorage>().storage }
     }

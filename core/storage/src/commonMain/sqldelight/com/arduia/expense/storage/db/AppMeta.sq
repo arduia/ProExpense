@@ -37,3 +37,6 @@ INSERT OR REPLACE INTO app_meta(
 
 selectMeta:
 SELECT * FROM app_meta WHERE id = 1;
+
+setLock:
+UPDATE app_meta SET failed_attempt_count = ?, lockout_until = ? WHERE id = 1;

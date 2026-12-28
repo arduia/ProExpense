@@ -410,6 +410,4 @@
     <string name="more_tax_kept">Налог в уже сохранённых расходах остаётся, что бы здесь ни менялось.</string>
     <string name="more_tax_usual_body">Предлагается в категориях с налогом. Для любого расхода можно указать другую ставку.</string>
     <string name="more_tax_not_saved">Не удалось сохранить настройку налога. Попробуйте ещё раз.</string>
-    <string name="splash_updating">Обновляем ваш блокнот</string>
-    <string name="splash_updating_hint">Это происходит один раз. Ваши записи остаются на этом телефоне.</string>
 </resources>

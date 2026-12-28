@@ -7,17 +7,15 @@
 
 ## States
 
-| State | Shows when | Requirement | Light | Dark | Implementation |
-|---|---|---|---|---|---|
-| Splash | the app starts | REQ-ONB-1 | ![Splash · light](../screenshots/screens/v2/Splash-light.png) | ![Splash · dark](../screenshots/screens/v2/Splash-dark.png) | `SplashScreenshotTest.splash` `SplashScreenshotTest.splashDark` |
-| Updating | the one-time database update is not done when the time of the splash is over (1.8 s) | REQ-SYNC-3 R35 | ![Updating · light](../screenshots/screens/splash-updating-light.png) | ![Updating · dark](../screenshots/screens/splash-updating-dark.png) | `SplashScreenshotTest.updating` `SplashScreenshotTest.updating_dark` |
+### Splash
+
+![Splash](../screenshots/screens/splash.png)
 
 ## Behavior & interactions
 
 - Displays ~1.5–2s, no user interaction.
 - Routes on dismiss: first launch → Onboarding; returning + PIN on → PIN Entry; returning + PIN off → Home.
 - If an unfinished Add-Expense draft exists, the restore prompt is shown before PIN Entry (see Add Expense → Draft restore).
-- **Database update (REQ-SYNC-3 R35):** runs in the background from the first moment and is shown only when it outlasts the splash. The spinner is the only sign of progress; the line at the bottom is hidden. A failed try is repeated without a message or a button. The app opens as soon as the update is done, with the PIN lock or Home; the splash does not start again.
 - No tagline, no auth prompt. Logo + wordmark only.
 
 ## Component composition · M3 mapping
@@ -169,7 +167,7 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Concern:** behaviour · state
 - **Requirement:** REQ-ONB-1 R1–R3
 - **What happens:**
-  - When a cold start finishes reading local state → route immediately; the splash stays for its 1.8 s and never waits longer, except for the one-time database update.
+  - When a cold start finishes reading local state → route immediately; the splash never waits on I/O longer than that (target ≤ 1 s, no minimum hold).
   - When the system theme is dark → the dark splash is used from the first frame (no light flash).
   - When reduce-motion is on → no animation; the accent line is static.
 - **Not shown in the design because:** Timing, theme and motion happen over time, not in a still image.

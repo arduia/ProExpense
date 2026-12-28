@@ -1,9 +1,8 @@
 package com.arduia.expense.storage
 
-import com.arduia.expense.data.StorageState
-import com.arduia.expense.data.StorageState.Opening
-import com.arduia.expense.data.StorageState.Ready
-import com.arduia.expense.data.StorageState.Updating
+import com.arduia.expense.storage.StorageState.Opening
+import com.arduia.expense.storage.StorageState.Ready
+import com.arduia.expense.storage.StorageState.Updating
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -20,7 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 
-// REQ-SYNC-3 R35, C49 — the start screen is told every step, and a failed update repeats itself.
+// REQ-SYNC-3 R35, C49 — a failed update repeats itself.
 @OptIn(ExperimentalCoroutinesApi::class)
 class StorageOpenerTest {
     private val storage = "database"
