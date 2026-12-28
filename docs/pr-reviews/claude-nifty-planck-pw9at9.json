@@ -844,6 +844,8 @@
   "design-system-spec/screens/02P-profile-setup.md": {},
   "design-system-spec/screens/13-more.md": {},
   "design-system-spec/screens/15-pin-entry.md": {},
+  "design-system-spec/screens/34-drive-pin.md": {},
+  "design-system-spec/screens/35-same-expense.md": {},
   "design-system-spec/screens/README.md": {},
   "docs/finance_tracker_product.md": {},
   "docs/module_structure.md": {},
@@ -854,10 +856,13 @@
   "docs/product_requirements/product/index.md": {},
   "docs/product_requirements/sync/REQ-SYNC-1.md": {},
   "docs/product_requirements/sync/REQ-SYNC-2.md": {},
+  "docs/product_requirements/sync/REQ-SYNC-3.md": {},
   "docs/product_requirements/sync/index.md": {},
   "docs/project_philosophy.md": {},
   "docs/technical_designs/product/TD-PRD-1.md": {},
   "docs/technical_designs/sync/TD-SYNC-3.md": {},
+  "docs/technical_designs/sync/TD-SYNC-4.md": {},
+  "docs/technical_designs/sync/images/TD-SYNC-4-schema.png": {},
   "docs/technical_designs/sync/index.md": {},
   "docs/user_stories/logging/US-LOG-8.md": {},
   "docs/user_stories/sync/US-SYNC-1.md": {},
@@ -1028,14 +1033,8 @@
   "shared/src/androidMain/res/values-th/strings.xml": {},
   "shared/src/androidMain/res/values/strings.xml": {},
   "shared/src/commonMain/kotlin/com/arduia/expense/shared/PlatformDigest.kt": {},
-  "design-system-spec/screens/34-drive-pin.md": {},
-  "design-system-spec/screens/35-same-expense.md": {},
-  "docs/product_requirements/sync/REQ-SYNC-3.md": {},
-  "docs/technical_designs/sync/TD-SYNC-4.md": {},
-  "docs/technical_designs/sync/images/TD-SYNC-4-schema.png": {},
   "app/src/test/screenshots/*.png": {},
-  "design-system-spec/screenshots/screens/*.png": {},
-  "docs/pr-reviews/claude-nifty-planck-pw9at9.json": {}
+  "design-system-spec/screenshots/screens/*.png": {}
  },
  "screens": {
   "app/src/test/screenshots/com.arduia.expense.ui.more.CloudCopyDialogScreenshotTest.clear.png": {
@@ -1554,6 +1553,14 @@
    "screen": "Google Drive",
    "description": "New Protected row and wording for the encrypted copy."
   },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinJustOn.png": {
+   "screen": "Google Drive",
+   "description": "Message after the Drive PIN was turned on."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinJustOn_dark.png": {
+   "screen": "Google Drive",
+   "description": "Message after the Drive PIN was turned on."
+  },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinNeeded.png": {
    "screen": "Google Drive",
    "description": "The records wait for the Drive PIN; the button opens it."
@@ -1682,6 +1689,14 @@
    "screen": "Google Drive",
    "description": "A card asks to check an expense that may be in twice."
   },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.twoThings.png": {
+   "screen": "Google Drive",
+   "description": "A damaged part and expenses to check are shown together."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.twoThings_dark.png": {
+   "screen": "Google Drive",
+   "description": "A damaged part and expenses to check are shown together."
+  },
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.unreadable.png": {
    "screen": "Google Drive",
    "description": "New Protected row and wording for the encrypted copy."
@@ -1705,22 +1720,6 @@
   "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.working_dark.png": {
    "screen": "Google Drive",
    "description": "New Protected row and wording for the encrypted copy."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinJustOn.png": {
-   "screen": "Google Drive",
-   "description": "Message after the Drive PIN was turned on."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.pinJustOn_dark.png": {
-   "screen": "Google Drive",
-   "description": "Message after the Drive PIN was turned on."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.twoThings.png": {
-   "screen": "Google Drive",
-   "description": "A damaged part and expenses to check are shown together."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.twoThings_dark.png": {
-   "screen": "Google Drive",
-   "description": "A damaged part and expenses to check are shown together."
   }
  }
 }
