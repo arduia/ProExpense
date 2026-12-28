@@ -75,7 +75,7 @@ Sync shall send and fetch only the parts that changed, lock them before they lea
 | R34 | A new Drive format shall be used only for changes that older apps cannot handle. Phones that are not updated shall then stop syncing with "Update the app to sync" and keep working offline. |
 | R35 | The one-time database update shall run in the background and never hold up the start: the start screen takes its normal time and says nothing about the update, and the app opens behind the PIN lock as always. Until the update is done, the lists of Home and Journal shall show a thin loading bar and never an empty state, and a new expense that is saved shall wait, show that it is being saved, keep its draft and be stored afterwards. Wrong PINs shall count during the update, also when the app is closed in between. A failed update shall be repeated without a message or a button, and a phone without room for the copy of the old database (R21) shall update without it. |
 | R36 | While the records in Drive wait for the Drive PIN on this phone, Home shall show a quiet reminder card under the greeting, above the main card, in the colours of the other Home cards with only its warning icon in amber: "Cloud drive requires PIN", a text button **Enter PIN** and a close button. **Enter PIN** opens the Drive PIN entry; back returns to Home. The close button hides the card only until the app is opened again, also when it was just in the background. The card shall appear only once it is known that the PIN is needed, shall stay when the phone is offline, and shall go as soon as the right PIN is entered, records sync is turned off, the account is removed or the PIN is no longer needed. It shows no amount, name or hint. |
-| R37 | Google Drive shall be the first item of More, in its own card, in every state it has today. While only the user can make the records sync, the row shall show a quiet reminder under its name, muted text with only the warning icon in amber: "Cloud drive requires PIN" with a text button **Enter PIN** that opens the Drive PIN entry and comes back to More, or "Cloud drive needs permission" when Google asks for permission again. A tap on the rest of the row opens Google Drive. Not being connected, being offline, syncing and a sync that repeats by itself shall show no reminder. While the reminder shows, the Data security card shall say "Not in sync yet" and not that a copy is kept in sync. |
+| R37 | More shall have one item for Google Drive: the row in Settings, directly below Monthly budget, in every state it has today. The "Drive Cloud" status card at the top of More goes. While only the user can make the records sync, the row shall show a quiet reminder under its name, muted text with only the warning icon in amber: "Cloud drive requires PIN" with a text button **Enter PIN** that opens the Drive PIN entry and comes back to More, or "Cloud drive needs permission" when Google asks for permission again. A tap on the rest of the row opens Google Drive. Not being connected, being offline, syncing and a sync that repeats by itself shall show no reminder. The Data security row stays and shows "Online" or "Offline"; while a reminder shows, the status card on its screen shall say "Not in sync yet" and not that a copy is kept in sync. |
 
 R11–R13 and C11–C14 are not used.
 
@@ -136,11 +136,12 @@ R11–R13 and C11–C14 are not used.
 | C55 | Card closed | Hidden, and back the next time the app is opened, from the background too; More and Google Drive go on showing that the PIN is needed | R36 |
 | C56 | Phone goes offline, or a sync fails for another reason, while the PIN is still needed | The card stays | R36 |
 | C57 | No Google account, records sync off, no Drive PIN, or not known yet | No card at any moment | R36 |
-| C58 | More opened with Google Drive in any state | The row is first, once, and no longer in the settings list; without Google services there is no row | R37 |
+| C58 | More opened with Google Drive in any state | One row for it, directly below Monthly budget, and no status card at the top; without Google services there is no row | R37 |
 | C59 | Records wait for the PIN; **Enter PIN** in More, then the right PIN or back | The PIN entry; afterwards More, without the reminder after the right PIN and with it after back | R37 |
 | C60 | Google asks for permission again | The row says so without a button; a tap opens Google Drive with **Allow access** | R37 |
 | C61 | Not connected, offline without a PIN waiting, syncing, or Drive refused | No reminder on the row | R37 |
 | C62 | The app is locked while the PIN entry is open | The lock covers it; after unlocking the PIN entry is there again, once, and back leads to where it was opened | R25, R36, R37 |
+| C63 | Online mode turned off, then More | The Data security row says "Offline" at once; the Google Drive row says it is paused | R37 |
 
 ## Wording
 
@@ -174,7 +175,7 @@ Thai and Burmese keep the same calm tone and need a native reader.
 
 ## Required verification
 
-- Unit tests for C1–C62 with simulated phones and a stand-in for Drive, plus random runs.
+- Unit tests for C1–C63 with simulated phones and a stand-in for Drive, plus random runs.
 - Migration tests from every earlier database version, with sums compared.
 - Traffic measured on a real Google account for C1 and C2.
 - State matrix with every in-between state; Roborazzi for every designed state in light, dark and at 200% font size; touch targets.

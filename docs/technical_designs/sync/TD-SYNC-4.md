@@ -320,7 +320,8 @@ R36 and R37. Not built yet.
 | PIN entry over Home and More | `WithDrivePin` around the tabs, below the PIN lock. It shows the page only when it opened it, so the host inside Google Drive never shows it twice. Who opened it is kept above the lock | `feature:sync`, `ExpenseApp` |
 | Closed card | A value in `HomeHost`, in memory only; cleared when the app goes to the background, not when the phone is turned | `app` |
 | Card | `ProAlertBanner` with a `Reminder` tone and an optional close button; the tones used today do not change | `shared` |
-| Row | `MoreSettingRowUi` gains an action; `MoreHubScreen` draws `sync` first in its own `MoreGroupCard` | `app` |
+| Row | `MoreSettingRowUi` gains an action; `sync` follows `budget` in the settings list | `app` |
+| One item for Drive | `MoreDataSecurityBanner` and the now unused shared `ProStatusBanner` go; the `dataSecurity` row shows Online or Offline, known at once from the stored switch | `app`, `shared` |
 
 | Screen | State | Condition |
 |---|---|---|
@@ -338,7 +339,7 @@ R36 and R37. Not built yet.
 | Card | Phone offline, or a sync starts or fails | Card | Card | No card |
 | Card | Close, then another tab and back | Closed | Closed | Card |
 | Closed | App left and opened again | PIN lock | Card | – |
-| Reminder in More | Right PIN | PIN page | More without the reminder | Reminder, "A copy of your data is kept in sync" before the sync ended well |
+| Reminder in More | Right PIN | PIN page | More without the reminder | Reminder; on the Data security screen "A copy of your data is kept in sync" before the sync ended well |
 | PIN page | App lock, then unlocked | PIN lock | PIN page | PIN page above the lock, two PIN pages |
 
 | Screen | Entered from | On-screen and system back → | Owner |
