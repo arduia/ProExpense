@@ -1,7 +1,7 @@
 # REQ-SYNC-3 — Segmented and protected Drive sync
 
-> **Service:** `feature:sync`, `core:storage` · **Screens:** 01 Splash, 13 More → Google Drive, Drive PIN (new), Same expense? (new), Clear Data, 02P first-launch profile, 15 PIN entry (reset), 27 Home (Drive PIN card), 13 More (Google Drive row) · **Priority:** 🔴 Must
-> **Status:** ✅ Implemented (approved by the requester); R36 ✅ Approved, R37 📝 Proposed, both not built yet · **Technical design:** [TD-SYNC-4](../../technical_designs/sync/TD-SYNC-4.md)
+> **Service:** `feature:sync`, `core:storage` · **Screens:** 01 Splash, 13 More → Google Drive, Drive PIN (new), Same expense? (new), Clear Data, 02P first-launch profile, 15 PIN entry (reset), 27 Home (Drive PIN card), 13 More (Cloud sync row and screen, Data security removed) · **Priority:** 🔴 Must
+> **Status:** ✅ Implemented (approved by the requester); R36 ✅ Approved, R37–R39 📝 Proposed, both not built yet · **Technical design:** [TD-SYNC-4](../../technical_designs/sync/TD-SYNC-4.md)
 
 ## Problem statement
 
@@ -75,7 +75,9 @@ Sync shall send and fetch only the parts that changed, lock them before they lea
 | R34 | A new Drive format shall be used only for changes that older apps cannot handle. Phones that are not updated shall then stop syncing with "Update the app to sync" and keep working offline. |
 | R35 | The one-time database update shall run in the background and never hold up the start: the start screen takes its normal time and says nothing about the update, and the app opens behind the PIN lock as always. Until the update is done, the lists of Home and Journal shall show a thin loading bar and never an empty state, and a new expense that is saved shall wait, show that it is being saved, keep its draft and be stored afterwards. Wrong PINs shall count during the update, also when the app is closed in between. A failed update shall be repeated without a message or a button, and a phone without room for the copy of the old database (R21) shall update without it. |
 | R36 | While the records in Drive wait for the Drive PIN on this phone, Home shall show a quiet reminder card under the greeting, above the main card, in the colours of the other Home cards with only its warning icon in amber: "Cloud drive requires PIN", a text button **Enter PIN** and a close button. **Enter PIN** opens the Drive PIN entry; back returns to Home. The close button hides the card only until the app is opened again, also when it was just in the background. The card shall appear only once it is known that the PIN is needed, shall stay when the phone is offline, and shall go as soon as the right PIN is entered, records sync is turned off, the account is removed or the PIN is no longer needed. It shows no amount, name or hint. |
-| R37 | More shall have one item for Google Drive: the row in Settings, directly below Monthly budget, in every state it has today. The "Drive Cloud" status card at the top of More goes. While only the user can make the records sync, the row shall show a quiet reminder under its name, muted text with only the warning icon in amber: "Cloud drive requires PIN" with a text button **Enter PIN** that opens the Drive PIN entry and comes back to More, or "Cloud drive needs permission" when Google asks for permission again. A tap on the rest of the row opens Google Drive. Not being connected, being offline, syncing and a sync that repeats by itself shall show no reminder. The Data security row stays and shows "Online" or "Offline"; while a reminder shows, the status card on its screen shall say "Not in sync yet" and not that a copy is kept in sync. |
+| R37 | More shall have one item for the cloud, **Cloud sync**, in Settings directly below Monthly budget, with the Google Drive sign in the gray of the other setting icons and the values the Google Drive row has today. The status card at the top of More and the Data security row go. While only the user can make the records sync, the row shall show a quiet reminder under its name, muted text with only the warning icon in amber: "Cloud drive requires PIN" with a text button **Enter PIN** that opens the Drive PIN entry and comes back to More, or "Cloud drive needs permission" when Google asks for permission again. A tap on the rest of the row opens Cloud sync. Not being connected, being offline, syncing and a sync that repeats by itself shall show no reminder. |
+| R38 | The Google Drive screen shall be called **Cloud sync** and include what Data security held: beside the account whether the cloud is **Online** or **Offline**, and below it the **Online mode** switch, which stops and allows every cloud feature as before. Signed out, the switch is shown below the choice of what to keep. The status is Offline while Online mode is off and while Drive cannot be reached. The Data security screen goes. Where Google's service, account or sign-in is meant, the name Google Drive stays. |
+| R39 | While the PIN is needed, Cloud sync shall offer **Enter Drive PIN** and say "Locked with your Drive PIN" until the PIN is entered, also after a later sync failed for another reason. While Online mode is off the button says that sync is paused. |
 
 R11–R13 and C11–C14 are not used.
 
@@ -136,12 +138,14 @@ R11–R13 and C11–C14 are not used.
 | C55 | Card closed | Hidden, and back the next time the app is opened, from the background too; More and Google Drive go on showing that the PIN is needed | R36 |
 | C56 | Phone goes offline, or a sync fails for another reason, while the PIN is still needed | The card stays | R36 |
 | C57 | No Google account, records sync off, no Drive PIN, or not known yet | No card at any moment | R36 |
-| C58 | More opened with Google Drive in any state | One row for it, directly below Monthly budget, and no status card at the top; without Google services there is no row | R37 |
+| C58 | More opened with the cloud in any state | One row, Cloud sync, directly below Monthly budget; no status card and no Data security row; without Google services there is no row | R37 |
 | C59 | Records wait for the PIN; **Enter PIN** in More, then the right PIN or back | The PIN entry; afterwards More, without the reminder after the right PIN and with it after back | R37 |
-| C60 | Google asks for permission again | The row says so without a button; a tap opens Google Drive with **Allow access** | R37 |
+| C60 | Google asks for permission again | The row says so without a button; a tap opens Cloud sync with **Allow access** | R37 |
 | C61 | Not connected, offline without a PIN waiting, syncing, or Drive refused | No reminder on the row | R37 |
 | C62 | The app is locked while the PIN entry is open | The lock covers it; after unlocking the PIN entry is there again, once, and back leads to where it was opened | R25, R36, R37 |
-| C63 | Online mode turned off, then More | The Data security row says "Offline" at once; the Google Drive row says it is paused | R37 |
+| C63 | Online mode turned off on Cloud sync, then on again | Offline and Paused at once, no sync starts, the account stays; then Online and one automatic sync | R38 |
+| C64 | Online mode was turned off in an earlier version; the app is updated | It is still off, and can be turned on in Cloud sync, signed in or not | R38 |
+| C65 | PIN needed, then a sync without a connection | Cloud sync says Offline and "No connection", and still offers **Enter Drive PIN** | R39 |
 
 ## Wording
 
@@ -153,7 +157,7 @@ R11–R13 and C11–C14 are not used.
 | Your profile is back · Your records need your Drive PIN | Nothing is lost; one step is left |
 | Cloud drive requires PIN · Enter PIN | One step is left to get the records; nothing is wrong |
 | Cloud drive needs permission | Google wants a yes again; nothing is lost |
-| Not in sync yet | The copy in Drive and this phone are not the same yet |
+| Cloud sync | Everything about a copy outside this phone |
 | That PIN isn’t right. Try again. | No blame |
 | Forgot your Drive PIN? … set a new PIN there | The easy way first, deleting last |
 | Turn off the Drive PIN? … Your records don’t change. | Less protection, nothing removed |
@@ -175,7 +179,7 @@ Thai and Burmese keep the same calm tone and need a native reader.
 
 ## Required verification
 
-- Unit tests for C1–C63 with simulated phones and a stand-in for Drive, plus random runs.
+- Unit tests for C1–C65 with simulated phones and a stand-in for Drive, plus random runs.
 - Migration tests from every earlier database version, with sums compared.
 - Traffic measured on a real Google account for C1 and C2.
 - State matrix with every in-between state; Roborazzi for every designed state in light, dark and at 200% font size; touch targets.

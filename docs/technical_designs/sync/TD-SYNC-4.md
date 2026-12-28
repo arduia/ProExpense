@@ -310,7 +310,7 @@ Each step can be repeated. An old phone that had already started may upload read
 
 ## Reminders on Home and More
 
-R36 and R37. Not built yet.
+R36–R39. Not built yet.
 
 | Part | Solution | Where |
 |---|---|---|
@@ -321,7 +321,10 @@ R36 and R37. Not built yet.
 | Closed card | A value in `HomeHost`, in memory only; cleared when the app goes to the background, not when the phone is turned | `app` |
 | Card | `ProAlertBanner` with a `Reminder` tone and an optional close button; the tones used today do not change | `shared` |
 | Row | `MoreSettingRowUi` gains an action; `sync` follows `budget` in the settings list | `app` |
-| One item for Drive | `MoreDataSecurityBanner` and the now unused shared `ProStatusBanner` go; the `dataSecurity` row shows Online or Offline, known at once from the stored switch | `app`, `shared` |
+| Cloud sync row | A single-colour `CloudDrive` icon that `ProIcon` tints like the others; label from `feature:sync`, so the row and the screen cannot differ | `shared`, `feature:sync`, `app` |
+| Online mode on Cloud sync | `GoogleDriveController` gets `setOffline` over the existing `ConnectivityModeRepository`; the stored switch and its key do not change. `SignedOut` gains `offline`, `SignedIn` has it. `ProMarkCard` can hold rows below its first line | `feature:sync`, `shared` |
+| Data security removed | `MoreDataSecurityScreen`, its components, `MoreStep.DataSecurity`, `ProStatusBanner`, `DataSecurityMode` with `resolveDataSecurityMode`, and their texts in all languages. `ProStatePill` stays. A saved step that no longer exists opens the hub | `app`, `shared`, `core:data` |
+| Button and lock line | Read `pinNeeded` instead of the last failure | `feature:sync` |
 
 | Screen | State | Condition |
 |---|---|---|
@@ -339,7 +342,9 @@ R36 and R37. Not built yet.
 | Card | Phone offline, or a sync starts or fails | Card | Card | No card |
 | Card | Close, then another tab and back | Closed | Closed | Card |
 | Closed | App left and opened again | PIN lock | Card | – |
-| Reminder in More | Right PIN | PIN page | More without the reminder | Reminder; on the Data security screen "A copy of your data is kept in sync" before the sync ended well |
+| Reminder in More | Right PIN | PIN page | More without the reminder | Reminder |
+| Cloud sync, Online | Online mode off | – | Offline, Paused, button inactive | A failure message, a sync that starts |
+| Cloud sync, Offline | Online mode on | Syncing | Online and the result | The old failure as if it were new |
 | PIN page | App lock, then unlocked | PIN lock | PIN page | PIN page above the lock, two PIN pages |
 
 | Screen | Entered from | On-screen and system back → | Owner |
@@ -505,7 +510,7 @@ All steps are built on one branch and reach users in **one release**, so no step
 | R18, R19 | One "turn sync off first" step before clearing | `app` wiring of Clear Data and `PinLockFlow` |
 | R20 | Repeatable change-over | `LegacyDriveImport` |
 | R21, R22, R35 | One transaction, compared sums, copy, `BackgroundStorage`, `SettingsDuringUpdate`, `ProLoadingBar` | `core:storage`, `HomeScreen`, `JournalListScreen`, `QuickLogFlow` |
-| R36, R37 | `pinNeeded` kept apart from the last failure; one host over the tabs | "Reminders on Home and More" |
+| R36–R39 | `pinNeeded` kept apart from the last failure; one host over the tabs | "Reminders on Home and More" |
 | R23–R29 | Key file with replaceable lock, own try counter | `SyncKeyStore`, `GoogleDriveFlow` |
 
 ## Module impact

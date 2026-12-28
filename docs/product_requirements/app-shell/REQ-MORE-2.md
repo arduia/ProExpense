@@ -2,7 +2,7 @@
 
 > **Service:** `app` (More) · **Screens:** 13 More (hub row) · Data security (new) · Google Drive (affected) · **Priority:** 🔴 Must
 > **Status:** ✅ Approved — option B with the Settings row kept (stage 1, 2026-12-17)
-> **To change with [REQ-SYNC-3](../sync/REQ-SYNC-3.md) R37 (approval pending):** the status banner of R1 and R3 goes; the row shows "Online" or "Offline" instead of the mode (R1, R3, R6). The Data security screen keeps the mode.
+> **To change with [REQ-SYNC-3](../sync/REQ-SYNC-3.md) R37, R38 (approval pending):** the banner, the Data security row and its screen go (R1–R4, R10, R12). The Online mode switch and the Online / Offline status move to More → Cloud sync; what the switch does stays (R5–R9, R11).
 > **Builds on:** REQ-MORE-1, US-SYNC-1…7 (Google Drive sync), REQ-PRD-1 (open core: no network, on-device only for outside code)
 
 ## Summary
