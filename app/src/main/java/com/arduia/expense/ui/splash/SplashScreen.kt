@@ -135,7 +135,7 @@ fun SplashScreen(
     }
 }
 
-/** The brand stays where it is when something is said below it; on a short window it moves up before anything scrolls. */
+/** The brand stays where it is when something is said below it; on a short window it moves up first. */
 @Composable
 private fun SplashLayout(
     minHeight: Dp,

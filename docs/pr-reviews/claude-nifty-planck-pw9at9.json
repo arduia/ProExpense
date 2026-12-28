@@ -915,6 +915,11 @@
   "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/LoggingRepository.kt": {},
   "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCases.kt": {},
   "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/DefaultLoggingRepositoryTest.kt": {},
+  "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/LoggingViewModelTest.kt": {
+   "resolved": [
+    "An older test of the tax setting failed now and then because it stopped listening too early; it now waits for the value."
+   ]
+  },
   "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/RepeatUseCasesTest.kt": {},
   "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCasesTest.kt": {},
   "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/GoogleProfileCard.kt": {},

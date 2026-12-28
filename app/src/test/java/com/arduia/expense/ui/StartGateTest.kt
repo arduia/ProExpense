@@ -20,7 +20,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-// REQ-SYNC-3 R35, C49 — nothing opens before the update is done, and the loading is shown only after the start screen had its time.
+// REQ-SYNC-3 R35, C49 — nothing opens before the update is done, and the
+// loading is shown only after the start screen had its time.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "w427dp-h952dp")
 @Category(ComposeUiTests::class)
