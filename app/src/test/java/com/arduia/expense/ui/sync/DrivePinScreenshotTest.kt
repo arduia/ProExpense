@@ -21,6 +21,7 @@ import com.arduia.expense.feature.sync.LockInfo
 import com.arduia.expense.feature.sync.PinEntryPhase
 import com.arduia.expense.feature.sync.PinSaving
 import com.arduia.expense.feature.sync.PinSetupStep
+import com.arduia.expense.feature.sync.settledCloudStatus
 import com.arduia.expense.feature.sync.ui.DriveChoice
 import com.arduia.expense.feature.sync.ui.DrivePinEntryActions
 import com.arduia.expense.feature.sync.ui.DrivePinEntryScreen
@@ -109,7 +110,7 @@ class DrivePinScreenshotTest {
         dark: Boolean = false,
         over: @Composable () -> Unit,
     ) = capture(dark) {
-        GoogleDriveScreen(drive, DriveChoice(), GoogleDriveActions())
+        GoogleDriveScreen(drive, settledCloudStatus(drive), DriveChoice(), GoogleDriveActions())
         over()
     }
 
@@ -261,7 +262,7 @@ class DrivePinScreenshotTest {
     @Config(qualifiers = "w360dp-h640dp")
     fun stress_driveNeedsPin_compact() =
         capture(dark = false) {
-            GoogleDriveScreen(driveNeedsPin, DriveChoice(), GoogleDriveActions())
+            GoogleDriveScreen(driveNeedsPin, settledCloudStatus(driveNeedsPin), DriveChoice(), GoogleDriveActions())
         }
 
     @Test

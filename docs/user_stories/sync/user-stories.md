@@ -15,6 +15,7 @@
 | [US-SYNC-5](US-SYNC-5.md) | Two devices edit the same month | 🔴 Must |
 | [US-SYNC-6](US-SYNC-6.md) | Turn sync off or remove my Google account | 🔴 Must |
 | [US-SYNC-7](US-SYNC-7.md) | Sync fails gracefully | 🟡 Should |
+| [US-SYNC-8](US-SYNC-8.md) | See that my records are safe in my cloud | 🟡 Should |
 
 **Scope note:** sync carries expenses, categories and their order, people, loans, splits, settlements, plans, repeating bills and deletions as encrypted files, one per phone and month, in the private Drive `appDataFolder` (REQ-SYNC-3). The monthly budget, default category, week and month start, tax settings, home currency and friend photos go with them. App lock, language, look and notifications stay on the phone.
 

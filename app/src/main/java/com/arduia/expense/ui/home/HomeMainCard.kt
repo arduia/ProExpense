@@ -22,7 +22,11 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
+import com.arduia.expense.feature.sync.CloudStatus
+import com.arduia.expense.feature.sync.ui.CloudSign
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProCardLabel
 import com.arduia.expense.ui.design.ProCardLabels
@@ -33,6 +37,19 @@ import com.arduia.expense.ui.theme.rememberProReduceMotion
 
 private const val PLAN_BORDER_ALPHA = 0.5f
 
+// The drawing is smaller than its box; so placed, the cloud itself ends where the figures end.
+private val CloudInset = 3.dp
+private val CloudLift = 11.dp
+private val CloudLiftBesideLabels = 5.dp
+private val CloudRoom = 42.dp
+
+/** What the cloud on the main card says and does (REQ-SYNC-4 R1). */
+internal class HomeCloud(
+    val status: CloudStatus = CloudStatus.Unknown,
+    val onTap: () -> Unit = {},
+    val onHold: () -> Unit = {},
+)
+
 /** One main card: a running plan, or the month (REQ-HOME-4 R1–R9, R28). */
 @Composable
 internal fun HomeMainCard(
@@ -40,18 +57,22 @@ internal fun HomeMainCard(
     labels: List<HomeCardLabel>,
     selectedLabel: String,
     actions: HomeCardActions,
-    modifier: Modifier = Modifier,
+    cloud: HomeCloud = HomeCloud(),
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
+    val hasCloud = cloud.status != CloudStatus.Unknown
+    // Room for the cloud is kept in the row beside it, whichever that is.
+    val roomForCloud = if (hasCloud) CloudRoom else 0.dp
     ProCard(
-        modifier = modifier.fillMaxWidth().testTag("home_main_card"),
+        modifier = Modifier.fillMaxWidth().testTag("home_main_card"),
         onClick = actions::onOpenBudget.takeIf { card is HomeCard.Budget },
         padding = dimens.space16,
         borderColor = if (card is HomeCard.RunningPlan) colors.tagSoft.copy(alpha = PLAN_BORDER_ALPHA) else colors.line,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            if (labels.isNotEmpty()) {
+            val hasLabels = labels.isNotEmpty()
+            if (hasLabels) {
                 val myMonth = stringResource(R.string.home_card_my_month)
                 val needsALook = stringResource(R.string.home_card_my_month_attention)
                 ProCardLabels(
@@ -62,10 +83,22 @@ internal fun HomeMainCard(
                     selectedId = selectedLabel,
                     onSelect = actions::onSelectLabel,
                     // The pill's 48dp target already spaces the row.
-                    modifier = Modifier.offset(x = -dimens.space4, y = -dimens.space8),
+                    modifier = Modifier.padding(end = roomForCloud).offset(x = -dimens.space4, y = -dimens.space8),
                 )
             }
-            HomeCardBody(card, selectedLabel, actions)
+            HomeCardBody(card, selectedLabel, actions, headEnd = if (hasLabels) 0.dp else roomForCloud)
+        }
+        if (hasCloud) {
+            val lift = if (labels.isEmpty()) CloudLift else CloudLiftBesideLabels
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) {
+                // Outside the fade between cards, so it stays still while the card changes.
+                CloudSign(
+                    status = cloud.status,
+                    onTap = cloud.onTap,
+                    onHold = cloud.onHold,
+                    modifier = Modifier.offset(CloudInset, -lift),
+                )
+            }
         }
     }
 }
@@ -76,6 +109,7 @@ private fun HomeCardBody(
     card: HomeCard,
     selectedLabel: String,
     actions: HomeCardActions,
+    headEnd: Dp,
 ) {
     val duration = if (rememberProReduceMotion()) 0 else ProExpenseTheme.motion.fadeDurationMillis
     AnimatedContent(
@@ -88,9 +122,9 @@ private fun HomeCardBody(
             when (shown) {
                 HomeCard.Loading -> HomeCardPlaceholder()
                 is HomeCard.Error -> HomeErrorBody(shown, actions)
-                is HomeCard.Budget -> HomeBudgetBody(shown)
-                is HomeCard.NoBudget -> HomeNoBudgetBody(shown, actions)
-                is HomeCard.RunningPlan -> HomePlanBody(shown, actions)
+                is HomeCard.Budget -> HomeBudgetBody(shown, headEnd)
+                is HomeCard.NoBudget -> HomeNoBudgetBody(shown, actions, headEnd)
+                is HomeCard.RunningPlan -> HomePlanBody(shown, actions, headEnd)
             }
         }
     }

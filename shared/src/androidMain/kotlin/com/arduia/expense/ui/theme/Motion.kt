@@ -13,6 +13,8 @@ data class ProMotion(
     val tapDurationMillis: Int,
     val shakeDurationMillis: Int,
     val rowPulseDurationMillis: Int,
+    /** Half a turn of the arrows in the cloud sign. */
+    val syncTurnDurationMillis: Int,
     val standardEasing: Easing,
     val pressedScale: Float,
     val pressedOpacity: Float,
@@ -32,6 +34,7 @@ val ProDefaultMotion =
         tapDurationMillis = 80,
         shakeDurationMillis = 280,
         rowPulseDurationMillis = 1800,
+        syncTurnDurationMillis = 1200,
         standardEasing = ProStandardEasing,
         pressedScale = 0.97f,
         pressedOpacity = 0.92f,

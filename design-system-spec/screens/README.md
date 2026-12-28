@@ -69,6 +69,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 33 | [Tax on expenses](33-tax-on-expenses.md) | More | 9 |
 | 34 | [Drive PIN](34-drive-pin.md) | More, first launch | 17 |
 | 35 | [Same expense?](35-same-expense.md) | More | 4 |
+| 36 | [Cloud sync status](36-cloud-sync-status.md) | Home, More | 25 |
 
 _17 screens · 60 states & edge cases total._
 

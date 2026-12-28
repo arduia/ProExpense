@@ -46,6 +46,7 @@ fun GoogleDriveFlow(
     confirm: (then: () -> Unit) -> Unit = { it() },
 ) {
     val state by controller.state.collectAsState()
+    val cloud by controller.cloudStatus.collectAsState()
     val context = LocalContext.current
     var toast by remember { mutableStateOf<ProToastData?>(null) }
     var keepProfile by rememberSaveable { mutableStateOf(true) }
@@ -71,6 +72,7 @@ fun GoogleDriveFlow(
             GoogleDriveScreen(
                 // An answer to a try made elsewhere or earlier is not shown here.
                 state = if (hasTried) state else state.withoutProblem(),
+                cloud = cloud,
                 choice = DriveChoice(keepProfile, keepRecords),
                 actions =
                     GoogleDriveActions(

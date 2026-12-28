@@ -1,6 +1,7 @@
 package com.arduia.expense.ui.preview
 
 import com.arduia.expense.domain.RecordKind
+import com.arduia.expense.feature.sync.CloudStatus
 import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.design.weekBarLabels
 import com.arduia.expense.ui.home.HomeModel
@@ -26,6 +27,8 @@ data class HomeUiState(
     val showPinSetupBanner: Boolean = false,
     /** The records in Drive wait for the Drive PIN (REQ-SYNC-3 R36). */
     val showDrivePinCard: Boolean = false,
+    /** Whether the records are in the user's cloud (REQ-SYNC-4). */
+    val cloud: CloudStatus = CloudStatus.Unknown,
 )
 
 data class HomeWeekDay(

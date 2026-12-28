@@ -121,7 +121,7 @@ internal val previewCloudPermission =
 private fun MoreCloudSyncRowPreview() {
     ProExpenseTheme {
         MoreGroupCard(listOf(previewCloudSynced, previewCloudPaused, previewCloudPin, previewCloudPermission)) {
-            MoreCloudSyncRow(ProIconGlyph.CloudDrive, it, onClick = {}, onOnlineChange = {}, onEnterPin = {})
+            MoreCloudSyncRow(ProIconGlyph.Cloud, it, onClick = {}, onOnlineChange = {}, onEnterPin = {})
         }
     }
 }

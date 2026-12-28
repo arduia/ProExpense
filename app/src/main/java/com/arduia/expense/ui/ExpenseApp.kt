@@ -75,6 +75,7 @@ import com.arduia.expense.feature.reports.entry.ReportsLinks
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.asksForPin
+import com.arduia.expense.feature.sync.ui.cloudTapFailedToast
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.design.HomeNavTab
@@ -120,6 +121,7 @@ import com.arduia.expense.ui.home.toToast
 import com.arduia.expense.ui.more.BudgetMonth
 import com.arduia.expense.ui.more.BudgetOnScreen
 import com.arduia.expense.ui.more.CalendarStartSheets
+import com.arduia.expense.ui.more.CloudSyncPage
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.more.TaxCategories
@@ -270,6 +272,7 @@ fun ExpenseApp(
     val homeHost = rememberHomeHost()
     val driveController: GoogleDriveController = koinInject()
     val drive by driveController.state.collectAsState()
+    val cloudStatus by driveController.cloudStatus.collectAsState()
     // Null until read, so Home never shows the figures of another week or month first (REQ-MORE-4 C15).
     val calendarStartEditor = rememberCalendarStartEditor()
     val calendarStart = calendarStartEditor.current
@@ -485,6 +488,7 @@ fun ExpenseApp(
     val pinSetupSuccessMessage = stringResource(com.arduia.expense.feature.auth.R.string.pin_setup_success)
     var actionToast by remember { mutableStateOf<ProToastData?>(null) }
     LaunchedEffect(Unit) { googleProfile.copyMissed.collect { actionToast = copyMissedToast(context, it) } }
+    LaunchedEffect(Unit) { driveController.tapFailed.collect { actionToast = cloudTapFailedToast(context, it) } }
     val monthReady = rememberMonthReadySwitch(shownCalendarStart, onBlocked = { actionToast = it })
 
     val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { saved ->
@@ -698,6 +702,10 @@ fun ExpenseApp(
             override fun onCloseDrivePinCard() {
                 homeHost.isDrivePinCardClosed = true
             }
+
+            override fun onSyncNow() = driveController.tapSync()
+
+            override fun onOpenCloudSync() = shellStack.open(ShellRoute.CloudSync)
         }
     // The same actions as on Home, for any entry the Journal lists.
     val journalEntryActions =
@@ -746,6 +754,7 @@ fun ExpenseApp(
                     shellStack.close(ShellRoute.People)
                     shellStack.close(ShellRoute.SharedCosts)
                     shellStack.close(ShellRoute.Categories)
+                    shellStack.close(ShellRoute.CloudSync)
                 }
 
                 override fun selectTab(tab: HomeNavTab) = onTabSelected(tab)
@@ -1088,6 +1097,7 @@ fun ExpenseApp(
                                                             model = homeModel,
                                                             showDrivePinCard =
                                                                 drive.asksForPin && !homeHost.isDrivePinCardClosed,
+                                                            cloud = cloudStatus,
                                                         ),
                                                     selectedTab = tab,
                                                     onTabSelected = onTabSelected,
@@ -1118,6 +1128,12 @@ fun ExpenseApp(
                                 layout = homeHost.layout,
                                 onChange = homeHost::changeLayout,
                                 onBack = { shellStack.close(ShellRoute.QuickAccess) },
+                            )
+                        ShellRoute.CloudSync ->
+                            CloudSyncPage(
+                                features = features,
+                                isPinOn = pinConfigured == true,
+                                onBack = { shellStack.close(ShellRoute.CloudSync) },
                             )
                         ShellRoute.QuickLog ->
                             features.logging.QuickLogFlow(

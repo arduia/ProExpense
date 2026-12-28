@@ -119,4 +119,21 @@ class GoogleDriveWordingTest {
             assertTrue(locale, name in note)
         }
     }
+
+    // REQ-SYNC-4 R16, R20: every state has its own words, and none sounds as if records were lost.
+    @Test
+    fun theStatusCard_isCalm_andItsStatesDiffer() {
+        listOf("", "-th", "-my").forEach { locale ->
+            val titles = drive(locale).filterKeys { it.startsWith("drive_status_") && it.endsWith("_title") }.values
+            assertEquals(locale, titles.size, titles.toSet().size)
+            val signs = drive(locale).filterKeys { it.startsWith("cloud_sign_") }.values
+            assertEquals(locale, signs.size, signs.toSet().size)
+        }
+        val harsh = Regex("locked|blocked|must|warning|danger|at risk|!", RegexOption.IGNORE_CASE)
+        drive("").filterKeys { it.startsWith("drive_status_") }.forEach { (key, text) ->
+            assertTrue(key, !harsh.containsMatchIn(text))
+            assertTrue(key, "lost" !in text || "phone is lost" in text)
+        }
+        assertTrue("Drive PIN" in drive("").getValue("drive_status_synced_pin"))
+    }
 }

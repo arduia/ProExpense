@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.data.GoogleSignInProblem
+import com.arduia.expense.feature.sync.CloudStatus
 import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
@@ -35,6 +36,7 @@ import com.arduia.expense.feature.sync.LastSync
 import com.arduia.expense.feature.sync.LockInfo
 import com.arduia.expense.feature.sync.R
 import com.arduia.expense.feature.sync.RestoreProgress
+import com.arduia.expense.feature.sync.settledCloudStatus
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonRing
 import com.arduia.expense.ui.design.ProButtonSize
@@ -81,6 +83,7 @@ data class DriveChoice(
 @Composable
 fun GoogleDriveScreen(
     state: GoogleDriveUiState,
+    cloud: CloudStatus,
     choice: DriveChoice,
     actions: GoogleDriveActions,
     modifier: Modifier = Modifier,
@@ -97,7 +100,7 @@ fun GoogleDriveScreen(
         when (state) {
             GoogleDriveUiState.Unavailable, GoogleDriveUiState.Loading -> Unit
             is GoogleDriveUiState.SignedOut -> SignedOutBody(state, choice, actions, Modifier.weight(1f))
-            is GoogleDriveUiState.SignedIn -> SignedInBody(state, actions, Modifier.weight(1f))
+            is GoogleDriveUiState.SignedIn -> SignedInBody(state, cloud, actions, Modifier.weight(1f))
         }
     }
 }
@@ -173,6 +176,7 @@ private fun Intro() {
 @Composable
 private fun SignedInBody(
     state: GoogleDriveUiState.SignedIn,
+    cloud: CloudStatus,
     actions: GoogleDriveActions,
     modifier: Modifier,
 ) {
@@ -185,6 +189,7 @@ private fun SignedInBody(
                 .padding(horizontal = dimens.screenPadding, vertical = dimens.space18),
         verticalArrangement = Arrangement.spacedBy(dimens.space18),
     ) {
+        CloudStatusCard(cloud, hasPin = state.lock?.hasPin == true)
         ProMarkCard(
             mark = ProMark.GoogleDrive,
             title = state.email,
@@ -197,20 +202,13 @@ private fun SignedInBody(
             val status = if (state.isOnline) R.string.cloud_online else R.string.cloud_offline
             ProStatePill(stringResource(status), positive = state.isOnline, modifier = Modifier.testTag("cloud-status"))
         }
-        if (state.accessNeeded) {
-            ProNoteBox(
-                title = stringResource(R.string.drive_access_title),
-                text = stringResource(R.string.drive_access_line),
-                modifier = Modifier.testTag("drive-access"),
-            )
-        }
         Section(R.string.drive_section_kept, note = if (state.isOn) null else R.string.drive_nothing_sent) {
             DriveItemsCard(
                 profile = state.profile,
                 records = state.records,
                 onProfile = actions.onProfile,
                 onRecords = actions.onRecords,
-                signedIn = state,
+                signedIn = SignedInRecords(state, cloud),
                 onPin = actions.onPin,
             )
         }
@@ -374,7 +372,7 @@ private class DrivePreviewStates : PreviewParameterProvider<GoogleDriveUiState> 
 private fun GoogleDriveScreenPreview(
     @PreviewParameter(DrivePreviewStates::class) state: GoogleDriveUiState,
 ) {
-    ProExpenseTheme { Box { GoogleDriveScreen(state, DriveChoice(), GoogleDriveActions()) } }
+    ProExpenseTheme { Box { GoogleDriveScreen(state, settledCloudStatus(state), DriveChoice(), GoogleDriveActions()) } }
 }
 
 @Preview(
@@ -386,6 +384,7 @@ private fun GoogleDriveScreenPreview(
 private fun GoogleDriveNothingChosenPreview() {
     ProExpenseTheme(darkTheme = true) {
         val nothing = DriveChoice(profile = false, records = false)
-        GoogleDriveScreen(GoogleDriveUiState.SignedOut(), nothing, GoogleDriveActions())
+        val signedOut = GoogleDriveUiState.SignedOut()
+        GoogleDriveScreen(signedOut, settledCloudStatus(signedOut), nothing, GoogleDriveActions())
     }
 }

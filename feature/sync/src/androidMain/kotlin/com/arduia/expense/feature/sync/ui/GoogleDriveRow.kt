@@ -6,8 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.arduia.expense.feature.sync.CloudStatus
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
+import com.arduia.expense.feature.sync.LastSync
 import com.arduia.expense.feature.sync.R
 import java.util.Date
 
@@ -35,7 +37,10 @@ data class CloudSyncRowUi(
 
 /** Null without Google on this phone (REQ-SYNC-2 R12). */
 @Composable
-fun cloudSyncRow(state: GoogleDriveUiState): CloudSyncRowUi? {
+fun cloudSyncRow(
+    state: GoogleDriveUiState,
+    cloud: CloudStatus,
+): CloudSyncRowUi? {
     val label = stringResource(R.string.drive_title)
     return when (state) {
         GoogleDriveUiState.Unavailable -> null
@@ -45,7 +50,7 @@ fun cloudSyncRow(state: GoogleDriveUiState): CloudSyncRowUi? {
             if (state.isOn) {
                 CloudSyncRowUi(
                     label = label,
-                    status = signedInRowStatus(state),
+                    status = signedInRowStatus(state, cloud),
                     detail = toCheckLine(state),
                     online = !state.offline,
                     onlineLabel = stringResource(R.string.cloud_online_mode),
@@ -80,7 +85,10 @@ private fun cloudReminder(state: GoogleDriveUiState.SignedIn): CloudReminderUi? 
 private val GoogleDriveUiState.SignedIn.isWaitingForAccess: Boolean get() = accessNeeded && !isAsking
 
 @Composable
-private fun signedInRowStatus(state: GoogleDriveUiState.SignedIn): String {
+private fun signedInRowStatus(
+    state: GoogleDriveUiState.SignedIn,
+    cloud: CloudStatus,
+): String {
     val line = if (state.records.on) state.records.line else state.profile.line
     val lastSync = state.lastSync
     return when {
@@ -91,9 +99,23 @@ private fun signedInRowStatus(state: GoogleDriveUiState.SignedIn): String {
         state.isAsking || state.isWorking -> stringResource(R.string.drive_line_syncing)
         !state.isOnline -> stringResource(R.string.cloud_row_no_connection)
         line == DriveLine.DONE && !state.records.on -> stringResource(R.string.drive_row_profile_only)
-        line == DriveLine.DONE && lastSync != null ->
-            stringResource(R.string.drive_line_synced, shortSyncTime(LocalContext.current, lastSync.atEpochMillis))
+        line == DriveLine.DONE && lastSync != null -> doneStatus(cloud, lastSync)
         else -> stringResource(R.string.drive_row_not_synced)
+    }
+}
+
+/** "Synced" only while nothing newer waits on this phone (REQ-SYNC-4 R17). */
+@Composable
+private fun doneStatus(
+    cloud: CloudStatus,
+    lastSync: LastSync,
+): String {
+    val time = shortSyncTime(LocalContext.current, lastSync.atEpochMillis)
+    return when (cloud) {
+        CloudStatus.Synced -> stringResource(R.string.drive_line_synced, time)
+        CloudStatus.Syncing -> stringResource(R.string.drive_line_syncing)
+        is CloudStatus.Waiting -> stringResource(R.string.cloud_row_waiting)
+        else -> stringResource(R.string.drive_last_synced, time)
     }
 }
 

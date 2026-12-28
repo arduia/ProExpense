@@ -198,7 +198,7 @@ class GoogleDriveFlowTest {
 
         shown.value = both(DriveLine.ACCESS_NEEDED).copy(accessNeeded = true)
         rule.mainClock.advanceTimeBy(FRAMES_MS)
-        rule.onNodeWithTag("drive-access").assertExists()
+        rule.onNodeWithText("Drive access is needed").assertExists()
         rule.onNodeWithTag("drive-sync").assertTextContains("Allow access")
         rule.onNodeWithTag("drive-sync").performSemanticsAction(SemanticsActions.OnClick)
         verify(exactly = 1) { controller.allowAccess() }

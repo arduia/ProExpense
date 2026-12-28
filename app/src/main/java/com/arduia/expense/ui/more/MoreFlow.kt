@@ -159,6 +159,7 @@ fun MoreFlow(
     val taxRepository: TaxSettingsRepository = koinInject()
     val driveController: GoogleDriveController = koinInject()
     val drive by driveController.state.collectAsState()
+    val cloudStatus by driveController.cloudStatus.collectAsState()
     val googleProfile: GoogleProfile = koinInject()
     val google = rememberGoogleProfileUi(googleProfile)
     val notificationsController: NotificationsController = koinInject()
@@ -217,7 +218,7 @@ fun MoreFlow(
     fun showNote(textRes: Int) {
         toast = ProToastData(ProToastKind.Note, context.getString(textRes))
     }
-    val cloudRow = cloudSyncRow(drive)
+    val cloudRow = cloudSyncRow(drive, cloudStatus)
     // Mirrors the stored choice synchronously: setEnabled persists in a coroutine that can land after ON_RESUME.
     var notificationsStored by remember { mutableStateOf(notificationsController.isEnabled()) }
 
@@ -782,18 +783,7 @@ fun MoreFlow(
             )
         }
 
-        afterAppPin?.let { then ->
-            features.auth.PinVerifyFlow(
-                headingRes = AuthR.string.pin_disable_verify_heading,
-                helperRes = AuthR.string.pin_drive_verify_helper,
-                onVerified = {
-                    afterAppPin = null
-                    then()
-                },
-                onCancel = { afterAppPin = null },
-                modifier = Modifier,
-            )
-        }
+        AppPinQuestion(features, afterAppPin, onClose = { afterAppPin = null })
 
         if (showPinChangeFlow) {
             features.auth.PinChangeFlow(

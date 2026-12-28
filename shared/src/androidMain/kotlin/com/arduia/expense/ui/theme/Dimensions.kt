@@ -64,6 +64,9 @@ data class ProDimens(
     val buttonMd: ProButtonSize,
     val buttonLg: ProButtonSize,
     val iconNav: Dp,
+    /** The cloud sign; its drawing is lighter than an icon of the same size. */
+    val cloudSign: Dp,
+    val cloudSignInTile: Dp,
     val planTile: Dp,
     val pinnedButtonHeight: Dp,
     val planRingSize: Dp,
@@ -210,6 +213,8 @@ val ProDefaultDimens =
         pinnedButtonHeight = 52.dp,
         planRingSize = 84.dp,
         iconNav = 25.dp,
+        cloudSign = 34.dp,
+        cloudSignInTile = 30.dp,
         avatarSmall = 28.dp,
         avatarList = 36.dp,
         avatarRow = 44.dp,

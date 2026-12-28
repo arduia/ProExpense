@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import com.arduia.expense.R
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.ui.design.ProButton
@@ -29,10 +30,11 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 internal fun HomePlanBody(
     card: HomeCard.RunningPlan,
     actions: HomeCardActions,
+    headEnd: Dp,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val planId = card.plan.id.value
-    HomePlanHeader(card, onOpen = { actions.onOpenPlan(planId) })
+    HomePlanHeader(card, onOpen = { actions.onOpenPlan(planId) }, Modifier.padding(end = headEnd))
     HomePlanFigures(card)
     HomePlanButton(
         card = card,
@@ -45,12 +47,13 @@ internal fun HomePlanBody(
 private fun HomePlanHeader(
     card: HomeCard.RunningPlan,
     onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val openLabel = stringResource(R.string.home_card_open_a11y, card.plan.name)
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(dimens.space8),
         verticalAlignment = Alignment.CenterVertically,
     ) {

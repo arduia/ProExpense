@@ -101,7 +101,7 @@ class MoreSettingRowConsistencyTest {
                         setting =
                             MoreSettingRowUi(
                                 "sync",
-                                ProIconGlyph.CloudDrive,
+                                ProIconGlyph.Cloud,
                                 "Cloud sync",
                                 "Not connected",
                                 MoreSettingKind.Nav,
@@ -128,7 +128,7 @@ class MoreSettingRowConsistencyTest {
                         onClick = {},
                         onToggle = {},
                     )
-                    MoreCloudSyncRow(ProIconGlyph.CloudDrive, previewCloudSynced, {}, {}, {})
+                    MoreCloudSyncRow(ProIconGlyph.Cloud, previewCloudSynced, {}, {}, {})
                 }
             }
         }

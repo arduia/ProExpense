@@ -2,6 +2,8 @@ package com.arduia.expense.ui.home
 
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.HomeShortcut
+import com.arduia.expense.feature.sync.CloudStatus
+import com.arduia.expense.feature.sync.UserNeed
 import com.arduia.expense.ui.preview.HomeTransactionItem
 
 /** What the main card can ask for (REQ-HOME-4 R4, R7–R9, R28). Defaults do nothing, for previews. */
@@ -54,7 +56,21 @@ interface HomePageActions {
     fun onEnterDrivePin() = Unit
 
     fun onCloseDrivePinCard() = Unit
+
+    /** Sends what waits. */
+    fun onSyncNow() = Unit
+
+    fun onOpenCloudSync() = Unit
 }
+
+/** A tap on the cloud: syncs when it can, otherwise leads to what is missing (REQ-SYNC-4 R9 to R12). */
+internal fun HomePageActions.onCloudTap(status: CloudStatus) =
+    when (status) {
+        CloudStatus.Unknown, CloudStatus.Syncing -> Unit
+        CloudStatus.Synced, is CloudStatus.Waiting -> onSyncNow()
+        is CloudStatus.NeedsUser -> if (status.need == UserNeed.PIN) onEnterDrivePin() else onOpenCloudSync()
+        is CloudStatus.Off -> onOpenCloudSync()
+    }
 
 /** The Drive PIN page belongs to the shell around the tabs, so its opener arrives there. */
 internal fun HomePageActions.enteringDrivePin(enterPin: () -> Unit): HomePageActions =

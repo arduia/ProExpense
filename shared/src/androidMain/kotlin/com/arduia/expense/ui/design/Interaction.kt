@@ -328,6 +328,26 @@ fun Modifier.proIconClickable(
         ).wrapContentSize()
 }
 
+/** [proIconClickable] with a second action on holding, in a full-size target that takes no extra room. */
+@Composable
+fun Modifier.proIconLongClickable(
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onClickLabel: String?,
+    onLongClickLabel: String,
+): Modifier =
+    proOverflowTarget()
+        .clip(CircleShape)
+        .combinedClickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = proBoundedRipple(),
+            role = Role.Button,
+            onClickLabel = onClickLabel,
+            onLongClickLabel = onLongClickLabel,
+            onLongClick = onLongClick,
+            onClick = onClick,
+        ).wrapContentSize()
+
 @Composable
 fun Modifier.proSelectable(
     selected: Boolean,

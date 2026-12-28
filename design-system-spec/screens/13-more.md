@@ -183,7 +183,7 @@ These states add to the table above and win where an older image differs: every 
 
 ### Cloud sync — one row, one screen (REQ-SYNC-3 R37–R40)
 
-Replaces the Data security row, banner and screen. The Google Drive screen above is now called **Cloud sync**; where its older images differ, these win.
+Replaces the Data security row, banner and screen. The Google Drive screen above is now called **Cloud sync**; where its older images differ, these win. The status card at its top, the plain cloud on the row and "Waiting to sync" are in [36](36-cloud-sync-status.md), which wins over the images here.
 
 | State | Shows when | Requirement | Light | Dark | Implementation |
 |---|---|---|---|---|---|
@@ -196,7 +196,7 @@ Replaces the Data security row, banner and screen. The Google Drive screen above
 | Cloud sync · PIN needed, no connection | as above, and the last sync found no connection | R38, R39 | ![Cloud sync · PIN needed, no connection · light](../screenshots/screens/more-cloud-pin-noconn-light.png) | ![Cloud sync · PIN needed, no connection · dark](../screenshots/screens/more-cloud-pin-noconn-dark.png) | `GoogleDriveScreenshotTest.pinNeeded_noConnection` `GoogleDriveScreenshotTest.pinNeeded_noConnection_dark` |
 | Cloud sync · signed out | no Google account in the app | R38 | ![Cloud sync · signed out · light](../screenshots/screens/more-cloud-start-light.png) | ![Cloud sync · signed out · dark](../screenshots/screens/more-cloud-start-dark.png) | `GoogleDriveScreenshotTest.start` `GoogleDriveScreenshotTest.start_dark` `GoogleDriveScreenshotTest.startOffline` `GoogleDriveScreenshotTest.startOffline_dark` |
 
-- **Row:** directly below Monthly budget. Gray Drive icon in the settings tile, name, one status line, `ProSwitch`. Not connected, off or not read yet: a value and a chevron, no switch.
+- **Row:** directly below Monthly budget. Gray cloud in the settings tile, name, one status line, `ProSwitch`. Not connected, off or not read yet: a value and a chevron, no switch.
 - **Reminder strip:** `ProReminderStrip` inside the same list item, 16dp from its sides, `surfaceInset`, `tileSmall`; amber icon, `caption` message, `captionBold` action. All of it is one target. For permission an arrow stands in place of the action.
 - **Account card:** Google Drive mark, address, what is kept, and the Online / Offline pill (icon and word); below a line the Online mode switch. Signed out, the switch has its own card under the choice of what to keep.
 - **Large text:** from 130% the action goes under the message and starts where the message starts. Nothing is cut at 200% or on 360dp.

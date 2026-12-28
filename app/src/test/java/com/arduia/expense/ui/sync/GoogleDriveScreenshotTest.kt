@@ -17,6 +17,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import com.arduia.expense.data.GoogleSignInProblem
+import com.arduia.expense.feature.sync.CloudStatus
 import com.arduia.expense.feature.sync.DriveDeclined
 import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
@@ -25,6 +26,9 @@ import com.arduia.expense.feature.sync.LastSync
 import com.arduia.expense.feature.sync.LockInfo
 import com.arduia.expense.feature.sync.R
 import com.arduia.expense.feature.sync.RestoreProgress
+import com.arduia.expense.feature.sync.WaitReason
+import com.arduia.expense.feature.sync.settledCloudStatus
+import com.arduia.expense.feature.sync.ui.CloudStatusCardsSample
 import com.arduia.expense.feature.sync.ui.DriveChoice
 import com.arduia.expense.feature.sync.ui.GoogleDriveActions
 import com.arduia.expense.feature.sync.ui.GoogleDriveScreen
@@ -135,9 +139,14 @@ class GoogleDriveScreenshotTest {
         choice: DriveChoice = DriveChoice(),
         over: @Composable () -> Unit = {},
     ) = capture(dark, fontScale) {
-        GoogleDriveScreen(state, choice, GoogleDriveActions())
+        GoogleDriveScreen(state, settledCloudStatus(state), choice, GoogleDriveActions())
         over()
     }
+
+    private fun showWaiting(dark: Boolean = false) =
+        capture(dark, fontScale = 1f) {
+            GoogleDriveScreen(on, CloudStatus.Waiting(WaitReason.NEXT_SYNC), DriveChoice(), GoogleDriveActions())
+        }
 
     private val removal = @Composable { RemoveAccountDialog(visible = true, onConfirm = {}, onDismiss = {}) }
 
@@ -172,15 +181,17 @@ class GoogleDriveScreenshotTest {
                 needsPin,
                 pinNoConnection.copy(pinNeeded = false),
                 on.copy(toCheck = 1),
-            ).forEach {
-                val cloud = cloudSyncRow(it) ?: return@forEach
-                val row = MoreSettingRowUi("sync", ProIconGlyph.CloudDrive, cloud.label, cloud.value)
-                if (cloud.online == null) {
-                    MoreSettingRow(row, onClick = {}, onToggle = {})
-                } else {
-                    MoreCloudSyncRow(row.icon, cloud, onClick = {}, onOnlineChange = {}, onEnterPin = {})
+            ).map { it to settledCloudStatus(it) }
+                .plus(on to CloudStatus.Waiting(WaitReason.NEXT_SYNC))
+                .forEach { (drive, status) ->
+                    val cloud = cloudSyncRow(drive, status) ?: return@forEach
+                    val row = MoreSettingRowUi("sync", ProIconGlyph.Cloud, cloud.label, cloud.value)
+                    if (cloud.online == null) {
+                        MoreSettingRow(row, onClick = {}, onToggle = {})
+                    } else {
+                        MoreCloudSyncRow(row.icon, cloud, onClick = {}, onOnlineChange = {}, onEnterPin = {})
+                    }
                 }
-            }
         }
     }
 
@@ -356,6 +367,33 @@ class GoogleDriveScreenshotTest {
     @Config(qualifiers = "w360dp-h640dp")
     fun stress_toCheck_compact_font130() = show(on.copy(toCheck = 12), fontScale = 1.3f)
 
+    // REQ-SYNC-4 R16, R17
+    @Test
+    fun waiting() = showWaiting()
+
+    @Test
+    fun waiting_dark() = showWaiting(dark = true)
+
+    @Test
+    @Config(qualifiers = "w427dp-h1500dp")
+    fun statusCards() = capture(dark = false) { CloudStatusCardsSample() }
+
+    @Test
+    @Config(qualifiers = "w427dp-h1500dp")
+    fun statusCards_dark() = capture(dark = true) { CloudStatusCardsSample() }
+
+    @Test
+    @Config(qualifiers = "w360dp-h2600dp")
+    fun stress_statusCards_font200() = capture(dark = false, fontScale = 2f) { CloudStatusCardsSample() }
+
+    @Test
+    @Config(qualifiers = "my-w360dp-h1700dp")
+    fun stress_statusCards_burmese() = capture(dark = false) { CloudStatusCardsSample() }
+
+    @Test
+    @Config(qualifiers = "th-w360dp-h1500dp")
+    fun stress_statusCards_thai() = capture(dark = false) { CloudStatusCardsSample() }
+
     @Test
     fun paused() = show(both(DriveLine.PAUSED).copy(offline = true))
 
@@ -381,25 +419,27 @@ class GoogleDriveScreenshotTest {
     fun remove_dark() = show(on, dark = true, over = removal)
 
     @Test
+    @Config(qualifiers = "w427dp-h1040dp")
     fun row() = rows()
 
     @Test
+    @Config(qualifiers = "w427dp-h1040dp")
     fun row_dark() = rows(dark = true)
 
     @Test
-    @Config(qualifiers = "w360dp-h1200dp")
+    @Config(qualifiers = "w360dp-h1300dp")
     fun stress_row_compact_font130() = rows(fontScale = 1.3f)
 
     @Test
-    @Config(qualifiers = "w427dp-h2400dp")
+    @Config(qualifiers = "w427dp-h2600dp")
     fun stress_row_font200() = rows(fontScale = 2f)
 
     @Test
-    @Config(qualifiers = "my-w360dp-h1000dp")
+    @Config(qualifiers = "my-w360dp-h1100dp")
     fun stress_row_burmese() = rows()
 
     @Test
-    @Config(qualifiers = "th-w360dp-h1000dp")
+    @Config(qualifiers = "th-w360dp-h1100dp")
     fun stress_row_thai() = rows()
 
     @Test

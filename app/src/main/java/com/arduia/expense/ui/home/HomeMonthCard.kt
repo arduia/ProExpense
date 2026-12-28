@@ -24,6 +24,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import com.arduia.expense.R
 import com.arduia.expense.domain.SafeToSpend
 import com.arduia.expense.ui.design.ProBar
@@ -36,13 +37,14 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 internal fun HomeNoBudgetBody(
     card: HomeCard.NoBudget,
     actions: HomeCardActions,
+    headEnd: Dp,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val month = card.period?.let { periodName(it, card.today) } ?: monthName(card.today)
     val isByDates = card.period != null
-    HomeCardEyebrow(stringResource(R.string.home_today_section))
+    HomeCardEyebrow(stringResource(R.string.home_today_section), Modifier.padding(end = headEnd))
     HomeCardFigure(homeMoney(card.todayCents, card.symbol))
     if (!card.hasEntries) {
         val nothing = if (isByDates) R.string.home_card_dates_nothing else R.string.home_card_month_nothing
@@ -79,13 +81,16 @@ internal fun HomeNoBudgetBody(
 /** R8, R10–R14: safe to spend, the bar, and where the budget goes. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun HomeBudgetBody(card: HomeCard.Budget) {
+internal fun HomeBudgetBody(
+    card: HomeCard.Budget,
+    headEnd: Dp,
+) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val safe = card.safe
     val over = safe is SafeToSpend.Over
     FlowRow(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(end = headEnd),
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {

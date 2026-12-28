@@ -2,6 +2,7 @@ package com.arduia.expense.feature.sync
 
 import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.ConnectivityModeRepository
+import com.arduia.expense.data.SyncFailureKind
 import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.feature.sync.profile.DriveAccessResult
 import com.arduia.expense.feature.sync.profile.ProfileCopy
@@ -10,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,8 +21,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -30,6 +35,9 @@ import kotlinx.coroutines.launch
 
 /** What stays on this phone only, because Drive access was not given. */
 enum class DriveDeclined { PROFILE, RECORDS, BOTH }
+
+/** Shorter than this, the turning arrows would only flicker after a tap (REQ-SYNC-4 R9). */
+internal const val TAP_SHOWN_MILLIS = 1_200L
 
 /** Record sync as the Google Drive screen steers it. */
 class RecordSync(
@@ -75,6 +83,33 @@ class GoogleDriveController(
     val state: StateFlow<GoogleDriveUiState> =
         combine(connection.state, profile.copyStatus, steps, sync, ::googleDriveUiState)
             .stateIn(scope, SharingStarted.Eagerly, GoogleDriveUiState.Loading)
+
+    /** Taps and PIN entries that have not settled yet. */
+    private val handling = MutableStateFlow(0)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val pending: StateFlow<Pending?> =
+        connection.state
+            .map { (it as? DriveConnectionState.SignedIn)?.account?.recordsOn == true }
+            .distinctUntilChanged()
+            .flatMapLatest { isOn ->
+                flow {
+                    emit(null)
+                    if (isOn) emitAll(pendingChanges(records.parts.rows, records.engine))
+                }
+            }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** Whether the records are in the cloud, for every screen that says so (REQ-SYNC-4). */
+    val cloudStatus: StateFlow<CloudStatus> =
+        combine(state, pending, records.engine.ended, handling) { _, _, _, _ -> currentCloudStatus() }
+            // While the account is being removed the last answer stays.
+            .filterNotNull()
+            .stateIn(scope, SharingStarted.Eagerly, CloudStatus.Unknown)
+
+    private val mutableTapFailed = MutableSharedFlow<WaitReason>(extraBufferCapacity = 1)
+
+    /** Why a sync that was started with [tapSync] did not go through; never for any other sync (R14). */
+    val tapFailed: SharedFlow<WaitReason> = mutableTapFailed.asSharedFlow()
 
     private val mutableDeclined = MutableSharedFlow<DriveDeclined>(extraBufferCapacity = 1)
     val declined: SharedFlow<DriveDeclined> = mutableDeclined.asSharedFlow()
@@ -176,8 +211,39 @@ class GoogleDriveController(
 
     /** The copy can be read again; said before the sync, so that nothing asks for the PIN once more. */
     fun pinEntered() {
+        val shown = state.value as? GoogleDriveUiState.SignedIn
+        handling.update { it + 1 }
         records.status.pinEntered()
-        syncNow()
+        scope.launch {
+            try {
+                if (shown != null && !shown.isAsking) syncShown(shown)
+            } finally {
+                handling.update { it - 1 }
+            }
+        }
+    }
+
+    /** A tap on the cloud on Home: like [syncNow], but shown long enough to be seen, and it says why it failed. */
+    fun tapSync() {
+        val shown = state.value as? GoogleDriveUiState.SignedIn ?: return
+        val canSync = cloudStatus.value.let { it == CloudStatus.Synced || it is CloudStatus.Waiting }
+        if (!canSync || !handling.compareAndSet(0, 1)) return
+        scope.launch {
+            val outcome =
+                try {
+                    coroutineScope {
+                        launch { delay(TAP_SHOWN_MILLIS) }
+                        syncShown(shown)
+                    }
+                } finally {
+                    handling.update { it - 1 }
+                }
+            when ((outcome as? SyncOutcome.Failed)?.kind) {
+                SyncFailureKind.OFFLINE -> mutableTapFailed.tryEmit(WaitReason.NO_CONNECTION)
+                SyncFailureKind.DRIVE_ERROR -> mutableTapFailed.tryEmit(WaitReason.REFUSED)
+                else -> Unit
+            }
+        }
     }
 
     /** Opens Google's window when it is needed. A no leaves everything as it is. */
@@ -223,6 +289,23 @@ class GoogleDriveController(
             }.join()
     }
 
+    /** Returns once the records have settled; the profile copy goes on by itself, and nobody waits for it. */
+    private suspend fun syncShown(shown: GoogleDriveUiState.SignedIn): SyncOutcome? {
+        if (shown.profile.on && !shown.profile.line.isBusy) {
+            scope.launch { run(keepProfile = true, keepRecords = false) }
+        }
+        return if (shown.records.on) run(keepProfile = false, keepRecords = true) else null
+    }
+
+    /** Reads the newest of each, in the order in which one leads to the next: [combine] may still hold older ones. */
+    private fun currentCloudStatus(): CloudStatus? {
+        if (steps.value.frozen != null) return null
+        val isHandling = handling.value > 0
+        val ended = records.engine.ended.value
+        val waiting = pending.value
+        return cloudStatus(state.value, waiting, SyncProgress(ended, isHandling))
+    }
+
     private suspend fun turnOn(isProfile: Boolean) = keep(isProfile, !isProfile) { tellDeclined(isProfile, !isProfile) }
 
     private suspend fun stopping(
@@ -260,12 +343,13 @@ class GoogleDriveController(
         }
     }
 
-    /** One step ends when its own part has settled, whatever the other part does. */
+    /** One step ends when its own part has settled, whatever the other part does. Returns how the records went. */
     private suspend fun run(
         keepProfile: Boolean,
         keepRecords: Boolean,
-    ) {
+    ): SyncOutcome? {
         setSteps(DriveStep.STARTING, keepProfile, keepRecords)
+        var outcome: SyncOutcome? = null
         coroutineScope {
             if (keepProfile) {
                 launch {
@@ -275,11 +359,12 @@ class GoogleDriveController(
             }
             if (keepRecords) {
                 launch {
-                    records.engine.sync()
+                    outcome = records.engine.sync()
                     setSteps(DriveStep.NONE, keepProfile = false, keepRecords = true)
                 }
             }
         }
+        return outcome
     }
 
     /** Without a connection the choice stands and the copy follows later. */

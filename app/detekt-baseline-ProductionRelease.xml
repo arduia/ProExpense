@@ -16,6 +16,8 @@
     <ID>FunctionNaming:CalendarStartSheets.kt$@Preview(name = "Month starts on — unchanged", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun MonthUnchangedPreview()</ID>
     <ID>FunctionNaming:CalendarStartSheets.kt$@Preview(name = "Week starts on — Sunday (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun WeekSundayPreview()</ID>
     <ID>FunctionNaming:CalendarStartSheets.kt$@Preview(name = "Week starts on — phone’s region", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun WeekRegionPreview()</ID>
+    <ID>FunctionNaming:CloudSyncPage.kt$@Composable internal fun AppPinQuestion( features: FeatureUiRegistry, then: (() -&gt; Unit)?, onClose: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CloudSyncPage.kt$@Composable internal fun CloudSyncPage( features: FeatureUiRegistry, isPinOn: Boolean, onBack: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:CustomizeHomeScreen.kt$@Composable internal fun CustomizeHomeScreen( layout: HomeLayout, onChange: (HomeLayout) -&gt; Unit, onEditShortcuts: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, initialResetVisible: Boolean = false, )</ID>
     <ID>FunctionNaming:CustomizeHomeScreen.kt$@Composable private fun OnlyTheMainCard()</ID>
     <ID>FunctionNaming:CustomizeHomeScreen.kt$@Composable private fun ResetDialog( visible: Boolean, onKeep: () -&gt; Unit, onReset: () -&gt; Unit, )</ID>
@@ -40,21 +42,21 @@
     <ID>FunctionNaming:HomeDeleteRecordDialog.kt$@Preview( name = "Delete dialog — repeating entry", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun HomeDeleteRecordDialogPreview()</ID>
     <ID>FunctionNaming:HomeHost.kt$@Composable internal fun DrivePinCardReturns(host: HomeHost)</ID>
     <ID>FunctionNaming:HomeHost.kt$@Composable internal fun WeekMenuClosesOnLock( host: HomeHost, gate: ShellGate, )</ID>
-    <ID>FunctionNaming:HomeMainCard.kt$@Composable internal fun HomeMainCard( card: HomeCard, labels: List&lt;HomeCardLabel&gt;, selectedLabel: String, actions: HomeCardActions, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:HomeMainCard.kt$@Composable private fun HomeCardBody( card: HomeCard, selectedLabel: String, actions: HomeCardActions, )</ID>
+    <ID>FunctionNaming:HomeMainCard.kt$@Composable internal fun HomeMainCard( card: HomeCard, labels: List&lt;HomeCardLabel&gt;, selectedLabel: String, actions: HomeCardActions, cloud: HomeCloud = HomeCloud(), )</ID>
+    <ID>FunctionNaming:HomeMainCard.kt$@Composable private fun HomeCardBody( card: HomeCard, selectedLabel: String, actions: HomeCardActions, headEnd: Dp, )</ID>
     <ID>FunctionNaming:HomeMainCard.kt$@Composable private fun HomeErrorBody( card: HomeCard.Error, actions: HomeCardActions, )</ID>
     <ID>FunctionNaming:HomeMainCard.kt$@Preview(name = "Main card, loading and cannot read", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomeMainCardPreview()</ID>
     <ID>FunctionNaming:HomeMonthCard.kt$@Composable private fun BudgetFigureColumns(figures: List&lt;BudgetFigure&gt;)</ID>
     <ID>FunctionNaming:HomeMonthCard.kt$@Composable private fun BudgetFigureRows(figures: List&lt;BudgetFigure&gt;)</ID>
     <ID>FunctionNaming:HomeMonthCard.kt$@Composable private fun HomeBudgetFigures( card: HomeCard.Budget, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomeMonthCard.kt$@Composable private fun HomeBudgetLine(card: HomeCard.Budget)</ID>
-    <ID>FunctionNaming:HomeMonthCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun HomeBudgetBody(card: HomeCard.Budget)</ID>
-    <ID>FunctionNaming:HomeMonthCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun HomeNoBudgetBody( card: HomeCard.NoBudget, actions: HomeCardActions, )</ID>
+    <ID>FunctionNaming:HomeMonthCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun HomeBudgetBody( card: HomeCard.Budget, headEnd: Dp, )</ID>
+    <ID>FunctionNaming:HomeMonthCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun HomeNoBudgetBody( card: HomeCard.NoBudget, actions: HomeCardActions, headEnd: Dp, )</ID>
     <ID>FunctionNaming:HomeMonthCard.kt$@Preview(name = "Main card, every month state", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomeMonthCardPreview()</ID>
-    <ID>FunctionNaming:HomePlanCard.kt$@Composable internal fun HomePlanBody( card: HomeCard.RunningPlan, actions: HomeCardActions, )</ID>
+    <ID>FunctionNaming:HomePlanCard.kt$@Composable internal fun HomePlanBody( card: HomeCard.RunningPlan, actions: HomeCardActions, headEnd: Dp, )</ID>
     <ID>FunctionNaming:HomePlanCard.kt$@Composable private fun HomePlanButton( card: HomeCard.RunningPlan, onAdd: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomePlanCard.kt$@Composable private fun HomePlanFigures(card: HomeCard.RunningPlan)</ID>
-    <ID>FunctionNaming:HomePlanCard.kt$@Composable private fun HomePlanHeader( card: HomeCard.RunningPlan, onOpen: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:HomePlanCard.kt$@Composable private fun HomePlanHeader( card: HomeCard.RunningPlan, onOpen: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomePlanCard.kt$@Preview(name = "Main card, every plan state", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomePlanCardPreview()</ID>
     <ID>FunctionNaming:HomeQuickAccess.kt$@Composable internal fun HomeQuickAccess( shortcuts: List&lt;HomeShortcut&gt;, showLoanDot: Boolean, actions: HomePageActions, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomeQuickAccess.kt$@Preview(name = "Quick access, loan dot", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomeQuickAccessPreview()</ID>
