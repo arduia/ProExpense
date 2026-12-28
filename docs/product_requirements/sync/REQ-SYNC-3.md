@@ -1,7 +1,7 @@
 # REQ-SYNC-3 — Segmented and protected Drive sync
 
-> **Service:** `feature:sync`, `core:storage` · **Screens:** 01 Splash, 13 More → Google Drive, Drive PIN (new), Same expense? (new), Clear Data, 02P first-launch profile, 15 PIN entry (reset) · **Priority:** 🔴 Must
-> **Status:** ✅ Implemented (approved by the requester) · **Technical design:** [TD-SYNC-4](../../technical_designs/sync/TD-SYNC-4.md)
+> **Service:** `feature:sync`, `core:storage` · **Screens:** 01 Splash, 13 More → Google Drive, Drive PIN (new), Same expense? (new), Clear Data, 02P first-launch profile, 15 PIN entry (reset), 27 Home (Drive PIN card) · **Priority:** 🔴 Must
+> **Status:** ✅ Implemented (approved by the requester); R36 📝 Proposed · **Technical design:** [TD-SYNC-4](../../technical_designs/sync/TD-SYNC-4.md)
 
 ## Problem statement
 
@@ -74,6 +74,7 @@ Sync shall send and fetch only the parts that changed, lock them before they lea
 | R33 | A value that an app version does not know shall be kept, shown in a neutral way and not overwritten by an edit of other fields. |
 | R34 | A new Drive format shall be used only for changes that older apps cannot handle. Phones that are not updated shall then stop syncing with "Update the app to sync" and keep working offline. |
 | R35 | The one-time database update shall run in the background and never hold up the start: the start screen takes its normal time and says nothing about the update, and the app opens behind the PIN lock as always. Until the update is done, the lists of Home and Journal shall show a thin loading bar and never an empty state, and a new expense that is saved shall wait, show that it is being saved, keep its draft and be stored afterwards. Wrong PINs shall count during the update, also when the app is closed in between. A failed update shall be repeated without a message or a button, and a phone without room for the copy of the old database (R21) shall update without it. |
+| R36 | While the records in Drive wait for the Drive PIN on this phone, Home shall show a card under the greeting, above the main card, that says so. A tap opens the Drive PIN entry; back returns to Home. The close button hides the card until the app is started again. The card shall appear only once it is known that the PIN is needed, shall stay when the phone is offline, and shall go as soon as the right PIN is entered, records sync is turned off, the account is removed or the PIN is no longer needed. It shows no amount, name or hint. |
 
 R11–R13 and C11–C14 are not used.
 
@@ -128,6 +129,12 @@ R11–R13 and C11–C14 are not used.
 | C49 | The database update takes long or fails, or the phone has no room for the copy of the old database | The app opens and can be locked; Home and Journal go on loading. A failed update is undone and repeated by itself. Without room for the copy the update goes on without it | R21, R35 |
 | C50 | **Undo** after **Keep one** | The removed entry is back on every phone and the pair is asked again | R17 |
 | C51 | The later entry of a pair has a repeat or a plan item; **Keep one** | The repeat or plan item points to the entry that stays | R17 |
+| C52 | **Start tracking** without the Drive PIN | Home shows the card, also when Home is still empty | R36 |
+| C53 | Card tapped, right PIN entered | Back on Home without the card; the records arrive | R25, R36 |
+| C54 | Card tapped, then back | Home as it was, card still there | R36 |
+| C55 | Card closed | Hidden until the app is started again; More and Google Drive go on showing that the PIN is needed | R36 |
+| C56 | Phone goes offline, or a sync fails for another reason, while the PIN is still needed | The card stays | R36 |
+| C57 | No Google account, records sync off, no Drive PIN, or not known yet | No card at any moment | R36 |
 
 ## Wording
 
@@ -137,6 +144,7 @@ R11–R13 and C11–C14 are not used.
 | Drive PIN | Another PIN than the one that opens the app |
 | New phones need your Drive PIN | This phone will not ask |
 | Your profile is back · Your records need your Drive PIN | Nothing is lost; one step is left |
+| Records are waiting for your Drive PIN · Enter it to bring them to this phone. | The records are safe; it can be done now or later |
 | That PIN isn’t right. Try again. | No blame |
 | Forgot your Drive PIN? … set a new PIN there | The easy way first, deleting last |
 | Turn off the Drive PIN? … Your records don’t change. | Less protection, nothing removed |
@@ -158,7 +166,7 @@ Thai and Burmese keep the same calm tone and need a native reader.
 
 ## Required verification
 
-- Unit tests for C1–C51 with simulated phones and a stand-in for Drive, plus random runs.
+- Unit tests for C1–C57 with simulated phones and a stand-in for Drive, plus random runs.
 - Migration tests from every earlier database version, with sums compared.
 - Traffic measured on a real Google account for C1 and C2.
 - State matrix with every in-between state; Roborazzi for every designed state in light, dark and at 200% font size; touch targets.
