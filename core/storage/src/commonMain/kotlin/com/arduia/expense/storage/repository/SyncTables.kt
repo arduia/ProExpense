@@ -59,8 +59,9 @@ internal fun SqlDriver.syncRows(
     rows("SELECT ${columns.joinToString { it.name }} FROM $table WHERE $where ORDER BY id") { cursor ->
         val fields =
             columns
-                .mapIndexed { index, column -> column to if (column.isNumber) cursor.getLong(index) else cursor.getString(index) }
-                .filter { (column, value) -> value != null && value != column.default }
+                .mapIndexed { index, column ->
+                    column to if (column.isNumber) cursor.getLong(index) else cursor.getString(index)
+                }.filter { (column, value) -> value != null && value != column.default }
                 .associate { (column, value) -> column.name to jsonOf(value) }
         DriveRow(table, fields)
     }

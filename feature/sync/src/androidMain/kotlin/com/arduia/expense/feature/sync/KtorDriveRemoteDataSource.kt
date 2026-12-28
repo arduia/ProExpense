@@ -100,7 +100,9 @@ class KtorDriveRemoteDataSource(
                                         append(
                                             "file",
                                             bytes,
-                                            Headers.build { append(HttpHeaders.ContentType, "application/octet-stream") },
+                                            Headers.build {
+                                                append(HttpHeaders.ContentType, "application/octet-stream")
+                                            },
                                         )
                                     },
                                 ),
@@ -163,7 +165,10 @@ class KtorDriveRemoteDataSource(
                 parameter("pageToken", pageToken)
                 parameter("spaces", "appDataFolder")
                 parameter("includeRemoved", "true")
-                parameter("fields", "nextPageToken,newStartPageToken,changes(fileId,removed,file(trashed,$FILE_FIELDS))")
+                parameter(
+                    "fields",
+                    "nextPageToken,newStartPageToken,changes(fileId,removed,file(trashed,$FILE_FIELDS))",
+                )
                 parameter("pageSize", PAGE_SIZE)
             }.checked()
             .bodyAsBytes()

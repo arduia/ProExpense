@@ -143,7 +143,11 @@ private fun HintScreen(
                     color = colors.onSurface,
                     modifier = Modifier.semantics { heading() },
                 )
-                Text(stringResource(R.string.drive_pin_hint_line), style = typography.body, color = colors.onSurfaceMuted)
+                Text(
+                    stringResource(R.string.drive_pin_hint_line),
+                    style = typography.body,
+                    color = colors.onSurfaceMuted,
+                )
             }
             ProCaptionedField(
                 label = stringResource(R.string.drive_pin_hint),
@@ -316,7 +320,11 @@ private fun HintBox(hint: String) {
                     .semantics(mergeDescendants = true) {},
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(stringResource(R.string.drive_pin_hint_yours), style = typography.caption, color = colors.onSurfaceMuted)
+            Text(
+                stringResource(R.string.drive_pin_hint_yours),
+                style = typography.caption,
+                color = colors.onSurfaceMuted,
+            )
             Text(hint, style = typography.body, color = colors.onSurface, textAlign = TextAlign.Center)
         }
     }

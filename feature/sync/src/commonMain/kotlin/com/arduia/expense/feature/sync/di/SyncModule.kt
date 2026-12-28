@@ -25,7 +25,15 @@ import org.koin.dsl.module
 val syncModule =
     module {
         single { SyncKeyStore(local = get(), cipher = get(), accountId = { get<DriveConnection>().account?.id }) }
-        single { SyncParts(rows = get(), keys = get(), cipher = get(), legacy = LegacyDriveImport(data = get()), phoneName = get()) }
+        single {
+            SyncParts(
+                rows = get(),
+                keys = get(),
+                cipher = get(),
+                legacy = LegacyDriveImport(data = get()),
+                phoneName = get(),
+            )
+        }
         single {
             SyncEngine(
                 remote = { RenewingDriveRemote(connection = get(), folder = get()) },

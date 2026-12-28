@@ -163,7 +163,11 @@ internal fun ToCheckCard(
             glyph = ProIconGlyph.Copy,
             modifier = Modifier.testTag("drive-to-check"),
         ) {
-            ProInlineTextAction(stringResource(R.string.drive_check), onClick = onCheck, modifier = Modifier.testTag("drive-check"))
+            ProInlineTextAction(
+                stringResource(R.string.drive_check),
+                onClick = onCheck,
+                modifier = Modifier.testTag("drive-check"),
+            )
         }
     }
 }

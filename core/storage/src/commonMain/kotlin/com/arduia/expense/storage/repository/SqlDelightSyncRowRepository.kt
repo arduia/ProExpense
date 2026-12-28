@@ -117,7 +117,9 @@ class SqlDelightSyncRowRepository(
                 val sent = allFiles().firstOrNull { it.owner == me && it.segment == segment }?.sentThrough ?: 0L
                 val known = tables.flatMap { (table, columns) -> readTable(table, columns, segment, me) }
                 val unopened =
-                    driver.rows("SELECT body FROM $UNOPENED WHERE ${ownedBy(me)} AND $SEGMENT = '$segment' ORDER BY 1") {
+                    driver.rows(
+                        "SELECT body FROM $UNOPENED WHERE ${ownedBy(me)} AND $SEGMENT = '$segment' ORDER BY 1",
+                    ) {
                         DriveRow.parse(it.text(0))
                     }
                 val own = known.filter { it.changedBy == me }
@@ -138,8 +140,10 @@ class SqlDelightSyncRowRepository(
         driver.syncRows(table, columns, "${ownedBy(me)} AND $SEGMENT = '$segment'").map { row ->
             when {
                 // Of a deleted row only that it is gone is sent (R5).
-                row.isDeleted -> DriveRow(table, row.fields.filterKeys { it in OF_DELETED || it in columns.requiredParents() })
-                else -> DriveRow(table, DriveRow.parseFields(row.text("extra")) + row.fields.filterKeys { it != "extra" })
+                row.isDeleted ->
+                    DriveRow(table, row.fields.filterKeys { it in OF_DELETED || it in columns.requiredParents() })
+                else ->
+                    DriveRow(table, DriveRow.parseFields(row.text("extra")) + row.fields.filterKeys { it != "extra" })
             }
         }
 

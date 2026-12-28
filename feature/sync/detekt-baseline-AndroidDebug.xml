@@ -2,11 +2,48 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>FunctionNaming:GoogleDriveFlow.kt$@Composable fun GoogleDriveFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, controller: GoogleDriveController = koinInject(), )</ID>
+    <ID>CyclomaticComplexMethod:GoogleDriveRow.kt$@Composable private fun signedInRowValue(state: GoogleDriveUiState.SignedIn): String?</ID>
+    <ID>CyclomaticComplexMethod:GoogleDriveScreen.kt$@Composable private fun SyncButton( state: GoogleDriveUiState.SignedIn, actions: GoogleDriveActions, )</ID>
+    <ID>FunctionNaming:DrivePinHost.kt$@Composable fun DrivePinHost( controller: DrivePinController, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DrivePinHost.kt$@Composable fun DrivePinOffDialog( visible: Boolean, answer: PinSaving, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DrivePinHost.kt$@Composable fun DrivePinSheetContent( hint: String?, onChangePin: () -&gt; Unit, onChangeHint: () -&gt; Unit, onTurnOff: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DrivePinHost.kt$@Composable fun ForgotDrivePinDialog( visible: Boolean, answer: PinSaving, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DrivePinHost.kt$@Composable private fun DrivePinQuestion( visible: Boolean, answer: PinSaving, title: Int, body: Int, confirm: Int, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DrivePinHost.kt$@Composable private fun EntryPage(controller: DrivePinController)</ID>
+    <ID>FunctionNaming:DrivePinHost.kt$@Composable private fun SetupPage(controller: DrivePinController)</ID>
+    <ID>FunctionNaming:DrivePinHost.kt$@Preview(name = "Drive PIN — sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun DrivePinSheetPreview()</ID>
+    <ID>FunctionNaming:DrivePinHost.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun DrivePinOffPreview()</ID>
+    <ID>FunctionNaming:DrivePinHost.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ForgotDrivePinPreview()</ID>
+    <ID>FunctionNaming:DrivePinScreens.kt$@Composable fun DrivePinEntryScreen( state: DrivePinEntryState, actions: DrivePinEntryActions, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:DrivePinScreens.kt$@Composable fun DrivePinSetupScreen( state: DrivePinSetupState, actions: DrivePinSetupActions, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:DrivePinScreens.kt$@Composable private fun BelowDots( state: DrivePinEntryState, onShowHint: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DrivePinScreens.kt$@Composable private fun EntryHelper(phase: PinEntryPhase)</ID>
+    <ID>FunctionNaming:DrivePinScreens.kt$@Composable private fun HintBox(hint: String)</ID>
+    <ID>FunctionNaming:DrivePinScreens.kt$@Composable private fun HintScreen( state: DrivePinSetupState, actions: DrivePinSetupActions, modifier: Modifier, )</ID>
+    <ID>FunctionNaming:DrivePinScreens.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun DrivePinEntryPreview( @PreviewParameter(EntryPreviewStates::class) state: DrivePinEntryState, )</ID>
+    <ID>FunctionNaming:DrivePinScreens.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun DrivePinSetupPreview( @PreviewParameter(SetupPreviewStates::class) state: DrivePinSetupState, )</ID>
+    <ID>FunctionNaming:DuplicateHost.kt$@Composable internal fun DuplicateHost( isOpen: Boolean, controller: DuplicateController, onClose: () -&gt; Unit, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DuplicateHost.kt$@Composable private fun DuplicatePage( controller: DuplicateController, onClose: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DuplicateHost.kt$@Preview( name = "Same expense? — after Keep one", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun DuplicateRemovedPreview()</ID>
+    <ID>FunctionNaming:DuplicateScreen.kt$@Composable fun DuplicateScreen( state: DuplicateUiState, actions: DuplicateActions, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:DuplicateScreen.kt$@Composable private fun AmountText(amount: String)</ID>
+    <ID>FunctionNaming:DuplicateScreen.kt$@Composable private fun AnswerButtons( state: DuplicateUiState.Asking, actions: DuplicateActions, )</ID>
+    <ID>FunctionNaming:DuplicateScreen.kt$@Composable private fun Centred(content: @Composable () -&gt; Unit)</ID>
+    <ID>FunctionNaming:DuplicateScreen.kt$@Composable private fun DuplicateEntryCard( entry: DuplicateEntry, category: Category?, isStaying: Boolean, )</ID>
+    <ID>FunctionNaming:DuplicateScreen.kt$@Composable private fun EntryLines( entry: DuplicateEntry, categoryName: String, )</ID>
+    <ID>FunctionNaming:DuplicateScreen.kt$@Composable private fun LoadingPairs()</ID>
+    <ID>FunctionNaming:DuplicateScreen.kt$@Composable private fun PairBody( state: DuplicateUiState.Asking, modifier: Modifier, )</ID>
+    <ID>FunctionNaming:DuplicateScreen.kt$@Preview( name = "Same expense? — every state", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun DuplicateScreenPreview( @PreviewParameter(DuplicatePreviewStates::class) state: DuplicateUiState, )</ID>
+    <ID>FunctionNaming:GoogleDriveFlow.kt$@Composable fun GoogleDriveFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, controller: GoogleDriveController = koinInject(), pin: DrivePinController = koinInject(), duplicates: DuplicateController = koinInject(), /** Asks for the app's own PIN first when there is one, then goes on. */ confirm: (then: () -&gt; Unit) -&gt; Unit = { it() }, )</ID>
     <ID>FunctionNaming:GoogleDriveFlow.kt$@Composable fun RemoveAccountDialog( visible: Boolean, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:GoogleDriveFlow.kt$@Composable private fun ManagePin( isOpen: Boolean, hint: String?, pin: DrivePinController, onClose: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:GoogleDriveFlow.kt$@Preview( name = "Google Drive — remove question", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun RemoveAccountPreview()</ID>
-    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable internal fun DriveItemsCard( profile: DriveItem, records: DriveItem, onProfile: (Boolean) -&gt; Unit, onRecords: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, lastSync: LastSync? = null, enabled: Boolean = true, )</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable internal fun DriveItemsCard( profile: DriveItem, records: DriveItem, onProfile: (Boolean) -&gt; Unit, onRecords: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, /** How the records go; null before there is an account. */ signedIn: GoogleDriveUiState.SignedIn? = null, onPin: () -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:GoogleDriveItems.kt$@Composable internal fun RecordSettingsCard( autoEnabled: Boolean, wifiOnly: Boolean, onAuto: (Boolean) -&gt; Unit, onWifiOnly: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable internal fun ToCheckCard( count: Int, onCheck: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun BarState( text: String, ink: Color, fraction: Float, detail: String, )</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun ProtectedRow( row: LockRow, onPin: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun RecordsState(state: GoogleDriveUiState.SignedIn)</ID>
     <ID>FunctionNaming:GoogleDriveItems.kt$@Composable private fun StateLine( line: DriveLine, text: String?, detail: String?, )</ID>
     <ID>FunctionNaming:GoogleDriveItems.kt$@Preview(name = "Drive items — every line", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun DriveItemsPreview()</ID>
     <ID>FunctionNaming:GoogleDriveLinkCard.kt$@Composable fun GoogleDriveLinkCard( state: GoogleDriveUiState.SignedIn, onOpen: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -20,12 +57,24 @@
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Composable private fun SyncButton( state: GoogleDriveUiState.SignedIn, actions: GoogleDriveActions, )</ID>
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Preview( name = "Google Drive — nothing chosen (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun GoogleDriveNothingChosenPreview()</ID>
     <ID>FunctionNaming:GoogleDriveScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun GoogleDriveScreenPreview( @PreviewParameter(DrivePreviewStates::class) state: GoogleDriveUiState, )</ID>
-    <ID>FunctionNaming:SyncFeatureEntry.kt$SyncFeatureEntry$@Composable fun GoogleDrive( onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SyncFeatureEntry.kt$SyncFeatureEntry$@Composable fun GoogleDrive( onBack: () -&gt; Unit, modifier: Modifier = Modifier, confirm: (then: () -&gt; Unit) -&gt; Unit = { it() }, )</ID>
+    <ID>FunctionNaming:SyncFeatureEntry.kt$SyncFeatureEntry$@Composable fun WithDrivePin(content: @Composable (enterPin: () -&gt; Unit) -&gt; Unit)</ID>
     <ID>InjectDispatcher:SyncPlatformModule.kt$Default</ID>
-    <ID>LongParameterList:GoogleDriveItems.kt$( profile: DriveItem, records: DriveItem, onProfile: (Boolean) -&gt; Unit, onRecords: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, lastSync: LastSync? = null, enabled: Boolean = true, )</ID>
-    <ID>LongParameterList:GoogleDriveScreen.kt$GoogleDriveActions$( val onBack: () -&gt; Unit = {}, val onProfile: (Boolean) -&gt; Unit = {}, val onRecords: (Boolean) -&gt; Unit = {}, val onSignIn: () -&gt; Unit = {}, val onSyncNow: () -&gt; Unit = {}, val onAllowAccess: () -&gt; Unit = {}, val onAuto: (Boolean) -&gt; Unit = {}, val onWifiOnly: (Boolean) -&gt; Unit = {}, val onRemove: () -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:DrivePinScreens.kt$@Composable private fun HintScreen( state: DrivePinSetupState, actions: DrivePinSetupActions, modifier: Modifier, )</ID>
+    <ID>LongMethod:GoogleDriveFlow.kt$@Composable fun GoogleDriveFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, controller: GoogleDriveController = koinInject(), pin: DrivePinController = koinInject(), duplicates: DuplicateController = koinInject(), /** Asks for the app's own PIN first when there is one, then goes on. */ confirm: (then: () -&gt; Unit) -&gt; Unit = { it() }, )</ID>
+    <ID>LongParameterList:DrivePinHost.kt$( visible: Boolean, answer: PinSaving, title: Int, body: Int, confirm: Int, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:GoogleDriveFlow.kt$( onBack: () -&gt; Unit, modifier: Modifier = Modifier, controller: GoogleDriveController = koinInject(), pin: DrivePinController = koinInject(), duplicates: DuplicateController = koinInject(), /** Asks for the app's own PIN first when there is one, then goes on. */ confirm: (then: () -&gt; Unit) -&gt; Unit = { it() }, )</ID>
+    <ID>LongParameterList:GoogleDriveItems.kt$( profile: DriveItem, records: DriveItem, onProfile: (Boolean) -&gt; Unit, onRecords: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, /** How the records go; null before there is an account. */ signedIn: GoogleDriveUiState.SignedIn? = null, onPin: () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:GoogleDriveScreen.kt$GoogleDriveActions$( val onBack: () -&gt; Unit = {}, val onProfile: (Boolean) -&gt; Unit = {}, val onRecords: (Boolean) -&gt; Unit = {}, val onSignIn: () -&gt; Unit = {}, val onSyncNow: () -&gt; Unit = {}, val onAllowAccess: () -&gt; Unit = {}, val onAuto: (Boolean) -&gt; Unit = {}, val onWifiOnly: (Boolean) -&gt; Unit = {}, val onRemove: () -&gt; Unit = {}, /** Add, or change, the Drive PIN. */ val onPin: () -&gt; Unit = {}, val onEnterPin: () -&gt; Unit = {}, val onCheck: () -&gt; Unit = {}, )</ID>
+    <ID>MagicNumber:DuplicateScreen.kt$DuplicatePreviewStates$15</ID>
+    <ID>MagicNumber:DuplicateScreen.kt$DuplicatePreviewStates$1_250</ID>
+    <ID>MagicNumber:DuplicateScreen.kt$DuplicatePreviewStates$60_000L</ID>
+    <ID>MatchingDeclarationName:DuplicateScreen.kt$DuplicateActions</ID>
+    <ID>RedundantSuspendModifier:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$suspend</ID>
     <ID>RedundantSuspendModifier:KtorGooglePhotoSource.kt$KtorGooglePhotoSource$suspend</ID>
     <ID>RedundantSuspendModifier:PlayGoogleAccess.kt$PlayGoogleAccess$suspend</ID>
+    <ID>TooManyFunctions:GoogleDriveText.kt$com.arduia.expense.feature.sync.ui.GoogleDriveText.kt</ID>
+    <ID>TooManyFunctions:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource : DriveRemoteDataSource</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$decode(payload)</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$decodeToString()</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$decoder</ID>
@@ -33,6 +82,18 @@
     <ID>UnreachableCode:GoogleAnswers.kt$val decoder = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$val json = runCatching { decoder.decode(payload).decodeToString() }.getOrNull()</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$val payload = idToken.split(".").getOrNull(1) ?: return null</ID>
+    <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$RemoteFile( id = json.text("id") ?: throw DriveApiException(NO_ANSWER), name = json.text("name").orEmpty(), label = (json["appProperties"] as? JsonObject)?.text(LABEL_PROPERTY), checksum = json.text("md5Checksum").orEmpty(), createdAt = json.text("createdTime").orEmpty(), )</ID>
+    <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$if (file == null || change.isTrue("removed") || file.isTrue("trashed")) { files -= id removed += id } else { files[id] = remoteFile(file) removed -= id }</ID>
+    <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$page.text("nextPageToken") ?: last ?: throw DriveApiException(NO_ANSWER)</ID>
+    <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$val file = change["file"] as? JsonObject</ID>
+    <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$val id = change.text("fileId") ?: return@forEach</ID>
+    <ID>UnusedPrivateMember:DrivePinHost.kt$@Preview(name = "Drive PIN — sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun DrivePinSheetPreview()</ID>
+    <ID>UnusedPrivateMember:DrivePinHost.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun DrivePinOffPreview()</ID>
+    <ID>UnusedPrivateMember:DrivePinHost.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ForgotDrivePinPreview()</ID>
+    <ID>UnusedPrivateMember:DrivePinScreens.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun DrivePinEntryPreview( @PreviewParameter(EntryPreviewStates::class) state: DrivePinEntryState, )</ID>
+    <ID>UnusedPrivateMember:DrivePinScreens.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun DrivePinSetupPreview( @PreviewParameter(SetupPreviewStates::class) state: DrivePinSetupState, )</ID>
+    <ID>UnusedPrivateMember:DuplicateHost.kt$@Preview( name = "Same expense? — after Keep one", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun DuplicateRemovedPreview()</ID>
+    <ID>UnusedPrivateMember:DuplicateScreen.kt$@Preview( name = "Same expense? — every state", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun DuplicateScreenPreview( @PreviewParameter(DuplicatePreviewStates::class) state: DuplicateUiState, )</ID>
     <ID>UnusedPrivateMember:GoogleDriveFlow.kt$@Preview( name = "Google Drive — remove question", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun RemoveAccountPreview()</ID>
     <ID>UnusedPrivateMember:GoogleDriveItems.kt$@Preview(name = "Drive items — every line", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun DriveItemsPreview()</ID>
     <ID>UnusedPrivateMember:GoogleDriveLinkCard.kt$@Preview(name = "Google Drive link — every line", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun GoogleDriveLinkCardPreview()</ID>

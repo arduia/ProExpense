@@ -121,7 +121,11 @@ class SqlDelightDuplicateCheckRepository(
 
     private fun String?.asName() = this?.takeIf { it.isNotBlank() }
 
-    private fun FinanceRecord.dayIn(zone: TimeZone) = Instant.fromEpochMilliseconds(recordedAtEpochMillis).toLocalDateTime(zone).date
+    private fun FinanceRecord.dayIn(zone: TimeZone) =
+        Instant
+            .fromEpochMilliseconds(recordedAtEpochMillis)
+            .toLocalDateTime(zone)
+            .date
 
     private suspend fun <T : Any> inTransaction(block: () -> T): Result<T> =
         withContext(dispatcher) { catchingResult { database.transactionWithResult { block() } } }

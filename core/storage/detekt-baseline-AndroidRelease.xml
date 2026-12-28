@@ -3,6 +3,5 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ReturnCount:AndroidDatabaseKeyManager.kt$AndroidDatabaseKeyManager$private fun readWrappedKey(): ByteArray?</ID>
-    <ID>TooGenericExceptionCaught:AndroidIntegrityKeyManager.kt$AndroidIntegrityKeyManager$e: Exception</ID>
   </CurrentIssues>
 </SmellBaseline>

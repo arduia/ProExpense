@@ -92,7 +92,11 @@ class DuplicateController(
         scope.launch {
             try {
                 // The buttons come back with the next pair, not for a moment with the answered one.
-                if (store() is Result.Success) duplicates.observePairs().first { pairs -> pairs.none { it.id == pair.id } }
+                if (store() is Result.Success) {
+                    duplicates.observePairs().first { pairs ->
+                        pairs.none { it.id == pair.id }
+                    }
+                }
             } finally {
                 answering.value = null
             }

@@ -86,7 +86,10 @@ class DuplicateScreenshotTest {
     private val removed =
         @Composable {
             ProToastHost(
-                toast = remember { ProToastData(ProToastKind.Removed, "Later entry removed", action = ProToastAction("Undo") {}) },
+                toast =
+                    remember {
+                        ProToastData(ProToastKind.Removed, "Later entry removed", action = ProToastAction("Undo") {})
+                    },
                 onDismiss = {},
             )
         }

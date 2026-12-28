@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -317,7 +318,7 @@ class DrivePinFlowTest {
         assertFalse(rule.onNodeWithText("Updating your copy in Drive…").fetchOrNull())
     }
 
-    private fun androidx.compose.ui.test.SemanticsNodeInteraction.fetchOrNull() = runCatching { fetchSemanticsNode() }.isSuccess
+    private fun SemanticsNodeInteraction.fetchOrNull() = runCatching { fetchSemanticsNode() }.isSuccess
 
     private companion object {
         const val FRAMES_MS = 700L

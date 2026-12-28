@@ -2,10 +2,13 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:SyncEngine.kt$SyncEngine$private suspend fun run(remote: DriveRemoteDataSource): SyncOutcome</ID>
-    <ID>LongParameterList:AutoSyncCoordinator.kt$AutoSyncCoordinator$( private val scope: CoroutineScope, private val data: SyncDataRepository, private val status: SyncStatusRepository, private val isOn: suspend () -&gt; Boolean, private val engine: SyncEngine, private val control: AutoSyncControl, private val connectivity: ConnectivityModeRepository, private val now: () -&gt; Long, )</ID>
-    <ID>ReturnCount:SyncEngine.kt$SyncEngine$private suspend fun run(remote: DriveRemoteDataSource): SyncOutcome</ID>
-    <ID>TooManyFunctions:GoogleDriveController.kt$GoogleDriveController</ID>
+    <ID>LongParameterList:AutoSyncCoordinator.kt$AutoSyncCoordinator$( private val scope: CoroutineScope, private val rows: SyncRowRepository, private val status: SyncStatusRepository, private val isOn: suspend () -&gt; Boolean, private val engine: SyncEngine, private val control: AutoSyncControl, private val connectivity: ConnectivityModeRepository, private val now: () -&gt; Long, )</ID>
+    <ID>ReturnCount:SegmentCodec.kt$SegmentCodec$fun openLabel( text: String, key: ByteArray, ): SegmentLabel?</ID>
+    <ID>TooManyFunctions:DrivePinController.kt$DrivePinController</ID>
+    <ID>TooManyFunctions:GoogleDriveController.kt$GoogleDriveController : CloudRecords</ID>
     <ID>TooManyFunctions:GoogleProfileController.kt$GoogleProfileController : ProfileCopy</ID>
+    <ID>TooManyFunctions:RenewingDriveRemote.kt$RenewingDriveRemote : DriveRemoteDataSource</ID>
+    <ID>TooManyFunctions:SyncKeyStore.kt$SyncKeyStore</ID>
+    <ID>TooManyFunctions:SyncRun.kt$SyncRun</ID>
   </CurrentIssues>
 </SmellBaseline>

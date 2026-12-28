@@ -66,7 +66,8 @@ private fun DuplicatePage(
         controller.answered.collect { answered ->
             toast =
                 when (answered) {
-                    DuplicateAnswered.Failed -> ProToastData(ProToastKind.Problem, context.getString(R.string.same_failed))
+                    DuplicateAnswered.Failed ->
+                        ProToastData(ProToastKind.Problem, context.getString(R.string.same_failed))
                     is DuplicateAnswered.Removed ->
                         ProToastData(
                             kind = ProToastKind.Removed,
@@ -98,7 +99,10 @@ private fun DuplicateRemovedPreview() {
         Box(Modifier.fillMaxSize()) {
             DuplicateScreen(DuplicateUiState.Nothing, DuplicateActions())
             ProToastHost(
-                toast = remember { ProToastData(ProToastKind.Removed, "Later entry removed", action = ProToastAction("Undo") {}) },
+                toast =
+                    remember {
+                        ProToastData(ProToastKind.Removed, "Later entry removed", action = ProToastAction("Undo") {})
+                    },
                 onDismiss = {},
             )
         }

@@ -47,7 +47,10 @@ interface SyncRowRepository {
 
     suspend fun forgetFile(fileId: String)
 
-    /** The copy in Drive is another one now: all of it is read again, and rows it does not have are sent, whoever wrote them. */
+    /**
+     * The copy in Drive is another one now: all of it is read again, and rows it does not have are sent, whoever
+     * wrote them.
+     */
     suspend fun forgetFiles()
 
     /**

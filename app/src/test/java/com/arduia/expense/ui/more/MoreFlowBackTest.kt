@@ -132,7 +132,12 @@ class MoreFlowBackTest {
     // REQ-SYNC-3 R28: with an app lock, its PIN comes before the Drive PIN can be changed; back changes nothing.
     @Test
     fun changingTheDrivePin_asksForTheAppPinFirst() {
-        drive.value = profileOnly.copy(records = on, hasRecordSettings = true, lock = LockInfo(hasPin = true, hint = null))
+        drive.value =
+            profileOnly.copy(
+                records = on,
+                hasRecordSettings = true,
+                lock = LockInfo(hasPin = true, hint = null),
+            )
         show(appPin = "135790")
         rule.onNodeWithText("Google Drive").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()

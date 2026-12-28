@@ -61,7 +61,12 @@ fun GoogleDriveFlow(
         controller.declined.collect { toast = driveDeclinedToast(context, it) }
     }
 
-    DuplicateHost(isOpen = isChecking && isSignedIn, controller = duplicates, onClose = { isChecking = false }, modifier = modifier) {
+    DuplicateHost(
+        isOpen = isChecking && isSignedIn,
+        controller = duplicates,
+        onClose = { isChecking = false },
+        modifier = modifier,
+    ) {
         DrivePinHost(controller = pin) {
             GoogleDriveScreen(
                 // An answer to a try made elsewhere or earlier is not shown here.

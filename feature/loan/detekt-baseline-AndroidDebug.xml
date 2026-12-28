@@ -146,20 +146,12 @@
     <ID>LongParameterList:PersonDetailScreen.kt$( detail: PersonDetailUi, onSettleUp: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, onShare: (() -&gt; Unit)? = null, onEdit: (() -&gt; Unit)? = null, onInfo: (() -&gt; Unit)? = null, plans: List&lt;PersonPlanUi&gt; = emptyList(), onOpenPlan: (planId: String) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:PersonDetailScreen.kt$( visible: Boolean, detail: PersonDetailUi, onPhone: (String) -&gt; Unit, onEmail: (String) -&gt; Unit, onCopy: (String) -&gt; Unit, onEdit: () -&gt; Unit, onClose: () -&gt; Unit, )</ID>
     <ID>LongParameterList:PersonDetailScreen.kt$( visible: Boolean, settle: SettleUi, onAmountChange: (String) -&gt; Unit, onRecord: () -&gt; Unit, onClose: () -&gt; Unit, onPickPaidOn: () -&gt; Unit = {}, )</ID>
-    <ID>MagicNumber:AndroidPhotoProcessor.kt$AndroidPhotoProcessor$180f</ID>
-    <ID>MagicNumber:AndroidPhotoProcessor.kt$AndroidPhotoProcessor$270f</ID>
-    <ID>MagicNumber:AndroidPhotoProcessor.kt$AndroidPhotoProcessor$90f</ID>
     <ID>MagicNumber:FriendForm.kt$4</ID>
     <ID>MagicNumber:LoanFlow.kt$100.0</ID>
     <ID>MagicNumber:LoanListScreen.kt$0.5f</ID>
-    <ID>MaxLineLength:AndroidPhotoProcessor.kt$AndroidPhotoProcessor$/** Decodes at reduced size, fixes the phone's rotation, centre-crops, scales to 512 px and saves a JPEG (REQ-PRD-3 R10). */</ID>
-    <ID>MaxLineLength:AndroidPhotoProcessor.kt$AndroidPhotoProcessor$ExifInterface(ByteArrayInputStream(bytes)).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)</ID>
-    <ID>MaxLineLength:AndroidPhotoProcessor.kt$AndroidPhotoProcessor$val scaled = if (crop.outputSide &lt; crop.side) Bitmap.createScaledBitmap(square, crop.outputSide, crop.outputSide, true) else square</ID>
-    <ID>MaxLineLength:AndroidPhotoProcessor.kt$AndroidPhotoProcessor$while (bounds.outWidth / (sample * 2) &gt;= DECODE_TARGET &amp;&amp; bounds.outHeight / (sample * 2) &gt;= DECODE_TARGET) sample *= 2</ID>
     <ID>MaxLineLength:LoanFeatureEntry.kt$LoanFeatureEntryImpl$val friends by remember(friendRepository) { friendRepository.observeAll() }.collectAsState(initial = emptyList())</ID>
     <ID>MaxLineLength:LoanFeatureEntry.kt$LoanFeatureEntryImpl$val lentState = aggregateLoans(loans, LoanDirection.OWED_TO_ME).toUiState(LoanSide.Lent, homeCurrencySymbol, isLoading)</ID>
     <ID>MaxLineLength:PeopleFeatureEntry.kt$PeopleFeatureEntryImpl$// A person who disappears (their last item removed and no saved friend) leaves the detail rather than showing a blank one.</ID>
-    <ID>ReturnCount:AndroidPhotoProcessor.kt$AndroidPhotoProcessor$private fun process(bytes: ByteArray): PhotoResult</ID>
     <ID>TooManyFunctions:FriendForm.kt$com.arduia.expense.feature.loan.ui.people.FriendForm.kt</ID>
     <ID>TooManyFunctions:LoanFormScreen.kt$com.arduia.expense.feature.loan.ui.LoanFormScreen.kt</ID>
     <ID>TooManyFunctions:LoanListScreen.kt$com.arduia.expense.feature.loan.ui.LoanListScreen.kt</ID>

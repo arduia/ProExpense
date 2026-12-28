@@ -82,7 +82,14 @@ internal class SyncRun(
         rows.settle()
         val changes = send(key) { if (isUpdating) onPhase(SyncPhase.Running(updatePercent = it)) }
 
-        if (version != FORMAT_VERSION) drive.upload(FORMAT_FILE, folder.format?.id, FORMAT_JSON.encodeToByteArray()).orStop()
+        if (version != FORMAT_VERSION) {
+            drive
+                .upload(
+                    FORMAT_FILE,
+                    folder.format?.id,
+                    FORMAT_JSON.encodeToByteArray(),
+                ).orStop()
+        }
         folder.old.forEach { drive.delete(it.id).orStop() }
         rows.setDriveToken(folder.token)
         return SyncResult(
@@ -174,7 +181,10 @@ internal class SyncRun(
         found: Found,
         known: Map<String, SyncFile>,
     ) {
-        val other = known.values.any { it.id != found.file.id && it.owner == found.label.owner && it.segment == found.label.segment }
+        val other =
+            known.values.any {
+                it.id != found.file.id && it.owner == found.label.owner && it.segment == found.label.segment
+            }
         if (other) {
             drive.delete(found.file.id).orStop()
         } else {
@@ -257,7 +267,13 @@ internal class SyncRun(
                 val label = SegmentLabel(me, segment)
                 val name = randomName()
                 val file =
-                    drive.upload(name, old?.id, codec.seal(content.rows, label, key), codec.sealLabel(label, key)).orStop()
+                    drive
+                        .upload(
+                            name,
+                            old?.id,
+                            codec.seal(content.rows, label, key),
+                            codec.sealLabel(label, key),
+                        ).orStop()
                 rows.saveFile(SyncFile(file.id, me, segment, checksum = file.checksum, sentThrough = content.through))
                 sent += content.changes
             }

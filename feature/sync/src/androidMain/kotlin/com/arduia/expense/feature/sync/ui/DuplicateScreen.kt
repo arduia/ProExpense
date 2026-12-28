@@ -266,7 +266,8 @@ private class DuplicatePreviewStates : PreviewParameterProvider<DuplicateUiState
     ): DuplicateEntry {
         val money = Money(Amount(1_250), CurrencyCode("USD"))
         val at = System.currentTimeMillis() + minutes * 60_000L
-        val record = FinanceRecord(RecordId(id), money, money, CategoryId("transport"), RecordType.EXPENSE, "Taxi home", at)
+        val record =
+            FinanceRecord(RecordId(id), money, money, CategoryId("transport"), RecordType.EXPENSE, "Taxi home", at)
         return DuplicateEntry(record, phone, isThisPhone)
     }
 

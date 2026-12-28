@@ -31,7 +31,9 @@ class SqlDelightFinanceRecordRepository(
 
     override suspend fun getAll(): Result<List<FinanceRecord>> =
         withContext(dispatcher) {
-            catchingResult { queries.selectAllRecords().executeAsList().mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
+            catchingResult {
+                queries.selectAllRecords().executeAsList().mapNotNull { runCatching { it.toDomain() }.getOrNull() }
+            }
         }
 
     override suspend fun getById(id: RecordId): Result<FinanceRecord?> =

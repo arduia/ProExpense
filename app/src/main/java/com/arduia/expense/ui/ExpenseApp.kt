@@ -817,7 +817,12 @@ fun ExpenseApp(
                 val found by googleProfile.found.collectAsState()
                 features.sync.WithDrivePin { enterPin ->
                     features.onboarding.FirstLaunchFlow(
-                        profile = profileEditor.toSetupDraft(draft, rememberGoogleProfileUi(googleProfile, enterPin), found),
+                        profile =
+                            profileEditor.toSetupDraft(
+                                draft,
+                                rememberGoogleProfileUi(googleProfile, enterPin),
+                                found,
+                            ),
                         language = introLanguage,
                         themeMode = introThemeMode,
                         onThemeModeChange = { mode ->

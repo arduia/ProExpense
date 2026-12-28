@@ -104,7 +104,11 @@ class DrivePin(
         tryStore.keepTries(PinTries(wrong, now() + wait.coerceAtMost(MAX_WAIT)))
     }
 
-    private suspend fun keyFiles(drive: DriveRemoteDataSource) = drive.listFiles().orStop().filter { KeyFile.numberIn(it.name) != null }
+    private suspend fun keyFiles(drive: DriveRemoteDataSource) =
+        drive
+            .listFiles()
+            .orStop()
+            .filter { KeyFile.numberIn(it.name) != null }
 
     private suspend fun newestKey(drive: DriveRemoteDataSource = remote()): Pair<RemoteFile, KeyFile> {
         val newest = newestKeyOf(keyFiles(drive)) ?: throw SyncStopped(SyncFailureKind.UNREADABLE)

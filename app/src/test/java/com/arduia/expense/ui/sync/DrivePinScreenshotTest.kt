@@ -259,7 +259,10 @@ class DrivePinScreenshotTest {
 
     @Test
     @Config(qualifiers = "w360dp-h640dp")
-    fun stress_driveNeedsPin_compact() = capture(dark = false) { GoogleDriveScreen(driveNeedsPin, DriveChoice(), GoogleDriveActions()) }
+    fun stress_driveNeedsPin_compact() =
+        capture(dark = false) {
+            GoogleDriveScreen(driveNeedsPin, DriveChoice(), GoogleDriveActions())
+        }
 
     @Test
     @Config(qualifiers = "w360dp-h640dp")

@@ -77,7 +77,8 @@ private fun linkLine(
         DriveLine.NONE -> stringResource(R.string.drive_link_off_line, email)
         DriveLine.ACCESS_NEEDED -> stringResource(R.string.drive_link_access_line)
         DriveLine.NO_CONNECTION -> stringResource(R.string.drive_link_no_connection_line)
-        DriveLine.REFUSED, DriveLine.UNREADABLE, DriveLine.PIN_NEEDED -> stringResource(R.string.drive_link_refused_line)
+        DriveLine.REFUSED, DriveLine.UNREADABLE, DriveLine.PIN_NEEDED ->
+            stringResource(R.string.drive_link_refused_line)
         DriveLine.NEWER_APP -> stringResource(R.string.drive_link_newer_line)
         else -> email
     }

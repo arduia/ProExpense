@@ -52,8 +52,10 @@ class CloudCopyDialogScreenshotTest {
         rule.onRoot().captureRoboImageWithTolerance()
     }
 
-    private val clear = @Composable { ClearConfirmDialog(visible = true, isInCloud = true, onConfirm = {}, onDismiss = {}) }
-    private val reset = @Composable { ResetAppDialog(visible = true, hasCloudAccount = true, onConfirm = {}, onDismiss = {}) }
+    private val clear =
+        @Composable { ClearConfirmDialog(visible = true, isInCloud = true, onConfirm = {}, onDismiss = {}) }
+    private val reset =
+        @Composable { ResetAppDialog(visible = true, hasCloudAccount = true, onConfirm = {}, onDismiss = {}) }
 
     @Test
     fun clear() = show(dialog = clear)

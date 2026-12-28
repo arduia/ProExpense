@@ -74,7 +74,11 @@ class GoogleDriveWordingTest {
     // REQ-SYNC-3 R17: a question, and what stays is said before what goes.
     @Test
     fun sameExpense_asks_andSaysWhatGoes() {
-        listOf("", "-th", "-my").forEach { locale -> assertTrue(locale, drive(locale).getValue("same_title").endsWith("?")) }
+        listOf(
+            "",
+            "-th",
+            "-my",
+        ).forEach { locale -> assertTrue(locale, drive(locale).getValue("same_title").endsWith("?")) }
         val text = drive("")
         assertTrue("later entry" in text.getValue("same_note") && "all your phones" in text.getValue("same_note"))
         assertTrue(text.filterKeys { it.startsWith("same_") }.values.none { "duplicate" in it.lowercase() })

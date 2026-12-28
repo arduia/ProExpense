@@ -111,7 +111,9 @@ internal class SyncRowWriter(
         val month: String?,
     )
 
-    private fun DriveRow.isNewerThan(old: Version) = changedAt > old.changedAt || (changedAt == old.changedAt && changedBy > old.changedBy)
+    private fun DriveRow.isNewerThan(old: Version) =
+        changedAt > old.changedAt ||
+            (changedAt == old.changedAt && changedBy > old.changedBy)
 
     private fun versionOf(
         table: String,

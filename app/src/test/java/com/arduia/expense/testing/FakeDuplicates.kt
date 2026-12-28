@@ -77,7 +77,16 @@ internal class FakeDuplicates(
             val money = Money(Amount(cents), CurrencyCode("USD"))
             // A day of this year, so the images do not change with the calendar.
             val at = Calendar.getInstance().apply { set(get(Calendar.YEAR), Calendar.JANUARY, 1, 18, minute, 0) }
-            val record = FinanceRecord(RecordId(id), money, money, CategoryId("transport"), RecordType.EXPENSE, note, at.timeInMillis)
+            val record =
+                FinanceRecord(
+                    RecordId(id),
+                    money,
+                    money,
+                    CategoryId("transport"),
+                    RecordType.EXPENSE,
+                    note,
+                    at.timeInMillis,
+                )
             return DuplicateEntry(record, phone, isThisPhone)
         }
 

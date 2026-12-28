@@ -414,7 +414,12 @@ fun MoreFlow(
                                             ),
                                     )
                                 "language" -> setting.copy(value = AppLanguage.fromTag(languageTag).displayName)
-                                "sync" -> setting.copy(value = syncRowValue, detail = syncRowDetail, notice = syncRowNotice)
+                                "sync" ->
+                                    setting.copy(
+                                        value = syncRowValue,
+                                        detail = syncRowDetail,
+                                        notice = syncRowNotice,
+                                    )
                                 "dataSecurity" ->
                                     setting.copy(label = dataSecurityRowLabel, value = dataSecurityRowValue)
                                 "notifications" -> setting.copy(toggleOn = notificationsOn)

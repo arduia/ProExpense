@@ -7,5 +7,9 @@ object ContentId {
     const val LENGTH = 32
 
     /** Changing this formula would duplicate every row already in Drive. */
-    fun of(vararg parts: String): String = platformDigestHex("SHA-256", parts.joinToString("") { "${it.length}:$it" }).take(LENGTH)
+    fun of(vararg parts: String): String =
+        platformDigestHex(
+            "SHA-256",
+            parts.joinToString("") { "${it.length}:$it" },
+        ).take(LENGTH)
 }

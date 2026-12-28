@@ -127,4 +127,7 @@ private const val BYTE_MASK = 0xFF
 
 private fun Int.toBytes() = ByteArray(Int.SIZE_BYTES) { (this ushr BYTE_BITS * (Int.SIZE_BYTES - 1 - it)).toByte() }
 
-private fun ByteArray.toInt() = take(Int.SIZE_BYTES).fold(0) { sum, byte -> (sum shl BYTE_BITS) or (byte.toInt() and BYTE_MASK) }
+private fun ByteArray.toInt() =
+    take(Int.SIZE_BYTES).fold(0) { sum, byte ->
+        (sum shl BYTE_BITS) or (byte.toInt() and BYTE_MASK)
+    }

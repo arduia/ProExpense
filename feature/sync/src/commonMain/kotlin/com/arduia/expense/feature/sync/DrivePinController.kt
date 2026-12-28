@@ -185,7 +185,9 @@ class DrivePinController(
 
     fun setHint(hint: String) {
         if (mutableSetup.value.saving == PinSaving.SAVING) return
-        mutableSetup.update { it.copy(hint = hint.take(DrivePin.HINT_LENGTH), isHintRefused = false, saving = PinSaving.NONE) }
+        mutableSetup.update {
+            it.copy(hint = hint.take(DrivePin.HINT_LENGTH), isHintRefused = false, saving = PinSaving.NONE)
+        }
     }
 
     /** False when there is no step before this one, so the screen closes. */

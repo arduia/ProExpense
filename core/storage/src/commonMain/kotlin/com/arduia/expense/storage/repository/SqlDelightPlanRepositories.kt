@@ -36,7 +36,10 @@ internal fun PlanType.code(): Long =
         PlanType.GROUP -> 2L
     }
 
-/** A kind of a newer app is shown as a plain plan and keeps its code (REQ-SYNC-3 R33); only an Event must have a limit. */
+/**
+ * A kind of a newer app is shown as a plain plan and keeps its code (REQ-SYNC-3 R33); only an Event must have a
+ * limit.
+ */
 private fun planType(
     code: Long,
     hasLimit: Boolean,
@@ -229,7 +232,9 @@ class SqlDelightPlanItemRepository(
             catchingResult {
                 queries.transactionWithResult {
                     val item =
-                        checkNotNull(queries.selectPlanItemById(itemId).executeAsOneOrNull()) { "No item with id $itemId" }
+                        checkNotNull(queries.selectPlanItemById(itemId).executeAsOneOrNull()) {
+                            "No item with id $itemId"
+                        }
                     if (item.bought == 1L) {
                         false
                     } else {

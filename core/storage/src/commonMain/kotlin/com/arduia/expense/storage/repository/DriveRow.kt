@@ -37,7 +37,10 @@ internal class DriveRow(
             return DriveRow(table.jsonPrimitive.content, fields.jsonObject)
         }
 
-        fun parseFields(text: String?): Map<String, JsonElement> = text?.let { Json.parseToJsonElement(it).jsonObject }.orEmpty()
+        fun parseFields(text: String?): Map<String, JsonElement> =
+            text
+                ?.let { Json.parseToJsonElement(it).jsonObject }
+                .orEmpty()
     }
 }
 

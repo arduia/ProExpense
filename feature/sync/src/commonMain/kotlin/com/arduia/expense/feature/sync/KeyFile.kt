@@ -57,7 +57,14 @@ data class KeyFile(
     fun hint(
         cipher: SegmentCipher,
         accountId: String,
-    ): String? = cipher.openText(hint, accountKey(cipher, lock, accountId, HINT_KEY), lock)?.decodeToString()?.ifEmpty { null }
+    ): String? =
+        cipher
+            .openText(
+                hint,
+                accountKey(cipher, lock, accountId, HINT_KEY),
+                lock,
+            )?.decodeToString()
+            ?.ifEmpty { null }
 
     /** The lock stays as it is, so nobody has to know the PIN for it. */
     internal fun withHint(

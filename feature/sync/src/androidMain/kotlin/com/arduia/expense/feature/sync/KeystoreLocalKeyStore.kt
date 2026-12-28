@@ -40,7 +40,10 @@ class KeystoreLocalKeyStore(
         withContext(io) { prefs.edit().remove(KEY).commit() }
     }
 
-    override suspend fun tries(): PinTries = withContext(io) { PinTries(prefs.getInt(WRONG_TRIES, 0), prefs.getLong(WAIT_UNTIL, 0)) }
+    override suspend fun tries(): PinTries =
+        withContext(io) {
+            PinTries(prefs.getInt(WRONG_TRIES, 0), prefs.getLong(WAIT_UNTIL, 0))
+        }
 
     override suspend fun keepTries(tries: PinTries) {
         withContext(io) {
@@ -59,13 +62,20 @@ class KeystoreLocalKeyStore(
         private const val WRONG_TRIES = "wrong_tries"
         private const val WAIT_UNTIL = "wait_until"
 
-        fun encode(key: HeldKey): ByteArray = "${key.number},${key.hasPin},${key.hint.orEmpty()}".encodeToByteArray() + key.dataKey
+        fun encode(key: HeldKey): ByteArray =
+            "${key.number},${key.hasPin},${key.hint.orEmpty()}"
+                .encodeToByteArray() + key.dataKey
 
         fun decode(bytes: ByteArray): HeldKey {
             val keyAt = bytes.size - SegmentCipher.KEY_BYTES
             require(keyAt > 0) { "Too short" }
             val (number, hasPin, hint) = bytes.copyOf(keyAt).decodeToString().split(",", limit = 3)
-            return HeldKey(bytes.copyOfRange(keyAt, bytes.size), number.toInt(), hasPin.toBoolean(), hint.ifEmpty { null })
+            return HeldKey(
+                bytes.copyOfRange(keyAt, bytes.size),
+                number.toInt(),
+                hasPin.toBoolean(),
+                hint.ifEmpty { null },
+            )
         }
     }
 }

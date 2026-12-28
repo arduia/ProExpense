@@ -17,7 +17,8 @@ internal class KeptRows(
     private val sync = ProExpenseDatabase(driver).syncQueries
 
     fun unpack() {
-        val writer = SyncRowWriter(driver, ProExpenseDatabase(driver), tables, sync.selectClock().executeAsOne().phone_id)
+        val writer =
+            SyncRowWriter(driver, ProExpenseDatabase(driver), tables, sync.selectClock().executeAsOne().phone_id)
         tables.forEach { (table, columns) ->
             val names = columns.mapTo(mutableSetOf()) { it.name }
             driver
@@ -38,7 +39,11 @@ internal class KeptRows(
             }
     }
 
-    private fun DriveRow.unpacked() = DriveRow(table, DriveRow.parseFields(text(EXTRA)) + fields.filterKeys { it != EXTRA })
+    private fun DriveRow.unpacked() =
+        DriveRow(
+            table,
+            DriveRow.parseFields(text(EXTRA)) + fields.filterKeys { it != EXTRA },
+        )
 
     private companion object {
         const val EXTRA = "extra"
