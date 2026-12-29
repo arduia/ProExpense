@@ -7,7 +7,7 @@
 > **Amendment A4 (✅ Implemented — option A, stage 1):** a small theme switch on the slide itself, language in its own popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
 > **Amendment A5 (✅ Implemented — splash S1, stage 1):** the splash, the other slides and the profile step join the same look (R32–R37); it replaces the accent line and navy ground of the splash (R1, R3) and the illustration content of R14 named there
 > **Amendment A6 (✅ Implemented — asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
-> **Amendment A7 (📝 Proposed):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
+> **Amendment A7 (✅ Approved):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
@@ -104,7 +104,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R44 | **(A7)** The list is information only: tapping it does nothing and it does not look like buttons. A screen reader reads the statement, then each name once. |
 | R45 | **(A7)** No name is cut off at 200 % font scale, on a 320 dp wide phone, or in Thai and Burmese; the list may be scrolled to, with a fade at the edge. |
 
-Where the list stands is open (A7-Q1).
+The list is a card on the Welcome slide, in place of the one-line statement (A7-Q1, option A).
 
 ## Cases
 
@@ -172,8 +172,8 @@ C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the them
 
 ## Open questions
 
-- **A7-Q1 Where the list stands.** A: a card on Welcome (recommended) · B: a slide of its own, second · C: the notebook on Welcome is the list.
-- **A7-Q2 Which features are listed.** Proposed: the six names of R42.
+- **A7-Q1 Where the list stands.** Decided: A, a card on Welcome.
+- **A7-Q2 Which features are listed.** Decided: the six names of R42.
 - **A5-Q1 Splash look.** Settled by the requester: S1, the app's own background.
 - **A4-Q1 What "core features" covers.** Proposed: every feature in the app today.
 - **A4-Q3 Language component.** Settled by the requester: full name on the button, popup directly below it.
