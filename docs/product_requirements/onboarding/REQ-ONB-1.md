@@ -4,7 +4,7 @@
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, ✅ Implemented — requester: "Approved", stage 1):** intro slides show the features added since the first intro (R10–R12)
 > **Amendment A2 (2026-12-13, ✅ Implemented — requester: "approved", stages 1 and 3):** language and theme can be chosen from the intro (R16–R22)
 > **Amendment A3 (✅ Implemented):** the profile step gets a picture and an optional Google sign-in, both owned by [REQ-ONB-2](REQ-ONB-2.md); R5 and R9 are now met as written (a name was still required before)
-> **Amendment A4 (📝 Proposed):** one small control with language and theme on the slide itself, languages in a popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
+> **Amendment A4 (📝 Proposed):** a small theme switch on the slide itself, language in its own popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
@@ -64,13 +64,13 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 
 | ID | Requirement |
 |----|-------------|
-| R25 | **(A4)** Every intro slide shall show one compact control at the top right that holds the language button and the theme switch side by side. The theme part has three symbols in this order: System (phone), Light (sun), Dark (moon). One tap applies and saves the theme (R18, R20); nothing opens. The current one is marked; the default stays System. It replaces the pill and the Theme section of the card (R16, R17, R24). |
-| R26 | **(A4)** The language button in that control shows a globe, the short code and an arrow. It opens a popup that holds the languages only (R17 list, R19 and R23 behaviour). Choosing one, tapping outside or system back closes it (R22). Its spoken label is "Language English". |
+| R25 | **(A4)** Every intro slide shall show a small theme switch at the top right: one flat, rounded, sunken track with three symbols in this order: System (computer screen), Light (sun), Dark (moon). The selected one sits on a lighter block that fills the full height of the track; all symbols keep one neutral colour. One tap applies and saves the theme (R18, R20); nothing opens. The default stays System. It replaces the Theme section of the card (R16, R17, R24). |
+| R26 | **(A4)** A separate language button at the top left of every slide shows a globe, the short code and an arrow. It opens a popup that holds the languages only (R17 list, R19 and R23 behaviour). Choosing one, tapping outside or system back closes it (R22). Its spoken label is "Language English". |
 | R27 | **(A4)** The intro shall have no Skip action. Get started stays on every slide and leads to Profile Setup, so the intro can still be left at any point. Replaces the Skip part of R4. |
 | R28 | **(A4)** The Welcome slide shall say "Core features are lifetime free. No ads." below its body text. Core features are those the app offers without payment today; the line promises nothing about later extras (REQ-PRD-1, product core 1). |
 | R29 | **(A4)** The Reports slide shall show a sample month as the calendar of the Reports screen: seven columns, day numbers, and the same four colour levels (none, low, middle, high), with the month's total above it. It replaces the donut (R14). Sample figures only (R13). |
 | R30 | **(A4)** The Reports slide body shall read "See where the month went, day by day." (R12). |
-| R31 | **(A4)** The control is drawn 38 dp high. Each theme symbol and the language button shall react over at least 31 dp by 31 dp, the size for chips and tabs, with the press feedback filling its pill, and be announced by name with its selected state ("Dark theme, selected"). At 200 % font scale and on a 320 dp wide phone the control stays on one line, uncut. |
+| R31 | **(A4)** The switch and the language button are drawn 36 dp high. Each theme symbol reacts over its whole 36 dp by 36 dp block, above the 31 dp minimum for chips and tabs, and is announced by name with its selected state ("Dark theme, selected"). At 200 % font scale and on a 320 dp wide phone both controls stay on one line, uncut. |
 
 ## Cases
 
@@ -118,7 +118,7 @@ C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the them
 ## Open questions
 
 - **A4-Q1 What "core features" covers.** Proposed: every feature in the app today.
-- **A4-Q2 Symbol for System.** Proposed: a phone, because the app runs on one; the reference picture shows a computer screen.
+- **A4-Q2 Symbol for System.** Settled by the requester: the computer screen of the reference picture.
 
 - **A1-Q1 Slide set.** Settled and approved by the requester (2026-12-13): six slides, each feature separate.
 - **A1-Q2 Shared Costs.** Proposed: the People slide replaces it; the split flow stays reachable from People and Add expense.
