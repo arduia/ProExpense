@@ -1,6 +1,6 @@
 # REQ-MORE-5 — Clear data
 
-**Service:** `app` (More), `feature:importexport` · **Priority:** 🔴 Must · **Status:** ✅ Implemented
+**Service:** `app` (More), `feature:importexport` · **Priority:** 🔴 Must · **Status:** ✅ Implemented · A1 📝 Proposed
 
 ## Summary
 
@@ -102,3 +102,84 @@ The app shall let the user clear all or some data on the phone, and delete the c
 ## Open questions
 
 None.
+
+---
+
+## Amendment A1 — Clear Google Drive together with this phone
+
+**Status:** 📝 Proposed
+
+### Summary
+
+When clearing, the user may choose to clear Google Drive in the same run. The backup is then a ZIP, kept in Google Drive, in a file, or both, because the synced copy itself is cleared. A ZIP kept in Drive can be imported in the app.
+
+### Scope
+
+**In scope**
+- A choice to clear Google Drive too, for Start over and for chosen kinds
+- A backup ZIP in the app's own Drive folder; import it from there and delete it there
+
+**Out of scope**
+- Clearing only Drive: "Delete the Drive copy" (R15) stays as it is
+- ZIPs in the visible part of the user's Drive (needs another Google permission), automatic backups, offering a Drive backup during first setup
+
+### Current behaviour
+
+- Clearing never touches Drive (R14); Drive counts as saved through sync (R5).
+- Import reads only files chosen on the phone.
+- Emptying the Drive folder removes every file but the profile and the note. It happens in `deleteCopy` and also when a phone makes a new copy where one was deleted (`SyncRun`), so a ZIP there would be lost without R27.
+
+### Requirements
+
+| ID | Requirement |
+|----|-------------|
+| R22 | The review shall offer "Clear Google Drive too" when an account is signed in. It is off at the start, and off means R14 unchanged. When it cannot be used (no connection, Online mode off, permission, Drive PIN or app update needed), it stays off and the reason is shown. |
+| R23 | Start over with R22 on shall delete the synced copy and the profile copy in Drive for good. Other phones keep their entries and stop syncing (R16). |
+| R24 | Chosen kinds with R22 on shall be removed from the synced copy too, and so from the other phones at their next sync. Records sync stays on. The review names those phones. This needs records sync to be on. |
+| R25 | With R22 on, a finished sync shall not count as saved. Saved means a checked ZIP in Drive, in a file, or both; at least one is needed. R7, R8 and the PIN apply as before. |
+| R26 | With R22 on, everything in Drive shall first be brought to this phone, so that the ZIP also holds what other phones sent. If a file of the copy cannot be read, clearing Drive is not possible and the reason is shown. |
+| R27 | A ZIP in Drive counts as saved when it was read back from Drive with the same checksum. No clearing, "Delete the Drive copy", new copy or changed Drive PIN shall remove a ZIP. |
+| R28 | Start over shall clear Drive first and this phone after it. If Drive cannot be cleared, or only partly, nothing is removed from this phone and "Try again" is offered. For chosen kinds the phone is cleared first and Drive follows with the sync; without a connection the result says that Drive follows at the next one. |
+| R29 | Data import shall list the ZIPs in Drive, newest first, with date, number of records and whether a password is needed, and import them like a file. Signed out, it offers to sign in. A file stays possible without an account. |
+| R30 | A ZIP in Drive can be deleted from that list after a question. |
+
+### Cases
+
+| ID | Condition | Expected outcome | Checks |
+|----|-----------|------------------|--------|
+| C22 | Start over, Drive too, ZIP in Drive only | Copy and profile gone, ZIP still there; first launch; after signing in the ZIP imports completely | R23, R25, R27, R29 |
+| C23 | Expenses, Drive too, second phone | Expenses gone here, in Drive and on the second phone after its sync; other kinds unchanged | R24 |
+| C24 | Switch off | Exactly as before this amendment | R22 |
+| C25 | Synced, but no ZIP, switch on | Continue is not possible | R25 |
+| C26 | Saved by sync, then back and the switch turned on | No longer saved | R25 |
+| C27 | Another phone sent entries this phone has not received | They are in the ZIP | R26 |
+| C28 | Connection lost before or while Drive is cleared (Start over) | Nothing removed from this phone; Try again completes it | R28 |
+| C29 | Connection lost after the phone was cleared (chosen kinds) | Drive follows at the next sync; the result says so | R28 |
+| C30 | After Start over, signing in makes a new copy | The ZIPs are still there | R27 |
+| C31 | Upload incomplete, Drive full or content differs | Not counted as saved; the half file is removed | R27 |
+| C32 | Import with no ZIP in Drive, signed out, or offline | A calm line each; the file way works | R29 |
+| C33 | Deleting a ZIP | Asked first; then gone from the list | R30 |
+
+### Required verification
+
+- unit tests for R22–R30, with a fake Drive that keeps, loses and changes files · a ZIP round trip through Drive for every kind · every existing test of this requirement unchanged with the switch off · screenshots of each new state in both themes · state matrix with its in-between states · iOS compile · by hand: two phones and one real Drive account.
+
+### Impact
+
+- Screens: Check before clearing, Save, last step, result, Data import. Amended: REQ-SYNC-3 (files in the folder), REQ-IE-1 (source of an import).
+- Modules: `core:data` contracts, `feature:sync`, `feature:importexport`, `core:storage` (clearing that is sent to Drive), `app`.
+- Stage 3: needed (contracts, data removal, Drive folder).
+
+### Assumptions & sources
+
+| Assumption | Source |
+|------------|--------|
+| One backup is enough, in Drive or in a file; both are offered | R4, approved earlier |
+| The ZIP is kept in the app's hidden Drive folder; the app has no other access | `docs/google_sign_in.md`, AGENTS.md (narrow permission) |
+| Start over also deletes the profile copy, because the ZIP holds the profile | R12, R17 |
+
+### Open questions
+
+| Question | Proposed default |
+|----------|------------------|
+| With chosen kinds, should other phones lose those entries too? | Yes: Drive and all phones stay the same, and the review says so |
