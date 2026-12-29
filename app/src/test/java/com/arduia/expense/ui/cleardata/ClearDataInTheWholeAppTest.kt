@@ -10,12 +10,14 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import com.arduia.expense.data.CloudBackup
 import com.arduia.expense.data.CloudDeletion
@@ -23,6 +25,7 @@ import com.arduia.expense.data.CloudNeed
 import com.arduia.expense.data.CloudPlace
 import com.arduia.expense.data.CloudSave
 import com.arduia.expense.data.Result
+import com.arduia.expense.feature.auth.PIN_RECOVERY_MAX_ATTEMPTS
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.notifications.NotificationsController
 import com.arduia.expense.feature.sync.DriveItem
@@ -271,6 +274,38 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         rule.waitUntil(WAIT_MILLIS) { restarts == 1 }
         val name = runBlocking { storage.profileRepository.getDisplayName() } as Result.Success
         assertEquals("", name.data)
+        val isSetUp = runBlocking { storage.profileRepository.isOnboardingComplete() } as Result.Success
+        assertFalse(isSetUp.data)
+        assertNoTraces()
+    }
+
+    // C20, R19: the last way out after a forgotten PIN removes the same, without offering a file.
+    @Test
+    fun resetApp_afterAForgottenPin_removesTheSameAsStartOver() {
+        coEvery { pin.getSecurityQuestionId() } returns Result.Success(null)
+        coEvery { pin.verifySecurityAnswer(any()) } returns Result.Success(false)
+        leaveTraces()
+        open(overrides = fakes(hasPin = true)) {
+            profileRepository.saveProfile("Maya", null)
+            financeRecordRepository.upsert(testRecord("Groceries", 1_420))
+            loanRepository.upsert(testLoan("lunch", "Lin"))
+        }
+        waitFor("Forgot PIN?")
+        tap(hasText("Forgot PIN?"))
+        repeat(PIN_RECOVERY_MAX_ATTEMPTS) {
+            rule.waitUntilAtLeastOneExists(hasSetTextAction(), WAIT_MILLIS)
+            rule.onNode(hasSetTextAction()).performTextReplacement("wrong")
+            tap(hasText("Verify & reset PIN"))
+            rule.waitForIdle()
+        }
+        waitFor("Reset app (clear all data)")
+        tap(hasText("Reset app (clear all data)"))
+        waitFor("Reset app?")
+        assertEquals(1 to 1, amounts())
+        tap(hasText("Reset everything"))
+
+        rule.waitUntil(WAIT_MILLIS) { restarts == 1 }
+        assertEquals(0 to 0, amounts())
         val isSetUp = runBlocking { storage.profileRepository.isOnboardingComplete() } as Result.Success
         assertFalse(isSetUp.data)
         assertNoTraces()
