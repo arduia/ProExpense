@@ -251,8 +251,7 @@
         "scenario": "Last resort",
         "verifies": "Reset app removes the same as Start over.",
         "tests": [
-          "PinLockFlowFallbackTest",
-          "AuthUseCasesTest"
+          "PinLockFlowFallbackTest"
         ],
         "status": "pass",
         "requirement": "US-AUTH-8"
