@@ -210,6 +210,7 @@ class DrivePinTest {
             phone1.sync()
             phone1.pins.change(PIN)
             drive.put("profile.enc", "profile")
+            drive.uploadLarge("backup.zip", byteArrayOf(1), BackupMark(records = 1, hasPassword = false))
             val phone2 = Phone("b", "2026-12" to "own")
             phone2.sync()
 
@@ -217,6 +218,8 @@ class DrivePinTest {
             assertIs<SyncOutcome.Done>(phone2.sync())
 
             assertEquals("profile", drive.text("profile.enc"))
+            // REQ-MORE-5 R27: the user's own backup is not part of the copy.
+            assertEquals("\u0001", drive.text("backup.zip"))
             assertEquals(1, drive.segmentIds.size)
             // The lost phone turns up again: nothing of it is missing in the new copy.
             phone1.sync()

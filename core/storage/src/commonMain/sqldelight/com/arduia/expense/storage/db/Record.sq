@@ -348,6 +348,15 @@ UPDATE record SET plan_id = NULL, plan_only = 0, paid_from_fund = 0 WHERE id = :
 isPaidFromFund:
 SELECT paid_from_fund FROM record WHERE id = ?;
 
+-- Cleared in Drive and on the other phones too: every row is deleted as if by hand (REQ-MORE-5 R24).
+deleteAllAnswers:
+UPDATE duplicate_answer SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), extra = NULL
+WHERE duplicate_answer.deleted_at IS NULL AND duplicate_answer.changed_at > 0;
+
+deleteAllRecords:
+UPDATE record SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), amount_cents = 0, home_amount_cents = NULL, home_currency_code = NULL, note = NULL, tax_cents = NULL, tax_basis_points = NULL, plan_id = NULL, plan_only = 0, loan_id = NULL, split_id = NULL, paid_from_fund = 0, extra = NULL
+WHERE record.deleted_at IS NULL AND record.changed_at > 0;
+
 wipeAnswers:
 DELETE FROM duplicate_answer;
 

@@ -51,12 +51,19 @@ class SqlDelightClearDataRepository(
             platformDigestHex("SHA-256", listOf(clock.last, clock.seen, settings.toBackup(), profile).toString())
         }.distinctUntilChanged()
 
-    override suspend fun clear(kinds: Set<DataKind>): Result<Unit> =
+    override suspend fun clear(
+        kinds: Set<DataKind>,
+        inCloudToo: Boolean,
+    ): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
                 database.transaction {
-                    kinds.forEach { database.clear(it) }
-                    database.leaveDrive()
+                    if (inCloudToo) {
+                        kinds.forEach { database.deleteAll(it) }
+                    } else {
+                        kinds.forEach { database.clear(it) }
+                        database.leaveDrive()
+                    }
                 }
             }
         }
@@ -127,6 +134,38 @@ private fun ProExpenseDatabase.clearPayments() {
     settlementQueries.wipeSettlements()
     personQueries.wipeDistinct()
     personQueries.forgetAnswers()
+}
+
+/** The same entries as [clear], as deletions that sync sends on. */
+private fun ProExpenseDatabase.deleteAll(kind: DataKind) {
+    when (kind) {
+        DataKind.EXPENSES -> {
+            recordQueries.deleteAllAnswers()
+            recordQueries.forgetItemRecords()
+            recordQueries.deleteAllRecords()
+            recentSearchQueries.deleteAllSearches()
+        }
+        DataKind.REPEATING_BILLS -> repeatRuleQueries.deleteAllRules()
+        DataKind.PLANS -> deletePlans()
+        DataKind.LOANS -> loanQueries.deleteAllLoans()
+        DataKind.SHARED_COSTS -> {
+            splitQueries.deleteAllShares()
+            splitQueries.deleteAllSplits()
+            planQueries.clearFundSettlements()
+            settlementQueries.deleteAllSettlements()
+            personQueries.deleteAllDistinct()
+            personQueries.releaseAnswers()
+        }
+    }
+}
+
+private fun ProExpenseDatabase.deletePlans() {
+    planQueries.deleteAllPlanItems()
+    planQueries.deleteAllPlanPeople()
+    planQueries.deleteAllFundEntries()
+    planQueries.deleteAllPlanBudgets()
+    planQueries.deleteAllPlanRates()
+    planQueries.deleteAllPlans()
 }
 
 /** Rows that point at others go before them. */

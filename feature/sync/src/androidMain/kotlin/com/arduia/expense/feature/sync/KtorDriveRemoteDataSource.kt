@@ -12,6 +12,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsBytes
@@ -120,6 +121,35 @@ class KtorDriveRemoteDataSource(
             remoteFile(parse(json))
         }
 
+    /** Google keeps nothing of an upload that did not arrive completely. */
+    override suspend fun uploadLarge(
+        name: String,
+        bytes: ByteArray,
+        mark: BackupMark,
+    ): Result<RemoteFile> =
+        call {
+            val opened =
+                client
+                    .post(DRIVE_UPLOAD_BASE) {
+                        bearerAuth()
+                        parameter("uploadType", "resumable")
+                        parameter("fields", FILE_FIELDS)
+                        header("X-Upload-Content-Type", ZIP_TYPE)
+                        header("X-Upload-Content-Length", bytes.size)
+                        contentType(ContentType.Application.Json)
+                        setBody(backupMetadata(name, mark))
+                    }.checked()
+            val place = opened.headers[HttpHeaders.Location] ?: throw DriveApiException(NO_ANSWER)
+            // The address itself is the permission to send this one file.
+            val answer =
+                client
+                    .put(place) {
+                        contentType(ContentType.parse(ZIP_TYPE))
+                        setBody(bytes)
+                    }.checked()
+            remoteFile(parse(answer.bodyAsBytes().decodeToString()))
+        }
+
     override suspend fun delete(fileId: String): Result<Unit> =
         call {
             val response = client.delete("$DRIVE_FILES_BASE/$fileId") { bearerAuth() }
@@ -185,6 +215,26 @@ class KtorDriveRemoteDataSource(
             label?.let { putJsonObject("appProperties") { put(LABEL_PROPERTY, it) } }
         }.toString()
 
+    private fun backupMetadata(
+        name: String,
+        mark: BackupMark,
+    ): String =
+        buildJsonObject {
+            put("name", name)
+            put("mimeType", ZIP_TYPE)
+            putJsonArray("parents") { add("appDataFolder") }
+            putJsonObject("appProperties") {
+                put(KIND_PROPERTY, KIND_BACKUP)
+                mark.records?.let { put(RECORDS_PROPERTY, it.toString()) }
+                put(LOCKED_PROPERTY, mark.hasPassword.toString())
+            }
+        }.toString()
+
+    private fun JsonObject.backupMark(): BackupMark? {
+        val properties = (this["appProperties"] as? JsonObject)?.takeIf { it.text(KIND_PROPERTY) == KIND_BACKUP }
+        return properties?.let { BackupMark(it.text(RECORDS_PROPERTY)?.toIntOrNull(), it.isTrue(LOCKED_PROPERTY)) }
+    }
+
     private fun remoteFile(json: JsonObject) =
         RemoteFile(
             id = json.text("id") ?: throw DriveApiException(NO_ANSWER),
@@ -192,6 +242,7 @@ class KtorDriveRemoteDataSource(
             label = (json["appProperties"] as? JsonObject)?.text(LABEL_PROPERTY),
             checksum = json.text("md5Checksum").orEmpty(),
             createdAt = json.text("createdTime").orEmpty(),
+            backup = json.backupMark(),
         )
 
     private fun parse(json: String): JsonObject =
@@ -244,6 +295,13 @@ class KtorDriveRemoteDataSource(
 
         /** Key and value of a property together may have 124 bytes; the label needs about 100. */
         const val LABEL_PROPERTY = "l"
+
+        /** On the user's backups; readable, so that the list can be shown without downloading them. */
+        const val KIND_PROPERTY = "kind"
+        const val KIND_BACKUP = "backup"
+        const val RECORDS_PROPERTY = "records"
+        const val LOCKED_PROPERTY = "locked"
+        const val ZIP_TYPE = "application/zip"
         const val FILE_FIELDS = "id,name,md5Checksum,createdTime,appProperties"
     }
 }

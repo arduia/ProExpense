@@ -89,6 +89,11 @@ SELECT * FROM loan_row ORDER BY person_name, id;
 selectLoanById:
 SELECT * FROM loan_row WHERE id = ?;
 
+-- Cleared in Drive and on the other phones too: every row is deleted as if by hand (REQ-MORE-5 R24).
+deleteAllLoans:
+UPDATE loan SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), note = NULL, amount_cents = 0, due_at = NULL, extra = NULL
+WHERE loan.deleted_at IS NULL AND loan.changed_at > 0;
+
 -- Cleared on this phone only: the row stays as an empty target for the links that point at it.
 forgetLoans:
 UPDATE loan SET changed_at = -2, amount_cents = 0, due_at = NULL, note = NULL, extra = NULL, deleted_at = NULL;

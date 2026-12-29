@@ -103,5 +103,10 @@ UPDATE repeat_rule SET is_active = 1 WHERE id = ? AND repeat_rule.deleted_at IS 
 stopForRecord:
 UPDATE repeat_rule SET is_active = 0 WHERE source_record_id = ? AND is_active = 1;
 
+-- Cleared in Drive and on the other phones too: every row is deleted as if by hand (REQ-MORE-5 R24).
+deleteAllRules:
+UPDATE repeat_rule SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), amount_cents = 0, note = NULL, is_active = 0, extra = NULL
+WHERE repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at > 0;
+
 wipeRules:
 DELETE FROM repeat_rule;

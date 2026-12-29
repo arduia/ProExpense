@@ -92,7 +92,7 @@ class DrivePin(
     suspend fun startNew(): DrivePinResult =
         inDrive { drive ->
             val (locks, others) = drive.listFiles().orStop().partition { KeyFile.numberIn(it.name) != null }
-            (others.filter { it.name != SyncRun.PROFILE_FILE } + locks).forEach { drive.delete(it.id).orStop() }
+            (others.filter { it.name != SyncRun.PROFILE_FILE && !it.isBackup } + locks).forEach { drive.delete(it.id).orStop() }
             keys.forget()
             parts.rows.forgetFiles()
             DrivePinResult.DONE

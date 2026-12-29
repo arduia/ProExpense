@@ -2,8 +2,10 @@ package com.arduia.expense.feature.sync
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.arduia.expense.data.DataKind
 import com.arduia.expense.data.Result
 import com.arduia.expense.storage.db.ProExpenseDatabase
+import com.arduia.expense.storage.repository.SqlDelightClearDataRepository
 import com.arduia.expense.storage.repository.SqlDelightDuplicateCheckRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncRowRepository
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +35,7 @@ private class Phone(
     private val database = ProExpenseDatabase(driver)
     private val rows = SqlDelightSyncRowRepository(driver, database, Dispatchers.Unconfined)
     val people get() = database.personQueries
+    val clearing = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
     val duplicates = SqlDelightDuplicateCheckRepository(database, Dispatchers.Unconfined)
     val engine =
         SyncEngine(
@@ -58,6 +61,15 @@ private class Phone(
             "VALUES ('$id', 'food', ${id.hashCode().toLong() and 0xFFFFF}, 'THB', $at, '$note', (SELECT phone_id FROM sync_clock)) " +
             "ON CONFLICT(id) DO UPDATE SET note = excluded.note, recorded_at = excluded.recorded_at, deleted_at = NULL",
     )
+
+    fun count(from: String): Long =
+        driver
+            .executeQuery(
+                null,
+                "SELECT count(*) FROM $from",
+                { QueryResult.Value(if (it.next().value) it.getLong(0) ?: 0 else 0) },
+                0,
+            ).value
 
     suspend fun sync() = assertIs<SyncOutcome.Done>(engine.sync())
 
@@ -110,6 +122,30 @@ class SeveralPhonesTest {
                         .isEmpty(),
                 )
             }
+        }
+
+    // REQ-MORE-5 R24, C23
+    @Test
+    fun clearedInDriveToo_leavesTheOtherPhone_andANewOne() =
+        runTest {
+            val mine = Phone(drive)
+            val yours = Phone(drive)
+            mine.expense("mine")
+            mine.expense("old", at = NOW - 90 * DAY)
+            yours.expense("yours")
+            mine.run("INSERT INTO plan(id, name, name_key) VALUES ('trip', 'Trip', 'trip')")
+            repeat(2) { listOf(mine, yours).forEach { it.sync() } }
+            assertEquals(3, mine.content().split(";").size)
+
+            assertIs<Result.Success<*>>(mine.clearing.clear(setOf(DataKind.EXPENSES), inCloudToo = true))
+            listOf(mine, yours, mine).forEach { it.sync() }
+
+            listOf(mine, yours, Phone(drive).also { it.sync() }).forEach {
+                assertEquals("", it.content())
+                assertEquals(1, it.count("plan WHERE deleted_at IS NULL"))
+            }
+            // Each phone wrote its own files again, so a new one finds no word of them in Drive either.
+            assertEquals(0, Phone(drive).also { it.sync() }.count("record WHERE note IS NOT NULL OR amount_cents > 0"))
         }
 
     // REQ-SYNC-3 R43, C76

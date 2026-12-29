@@ -22,6 +22,7 @@ internal class FakeDrive : DriveRemoteDataSource {
         val label: String?,
         val createdAt: String,
         var bytes: ByteArray,
+        val backup: BackupMark? = null,
     )
 
     private val stored = linkedMapOf<String, Stored>()
@@ -85,9 +86,10 @@ internal class FakeDrive : DriveRemoteDataSource {
         name: String,
         label: String?,
         bytes: ByteArray,
+        backup: BackupMark? = null,
     ): String {
         val id = "id${nextId++}"
-        stored[id] = Stored(name, label, nextId.toString().padStart(6, '0'), bytes)
+        stored[id] = Stored(name, label, "2026-12-01T10:00:00.${nextId.toString().padStart(6, '0')}Z", bytes, backup)
         log += id
         return id
     }
@@ -97,7 +99,7 @@ internal class FakeDrive : DriveRemoteDataSource {
     private fun remote(
         id: String,
         file: Stored,
-    ) = RemoteFile(id, file.name, file.label, file.bytes.contentHashCode().toString(), file.createdAt)
+    ) = RemoteFile(id, file.name, file.label, file.bytes.contentHashCode().toString(), file.createdAt, file.backup)
 
     override suspend fun listFiles(): Result<List<RemoteFile>> {
         listGate?.await()
@@ -134,6 +136,20 @@ internal class FakeDrive : DriveRemoteDataSource {
         val file = stored.getValue(id)
         uploads += file.name
         return Result.Success(remote(id, file))
+    }
+
+    /** What arrives instead of what was sent. */
+    var spoil: (ByteArray) -> ByteArray = { it }
+
+    override suspend fun uploadLarge(
+        name: String,
+        bytes: ByteArray,
+        mark: BackupMark,
+    ): Result<RemoteFile> {
+        beforeUpload()
+        uploadError?.let { return it }
+        val id = add(name, null, spoil(bytes), mark)
+        return Result.Success(remote(id, stored.getValue(id)))
     }
 
     var beforeDelete: suspend (name: String?) -> Unit = {}

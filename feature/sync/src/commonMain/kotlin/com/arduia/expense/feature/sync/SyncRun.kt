@@ -112,7 +112,8 @@ internal class SyncRun(
         val since = rows.driveToken()?.takeIf { keys.current() != null }
         val changes = since?.let { changesOrNull(it) }
         val known = rows.files().mapTo(mutableSetOf()) { it.id }
-        val isOnlyRows = changes != null && changes.files.all { it.label != null || it.name == PROFILE_FILE }
+        val isOnlyRows =
+            changes != null && changes.files.all { it.label != null || it.name == PROFILE_FILE || it.isBackup }
         if (changes != null && isOnlyRows) {
             return Folder(changes.files, isWhole = false, changes.removed intersect known, changes.token)
         }

@@ -19,11 +19,14 @@ internal suspend fun deleteCopy(
     deleteRecords(drive)
 }
 
-/** Everything but the profile, which has its own switch and key, and the note. The locks go last. */
+/**
+ * Everything but the note, the profile, which has its own switch and key, and the user's backups (R27). The locks go
+ * last.
+ */
 internal suspend fun deleteRecords(drive: DriveRemoteDataSource) {
     repeat(MAX_ROUNDS) {
         val kept = setOf(SyncRun.FORMAT_FILE, SyncRun.PROFILE_FILE)
-        val left = drive.listFiles().orStop().filter { it.name !in kept }
+        val left = drive.listFiles().orStop().filter { it.name !in kept && !it.isBackup }
         if (left.isEmpty()) return
         val (locks, rows) = left.partition { KeyFile.numberIn(it.name) != null }
         (rows + locks).forEach { drive.delete(it.id).orStop() }

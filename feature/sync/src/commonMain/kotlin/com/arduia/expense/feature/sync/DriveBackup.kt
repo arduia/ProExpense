@@ -91,10 +91,16 @@ class DriveBackup(
 
     override suspend fun saveNow(): CloudSave = scope.async { save() }.await()
 
-    private suspend fun save(): CloudSave {
+    /** Drive cannot be reached at all; the user can change it. */
+    internal suspend fun connectionNeed(): CloudNeed? {
         connection.ready()
         val state = controller.state.value as? GoogleDriveUiState.SignedIn
-        val need = connectionNeed(state?.offline == true, connection.online.value)
+        return connectionNeed(state?.offline == true, connection.online.value)
+    }
+
+    private suspend fun save(): CloudSave {
+        val need = connectionNeed()
+        val state = controller.state.value as? GoogleDriveUiState.SignedIn
         if (need != null) return CloudSave.NotPossible(need)
         var isRefused = state == null
         // Also asks Google's permission; the sync in it is the one that brings an earlier copy here.
@@ -105,7 +111,7 @@ class DriveBackup(
     }
 
     /** What arrived may have to be sent again, joined with what is here; then it takes another round. */
-    private suspend fun sendEverything(): CloudSave {
+    internal suspend fun sendEverything(): CloudSave {
         var answer: CloudSave = CloudSave.Failed
         repeat(MAX_ROUNDS) {
             val outcome = records.engine.syncNext()
@@ -122,16 +128,6 @@ class DriveBackup(
             is SyncOutcome.Done -> if (outcome.damaged == 0) CloudSave.Saved else CloudSave.Damaged
             is SyncOutcome.Failed -> outcome.kind.need()?.let(CloudSave::NotPossible) ?: CloudSave.Failed
             SyncOutcome.Skipped -> CloudSave.Failed
-        }
-
-    private fun SyncFailureKind.need(): CloudNeed? =
-        when (this) {
-            SyncFailureKind.OFFLINE -> CloudNeed.CONNECTION
-            SyncFailureKind.ACCESS_NEEDED -> CloudNeed.ACCESS
-            SyncFailureKind.PIN_NEEDED -> CloudNeed.COPY_PIN
-            SyncFailureKind.NEWER_VERSION -> CloudNeed.APP_UPDATE
-            SyncFailureKind.COPY_DELETED -> CloudNeed.RECORDS
-            SyncFailureKind.DRIVE_ERROR, SyncFailureKind.UNREADABLE -> null
         }
 
     override suspend fun otherPhones(): List<String> = rows.otherPhones()
@@ -174,3 +170,14 @@ class DriveBackup(
         const val MAX_ROUNDS = 3
     }
 }
+
+/** What the user can do about it; null when it is up to Drive. */
+internal fun SyncFailureKind.need(): CloudNeed? =
+    when (this) {
+        SyncFailureKind.OFFLINE -> CloudNeed.CONNECTION
+        SyncFailureKind.ACCESS_NEEDED -> CloudNeed.ACCESS
+        SyncFailureKind.PIN_NEEDED -> CloudNeed.COPY_PIN
+        SyncFailureKind.NEWER_VERSION -> CloudNeed.APP_UPDATE
+        SyncFailureKind.COPY_DELETED -> CloudNeed.RECORDS
+        SyncFailureKind.DRIVE_ERROR, SyncFailureKind.UNREADABLE -> null
+    }

@@ -48,7 +48,10 @@ class StartOverTest {
 
             override fun observeVersion(): Flow<String> = flowOf("")
 
-            override suspend fun clear(kinds: Set<DataKind>) = Result.Success(Unit)
+            override suspend fun clear(
+                kinds: Set<DataKind>,
+                inCloudToo: Boolean,
+            ) = Result.Success(Unit)
 
             override suspend fun clearAll(): Result<Unit> {
                 hold?.await()

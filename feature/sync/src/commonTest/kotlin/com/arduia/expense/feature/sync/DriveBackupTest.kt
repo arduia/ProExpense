@@ -6,24 +6,9 @@ import com.arduia.expense.data.CloudPlace
 import com.arduia.expense.data.CloudSave
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SyncFailureKind
-import com.arduia.expense.feature.sync.profile.FakeAccess
-import com.arduia.expense.feature.sync.profile.FakeAccounts
-import com.arduia.expense.feature.sync.profile.FakeFolder
-import com.arduia.expense.feature.sync.profile.FakePhone
-import com.arduia.expense.feature.sync.profile.GoogleProfileController
-import com.arduia.expense.feature.sync.profile.GoogleServices
-import com.arduia.expense.feature.sync.profile.LocalProfile
-import com.arduia.expense.feature.sync.profile.MarkingCipher
-import com.arduia.expense.feature.sync.profile.StoredGoogleAccount
-import com.arduia.expense.feature.sync.profile.driveConnection
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,68 +16,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /** REQ-MORE-5 R5, R14, R15, R16 and R21: Google Drive as the proof, and deleting the copy in it. */
-@OptIn(ExperimentalCoroutinesApi::class)
-class DriveBackupTest {
-    private val access = FakeAccess()
-    private val accounts = FakeAccounts()
-    private val drive = FakeDrive()
-    private val rows = FakeRows().apply { add("2026-12", "lunch") }
-    private val keys = FakeLocalKeys()
-    private val parts = fakeParts(rows, local = keys)
-    private val status = FakeStatus()
-    private val connectivity = FakeConnectivity()
-    private val online = MutableStateFlow(true)
-    private val phone = FakePhone(name = "Maya", setUp = true)
-    private val account =
-        StoredGoogleAccount("maya@example.com", "1001", copyOn = false, recordsOn = true, checked = true)
-    private lateinit var engine: SyncEngine
-    private lateinit var connection: DriveConnection
-
-    private fun test(block: suspend TestScope.() -> Unit) = runTest(UnconfinedTestDispatcher()) { block() }
-
-    private fun TestScope.backup(stored: StoredGoogleAccount? = account): DriveBackup {
-        accounts.stored = stored
-        connection = backgroundScope.driveConnection(access, accounts, online, phone)
-        val profile =
-            GoogleProfileController(
-                backgroundScope,
-                connection,
-                GoogleServices({ FakeFolder() }, { null }, MarkingCipher),
-                LocalProfile(phone, phone),
-            )
-        val remote = { RenewingDriveRemote(connection) { drive } }
-        engine = SyncEngine(remote, parts, status, connection.recordsSwitch, connectivity) { 42L }
-        val records = RecordSync(engine, status, CountingControl(), parts, MutableStateFlow(0))
-        val controller = GoogleDriveController(backgroundScope, connection, profile, records, connectivity)
-        return DriveBackup(backgroundScope, controller, connection, records, remote)
-    }
-
-    /** Another phone of the same account. */
-    private inner class OtherPhone(
-        id: String = "phone-b",
-    ) {
-        val rows = FakeRows(id).apply { add("2026-11", "rent") }
-        val keys = FakeLocalKeys()
-        val status = FakeStatus()
-        var isOn = true
-        private val switch =
-            object : RecordsSwitch {
-                override suspend fun isOn() = this@OtherPhone.isOn
-
-                override suspend fun turnOff() {
-                    this@OtherPhone.isOn = false
-                }
-            }
-        val engine =
-            SyncEngine(
-                { drive },
-                fakeParts(rows, local = keys, cipher = FakeCipher(id.hashCode())),
-                status,
-                switch,
-                FakeConnectivity(),
-            ) { 1L }
-    }
-
+class DriveBackupTest : DriveBackupHarness() {
     // R5
     @Test
     fun saved_meansSentAndNothingWaits() =

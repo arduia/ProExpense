@@ -32,6 +32,12 @@ class RenewingDriveRemote(
         label: String?,
     ): Result<RemoteFile> = request { it.upload(name, existingFileId, bytes, label) }
 
+    override suspend fun uploadLarge(
+        name: String,
+        bytes: ByteArray,
+        mark: BackupMark,
+    ): Result<RemoteFile> = request { it.uploadLarge(name, bytes, mark) }
+
     override suspend fun delete(fileId: String): Result<Unit> = request { it.delete(fileId) }
 
     override suspend fun startToken(): Result<String> = request { it.startToken() }

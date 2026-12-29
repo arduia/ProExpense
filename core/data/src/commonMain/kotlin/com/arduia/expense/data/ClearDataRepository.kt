@@ -35,7 +35,14 @@ interface ClearDataRepository {
     /** Another value after every change of what a backup holds (REQ-MORE-5 R7). It says nothing about the data. */
     fun observeVersion(): Flow<String>
 
-    suspend fun clear(kinds: Set<DataKind>): Result<Unit>
+    /**
+     * [inCloudToo] records what goes as deletions, so that the next sync takes them to Drive and to every other phone
+     * (R24). Without it this phone alone forgets the entries, and sync has to be off before.
+     */
+    suspend fun clear(
+        kinds: Set<DataKind>,
+        inCloudToo: Boolean = false,
+    ): Result<Unit>
 
     /** Every entry, friend, own category, setting, the profile and the PIN. */
     suspend fun clearAll(): Result<Unit>

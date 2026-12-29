@@ -86,39 +86,92 @@ class StartOverStorageTest {
             assertEquals(before, phone.driver.content())
 
             phone.driver.execute(null, "CREATE TRIGGER broken2 BEFORE UPDATE ON loan BEGIN SELECT RAISE(ABORT, 'full'); END", 0)
-            assertIs<Result.Error>(clearing.clear(setOf(DataKind.EXPENSES, DataKind.LOANS)))
-            assertEquals(before, phone.driver.content())
+            listOf(false, true).forEach { inCloudToo ->
+                assertIs<Result.Error>(clearing.clear(setOf(DataKind.EXPENSES, DataKind.LOANS), inCloudToo))
+                assertEquals(before, phone.driver.content())
+            }
         }
 
-    // R1, R2, C1: every choice empties its own amount and no other.
+    // R1, R2, C1: every choice empties its own amount and no other, on this phone alone and in Drive too (R24, C23).
     @Test
     fun `each choice removes exactly what it names`() =
         runTest {
-            DataKind.entries.forEach { kind ->
-                val one = FullPhone().apply { fill() }
-                val repository = one.storage.clearDataRepository
-                val before = repository.observeAmounts().first()
-                assertTrue(before[kind] > 0, "$kind")
-
-                value(repository.clear(setOf(kind)))
-
-                val left = before.copy(kinds = before.kinds + (kind to 0))
-                val expected =
-                    when (kind) {
-                        DataKind.EXPENSES -> left.copy(firstExpenseAt = null, lastExpenseAt = null)
-                        DataKind.PLANS -> left.copy(trips = 0, groups = 0)
-                        DataKind.SHARED_COSTS -> left.copy(paybacks = 0)
-                        else -> left
-                    }
-                assertEquals(expected, repository.observeAmounts().first(), "$kind")
-                val searches = if (kind == DataKind.EXPENSES) emptyList() else listOf("rent")
-                assertEquals(
-                    searches,
-                    one.storage.recentSearchRepository
-                        .observe()
-                        .first(),
-                )
+            listOf(false, true).forEach { inCloudToo ->
+                DataKind.entries.forEach { kind -> assertRemovesOnly(kind, inCloudToo) }
             }
+        }
+
+    private suspend fun assertRemovesOnly(
+        kind: DataKind,
+        inCloudToo: Boolean,
+    ) {
+        val one = FullPhone().apply { fill() }
+        val repository = one.storage.clearDataRepository
+        val before = repository.observeAmounts().first()
+        assertTrue(before[kind] > 0, "$kind")
+
+        value(repository.clear(setOf(kind), inCloudToo))
+
+        val left = before.copy(kinds = before.kinds + (kind to 0))
+        val expected =
+            when (kind) {
+                DataKind.EXPENSES -> left.copy(firstExpenseAt = null, lastExpenseAt = null)
+                DataKind.PLANS -> left.copy(trips = 0, groups = 0)
+                DataKind.SHARED_COSTS -> left.copy(paybacks = 0)
+                else -> left
+            }
+        assertEquals(expected, repository.observeAmounts().first(), "$kind, in the cloud too: $inCloudToo")
+        val searches = if (kind == DataKind.EXPENSES) emptyList() else listOf("rent")
+        assertEquals(
+            searches,
+            one.storage.recentSearchRepository
+                .observe()
+                .first(),
+        )
+    }
+
+    // R24: the tables behind a choice hold nothing but deletions, all of them this phone's to send.
+    @Test
+    fun `clearing in the cloud too leaves deletions for the next sync`() =
+        runTest {
+            phone.fill()
+
+            fun phoneId() =
+                phone.database.syncQueries
+                    .selectClock()
+                    .executeAsOne()
+                    .phone_id
+            val me = phoneId()
+
+            value(clearing.clear(DataKind.entries.toSet(), inCloudToo = true))
+
+            assertEquals(me, phoneId())
+            val cleared =
+                "record plan plan_item plan_person plan_fund_entry plan_budget plan_rate " +
+                    "loan split split_share settlement repeat_rule person_distinct duplicate_answer"
+            cleared.split(" ").forEach { table ->
+                val alive = "deleted_at IS NULL OR changed_by <> '$me'"
+                assertEquals(emptyList(), phone.driver.rows("SELECT id FROM $table WHERE $alive") { it.text(0) }, table)
+            }
+            assertEquals(emptyList(), phone.driver.rows("SELECT id FROM person WHERE merged_into IS NOT NULL") { it.text(0) })
+            val words = "SELECT coalesce(note, '') FROM record UNION SELECT name FROM plan UNION SELECT title FROM split"
+            assertEquals(listOf(""), phone.driver.rows(words) { it.text(0) })
+        }
+
+    // R24, R27: a backup made before brings everything back, although the entries count as deleted.
+    @Test
+    fun `an import after clearing in the cloud too brings everything back`() =
+        runTest {
+            phone.fill()
+            val before = amounts()
+            val importExport = phone.storage.importExportRepository
+            val backup = value(importExport.exportGrouped())
+
+            value(clearing.clear(DataKind.entries.toSet(), inCloudToo = true))
+            assertTrue(DataKind.entries.all { amounts()[it] == 0 })
+            value(importExport.importBackup(backup, withSettings = false))
+
+            assertEquals(before, amounts())
         }
 
     // R1: what the choices count is what an export writes.

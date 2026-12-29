@@ -6,6 +6,7 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.ProfilePicture
 import com.arduia.expense.feature.sync.AccountConversion
+import com.arduia.expense.feature.sync.BackupMark
 import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DriveRemoteDataSource
 import com.arduia.expense.feature.sync.LegacyConnection
@@ -97,6 +98,12 @@ internal class FakeFolder : DriveRemoteDataSource {
         files[name] = bytes
         return Result.Success(RemoteFile("id-$name", name))
     }
+
+    override suspend fun uploadLarge(
+        name: String,
+        bytes: ByteArray,
+        mark: BackupMark,
+    ) = upload(name, null, bytes, null)
 
     override suspend fun delete(fileId: String): Result<Unit> {
         files -= fileId.removePrefix("id-")

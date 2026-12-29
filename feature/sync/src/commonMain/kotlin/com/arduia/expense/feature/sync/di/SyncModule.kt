@@ -1,10 +1,14 @@
 package com.arduia.expense.feature.sync.di
 
 import com.arduia.expense.data.CloudBackup
+import com.arduia.expense.data.CloudBackupFiles
+import com.arduia.expense.data.CloudClearing
 import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.DuplicateCheckRepository
 import com.arduia.expense.feature.sync.AutoSyncCoordinator
 import com.arduia.expense.feature.sync.DriveBackup
+import com.arduia.expense.feature.sync.DriveBackupFiles
+import com.arduia.expense.feature.sync.DriveClearing
 import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DrivePin
 import com.arduia.expense.feature.sync.DrivePinController
@@ -21,6 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.map
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /** [DriveConnection] and Google itself are bound in the androidMain-only `syncPlatformModule`. */
@@ -100,11 +105,29 @@ val syncModule =
             )
         }
         single<CloudRecords> { get<GoogleDriveController>() }
-        single<CloudBackup> {
+        single {
             DriveBackup(
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
                 controller = get(),
                 connection = get(),
+                records = get(),
+                remote = { RenewingDriveRemote(connection = get(), folder = get()) },
+            )
+        } bind CloudBackup::class
+        single<CloudBackupFiles> {
+            DriveBackupFiles(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                backup = get(),
+                connection = get(),
+                remote = { RenewingDriveRemote(connection = get(), folder = get()) },
+            )
+        }
+        single<CloudClearing> {
+            DriveClearing(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                backup = get(),
+                connection = get(),
+                profile = get(),
                 records = get(),
                 remote = { RenewingDriveRemote(connection = get(), folder = get()) },
             )
