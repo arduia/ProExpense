@@ -5,6 +5,7 @@
 > **Amendment A2 (2026-12-13, ✅ Implemented — requester: "approved", stages 1 and 3):** language and theme can be chosen from the intro (R16–R22)
 > **Amendment A3 (✅ Implemented):** the profile step gets a picture and an optional Google sign-in, both owned by [REQ-ONB-2](REQ-ONB-2.md); R5 and R9 are now met as written (a name was still required before)
 > **Amendment A4 (📝 Proposed):** a small theme switch on the slide itself, language in its own popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
+> **Amendment A5 (📝 Proposed):** the splash, the other slides and the profile step join the same look (R32–R37); it replaces the accent line and navy ground of the splash (R1, R3) and the illustration content of R14 named there
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
@@ -72,6 +73,17 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R30 | **(A4)** The Reports slide body shall read "See where the month went, day by day." (R12). |
 | R31 | **(A4)** The switch and the language button are drawn 36 dp high. Each theme symbol reacts over its whole 36 dp by 36 dp block, above the 31 dp minimum for chips and tabs, and is announced by name with its selected state ("Dark theme, selected"). At 200 % font scale and on a 320 dp wide phone both controls stay on one line, uncut. |
 
+### Amendment A5 — one look from splash to profile
+
+| ID | Requirement |
+|----|-------------|
+| R32 | **(A5)** The splash shall use the app's own background (light or dark, following the saved theme where the platform allows it) with the brand mark on a blue tile in the same circle, size and position as the Welcome illustration, the name in the title style and the tagline below. The accent line is removed. No buttons, loading text or progress (R1). |
+| R33 | **(A5)** From the app icon to the first screen there shall be one background colour: the system launch window uses the same colour as the splash. Moving to Welcome, the circle, title and tagline stay in place and only their content changes; with reduce-motion on it changes without movement (R3). |
+| R34 | **(A5)** On every slide the illustration and the title shall sit at the same height, whatever the length of the body text. "Money with friends" fits one line in English at normal font size. |
+| R35 | **(A5)** The slides shall show real-looking samples instead of grey bars: Quick Log an amount, three categories and Save; Money with friends as today; Event Budget the amount left, the progress and two spendings that add up; Journal one day with three entries that add up to its total. Sample figures only (R13). |
+| R36 | **(A5)** Profile Setup shall have a Back button beside the title. It and system back return to the slide the user came from, and nothing typed is lost; an open sheet closes first (REQ-ONB-2 R22). The step line and the "All set in one step" label are removed. |
+| R37 | **(A5)** Profile Setup shall say "You can change all of this later in More." above Start tracking. Fields, the Google row and their behaviour are unchanged. |
+
 ## Cases
 
 | ID | Condition | Expected outcome | Checks |
@@ -103,6 +115,12 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | C25 | **(A4)** Look for Skip on all six slides | None; Get started on each leads to Profile Setup | R27 |
 | C26 | **(A4)** Open slide 1 | "Core features are lifetime free. No ads." is visible, also at 200 % font scale by scrolling | R28 |
 | C27 | **(A4)** Open slide 5, light and dark | The month calendar with the colours of the Reports screen; no donut | R29, R30 |
+| C28 | **(A5)** Cold start in light and in dark | One background colour from the icon to the first screen; no flash of another colour | R32, R33 |
+| C29 | **(A5)** First launch with reduce-motion on | Splash and Welcome change without movement | R33 |
+| C30 | **(A5)** Go through all six slides | Illustration and title do not move up or down between slides | R34 |
+| C31 | **(A5)** Add up the samples on Event Budget and Journal | They match the totals shown | R35 |
+| C32 | **(A5)** Type a name and pick EUR, go back, then Get started again | The slide the user came from is shown; name and EUR are still there | R36 |
+| C33 | **(A5)** Open a sheet on Profile Setup, press back twice | The sheet closes, then the intro is shown | R36 |
 
 C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the theme is not in the popup.
 
@@ -115,8 +133,11 @@ C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the them
 - **(A2)** Unit/Compose: the choice shows the More options, marks the current one, calls back with the selection (C12–C14, C18); system back order (C16). A fake language/theme repository proves persistence is the More store (C13, C15). Roborazzi baselines: intro with the control, the choice open, light and dark, 200 % font (C12, C14, C17). Language recreation keeps the slide and typed profile data (C15; instrumented or Robolectric recreate test). `compose-product-auditor` pass, navigation/back-stack proof (C16), shared-component check (reuse the More option rows), iOS compile (`verifyIosCompat`) if a `commonMain` contract changes. Story update: US-ONB-1 (new scenarios).
 - **(A4)** Compose tests for C21–C26 and the state matrix (theme change and language change keep the slide; the popup never reopens after a language change). Roborazzi baselines for all changed slides, the popup, light and dark, 200 % font, 320 dp width and landscape. Wording guard for R28 in English, Thai and Burmese. Touch-target check with no new exception. `verifyIosCompat` through `verifyAll`. Story update: US-ONB-1.
 
+- **(A5)** Compose tests for C30, C32 and C33, a check of the sample sums (C31), baselines for the splash, all slides and Profile Setup in light and dark, 200 % font, 320 dp and landscape. C28 needs a device or emulator, because the launch window is drawn by the system.
+
 ## Open questions
 
+- **A5-Q1 Splash look.** Proposed: the app's own background, so the opening flows into the intro; the other idea keeps a brand-blue ground.
 - **A4-Q1 What "core features" covers.** Proposed: every feature in the app today.
 - **A4-Q3 Language component.** Settled by the requester: full name on the button, popup directly below it.
 - **A4-Q2 Symbol for System.** Settled by the requester: the computer screen of the reference picture.
