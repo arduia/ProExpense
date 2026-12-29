@@ -29,6 +29,11 @@ data class RestoreProgress(
     val total: Int,
 )
 
+private class CopyFormat(
+    val version: Int,
+    val isDeleted: Boolean = false,
+)
+
 internal data class SyncResult(
     val sent: Int,
     val received: Int,
@@ -64,8 +69,10 @@ internal class SyncRun(
     }
 
     suspend fun run(): SyncResult {
-        val folder = look()
-        val version = if (folder.isWhole) versionOf(folder) else FORMAT_VERSION
+        val found = look()
+        val format = if (found.isWhole) formatOf(found) else CopyFormat(FORMAT_VERSION)
+        val folder = if (format.isDeleted) emptied(found) else found
+        val version = format.version.takeUnless { format.isDeleted } ?: NO_VERSION
         if (version > FORMAT_VERSION) throw SyncStopped(SyncFailureKind.NEWER_VERSION)
         val key = key(folder)
         folder.removed.forEach { rows.forgetFile(it) }
@@ -122,14 +129,24 @@ internal class SyncRun(
         return if (status in TOKEN_REFUSED) null else answer.orStop()
     }
 
-    private suspend fun versionOf(folder: Folder): Int {
-        val file = folder.format ?: return NO_VERSION
+    /** Whoever still knows the copy learns that it is gone; whoever does not makes a new one in its place. */
+    private suspend fun emptied(folder: Folder): Folder {
+        if (keys.current() != null) throw SyncStopped(SyncFailureKind.COPY_DELETED)
+        deleteRecords(drive)
+        val left = folder.files.filter { it.name == FORMAT_FILE || it.name == PROFILE_FILE }
+        return Folder(left, isWhole = true, folder.removed, folder.token)
+    }
+
+    private suspend fun formatOf(folder: Folder): CopyFormat {
+        val file = folder.format ?: return CopyFormat(NO_VERSION)
         val text = drive.download(file.id).orStop().decodeToString()
-        return VERSION_PATTERN
-            .find(text)
-            ?.groupValues
-            ?.get(1)
-            ?.toIntOrNull() ?: throw SyncStopped(SyncFailureKind.UNREADABLE)
+        val version =
+            VERSION_PATTERN
+                .find(text)
+                ?.groupValues
+                ?.get(1)
+                ?.toIntOrNull() ?: throw SyncStopped(SyncFailureKind.UNREADABLE)
+        return CopyFormat(version, isDeleted = DELETED_PATTERN.containsMatchIn(text))
     }
 
     private suspend fun key(folder: Folder): ByteArray {
@@ -292,6 +309,10 @@ internal class SyncRun(
         const val FORMAT_VERSION = 4
         const val PROFILE_FILE = "profile.enc"
         private const val FORMAT_JSON = "{\"version\":$FORMAT_VERSION}"
+
+        /** A version earlier apps do not know: they stop and write nothing (REQ-MORE-5 R16). */
+        const val DELETED_JSON = "{\"version\":5,\"deleted\":true}"
+        private val DELETED_PATTERN = Regex("\"deleted\"\\s*:\\s*true")
         private const val NO_VERSION = 0
         private const val NAME_BYTES = 16
         private const val PERCENT = 100

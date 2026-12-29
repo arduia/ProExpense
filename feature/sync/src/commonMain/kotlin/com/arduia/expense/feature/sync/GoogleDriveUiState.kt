@@ -75,6 +75,10 @@ sealed interface GoogleDriveUiState {
         val toCheck: Int = 0,
         /** Kept through other failures; false while Drive access is missing, because no PIN can be tried then. */
         val pinNeeded: Boolean = false,
+        /** Another phone deleted the copy (REQ-MORE-5 R16). */
+        val isCopyDeleted: Boolean = false,
+        /** This phone began to delete the copy, and a part of it may be left (REQ-MORE-5 R15). */
+        val isDeletionOpen: Boolean = false,
     ) : GoogleDriveUiState {
         val isAsking: Boolean get() = profile.line == DriveLine.ASKING || records.line == DriveLine.ASKING
         val isWorking: Boolean get() = profile.line == DriveLine.WORKING || records.line == DriveLine.WORKING
@@ -154,6 +158,8 @@ private fun signedIn(
         lock = sync.lock,
         toCheck = sync.toCheck,
         pinNeeded = hasRecordSettings && sync.status.pinNeeded && !accessNeeded,
+        isCopyDeleted = !records.on && sync.status.isCopyDeleted,
+        isDeletionOpen = !records.on && sync.status.isDeletionOpen,
     )
 }
 
@@ -203,6 +209,7 @@ private fun recordsLine(status: SyncStatus): DriveLine =
         SyncFailureKind.UNREADABLE -> DriveLine.UNREADABLE
         SyncFailureKind.NEWER_VERSION -> DriveLine.NEWER_APP
         SyncFailureKind.PIN_NEEDED -> DriveLine.PIN_NEEDED
+        SyncFailureKind.COPY_DELETED -> DriveLine.NOT_YET
         null -> if (status.lastSuccessAtEpochMillis == null) DriveLine.NOT_YET else DriveLine.DONE
     }
 

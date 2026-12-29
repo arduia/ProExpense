@@ -44,6 +44,7 @@ fun GoogleDriveFlow(
     duplicates: DuplicateController = koinInject(),
     /** Asks for the app's own PIN first when there is one, then goes on. */
     confirm: (then: () -> Unit) -> Unit = { it() },
+    onDeleteCopy: (isUnfinished: Boolean) -> Unit = {},
 ) {
     val state by controller.state.collectAsState()
     val cloud by controller.cloudStatus.collectAsState()
@@ -76,7 +77,10 @@ fun GoogleDriveFlow(
                 choice = DriveChoice(keepProfile, keepRecords),
                 actions =
                     GoogleDriveActions(
-                        onBack = onBack,
+                        onBack = {
+                            controller.copyDeletionSeen()
+                            onBack()
+                        },
                         onProfile = { if (isSignedIn) controller.setProfile(it) else keepProfile = it },
                         onRecords = { if (isSignedIn) controller.setRecords(it) else keepRecords = it },
                         onSignIn = {
@@ -92,6 +96,9 @@ fun GoogleDriveFlow(
                         onEnterPin = pin::startEntry,
                         onCheck = { isChecking = true },
                         onOnline = { controller.setOffline(!it) },
+                        onDeleteCopy = {
+                            onDeleteCopy((state as? GoogleDriveUiState.SignedIn)?.isDeletionOpen == true)
+                        },
                     ),
             )
             RemoveAccountDialog(

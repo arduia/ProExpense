@@ -136,7 +136,12 @@ internal class FakeDrive : DriveRemoteDataSource {
         return Result.Success(remote(id, file))
     }
 
+    var beforeDelete: suspend (name: String?) -> Unit = {}
+    var deleteError: Result.Error? = null
+
     override suspend fun delete(fileId: String): Result<Unit> {
+        beforeDelete(stored[fileId]?.name)
+        deleteError?.let { return it }
         removeId(fileId)
         return Result.Success(Unit)
     }
@@ -256,6 +261,10 @@ internal class FakeRows(
 
     override suspend fun read(segment: String) =
         segments[segment].orEmpty().let { SegmentRows(it.toList(), through = 1, changes = it.size) }
+
+    var others = listOf<String>()
+
+    override suspend fun otherPhones() = others
 
     companion object {
         const val BAD_ROW = "bad"
@@ -390,12 +399,29 @@ internal class FakeStatus : SyncStatusRepository {
         failure = kind
         val pinNeeded = flow.value.pinNeeded || kind == SyncFailureKind.PIN_NEEDED
         flow.value =
-            flow.value.copy(lastFailure = kind, lastFailureAtEpochMillis = atEpochMillis, pinNeeded = pinNeeded)
+            flow.value.copy(
+                lastFailure = kind,
+                lastFailureAtEpochMillis = atEpochMillis,
+                pinNeeded = pinNeeded,
+                isCopyDeleted = flow.value.isCopyDeleted || kind == SyncFailureKind.COPY_DELETED,
+            )
     }
 
     override fun pinEntered() {
         val left = flow.value.lastFailure.takeIf { it != SyncFailureKind.PIN_NEEDED }
         flow.value = flow.value.copy(lastFailure = left, pinNeeded = false)
+    }
+
+    override fun copyWanted() {
+        flow.value = flow.value.copy(isCopyDeleted = false, isDeletionOpen = false)
+    }
+
+    override fun copyDeletionSeen() {
+        flow.value = flow.value.copy(isCopyDeleted = false)
+    }
+
+    override fun setDeletionOpen(isOpen: Boolean) {
+        flow.value = flow.value.copy(isDeletionOpen = isOpen)
     }
 
     override fun reset() {

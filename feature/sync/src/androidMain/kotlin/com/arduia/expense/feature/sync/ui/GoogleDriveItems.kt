@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.sync.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,6 +35,7 @@ import com.arduia.expense.ui.design.ProActionItem
 import com.arduia.expense.ui.design.ProBar
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProDriveChoiceCard
+import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProInlineTextAction
 import com.arduia.expense.ui.design.ProItemDivider
@@ -189,32 +192,67 @@ internal fun ToCheckCard(
 /** When records are sent; only shown while records are kept in Drive. */
 @Composable
 internal fun RecordSettingsCard(
-    autoEnabled: Boolean,
-    wifiOnly: Boolean,
-    onAuto: (Boolean) -> Unit,
-    onWifiOnly: (Boolean) -> Unit,
+    state: GoogleDriveUiState.SignedIn,
+    actions: GoogleDriveActions,
     modifier: Modifier = Modifier,
 ) {
     ProCard(modifier = modifier.fillMaxWidth(), padding = 0.dp) {
         Column {
-            ProSwitchItem(
-                title = stringResource(R.string.drive_auto),
-                subtitle = stringResource(R.string.drive_auto_line),
-                checked = autoEnabled,
-                onChange = onAuto,
-                modifier = Modifier.testTag("drive-auto"),
-            )
-            if (autoEnabled) {
+            if (state.hasRecordSettings) {
+                ProSwitchItem(
+                    title = stringResource(R.string.drive_auto),
+                    subtitle = stringResource(R.string.drive_auto_line),
+                    checked = state.autoEnabled,
+                    onChange = actions.onAuto,
+                    modifier = Modifier.testTag("drive-auto"),
+                )
                 ProItemDivider()
+            }
+            if (state.hasRecordSettings && state.autoEnabled) {
                 ProSwitchItem(
                     title = stringResource(R.string.drive_wifi),
                     subtitle = stringResource(R.string.drive_wifi_line),
-                    checked = wifiOnly,
-                    onChange = onWifiOnly,
+                    checked = state.wifiOnly,
+                    onChange = actions.onWifiOnly,
                     modifier = Modifier.testTag("drive-wifi"),
                 )
+                ProItemDivider()
             }
+            DeleteCopyRow(actions.onDeleteCopy)
         }
+    }
+}
+
+/** Only opens a page, so it is not red (REQ-MORE-5 R15). */
+@Composable
+private fun DeleteCopyRow(onClick: () -> Unit) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onClick)
+                .testTag("drive-delete-copy")
+                .padding(dimens.space14),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.drive_delete_copy), style = typography.bodySemiBold, color = colors.onSurface)
+            Text(
+                stringResource(R.string.drive_delete_copy_line),
+                style = typography.caption,
+                color = colors.onSurfaceMuted,
+            )
+        }
+        ProIcon(
+            glyph = ProIconGlyph.ChevronRight,
+            contentDescription = null,
+            tint = colors.onSurfaceMuted,
+            size = dimens.iconFact,
+        )
     }
 }
 
@@ -256,6 +294,7 @@ private val DriveLine.ink: Color
 @Preview(name = "Drive items — every line", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
 @Composable
 private fun DriveItemsPreview() {
+    val done = DriveItem(on = true, line = DriveLine.DONE)
     ProExpenseTheme {
         Column(
             Modifier.padding(ProExpenseTheme.dimensions.screenPadding),
@@ -269,7 +308,7 @@ private fun DriveItemsPreview() {
                 val records = SignedInRecords(signedIn, settledCloudStatus(signedIn))
                 DriveItemsCard(item, item, {}, {}, signedIn = records)
             }
-            RecordSettingsCard(autoEnabled = true, wifiOnly = true, onAuto = {}, onWifiOnly = {})
+            RecordSettingsCard(GoogleDriveUiState.SignedIn("", done, done), GoogleDriveActions())
         }
     }
 }

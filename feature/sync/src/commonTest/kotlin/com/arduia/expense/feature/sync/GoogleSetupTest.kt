@@ -63,7 +63,7 @@ class GoogleSetupTest {
         val profile = GoogleProfileController(scope, connection, services, LocalProfile(phone, phone))
         val parts = fakeParts(rows = FakeRows())
         val remote = { RenewingDriveRemote(connection) { drive } }
-        val engine = SyncEngine(remote, parts, status, connection::recordsOn, connectivity) { 42L }
+        val engine = SyncEngine(remote, parts, status, connection.recordsSwitch, connectivity) { 42L }
         val records = RecordSync(engine, status, CountingControl(), parts, flowOf(0))
         val controller = GoogleDriveController(scope, connection, profile, records, connectivity)
         return GoogleSetup(scope, profile, controller).also { scope.launch { it.state.toList(seen) } }

@@ -1,8 +1,10 @@
 package com.arduia.expense.feature.sync.di
 
+import com.arduia.expense.data.CloudBackup
 import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.DuplicateCheckRepository
 import com.arduia.expense.feature.sync.AutoSyncCoordinator
+import com.arduia.expense.feature.sync.DriveBackup
 import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DrivePin
 import com.arduia.expense.feature.sync.DrivePinController
@@ -39,7 +41,7 @@ val syncModule =
                 remote = { RenewingDriveRemote(connection = get(), folder = get()) },
                 parts = get(),
                 status = get(),
-                isOn = get<DriveConnection>()::recordsOn,
+                records = get<DriveConnection>().recordsSwitch,
                 connectivity = get(),
                 now = { currentEpochMillis() },
             )
@@ -57,18 +59,20 @@ val syncModule =
             )
         }
         single {
+            RecordSync(
+                engine = get(),
+                status = get(),
+                auto = get(),
+                parts = get(),
+                toCheck = get<DuplicateCheckRepository>().observePairs().map { it.size },
+            )
+        }
+        single {
             GoogleDriveController(
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
                 connection = get(),
                 profile = get(),
-                records =
-                    RecordSync(
-                        engine = get(),
-                        status = get(),
-                        auto = get(),
-                        parts = get(),
-                        toCheck = get<DuplicateCheckRepository>().observePairs().map { it.size },
-                    ),
+                records = get(),
                 connectivity = get(),
             )
         }
@@ -96,4 +100,13 @@ val syncModule =
             )
         }
         single<CloudRecords> { get<GoogleDriveController>() }
+        single<CloudBackup> {
+            DriveBackup(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                controller = get(),
+                connection = get(),
+                records = get(),
+                remote = { RenewingDriveRemote(connection = get(), folder = get()) },
+            )
+        }
     }

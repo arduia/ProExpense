@@ -162,6 +162,10 @@
     <string name="cloud_row_waiting_pin">Waiting for PIN</string>
     <string name="cloud_row_waiting_permission">Waiting for permission</string>
     <string name="cloud_row_no_connection">No connection</string>
+    <string name="drive_delete_copy">Delete the Drive copy</string>
+    <string name="drive_delete_copy_line">Your entries stay on your phones</string>
+    <string name="drive_copy_gone_title">The Drive copy was deleted from another phone</string>
+    <string name="drive_copy_gone_line">Records are no longer synced. Your entries stay on this phone. Turn Records on to make a new copy from here.</string>
     <string name="drive_status_synced_title">Your records are in your cloud</string>
     <string name="drive_status_synced">If this phone is lost, sign in on a new one and your records come back.</string>
     <string name="drive_status_synced_pin">If this phone is lost, sign in on a new one and enter your Drive PIN to bring them back.</string>

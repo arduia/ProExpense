@@ -160,6 +160,10 @@
     <string name="cloud_row_waiting_pin">PIN စောင့်နေသည်</string>
     <string name="cloud_row_waiting_permission">ခွင့်ပြုချက် စောင့်နေသည်</string>
     <string name="cloud_row_no_connection">အင်တာနက် မရှိပါ</string>
+    <string name="drive_delete_copy">Drive ရှိ မိတ္တူကို ဖျက်ရန်</string>
+    <string name="drive_delete_copy_line">သင့်မှတ်တမ်းများ ဖုန်းများတွင် ဆက်ရှိပါမည်</string>
+    <string name="drive_copy_gone_title">Drive ရှိ မိတ္တူကို အခြားဖုန်းမှ ဖျက်ခဲ့သည်</string>
+    <string name="drive_copy_gone_line">မှတ်တမ်းများကို ထပ်တူမပြုတော့ပါ။ သင့်မှတ်တမ်းများ ဤဖုန်းတွင် ဆက်ရှိပါသည်။ ဤဖုန်းမှ မိတ္တူအသစ် ပြုလုပ်ရန် မှတ်တမ်းများကို ဖွင့်ပါ။</string>
     <string name="drive_status_synced_title">သင့်မှတ်တမ်းများ ကလောဒ်တွင် ရှိနေပါပြီ</string>
     <string name="drive_status_synced">ဤဖုန်း ပျောက်သွားပါက ဖုန်းအသစ်တွင် ဝင်လိုက်လျှင် သင့်မှတ်တမ်းများ ပြန်ရပါမည်။</string>
     <string name="drive_status_synced_pin">ဤဖုန်း ပျောက်သွားပါက ဖုန်းအသစ်တွင် ဝင်ပြီး Drive PIN ထည့်လျှင် ပြန်ရပါမည်။</string>

@@ -53,6 +53,13 @@ internal fun SyncOutcome.isWorthARetry(triesBefore: Int): Boolean {
     return this is SyncOutcome.Failed && kind in mayPass && triesBefore < MAX_RETRIES
 }
 
+/** Whether records are kept in Drive. The sync itself turns it off when another phone deleted the copy. */
+fun interface RecordsSwitch {
+    suspend fun isOn(): Boolean
+
+    suspend fun turnOff() = Unit
+}
+
 /**
  * Runs one sync at a time (REQ-SYNC-3); [SyncRun] is the sync itself. Nothing runs unless records are on
  * (REQ-SYNC-2 R10); [remote] is opened anew for every run.
@@ -61,13 +68,15 @@ class SyncEngine(
     private val remote: () -> DriveRemoteDataSource,
     private val parts: SyncParts,
     private val status: SyncStatusRepository,
-    private val isOn: suspend () -> Boolean,
+    private val records: RecordsSwitch,
     private val connectivity: ConnectivityModeRepository,
     private val now: () -> Long,
 ) {
     private val lock = Mutex()
     private val mutablePhase = MutableStateFlow<SyncPhase>(SyncPhase.Idle)
     val phase: StateFlow<SyncPhase> = mutablePhase.asStateFlow()
+
+    private suspend fun isOn() = records.isOn()
 
     private val mutableEnded = MutableStateFlow(0)
 
@@ -88,6 +97,16 @@ class SyncEngine(
             mutableEnded.value++
             mutablePhase.value = SyncPhase.Idle
             lock.unlock()
+        }
+    }
+
+    /** Like [sync], after one that already runs: that one may have begun before the latest change. */
+    suspend fun syncNext(): SyncOutcome {
+        while (true) {
+            lock.withLock { }
+            val outcome = sync()
+            val isInTheWay = outcome == SyncOutcome.Skipped && !connectivity.offline.value && isOn()
+            if (!isInTheWay) return outcome
         }
     }
 
@@ -119,11 +138,19 @@ class SyncEngine(
         }
     }
 
+    /** The entries stay here; the key and the files are of a copy that is gone (REQ-MORE-5 R16). */
+    private suspend fun leaveDeletedCopy() {
+        records.turnOff()
+        parts.keys.forget()
+        parts.rows.forgetFiles()
+    }
+
     private suspend fun run(remote: DriveRemoteDataSource): SyncOutcome =
         try {
             val result = SyncRun(remote, parts) { mutablePhase.value = it }.run()
             SyncOutcome.Done(result.sent, result.received, result.damaged)
         } catch (e: SyncStopped) {
+            if (e.kind == SyncFailureKind.COPY_DELETED) leaveDeletedCopy()
             SyncOutcome.Failed(e.kind)
         }
 }

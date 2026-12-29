@@ -74,7 +74,7 @@ class GoogleDriveControllerTest {
                 LocalProfile(phone, phone),
             )
         val remote = { RenewingDriveRemote(connection) { drive } }
-        val engine = SyncEngine(remote, parts, status, connection::recordsOn, connectivity) { 42L }
+        val engine = SyncEngine(remote, parts, status, connection.recordsSwitch, connectivity) { 42L }
         val controller = GoogleDriveController(scope, connection, profile, RecordSync(engine, status, auto, parts, toCheck), connectivity)
         scope.launch { controller.state.toList(seen) }
         scope.launch { controller.declined.toList(declined) }
@@ -532,7 +532,8 @@ class GoogleDriveControllerTest {
     // C11 / R8
     @Test
     fun aProblemWithTheRecords_isNotAProblemWithTheProfile() =
-        SyncFailureKind.entries.forEach { kind ->
+        // A deleted copy turns records off, so it is no line of theirs (REQ-MORE-5 R16).
+        (SyncFailureKind.entries - SyncFailureKind.COPY_DELETED).forEach { kind ->
             test {
                 seen.clear()
                 accounts.stored = bothOn
@@ -541,6 +542,19 @@ class GoogleDriveControllerTest {
                 assertEquals(DriveLine.DONE, now.profile.line)
                 assertFalse(now.records.line in setOf(DriveLine.DONE, DriveLine.NOT_YET, DriveLine.NONE))
             }
+        }
+
+    // REQ-MORE-5 R16
+    @Test
+    fun aCopyDeletedOnAnotherPhone_isSaidWhileRecordsAreOff() =
+        test {
+            accounts.stored = bothOn.copy(recordsOn = false)
+            status.recordFailure(SyncFailureKind.COPY_DELETED, 1L)
+            val controller = controller()
+            assertTrue(controller.now.isCopyDeleted)
+            controller.setRecords(true)
+            settle()
+            assertFalse(controller.now.isCopyDeleted)
         }
 
     // REQ-SYNC-3 C22

@@ -14,6 +14,8 @@ interface SyncFeatureEntry {
         onBack: () -> Unit,
         modifier: Modifier = Modifier,
         confirm: (then: () -> Unit) -> Unit = { it() },
+        /** Its page belongs to the backup: a file is saved first. */
+        onDeleteCopy: (isUnfinished: Boolean) -> Unit = {},
     )
 
     /** Lets the Drive PIN page open over a screen outside Cloud sync: the first launch, Home and More. */
@@ -27,8 +29,9 @@ internal class SyncFeatureEntryImpl : SyncFeatureEntry {
         onBack: () -> Unit,
         modifier: Modifier,
         confirm: (then: () -> Unit) -> Unit,
+        onDeleteCopy: (isUnfinished: Boolean) -> Unit,
     ) {
-        GoogleDriveFlow(onBack = onBack, modifier = modifier, confirm = confirm)
+        GoogleDriveFlow(onBack = onBack, modifier = modifier, confirm = confirm, onDeleteCopy = onDeleteCopy)
     }
 
     @Composable

@@ -88,7 +88,7 @@ class GoogleProfileControllerTest {
         val connectivity = FakeConnectivity()
         val status = FakeStatus()
         val parts = fakeParts()
-        val engine = SyncEngine({ FakeDrive() }, parts, status, connection::recordsOn, connectivity) { 0L }
+        val engine = SyncEngine({ FakeDrive() }, parts, status, connection.recordsSwitch, connectivity) { 0L }
         val records = RecordSync(engine, status, CountingControl(), parts, flowOf(0))
         val drive = GoogleDriveController(scope, connection, controller, records, connectivity)
         val subject = Subject(GoogleSetup(scope, controller, drive), controller)
