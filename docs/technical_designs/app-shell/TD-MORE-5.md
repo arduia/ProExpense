@@ -1,6 +1,6 @@
 # TD-MORE-5 — Clear data
 
-**Requirements:** REQ-MORE-5 · **Status:** ✅ Implemented · A1 📝 Proposed
+**Requirements:** REQ-MORE-5 · **Status:** ✅ Implemented · A1 ✅ Approved
 
 ## External interactions
 
@@ -177,7 +177,7 @@ None.
 
 # Amendment A1 — Clear Google Drive together with this phone
 
-**Requirements:** REQ-MORE-5 R22–R30, C22–C33 · **Status:** 📝 Proposed
+**Requirements:** REQ-MORE-5 R22–R30, C22–C33 · **Status:** ✅ Approved
 
 ## A1 External interactions
 

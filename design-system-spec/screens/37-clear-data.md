@@ -284,7 +284,7 @@ Numbers match the markers on the images. Only what the design cannot show is lis
   - A file of an earlier version has none → the switch is not there.
   - Off → budget, currency, tax, name and picture on this phone stay as they are.
 
-## Clear Google Drive too (REQ-MORE-5 A1, 📝 design under review)
+## Clear Google Drive too (REQ-MORE-5 A1, ✅ design approved)
 
 The images and the test names join the States table when the design is approved. The pages above stay as they are while the switch is off.
 
@@ -411,6 +411,86 @@ Entered from: More → Data Import. Back: More.
 | After opening | Today’s preview page, password step and import, unchanged |
 
 Opening a backup changes nothing; importing is still a separate button. Deleting is asked first and cannot be undone.
+
+### Annotations of the switch
+
+![](../screenshots/screens/clear-cloud-review-all-annotated.png)
+![](../screenshots/screens/clear-cloud-save-drive-annotated.png)
+![](../screenshots/screens/clear-cloud-confirm-all-annotated.png)
+![](../screenshots/screens/clear-cloud-result-some-annotated.png)
+![](../screenshots/screens/clear-cloud-import-list-annotated.png)
+
+#### ⑩ Clear Google Drive too
+
+- **Concern:** state change · failure
+- **Requirement:** R22, R26, C24, C27
+- **What happens:**
+  - The page opens → always off, also after leaving and coming back. The PIN lock in between keeps the choice.
+  - Turned on → everything in Drive comes here first, and the amounts above change with it. Continue waits.
+  - Turned off or back while checking → the check stops, and its answer is ignored.
+  - The check cannot end well → the switch is off again with the reason and one button. The reason stays in view on a small screen.
+  - The connection is lost afterwards → found out before clearing; nothing is removed.
+
+#### ⑪ Your other phone
+
+- **Concern:** behaviour
+- **Requirement:** R23, R24, C23
+- **What happens:**
+  - No other phone uses the copy → the row or note is not there. More than one → all names, in one text.
+  - A name is long → it wraps; it is never cut.
+
+#### ⑫ A backup in Google Drive
+
+- **Concern:** failure · privacy
+- **Requirement:** R25, R27, C31
+- **What happens:**
+  - The ZIP is sent, read back and compared → only then "Saved". A file that differs is deleted again.
+  - The second place is chosen → the same ZIP goes there; the password is not asked again.
+  - The data changes → both places count as not saved, and the next save asks for a password again.
+
+#### ⑬ Why syncing does not count
+
+- **Concern:** rule
+- **Requirement:** R25, C25, C26
+- **What happens:**
+  - Synced before, then the switch is turned on → Continue is off until a ZIP or a file is saved.
+
+#### ⑭ Start over with Drive
+
+- **Concern:** failure · cannot be undone
+- **Requirement:** R23, R28, C22, C28
+- **What happens:**
+  - Drive goes first → only after its last file is gone does this phone follow.
+  - Drive cannot be changed, or stops halfway → this phone keeps everything. Try again goes on with the rest.
+  - Only a file was saved → "Your backup there stays" is left out.
+  - Back, or the PIN lock while it runs → nothing stops; the lock waits until the result was seen.
+
+#### ⑮ Cleared
+
+- **Concern:** failure
+- **Requirement:** R24, R28, C29
+- **What happens:**
+  - The connection is lost after this phone was cleared → "Google Drive follows the next time this phone syncs". Nothing else is needed.
+
+#### ⑯ Backups in Google Drive
+
+- **Concern:** state change
+- **Requirement:** R29, C32
+- **What happens:**
+  - The answer has not arrived → "Looking for backups…", never "No backup yet".
+  - The phone has no Google services → this part is not there; the file card is.
+  - A backup is tapped → the other rows wait. Back during the download → it stops, and nothing was imported.
+
+#### ⑰ Delete a backup
+
+- **Concern:** cannot be undone
+- **Requirement:** R30, C33
+- **What happens:**
+  - It fails → the row stays and says so. Entries on this phone never change.
+
+### Stress behaviour of the switch
+
+Checked as drawings for all 38 states at 360×640 with 100%, 130% and 200% text, 844×390 and 840×1280, with a 41-character phone name, a 47-character address and 99,999 entries. Content scrolls between header and buttons; nothing is cut or hidden. The switch can be below the edge on a small phone: it is off until the user reaches it, and the last step names Drive again.
 
 ### Wording
 
