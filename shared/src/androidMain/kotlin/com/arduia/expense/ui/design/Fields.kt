@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -169,38 +170,53 @@ private fun NameBox(
     }
 }
 
+/** With [error] the border says that something is wrong; the words for it stand below, from the caller. */
 @Composable
 fun PasswordField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    isError: Boolean = false,
+    imeAction: ImeAction = ImeAction.Done,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    var visible by remember { mutableStateOf(false) }
+    val shape = ProExpenseTheme.shapes.searchField
+    var isVisible by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
+    val border =
+        when {
+            isError -> colors.danger
+            isFocused -> colors.primary
+            else -> colors.lineStrong
+        }
 
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(ProExpenseTheme.shapes.searchField)
-                .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.searchField)
-                .background(colors.surface)
-                .padding(horizontal = dimens.space14, vertical = dimens.space12),
-        textStyle = typography.bodyMedium.copy(color = colors.onSurface),
+        modifier = modifier.fillMaxWidth().onFocusChanged { isFocused = it.isFocused },
+        textStyle = typography.fieldValue.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
+        keyboardActions = keyboardActions,
+        visualTransformation = if (isVisible) VisualTransformation.None else PasswordVisualTransformation(),
         decorationBox = { inner ->
+            // Drawn inside the field, so a tap anywhere in the box starts typing.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(dimens.space10),
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = dimens.buttonLg.height)
+                        .clip(shape)
+                        .background(colors.surface)
+                        .border(BorderStroke(dimens.buttonBorderWidth, border), shape)
+                        .padding(horizontal = dimens.space14),
             ) {
                 Box(modifier = Modifier.weight(1f)) {
                     if (value.isEmpty()) {
@@ -208,15 +224,28 @@ fun PasswordField(
                     }
                     inner()
                 }
-                ProIcon(
-                    glyph = if (visible) ProIconGlyph.EyeOff else ProIconGlyph.Eye,
-                    contentDescription = if (visible) "Hide password" else "Show password",
-                    tint = colors.muted,
-                    size = dimens.iconInline,
-                    modifier = Modifier.proIconClickable(onClick = { visible = !visible }),
-                )
+                PasswordEye(isVisible, onClick = { isVisible = !isVisible })
             }
         },
+    )
+}
+
+@Composable
+private fun PasswordEye(
+    isVisible: Boolean,
+    onClick: () -> Unit,
+) {
+    ProIcon(
+        glyph = if (isVisible) ProIconGlyph.EyeOff else ProIconGlyph.Eye,
+        contentDescription = stringResource(if (isVisible) R.string.password_hide else R.string.password_show),
+        tint = ProExpenseTheme.colors.muted,
+        size = ProExpenseTheme.dimensions.iconFact,
+        modifier =
+            Modifier
+                .proOverflowTarget()
+                .clip(CircleShape)
+                .proCircularRippleClickable(onClick = onClick, role = Role.Button)
+                .wrapContentSize(),
     )
 }
 

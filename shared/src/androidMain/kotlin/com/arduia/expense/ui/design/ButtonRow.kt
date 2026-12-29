@@ -25,6 +25,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 fun ProButtonRow(
     modifier: Modifier = Modifier,
     spacing: Dp = ProExpenseTheme.dimensions.space8,
+    isStacked: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     Layout(content = content, modifier = modifier) { measurables, constraints ->
@@ -32,7 +33,7 @@ fun ProButtonRow(
         val width = constraints.maxWidth
         val count = measurables.size.coerceAtLeast(1)
         val slot = ((width - gap * (count - 1)) / count).coerceAtLeast(0)
-        val fitsInRow = measurables.all { it.maxIntrinsicWidth(Constraints.Infinity) <= slot }
+        val fitsInRow = !isStacked && measurables.all { it.maxIntrinsicWidth(Constraints.Infinity) <= slot }
         if (fitsInRow) {
             val rowHeight = measurables.maxOfOrNull { it.minIntrinsicHeight(slot) } ?: 0
             val placeables =

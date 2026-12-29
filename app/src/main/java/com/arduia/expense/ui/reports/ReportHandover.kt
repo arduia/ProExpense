@@ -3,10 +3,7 @@ package com.arduia.expense.ui.reports
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -29,11 +26,13 @@ import com.arduia.expense.ui.design.ProToastAction
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
+import com.arduia.expense.ui.platform.NewDocument
+import com.arduia.expense.ui.platform.SaveWindow
+import com.arduia.expense.ui.platform.copyTo
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.IOException
 import com.arduia.expense.feature.reports.R as ReportsR
 
 /**
@@ -108,7 +107,7 @@ fun rememberReportHandover(
     val handover = rememberSaveable(saver = ReportHandover.saver) { ReportHandover() }
     val ended by rememberUpdatedState(onSaveEnded)
     val saveWindow =
-        rememberLauncherForActivityResult(SaveReport) { place ->
+        rememberLauncherForActivityResult(SaveWindow) { place ->
             if (place != null) {
                 handover.chosen = place.toString()
             } else {
@@ -119,7 +118,7 @@ fun rememberReportHandover(
         }
     handover.onSave = { file ->
         try {
-            saveWindow.launch(file)
+            saveWindow.launch(NewDocument(file.name, file.mimeType))
         } catch (_: ActivityNotFoundException) {
             handover.outcome = ReportHandover.Outcome(file.name, place = null, mimeType = file.mimeType)
             ended()
@@ -132,7 +131,7 @@ fun rememberReportHandover(
         val place = handover.chosen ?: return@LaunchedEffect
         val file = handover.pending
         if (file != null) {
-            val isSaved = withContext(worker) { context.copy(file, place.toUri()) }
+            val isSaved = withContext(worker) { context.contentResolver.copyTo(File(file.path), place.toUri()) }
             handover.outcome = ReportHandover.Outcome(file.name, place.takeIf { isSaved }, file.mimeType)
             if (isSaved) {
                 folder.discard(file)
@@ -193,43 +192,6 @@ fun ReportHandoverToast(handover: ReportHandover) {
             problem = null
         },
     )
-}
-
-/** Android's own window for choosing a place, with the report's name filled in. */
-private object SaveReport : ActivityResultContract<ReportFile, Uri?>() {
-    override fun createIntent(
-        context: Context,
-        input: ReportFile,
-    ): Intent =
-        Intent(Intent.ACTION_CREATE_DOCUMENT)
-            .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType(input.mimeType)
-            .putExtra(Intent.EXTRA_TITLE, input.name)
-
-    override fun parseResult(
-        resultCode: Int,
-        intent: Intent?,
-    ): Uri? = intent?.data
-}
-
-private fun Context.copy(
-    file: ReportFile,
-    place: Uri,
-): Boolean =
-    try {
-        val out = contentResolver.openOutputStream(place, "wt") ?: throw IOException("No place to write to")
-        out.use { to -> File(file.path).inputStream().use { it.copyTo(to) } }
-        true
-    } catch (_: IOException) {
-        removeHalf(place)
-        false
-    } catch (_: SecurityException) {
-        false
-    }
-
-/** A half-written report would look like a real one; not every place lets the app remove it. */
-private fun Context.removeHalf(place: Uri) {
-    runCatching { DocumentsContract.deleteDocument(contentResolver, place) }
 }
 
 private fun Context.send(file: ReportFile) {

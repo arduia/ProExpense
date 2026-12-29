@@ -113,4 +113,6 @@
     <string name="percent_over_100">၁၀၀ ထက်မကျော်သော ရာခိုင်နှုန်း ထည့်ပါ</string>
     <string name="pin_show">PIN ကို ပြရန်</string>
     <string name="pin_hide">PIN ကို ဝှက်ရန်</string>
+    <string name="password_show">စကားဝှက် ပြရန်</string>
+    <string name="password_hide">စကားဝှက် ဖျောက်ရန်</string>
 </resources>

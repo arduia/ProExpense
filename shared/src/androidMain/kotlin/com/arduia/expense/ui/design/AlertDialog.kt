@@ -63,6 +63,7 @@ fun ProAlertDialog(
     busy: Boolean = false,
     errorMessage: String? = null,
     dismissOnBack: Boolean = false,
+    areButtonsStacked: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
@@ -189,6 +190,7 @@ fun ProAlertDialog(
                         ProButtonRow(
                             modifier = Modifier.fillMaxWidth(),
                             spacing = dimens.space12,
+                            isStacked = areButtonsStacked,
                         ) {
                             ProButton(
                                 text = dismissLabel,
