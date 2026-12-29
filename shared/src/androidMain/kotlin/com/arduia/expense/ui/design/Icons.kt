@@ -80,7 +80,7 @@ enum class ProIconGlyph(
     Globe(R.drawable.ic_globe),
     Sun(R.drawable.ic_sun),
     Moon(R.drawable.ic_moon),
-    HalfCircle(R.drawable.ic_half_circle),
+    Monitor(R.drawable.ic_monitor),
     Phone(R.drawable.ic_phone),
     Device(R.drawable.ic_device),
     Info(R.drawable.ic_info),

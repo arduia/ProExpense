@@ -17,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** State matrix (TD-ONB-1): swiping Next never shows a blank page and Skip never shows on the last slide. */
+/** State matrix (TD-ONB-1): swiping Next never shows a blank page. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -31,7 +31,7 @@ class OnboardingTransitionTest {
 
     @Test
     fun nextFromFirstSlide_neverShowsBlankPage() {
-        rule.setContent { ProExpenseTheme { OnboardingScreenContent(onGetStarted = {}, onSkip = {}) } }
+        rule.setContent { ProExpenseTheme { OnboardingScreenContent(onGetStarted = {}) } }
         rule.mainClock.autoAdvance = false
         rule.onNodeWithText("Next").performClick()
         repeat(FRAMES) {
@@ -41,14 +41,6 @@ class OnboardingTransitionTest {
             assert(visible > 0) { "Blank page between slides" }
             rule.mainClock.advanceTimeByFrame()
         }
-    }
-
-    @Test
-    fun nextIntoLastSlide_skipNeverShowsOnLastSlideOnceSettled() {
-        rule.setContent { ProExpenseTheme { OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 4) } }
-        rule.onNodeWithText("Next").performClick()
-        rule.waitForIdle()
-        rule.onAllNodesWithText("Skip").fetchSemanticsNodes().let { assert(it.isEmpty()) { "Skip on last slide" } }
     }
 
     private companion object {

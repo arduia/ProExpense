@@ -9,6 +9,7 @@ import com.arduia.expense.feature.onboarding.ui.OnboardingScreenContent
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -17,10 +18,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/**
- * US-ONB-1/US-ONB-2: `Skip` is present on every slide except the last, `Get started` is always
- * present, and `Back` only appears once you've advanced past the first slide.
- */
+/** US-ONB-2 (REQ-ONB-1 R4, R27; C3, C25): `Get started` is the one way on, on every slide; there is no `Skip`. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -28,59 +26,53 @@ import org.robolectric.annotation.GraphicsMode
     qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp",
 )
 @Category(ComposeUiTests::class)
-class OnboardingSkipRoutingTest {
+class OnboardingRoutingTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private fun render(
         initialPage: Int = 0,
         onGetStarted: () -> Unit = {},
-        onSkip: () -> Unit = {},
     ) {
         rule.setContent {
-            ProExpenseTheme {
-                OnboardingScreenContent(onGetStarted = onGetStarted, onSkip = onSkip, initialPage = initialPage)
-            }
+            ProExpenseTheme { OnboardingScreenContent(onGetStarted = onGetStarted, initialPage = initialPage) }
         }
     }
 
     @Test
-    fun firstSlide_showsSkipAndNext_hidesBack() {
-        render(initialPage = 0)
+    fun c25_everySlide_hasGetStartedAndNoSkip() {
+        render()
+        repeat(SLIDES) { page ->
+            rule.onNodeWithText("Skip").assertDoesNotExist()
+            rule.onNodeWithText("Get started").assertIsDisplayed()
+            if (page < SLIDES - 1) rule.onNodeWithText("Next").performClick()
+            rule.waitForIdle()
+        }
+    }
 
-        rule.onNodeWithText("Skip").assertIsDisplayed()
+    @Test
+    fun firstSlide_hasNextButNoBack() {
+        render(initialPage = 0)
         rule.onNodeWithText("Next").assertIsDisplayed()
         rule.onNodeWithText("Back").assertDoesNotExist()
-        rule.onNodeWithText("Get started").assertIsDisplayed()
     }
 
     @Test
-    fun lastSlide_hidesSkipAndNext_showsBack() {
+    fun lastSlide_hasBackButNoNext() {
         render(initialPage = 5)
-
-        rule.onNodeWithText("Skip").assertDoesNotExist()
         rule.onNodeWithText("Next").assertDoesNotExist()
         rule.onNodeWithText("Back").assertIsDisplayed()
-        rule.onNodeWithText("Get started").assertIsDisplayed()
-    }
-
-    @Test
-    fun tappingSkip_invokesOnSkip() {
-        var skipCalls = 0
-        render(onSkip = { skipCalls++ })
-
-        rule.onNodeWithText("Skip").performClick()
-
-        assert(skipCalls == 1) { "Expected onSkip to fire once, got $skipCalls" }
     }
 
     @Test
     fun tappingGetStarted_invokesOnGetStarted_fromAnySlide() {
         var getStartedCalls = 0
         render(initialPage = 2, onGetStarted = { getStartedCalls++ })
-
         rule.onNodeWithText("Get started").performClick()
+        assertEquals(1, getStartedCalls)
+    }
 
-        assert(getStartedCalls == 1) { "Expected onGetStarted to fire once, got $getStartedCalls" }
+    private companion object {
+        const val SLIDES = 6
     }
 }

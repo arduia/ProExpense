@@ -56,7 +56,7 @@ fun OnboardingPageIndicator(
                         .height(dimens.pageIndicatorDotSize)
                         .clip(CircleShape)
                         .background(
-                            if (active) colors.primary else colors.onSurface.copy(alpha = 0.18f),
+                            if (active) colors.primary else colors.muted2,
                         ),
             )
         }

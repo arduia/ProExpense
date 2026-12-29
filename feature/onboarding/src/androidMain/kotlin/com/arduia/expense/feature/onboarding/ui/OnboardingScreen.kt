@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -26,12 +28,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.feature.onboarding.R
 import com.arduia.expense.ui.design.AppLanguage
+import com.arduia.expense.ui.design.IntroHeroLayout
+import com.arduia.expense.ui.design.IntroHeroMetrics
 import com.arduia.expense.ui.design.OnboardingIllustration
 import com.arduia.expense.ui.design.OnboardingPageIndicator
 import com.arduia.expense.ui.design.ProButton
@@ -39,6 +45,7 @@ import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProTextAction
+import com.arduia.expense.ui.design.verticalFadingEdge
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.launch
@@ -84,43 +91,61 @@ private val onboardingSlides =
     )
 
 @Composable
-private fun OnboardingSlideContent(slide: OnboardingSlide) {
+private fun OnboardingSlideContent(
+    slide: OnboardingSlide,
+    metrics: IntroHeroMetrics,
+) {
+    val scroll = rememberScrollState()
+    IntroHeroLayout(
+        metrics = metrics,
+        title = stringResource(slide.titleRes),
+        body = stringResource(slide.bodyRes),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalFadingEdge(scroll)
+                .verticalScroll(scroll)
+                .padding(top = metrics.pictureTop - IntroHeroMetrics.TopBand),
+        below = {
+            if (slide.illustration == OnboardingIllustration.Welcome) LifetimeFreeLine()
+        },
+    ) {
+        OnboardingIllustration(type = slide.illustration)
+    }
+}
+
+@Composable
+private fun LifetimeFreeLine() {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = maxHeight)
-                    .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            OnboardingIllustration(type = slide.illustration)
-            Text(
-                text = stringResource(slide.titleRes),
-                style = typography.onboardingSlideTitle,
-                color = colors.onSurface,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = dimens.space28, start = dimens.space8, end = dimens.space8),
-            )
-            Text(
-                text = stringResource(slide.bodyRes),
-                style = typography.onboardingBody,
-                color = colors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = dimens.space10, start = dimens.space8, end = dimens.space8),
-            )
-        }
+    Row(
+        modifier =
+            Modifier
+                .padding(top = dimens.space20)
+                .clip(ProExpenseTheme.shapes.weekCard)
+                .background(colors.primaryTint)
+                .padding(horizontal = dimens.space12, vertical = dimens.space10),
+        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ProIcon(
+            glyph = ProIconGlyph.Check,
+            contentDescription = null,
+            tint = colors.primaryText,
+            size = dimens.iconInline,
+        )
+        Text(
+            text = stringResource(R.string.onboarding_lifetime_free),
+            style = ProExpenseTheme.typography.bodySemiBold,
+            color = colors.primaryText,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
 @Composable
 fun OnboardingScreenContent(
     onGetStarted: () -> Unit,
-    onSkip: () -> Unit,
     modifier: Modifier = Modifier,
     initialPage: Int = 0,
     language: AppLanguage = AppLanguage.DEFAULT,
@@ -128,153 +153,127 @@ fun OnboardingScreenContent(
     onThemeModeChange: (ThemeMode) -> Unit = {},
     onLanguageChange: (AppLanguage) -> Unit = {},
 ) {
-    val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
     val pagerState = rememberPagerState(initialPage = initialPage) { onboardingSlides.size }
     val scope = rememberCoroutineScope()
-    val lastPage = onboardingSlides.lastIndex
 
-    var choiceOpen by rememberSaveable { mutableStateOf(false) }
+    var languageOpen by rememberSaveable { mutableStateOf(false) }
 
-    // The open choice card takes back first; the slide only moves when it is shut (REQ-ONB-1 R22).
-    BackHandler(enabled = pagerState.currentPage > 0 && !choiceOpen) {
+    // The open popup takes back first; the slide only moves when it is shut (REQ-ONB-1 R22).
+    BackHandler(enabled = pagerState.currentPage > 0 && !languageOpen) {
         scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
     }
 
-    Column(
+    BoxWithConstraints(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(colors.paper)
+                .background(ProExpenseTheme.colors.paper)
                 .statusBarsPadding()
                 .navigationBarsPadding(),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(top = dimens.space8, bottom = dimens.space16),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            IntroLanguageThemeControl(
+        val metrics = IntroHeroMetrics.of(maxWidth, maxHeight, LocalDensity.current.fontScale)
+        Column(modifier = Modifier.fillMaxSize()) {
+            IntroTopBar(
                 language = language,
                 themeMode = themeMode,
                 onThemeModeChange = onThemeModeChange,
                 onLanguageChange = onLanguageChange,
-                open = choiceOpen,
-                onOpenChange = { choiceOpen = it },
+                languageOpen = languageOpen,
+                onLanguageOpenChange = { languageOpen = it },
+                modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(top = dimens.space16),
             )
-            if (pagerState.currentPage < lastPage) {
+
+            HorizontalPager(
+                state = pagerState,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+            ) { page ->
+                OnboardingSlideContent(slide = onboardingSlides[page], metrics = metrics)
+            }
+
+            OnboardingNavRow(
+                currentPage = pagerState.currentPage,
+                onPage = { scope.launch { pagerState.animateScrollToPage(it) } },
+            )
+
+            ProButton(
+                text = stringResource(R.string.get_started),
+                onClick = onGetStarted,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                modifier =
+                    Modifier
+                        .padding(horizontal = dimens.screenPadding)
+                        .padding(bottom = dimens.space20),
+            )
+        }
+    }
+}
+
+@Composable
+private fun OnboardingNavRow(
+    currentPage: Int,
+    onPage: (Int) -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = dimens.touchTargetMin)
+                .padding(horizontal = dimens.space14),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (currentPage > 0) {
                 ProTextAction(
-                    text = stringResource(R.string.skip),
-                    onClick = onSkip,
-                    modifier = Modifier.align(Alignment.CenterEnd),
+                    text = stringResource(R.string.back),
+                    onClick = { onPage(currentPage - 1) },
                     style = typography.navAction,
                     color = colors.onSurfaceMuted,
+                    leading = {
+                        ProIcon(
+                            glyph = ProIconGlyph.Back,
+                            contentDescription = null,
+                            tint = colors.onSurfaceMuted,
+                            size = dimens.iconInline,
+                        )
+                    },
                 )
             }
         }
 
-        HorizontalPager(
-            state = pagerState,
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-        ) { page ->
-            OnboardingSlideContent(slide = onboardingSlides[page])
-        }
-
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(bottom = dimens.onboardingNavBottomMargin),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (pagerState.currentPage > 0) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    ProTextAction(
-                        text = stringResource(R.string.back),
-                        onClick = {
-                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
-                        },
-                        style = typography.navAction,
-                        color = colors.onSurfaceMuted,
-                        leading = {
-                            ProIcon(
-                                glyph = ProIconGlyph.Back,
-                                contentDescription = null,
-                                tint = colors.onSurfaceMuted,
-                                size = dimens.iconInline,
-                            )
-                        },
-                    )
-                }
-            } else {
-                Box(modifier = Modifier.weight(1f))
-            }
-
-            OnboardingPageIndicator(
-                pageCount = onboardingSlides.size,
-                currentPage = pagerState.currentPage,
-                description =
-                    stringResource(
-                        R.string.onboarding_page_of,
-                        pagerState.currentPage + 1,
-                        onboardingSlides.size,
-                    ),
-            )
-
-            if (pagerState.currentPage < lastPage) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    ProTextAction(
-                        text = stringResource(R.string.next),
-                        onClick = {
-                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                        },
-                        style =
-                            typography.navAction.copy(
-                                fontWeight = typography.bodySemiBold.fontWeight,
-                            ),
-                        color = colors.onSurface,
-                        trailing = {
-                            ProIcon(
-                                glyph = ProIconGlyph.ChevronRight,
-                                contentDescription = null,
-                                tint = colors.onSurface,
-                                size = dimens.iconInline,
-                            )
-                        },
-                    )
-                }
-            } else {
-                Box(modifier = Modifier.weight(1f))
-            }
-        }
-
-        ProButton(
-            text = stringResource(R.string.get_started),
-            onClick = onGetStarted,
-            size = ProButtonSize.Lg,
-            fillMaxWidth = true,
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(bottom = dimens.space18),
+        OnboardingPageIndicator(
+            pageCount = onboardingSlides.size,
+            currentPage = currentPage,
+            description = stringResource(R.string.onboarding_page_of, currentPage + 1, onboardingSlides.size),
         )
+
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            if (currentPage < onboardingSlides.lastIndex) {
+                ProTextAction(
+                    text = stringResource(R.string.next),
+                    onClick = { onPage(currentPage + 1) },
+                    style = typography.navAction.copy(fontWeight = typography.bodySemiBold.fontWeight),
+                    color = colors.onSurface,
+                    trailing = {
+                        ProIcon(
+                            glyph = ProIconGlyph.ChevronRight,
+                            contentDescription = null,
+                            tint = colors.onSurface,
+                            size = dimens.iconInline,
+                        )
+                    },
+                )
+            }
+        }
     }
+    Spacer(Modifier.height(dimens.onboardingNavBottomMargin))
 }
 
 @Preview(
@@ -286,7 +285,7 @@ fun OnboardingScreenContent(
 @Composable
 private fun OnboardingWelcomePreview() {
     ProExpenseTheme {
-        OnboardingScreenContent(onGetStarted = {}, onSkip = {})
+        OnboardingScreenContent(onGetStarted = {})
     }
 }
 
@@ -299,7 +298,7 @@ private fun OnboardingWelcomePreview() {
 @Composable
 private fun OnboardingFriendsPreview() {
     ProExpenseTheme {
-        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 2)
+        OnboardingScreenContent(onGetStarted = {}, initialPage = 2)
     }
 }
 
@@ -312,7 +311,7 @@ private fun OnboardingFriendsPreview() {
 @Composable
 private fun OnboardingReportsPreview() {
     ProExpenseTheme {
-        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 4)
+        OnboardingScreenContent(onGetStarted = {}, initialPage = 4)
     }
 }
 
@@ -325,6 +324,6 @@ private fun OnboardingReportsPreview() {
 @Composable
 private fun OnboardingJournalPreview() {
     ProExpenseTheme {
-        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 5)
+        OnboardingScreenContent(onGetStarted = {}, initialPage = 5)
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,11 +36,12 @@ fun ProAnchoredCard(
     anchorHeight: Dp = ProExpenseTheme.dimensions.touchTargetMin,
     /** Null spans the screen, up to 420dp. */
     width: Dp? = null,
+    shape: Shape = ProExpenseTheme.shapes.card,
+    contentPadding: Dp = ProExpenseTheme.dimensions.space12,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val shape = ProExpenseTheme.shapes.card
     val density = LocalDensity.current
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val cardWidth = width ?: (screenWidth - dimens.screenPadding * 2).coerceAtMost(MaxCardWidth)
@@ -61,7 +63,7 @@ fun ProAnchoredCard(
                     .clip(shape)
                     .border(1.dp, colors.line, shape)
                     .background(colors.surface)
-                    .padding(dimens.space12),
+                    .padding(contentPadding),
             content = content,
         )
     }

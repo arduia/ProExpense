@@ -26,7 +26,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 
 /**
  * One selectable option (language, theme): tinted and checked when selected, at least 48dp tall.
- * [detail] is a second, muted line.
+ * [detail] is a second, muted line. [neutral] marks the choice without blue, for a small menu.
  */
 @Composable
 fun ProOptionRow(
@@ -35,10 +35,13 @@ fun ProOptionRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     detail: String? = null,
+    neutral: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val shape = ProExpenseTheme.shapes.searchField
+    val shape = if (neutral) ProExpenseTheme.shapes.buttonSm else ProExpenseTheme.shapes.searchField
+    val fill = if (neutral) colors.surfaceInset else colors.primaryTint
+    val border = if (selected && !neutral) colors.primary else Color.Transparent
 
     Row(
         modifier =
@@ -46,8 +49,8 @@ fun ProOptionRow(
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = dimens.touchTargetMin)
                 .clip(shape)
-                .border(BorderStroke(1.dp, if (selected) colors.primary else Color.Transparent), shape)
-                .background(if (selected) colors.primaryTint else colors.surface)
+                .border(BorderStroke(1.dp, border), shape)
+                .background(if (selected) fill else colors.surface)
                 .proClickable(onClick = onClick, shape = shape, role = Role.RadioButton)
                 .semantics { this.selected = selected }
                 .proOptionRowPadding(),
@@ -60,9 +63,15 @@ fun ProOptionRow(
                 Text(text = detail, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
             }
         }
-        Box(modifier = Modifier.size(dimens.iconNav)) {
+        val tickSize = if (neutral) dimens.iconInline else dimens.iconNav
+        Box(modifier = Modifier.size(tickSize)) {
             if (selected) {
-                ProIcon(glyph = ProIconGlyph.Check, contentDescription = null, tint = colors.primary)
+                ProIcon(
+                    glyph = ProIconGlyph.Check,
+                    contentDescription = null,
+                    tint = if (neutral) colors.onSurface else colors.primary,
+                    size = tickSize,
+                )
             }
         }
     }
@@ -72,11 +81,12 @@ fun ProOptionRow(
 @Composable
 private fun ProOptionRowPreview() {
     ProExpenseTheme {
-        Box(Modifier.size(width = ProArtboard.PIXEL_9_PRO_WIDTH_DP.dp, height = 180.dp)) {
+        Box(Modifier.size(width = ProArtboard.PIXEL_9_PRO_WIDTH_DP.dp, height = 240.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProOptionRow(label = "English", selected = true, onClick = {})
                 ProOptionRow(label = "ไทย", selected = false, onClick = {})
                 ProOptionRow(label = "Phone’s region", selected = true, onClick = {}, detail = "Now Monday")
+                ProOptionRow(label = "English", selected = true, onClick = {}, neutral = true)
             }
         }
     }

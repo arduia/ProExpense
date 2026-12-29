@@ -20,10 +20,6 @@ data class ProTileColors(
 @Immutable
 data class ProColors(
     val navy: Color,
-    // Full-bleed brand background (splash): navy in light, app paper in dark.
-    val brandBackground: Color,
-    /** Text on [brandBackground]; the same in both themes. */
-    val onBrand: Color,
     val primary: Color,
     val primaryDeep: Color,
     val primarySoft: Color,
@@ -43,6 +39,11 @@ data class ProColors(
     val paperAlt: Color,
     /** A block set into a card; unlike [paperAlt] it shows on [surface] in both themes. */
     val surfaceInset: Color,
+    /** A flat control sunk into [paper], and the raised part that marks the choice in it. */
+    val trackInset: Color,
+    val trackThumb: Color,
+    /** The logo mark standing alone on [paper]. */
+    val brandMark: Color,
     val keypadKeyPressed: Color,
     val success: Color,
     val successSoft: Color,
@@ -137,8 +138,6 @@ private val lightHeroGradientStops =
 val ProLightColors =
     ProColors(
         navy = Color(0xFF01579B),
-        brandBackground = Color(0xFF01579B),
-        onBrand = Color(0xFFFFFFFF),
         primary = Color(0xFF0277BD),
         primaryDeep = Color(0xFF0288D1),
         primarySoft = Color(0xFF4FC3F7),
@@ -155,6 +154,9 @@ val ProLightColors =
         paper = Color(0xFFF5F5F5),
         paperAlt = Color(0xFFEEEEEE),
         surfaceInset = Color(0xFFEEEEEE),
+        trackInset = Color(0xFFE4E4E4),
+        trackThumb = Color(0xFFFFFFFF),
+        brandMark = Color(0xFF0277BD),
         keypadKeyPressed = Color(0xFFEEEEEE),
         success = Color(0xFF2E7D32),
         successSoft = Color(0xFF81C784),
@@ -226,8 +228,6 @@ private val darkHeroGradientStops =
 val ProDarkColors =
     ProColors(
         navy = Color(0xFF081726),
-        brandBackground = Color(0xFF0D1622),
-        onBrand = Color(0xFFFFFFFF),
         primary = Color(0xFF0277BD),
         primaryDeep = Color(0xFF0D4368),
         primarySoft = Color(0xFF4FC3F7),
@@ -244,6 +244,9 @@ val ProDarkColors =
         paper = Color(0xFF0D1622),
         paperAlt = Color(0xFF18232F),
         surfaceInset = Color(0xFF223140),
+        trackInset = Color(0xFF18232F),
+        trackThumb = Color(0xFF3D4B5B),
+        brandMark = Color(0xFFFFFFFF),
         keypadKeyPressed = Color(0xFF223140),
         success = Color(0xFF5CC86A),
         successSoft = Color(0xFF5CC86A),

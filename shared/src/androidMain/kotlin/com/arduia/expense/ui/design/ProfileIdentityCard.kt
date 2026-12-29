@@ -24,7 +24,6 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 /** Live preview of the user's profile during setup: picture, greeting and currency assemble as they are chosen. */
 @Composable
 fun ProfileIdentityCard(
-    eyebrow: String,
     greeting: String,
     trackingLabel: String,
     modifier: Modifier = Modifier,
@@ -48,11 +47,6 @@ fun ProfileIdentityCard(
     ) {
         picture()
         Column(verticalArrangement = Arrangement.spacedBy(dimens.space4)) {
-            Text(
-                text = eyebrow,
-                style = typography.eyebrow,
-                color = onCard.copy(alpha = 0.70f),
-            )
             Text(
                 text = greeting,
                 style = typography.sheetTitle,
@@ -118,7 +112,6 @@ private fun ProfileIdentityCardPreview() {
         ) {
             listOf(null, 1).forEach { avatar ->
                 ProfileIdentityCard(
-                    eyebrow = "YOUR PROFILE",
                     greeting = if (avatar == null) "Hi there" else "Hi, Maya",
                     trackingLabel = "Tracking in US Dollar · USD",
                 ) {

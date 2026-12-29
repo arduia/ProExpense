@@ -36,7 +36,7 @@ class OnboardingSlidesTest {
     private fun render(initialPage: Int = 0) {
         rule.setContent {
             ProExpenseTheme {
-                OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = initialPage)
+                OnboardingScreenContent(onGetStarted = {}, initialPage = initialPage)
             }
         }
     }
@@ -65,7 +65,7 @@ class OnboardingSlidesTest {
     fun reportsSlideShowsItsCopy_R12() {
         render(initialPage = 4)
         rule.onNodeWithText("Reports").assertIsDisplayed()
-        rule.onNodeWithText("See where the month went.").assertIsDisplayed()
+        rule.onNodeWithText("See where the month went, day by day.").assertIsDisplayed()
     }
 
     @Test
@@ -75,10 +75,9 @@ class OnboardingSlidesTest {
     }
 
     @Test
-    fun lastSlideIsJournalWithoutSkip_R4() {
+    fun lastSlideIsJournal_R4() {
         render(initialPage = 5)
         rule.onNodeWithText("Journal").assertIsDisplayed()
-        rule.onNodeWithText("Skip").assertDoesNotExist()
         rule.onNodeWithText("Get started").assertIsDisplayed()
     }
 
