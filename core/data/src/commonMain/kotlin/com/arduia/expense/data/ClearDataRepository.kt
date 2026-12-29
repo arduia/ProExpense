@@ -24,8 +24,11 @@ data class DataAmounts(
     val events: Int get() = this[DataKind.PLANS] - trips - groups
     val splits: Int get() = this[DataKind.SHARED_COSTS] - paybacks
 
+    /** As the import counts what is in a backup of all this ([BackupContents.entries]). */
+    val entries: Int get() = kinds.values.sum() + friends + categories
+
     /** Friends and own categories can only go with everything else, but they are worth a backup too. */
-    val isNothingRecorded: Boolean get() = kinds.values.all { it == 0 } && friends == 0 && categories == 0
+    val isNothingRecorded: Boolean get() = entries == 0
 }
 
 /** Removes data from this phone. Each call removes everything it is asked to, or nothing (REQ-MORE-5 R11). */

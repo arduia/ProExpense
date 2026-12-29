@@ -2,9 +2,11 @@ package com.arduia.expense.feature.importexport
 
 import com.arduia.expense.data.ClearDataRepository
 import com.arduia.expense.data.CloudBackup
+import com.arduia.expense.data.CloudBackupFiles
 import com.arduia.expense.data.CloudNeed
 import com.arduia.expense.data.CloudPlace
 import com.arduia.expense.data.CloudSave
+import com.arduia.expense.data.NewCloudBackup
 import com.arduia.expense.data.Result
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -40,6 +42,9 @@ interface BackupFiles {
         place: String,
     ): Boolean
 
+    /** Null when it is no longer there. */
+    suspend fun read(file: BackupFile): ByteArray?
+
     fun discard(file: BackupFile)
 }
 
@@ -57,15 +62,24 @@ data class BackupState(
     val cloudProblem: CloudSave? = null,
     val hasFileFailed: Boolean = false,
     val isAskingPassword: Boolean = false,
+    /** Where the backup goes once it has its password. */
+    val askingFor: BackupPlace = BackupPlace.FILE,
     /** Written, and waiting for the user to choose where it goes. */
     val toPlace: BackupFile? = null,
+    /** The synced copy will be cleared as well, so in the cloud only a file of its own counts (R25). */
+    val isClearingCloud: Boolean = false,
+    /** The last backup file that was saved in the cloud and read back. */
+    val cloudFile: BackupFile? = null,
+    /** Written already, for the second place; the password is asked once. */
+    val made: BackupFile? = null,
 ) {
-    val isInCloud: Boolean get() = cloudVersion != null && cloudVersion == version
+    private val versionInCloud: String? get() = if (isClearingCloud) cloudFile?.version else cloudVersion
+    val isInCloud: Boolean get() = versionInCloud != null && versionInCloud == version
     val isInFile: Boolean get() = file != null && file.version == version
     val isSaved: Boolean get() = isInCloud || isInFile
 
     /** Something was saved, but what is here is no longer the same (R7). */
-    val isChanged: Boolean get() = !isSaved && (cloudVersion != null || file != null)
+    val isChanged: Boolean get() = !isSaved && (versionInCloud != null || file != null)
 
     val email: String? get() = (cloud as? CloudPlace.SignedIn)?.email
 
@@ -73,10 +87,17 @@ data class BackupState(
     val need: CloudNeed?
         get() =
             when (cloud) {
-                is CloudPlace.SignedIn -> cloud.need ?: (cloudProblem as? CloudSave.NotPossible)?.need
+                is CloudPlace.SignedIn ->
+                    cloud.need?.takeUnless { isClearingCloud && it in OF_THE_COPY }
+                        ?: (cloudProblem as? CloudSave.NotPossible)?.need
                 is CloudPlace.SignedOut -> cloud.need
                 else -> null
             }
+
+    private companion object {
+        /** These stop a sync, not a file. */
+        val OF_THE_COPY = setOf(CloudNeed.RECORDS, CloudNeed.COPY_PIN, CloudNeed.APP_UPDATE)
+    }
 }
 
 /**
@@ -90,6 +111,7 @@ class BackupCheck(
     private val export: ExportGroupedDataUseCase,
     private val cloud: CloudBackup,
     private val files: BackupFiles,
+    private val cloudFiles: CloudBackupFiles,
 ) {
     private val mutableState = MutableStateFlow(BackupState())
     val state: StateFlow<BackupState> = mutableState.asStateFlow()
@@ -112,14 +134,31 @@ class BackupCheck(
     /** What is known stays as it is while something is removed; signing out for it is not a lost save. */
     fun stopFollowing() {
         watching?.cancel()
+        discardMade()
     }
 
     /** What was proven is forgotten: the next time starts with a new backup. */
     fun close() {
         watching?.cancel()
         work?.cancel()
-        mutableState.value.toPlace?.let(files::discard)
+        with(state.value) { setOfNotNull(toPlace, made) }.forEach(files::discard)
         mutableState.value = BackupState()
+    }
+
+    /** What was saved for the one way of clearing says nothing for the other (R25, C26). */
+    fun setClearingCloud(isClearing: Boolean) {
+        if (!isClearing) discardMade()
+        mutableState.update { it.copy(isClearingCloud = isClearing, cloudProblem = null) }
+    }
+
+    private fun discardMade() {
+        state.value.made?.let(files::discard)
+        mutableState.update { it.copy(made = null) }
+    }
+
+    /** With the cloud cleared too, the file waits for the second place. */
+    private fun discardUnlessMade(file: BackupFile) {
+        if (file != state.value.made) files.discard(file)
     }
 
     /** Leaving the screen stops the waiting; a sync that began goes on (state table, Saving). */
@@ -127,7 +166,7 @@ class BackupCheck(
         val shown = state.value
         if (shown.saving == null) return
         work?.cancel()
-        shown.toPlace?.let(files::discard)
+        shown.toPlace?.let(::discardUnlessMade)
         mutableState.update { it.copy(saving = null, toPlace = null) }
     }
 
@@ -173,29 +212,79 @@ class BackupCheck(
 
     fun askPassword(isAsking: Boolean) {
         if (isAsking && state.value.saving != null) return
-        mutableState.update { it.copy(isAskingPassword = isAsking) }
+        mutableState.update { it.copy(isAskingPassword = isAsking, askingFor = BackupPlace.FILE) }
     }
 
-    /** Writes the file; [BackupState.toPlace] then waits for the place. */
+    /** The same file for both places while nothing changes; otherwise a new one, which needs its password first. */
+    fun saveFile(place: BackupPlace) {
+        val shown = state.value
+        if (shown.saving != null) return
+        val made = shown.made?.takeIf { it.version == shown.version }
+        if (made == null) {
+            mutableState.update { it.copy(isAskingPassword = true, askingFor = place) }
+        } else {
+            start(place)
+            work = scope.launch { bring(made, place) }
+        }
+    }
+
+    /** Writes the file; [BackupState.toPlace] then waits for the place, or it goes to the cloud. */
     fun makeFile(password: String) {
-        if (state.value.saving != null) return
-        mutableState.update { it.copy(saving = BackupPlace.FILE, isAskingPassword = false, hasFileFailed = false) }
+        val shown = state.value
+        if (shown.saving != null) return
+        val place = shown.askingFor
+        start(place)
         work =
             scope.launch {
                 val version = data.observeVersion().first()
                 val entries = (export() as? Result.Success)?.data
                 val made = entries?.let { files.make(it, password, version) }
-                mutableState.update {
-                    if (made == null) it.copy(saving = null, hasFileFailed = true) else it.copy(toPlace = made)
-                }
+                if (shown.isClearingCloud) mutableState.update { it.copy(made = made) }
+                bring(made, place)
             }
     }
+
+    private fun start(place: BackupPlace) =
+        mutableState.update {
+            it.copy(
+                saving = place,
+                isAskingPassword = false,
+                hasFileFailed = it.hasFileFailed && place != BackupPlace.FILE,
+                cloudProblem = it.cloudProblem.takeIf { place != BackupPlace.CLOUD },
+            )
+        }
+
+    private suspend fun bring(
+        file: BackupFile?,
+        place: BackupPlace,
+    ) {
+        if (place == BackupPlace.CLOUD) {
+            val answer = file?.let { sendToCloud(it) } ?: CloudSave.Failed
+            mutableState.update {
+                if (answer == CloudSave.Saved) {
+                    it.copy(saving = null, cloudFile = file)
+                } else {
+                    it.copy(saving = null, cloudProblem = answer)
+                }
+            }
+        } else {
+            mutableState.update {
+                if (file == null) it.copy(saving = null, hasFileFailed = true) else it.copy(toPlace = file)
+            }
+        }
+    }
+
+    private suspend fun sendToCloud(file: BackupFile): CloudSave? =
+        files.read(file)?.let { content ->
+            val amounts = data.observeAmounts().first()
+            cloudFiles.save(NewCloudBackup(file.name, amounts.entries, file.hasPassword, content))
+        }
 
     /** Null when Android's window was closed without a place: nothing was saved, and nothing is wrong. */
     fun placeChosen(place: String?) {
         val file = state.value.toPlace ?: return
         if (place == null) {
-            files.discard(file)
+            discardUnlessMade(file)
             mutableState.update { it.copy(saving = null, toPlace = null) }
             return
         }
@@ -203,7 +292,7 @@ class BackupCheck(
         work =
             scope.launch {
                 val isSaved = files.save(file, place)
-                files.discard(file)
+                discardUnlessMade(file)
                 mutableState.update {
                     it.copy(
                         saving = null,
@@ -217,24 +306,28 @@ class BackupCheck(
 
     /** No app on this phone can offer a place. */
     fun placeNotOffered() {
-        state.value.toPlace?.let(files::discard)
+        state.value.toPlace?.let(::discardUnlessMade)
         mutableState.update { it.copy(saving = null, toPlace = null, hasFileFailed = true) }
     }
 
     /** For a process that ended behind Android's save window; there is no password in it. */
     internal fun snapshot(): List<String> {
         val shown = state.value
-        return listOf(shown.cloudVersion.orEmpty()) + shown.file.toWords() + shown.toPlace.toWords()
+        val own = listOf(shown.cloudVersion.orEmpty(), shown.isClearingCloud.toString())
+        return own + listOf(shown.file, shown.toPlace, shown.cloudFile).flatMap { it.toWords() }
     }
 
     internal fun restore(saved: List<String>) {
-        val file = backupFileOf(saved.drop(1))
-        val toPlace = backupFileOf(saved.drop(1 + FILE_WORDS))
+        val (file, toPlace, cloudFile) = saved.drop(OWN_WORDS).chunked(FILE_WORDS).map(::backupFileOf)
+        val isClearing = saved[1].toBoolean()
         mutableState.update {
             it.copy(
-                cloudVersion = saved.firstOrNull()?.ifEmpty { null },
+                cloudVersion = saved.first().ifEmpty { null },
                 file = file,
                 toPlace = toPlace,
+                isClearingCloud = isClearing,
+                cloudFile = cloudFile,
+                made = toPlace.takeIf { isClearing },
                 saving = toPlace?.let { BackupPlace.FILE },
             )
         }
@@ -244,8 +337,11 @@ class BackupCheck(
         const val MAX_ROUNDS = 3
         const val FILE_WORDS = 5
 
-        /** Cloud version, saved file, file on its way. */
-        const val WORDS = 1 + 2 * FILE_WORDS
+        /** Cloud version, and whether the cloud is cleared too. */
+        const val OWN_WORDS = 2
+
+        /** Saved file, file on its way, file in the cloud. */
+        const val WORDS = OWN_WORDS + 3 * FILE_WORDS
     }
 }
 
@@ -253,7 +349,14 @@ class BackupCheck(
 private fun BackupState.withCloud(place: CloudPlace): BackupState {
     val before = cloud.copyOwner
     val isSameCopy = before == null || place is CloudPlace.Loading || place.copyOwner == before
-    return copy(cloud = place, cloudVersion = cloudVersion.takeIf { isSameCopy })
+    val owner = email
+    // A file of its own stays when records are turned off; it is out of reach only without its account.
+    val isSameAccount = owner == null || place is CloudPlace.Loading || (place as? CloudPlace.SignedIn)?.email == owner
+    return copy(
+        cloud = place,
+        cloudVersion = cloudVersion.takeIf { isSameCopy },
+        cloudFile = cloudFile.takeIf { isSameAccount },
+    )
 }
 
 private val CloudPlace.copyOwner: String?

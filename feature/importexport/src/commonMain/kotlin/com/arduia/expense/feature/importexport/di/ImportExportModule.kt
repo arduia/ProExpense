@@ -19,8 +19,8 @@ val importExportModule =
         factory { PreviewBackupUseCase(get()) }
         factory { ImportBackupUseCase(get()) }
         // One each: a save made for clearing proves nothing after it was closed.
-        factory { BackupCheck(appScope(), get(), get(), get(), get()) }
-        single { ClearDataSession(appScope(), get(), get(), get(), get()) }
+        factory { BackupCheck(appScope(), get(), get(), get(), get(), get()) }
+        single { ClearDataSession(appScope(), get(), get(), get(), get(), get()) }
         single { DriveCopySession(appScope(), get(), get()) }
     }
 

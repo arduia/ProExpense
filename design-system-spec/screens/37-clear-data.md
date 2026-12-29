@@ -1,7 +1,7 @@
 # 37 · Clear data
 
 **Flow:** More → Clear data; More → Cloud sync → Delete the Drive copy; More → Data Import · REQ-MORE-5  
-**Purpose:** Clear all or some data on this phone, or the copy in Google Drive, only after a checked backup.
+**Purpose:** Clear all or some data on this phone, with Google Drive or without it, or only the copy in Drive, and only after a checked backup.
 **Status:** implemented (REQ-MORE-5)
 
 ---
@@ -14,8 +14,19 @@
 | Clear data: Nothing ticked | the screen opens. Nothing is ticked for the user | ![Nothing ticked · light](../screenshots/screens/clear-data-nothing-ticked-light.png) | ![Nothing ticked · dark](../screenshots/screens/clear-data-nothing-ticked-dark.png) | `ClearDataScreenshotTest.choose_nothingTicked` `ClearDataScreenshotTest.choose_nothingTicked_dark` |
 | Clear data: Ticked | one or more rows are ticked | ![Ticked · light](../screenshots/screens/clear-data-ticked-light.png) | ![Ticked · dark](../screenshots/screens/clear-data-ticked-dark.png) | `ClearDataScreenshotTest.choose_ticked` `ClearDataScreenshotTest.choose_ticked_dark` |
 | Clear data: Nothing recorded | the count ended and there are no entries | ![Nothing recorded · light](../screenshots/screens/clear-data-empty-light.png) | ![Nothing recorded · dark](../screenshots/screens/clear-data-empty-dark.png) | `ClearDataScreenshotTest.choose_empty` `ClearDataScreenshotTest.choose_empty_dark` |
-| Check before clearing: Some data | rows were ticked | ![Some data · light](../screenshots/screens/clear-review-some-light.png) | ![Some data · dark](../screenshots/screens/clear-review-some-dark.png) | `ClearDataScreenshotTest.review_some` `ClearDataScreenshotTest.review_some_dark` |
-| Check before clearing: Start over | Start over was tapped | ![Start over · light](../screenshots/screens/clear-review-start-over-light.png) | ![Start over · dark](../screenshots/screens/clear-review-start-over-dark.png) | `ClearDataScreenshotTest.review_startOver` `ClearDataScreenshotTest.review_startOver_dark` |
+| Check before clearing: Start over | the page opens signed in; the switch is always off at first | ![Start over · light](../screenshots/screens/clear-cloud-review-off-light.png) | ![Start over · dark](../screenshots/screens/clear-cloud-review-off-dark.png) | `ClearCloudScreenshotTest.review_off` `ClearCloudScreenshotTest.review_off_dark` |
+| Check before clearing: Chosen data | rows were ticked, signed in | ![Chosen data · light](../screenshots/screens/clear-cloud-review-some-off-light.png) | ![Chosen data · dark](../screenshots/screens/clear-cloud-review-some-off-dark.png) | `ClearCloudScreenshotTest.review_someOff` `ClearCloudScreenshotTest.review_someOff_dark` |
+| Check before clearing: Checking Drive | the switch was turned on; everything in Drive is brought here | ![Checking Drive · light](../screenshots/screens/clear-cloud-review-checking-light.png) | ![Checking Drive · dark](../screenshots/screens/clear-cloud-review-checking-dark.png) | `ClearCloudScreenshotTest.review_checking` `ClearCloudScreenshotTest.review_checking_dark` |
+| Check before clearing: Start over, Drive too | the check ended well | ![Start over, Drive too · light](../screenshots/screens/clear-cloud-review-all-light.png) | ![Start over, Drive too · dark](../screenshots/screens/clear-cloud-review-all-dark.png) | `ClearCloudScreenshotTest.review_all` `ClearCloudScreenshotTest.review_all_dark` |
+| Check before clearing: Chosen data, Drive too | the check ended well; another phone uses the copy | ![Chosen data, Drive too · light](../screenshots/screens/clear-cloud-review-some-light.png) | ![Chosen data, Drive too · dark](../screenshots/screens/clear-cloud-review-some-dark.png) | `ClearCloudScreenshotTest.review_some` `ClearCloudScreenshotTest.review_some_dark` |
+| Check before clearing: No connection | the phone is offline | ![No connection · light](../screenshots/screens/clear-cloud-review-offline-light.png) | ![No connection · dark](../screenshots/screens/clear-cloud-review-offline-dark.png) | `ClearCloudScreenshotTest.review_offline` `ClearCloudScreenshotTest.review_offline_dark` |
+| Check before clearing: Online mode off | the user turned it off | ![Online mode off · light](../screenshots/screens/clear-cloud-review-online-mode-light.png) | ![Online mode off · dark](../screenshots/screens/clear-cloud-review-online-mode-dark.png) | `ClearCloudScreenshotTest.review_onlineMode` `ClearCloudScreenshotTest.review_onlineMode_dark` |
+| Check before clearing: Permission needed | Google asks again | ![Permission needed · light](../screenshots/screens/clear-cloud-review-access-light.png) | ![Permission needed · dark](../screenshots/screens/clear-cloud-review-access-dark.png) | `ClearCloudScreenshotTest.review_access` `ClearCloudScreenshotTest.review_access_dark` |
+| Check before clearing: Drive PIN needed | the copy is locked and this phone has no key | ![Drive PIN needed · light](../screenshots/screens/clear-cloud-review-pin-light.png) | ![Drive PIN needed · dark](../screenshots/screens/clear-cloud-review-pin-dark.png) | `ClearCloudScreenshotTest.review_pin` `ClearCloudScreenshotTest.review_pin_dark` |
+| Check before clearing: App update needed | a newer app wrote the copy | ![App update needed · light](../screenshots/screens/clear-cloud-review-update-light.png) | ![App update needed · dark](../screenshots/screens/clear-cloud-review-update-dark.png) | `ClearCloudScreenshotTest.review_update` `ClearCloudScreenshotTest.review_update_dark` |
+| Check before clearing: Copy can’t be read | a file of the copy is damaged | ![Copy can’t be read · light](../screenshots/screens/clear-cloud-review-damaged-light.png) | ![Copy can’t be read · dark](../screenshots/screens/clear-cloud-review-damaged-dark.png) | `ClearCloudScreenshotTest.review_damaged` `ClearCloudScreenshotTest.review_damaged_dark` |
+| Check before clearing: Drive didn’t answer | any other error | ![Drive didn’t answer · light](../screenshots/screens/clear-cloud-review-failed-light.png) | ![Drive didn’t answer · dark](../screenshots/screens/clear-cloud-review-failed-dark.png) | `ClearCloudScreenshotTest.review_failed` `ClearCloudScreenshotTest.review_failed_dark` |
+| Check before clearing: Nothing in Drive | chosen data, and records are not synced | ![Nothing in Drive · light](../screenshots/screens/clear-cloud-review-records-off-light.png) | ![Nothing in Drive · dark](../screenshots/screens/clear-cloud-review-records-off-dark.png) | `ClearCloudScreenshotTest.review_recordsOff` `ClearCloudScreenshotTest.review_recordsOff_dark` |
 | Save your data first: Not saved yet | signed in, changes are waiting | ![Not saved yet · light](../screenshots/screens/clear-save-locked-light.png) | ![Not saved yet · dark](../screenshots/screens/clear-save-locked-dark.png) | `ClearSaveScreenshotTest.save_locked` `ClearSaveScreenshotTest.save_locked_dark` |
 | Save your data first: Not signed in | no Google account | ![Not signed in · light](../screenshots/screens/clear-save-signed-out-light.png) | ![Not signed in · dark](../screenshots/screens/clear-save-signed-out-dark.png) | `ClearSaveScreenshotTest.save_signedOut` `ClearSaveScreenshotTest.save_signedOut_dark` |
 | Save your data first: Records not kept in Drive | signed in, but Records is off in Cloud sync | ![Records not kept in Drive · light](../screenshots/screens/clear-save-records-off-light.png) | ![Records not kept in Drive · dark](../screenshots/screens/clear-save-records-off-dark.png) | `ClearSaveScreenshotTest.save_recordsOff` `ClearSaveScreenshotTest.save_recordsOff_dark` |
@@ -28,6 +39,14 @@
 | Save your data first: Changed after saving | an entry or setting changed after the save | ![Changed after saving · light](../screenshots/screens/clear-save-changed-light.png) | ![Changed after saving · dark](../screenshots/screens/clear-save-changed-dark.png) | `ClearSaveScreenshotTest.save_changed` `ClearSaveScreenshotTest.save_changed_dark` |
 | Save your data first: Drive failed | the sync ended with an error, or a file is damaged | ![Drive failed · light](../screenshots/screens/clear-save-drive-failed-light.png) | ![Drive failed · dark](../screenshots/screens/clear-save-drive-failed-dark.png) | `ClearSaveScreenshotTest.save_driveFailed` `ClearSaveScreenshotTest.save_driveFailed_dark` |
 | Save your data first: File failed | the file could not be written, or differs from the original | ![File failed · light](../screenshots/screens/clear-save-file-failed-light.png) | ![File failed · dark](../screenshots/screens/clear-save-file-failed-dark.png) | `ClearSaveScreenshotTest.save_fileFailed` `ClearSaveScreenshotTest.save_fileFailed_dark` |
+| Save a backup first: Not saved | the switch is on and no backup was saved, also when sync is complete | ![Not saved · light](../screenshots/screens/clear-cloud-save-before-light.png) | ![Not saved · dark](../screenshots/screens/clear-cloud-save-before-dark.png) | `ClearCloudScreenshotTest.save_before` `ClearCloudScreenshotTest.save_before_dark` |
+| Save a backup first: Password sheet | a button was tapped and there is no backup of this data yet | ![Password sheet · light](../screenshots/screens/clear-cloud-save-password-light.png) | ![Password sheet · dark](../screenshots/screens/clear-cloud-save-password-dark.png) | `ClearCloudScreenshotTest.save_password` `ClearCloudScreenshotTest.save_password_dark` |
+| Save a backup first: Saving | the backup is sent and read back | ![Saving · light](../screenshots/screens/clear-cloud-save-saving-light.png) | ![Saving · dark](../screenshots/screens/clear-cloud-save-saving-dark.png) | `ClearCloudScreenshotTest.save_saving` `ClearCloudScreenshotTest.save_saving_dark` |
+| Save a backup first: Saved in Drive | the file in Drive is the same as the one sent | ![Saved in Drive · light](../screenshots/screens/clear-cloud-save-drive-light.png) | ![Saved in Drive · dark](../screenshots/screens/clear-cloud-save-drive-dark.png) | `ClearCloudScreenshotTest.save_drive` `ClearCloudScreenshotTest.save_drive_dark` |
+| Save a backup first: Saved in both | both files were checked | ![Saved in both · light](../screenshots/screens/clear-cloud-save-both-light.png) | ![Saved in both · dark](../screenshots/screens/clear-cloud-save-both-dark.png) | `ClearCloudScreenshotTest.save_both` `ClearCloudScreenshotTest.save_both_dark` |
+| Save a backup first: Changed after saving | an entry or setting changed | ![Changed after saving · light](../screenshots/screens/clear-cloud-save-changed-light.png) | ![Changed after saving · dark](../screenshots/screens/clear-cloud-save-changed-dark.png) | `ClearCloudScreenshotTest.save_changed` `ClearCloudScreenshotTest.save_changed_dark` |
+| Save a backup first: Drive failed | no space, an error, or the file differs | ![Drive failed · light](../screenshots/screens/clear-cloud-save-failed-light.png) | ![Drive failed · dark](../screenshots/screens/clear-cloud-save-failed-dark.png) | `ClearCloudScreenshotTest.save_failed` `ClearCloudScreenshotTest.save_failed_dark` |
+| Save a backup first: No connection | the phone is offline | ![No connection · light](../screenshots/screens/clear-cloud-save-offline-light.png) | ![No connection · dark](../screenshots/screens/clear-cloud-save-offline-dark.png) | `ClearCloudScreenshotTest.save_offline` `ClearCloudScreenshotTest.save_offline_dark` |
 | Protect the file: Password on | the sheet opens; the first field is active and the keyboard is up | ![Password on · light](../screenshots/screens/clear-password-main-light.png) | ![Password on · dark](../screenshots/screens/clear-password-main-dark.png) | `ClearSaveScreenshotTest.password_main` `ClearSaveScreenshotTest.password_main_dark` |
 | Protect the file: Not the same | the two entries differ, after leaving the second field | ![Not the same · light](../screenshots/screens/clear-password-different-light.png) | ![Not the same · dark](../screenshots/screens/clear-password-different-dark.png) | `ClearSaveScreenshotTest.password_different` `ClearSaveScreenshotTest.password_different_dark` |
 | Protect the file: Without password | the switch is turned off | ![Without password · light](../screenshots/screens/clear-password-none-light.png) | ![Without password · dark](../screenshots/screens/clear-password-none-dark.png) | `ClearSaveScreenshotTest.password_none` `ClearSaveScreenshotTest.password_none_dark` |
@@ -37,10 +56,19 @@
 | Clear now?: Start over | everything, saved in both places | ![Start over · light](../screenshots/screens/clear-confirm-start-over-light.png) | ![Start over · dark](../screenshots/screens/clear-confirm-start-over-dark.png) | `ClearDataScreenshotTest.confirm_startOver` `ClearDataScreenshotTest.confirm_startOver_dark` |
 | Clear now?: Start over, only in Drive | saved only in Drive, a Drive PIN is set, the profile copy is off | ![Start over, only in Drive · light](../screenshots/screens/clear-confirm-drive-only-light.png) | ![Start over, only in Drive · dark](../screenshots/screens/clear-confirm-drive-only-dark.png) | `ClearDataScreenshotTest.confirm_onlyInDrive` `ClearDataScreenshotTest.confirm_onlyInDrive_dark` |
 | Clear now?: Clearing | clearing runs | ![Clearing · light](../screenshots/screens/clear-confirm-working-light.png) | ![Clearing · dark](../screenshots/screens/clear-confirm-working-dark.png) | `ClearDataScreenshotTest.confirm_working` `ClearDataScreenshotTest.confirm_working_dark` |
+| Clear now?: Start over, Drive too | saved in both places | ![Start over, Drive too · light](../screenshots/screens/clear-cloud-confirm-all-light.png) | ![Start over, Drive too · dark](../screenshots/screens/clear-cloud-confirm-all-dark.png) | `ClearCloudScreenshotTest.confirm_all` `ClearCloudScreenshotTest.confirm_all_dark` |
+| Clear now?: Chosen data, Drive too | saved in Drive | ![Chosen data, Drive too · light](../screenshots/screens/clear-cloud-confirm-some-light.png) | ![Chosen data, Drive too · dark](../screenshots/screens/clear-cloud-confirm-some-dark.png) | `ClearCloudScreenshotTest.confirm_some` `ClearCloudScreenshotTest.confirm_some_dark` |
+| Clear now?: Clearing Drive | Start over: Drive goes first | ![Clearing Drive · light](../screenshots/screens/clear-cloud-working-drive-light.png) | ![Clearing Drive · dark](../screenshots/screens/clear-cloud-working-drive-dark.png) | `ClearCloudScreenshotTest.confirm_workingDrive` `ClearCloudScreenshotTest.confirm_workingDrive_dark` |
+| Clear now?: Clearing this phone | Drive is cleared, or chosen data | ![Clearing this phone · light](../screenshots/screens/clear-cloud-working-phone-light.png) | ![Clearing this phone · dark](../screenshots/screens/clear-cloud-working-phone-dark.png) | `ClearCloudScreenshotTest.confirm_workingPhone` `ClearCloudScreenshotTest.confirm_workingPhone_dark` |
 | Result: Cleared | clearing ended | ![Cleared · light](../screenshots/screens/clear-result-some-light.png) | ![Cleared · dark](../screenshots/screens/clear-result-some-dark.png) | `ClearDataScreenshotTest.result_some` `ClearDataScreenshotTest.result_some_dark` |
 | Result: Started over | everything was removed | ![Started over · light](../screenshots/screens/clear-result-start-over-light.png) | ![Started over · dark](../screenshots/screens/clear-result-start-over-dark.png) | `ClearDataScreenshotTest.result_startOver` `ClearDataScreenshotTest.result_startOver_dark` |
 | Result: Nothing removed | an error stopped the clearing; all entries are still there | ![Nothing removed · light](../screenshots/screens/clear-result-failed-light.png) | ![Nothing removed · dark](../screenshots/screens/clear-result-failed-dark.png) | `ClearDataScreenshotTest.result_failed` `ClearDataScreenshotTest.result_failed_dark` |
 | Result: Finishing up | the app was closed during Start over and opens again | ![Finishing up · light](../screenshots/screens/clear-result-finishing-light.png) | ![Finishing up · dark](../screenshots/screens/clear-result-finishing-dark.png) | `ClearDataScreenshotTest.result_finishing` `ClearDataScreenshotTest.result_finishing_dark` |
+| Result: Everything removed, Drive too | Start over ended in Drive and here | ![Everything removed, Drive too · light](../screenshots/screens/clear-cloud-result-all-light.png) | ![Everything removed, Drive too · dark](../screenshots/screens/clear-cloud-result-all-dark.png) | `ClearCloudScreenshotTest.result_all` `ClearCloudScreenshotTest.result_all_dark` |
+| Result: Cleared, Drive too | chosen data, and the sync ended | ![Cleared, Drive too · light](../screenshots/screens/clear-cloud-result-some-light.png) | ![Cleared, Drive too · dark](../screenshots/screens/clear-cloud-result-some-dark.png) | `ClearCloudScreenshotTest.result_some` `ClearCloudScreenshotTest.result_some_dark` |
+| Result: Drive follows | chosen data, and the sync could not run | ![Drive follows · light](../screenshots/screens/clear-cloud-result-some-later-light.png) | ![Drive follows · dark](../screenshots/screens/clear-cloud-result-some-later-dark.png) | `ClearCloudScreenshotTest.result_someLater` `ClearCloudScreenshotTest.result_someLater_dark` |
+| Result: Drive not cleared | Start over, and Drive could not be changed; nothing was removed | ![Drive not cleared · light](../screenshots/screens/clear-cloud-result-drive-failed-light.png) | ![Drive not cleared · dark](../screenshots/screens/clear-cloud-result-drive-failed-dark.png) | `ClearCloudScreenshotTest.result_driveFailed` `ClearCloudScreenshotTest.result_driveFailed_dark` |
+| Result: Drive not finished | Start over, and the connection was lost halfway in Drive | ![Drive not finished · light](../screenshots/screens/clear-cloud-result-drive-partly-light.png) | ![Drive not finished · dark](../screenshots/screens/clear-cloud-result-drive-partly-dark.png) | `ClearCloudScreenshotTest.result_drivePartly` `ClearCloudScreenshotTest.result_drivePartly_dark` |
 | Cloud sync: New row | Records is on | ![New row · light](../screenshots/screens/cloud-sync-delete-row-light.png) | ![New row · dark](../screenshots/screens/cloud-sync-delete-row-dark.png) | `GoogleDriveScreenshotTest.on` `GoogleDriveScreenshotTest.on_dark` |
 | Cloud sync: Deleted from another phone | this phone connects after the copy was deleted elsewhere | ![Deleted from another phone · light](../screenshots/screens/cloud-sync-copy-deleted-light.png) | ![Deleted from another phone · dark](../screenshots/screens/cloud-sync-copy-deleted-dark.png) | `GoogleDriveScreenshotTest.copyDeleted` `GoogleDriveScreenshotTest.copyDeleted_dark` |
 | Delete the Drive copy: No file yet | no checked file exists | ![No file yet · light](../screenshots/screens/drive-delete-locked-light.png) | ![No file yet · dark](../screenshots/screens/drive-delete-locked-dark.png) | `DriveCopyScreenshotTest.locked` `DriveCopyScreenshotTest.locked_dark` |
@@ -50,6 +78,14 @@
 | Delete the Drive copy: Deleting | deletion runs | ![Deleting · light](../screenshots/screens/drive-delete-working-light.png) | ![Deleting · dark](../screenshots/screens/drive-delete-working-dark.png) | `DriveCopyScreenshotTest.working` `DriveCopyScreenshotTest.working_dark` |
 | Delete the Drive copy: Deleted | all record files are gone | ![Deleted · light](../screenshots/screens/drive-delete-done-light.png) | ![Deleted · dark](../screenshots/screens/drive-delete-done-dark.png) | `DriveCopyScreenshotTest.done` `DriveCopyScreenshotTest.done_dark` |
 | Delete the Drive copy: Not finished | the connection was lost halfway | ![Not finished · light](../screenshots/screens/drive-delete-failed-light.png) | ![Not finished · dark](../screenshots/screens/drive-delete-failed-dark.png) | `DriveCopyScreenshotTest.notFinished` `DriveCopyScreenshotTest.notFinished_dark` |
+| Data Import: Looking for backups | the page opens, signed in | ![Looking for backups · light](../screenshots/screens/clear-cloud-import-loading-light.png) | ![Looking for backups · dark](../screenshots/screens/clear-cloud-import-loading-dark.png) | `CloudImportScreenshotTest.loading` `CloudImportScreenshotTest.loading_dark` |
+| Data Import: Backups | at least one, newest first | ![Backups · light](../screenshots/screens/clear-cloud-import-list-light.png) | ![Backups · dark](../screenshots/screens/clear-cloud-import-list-dark.png) | `CloudImportScreenshotTest.list` `CloudImportScreenshotTest.list_dark` |
+| Data Import: No backup | Drive answered and there is none | ![No backup · light](../screenshots/screens/clear-cloud-import-none-light.png) | ![No backup · dark](../screenshots/screens/clear-cloud-import-none-dark.png) | `CloudImportScreenshotTest.none` `CloudImportScreenshotTest.none_dark` |
+| Data Import: Signed out | no Google account; not shown on phones without Google services | ![Signed out · light](../screenshots/screens/clear-cloud-import-signed-out-light.png) | ![Signed out · dark](../screenshots/screens/clear-cloud-import-signed-out-dark.png) | `CloudImportScreenshotTest.signedOut` `CloudImportScreenshotTest.signedOut_dark` |
+| Data Import: Not shown | offline; Online mode off and permission have their own line and button | ![Not shown · light](../screenshots/screens/clear-cloud-import-offline-light.png) | ![Not shown · dark](../screenshots/screens/clear-cloud-import-offline-dark.png) | `CloudImportScreenshotTest.offline` `CloudImportScreenshotTest.offline_dark` |
+| Data Import: Opening | a backup was tapped | ![Opening · light](../screenshots/screens/clear-cloud-import-opening-light.png) | ![Opening · dark](../screenshots/screens/clear-cloud-import-opening-dark.png) | `CloudImportScreenshotTest.opening` `CloudImportScreenshotTest.opening_dark` |
+| Data Import: Could not open | the download failed | ![Could not open · light](../screenshots/screens/clear-cloud-import-failed-light.png) | ![Could not open · dark](../screenshots/screens/clear-cloud-import-failed-dark.png) | `CloudImportScreenshotTest.failed` `CloudImportScreenshotTest.failed_dark` |
+| Data Import: Delete question | the bin was tapped | ![Delete question · light](../screenshots/screens/clear-cloud-import-delete-light.png) | ![Delete question · dark](../screenshots/screens/clear-cloud-import-delete-dark.png) | `CloudImportScreenshotTest.delete` `CloudImportScreenshotTest.delete_dark` |
 | Data Import: Reading | a file was chosen | ![Reading · light](../screenshots/screens/data-import-reading-light.png) | ![Reading · dark](../screenshots/screens/data-import-reading-dark.png) | `MoreScreenshotTest.more_import_reading` `MoreScreenshotTest.more_import_reading_dark` |
 | Data Import: With settings | the file holds settings and a profile | ![With settings · light](../screenshots/screens/data-import-full-light.png) | ![With settings · dark](../screenshots/screens/data-import-full-dark.png) | `MoreScreenshotTest.more_import_full` `MoreScreenshotTest.more_import_full_dark` |
 | Data Import: Without settings | the switch is off | ![Without settings · light](../screenshots/screens/data-import-settings-off-light.png) | ![Without settings · dark](../screenshots/screens/data-import-settings-off-dark.png) | `MoreScreenshotTest.more_import_settings_off` `MoreScreenshotTest.more_import_settings_off_dark` |
@@ -75,7 +111,7 @@
   - Deleted from another phone: never shows removed entries on this phone
 - **Delete the Drive copy.** Entered from: Cloud sync (10), also above Home · Back → Cloud sync
   - Deleting: never shows “Deleted” before Drive confirmed the last file
-- **Data Import.** Entered from: More (9) · Back → More, nothing imported
+- **Data Import.** Entered from: More (9) · Back → More; from an opened file → where a backup is chosen, nothing imported
   - Reading: never shows an error before the reading ended
 - **Scroll:** the content scrolls; the buttons stay in reach.
 
@@ -97,8 +133,8 @@
 | Element | Component |
 |---|---|
 | Header | `ProFlatHeader`: 44dp back tile, small mono line above, 22sp title, thin line below |
-| Lists | three `ProCard` lists with mono blue labels: Removed from this phone, Stays, Google Drive; amounts in mono on the right |
-| Google Drive row | white 40dp tile with the Drive logo. Shown only when signed in |
+| Lists | `ProCard` lists with mono blue labels: Removed from this phone, Google Drive, Stays on this phone; amounts in mono on the right |
+| Google Drive | the switch of [Clear Google Drive too](#clear-google-drive-too-req-more-5-a1). Shown only when signed in |
 | Bottom buttons | `ProButton` large, pinned below the scrolling content: blue **Continue**, white outlined **Keep my data** |
 
 ### Save your data first
@@ -176,7 +212,12 @@
 
 **Two more states of the Google Drive card**, not drawn because only the line and the button differ: *Enter Drive PIN* (`ClearSaveScreenshotTest.save_copyPin`) and *Update the app* (`ClearSaveScreenshotTest.save_updateApp`).
 
+**One more result**, not drawn: Drive is cleared, but this phone could not be. It is "Not finished yet" with **Try again** (`ClearCloudScreenshotTest.result_phoneFailed`).
+
 ## Differences from the images
+
+- The delete question has the red circle with the bin that every such question in the app has.
+- Sign-in uses Google's own button, "Continue with Google".
 
 - Dates in Review use the app's date form. A row with nothing in it is left out.
 - The Google button has Google's own look. Disabled and outlined buttons and boxes without a tick have the app's existing look. The Drive tile stays white in dark.
@@ -284,9 +325,9 @@ Numbers match the markers on the images. Only what the design cannot show is lis
   - A file of an earlier version has none → the switch is not there.
   - Off → budget, currency, tax, name and picture on this phone stay as they are.
 
-## Clear Google Drive too (REQ-MORE-5 A1, ✅ design approved)
+## Clear Google Drive too (REQ-MORE-5 A1)
 
-The images and the test names join the States table when the design is approved. The pages above stay as they are while the switch is off.
+The images and tests are in the States table. While the switch is off, everything after Check before clearing is as described above.
 
 ### Check before clearing
 
@@ -389,7 +430,7 @@ After a problem all entries are still on the phone. Try again goes on where it s
 
 ### Data Import
 
-Entered from: More → Data Import. Back: More.
+Entered from: More → Data Import. Back: More; from an opened backup: this page.
 
 | State | Shows when |
 |---|---|

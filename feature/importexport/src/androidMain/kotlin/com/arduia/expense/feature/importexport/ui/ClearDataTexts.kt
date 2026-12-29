@@ -54,6 +54,20 @@ private fun DataAmounts.sharedCosts() =
         R.plurals.amount_paybacks to paybacks,
     )
 
+/** "Pixel 7, Galaxy A54 and Redmi 12". */
+@Composable
+internal fun phonesText(phones: List<String>): String {
+    if (phones.size < 2) return phones.joinToString()
+    val comma = stringResource(R.string.amount_join)
+    return phones.dropLast(1).joinToString(comma) + stringResource(R.string.amount_join_last) + phones.last()
+}
+
+@Composable
+internal fun phonesText(
+    @PluralsRes text: Int,
+    phones: List<String>,
+): String = pluralStringResource(text, phones.size, phonesText(phones))
+
 /** The line of a choice. */
 @Composable
 internal fun DataAmounts.lineOf(kind: DataKind): String? =

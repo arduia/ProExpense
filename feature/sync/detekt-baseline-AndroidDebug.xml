@@ -90,11 +90,14 @@
     <ID>UnreachableCode:GoogleAnswers.kt$val decoder = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$val json = runCatching { decoder.decode(payload).decodeToString() }.getOrNull()</ID>
     <ID>UnreachableCode:GoogleAnswers.kt$val payload = idToken.split(".").getOrNull(1) ?: return null</ID>
-    <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$RemoteFile( id = json.text("id") ?: throw DriveApiException(NO_ANSWER), name = json.text("name").orEmpty(), label = (json["appProperties"] as? JsonObject)?.text(LABEL_PROPERTY), checksum = json.text("md5Checksum").orEmpty(), createdAt = json.text("createdTime").orEmpty(), )</ID>
+    <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$RemoteFile( id = json.text("id") ?: throw DriveApiException(NO_ANSWER), name = json.text("name").orEmpty(), label = (json["appProperties"] as? JsonObject)?.text(LABEL_PROPERTY), checksum = json.text("md5Checksum").orEmpty(), createdAt = json.text("createdTime").orEmpty(), backup = json.backupMark(), )</ID>
     <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$if (file == null || change.isTrue("removed") || file.isTrue("trashed")) { files -= id removed += id } else { files[id] = remoteFile(file) removed -= id }</ID>
     <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$page.text("nextPageToken") ?: last ?: throw DriveApiException(NO_ANSWER)</ID>
+    <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$remoteFile(parse(answer.bodyAsBytes().decodeToString()))</ID>
+    <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$val answer = client .put(place) { contentType(ContentType.parse(ZIP_TYPE)) setBody(bytes) }.checked()</ID>
     <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$val file = change["file"] as? JsonObject</ID>
     <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$val id = change.text("fileId") ?: return@forEach</ID>
+    <ID>UnreachableCode:KtorDriveRemoteDataSource.kt$KtorDriveRemoteDataSource$val place = opened.headers[HttpHeaders.Location] ?: throw DriveApiException(NO_ANSWER)</ID>
     <ID>UnusedPrivateMember:CloudStatusUi.kt$@Preview(name = "Cloud signs on Home") @Composable private fun CloudSignPreview()</ID>
     <ID>UnusedPrivateMember:CloudStatusUi.kt$@Preview(name = "Cloud status cards", widthDp = 427, heightDp = 1300) @Composable private fun CloudStatusCardsPreview()</ID>
     <ID>UnusedPrivateMember:DrivePinHost.kt$@Preview(name = "Drive PIN — sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun DrivePinSheetPreview()</ID>

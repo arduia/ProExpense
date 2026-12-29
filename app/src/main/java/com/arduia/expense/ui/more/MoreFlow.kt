@@ -647,6 +647,7 @@ fun MoreFlow(
                 MoreStep.Import ->
                     features.importExport.ImportFlow(
                         onBack = { step = MoreStep.Hub },
+                        onOpenSync = { isDriveOpen = true },
                     )
                 MoreStep.Clear ->
                     features.importExport.ClearDataFlow(

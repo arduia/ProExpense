@@ -1,6 +1,6 @@
 # TD-MORE-5 — Clear data
 
-**Requirements:** REQ-MORE-5 · **Status:** ✅ Implemented · A1 ✅ Approved
+**Requirements:** REQ-MORE-5 · **Status:** ✅ Implemented · A1 ✅ Implemented
 
 ## External interactions
 
@@ -177,13 +177,13 @@ None.
 
 # Amendment A1 — Clear Google Drive together with this phone
 
-**Requirements:** REQ-MORE-5 R22–R30, C22–C33 · **Status:** ✅ Approved
+**Requirements:** REQ-MORE-5 R22–R30, C22–C33 · **Status:** ✅ Implemented
 
 ## A1 External interactions
 
 | Surface | Before → after | Existing installs and data |
 |---------|----------------|----------------------------|
-| Network (Drive) | New: resumable upload of a ZIP (`uploadType=resumable`; multipart is limited to 5 MB). File fields gain `size` | Safe |
+| Network (Drive) | New: resumable upload of a ZIP (`uploadType=resumable`; multipart is limited to 5 MB). | Safe |
 | Drive folder | New files `proexpense-<date>.zip` with the app properties `kind`, `records`, `locked`. Clearing keeps every ZIP | Earlier versions ignore the files when they sync, but their "Start new" for a lost Drive PIN deletes them |
 | Files on the device | The temporary ZIP stays until the save step is left, so that the second place gets the same file | Removed at the end and at the next start |
 | Database schema, preferences, export format, push, Android system | None | Checked, not touched |
@@ -207,8 +207,8 @@ None.
 | R23, R28 | `clearEverything()`: the existing `deleteCopy`, then `profile.enc`; only after `DONE` does `StartOver` run | `DriveClearing`, `ClearDataSession` |
 | R24, R28 | `clear(kinds, inCloudToo = true)`: deletions for the same rows as today, in one transaction, without `leaveDrive()`; then a sync, whose failure only changes the result text | `core:storage`, `ClearDataSession` |
 | R25 | `BackupState.isClearingCloud` and `cloudFile`; with it on, only a ZIP counts | `BackupCheck` |
-| R27 | `CloudBackupFiles.save()`: upload, download again, compare SHA-256; a file that differs is deleted. `isBackup(file)` guards `deleteRecords` and `DrivePin.startNew`; `SyncRun.look()` passes over ZIPs in the list of changes | `feature:sync` |
-| R29, R30 | `CloudBackupFiles.list()/open()/delete()`; `ImportController.choose()` gets the downloaded bytes, so the preview and the password step are the same as for a file | `feature:sync`, `feature:importexport` |
+| R27 | `CloudBackupFiles.save()`: upload, download again, compare every byte; a file that differs is deleted. `isBackup(file)` guards `deleteRecords` and `DrivePin.startNew`; `SyncRun.look()` passes over ZIPs in the list of changes | `feature:sync` |
+| R29, R30 | `CloudBackupFiles.list(mayAsk)/open()/delete()`; `ImportController.choose()` gets the downloaded bytes, so the preview and the password step are the same as for a file | `feature:sync`, `feature:importexport` |
 
 **Kept row rules:** plans, loans and splits that others point at stay as empty rows (as in `deletePlan`). Importing a ZIP afterwards brings deleted rows back, because every import statement sets `deleted_at = NULL` with a newer change time; this then syncs to the other phones.
 
@@ -217,9 +217,9 @@ None.
 ```mermaid
 classDiagram
   class ClearDataSession { existing +setClearCloud(on) +clear() }
-  class BackupCheck { changed +isSaved +cloudFile +saveFileInCloud(password) }
+  class BackupCheck { changed +isSaved +cloudFile +setClearingCloud(on) +saveFile(place) }
   class CloudClearing { <<new contract>> +prepare() CloudCheck +clearEverything() CloudDeletion +sendDeletions() Boolean }
-  class CloudBackupFiles { <<new contract>> +list() +save(file) +open(id) +delete(id) }
+  class CloudBackupFiles { <<new contract>> +list(mayAsk) +save(backup) +open(id) +delete(id) }
   class ClearDataRepository { changed +clear(kinds, inCloudToo) }
   class DriveClearing { new }
   class DriveBackupFiles { new }
@@ -265,7 +265,7 @@ classDiagram
 | Review, Save, PIN, last step, result | As today; no new step | As today. Back cancels a running check. Off while clearing |
 | Protect the backup (sheet) | Save to Google Drive, Save a file | Closes the sheet |
 | Data Import | More; also after sign-in | More |
-| Backup preview | A backup in the list | The list, as for a file |
+| Backup preview | A backup in the list, or a file | The page where it was chosen; after a finished import, More |
 | Delete question (dialog) | Bin | Closes the dialog |
 
 The PIN lock lies above everything except clearing and its result, as today. "Nothing was removed" and "Not finished yet" name no entries.
@@ -316,6 +316,14 @@ The PIN lock lies above everything except clearing and its result, as today. "No
 | A phone with an earlier version uses "Start new" and deletes the ZIPs | Cannot be prevented there; the save step recommends the file as a second place |
 | An entry sent by another phone in the seconds between the last check and clearing | Start over: it stays on that phone. Chosen kinds: it is not deleted and syncs normally |
 | The password is lost | Same warning as for the file |
+
+## A1 As built
+
+- **Records are turned on by the check** when a copy exists, as the save step already did.
+- **After a half-deleted copy,** Try again goes on with deleting and does not check Drive again: the entries are on this phone and in the backup.
+- **The profile copy is turned off** when Drive was cleared, or the next sync would write it again.
+- **Chosen kinds** are cleared on this phone even when the last look at Drive fails; Drive follows at the next sync.
+- **Drive cleared, but the database refused:** the result says that this phone is not cleared yet, and Try again does only that.
 
 ## A1 Sources
 

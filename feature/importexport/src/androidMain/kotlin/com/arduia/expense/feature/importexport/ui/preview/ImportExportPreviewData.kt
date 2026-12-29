@@ -1,7 +1,10 @@
 package com.arduia.expense.feature.importexport.ui.preview
 
 import com.arduia.expense.data.BackupContents
+import com.arduia.expense.data.CloudBackupFile
+import com.arduia.expense.data.CloudPlace
 import com.arduia.expense.data.ImportSummary
+import com.arduia.expense.feature.importexport.CloudImportState
 import com.arduia.expense.feature.importexport.ImportUiState
 
 data class MoreExportFileUi(
@@ -45,3 +48,17 @@ val previewMoreImportDone = previewMoreImportFull.copy(summary = ImportSummary(i
 val previewMoreImportError = ImportUiState(fileName = "notes.txt", isUnreadable = true)
 
 val previewMoreImportLocked = ImportUiState(fileName = "pro-expense-export-20260702.zip", needsPassword = true)
+
+/** Dec 29 and Nov 14, 2026. */
+private const val NEWER_BACKUP = 1_798_540_920_000L
+private const val OLDER_BACKUP = 1_794_679_500_000L
+
+val previewCloudBackups =
+    CloudImportState(
+        place = CloudPlace.SignedIn("maya@example.com"),
+        files =
+            listOf(
+                CloudBackupFile("2", "proexpense-2026-12-29.zip", NEWER_BACKUP, records = 450, hasPassword = true),
+                CloudBackupFile("1", "proexpense-2026-11-14.zip", OLDER_BACKUP, records = 398),
+            ),
+    )

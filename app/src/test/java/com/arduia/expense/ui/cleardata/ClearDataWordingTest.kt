@@ -45,13 +45,17 @@ class ClearDataWordingTest {
         }
     }
 
-    // Clearing the phone never sounds like loss; only the copy in Drive is "deleted", because that is for good.
+    // Clearing the phone never sounds like loss; only what is in Drive is "deleted", because that is for good.
     @Test
     fun theWordsAreCalm() {
         val harsh = Regex("lost|lose |erase|wipe|destroy|permanent|fatal|error|warning|forever|!", RegexOption.IGNORE_CASE)
         assertEquals(emptyMap<String, String>(), own("").filterValues(harsh::containsMatchIn))
         val deletes = own("").filterValues { "delete" in it.lowercase() }.keys
-        assertTrue(deletes.toString(), deletes.all { "drive_copy_" in it })
+        val aboutDrive = listOf("drive_copy_", "clear_cloud_", "import_cloud_")
+        assertTrue(deletes.toString(), deletes.all { key -> aboutDrive.any(key::startsWith) || "drive_copy_" in key })
+        deletes.filter { it.startsWith("clear_cloud_") }.forEach { key ->
+            assertTrue(key, "for good" in own("").getValue(key))
+        }
     }
 
     @Test
@@ -65,6 +69,9 @@ class ClearDataWordingTest {
         }
         assertTrue("stay on your phones" in text.getValue("drive_copy_ask_line"))
         assertTrue("for good" in text.getValue("drive_copy_ask_line"))
+        assertTrue("for good" in text.getValue("import_cloud_ask_line"))
+        assertTrue("on this phone stay" in text.getValue("import_cloud_ask_line"))
+        assertTrue("backup there stays" in text.getValue("clear_cloud_for_good_backup"))
     }
 
     // Two buttons of one question never read alike, in any language.
@@ -74,6 +81,7 @@ class ClearDataWordingTest {
             val text = own(locale)
             assertTrue(locale, text["clear_keep"] != text["clear_action"] && text["clear_keep"] != text["clear_start_over"])
             assertTrue(locale, text["drive_copy_keep"] != text["drive_copy_delete"])
+            assertTrue(locale, text["import_cloud_ask_no"] != text["import_cloud_ask_yes"])
         }
     }
 }

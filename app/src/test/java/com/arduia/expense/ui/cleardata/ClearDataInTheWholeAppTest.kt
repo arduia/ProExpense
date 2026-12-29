@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -20,10 +21,16 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import com.arduia.expense.data.CloudBackup
+import com.arduia.expense.data.CloudBackupFile
+import com.arduia.expense.data.CloudBackupFiles
+import com.arduia.expense.data.CloudBackups
+import com.arduia.expense.data.CloudCheck
+import com.arduia.expense.data.CloudClearing
 import com.arduia.expense.data.CloudDeletion
 import com.arduia.expense.data.CloudNeed
 import com.arduia.expense.data.CloudPlace
 import com.arduia.expense.data.CloudSave
+import com.arduia.expense.data.NewCloudBackup
 import com.arduia.expense.data.Result
 import com.arduia.expense.feature.auth.PIN_RECOVERY_MAX_ATTEMPTS
 import com.arduia.expense.feature.auth.PinAuthRepository
@@ -88,6 +95,42 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
             }
         }
 
+    private val clearing =
+        object : CloudClearing {
+            var answer = CloudDeletion.DONE
+            val calls = mutableListOf<Pair<String, Pair<Int, Int>>>()
+
+            override suspend fun prepare() = CloudCheck.Ready(listOf("Pixel 7"))
+
+            override suspend fun clearEverything(): CloudDeletion {
+                calls += "everything" to amounts()
+                return answer
+            }
+
+            override suspend fun sendDeletions(): Boolean {
+                calls += "deletions" to amounts()
+                return true
+            }
+        }
+
+    /** The user's Drive: it keeps what the app really made. */
+    private val files =
+        object : CloudBackupFiles {
+            val kept = mutableListOf<Pair<CloudBackupFile, ByteArray>>()
+
+            override suspend fun list(mayAsk: Boolean) = CloudBackups.Found(kept.map { it.first })
+
+            override suspend fun save(backup: NewCloudBackup): CloudSave {
+                val file = CloudBackupFile("${kept.size}", backup.name, SAVED_AT, backup.records, backup.hasPassword)
+                kept += file to backup.content
+                return CloudSave.Saved
+            }
+
+            override suspend fun open(id: String) = Result.Success(kept.first { it.first.id == id }.second)
+
+            override suspend fun delete(id: String) = kept.removeAll { it.first.id == id }
+        }
+
     private val pin =
         mockk<PinAuthRepository>(relaxed = true) {
             coEvery { isPinConfigured() } returns Result.Success(true)
@@ -104,6 +147,8 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         val shown = MutableStateFlow<GoogleDriveUiState>(GoogleDriveUiState.SignedIn("maya@example.com", item, item))
         return module {
             single<CloudBackup> { cloud }
+            single<CloudClearing> { clearing }
+            single<CloudBackupFiles> { files }
             single { push }
             single { fakeGoogleDrive(shown) }
             if (hasPin) single { pin }
@@ -433,8 +478,156 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         waitFor("The copy is deleted for good. It can’t be brought back.")
     }
 
+    private fun turnDriveOn() {
+        waitFor("Clear Google Drive too")
+        tap(hasTestTag("clear-cloud"))
+        waitFor("Your other phone")
+    }
+
+    private fun saveInDrive(password: String? = null) {
+        waitFor("Save a backup first")
+        rule.onNodeWithText("Continue").assertIsNotEnabled()
+        tap(hasText("Save to Google Drive"))
+        rule.waitUntilExactlyOneExists(hasTestTag("protect-file"), WAIT_MILLIS)
+        if (password == null) {
+            val password = rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("protect-file")))
+            password.performSemanticsAction(SemanticsActions.OnClick)
+            rule.waitUntilDoesNotExist(hasTestTag("protect-first"), WAIT_MILLIS)
+        } else {
+            repeat(2) { rule.onAllNodes(hasSetTextAction())[it].performTextReplacement(password) }
+        }
+        tap(hasText("Save to Google Drive") and hasAnyAncestor(hasTestTag("protect-file")))
+        waitFor("Your data is saved")
+    }
+
+    // C22, C25, C27: Drive first, then the phone; the backup in Drive is what is left.
+    @Test
+    fun startOver_withDrive_clearsDriveFirst_andKeepsTheBackup() {
+        cloud.place.value = CloudPlace.SignedIn("maya@example.com")
+        openClearData()
+        tap(hasTestTag("clear-start-over"))
+        turnDriveOn()
+        tap(hasText("Continue"))
+        saveInDrive()
+        assertEquals(1, files.kept.size)
+        assertEquals(emptyList<Any>(), clearing.calls)
+        tap(hasText("Continue"))
+        waitFor("Start over now?")
+        waitFor("Deleted for good. Your backup there stays.")
+        tap(hasTestTag("clear-now"))
+
+        waitFor("Everything is removed")
+        waitFor("From this phone and from Google Drive. The app starts like the first time.")
+        assertEquals(listOf("everything" to (2 to 1)), clearing.calls)
+        assertEquals(0 to 0, amounts())
+        assertEquals(1, files.kept.size)
+        assertEquals(0, cloud.deletions)
+    }
+
+    // C28: without Drive nothing goes on this phone either.
+    @Test
+    fun startOver_whenDriveCannotBeCleared_removesNothing() {
+        clearing.answer = CloudDeletion.REFUSED
+        cloud.place.value = CloudPlace.SignedIn("maya@example.com")
+        openClearData()
+        tap(hasTestTag("clear-start-over"))
+        turnDriveOn()
+        tap(hasText("Continue"))
+        saveInDrive()
+        tap(hasText("Continue"))
+        waitFor("Start over now?")
+        tap(hasTestTag("clear-now"))
+        waitFor("Nothing was removed")
+        assertEquals(2 to 1, amounts())
+        assertEquals(1, files.kept.size)
+    }
+
+    // C23, C30, C31: some kinds go in both places, and come back from the backup in Drive with its password.
+    @Test
+    fun someKinds_withDrive_comeBackFromTheBackupThere() {
+        cloud.place.value = CloudPlace.SignedIn("maya@example.com")
+        openClearData()
+        tap(hasTestTag("clear-EXPENSES"))
+        tap(hasText("Review"))
+        turnDriveOn()
+        tap(hasText("Continue"))
+        saveInDrive(password = "12345678")
+        tap(hasText("Continue"))
+        waitFor("Clear now?")
+        tap(hasTestTag("clear-now"))
+        waitFor("Cleared")
+        assertEquals(listOf("deletions" to (0 to 1)), clearing.calls)
+        assertEquals(0 to 1, amounts())
+        tap(hasText("Done"))
+
+        openImport()
+        rule.waitUntilExactlyOneExists(hasTestTag("cloud-backup"), WAIT_MILLIS)
+        tap(hasTestTag("cloud-backup"))
+        rule.waitUntilAtLeastOneExists(hasSetTextAction(), WAIT_MILLIS)
+        // Back leads to the list, not out of the page, by the phone and by the arrow.
+        back()
+        rule.waitUntilExactlyOneExists(hasTestTag("cloud-backup"), WAIT_MILLIS)
+        tap(hasTestTag("cloud-backup"))
+        rule.waitUntilAtLeastOneExists(hasSetTextAction(), WAIT_MILLIS)
+        tap(hasContentDescription("Back"))
+        rule.waitUntilExactlyOneExists(hasTestTag("cloud-backup"), WAIT_MILLIS)
+        tap(hasTestTag("cloud-backup"))
+        rule.waitUntilAtLeastOneExists(hasSetTextAction(), WAIT_MILLIS)
+        rule.onNode(hasSetTextAction()).performTextReplacement("12345678")
+        tap(hasText("Unlock"))
+        rule.waitUntilAtLeastOneExists(hasTestTag("import-start"), WAIT_MILLIS)
+        tap(hasTestTag("import-start"))
+        rule.waitUntilAtLeastOneExists(hasText("Imported", substring = true), WAIT_MILLIS)
+        assertEquals(2 to 1, amounts())
+        back()
+        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your profile, Maya"), WAIT_MILLIS)
+    }
+
+    private fun openImport() {
+        waitFor("Data import")
+        tap(hasText("Data import"))
+        waitFor("A backup file")
+    }
+
+    // C33: a backup goes only after the question; the phone's own back answers no.
+    @Test
+    fun deletingABackup_asksFirst() {
+        files.kept += CloudBackupFile("7", "proexpense-2026-12-29.zip", SAVED_AT, records = 3) to ByteArray(1)
+        cloud.place.value = CloudPlace.SignedIn("maya@example.com")
+        openMore()
+        openImport()
+        val bin = hasContentDescription("Delete the backup of", substring = true)
+        rule.waitUntilAtLeastOneExists(bin, WAIT_MILLIS)
+        tap(bin)
+        waitFor("Delete this backup?")
+        back()
+        rule.waitUntilDoesNotExist(hasText("Delete this backup?"), WAIT_MILLIS)
+        assertEquals(1, files.kept.size)
+        tap(bin)
+        waitFor("Delete this backup?")
+        tap(hasText("Delete backup"))
+        waitFor("No backup yet")
+        assertEquals(0, files.kept.size)
+        assertEquals(2 to 1, amounts())
+    }
+
+    @Test
+    fun cloudSync_openedFromDataImport_leadsBackToIt() {
+        cloud.place.value = CloudPlace.SignedIn("maya@example.com", need = CloudNeed.ONLINE_MODE)
+        openMore()
+        openImport()
+        tap(hasText("Open Cloud sync"))
+        rule.waitUntilAtLeastOneExists(hasTestTag("drive-profile"), WAIT_MILLIS)
+        cloud.place.value = CloudPlace.SignedIn("maya@example.com")
+        back()
+        waitFor("No backup yet")
+        back()
+        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your profile, Maya"), WAIT_MILLIS)
+    }
+
     private companion object {
         const val PIN_DIGITS = 6
+        const val SAVED_AT = 1_798_540_920_000L
         const val TRACE = "left-behind"
     }
 }

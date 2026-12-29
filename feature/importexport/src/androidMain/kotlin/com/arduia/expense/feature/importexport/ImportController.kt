@@ -70,7 +70,11 @@ class ImportController(
 
     fun setWithSettings(withSettings: Boolean) = mutableState.update { it.copy(withSettings = withSettings) }
 
-    fun closeNewerVersion() {
+    /** Back to where a backup is chosen. */
+    fun leaveFile() {
+        if (state.value.isImporting) return
+        reading?.cancel()
+        files = emptyMap()
         mutableState.value = ImportUiState()
     }
 

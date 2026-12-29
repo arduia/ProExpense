@@ -91,6 +91,15 @@ internal class PhoneBackupFiles(
             null
         }
 
+    override suspend fun read(file: BackupFile): ByteArray? =
+        withContext(worker) {
+            try {
+                File(file.path).readBytes().takeIf { it.inputStream().checksum() == file.checksum }
+            } catch (_: IOException) {
+                null
+            }
+        }
+
     override fun discard(file: BackupFile) {
         File(file.path).delete()
     }

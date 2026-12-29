@@ -434,6 +434,7 @@
     <ID>FunctionParameterNaming:SyncQueries.kt$SyncQueries$sent_through: Long</ID>
     <ID>FunctionParameterNaming:SyncQueries.kt$SyncQueries$sync_month: String?</ID>
     <ID>FunctionParameterNaming:SyncQueries.kt$SyncQueries$table_name: String</ID>
+    <ID>LargeClass:PersonQueries.kt$PersonQueries : TransacterImpl</ID>
     <ID>LargeClass:PlanQueries.kt$PlanQueries : TransacterImpl</ID>
     <ID>LargeClass:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl$Schema : SqlSchema</ID>
     <ID>LargeClass:RecordQueries.kt$RecordQueries : TransacterImpl</ID>
@@ -533,6 +534,7 @@
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$5</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$6</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$636_151_192</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$653_544_471</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$7</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$8</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$9</ID>
@@ -549,6 +551,8 @@
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$176_009_797</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$178_784_311</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_179_995_776</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_457_418_659</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_511_131_267</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_531_791_468</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_575_983_410</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_876_762_000</ID>
@@ -606,9 +610,13 @@
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_059_574_304</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_081_801_605</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_185_711_935</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_199_857_880</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_238_858_819</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_331_391_524</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_339_151_351</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_363_560_894</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_459_548_555</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_489_683_797</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_505_975_152</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_562_482_446</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_562_732_763</ID>
@@ -620,10 +628,12 @@
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_853_829_541</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_892_435_840</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_951_515_586</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_971_926_322</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$2_058_954_491</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$3</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$4</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$413_643_493</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$460_805_879</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$5</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$519_915_012</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$53_685_856</ID>
@@ -690,9 +700,11 @@
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_730_886_699</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_807_482_731</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$1_927_737_642</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$212_605_513</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$287_357_630</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$2_033_880_937</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$2_138_740_647</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$2_142_601_238</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$3</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$4</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$5</ID>
@@ -760,6 +772,7 @@
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$1_534_856_659</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$1_597_499_027</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$1_870_308_017</ID>
+    <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$2_034_500_334</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$2_091_648_991</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$3</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$4</ID>
@@ -780,6 +793,7 @@
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$12</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$1_262_004_251</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$1_294_177_367</ID>
+    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$1_629_622_217</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$2_055_536_072</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$3</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$4</ID>
@@ -806,6 +820,8 @@
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$455_835_223</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$5</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$6</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$630_778_573</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$638_486_258</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$7</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$8</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$871_042_071</ID>
@@ -900,6 +916,7 @@
     <ID>MaxLineLength:LoanQueries.kt$LoanQueries$"SELECT loan_row.id, loan_row.person_name, loan_row.amount_cents, loan_row.currency_code, loan_row.direction, loan_row.due_at, loan_row.is_settled, loan_row.record_as_transaction, loan_row.recorded_at, loan_row.note, loan_row.changed_at FROM loan_row ORDER BY person_name, id"</ID>
     <ID>MaxLineLength:LoanQueries.kt$LoanQueries.SelectLoanByIdQuery$"""SELECT loan_row.id, loan_row.person_name, loan_row.amount_cents, loan_row.currency_code, loan_row.direction, loan_row.due_at, loan_row.is_settled, loan_row.record_as_transaction, loan_row.recorded_at, loan_row.note, loan_row.changed_at FROM loan_row WHERE id = ?"""</ID>
     <ID>MaxLineLength:PersonQueries.kt$PersonQueries$"""UPDATE person SET is_friend = 0, avatar_index = NULL, phone = NULL, email = NULL, note = NULL WHERE id = ?"""</ID>
+    <ID>MaxLineLength:PersonQueries.kt$PersonQueries$"""UPDATE person SET merged_into = NULL WHERE merged_into IS NOT NULL AND person.deleted_at IS NULL AND person.changed_at &gt; 0"""</ID>
     <ID>MaxLineLength:PersonQueries.kt$PersonQueries$"SELECT person.id, person.name, person.name_key, person.is_friend, person.avatar_index, person.phone, person.email, person.note, person.merged_into, person.changed_at, person.changed_by, person.deleted_at, person.sync_month, person.extra FROM person WHERE person.deleted_at IS NULL AND person.changed_at &gt; 0 ORDER BY id"</ID>
     <ID>MaxLineLength:PersonQueries.kt$PersonQueries$"SELECT person_distinct.id, person_distinct.person_a, person_distinct.person_b, person_distinct.changed_at, person_distinct.changed_by, person_distinct.deleted_at, person_distinct.sync_month, person_distinct.extra FROM person_distinct WHERE person_distinct.deleted_at IS NULL AND person_distinct.changed_at &gt; 0 ORDER BY id"</ID>
     <ID>MaxLineLength:PersonQueries.kt$PersonQueries.SelectFriendQuery$"""SELECT friend_row.id, friend_row.name, friend_row.name_key, friend_row.avatar_index, friend_row.phone, friend_row.email, friend_row.note, friend_row.changed_at, friend_row.has_photo FROM friend_row WHERE id = ?"""</ID>

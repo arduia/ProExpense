@@ -27,6 +27,7 @@ interface ImportExportFeatureEntry {
     @Composable
     fun ImportFlow(
         onBack: () -> Unit,
+        onOpenSync: () -> Unit = {},
         modifier: Modifier = Modifier,
     )
 
@@ -67,9 +68,10 @@ internal class ImportExportFeatureEntryImpl : ImportExportFeatureEntry {
     @Composable
     override fun ImportFlow(
         onBack: () -> Unit,
+        onOpenSync: () -> Unit,
         modifier: Modifier,
     ) {
-        ImportDataFlow(onBack = onBack, modifier = modifier)
+        ImportDataFlow(onBack = onBack, onOpenSync = onOpenSync, modifier = modifier)
     }
 
     @Composable

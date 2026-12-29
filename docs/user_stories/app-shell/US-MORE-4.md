@@ -28,7 +28,7 @@ mistake; a copy does. Nothing is removed before the data was saved in Google Dri
 
 **In Scope**
 
-* Start over, or a choice of kinds; saving first; deleting the copy in Drive.
+* Start over, or a choice of kinds, with Google Drive or without it; saving first; deleting the copy in Drive.
 * The same clearing at the end of PIN recovery ([US-AUTH-8](../auth/US-AUTH-8.md)).
 
 **Out of Scope**
@@ -67,6 +67,18 @@ mistake; a copy does. Nothing is removed before the data was saved in Google Dri
 
 **Given** a file from before, **When** I import it, **Then** every kind of entry comes back, and settings and profile if I want them (R17, R18; C16–C19).
 
+### Scenario 8 — Clear Google Drive too
+
+**Given** I am signed in, **When** I turn on "Clear Google Drive too" and start over, **Then** a backup in Drive or in a file comes first, Drive is cleared before this phone, and my backups in Drive stay (R22, R23, R25–R28; C22, C25–C27, C30, C31).
+
+### Scenario 9 — Clear some kinds everywhere
+
+**Given** the switch is on, **When** I clear some kinds, **Then** they go from this phone, from Drive and from my other phones at their next sync, and everything else keeps syncing (R24; C23, C29).
+
+### Scenario 10 — Drive cannot be cleared
+
+**Given** the switch is on, **When** Drive cannot be reached, **Then** Start over removes nothing from this phone and I can try again; without a way to clear Drive the switch stays off and says why (R22, R28; C28).
+
 ---
 
 ## Functional Requirements
@@ -75,6 +87,8 @@ mistake; a copy does. Nothing is removed before the data was saved in Google Dri
 * [x] A checked save, the app PIN when one is set, and a last step come before anything is removed.
 * [x] The choice is removed completely or not at all.
 * [x] The result says what was removed and where the backup is.
+* [x] Drive is cleared only with the switch on, which is off at the start.
+* [x] With the switch on, only a backup file counts as saved; a finished sync does not.
 
 ---
 
@@ -87,7 +101,7 @@ mistake; a copy does. Nothing is removed before the data was saved in Google Dri
 
 ## Business Rules
 
-* Nothing is removed before it was saved. Clearing the phone never changes the copy in Drive, and deleting that copy never changes a phone.
+* Nothing is removed before it was saved. Clearing the phone changes the copy in Drive only when the switch is on, and deleting that copy never changes a phone. Backups in Drive are only deleted one by one, after a question.
 
 ---
 

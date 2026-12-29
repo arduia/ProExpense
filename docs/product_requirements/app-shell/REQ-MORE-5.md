@@ -1,6 +1,6 @@
 # REQ-MORE-5 — Clear data
 
-**Service:** `app` (More), `feature:importexport` · **Priority:** 🔴 Must · **Status:** ✅ Implemented · A1 ✅ Approved (option A)
+**Service:** `app` (More), `feature:importexport` · **Priority:** 🔴 Must · **Status:** ✅ Implemented · A1 ✅ Implemented (option A)
 
 ## Summary
 
@@ -107,7 +107,7 @@ None.
 
 ## Amendment A1 — Clear Google Drive together with this phone
 
-**Status:** ✅ Approved (option A: a switch on the check page)
+**Status:** ✅ Implemented (option A: a switch on the check page)
 
 ### Summary
 
@@ -138,7 +138,7 @@ When clearing, the user may choose to clear Google Drive in the same run. The ba
 | R24 | Chosen kinds with R22 on shall be removed from the synced copy too, and so from the other phones at their next sync. Records sync stays on. The review names those phones. This needs records sync to be on. |
 | R25 | With R22 on, a finished sync shall not count as saved. Saved means a checked ZIP in Drive, in a file, or both; at least one is needed. R7, R8 and the PIN apply as before. |
 | R26 | With R22 on, everything in Drive shall first be brought to this phone, so that the ZIP also holds what other phones sent. If a file of the copy cannot be read, clearing Drive is not possible and the reason is shown. |
-| R27 | A ZIP in Drive counts as saved when it was read back from Drive with the same checksum. No clearing, "Delete the Drive copy", new copy or changed Drive PIN shall remove a ZIP. |
+| R27 | A ZIP in Drive counts as saved when it was read back from Drive and is the same. No clearing, "Delete the Drive copy", new copy or changed Drive PIN shall remove a ZIP. |
 | R28 | Start over shall clear Drive first and this phone after it. If Drive cannot be cleared, or only partly, nothing is removed from this phone and "Try again" is offered. For chosen kinds the phone is cleared first and Drive follows with the sync; without a connection the result says that Drive follows at the next one. |
 | R29 | Data import shall list the ZIPs in Drive, newest first, with date, number of records and whether a password is needed, and import them like a file. Signed out, it offers to sign in. A file stays possible without an account. |
 | R30 | A ZIP in Drive can be deleted from that list after a question. |

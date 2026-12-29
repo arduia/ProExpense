@@ -5,26 +5,39 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import com.arduia.expense.data.CloudCheck
+import com.arduia.expense.data.CloudNeed
 import com.arduia.expense.data.DataAmounts
 import com.arduia.expense.data.DataKind
 import com.arduia.expense.feature.importexport.ClearDataState
 import com.arduia.expense.feature.importexport.ClearStep
+import com.arduia.expense.feature.importexport.CloudChoice
 import com.arduia.expense.feature.importexport.R
 import com.arduia.expense.feature.importexport.ui.components.AmountFigure
+import com.arduia.expense.feature.importexport.ui.components.CloudChoicePart
 import com.arduia.expense.feature.importexport.ui.components.DataPage
 import com.arduia.expense.feature.importexport.ui.components.InfoRow
 import com.arduia.expense.feature.importexport.ui.components.PageButton
 import com.arduia.expense.feature.importexport.ui.components.PageLabel
 import com.arduia.expense.feature.importexport.ui.components.RowsCard
 import com.arduia.expense.feature.importexport.ui.preview.previewClear
+import com.arduia.expense.feature.importexport.ui.preview.previewCloudChoice
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
-import com.arduia.expense.ui.design.ProMark
-import com.arduia.expense.ui.design.ProMarkTile
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
-/** What goes and what stays, before anything is asked of the user (REQ-MORE-5 R3). */
+/** What the switch for Google Drive and its one button do. */
+class CloudChoiceActions(
+    val onChange: (Boolean) -> Unit = {},
+    val onOpenSync: () -> Unit = {},
+    val onEnterCopyPin: () -> Unit = {},
+    val onUpdateApp: () -> Unit = {},
+)
+
+/** What goes and what stays, and whether Google Drive is cleared too (REQ-MORE-5 R3, R22). */
 @Composable
 fun ClearReviewScreen(
     state: ClearDataState,
@@ -33,6 +46,7 @@ fun ClearReviewScreen(
     onKeep: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    cloudActions: CloudChoiceActions = CloudChoiceActions(),
 ) {
     val amounts = state.amounts ?: DataAmounts()
     DataPage(
@@ -48,25 +62,35 @@ fun ClearReviewScreen(
             )
         },
         footer = {
-            PageButton(stringResource(R.string.clear_continue), onClick = onContinue)
+            PageButton(
+                text = stringResource(R.string.clear_continue),
+                onClick = onContinue,
+                enabled = !state.cloudChoice.isChecking,
+            )
             PageButton(stringResource(R.string.clear_keep), onClick = onKeep, variant = ProButtonVariant.Secondary)
         },
     ) {
-        if (state.isStartOver) {
-            EverythingLists(amounts, isSignedIn)
-        } else {
-            ChosenLists(amounts, state.kinds, isSignedIn)
+        PageLabel(stringResource(R.string.clear_removed))
+        if (state.isStartOver) EverythingRemoved(amounts, isSignedIn) else ChosenRemoved(amounts, state.kinds)
+        if (isSignedIn) CloudChoicePart(state.cloudChoice, state.isStartOver, cloudActions)
+        if (!state.isStartOver) {
+            OthersStay(amounts, state.kinds)
+        } else if (!isSignedIn) {
+            PageLabel(stringResource(R.string.clear_stays_all))
+            RowsCard(
+                listOf {
+                    InfoRow(stringResource(R.string.clear_nothing), line = stringResource(R.string.clear_first_time))
+                },
+            )
         }
     }
 }
 
 @Composable
-private fun ColumnScope.ChosenLists(
+private fun ChosenRemoved(
     amounts: DataAmounts,
     kinds: Set<DataKind>,
-    isSignedIn: Boolean,
 ) {
-    PageLabel(stringResource(R.string.clear_removed))
     RowsCard(
         kinds.sorted().map { kind ->
             {
@@ -78,7 +102,14 @@ private fun ColumnScope.ChosenLists(
             }
         },
     )
-    PageLabel(stringResource(R.string.clear_stays))
+}
+
+@Composable
+private fun ColumnScope.OthersStay(
+    amounts: DataAmounts,
+    kinds: Set<DataKind>,
+) {
+    PageLabel(stringResource(R.string.clear_stays_all))
     val others = amounts.listOf(DataKind.entries.toSet() - kinds)
     RowsCard(
         listOfNotNull(
@@ -86,18 +117,16 @@ private fun ColumnScope.ChosenLists(
             { InfoRow(stringResource(R.string.clear_rest), line = stringResource(R.string.clear_rest_line)) },
         ),
     )
-    if (isSignedIn) DriveRow(R.string.clear_drive_stays_line)
 }
 
 @Composable
-private fun ColumnScope.EverythingLists(
+private fun EverythingRemoved(
     amounts: DataAmounts,
     isSignedIn: Boolean,
 ) {
     val entries = amounts.listOf(DataKind.entries.toSet())
     val people =
         amountsText(R.plurals.amount_friends to amounts.friends, R.plurals.amount_categories to amounts.categories)
-    PageLabel(stringResource(R.string.clear_removed))
     RowsCard(
         listOfNotNull(
             entries?.let { { InfoRow(stringResource(R.string.clear_all_entries), line = it) } },
@@ -111,11 +140,6 @@ private fun ColumnScope.EverythingLists(
             { AccountRow(isSignedIn) },
         ),
     )
-    if (isSignedIn) DriveRow(R.string.clear_drive_stays_line_all)
-    PageLabel(stringResource(R.string.clear_stays_all))
-    RowsCard(
-        listOf { InfoRow(stringResource(R.string.clear_nothing), line = stringResource(R.string.clear_first_time)) },
-    )
 }
 
 @Composable
@@ -127,36 +151,44 @@ private fun AccountRow(isSignedIn: Boolean) {
 }
 
 @Composable
-private fun ColumnScope.DriveRow(line: Int) {
-    PageLabel(stringResource(R.string.clear_drive))
-    RowsCard(
-        listOf {
-            InfoRow(
-                title = stringResource(R.string.clear_drive_stays),
-                line = stringResource(line),
-                leading = { ProMarkTile(ProMark.GoogleDrive) },
-            )
-        },
-    )
-}
-
-@Composable
 private fun ReviewPreview(
     isStartOver: Boolean,
     isSignedIn: Boolean = true,
+    choice: CloudChoice = CloudChoice(),
 ) {
     ProExpenseTheme {
-        ClearReviewScreen(previewClear(ClearStep.REVIEW, isStartOver), isSignedIn, {}, {}, {})
+        ClearReviewScreen(
+            state = previewClear(ClearStep.REVIEW, isStartOver).copy(cloudChoice = choice),
+            isSignedIn = isSignedIn,
+            onContinue = {},
+            onKeep = {},
+            onBack = {},
+        )
     }
+}
+
+private class ChoicePreviews : PreviewParameterProvider<Pair<Boolean, CloudChoice>> {
+    override val values =
+        sequenceOf(
+            true to CloudChoice(),
+            false to CloudChoice(),
+            true to CloudChoice(isOn = true, isChecking = true),
+            true to previewCloudChoice,
+            false to previewCloudChoice,
+            false to CloudChoice(problem = CloudCheck.NotPossible(CloudNeed.RECORDS)),
+            true to CloudChoice(problem = CloudCheck.Damaged),
+            true to CloudChoice(problem = CloudCheck.Failed),
+        ) +
+            CloudNeed.entries
+                .filter { it != CloudNeed.RECORDS }
+                .map { true to CloudChoice(problem = CloudCheck.NotPossible(it)) }
 }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun ClearReviewSomePreview() = ReviewPreview(isStartOver = false)
-
-@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
-@Composable
-private fun ClearReviewStartOverPreview() = ReviewPreview(isStartOver = true)
+private fun ClearReviewPreview(
+    @PreviewParameter(ChoicePreviews::class) preview: Pair<Boolean, CloudChoice>,
+) = ReviewPreview(isStartOver = preview.first, choice = preview.second)
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable

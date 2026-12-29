@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.importexport
 
+import com.arduia.expense.data.CloudCheck
 import com.arduia.expense.data.CloudDeletion
 import com.arduia.expense.data.CloudNeed
 import com.arduia.expense.data.CloudPlace
@@ -29,6 +30,8 @@ class ClearDataSessionTest {
     private val copy = FakeRecordsCopy(data.log)
     private val cloud = FakeCloudBackup()
     private val files = FakeBackupFiles()
+    private val cloudFiles = FakeCloudFiles()
+    private val clearing = FakeClearing(data.log)
     private val mark = FakeMark()
     private val seen = mutableListOf<ClearDataState>()
     private lateinit var session: ClearDataSession
@@ -45,7 +48,7 @@ class ClearDataSessionTest {
     private fun session(scope: CoroutineScope): ClearDataSession {
         val export = ExportGroupedDataUseCase(FakeImportExportRepository())
         val startOver = StartOver(data, copy, listOf(PersonalDataStore { data.log += "stores" }), mark)
-        return ClearDataSession(scope, data, copy, startOver, BackupCheck(scope, data, export, cloud, files))
+        return ClearDataSession(scope, data, copy, startOver, clearing, BackupCheck(scope, data, export, cloud, files, cloudFiles))
     }
 
     private val now get() = session.state.value
@@ -286,7 +289,7 @@ class ClearDataSessionTest {
         test {
             val export = ExportGroupedDataUseCase(FakeImportExportRepository())
             val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler))
-            val drive = DriveCopySession(scope, cloud, BackupCheck(scope, data, export, cloud, files))
+            val drive = DriveCopySession(scope, cloud, BackupCheck(scope, data, export, cloud, files, cloudFiles))
             val steps = mutableListOf<DriveCopyStep>()
             scope.launch { drive.state.collect { if (it.isOpen) steps += it.step } }
             drive.open()
@@ -323,5 +326,241 @@ class ClearDataSessionTest {
             assertEquals(DriveCopyStep.READY, drive.state.value.step)
             assertEquals(2, cloud.deletions)
             scope.cancel()
+        }
+
+    private fun saveInTheCloud() {
+        session.next(hasPin = false)
+        session.backup.saveFile(BackupPlace.CLOUD)
+        session.backup.makeFile("secret")
+        session.next(hasPin = false)
+        assertEquals(ClearStep.CONFIRM, now.step)
+    }
+
+    private fun toLastStepWithCloud(vararg kinds: DataKind) {
+        choose(*kinds)
+        session.setClearCloud(true)
+        assertTrue(now.cloudChoice.isOn)
+        saveInTheCloud()
+        data.log.clear()
+        seen.clear()
+    }
+
+    private fun missing(need: CloudNeed) = CloudCheck.NotPossible(need)
+
+    // R22: Review, Off → Switch on
+    @Test
+    fun turningTheCloudOn_waitsForTheCheck() =
+        test {
+            choose()
+            assertEquals(CloudChoice(), now.cloudChoice)
+            clearing.hold = CompletableDeferred()
+            session.setClearCloud(true)
+            assertTrue(now.cloudChoice.isChecking)
+            session.next(hasPin = false)
+            assertEquals(ClearStep.REVIEW, now.step)
+            assertFalse(session.backup.state.value.isClearingCloud)
+            clearing.hold?.complete(Unit)
+            assertEquals(CloudChoice(isOn = true, otherPhones = listOf("Galaxy A54")), now.cloudChoice)
+            assertTrue(session.backup.state.value.isClearingCloud)
+        }
+
+    // Review, Checking → Switch off, back
+    @Test
+    fun aLateAnswer_doesNotTurnItOnAgain() =
+        test {
+            listOf({ session.setClearCloud(false) }, session::back).forEach { leave ->
+                choose()
+                val hold = CompletableDeferred<Unit>().also { clearing.hold = it }
+                session.setClearCloud(true)
+                leave()
+                seen.clear()
+                hold.complete(Unit)
+                assertEquals(CloudChoice(), now.cloudChoice)
+                assertTrue(seen.none { it.cloudChoice.isOn })
+                assertFalse(session.backup.state.value.isClearingCloud)
+                session.close()
+            }
+        }
+
+    // R22, R26
+    @Test
+    fun whatStandsInTheWay_turnsItOff_andIsShown() =
+        test {
+            choose(DataKind.EXPENSES)
+            val problems =
+                listOf(CloudCheck.Damaged, CloudCheck.Failed, missing(CloudNeed.RECORDS), missing(CloudNeed.APP_UPDATE))
+            problems.forEach {
+                clearing.check = it
+                session.setClearCloud(true)
+                assertEquals(CloudChoice(problem = it), now.cloudChoice)
+                assertFalse(session.backup.state.value.isClearingCloud)
+            }
+        }
+
+    // Without synced records there is still the profile.
+    @Test
+    fun startOver_withoutRecordsInTheCloud_canClearItToo() =
+        test {
+            clearing.check = missing(CloudNeed.RECORDS)
+            toLastStepWithCloud()
+            session.clear()
+            assertEquals(ClearStep.DONE, now.step)
+        }
+
+    // Review, On → Connection lost, and back again
+    @Test
+    fun aLostConnection_turnsItOff_untilItIsBack() =
+        test {
+            choose()
+            session.setClearCloud(true)
+            cloud.place.value = CloudPlace.SignedIn("maya@example.com", CloudNeed.CONNECTION)
+            assertEquals(CloudChoice(problem = missing(CloudNeed.CONNECTION)), now.cloudChoice)
+            session.back()
+            session.review(isStartOver = true)
+            assertEquals(CloudChoice(problem = missing(CloudNeed.CONNECTION)), now.cloudChoice)
+            cloud.place.value = CloudPlace.SignedIn("maya@example.com")
+            assertEquals(CloudChoice(), now.cloudChoice)
+            session.setClearCloud(true)
+            cloud.place.value = CloudPlace.SignedOut()
+            assertEquals(CloudChoice(), now.cloudChoice)
+        }
+
+    // C24
+    @Test
+    fun turnedOff_nothingOfItIsDone() =
+        test {
+            choose(DataKind.EXPENSES)
+            session.setClearCloud(true)
+            session.setClearCloud(false)
+            data.log.clear()
+            session.next(hasPin = false)
+            session.backup.saveInCloud()
+            session.next(hasPin = false)
+            session.clear()
+            assertEquals(listOf("sync off", "clear EXPENSES"), data.log)
+            assertEquals(null, now.cloudResult)
+        }
+
+    // R23, R28, C22
+    @Test
+    fun startOver_clearsTheCloudFirst() =
+        test {
+            toLastStepWithCloud()
+            clearing.hold = CompletableDeferred()
+            session.clear()
+            assertTrue(now.isClearingCloud)
+            assertTrue(session.snapshot().isEmpty())
+            clearing.hold?.complete(Unit)
+            assertEquals(ClearStep.DONE, now.step)
+            assertEquals(listOf("prepare", "clear the cloud", "signed out", "clear all", "stores"), data.log)
+            assertEquals(CloudResult.CLEARED, now.cloudResult)
+            assertTrue(now.places.isCloudFile && now.places.hasCloudFilePassword)
+            assertEquals("maya@example.com", now.places.email)
+            // The end, or "Clearing" without the cloud, never comes before the cloud has ended.
+            assertTrue(seen.none { it.isClearingCloud && it.cloudResult != null })
+            assertTrue(seen.none { it.step == ClearStep.DONE && it.cloudResult != CloudResult.CLEARED })
+        }
+
+    // R28, C28
+    @Test
+    fun theCloudFails_thisPhoneKeepsEverything_andTryingAgainEndsIt() =
+        test {
+            toLastStepWithCloud()
+            clearing.check = missing(CloudNeed.CONNECTION)
+            session.clear()
+            assertEquals(ClearStep.FAILED to CloudResult.FAILED, now.step to now.cloudResult)
+            clearing.check = CloudCheck.Ready()
+            clearing.deletion = CloudDeletion.NOT_FINISHED
+            session.clear()
+            assertEquals(ClearStep.FAILED to CloudResult.PARTLY, now.step to now.cloudResult)
+            // A part is gone, also when the next try does not even reach it.
+            clearing.deletion = CloudDeletion.OFFLINE
+            session.clear()
+            assertEquals(CloudResult.PARTLY, now.cloudResult)
+            clearing.check = missing(CloudNeed.CONNECTION)
+            session.clear()
+            assertEquals(CloudResult.PARTLY, now.cloudResult)
+            assertTrue(data.log.none { it == "signed out" || it == "clear all" })
+            assertTrue(now.places.isCloudFile)
+
+            clearing.check = CloudCheck.Ready()
+            clearing.deletion = CloudDeletion.DONE
+            session.clear()
+            assertEquals(ClearStep.DONE, now.step)
+            assertTrue(now.places.isCloudFile)
+        }
+
+    // The cloud is not cleared twice when only this phone failed.
+    @Test
+    fun thisPhoneFails_afterTheCloud_onlyThisPhoneIsTriedAgain() =
+        test {
+            toLastStepWithCloud()
+            data.error = Result.Error("x")
+            session.clear()
+            assertEquals(ClearStep.FAILED to CloudResult.CLEARED, now.step to now.cloudResult)
+            data.error = null
+            data.log.clear()
+            session.clear()
+            assertEquals(listOf("signed out", "clear all", "stores"), data.log)
+        }
+
+    // R24, C23
+    @Test
+    fun some_areClearedHere_thenSent_andSyncStaysOn() =
+        test {
+            toLastStepWithCloud(DataKind.EXPENSES)
+            session.clear()
+            assertEquals(listOf("prepare", "clear EXPENSES, in the cloud too", "send"), data.log)
+            assertEquals(ClearStep.DONE to CloudResult.CLEARED, now.step to now.cloudResult)
+            assertTrue(copy.on)
+            assertTrue(seen.none { it.step == ClearStep.DONE && it.cloudResult == null })
+        }
+
+    // R28, C29
+    @Test
+    fun some_withoutAConnection_theCloudFollows() =
+        test {
+            toLastStepWithCloud(DataKind.EXPENSES)
+            clearing.check = missing(CloudNeed.CONNECTION)
+            clearing.isSent = false
+            session.clear()
+            assertEquals(ClearStep.DONE to CloudResult.LATER, now.step to now.cloudResult)
+        }
+
+    // R26, C27: an entry of another phone that came with the last check is not in the backup yet.
+    @Test
+    fun whatArrivesWithTheLastCheck_leadsBackToSaving() =
+        test {
+            listOf(emptyArray(), arrayOf(DataKind.EXPENSES)).forEach { kinds ->
+                toLastStepWithCloud(*kinds)
+                clearing.whilePreparing = data::change
+                session.clear()
+                assertEquals(ClearStep.SAVE, now.step)
+                assertTrue(session.backup.state.value.isChanged)
+                assertFalse(now.isClearingCloud)
+                assertEquals(listOf("prepare"), data.log)
+                clearing.whilePreparing = {}
+                session.close()
+            }
+        }
+
+    @Test
+    fun afterARestart_theChoiceIsStillThere_butNotAnUnfinishedCheck() =
+        test {
+            toLastStepWithCloud(DataKind.LOANS)
+            val second = session(CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+            second.restore(session.snapshot())
+            assertEquals(CloudChoice(isOn = true, otherPhones = listOf("Galaxy A54")), second.state.value.cloudChoice)
+            assertTrue(second.backup.state.value.isSaved)
+            second.close()
+
+            session.close()
+            choose(DataKind.LOANS)
+            session.setClearCloud(true)
+            second.restore(session.snapshot())
+            assertEquals(ClearStep.REVIEW, second.state.value.step)
+            assertFalse(second.state.value.cloudChoice.isOn)
+            assertFalse(second.backup.state.value.isClearingCloud)
+            second.close()
         }
 }

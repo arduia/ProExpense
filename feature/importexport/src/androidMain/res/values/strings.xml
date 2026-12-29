@@ -16,8 +16,6 @@
     <string name="more_export_password_hint">Add a password to encrypt the zip. You\'ll need it to import this backup later.</string>
     <string name="more_import_title">Data Import</string>
     <string name="more_import_eyebrow">More</string>
-    <string name="more_import_heading">Import from a backup</string>
-    <string name="more_import_subtitle">Choose a CSV, JSON, or exported ZIP file from Pro Expense. Records are read from this device only — nothing is uploaded.</string>
     <string name="more_import_choose_file">Choose file…</string>
     <string name="more_import_preview_count">%1$d records found</string>
     <string name="more_import_action">Import %1$d records</string>
@@ -122,15 +120,11 @@
     <string name="clear_check_title">Check before clearing</string>
     <string name="clear_check_title_all">Check before starting over</string>
     <string name="clear_removed">Removed from this phone</string>
-    <string name="clear_stays">Stays</string>
     <string name="clear_stays_all">Stays on this phone</string>
     <string name="clear_drive">Google Drive</string>
     <string name="clear_others">Your other entries</string>
     <string name="clear_rest">Friends, categories, settings and PIN</string>
     <string name="clear_rest_line">Nothing changes</string>
-    <string name="clear_drive_stays">The copy is not touched</string>
-    <string name="clear_drive_stays_line">Sync for records is turned off on this phone. If you turn it on again, these entries come back.</string>
-    <string name="clear_drive_stays_line_all">Sign in again to get your entries back.</string>
     <string name="clear_all_entries">All entries</string>
     <string name="clear_all_people">Friends and categories</string>
     <string name="clear_all_settings">Profile and settings</string>
@@ -248,4 +242,97 @@
     <string name="drive_copy_not_finished">Not finished yet</string>
     <string name="drive_copy_not_finished_line">Part of the copy may still be in Google Drive. Records are no longer synced. Your entries are still on this phone.</string>
     <string name="drive_copy_later">Later</string>
+    <string name="clear_cloud">Clear Google Drive too</string>
+    <string name="clear_cloud_off_all">Off: the synced copy stays. Sign in again to get your entries back.</string>
+    <string name="clear_cloud_off">Off: the synced copy stays. Records stop syncing on this phone.</string>
+    <string name="clear_cloud_on_all">The synced entries and your profile in Drive are deleted for good.</string>
+    <string name="clear_cloud_on">The same entries are also removed from Drive.</string>
+    <string name="clear_cloud_checking_line">Everything in Drive is brought to this phone first.</string>
+    <string name="clear_cloud_checking">Checking Google Drive…</string>
+    <string name="clear_cloud_no_records">Records aren’t kept in Google Drive, so there is nothing to clear there.</string>
+    <string name="clear_cloud_update">Update the app to clear Google Drive.</string>
+    <string name="clear_cloud_damaged">A part of the copy in Google Drive can’t be read, so it can’t be saved first. Drive stays as it is.</string>
+    <string name="clear_cloud_refused">Google Drive didn’t answer. Drive stays as it is.</string>
+    <plurals name="clear_cloud_phone">
+        <item quantity="one">Your other phone</item>
+        <item quantity="other">Your other phones</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_keeps">
+        <item quantity="one">%1$s keeps its entries and stops syncing</item>
+        <item quantity="other">%1$s keep their entries and stop syncing</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_loses">
+        <item quantity="one">%1$s loses these entries too, the next time it syncs. What it sent to Drive itself goes then as well.</item>
+        <item quantity="other">%1$s no longer have these entries after their next sync. What they sent to Drive themselves goes then as well.</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_next">
+        <item quantity="one">%1$s, the next time it syncs</item>
+        <item quantity="other">%1$s, the next time they sync</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_follows">
+        <item quantity="one">%1$s follows the next time it syncs.</item>
+        <item quantity="other">%1$s follow the next time they sync.</item>
+    </plurals>
+    <string name="clear_cloud_removed">Removed</string>
+    <string name="clear_cloud_everything">Everything on this phone</string>
+    <string name="clear_cloud_drive">Your entries and profile in Google Drive</string>
+    <string name="clear_cloud_for_good">Deleted for good.</string>
+    <string name="clear_cloud_for_good_backup">Deleted for good. Your backup there stays.</string>
+    <string name="clear_cloud_where">Where</string>
+    <string name="clear_cloud_this_phone">This phone</string>
+    <string name="clear_cloud_backup_stays">Your backup there stays.</string>
+    <string name="clear_cloud_from">From the backup in Google Drive</string>
+    <string name="clear_cloud_from_line">Sign in, then More → Data import</string>
+    <string name="clear_cloud_from_line_password">Sign in, then More → Data import, with your password</string>
+    <string name="clear_cloud_working">Clearing Google Drive…</string>
+    <string name="clear_cloud_working_line">This phone comes after it</string>
+    <string name="clear_cloud_done_all">From this phone and from Google Drive. The app starts like the first time.</string>
+    <plurals name="clear_cloud_done_line">
+        <item quantity="one">%1$s was removed from this phone and from Google Drive.</item>
+        <item quantity="other">%1$s were removed from this phone and from Google Drive.</item>
+    </plurals>
+    <string name="clear_cloud_later">Cleared on this phone</string>
+    <plurals name="clear_cloud_later_line">
+        <item quantity="one">%1$s was removed. Google Drive follows the next time this phone syncs.</item>
+        <item quantity="other">%1$s were removed. Google Drive follows the next time this phone syncs.</item>
+    </plurals>
+    <string name="clear_cloud_failed_line">Google Drive couldn’t be cleared. All your entries are still here, in Google Drive and in your backup.</string>
+    <string name="clear_cloud_partly_line">Part of the copy may still be in Google Drive. Nothing was removed from this phone, and your backup is safe. Records are no longer synced.</string>
+    <string name="clear_cloud_phone_failed_line">Google Drive is cleared, but this phone isn’t yet. Your entries are still here, and your backup is safe.</string>
+    <string name="save_backup_title">Save a backup first</string>
+    <string name="save_backup_needed">Save a backup in Google Drive, in a file, or both. It holds everything on this phone.</string>
+    <string name="save_backup_drive">A backup in Google Drive</string>
+    <string name="save_backup_drive_line">%1$s · stays when Drive is cleared</string>
+    <string name="save_backup_drive_old">The earlier backup is missing the latest change</string>
+    <string name="save_backup_drive_action">Save to Google Drive</string>
+    <string name="save_backup_drive_failed">Couldn’t save the backup in Google Drive. Check that it has free space. Nothing was removed.</string>
+    <string name="save_backup_why">The synced entries will be cleared, so they don’t count as a backup here.</string>
+    <string name="protect_backup_title">Protect the backup</string>
+    <string name="protect_backup_line">Without a password, anyone who gets the backup can read it.</string>
+    <string name="protect_backup_note_line">Nobody can open the backup without it, not even us.</string>
+    <string name="import_cloud">Backups in Google Drive</string>
+    <string name="import_cloud_looking">Looking for backups…</string>
+    <string name="import_cloud_none">No backup yet</string>
+    <string name="import_cloud_none_line">Clear data can save one here.</string>
+    <string name="import_cloud_sign_in">Sign in to see your backups</string>
+    <string name="import_cloud_sign_in_line">They are kept in your own Google Drive</string>
+    <string name="import_cloud_not_shown">Your backups aren’t shown</string>
+    <string name="import_cloud_refused">Google Drive didn’t answer. Try again.</string>
+    <plurals name="import_cloud_records">
+        <item quantity="one">%1$s record</item>
+        <item quantity="other">%1$s records</item>
+    </plurals>
+    <string name="import_cloud_password">%1$s · with a password</string>
+    <string name="import_cloud_time">%1$s, %2$s</string>
+    <string name="import_cloud_not_opened">Couldn’t get this backup from Google Drive. Try again.</string>
+    <string name="import_cloud_not_deleted">Couldn’t delete this backup. Try again.</string>
+    <string name="import_cloud_opening">Getting the backup</string>
+    <string name="import_cloud_delete">Delete the backup of %1$s</string>
+    <string name="import_cloud_ask">Delete this backup?</string>
+    <string name="import_cloud_ask_line">The backup of %1$s is deleted from Google Drive for good. Your entries on this phone stay.</string>
+    <string name="import_cloud_ask_yes">Delete backup</string>
+    <string name="import_cloud_ask_no">Keep it</string>
+    <string name="import_file">From a file</string>
+    <string name="import_file_title">A backup file</string>
+    <string name="import_file_line">ZIP, CSV or JSON from Pro Expense. It is read on this phone only.</string>
 </resources>

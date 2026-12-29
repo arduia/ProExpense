@@ -82,18 +82,6 @@ class ClearDataScreenshotTest : StateScreenshots() {
     fun choose_empty_dark() = capture(dark = true) { Choose(ticked.copy(amounts = nothing)) }
 
     @Test
-    fun review_some() = capture { Review(isStartOver = false) }
-
-    @Test
-    fun review_some_dark() = capture(dark = true) { Review(isStartOver = false) }
-
-    @Test
-    fun review_startOver() = capture { Review(isStartOver = true) }
-
-    @Test
-    fun review_startOver_dark() = capture(dark = true) { Review(isStartOver = true) }
-
-    @Test
     fun confirm_some() = capture { Confirm(previewClear(ClearStep.CONFIRM)) }
 
     @Test

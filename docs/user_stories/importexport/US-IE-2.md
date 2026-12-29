@@ -88,6 +88,10 @@ system and land the records exactly where they'd appear had they been logged nat
 
 **Given** a ZIP of this app, also one without expenses, **When** I import it, **Then** every kind of entry comes back, and I choose whether settings and profile come back too ([REQ-MORE-5](../../product_requirements/app-shell/REQ-MORE-5.md) R17, R18).
 
+### Scenario 5 — A backup in Google Drive
+
+**Given** I am signed in and saved backups in Drive, **When** I open Data Import, **Then** I see them, newest first, open one like a file, and can delete one after a question. Signed out or without a connection, a file still works ([REQ-MORE-5](../../product_requirements/app-shell/REQ-MORE-5.md) R29, R30; C32, C33).
+
 ---
 
 ## Functional Requirements
@@ -108,7 +112,7 @@ system and land the records exactly where they'd appear had they been logged nat
 
 ## Business Rules
 
-* Import is local-file-only — no cloud or network source is ever consulted.
+* A file is read on this phone only. The one other source is the user's own Google Drive, and only when an account is signed in.
 
 ---
 

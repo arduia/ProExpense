@@ -3,6 +3,7 @@ package com.arduia.expense.feature.importexport.ui
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -17,10 +18,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.data.CloudBackup
+import com.arduia.expense.data.CloudBackupFiles
+import com.arduia.expense.feature.importexport.CloudImportController
 import com.arduia.expense.feature.importexport.ImportBackupUseCase
 import com.arduia.expense.feature.importexport.ImportController
 import com.arduia.expense.feature.importexport.PreviewBackupUseCase
 import com.arduia.expense.feature.importexport.R
+import com.arduia.expense.feature.importexport.ui.preview.previewCloudBackups
+import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportEmpty
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.theme.ProArtboard
@@ -30,24 +36,41 @@ import org.koin.compose.koinInject
 @Composable
 fun ImportDataFlow(
     onBack: () -> Unit,
+    onOpenSync: () -> Unit,
     modifier: Modifier = Modifier,
     previewBackup: PreviewBackupUseCase = koinInject(),
     importBackup: ImportBackupUseCase = koinInject(),
+    cloud: CloudBackup = koinInject(),
+    cloudFiles: CloudBackupFiles = koinInject(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val controller = remember { ImportController(scope, previewBackup, importBackup) }
     val state by controller.state.collectAsState()
+    val backups =
+        remember {
+            CloudImportController(scope, cloud, cloudFiles) { name, content ->
+                controller.choose(name) { content.inputStream() }
+            }
+        }
+    val cloudState by backups.state.collectAsState()
     val pickerLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
             if (uri == null) return@rememberLauncherForActivityResult
             val fileName = queryDisplayName(context, uri) ?: uri.lastPathSegment.orEmpty()
+            backups.stopOpening()
             controller.choose(fileName) { context.contentResolver.openInputStream(uri) }
         }
+
+    // A file that was opened, or imported, is left before the page.
+    val isInFile = state.fileName != null && state.summary == null
+    val back = { if (isInFile) controller.leaveFile() else onBack() }
+    BackHandler(enabled = isInFile, onBack = back)
 
     Box(modifier = modifier.fillMaxSize()) {
         MoreImportScreen(
             state = state,
+            cloud = cloudState,
             actions =
                 ImportActions(
                     onChooseFile = { pickerLauncher.launch(IMPORT_MIME_TYPES) },
@@ -55,16 +78,26 @@ fun ImportDataFlow(
                     onUnlock = controller::unlock,
                     onWithSettings = controller::setWithSettings,
                     onImport = controller::import,
-                    onBack = onBack,
+                    onBack = back,
+                    cloud =
+                        CloudImportActions(
+                            onSignIn = backups::signIn,
+                            onTryAgain = backups::tryAgain,
+                            onOpenSync = onOpenSync,
+                            onOpen = backups::open,
+                            onAskToDelete = backups::askToDelete,
+                            onDelete = backups::delete,
+                        ),
                 ),
         )
+        DeleteBackupDialog(cloudState.asked, onDelete = backups::delete, onKeep = { backups.askToDelete(null) })
         NewerBackupDialog(
             visible = state.isNewerVersion,
             onChooseFile = {
-                controller.closeNewerVersion()
+                controller.leaveFile()
                 pickerLauncher.launch(IMPORT_MIME_TYPES)
             },
-            onDismiss = controller::closeNewerVersion,
+            onDismiss = controller::leaveFile,
         )
     }
 }
@@ -110,6 +143,6 @@ private fun queryDisplayName(
 @Composable
 private fun ImportDataFlowPreview() {
     ProExpenseTheme {
-        ImportDataFlow(onBack = {})
+        MoreImportScreen(previewMoreImportEmpty, ImportActions(), cloud = previewCloudBackups)
     }
 }

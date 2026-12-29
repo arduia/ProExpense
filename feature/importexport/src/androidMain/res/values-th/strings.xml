@@ -16,8 +16,6 @@
     <string name="more_export_password_hint">เพิ่มรหัสผ่านเพื่อเข้ารหัส zip คุณจะต้องใช้รหัสนี้เพื่อนำเข้าข้อมูลสำรองนี้ในภายหลัง</string>
     <string name="more_import_title">นำเข้าข้อมูล</string>
     <string name="more_import_eyebrow">เพิ่มเติม</string>
-    <string name="more_import_heading">นำเข้าจากข้อมูลสำรอง</string>
-    <string name="more_import_subtitle">เลือกไฟล์ CSV, JSON หรือ ZIP ที่ส่งออกจาก Pro Expense ระบบจะอ่านข้อมูลจากอุปกรณ์นี้เท่านั้น — ไม่มีการอัปโหลด</string>
     <string name="more_import_choose_file">เลือกไฟล์…</string>
     <string name="more_import_preview_count">พบ %1$d รายการ</string>
     <string name="more_import_action">นำเข้า %1$d รายการ</string>
@@ -107,15 +105,11 @@
     <string name="clear_check_title">ตรวจสอบก่อนล้าง</string>
     <string name="clear_check_title_all">ตรวจสอบก่อนเริ่มต้นใหม่</string>
     <string name="clear_removed">นำออกจากโทรศัพท์เครื่องนี้</string>
-    <string name="clear_stays">ยังอยู่</string>
     <string name="clear_stays_all">ยังอยู่ในโทรศัพท์เครื่องนี้</string>
     <string name="clear_drive">Google Drive</string>
     <string name="clear_others">รายการอื่น ๆ ของคุณ</string>
     <string name="clear_rest">เพื่อน หมวดหมู่ การตั้งค่า และ PIN</string>
     <string name="clear_rest_line">ไม่มีอะไรเปลี่ยนแปลง</string>
-    <string name="clear_drive_stays">สำเนาจะไม่เปลี่ยนแปลง</string>
-    <string name="clear_drive_stays_line">การซิงค์รายการบันทึกจะปิดในโทรศัพท์เครื่องนี้ หากคุณเปิดอีกครั้ง รายการเหล่านี้จะกลับมา</string>
-    <string name="clear_drive_stays_line_all">ลงชื่อเข้าใช้อีกครั้งเพื่อนำรายการของคุณกลับมา</string>
     <string name="clear_all_entries">รายการทั้งหมด</string>
     <string name="clear_all_people">เพื่อนและหมวดหมู่</string>
     <string name="clear_all_settings">โปรไฟล์และการตั้งค่า</string>
@@ -233,4 +227,89 @@
     <string name="drive_copy_not_finished">ยังไม่เสร็จ</string>
     <string name="drive_copy_not_finished_line">สำเนาบางส่วนอาจยังอยู่ใน Google Drive รายการบันทึกไม่ซิงค์แล้ว รายการของคุณยังอยู่ในโทรศัพท์เครื่องนี้</string>
     <string name="drive_copy_later">ไว้ภายหลัง</string>
+    <string name="clear_cloud">ล้าง Google Drive ด้วย</string>
+    <string name="clear_cloud_off_all">ปิด: สำเนาที่ซิงค์ยังอยู่ ลงชื่อเข้าใช้อีกครั้งเพื่อนำรายการของคุณกลับมา</string>
+    <string name="clear_cloud_off">ปิด: สำเนาที่ซิงค์ยังอยู่ รายการบันทึกจะหยุดซิงค์ในโทรศัพท์เครื่องนี้</string>
+    <string name="clear_cloud_on_all">รายการที่ซิงค์และโปรไฟล์ของคุณใน Drive จะถูกลบถาวร</string>
+    <string name="clear_cloud_on">รายการเดียวกันจะถูกนำออกจาก Drive ด้วย</string>
+    <string name="clear_cloud_checking_line">ระบบจะนำทุกอย่างใน Drive มาไว้ในโทรศัพท์เครื่องนี้ก่อน</string>
+    <string name="clear_cloud_checking">กำลังตรวจสอบ Google Drive…</string>
+    <string name="clear_cloud_no_records">รายการบันทึกไม่ได้เก็บไว้ใน Google Drive จึงไม่มีอะไรให้ล้าง</string>
+    <string name="clear_cloud_update">อัปเดตแอปเพื่อล้าง Google Drive</string>
+    <string name="clear_cloud_damaged">อ่านสำเนาบางส่วนใน Google Drive ไม่ได้ จึงสำรองไว้ก่อนไม่ได้ Drive จะไม่เปลี่ยนแปลง</string>
+    <string name="clear_cloud_refused">Google Drive ไม่ตอบกลับ Drive จะไม่เปลี่ยนแปลง</string>
+    <plurals name="clear_cloud_phone">
+        <item quantity="other">โทรศัพท์เครื่องอื่นของคุณ</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_keeps">
+        <item quantity="other">%1$s ยังเก็บรายการไว้และจะหยุดซิงค์</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_loses">
+        <item quantity="other">%1$s จะไม่มีรายการเหล่านี้แล้วเช่นกันเมื่อซิงค์ครั้งถัดไป รายการที่เครื่องนั้นส่งไปยัง Drive จะถูกนำออกตอนนั้นด้วย</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_next">
+        <item quantity="other">%1$s เมื่อซิงค์ครั้งถัดไป</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_follows">
+        <item quantity="other">%1$s จะตามมาเมื่อซิงค์ครั้งถัดไป</item>
+    </plurals>
+    <string name="clear_cloud_removed">สิ่งที่จะนำออก</string>
+    <string name="clear_cloud_everything">ทุกอย่างในโทรศัพท์เครื่องนี้</string>
+    <string name="clear_cloud_drive">รายการและโปรไฟล์ของคุณใน Google Drive</string>
+    <string name="clear_cloud_for_good">ลบถาวร</string>
+    <string name="clear_cloud_for_good_backup">ลบถาวร ข้อมูลสำรองของคุณที่นั่นยังอยู่</string>
+    <string name="clear_cloud_where">ที่ไหน</string>
+    <string name="clear_cloud_this_phone">โทรศัพท์เครื่องนี้</string>
+    <string name="clear_cloud_backup_stays">ข้อมูลสำรองของคุณที่นั่นยังอยู่</string>
+    <string name="clear_cloud_from">จากข้อมูลสำรองใน Google Drive</string>
+    <string name="clear_cloud_from_line">ลงชื่อเข้าใช้ แล้วไปที่ เพิ่มเติม → นำเข้าข้อมูล</string>
+    <string name="clear_cloud_from_line_password">ลงชื่อเข้าใช้ แล้วไปที่ เพิ่มเติม → นำเข้าข้อมูล โดยใช้รหัสผ่านของคุณ</string>
+    <string name="clear_cloud_working">กำลังล้าง Google Drive…</string>
+    <string name="clear_cloud_working_line">จากนั้นจึงเป็นโทรศัพท์เครื่องนี้</string>
+    <string name="clear_cloud_done_all">จากโทรศัพท์เครื่องนี้และจาก Google Drive แอปจะเริ่มเหมือนครั้งแรก</string>
+    <plurals name="clear_cloud_done_line">
+        <item quantity="other">นำ %1$s ออกจากโทรศัพท์เครื่องนี้และ Google Drive แล้ว</item>
+    </plurals>
+    <string name="clear_cloud_later">ล้างในโทรศัพท์เครื่องนี้แล้ว</string>
+    <plurals name="clear_cloud_later_line">
+        <item quantity="other">นำ %1$s ออกแล้ว Google Drive จะตามมาเมื่อโทรศัพท์เครื่องนี้ซิงค์ครั้งถัดไป</item>
+    </plurals>
+    <string name="clear_cloud_failed_line">ล้าง Google Drive ไม่ได้ รายการทั้งหมดของคุณยังอยู่ที่นี่ ใน Google Drive และในข้อมูลสำรอง</string>
+    <string name="clear_cloud_partly_line">สำเนาบางส่วนอาจยังอยู่ใน Google Drive ไม่มีอะไรถูกนำออกจากโทรศัพท์เครื่องนี้ และข้อมูลสำรองของคุณปลอดภัย รายการบันทึกจะไม่ซิงค์อีก</string>
+    <string name="clear_cloud_phone_failed_line">ล้าง Google Drive แล้ว แต่ยังไม่ได้ล้างโทรศัพท์เครื่องนี้ รายการของคุณยังอยู่ที่นี่ และข้อมูลสำรองของคุณปลอดภัย</string>
+    <string name="save_backup_title">บันทึกข้อมูลสำรองก่อน</string>
+    <string name="save_backup_needed">บันทึกข้อมูลสำรองใน Google Drive ในไฟล์ หรือทั้งสองแห่ง ข้อมูลสำรองมีทุกอย่างในโทรศัพท์เครื่องนี้</string>
+    <string name="save_backup_drive">ข้อมูลสำรองใน Google Drive</string>
+    <string name="save_backup_drive_line">%1$s · ยังอยู่เมื่อล้าง Drive</string>
+    <string name="save_backup_drive_old">ข้อมูลสำรองก่อนหน้าไม่มีการเปลี่ยนแปลงล่าสุด</string>
+    <string name="save_backup_drive_action">บันทึกไปยัง Google Drive</string>
+    <string name="save_backup_drive_failed">บันทึกข้อมูลสำรองใน Google Drive ไม่สำเร็จ ตรวจสอบว่ามีพื้นที่ว่าง ไม่มีอะไรถูกนำออก</string>
+    <string name="save_backup_why">รายการที่ซิงค์จะถูกล้าง จึงไม่นับเป็นข้อมูลสำรองในที่นี้</string>
+    <string name="protect_backup_title">ปกป้องข้อมูลสำรอง</string>
+    <string name="protect_backup_line">หากไม่มีรหัสผ่าน ใครก็ตามที่ได้ข้อมูลสำรองจะอ่านได้</string>
+    <string name="protect_backup_note_line">ไม่มีใครเปิดข้อมูลสำรองได้หากไม่มีรหัสผ่าน แม้แต่เรา</string>
+    <string name="import_cloud">ข้อมูลสำรองใน Google Drive</string>
+    <string name="import_cloud_looking">กำลังค้นหาข้อมูลสำรอง…</string>
+    <string name="import_cloud_none">ยังไม่มีข้อมูลสำรอง</string>
+    <string name="import_cloud_none_line">ล้างข้อมูลสามารถบันทึกไว้ที่นี่ได้</string>
+    <string name="import_cloud_sign_in">ลงชื่อเข้าใช้เพื่อดูข้อมูลสำรองของคุณ</string>
+    <string name="import_cloud_sign_in_line">เก็บไว้ใน Google Drive ของคุณเอง</string>
+    <string name="import_cloud_not_shown">ไม่แสดงข้อมูลสำรองของคุณ</string>
+    <string name="import_cloud_refused">Google Drive ไม่ตอบกลับ ลองอีกครั้ง</string>
+    <plurals name="import_cloud_records">
+        <item quantity="other">%1$s รายการ</item>
+    </plurals>
+    <string name="import_cloud_password">%1$s · มีรหัสผ่าน</string>
+    <string name="import_cloud_time">%1$s, %2$s</string>
+    <string name="import_cloud_not_opened">นำข้อมูลสำรองนี้มาจาก Google Drive ไม่ได้ ลองอีกครั้ง</string>
+    <string name="import_cloud_not_deleted">ลบข้อมูลสำรองนี้ไม่ได้ ลองอีกครั้ง</string>
+    <string name="import_cloud_opening">กำลังนำข้อมูลสำรองมา</string>
+    <string name="import_cloud_delete">ลบข้อมูลสำรองวันที่ %1$s</string>
+    <string name="import_cloud_ask">ลบข้อมูลสำรองนี้ไหม?</string>
+    <string name="import_cloud_ask_line">ข้อมูลสำรองวันที่ %1$s จะถูกลบจาก Google Drive ถาวร รายการในโทรศัพท์เครื่องนี้ยังอยู่</string>
+    <string name="import_cloud_ask_yes">ลบข้อมูลสำรอง</string>
+    <string name="import_cloud_ask_no">เก็บไว้</string>
+    <string name="import_file">จากไฟล์</string>
+    <string name="import_file_title">ไฟล์สำรอง</string>
+    <string name="import_file_line">ZIP, CSV หรือ JSON จาก Pro Expense อ่านในโทรศัพท์เครื่องนี้เท่านั้น</string>
 </resources>

@@ -51,8 +51,10 @@ class DriveBackupFiles(
         onFailed: () -> T,
         block: suspend (DriveRemoteDataSource) -> T,
     ): T {
-        backup.connectionNeed()?.let { return onNeed(it) }
-        if (connection.access(mayAsk) == DriveAccessResult.NotGiven) return onNeed(CloudNeed.ACCESS)
+        val need =
+            backup.connectionNeed()
+                ?: CloudNeed.ACCESS.takeIf { connection.access(mayAsk) == DriveAccessResult.NotGiven }
+        if (need != null) return onNeed(need)
         return try {
             block(remote())
         } catch (e: SyncStopped) {

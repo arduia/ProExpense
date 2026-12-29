@@ -223,6 +223,11 @@ Thai and Burmese keep the same calm tone and need a native reader.
 | Equal names mean the same person | `friend.name_key` is unique today |
 | 180 days, 300 rows, 30 days, 5 tries, 60 characters, optional hint | Agent's proposals, approved by the requester |
 
+## Amended by REQ-MORE-5
+
+- **Backup files (R27):** the folder in Drive can also hold the user's backups (`proexpense-<date>.zip`). Syncing passes over them, and no new copy, deleted copy or changed Drive PIN removes them.
+- **Clearing (R23, R24, R28):** clearing chosen kinds can send the deletions to the copy and so to the other phones. Start over can delete the copy and the profile in Drive before this phone is cleared.
+
 ## As built
 
 - **Pairs to check (R17):** only entries typed by the user are compared. Entries made by a repeating bill or a loan, and those from before the update, are never one of a pair. A day is the phone's calendar day.

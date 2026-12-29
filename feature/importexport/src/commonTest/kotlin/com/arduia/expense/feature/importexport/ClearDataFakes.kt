@@ -2,12 +2,17 @@ package com.arduia.expense.feature.importexport
 
 import com.arduia.expense.data.ClearDataRepository
 import com.arduia.expense.data.CloudBackup
+import com.arduia.expense.data.CloudBackupFiles
+import com.arduia.expense.data.CloudBackups
+import com.arduia.expense.data.CloudCheck
+import com.arduia.expense.data.CloudClearing
 import com.arduia.expense.data.CloudDeletion
 import com.arduia.expense.data.CloudPlace
 import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.CloudSave
 import com.arduia.expense.data.DataAmounts
 import com.arduia.expense.data.DataKind
+import com.arduia.expense.data.NewCloudBackup
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.StartOverMark
 import kotlinx.coroutines.CompletableDeferred
@@ -37,10 +42,13 @@ internal class FakePhoneData(
 
     override fun observeVersion(): Flow<String> = version.map { "v$it" }
 
-    override suspend fun clear(kinds: Set<DataKind>): Result<Unit> {
+    override suspend fun clear(
+        kinds: Set<DataKind>,
+        inCloudToo: Boolean,
+    ): Result<Unit> {
         hold?.await()
         error?.let { return it }
-        log += "clear ${kinds.joinToString()}"
+        log += "clear ${kinds.joinToString()}" + if (inCloudToo) ", in the cloud too" else ""
         amounts.value = amounts.value?.let { now -> now.copy(kinds = now.kinds.mapValues { if (it.key in kinds) 0 else it.value }) }
         change()
         return Result.Success(Unit)
@@ -130,8 +138,72 @@ internal class FakeBackupFiles : BackupFiles {
         return isSameAtPlace
     }
 
+    override suspend fun read(file: BackupFile) = file.name.encodeToByteArray()
+
     override fun discard(file: BackupFile) {
         discarded += file
+    }
+}
+
+internal class FakeCloudFiles : CloudBackupFiles {
+    var answer: CloudSave = CloudSave.Saved
+    var hold: CompletableDeferred<Unit>? = null
+    val saved = mutableListOf<NewCloudBackup>()
+    var found: CloudBackups = CloudBackups.Found(emptyList())
+    var content: Result<ByteArray> = Result.Success(byteArrayOf(1))
+    var canDelete = true
+    val asked = mutableListOf<Boolean>()
+
+    override suspend fun list(mayAsk: Boolean): CloudBackups {
+        asked += mayAsk
+        hold?.await()
+        return found
+    }
+
+    override suspend fun save(backup: NewCloudBackup): CloudSave {
+        hold?.await()
+        if (answer == CloudSave.Saved) saved += backup
+        return answer
+    }
+
+    override suspend fun open(id: String): Result<ByteArray> {
+        hold?.await()
+        return content
+    }
+
+    override suspend fun delete(id: String): Boolean {
+        hold?.await()
+        return canDelete
+    }
+}
+
+internal class FakeClearing(
+    private val log: MutableList<String>,
+) : CloudClearing {
+    var check: CloudCheck = CloudCheck.Ready(listOf("Galaxy A54"))
+    var deletion = CloudDeletion.DONE
+    var isSent = true
+    var hold: CompletableDeferred<Unit>? = null
+    var whilePreparing: () -> Unit = {}
+
+    override suspend fun prepare(): CloudCheck {
+        val answer = check
+        log += "prepare"
+        hold?.await()
+        whilePreparing()
+        return answer
+    }
+
+    override suspend fun clearEverything(): CloudDeletion {
+        log += "clear the cloud"
+        hold?.await()
+        return deletion
+    }
+
+    override suspend fun sendDeletions(): Boolean {
+        log += "send"
+        hold?.await()
+        return isSent
     }
 }
 

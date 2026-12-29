@@ -16,8 +16,6 @@
     <string name="more_export_password_hint">zip ကို ကုဒ်ဝှက်ရန် စကားဝှက်ထည့်ပါ။ ဒီ backup ကို နောင်တွင် ပြန်သွင်းရန် ၎င်း လိုအပ်ပါမည်။</string>
     <string name="more_import_title">အချက်အလက် သွင်းယူရန်</string>
     <string name="more_import_eyebrow">နောက်ထပ်</string>
-    <string name="more_import_heading">backup မှ သွင်းယူရန်</string>
-    <string name="more_import_subtitle">Pro Expense မှ CSV၊ JSON သို့မဟုတ် ထုတ်ယူထားသော ZIP ဖိုင်ကို ရွေးချယ်ပါ။ မှတ်တမ်းများကို ဒီဖုန်းမှသာ ဖတ်မည် — ဘာမှ အပ်လုဒ်တင်မည် မဟုတ်ပါ။</string>
     <string name="more_import_choose_file">ဖိုင်ရွေးရန်…</string>
     <string name="more_import_preview_count">မှတ်တမ်း %1$d ခု တွေ့ရှိပါသည်</string>
     <string name="more_import_action">မှတ်တမ်း %1$d ခု သွင်းယူရန်</string>
@@ -107,15 +105,11 @@
     <string name="clear_check_title">မရှင်းလင်းမီ စစ်ဆေးပါ</string>
     <string name="clear_check_title_all">အစမှ ပြန်မစမီ စစ်ဆေးပါ</string>
     <string name="clear_removed">ဤဖုန်းမှ ဖယ်ရှားမည်</string>
-    <string name="clear_stays">ဆက်ရှိနေမည်</string>
     <string name="clear_stays_all">ဤဖုန်းတွင် ဆက်ရှိနေမည်</string>
     <string name="clear_drive">Google Drive</string>
     <string name="clear_others">သင့်အခြား မှတ်တမ်းများ</string>
     <string name="clear_rest">သူငယ်ချင်းများ၊ အမျိုးအစားများ၊ ဆက်တင်များနှင့် PIN</string>
     <string name="clear_rest_line">ဘာမျှ မပြောင်းလဲပါ</string>
-    <string name="clear_drive_stays">မိတ္တူကို မထိပါ</string>
-    <string name="clear_drive_stays_line">ဤဖုန်းတွင် မှတ်တမ်းများ ထပ်တူပြုခြင်းကို ပိတ်ပါမည်။ ပြန်ဖွင့်ပါက ဤမှတ်တမ်းများ ပြန်ရောက်လာပါမည်။</string>
-    <string name="clear_drive_stays_line_all">သင့်မှတ်တမ်းများ ပြန်ရရန် ပြန်ဝင်ပါ။</string>
     <string name="clear_all_entries">မှတ်တမ်းအားလုံး</string>
     <string name="clear_all_people">သူငယ်ချင်းများနှင့် အမျိုးအစားများ</string>
     <string name="clear_all_settings">ပရိုဖိုင်နှင့် ဆက်တင်များ</string>
@@ -233,4 +227,89 @@
     <string name="drive_copy_not_finished">မပြီးသေးပါ</string>
     <string name="drive_copy_not_finished_line">မိတ္တူ၏ တစ်စိတ်တစ်ပိုင်း Google Drive တွင် ကျန်နေနိုင်ပါသည်။ မှတ်တမ်းများကို ထပ်တူမပြုတော့ပါ။ သင့်မှတ်တမ်းများ ဤဖုန်းတွင် ရှိနေဆဲဖြစ်ပါသည်။</string>
     <string name="drive_copy_later">နောက်မှ</string>
+    <string name="clear_cloud">Google Drive ကိုပါ ရှင်းရန်</string>
+    <string name="clear_cloud_off_all">ပိတ်ထားသည် - ထပ်တူပြုထားသော မိတ္တူ ကျန်ရှိပါမည်။ သင့်မှတ်တမ်းများ ပြန်ရရန် ပြန်ဝင်ပါ။</string>
+    <string name="clear_cloud_off">ပိတ်ထားသည် - ထပ်တူပြုထားသော မိတ္တူ ကျန်ရှိပါမည်။ ဤဖုန်းတွင် မှတ်တမ်းများ ထပ်တူပြုခြင်း ရပ်ပါမည်။</string>
+    <string name="clear_cloud_on_all">Drive ရှိ ထပ်တူပြုထားသော မှတ်တမ်းများနှင့် သင့်ပရိုဖိုင်ကို အပြီးဖျက်ပါမည်။</string>
+    <string name="clear_cloud_on">ထိုမှတ်တမ်းများကို Drive မှလည်း ဖယ်ရှားပါမည်။</string>
+    <string name="clear_cloud_checking_line">Drive ရှိ အရာအားလုံးကို ဤဖုန်းသို့ အရင်ယူပါမည်။</string>
+    <string name="clear_cloud_checking">Google Drive ကို စစ်ဆေးနေသည်…</string>
+    <string name="clear_cloud_no_records">မှတ်တမ်းများကို Google Drive တွင် မသိမ်းထားသဖြင့် ရှင်းစရာ မရှိပါ။</string>
+    <string name="clear_cloud_update">Google Drive ကို ရှင်းရန် အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။</string>
+    <string name="clear_cloud_damaged">Google Drive ရှိ မိတ္တူ၏ အစိတ်အပိုင်းတစ်ခုကို ဖတ်၍မရသဖြင့် အရင်သိမ်း၍ မရပါ။ Drive ကို မထိပါ။</string>
+    <string name="clear_cloud_refused">Google Drive မှ မတုံ့ပြန်ပါ။ Drive ကို မထိပါ။</string>
+    <plurals name="clear_cloud_phone">
+        <item quantity="other">သင့်အခြားဖုန်း</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_keeps">
+        <item quantity="other">%1$s တွင် မှတ်တမ်းများ ကျန်ရှိပြီး ထပ်တူပြုခြင်း ရပ်ပါမည်။</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_loses">
+        <item quantity="other">%1$s တွင်လည်း နောက်တစ်ကြိမ် ထပ်တူပြုသည့်အခါ ဤမှတ်တမ်းများ မရှိတော့ပါ။ ၎င်းမှ Drive သို့ ပို့ထားသည်များလည်း ထိုအခါ ပါသွားပါမည်။</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_next">
+        <item quantity="other">%1$s၊ နောက်တစ်ကြိမ် ထပ်တူပြုသည့်အခါ</item>
+    </plurals>
+    <plurals name="clear_cloud_phone_follows">
+        <item quantity="other">%1$s တွင် နောက်တစ်ကြိမ် ထပ်တူပြုသည့်အခါ ဖယ်ရှားပါမည်။</item>
+    </plurals>
+    <string name="clear_cloud_removed">ဖယ်ရှားမည်</string>
+    <string name="clear_cloud_everything">ဤဖုန်းရှိ အားလုံး</string>
+    <string name="clear_cloud_drive">Google Drive ရှိ သင့်မှတ်တမ်းများနှင့် ပရိုဖိုင်</string>
+    <string name="clear_cloud_for_good">အပြီးဖျက်ပါမည်။</string>
+    <string name="clear_cloud_for_good_backup">အပြီးဖျက်ပါမည်။ ထိုနေရာရှိ သင့်ဘက်ခ်အပ် ကျန်ပါမည်။</string>
+    <string name="clear_cloud_where">မည်သည့်နေရာမှ</string>
+    <string name="clear_cloud_this_phone">ဤဖုန်း</string>
+    <string name="clear_cloud_backup_stays">ထိုနေရာရှိ သင့်ဘက်ခ်အပ် ကျန်ပါမည်။</string>
+    <string name="clear_cloud_from">Google Drive ရှိ ဘက်ခ်အပ်မှ</string>
+    <string name="clear_cloud_from_line">ဝင်ပြီးနောက် နောက်ထပ် → အချက်အလက် သွင်းယူရန်</string>
+    <string name="clear_cloud_from_line_password">ဝင်ပြီးနောက် နောက်ထပ် → အချက်အလက် သွင်းယူရန်၊ သင့်စကားဝှက်ဖြင့်</string>
+    <string name="clear_cloud_working">Google Drive ကို ရှင်းနေသည်…</string>
+    <string name="clear_cloud_working_line">ထို့နောက် ဤဖုန်းကို ရှင်းပါမည်</string>
+    <string name="clear_cloud_done_all">ဤဖုန်းနှင့် Google Drive မှ ဖြစ်ပါသည်။ အက်ပ်သည် ပထမဆုံးအကြိမ်ကဲ့သို့ စတင်ပါမည်။</string>
+    <plurals name="clear_cloud_done_line">
+        <item quantity="other">%1$s ကို ဤဖုန်းနှင့် Google Drive မှ ဖယ်ရှားပြီးပါပြီ။</item>
+    </plurals>
+    <string name="clear_cloud_later">ဤဖုန်းတွင် ရှင်းလင်းပြီးပါပြီ</string>
+    <plurals name="clear_cloud_later_line">
+        <item quantity="other">%1$s ကို ဖယ်ရှားပြီးပါပြီ။ ဤဖုန်း နောက်တစ်ကြိမ် ထပ်တူပြုသည့်အခါ Google Drive တွင်လည်း ရှင်းပါမည်။</item>
+    </plurals>
+    <string name="clear_cloud_failed_line">Google Drive ကို ရှင်း၍ မရပါ။ သင့်မှတ်တမ်းအားလုံး ဤနေရာ၊ Google Drive နှင့် ဘက်ခ်အပ်တွင် ရှိနေဆဲဖြစ်ပါသည်။</string>
+    <string name="clear_cloud_partly_line">မိတ္တူ၏ အစိတ်အပိုင်းအချို့ Google Drive တွင် ကျန်နေနိုင်ပါသည်။ ဤဖုန်းမှ ဘာမျှ မဖယ်ရှားရသေးဘဲ သင့်ဘက်ခ်အပ် လုံခြုံပါသည်။ မှတ်တမ်းများကို ထပ်တူမပြုတော့ပါ။</string>
+    <string name="clear_cloud_phone_failed_line">Google Drive ကို ရှင်းပြီးပါပြီ၊ ဤဖုန်းကို မရှင်းရသေးပါ။ သင့်မှတ်တမ်းများ ဤနေရာတွင် ရှိနေဆဲဖြစ်ပြီး ဘက်ခ်အပ် လုံခြုံပါသည်။</string>
+    <string name="save_backup_title">ဘက်ခ်အပ် အရင်သိမ်းပါ</string>
+    <string name="save_backup_needed">ဘက်ခ်အပ်ကို Google Drive၊ ဖိုင် သို့မဟုတ် နှစ်ခုလုံးတွင် သိမ်းပါ။ ဤဖုန်းရှိ အရာအားလုံး ပါဝင်ပါသည်။</string>
+    <string name="save_backup_drive">Google Drive ရှိ ဘက်ခ်အပ်</string>
+    <string name="save_backup_drive_line">%1$s · Drive ရှင်းသော်လည်း ကျန်ပါမည်</string>
+    <string name="save_backup_drive_old">ယခင်ဘက်ခ်အပ်တွင် နောက်ဆုံးပြောင်းလဲမှု မပါပါ</string>
+    <string name="save_backup_drive_action">Google Drive သို့ သိမ်းရန်</string>
+    <string name="save_backup_drive_failed">ဘက်ခ်အပ်ကို Google Drive တွင် မသိမ်းနိုင်ပါ။ နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။ ဘာမျှ မဖယ်ရှားရသေးပါ။</string>
+    <string name="save_backup_why">ထပ်တူပြုထားသော မှတ်တမ်းများကို ရှင်းမည်ဖြစ်၍ ဤနေရာတွင် ဘက်ခ်အပ်အဖြစ် မရေတွက်ပါ။</string>
+    <string name="protect_backup_title">ဘက်ခ်အပ်ကို ကာကွယ်ပါ</string>
+    <string name="protect_backup_line">စကားဝှက် မရှိလျှင် ဘက်ခ်အပ်ကို ရသူတိုင်း ဖတ်နိုင်ပါသည်။</string>
+    <string name="protect_backup_note_line">၎င်းမရှိလျှင် မည်သူမျှ ဘက်ခ်အပ်ကို မဖွင့်နိုင်ပါ၊ ကျွန်ုပ်တို့ပင် မဖွင့်နိုင်ပါ။</string>
+    <string name="import_cloud">Google Drive ရှိ ဘက်ခ်အပ်များ</string>
+    <string name="import_cloud_looking">ဘက်ခ်အပ်များ ရှာနေသည်…</string>
+    <string name="import_cloud_none">ဘက်ခ်အပ် မရှိသေးပါ</string>
+    <string name="import_cloud_none_line">အချက်အလက် ရှင်းလင်းရန် မှ ဤနေရာတွင် သိမ်းနိုင်ပါသည်။</string>
+    <string name="import_cloud_sign_in">သင့်ဘက်ခ်အပ်များ ကြည့်ရန် ဝင်ပါ</string>
+    <string name="import_cloud_sign_in_line">သင့်ကိုယ်ပိုင် Google Drive တွင် သိမ်းထားပါသည်</string>
+    <string name="import_cloud_not_shown">သင့်ဘက်ခ်အပ်များကို မပြနိုင်ပါ</string>
+    <string name="import_cloud_refused">Google Drive မှ မတုံ့ပြန်ပါ။ ထပ်စမ်းပါ။</string>
+    <plurals name="import_cloud_records">
+        <item quantity="other">မှတ်တမ်း %1$s ခု</item>
+    </plurals>
+    <string name="import_cloud_password">%1$s · စကားဝှက်ပါ</string>
+    <string name="import_cloud_time">%1$s၊ %2$s</string>
+    <string name="import_cloud_not_opened">ဤဘက်ခ်အပ်ကို Google Drive မှ မရယူနိုင်ပါ။ ထပ်စမ်းပါ။</string>
+    <string name="import_cloud_not_deleted">ဤဘက်ခ်အပ်ကို မဖျက်နိုင်ပါ။ ထပ်စမ်းပါ။</string>
+    <string name="import_cloud_opening">ဘက်ခ်အပ်ကို ရယူနေသည်</string>
+    <string name="import_cloud_delete">%1$s ၏ ဘက်ခ်အပ်ကို ဖျက်ရန်</string>
+    <string name="import_cloud_ask">ဤဘက်ခ်အပ်ကို ဖျက်မလား။</string>
+    <string name="import_cloud_ask_line">%1$s ၏ ဘက်ခ်အပ်ကို Google Drive မှ အပြီးဖျက်ပါမည်။ ဤဖုန်းရှိ မှတ်တမ်းများ ကျန်ပါမည်။</string>
+    <string name="import_cloud_ask_yes">ဘက်ခ်အပ် ဖျက်ရန်</string>
+    <string name="import_cloud_ask_no">သိမ်းထားရန်</string>
+    <string name="import_file">ဖိုင်မှ</string>
+    <string name="import_file_title">ဘက်ခ်အပ် ဖိုင်</string>
+    <string name="import_file_line">Pro Expense မှ ZIP၊ CSV သို့မဟုတ် JSON။ ဤဖုန်းတွင်သာ ဖတ်ပါသည်။</string>
 </resources>

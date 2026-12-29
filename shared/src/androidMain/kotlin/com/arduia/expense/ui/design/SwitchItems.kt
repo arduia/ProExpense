@@ -34,6 +34,9 @@ fun ProSwitchItem(
     enabled: Boolean = true,
     glyph: ProIconGlyph? = null,
     state: @Composable () -> Unit = {},
+    leading: (@Composable () -> Unit)? = glyph?.let { { ProGlyphTile(it) } },
+    /** False where turning it on is not possible, so it looks like that. */
+    isAvailable: Boolean = true,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val colors = ProExpenseTheme.colors
@@ -41,19 +44,19 @@ fun ProSwitchItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .proSwitchRow(checked = checked, onCheckedChange = onChange, enabled = enabled)
+                .proSwitchRow(checked = checked, onCheckedChange = onChange, enabled = enabled && isAvailable)
                 .padding(dimens.space14),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
-        glyph?.let { ProGlyphTile(it) }
+        leading?.invoke()
         Column(Modifier.weight(1f)) {
             Text(title, style = ProExpenseTheme.typography.bodySemiBold, color = colors.onSurface)
             Text(subtitle, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
             state()
         }
         // Drawn as chosen while Google opens; greyed out, a switch that is on looks off.
-        ProSwitch(checked = checked)
+        ProSwitch(checked = checked, enabled = isAvailable)
     }
 }
 

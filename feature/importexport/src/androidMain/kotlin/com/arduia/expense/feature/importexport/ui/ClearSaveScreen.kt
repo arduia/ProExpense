@@ -1,5 +1,7 @@
 package com.arduia.expense.feature.importexport.ui
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -20,6 +22,7 @@ import com.arduia.expense.feature.importexport.ui.components.SaveActions
 import com.arduia.expense.feature.importexport.ui.preview.previewBackup
 import com.arduia.expense.feature.importexport.ui.preview.previewDrive
 import com.arduia.expense.feature.importexport.ui.preview.previewFile
+import com.arduia.expense.feature.importexport.ui.preview.previewZip
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProNoteBox
 import com.arduia.expense.ui.theme.ProArtboard
@@ -38,7 +41,7 @@ fun ClearSaveScreen(
         modifier = modifier,
         header = {
             ProFlatHeader(
-                title = stringResource(R.string.save_title),
+                title = stringResource(if (state.isClearingCloud) R.string.save_backup_title else R.string.save_title),
                 eyebrow = stringResource(R.string.clear_title),
                 onBack = onBack,
             )
@@ -54,6 +57,14 @@ fun ClearSaveScreen(
         SaveNote(state)
         if (state.cloud != CloudPlace.Unavailable) DrivePlaceCard(state, actions)
         FilePlaceCard(state, onSave = actions.onSaveFile)
+        if (state.isClearingCloud) {
+            Text(
+                text = stringResource(R.string.save_backup_why),
+                style = ProExpenseTheme.typography.caption,
+                color = ProExpenseTheme.colors.onSurfaceMuted,
+                modifier = Modifier.padding(horizontal = ProExpenseTheme.dimensions.space4),
+            )
+        }
     }
 }
 
@@ -67,6 +78,7 @@ private fun SaveNote(state: BackupState) {
             state.isInFile && state.cloud == CloudPlace.Unavailable -> R.string.save_done to keepFile
             state.isSaved -> R.string.save_done to R.string.save_done_line
             state.isChanged -> R.string.save_changed to R.string.save_changed_line
+            state.isClearingCloud -> null to R.string.save_backup_needed
             else -> null to R.string.save_needed
         }
     ProNoteBox(text = stringResource(text), title = title?.let { stringResource(it) }, isCalm = !state.isChanged)
@@ -93,6 +105,13 @@ private class SavePreviewStates : PreviewParameterProvider<BackupState> {
             previewBackup.copy(cloudProblem = CloudSave.Failed),
             previewBackup.copy(cloudProblem = CloudSave.Damaged),
             previewBackup.copy(hasFileFailed = true),
+            previewZip,
+            previewZip.copy(saving = BackupPlace.CLOUD),
+            previewZip.copy(cloudFile = previewFile),
+            previewZip.copy(cloudFile = previewFile, file = previewFile),
+            previewZip.copy(cloudFile = previewFile.copy(version = "old")),
+            previewZip.copy(cloudProblem = CloudSave.Failed),
+            previewZip.copy(cloud = previewDrive.copy(need = CloudNeed.CONNECTION)),
         )
 }
 

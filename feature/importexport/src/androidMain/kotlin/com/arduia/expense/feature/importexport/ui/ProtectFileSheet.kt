@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.importexport.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,6 +59,7 @@ fun ProtectFileSheet(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     initial: FilePassword = FilePassword(),
+    texts: ProtectTexts = ProtectTexts.File,
 ) {
     ProBottomSheetHost(
         visible = visible,
@@ -74,8 +76,31 @@ fun ProtectFileSheet(
             onChange = { password = it },
             onChoosePlace = { onChoosePlace(if (password.isOn) password.first else "") },
             onClose = onClose,
+            texts = texts,
         )
     }
+}
+
+/** One sheet for a file, and for a backup that may go to Google Drive as well (REQ-MORE-5 R25). */
+enum class ProtectTexts(
+    @StringRes val title: Int,
+    @StringRes val line: Int,
+    @StringRes val note: Int,
+    @StringRes val action: Int,
+) {
+    File(R.string.protect_title, R.string.protect_line, R.string.protect_note_line, R.string.protect_choose_place),
+    BackupInFile(
+        R.string.protect_backup_title,
+        R.string.protect_backup_line,
+        R.string.protect_backup_note_line,
+        R.string.protect_choose_place,
+    ),
+    BackupInDrive(
+        R.string.protect_backup_title,
+        R.string.protect_backup_line,
+        R.string.protect_backup_note_line,
+        R.string.save_backup_drive_action,
+    ),
 }
 
 @Composable
@@ -84,6 +109,7 @@ private fun SheetContent(
     onChange: (FilePassword) -> Unit,
     onChoosePlace: () -> Unit,
     onClose: () -> Unit,
+    texts: ProtectTexts,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -94,12 +120,12 @@ private fun SheetContent(
         verticalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
         Text(
-            text = stringResource(R.string.protect_title),
+            text = stringResource(texts.title),
             style = typography.sheetTitle,
             color = colors.onSurface,
             modifier = Modifier.semantics { heading() },
         )
-        Text(stringResource(R.string.protect_line), style = typography.body, color = colors.onSurfaceMuted)
+        Text(stringResource(texts.line), style = typography.body, color = colors.onSurfaceMuted)
         ProCard(padding = 0.dp) {
             ProSwitchItem(
                 title = stringResource(R.string.protect_switch),
@@ -108,9 +134,9 @@ private fun SheetContent(
                 onChange = { onChange(FilePassword(isOn = it)) },
             )
         }
-        if (password.isOn) PasswordFields(password, onChange)
+        if (password.isOn) PasswordFields(password, onChange, texts.note)
         PageButton(
-            text = stringResource(R.string.protect_choose_place),
+            text = stringResource(texts.action),
             onClick = onChoosePlace,
             enabled = password.isReady,
         )
@@ -126,6 +152,7 @@ private fun SheetContent(
 private fun PasswordFields(
     password: FilePassword,
     onChange: (FilePassword) -> Unit,
+    @StringRes note: Int,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val focusManager = LocalFocusManager.current
@@ -160,15 +187,26 @@ private fun PasswordFields(
     }
     Box {
         ProNoteBox(
-            text = stringResource(R.string.protect_note_line),
+            text = stringResource(note),
             title = stringResource(R.string.protect_note),
         )
     }
 }
 
 @Composable
-private fun ProtectPreview(password: FilePassword) {
-    ProExpenseTheme { ProtectFileSheet(visible = true, onChoosePlace = {}, onClose = {}, initial = password) }
+private fun ProtectPreview(
+    password: FilePassword,
+    texts: ProtectTexts = ProtectTexts.File,
+) {
+    ProExpenseTheme {
+        ProtectFileSheet(visible = true, onChoosePlace = {}, onClose = {}, initial = password, texts = texts)
+    }
+}
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun ProtectBackupPreview() {
+    ProtectPreview(FilePassword(first = "12345678", second = "12345678"), ProtectTexts.BackupInDrive)
 }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)

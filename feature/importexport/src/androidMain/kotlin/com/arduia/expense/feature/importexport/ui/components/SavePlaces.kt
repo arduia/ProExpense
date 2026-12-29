@@ -54,7 +54,7 @@ class SaveActions(
 
 /** Where a backup can be: what it is, how it stands, and below it at most one thing to do. */
 @Composable
-private fun PlaceCard(
+internal fun PlaceCard(
     title: String,
     line: String?,
     isSaved: Boolean,
@@ -103,15 +103,15 @@ internal fun DrivePlaceCard(
         when {
             state.isInCloud || state.cloud == CloudPlace.Loading -> null
             state.saving == BackupPlace.CLOUD -> {
-                { SavingLine() }
+                { WorkLine(stringResource(R.string.save_working)) }
             }
             else -> {
                 { DriveStep(state, actions) }
             }
         }
     PlaceCard(
-        title = stringResource(R.string.clear_drive),
-        line = driveLine(state),
+        title = stringResource(if (state.isClearingCloud) R.string.save_backup_drive else R.string.clear_drive),
+        line = if (state.isClearingCloud) driveFileLine(state) else driveLine(state),
         isSaved = state.isInCloud,
         leading = { ProMarkTile(ProMark.GoogleDrive) },
         modifier = modifier.testTag("save-drive-card"),
@@ -136,6 +136,19 @@ private fun driveLine(state: BackupState): String? {
                 account.email,
             )
         else -> account.email
+    }
+}
+
+/** With Drive cleared too, a backup there is a file of its own (REQ-MORE-5 R25). */
+@Composable
+private fun driveFileLine(state: BackupState): String? {
+    val account = state.cloud as? CloudPlace.SignedIn
+    val file = state.cloudFile
+    return when {
+        file != null && state.isInCloud -> stringResource(R.string.save_checked, file.name)
+        file != null -> stringResource(R.string.save_backup_drive_old)
+        account != null -> stringResource(R.string.save_backup_drive_line, account.email)
+        else -> driveLine(state)
     }
 }
 
@@ -164,12 +177,19 @@ private fun DriveStep(
             val hasProblem = state.cloudProblem != null
             if (hasProblem) {
                 val isDamaged = state.cloudProblem == CloudSave.Damaged
-                Reason(stringResource(if (isDamaged) R.string.save_drive_damaged else R.string.save_drive_failed))
+                val reason =
+                    when {
+                        isDamaged -> R.string.save_drive_damaged
+                        state.isClearingCloud -> R.string.save_backup_drive_failed
+                        else -> R.string.save_drive_failed
+                    }
+                Reason(stringResource(reason))
             }
+            val action = if (state.isClearingCloud) R.string.save_backup_drive_action else R.string.save_drive
             PlaceButton(
-                text = stringResource(if (hasProblem) R.string.save_try_again else R.string.save_drive),
+                text = stringResource(if (hasProblem) R.string.save_try_again else action),
                 onClick = actions.onSaveInCloud,
-                isMain = !state.isInFile,
+                isMain = !state.isInFile && !(state.isClearingCloud && hasProblem),
                 enabled = state.saving == null,
             )
         }
@@ -219,7 +239,8 @@ private fun NeedButton(
 /** Blue is the way that works now. */
 internal fun BackupState.isFileTheWay(): Boolean {
     val account = cloud as? CloudPlace.SignedIn
-    return !isInCloud && (account == null || (need != null && need != CloudNeed.ACCESS))
+    val hasNoWay = need != null && need != CloudNeed.ACCESS
+    return !isInCloud && (account == null || hasNoWay || (isClearingCloud && cloudProblem != null))
 }
 
 @Composable
@@ -234,12 +255,12 @@ internal fun FilePlaceCard(
     val hasPassword = file?.hasPassword == true
     val below: (@Composable () -> Unit)? =
         when {
-            state.isInFile && !hasPassword -> null
+            state.isInFile && (!hasPassword || state.isClearingCloud) -> null
             state.isInFile -> {
                 { ProtectedLine() }
             }
             state.saving == BackupPlace.FILE -> {
-                { SavingLine() }
+                { WorkLine(stringResource(R.string.save_working)) }
             }
             else -> {
                 {
@@ -289,7 +310,7 @@ private fun ProtectedLine() {
 }
 
 @Composable
-private fun PlaceButton(
+internal fun PlaceButton(
     text: String,
     onClick: () -> Unit,
     isMain: Boolean,
@@ -305,7 +326,7 @@ private fun PlaceButton(
 }
 
 @Composable
-private fun Reason(text: String) {
+internal fun Reason(text: String) {
     Text(
         text = text,
         style = ProExpenseTheme.typography.captionSemiBold,
@@ -314,14 +335,18 @@ private fun Reason(text: String) {
     )
 }
 
+/** Something is going on; its text says what. */
 @Composable
-private fun SavingLine() {
+internal fun WorkLine(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space10),
-        modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         CircularProgressIndicator(
             modifier = Modifier.size(dimens.space16),
@@ -330,7 +355,7 @@ private fun SavingLine() {
             strokeWidth = dimens.space2,
         )
         Text(
-            text = stringResource(R.string.save_working),
+            text = text,
             style = ProExpenseTheme.typography.captionSemiBold,
             color = colors.primaryText,
         )

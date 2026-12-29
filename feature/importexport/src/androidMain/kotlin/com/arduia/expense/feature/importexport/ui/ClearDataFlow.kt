@@ -12,6 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import com.arduia.expense.data.CloudPlace
 import com.arduia.expense.feature.importexport.BackupCheck
+import com.arduia.expense.feature.importexport.BackupPlace
 import com.arduia.expense.feature.importexport.BackupState
 import com.arduia.expense.feature.importexport.ClearDataSession
 import com.arduia.expense.feature.importexport.ClearDataState
@@ -72,9 +73,18 @@ internal fun ClearDataFlow(
             visible = current.isOpen && currentBackup.isAskingPassword,
             onChoosePlace = session.backup::makeFile,
             onClose = { session.backup.askPassword(false) },
+            texts = backup.protectTexts,
         )
     }
 }
+
+private val BackupState.protectTexts: ProtectTexts
+    get() =
+        when {
+            !isClearingCloud -> ProtectTexts.File
+            askingFor == BackupPlace.CLOUD -> ProtectTexts.BackupInDrive
+            else -> ProtectTexts.BackupInFile
+        }
 
 /** Clearing stays on the page it was started from; only its content changes. */
 private enum class ClearPage { CHOOSE, REVIEW, SAVE, PIN, CONFIRM, FINISHING, RESULT }
@@ -115,11 +125,18 @@ private fun ClearDataPage(
                 onContinue = { session.next(host.hasPin) },
                 onKeep = session::close,
                 onBack = session::back,
+                cloudActions =
+                    CloudChoiceActions(
+                        onChange = session::setClearCloud,
+                        onOpenSync = host.onOpenSync,
+                        onEnterCopyPin = host.onEnterCopyPin,
+                        onUpdateApp = host.onUpdateApp,
+                    ),
             )
         ClearPage.SAVE ->
             ClearSaveScreen(
                 state = backup,
-                actions = saveActions(session.backup, host),
+                actions = saveActions(session.backup, backup.isClearingCloud, host),
                 onContinue = { session.next(host.hasPin) },
                 onBack = session::back,
             )
@@ -146,14 +163,15 @@ private val ClearDataState.isEverythingGone: Boolean get() = isStartOver && step
 
 private fun saveActions(
     backup: BackupCheck,
+    isClearingCloud: Boolean,
     host: DataFlowHost,
 ) = SaveActions(
     onSignIn = backup::signIn,
-    onSaveInCloud = backup::saveInCloud,
+    onSaveInCloud = { if (isClearingCloud) backup.saveFile(BackupPlace.CLOUD) else backup.saveInCloud() },
     onOpenSync = host.onOpenSync,
     onEnterCopyPin = host.onEnterCopyPin,
     onUpdateApp = host.onUpdateApp,
-    onSaveFile = { backup.askPassword(true) },
+    onSaveFile = { backup.saveFile(BackupPlace.FILE) },
 )
 
 @Composable

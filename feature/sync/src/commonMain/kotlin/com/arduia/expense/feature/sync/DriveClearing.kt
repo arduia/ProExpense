@@ -27,7 +27,7 @@ class DriveClearing(
         backup.connectionNeed()?.let { return CloudCheck.NotPossible(it) }
         return try {
             when {
-                // An earlier try began to delete the copy: it is all here, and joining what is left would bring it back.
+                // An earlier try began to delete the copy: all of it is here, and joining the rest would bring it back.
                 records.status.status.value.isDeletionOpen -> CloudCheck.Ready()
                 connection.recordsOn() || hasCopy() -> bringEverything()
                 else -> CloudCheck.NotPossible(CloudNeed.RECORDS)

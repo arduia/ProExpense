@@ -1,17 +1,10 @@
 package com.arduia.expense.feature.importexport.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -22,6 +15,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.data.BackupContents
+import com.arduia.expense.data.CloudPlace
+import com.arduia.expense.feature.importexport.CloudImportState
 import com.arduia.expense.feature.importexport.ImportUiState
 import com.arduia.expense.feature.importexport.R
 import com.arduia.expense.feature.importexport.ui.components.AmountFigure
@@ -29,6 +24,8 @@ import com.arduia.expense.feature.importexport.ui.components.DataPage
 import com.arduia.expense.feature.importexport.ui.components.InfoRow
 import com.arduia.expense.feature.importexport.ui.components.PageButton
 import com.arduia.expense.feature.importexport.ui.components.PageLabel
+import com.arduia.expense.feature.importexport.ui.components.PlaceButton
+import com.arduia.expense.feature.importexport.ui.components.PlaceCard
 import com.arduia.expense.feature.importexport.ui.components.RowsCard
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportDone
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportEmpty
@@ -43,7 +40,6 @@ import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProGlyphTile
-import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProLoadingMessage
 import com.arduia.expense.ui.design.ProSwitchItem
@@ -57,6 +53,7 @@ class ImportActions(
     val onUnlock: () -> Unit = {},
     val onWithSettings: (Boolean) -> Unit = {},
     val onImport: () -> Unit = {},
+    val cloud: CloudImportActions = CloudImportActions(),
 )
 
 /** Stateless "More → Data Import": the chosen file, what is in it, and one button to bring it back. */
@@ -65,6 +62,7 @@ fun MoreImportScreen(
     state: ImportUiState,
     actions: ImportActions,
     modifier: Modifier = Modifier,
+    cloud: CloudImportState = CloudImportState(place = CloudPlace.Unavailable),
 ) {
     DataPage(
         modifier = modifier,
@@ -73,7 +71,9 @@ fun MoreImportScreen(
                 title = stringResource(R.string.more_import_title),
                 eyebrow = stringResource(R.string.more_import_eyebrow),
                 onBack = actions.onBack,
-                backContentDescription = stringResource(R.string.more_back),
+                // From an opened file it leads to where one is chosen.
+                backContentDescription =
+                    stringResource(R.string.more_back).takeIf { state.fileName == null || state.summary != null },
                 backEnabled = !state.isImporting,
             )
         },
@@ -89,7 +89,12 @@ fun MoreImportScreen(
                 }
             },
     ) {
-        if (state.fileName == null) Intro() else FileCard(state.fileName, statusOf(state))
+        if (state.fileName == null) {
+            CloudBackupsPart(cloud, actions.cloud)
+            FromFile(actions.onChooseFile, enabled = cloud.busy == null)
+            return@DataPage
+        }
+        FileCard(state.fileName, statusOf(state))
         if (state.needsPassword) Unlock(state, actions)
         if (state.isReading && !state.needsPassword) {
             ProLoadingMessage(
@@ -150,41 +155,25 @@ private fun FileCard(
 }
 
 @Composable
-private fun Intro() {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    Column(
-        modifier = Modifier.padding(bottom = dimens.space4),
-        verticalArrangement = Arrangement.spacedBy(dimens.space8),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .padding(bottom = dimens.space8)
-                    .size(dimens.space44 + dimens.space12)
-                    .clip(ProExpenseTheme.shapes.card)
-                    .background(colors.primaryTint),
-            contentAlignment = Alignment.Center,
-        ) {
-            ProIcon(
-                glyph = ProIconGlyph.Note,
-                contentDescription = null,
-                tint = colors.primary,
-                size = dimens.iconNav,
+private fun FromFile(
+    onChooseFile: () -> Unit,
+    enabled: Boolean,
+) {
+    PageLabel(stringResource(R.string.import_file))
+    PlaceCard(
+        title = stringResource(R.string.import_file_title),
+        line = stringResource(R.string.import_file_line),
+        isSaved = false,
+        leading = { ProGlyphTile(ProIconGlyph.Note) },
+        below = {
+            PlaceButton(
+                text = stringResource(R.string.more_import_choose_file),
+                onClick = onChooseFile,
+                isMain = false,
+                enabled = enabled,
             )
-        }
-        Text(
-            text = stringResource(R.string.more_import_heading),
-            style = typography.profileScreenTitle,
-            color = colors.onSurface,
-        )
-        Text(
-            text = stringResource(R.string.more_import_subtitle),
-            style = typography.body,
-            color = colors.onSurfaceMuted,
-        )
-    }
+        },
+    )
 }
 
 @Composable
