@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 
 /**
  * Requests focus and shows the keyboard once a screen's primary input composes — the concrete,
- * most common instance of the Product UX lens check in AGENTS.md Step 3: the user's whole intent
+ * most common instance of the CONTRIBUTING.md focus rule: the user's whole intent
  * in opening the screen is to fill that field in, so it should already be ready to type into.
  */
 @Composable

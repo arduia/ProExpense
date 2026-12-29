@@ -25,7 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
-/** REQ-SYNC-4: the state matrix of TD-SYNC-5, with every state in between (AGENTS.md, Testing Contract rule 10). */
+/** REQ-SYNC-4: the state matrix of TD-SYNC-5, with every state in between (CONTRIBUTING.md, Tests). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GoogleDriveCloudStatusTest {
     private val waiting = CloudStatus.Waiting(WaitReason.NEXT_SYNC)

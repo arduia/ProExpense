@@ -1,7 +1,7 @@
 # iOS Compatibility Plan
 
 Phased roadmap for turning the KMP module graph into a real iOS-capable codebase. This is the
-detail doc referenced by `AGENTS.md` → "iOS Compatibility". Product vision and MVP scope live in
+detail doc referenced by `CONTRIBUTING.md` → "iOS compatibility". Product vision and MVP scope live in
 `docs/finance_tracker_product.md`; module map lives in `docs/module_structure.md`.
 
 ## Phase 0 — iOS targets + compile-time enforcement (this change)
@@ -40,7 +40,7 @@ Replace `TODO()` stubs with working implementations, one seam at a time:
 | PIN storage | `feature/auth` (new `iosMain`) | Keychain | not started |
 
 Each actual gets a backbone unit test in `commonTest` exercised through the `expect` contract
-(fakes at the repository boundary per `AGENTS.md` testing contract), plus platform-specific checks
+(fakes at the repository boundary per the `CONTRIBUTING.md` test rules), plus platform-specific checks
 where Kotlin/Native test running is available.
 
 **Storage layer notes (from the `core:storage` migration):**

@@ -45,5 +45,5 @@ include(":feature:categories")
 include(":feature:onboarding")
 include(":feature:notifications")
 
-// Architecture-rule tests (Konsist) — see AGENTS.md dependency table
+// Architecture-rule tests (Konsist) — see CONTRIBUTING.md dependency table
 include(":konsist-test")

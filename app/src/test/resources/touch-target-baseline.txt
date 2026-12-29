@@ -1,5 +1,5 @@
 # Controls that were too small when the check was added (screen|label). Fix them and delete the line;
-# do not add new ones. See AGENTS.md, touch targets.
+# do not add new ones. See CONTRIBUTING.md, touch targets.
 AddExpenseScreenshotTest|Change to next month
 AddExpenseScreenshotTest|Change to previous month
 AddExpenseScreenshotTest|Clear

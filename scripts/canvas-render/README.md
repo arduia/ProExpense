@@ -12,8 +12,8 @@ in the canvas project turned out to be from an earlier, non-Blue-Banking iterati
 Comparing token values (`padding: '18px 20px'` vs `dimens.cardPadding`) catches spacing
 drift but misses layout-level differences — e.g. a card that's supposed to float up into
 the header on canvas but sits flush in the implementation. Only an actual rendered
-comparison catches that class of defect. See AGENTS.md's "Visual verification against
-canvas" step for when to use this.
+comparison catches that class of defect. Use it for every screen that has a
+canvas counterpart.
 
 ## One-time / per-session setup
 

@@ -71,7 +71,7 @@ from the earlier sign-off carries forward.
    that had no start≤end enforcement — a functional fix the static mockup never had to represent,
    not a fidelity question.
 
-## Verification (Step 6 gate, this repo's `AGENTS.md`)
+## Verification
 
 - ✅ `gradle :shared:compileDebugKotlinAndroid`, `:app:compileDevDebugKotlin`,
   `:app:compileDevDebugUnitTestKotlin` — all modules touched (`shared`, `feature:loan`,

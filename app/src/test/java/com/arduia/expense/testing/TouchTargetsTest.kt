@@ -28,7 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 
-// AGENTS.md, touch targets: the click and ripple of a small control are full size, and the check that says so works.
+// CONTRIBUTING.md, touch targets: a small control has a full-size click and ripple, and the check that says so works.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 @Category(ComposeUiTests::class)

@@ -47,7 +47,7 @@ internal fun assertTouchTargets(root: SemanticsNode) {
     val new = small.filterKeys { it !in baseline }
     if (new.isNotEmpty()) {
         val lines = new.entries.joinToString("\n") { "  ${it.value}  ${it.key}" }
-        throw AssertionError("Controls too small to tap (AGENTS.md, touch targets):\n$lines")
+        throw AssertionError("Controls too small to tap (CONTRIBUTING.md, touch targets):\n$lines")
     }
 }
 
