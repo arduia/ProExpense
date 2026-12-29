@@ -65,7 +65,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | ID | Requirement |
 |----|-------------|
 | R25 | **(A4)** Every intro slide shall show a small theme switch at the top right: one flat, rounded, sunken track with three symbols in this order: System (computer screen), Light (sun), Dark (moon). The selected one sits on a lighter block that fills the full height of the track; all symbols keep one neutral colour. One tap applies and saves the theme (R18, R20); nothing opens. The default stays System. It replaces the Theme section of the card (R16, R17, R24). |
-| R26 | **(A4)** A separate language button at the top left of every slide shows a globe and the full name of the current language in its own script ("English", "မြန်မာ", "ไทย"), in the same sunken style as the theme switch. It opens a popup in the middle of the screen, over a dimmed slide, titled "Language", that holds the languages only (R17 list, R19 and R23 behaviour) with the current one marked. Choosing one, tapping outside or system back closes it (R22). Its spoken label is "Language English". |
+| R26 | **(A4)** A separate language button at the top left of every slide shows a globe and the full name of the current language in its own script ("English", "မြန်မာ", "ไทย"), in the same sunken style as the theme switch. It opens a small popup directly below the button, lined up with its left edge and without dimming the slide, that holds the languages only (R17 list, R19 and R23 behaviour) with the current one marked. Choosing one, tapping outside or system back closes it (R22). Its spoken label is "Language English". |
 | R27 | **(A4)** The intro shall have no Skip action. Get started stays on every slide and leads to Profile Setup, so the intro can still be left at any point. Replaces the Skip part of R4. |
 | R28 | **(A4)** The Welcome slide shall say "Core features are lifetime free. No ads." below its body text. Core features are those the app offers without payment today; the line promises nothing about later extras (REQ-PRD-1, product core 1). |
 | R29 | **(A4)** The Reports slide shall show a sample month as the calendar of the Reports screen: seven columns, day numbers, and the same four colour levels (none, low, middle, high), with the month's total above it. It replaces the donut (R14). Sample figures only (R13). |
@@ -118,7 +118,7 @@ C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the them
 ## Open questions
 
 - **A4-Q1 What "core features" covers.** Proposed: every feature in the app today.
-- **A4-Q3 Language component.** Settled by the requester: full name on the button, popup in the middle of the screen.
+- **A4-Q3 Language component.** Settled by the requester: full name on the button, popup directly below it.
 - **A4-Q2 Symbol for System.** Settled by the requester: the computer screen of the reference picture.
 
 - **A1-Q1 Slide set.** Settled and approved by the requester (2026-12-13): six slides, each feature separate.
