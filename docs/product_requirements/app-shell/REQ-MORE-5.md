@@ -1,6 +1,6 @@
 # REQ-MORE-5 — Clear data
 
-**Service:** `app` (More), `feature:importexport` · **Priority:** 🔴 Must · **Status:** ✅ Implemented · A1 📝 Proposed
+**Service:** `app` (More), `feature:importexport` · **Priority:** 🔴 Must · **Status:** ✅ Implemented · A1 ✅ Approved (option A)
 
 ## Summary
 
@@ -107,7 +107,7 @@ None.
 
 ## Amendment A1 — Clear Google Drive together with this phone
 
-**Status:** 📝 Proposed
+**Status:** ✅ Approved (option A: a switch on the check page)
 
 ### Summary
 

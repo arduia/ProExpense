@@ -283,3 +283,166 @@ Numbers match the markers on the images. Only what the design cannot show is lis
 - **What happens:**
   - A file of an earlier version has none → the switch is not there.
   - Off → budget, currency, tax, name and picture on this phone stay as they are.
+
+## Clear Google Drive too (REQ-MORE-5 A1, 📝 design under review)
+
+The images and the test names join the States table when the design is approved. The pages above stay as they are while the switch is off.
+
+### Check before clearing
+
+Entered from: Clear data → Review. Back: Clear data (stops a running check).
+
+| State | Shows when |
+|---|---|
+| Start over, switch off | the page opens; always off at first |
+| Chosen data, switch off | rows were ticked |
+| Checking | the switch was turned on; everything in Drive is brought here |
+| Start over, switch on | the check ended well |
+| Chosen data, switch on | the check ended well; another phone uses the copy |
+| No connection | the phone is offline |
+| Online mode off | the user turned it off |
+| Permission needed | Google asks again |
+| Drive PIN needed | the copy is locked and this phone has no key |
+| App update needed | a newer app wrote the copy |
+| Copy can’t be read | a file of the copy is damaged |
+| Drive didn’t answer | any other error |
+| Nothing in Drive | chosen data, and records are not synced |
+
+| Element | Form |
+|---|---|
+| Switch row | `ProSwitchItem` in a `ProCard`, Drive mark on the left; two-line text that says what the present position means; switch grey when not possible |
+| Reason | Amber line under a divider in the same card, with at most one outlined button |
+| Checking | Small ring and blue text under the divider; Continue pale, Keep my data active |
+| Other phone, Start over | A plain second row in the card: name, “keeps its entries and stops syncing” |
+| Other phone, chosen data | Amber `ProNoteBox` directly below the card |
+| Footer | Continue (filled), Keep my data (outlined), as today |
+
+Turning the switch changes nothing in Drive or on the phone except bringing entries here. It can be turned off again at any time.
+
+### Save a backup first
+
+Entered from: Check before clearing → Continue, with the switch on. Back: Check before clearing.
+
+| State | Shows when |
+|---|---|
+| Not saved | nothing was saved with the switch on, also when sync is complete |
+| Password sheet | either button was tapped and no backup of this data exists yet |
+| Saving | the backup is sent and read back |
+| Saved in Drive | the file in Drive is the same as the one sent |
+| Saved in both | both files were checked |
+| Changed after saving | an entry or setting changed |
+| Drive failed | no space, an error, or the file differs |
+| No connection | the phone is offline |
+
+| Element | Form |
+|---|---|
+| Note on top | Blue `ProNoteBox`; amber when the data changed |
+| Place card | The present card of the save step: tile, title, one line, divider, button. Drive first, then file |
+| Saved | Green “✓ Saved” pill at the end of the row; no button |
+| Buttons | Drive filled and file outlined. When Drive cannot be used: Try again outlined and Save a file filled |
+| Sheet | Today’s “Protect the file” sheet, titled “Protect the backup”; its button names the place |
+| Line below | Small grey text: why the synced entries do not count |
+| Continue | Pale until one place is saved |
+
+The second place gets the same file, so the password is asked once. Leaving the page stops the waiting.
+
+### Last step and clearing
+
+Entered from: Save a backup first → Continue, after the app PIN if one is set. Back: Save a backup first; not possible while clearing.
+
+| State | Shows when |
+|---|---|
+| Start over | saved in both places |
+| Chosen data | saved in Drive |
+| Clearing Drive | Start over: Drive goes first |
+| Clearing the phone | Drive is cleared, or chosen data |
+
+| Element | Form |
+|---|---|
+| Removed | Rows with phone and Drive tiles; with chosen data a “Where” card that also names the other phone |
+| To get it back | Only the places where a backup is, each with its way in the app |
+| Not in the backup | Amber `ProNoteBox`, as today |
+| Buttons | One red button, then Keep my data |
+| Clearing | Ring, title, line; back is grey; no buttons |
+
+“Your backup there stays” is shown only when a backup is in Drive.
+
+### Result
+
+Entered from: Clearing. Back: More; after Start over the first launch.
+
+| State | Shows when |
+|---|---|
+| Everything removed | Start over ended in Drive and here |
+| Cleared | chosen data, and the sync ended |
+| Drive follows | chosen data, and the sync could not run |
+| Nothing removed | Start over, and Drive could not be changed |
+| Not finished | Start over, and the connection was lost halfway in Drive |
+
+| Element | Form |
+|---|---|
+| Message | `ProMessageState`: round tile with check or warning, title, text |
+| Backup rows | Only existing backups |
+| Buttons | Start or Done; after a problem Try again (filled) and Close or Later (outlined) |
+
+After a problem all entries are still on the phone. Try again goes on where it stopped.
+
+### Data Import
+
+Entered from: More → Data Import. Back: More.
+
+| State | Shows when |
+|---|---|
+| Looking for backups | the page opens, signed in |
+| Backups | at least one, newest first |
+| No backup | Drive answered and there is none |
+| Signed out | no Google account; not shown on phones without Google services |
+| Not shown | offline; Online mode off and permission have their own line and button |
+| Opening | a backup was tapped |
+| Could not open | the download failed |
+| Delete question | the bin was tapped |
+
+| Element | Form |
+|---|---|
+| Backup row | Drive tile, date and time, “450 records · with a password”; the whole row opens it; 48dp bin at the end |
+| Opening | Ring in place of the bin; everything else inactive |
+| File card | Tile, title, line and outlined Choose file… button, always there |
+| Question | `ProAlertDialog`, destructive: Delete backup (red), Keep it |
+| After opening | Today’s preview page, password step and import, unchanged |
+
+Opening a backup changes nothing; importing is still a separate button. Deleting is asked first and cannot be undone.
+
+### Wording
+
+| English | Thai | Burmese | What it should mean |
+|---|---|---|---|
+| Clear Google Drive too | ล้าง Google Drive ด้วย | Google Drive ကိုပါ ရှင်းရန် | An extra choice, never expected |
+| The synced entries and your profile in Drive are deleted for good. | รายการที่ซิงค์และโปรไฟล์ของคุณใน Drive จะถูกลบถาวร | Drive ရှိ ထပ်တူပြုထားသော မှတ်တမ်းများနှင့် သင့်ပရိုဖိုင်ကို အပြီးဖျက်ပါမည်။ | What goes, and that it cannot be undone |
+| The same entries are also removed from Drive. | รายการเดียวกันจะถูกนำออกจาก Drive ด้วย | ထိုမှတ်တမ်းများကို Drive မှလည်း ဖယ်ရှားပါမည်။ | Only what was chosen |
+| Everything in Drive is brought to this phone first. | ระบบจะนำทุกอย่างใน Drive มาไว้ในโทรศัพท์เครื่องนี้ก่อน | Drive ရှိ အရာအားလုံးကို ဤဖုန်းသို့ အရင်ယူပါမည်။ | Nothing gets lost |
+| Checking Google Drive… | กำลังตรวจสอบ Google Drive… | Google Drive ကို စစ်ဆေးနေသည်… | A short wait |
+| %s loses these entries too, the next time it syncs. What it sent to Drive itself goes then as well. | %s จะไม่มีรายการเหล่านี้แล้วเช่นกันเมื่อซิงค์ครั้งถัดไป รายการที่เครื่องนั้นส่งไปยัง Drive จะถูกนำออกตอนนั้นด้วย | %s တွင်လည်း နောက်တစ်ကြိမ် ထပ်တူပြုသည့်အခါ ဤမှတ်တမ်းများ မရှိတော့ပါ။ ၎င်းမှ Drive သို့ ပို့ထားသည်များလည်း ထိုအခါ ပါသွားပါမည်။ | The effect on the other phone, and when |
+| %s keeps its entries and stops syncing | %s ยังเก็บรายการไว้และจะหยุดซิงค์ | %s တွင် မှတ်တမ်းများ ကျန်ရှိပြီး ထပ်တူပြုခြင်း ရပ်ပါမည်။ | The other phone is safe |
+| Records aren’t kept in Google Drive, so there is nothing to clear there. | รายการบันทึกไม่ได้เก็บไว้ใน Google Drive จึงไม่มีอะไรให้ล้าง | မှတ်တမ်းများကို Google Drive တွင် မသိမ်းထားသဖြင့် ရှင်းစရာ မရှိပါ။ | A fact, not an error |
+| A part of the copy in Google Drive can’t be read, so it can’t be saved first. Drive stays as it is. | อ่านสำเนาบางส่วนใน Google Drive ไม่ได้ จึงสำรองไว้ก่อนไม่ได้ Drive จะไม่เปลี่ยนแปลง | Google Drive ရှိ မိတ္တူ၏ အစိတ်အပိုင်းတစ်ခုကို ဖတ်၍မရသဖြင့် အရင်သိမ်း၍ မရပါ။ Drive ကို မထိပါ။ | Why not, and that all is safe |
+| Save a backup first | บันทึกข้อมูลสำรองก่อน | ဘက်ခ်အပ် အရင်သိမ်းပါ | The safe step |
+| Save a backup in Google Drive, in a file, or both. It holds everything on this phone. | บันทึกข้อมูลสำรองใน Google Drive ในไฟล์ หรือทั้งสองแห่ง ข้อมูลสำรองมีทุกอย่างในโทรศัพท์เครื่องนี้ | ဘက်ခ်အပ်ကို Google Drive၊ ဖိုင် သို့မဟုတ် နှစ်ခုလုံးတွင် သိမ်းပါ။ ဤဖုန်းရှိ အရာအားလုံး ပါဝင်ပါသည်။ | One place is enough |
+| A backup in Google Drive | ข้อมูลสำรองใน Google Drive | Google Drive ရှိ ဘက်ခ်အပ် | A thing of its own, not the sync |
+| %s · stays when Drive is cleared | %s · ยังอยู่เมื่อล้าง Drive | %s · Drive ရှင်းသော်လည်း ကျန်ပါမည် | It is safe there |
+| Save to Google Drive | บันทึกไปยัง Google Drive | Google Drive သို့ သိမ်းရန် |  |
+| The synced entries will be cleared, so they don’t count as a backup here. | รายการที่ซิงค์จะถูกล้าง จึงไม่นับเป็นข้อมูลสำรองในที่นี้ | ထပ်တူပြုထားသော မှတ်တမ်းများကို ရှင်းမည်ဖြစ်၍ ဤနေရာတွင် ဘက်ခ်အပ်အဖြစ် မရေတွက်ပါ။ | Why syncing is not enough now |
+| Protect the backup | ปกป้องข้อมูลสำรอง | ဘက်ခ်အပ်ကို ကာကွယ်ပါ |  |
+| Deleted for good. Your backup there stays. | ลบถาวร ข้อมูลสำรองของคุณที่นั่นยังอยู่ | အပြီးဖျက်ပါမည်။ ထိုနေရာရှိ သင့်ဘက်ခ်အပ် ကျန်ပါမည်။ | Second sentence only when a backup is there |
+| Clearing Google Drive… | กำลังล้าง Google Drive… | Google Drive ကို ရှင်းနေသည်… |  |
+| From this phone and from Google Drive. | จากโทรศัพท์เครื่องนี้และจาก Google Drive | ဤဖုန်းနှင့် Google Drive မှ ဖြစ်ပါသည်။ |  |
+| Google Drive follows the next time this phone syncs. | Google Drive จะตามมาเมื่อโทรศัพท์เครื่องนี้ซิงค์ครั้งถัดไป | ဤဖုန်း နောက်တစ်ကြိမ် ထပ်တူပြုသည့်အခါ Google Drive တွင်လည်း ရှင်းပါမည်။ | Nothing to do for the user |
+| Google Drive couldn’t be cleared. All your entries are still here, in Google Drive and in your backup. | ล้าง Google Drive ไม่ได้ รายการทั้งหมดของคุณยังอยู่ที่นี่ ใน Google Drive และในข้อมูลสำรอง | Google Drive ကို ရှင်း၍ မရပါ။ သင့်မှတ်တမ်းအားလုံး ဤနေရာ၊ Google Drive နှင့် ဘက်ခ်အပ်တွင် ရှိနေဆဲဖြစ်ပါသည်။ | Nothing is lost |
+| Backups in Google Drive | ข้อมูลสำรองใน Google Drive | Google Drive ရှိ ဘက်ခ်အပ်များ |  |
+| Looking for backups… | กำลังค้นหาข้อมูลสำรอง… | ဘက်ခ်အပ်များ ရှာနေသည်… |  |
+| No backup yet · Clear data can save one here. | ยังไม่มีข้อมูลสำรอง · ล้างข้อมูลสามารถบันทึกไว้ที่นี่ได้ | ဘက်ခ်အပ် မရှိသေးပါ · အချက်အလက် ရှင်းလင်းရန် မှ ဤနေရာတွင် သိမ်းနိုင်ပါသည်။ |  |
+| Sign in to see your backups | ลงชื่อเข้าใช้เพื่อดูข้อมูลสำรองของคุณ | သင့်ဘက်ခ်အပ်များ ကြည့်ရန် ဝင်ပါ |  |
+| %d records · with a password | %d รายการ · มีรหัสผ่าน | မှတ်တမ်း %d ခု · စကားဝှက်ပါ |  |
+| Delete this backup? · The backup of %s is deleted from Google Drive for good. Your entries on this phone stay. | ลบข้อมูลสำรองนี้ไหม? · ข้อมูลสำรองวันที่ %s จะถูกลบจาก Google Drive ถาวร รายการในโทรศัพท์เครื่องนี้ยังอยู่ | ဤဘက်ခ်အပ်ကို ဖျက်မလား။ · %s ၏ ဘက်ခ်အပ်ကို Google Drive မှ အပြီးဖျက်ပါမည်။ ဤဖုန်းရှိ မှတ်တမ်းများ ကျန်ပါမည်။ | What goes and what stays |
+| Delete backup / Keep it | ลบข้อมูลสำรอง / เก็บไว้ | ဘက်ခ်အပ် ဖျက်ရန် / သိမ်းထားရန် |  |
+
+Thai and Burmese need a native reader.
