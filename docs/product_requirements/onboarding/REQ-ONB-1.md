@@ -7,6 +7,7 @@
 > **Amendment A4 (✅ Implemented — option A, stage 1):** a small theme switch on the slide itself, language in its own popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
 > **Amendment A5 (✅ Implemented — splash S1, stage 1):** the splash, the other slides and the profile step join the same look (R32–R37); it replaces the accent line and navy ground of the splash (R1, R3) and the illustration content of R14 named there
 > **Amendment A6 (✅ Implemented — asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
+> **Amendment A7 (📝 Proposed):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
@@ -94,6 +95,17 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R40 | **(A6)** With the data ready, the first screen shall appear at most 1.5 s after the system splash starts on a cold start (1.8 s plus the launch window before). When the app is still in memory, the name and tagline are left out and the first screen follows the mark. The mark is never cut off half drawn, and a slow start keeps the splash until the data is ready. |
 | R41 | **(A6)** The launch shall follow the theme saved in the app, also when the phone uses the other one. Where the system draws before the app can say so (before Android 12, and the first start after this update), its first moment follows the phone. With reduce-motion on, the finished mark is shown and nothing moves. |
 
+### Amendment A7 — the list of lifetime-free core features
+
+| ID | Requirement |
+|----|-------------|
+| R42 | **(A7)** The intro shall list the lifetime-free core features by name, each with a tick, in this order: Quick Log, Journal, Budgets and events, Splits and loans, Reports, PIN and backup. The statement of R28 stays with the list. |
+| R43 | **(A7)** The list shall name only what the app offers without payment today, and nothing that is still an extra or planned (REQ-PRD-1, product core 1 and 2). It is a public promise: a name may be added later, not taken away. |
+| R44 | **(A7)** The list is information only: tapping it does nothing and it does not look like buttons. A screen reader reads the statement, then each name once. |
+| R45 | **(A7)** No name is cut off at 200 % font scale, on a 320 dp wide phone, or in Thai and Burmese; the list may be scrolled to, with a fade at the edge. |
+
+Where the list stands is open (A7-Q1).
+
 ## Cases
 
 | ID | Condition | Expected outcome | Checks |
@@ -137,6 +149,10 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | C37 | **(A6)** Leave with back, open the app again at once | The mark, then the first screen, without the name | R40 |
 | C38 | **(A6)** Open the app from a reminder | One splash, then the PIN lock or the screen the reminder points to | R39 |
 | C39 | **(A6)** Change the language in the intro | The same slide returns; no splash is shown again | R39, R19 |
+| C40 | **(A7)** Open the intro and go to the list | Six names in the R42 order, each ticked, with "Core features are lifetime free. No ads." or its equal | R42 |
+| C41 | **(A7)** Tap a name in the list | Nothing happens | R44 |
+| C42 | **(A7)** 200 % font scale, 320 dp width, Thai, Burmese | All six names can be read in full | R45 |
+| C43 | **(A7)** Change theme or language while the list is shown | The same slide with the list in the new theme or language | R42, R19 |
 
 C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the theme is not in the popup.
 
@@ -152,8 +168,12 @@ C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the them
 - **(A5)** Compose tests for C30, C32 and C33, a check of the sample sums (C31), baselines for the splash, all slides and Profile Setup in light and dark, 200 % font, 320 dp and landscape. C28 needs a device or emulator, because the launch window is drawn by the system.
 - **(A6)** Unit tests for the splash steps (order, warm start, slow data, no mark, reduce-motion) and for the saved launch theme; baselines for the splash of R32. The system's own drawing (C34–C38) needs a device or emulator.
 
+- **(A7)** Compose tests for C40, C41 and C43; baselines of the slide with the list in light and dark, 200 % font, 320 dp, landscape, Thai and Burmese; a wording test that the six names match R42 in each language.
+
 ## Open questions
 
+- **A7-Q1 Where the list stands.** A: a card on Welcome (recommended) · B: a slide of its own, second · C: the notebook on Welcome is the list.
+- **A7-Q2 Which features are listed.** Proposed: the six names of R42.
 - **A5-Q1 Splash look.** Settled by the requester: S1, the app's own background.
 - **A4-Q1 What "core features" covers.** Proposed: every feature in the app today.
 - **A4-Q3 Language component.** Settled by the requester: full name on the button, popup directly below it.
