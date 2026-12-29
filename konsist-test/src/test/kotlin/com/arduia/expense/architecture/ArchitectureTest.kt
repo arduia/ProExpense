@@ -5,7 +5,7 @@ import com.lemonappdev.konsist.api.verify.assertFalse
 import org.junit.Test
 
 /**
- * Encodes the module dependency rules from AGENTS.md's "Dependency Rules" table as executable
+ * Encodes the module dependency rules from CONTRIBUTING.md's "Architecture" table as executable
  * checks, so a violation fails the build instead of relying on a human noticing it in review.
  */
 class ArchitectureTest {

@@ -18,7 +18,7 @@ Per-screen specifications for the Finance Tracker MVP, built for a **Jetpack Com
 
 ---
 
-**Annotations.** Screens refined with the `design-spec-refinement` skill (`.agents/skills/`) carry a
+**Annotations.** Refined screens carry a
 `## Annotations` section for the product concerns the design can't show — behaviour, edge cases,
 state changes, failures, rules, privacy — only on the components that have them, each numbered to
 match a marker on `<screen>-<state>-annotated.png`. Implementations follow them as written and test
@@ -74,4 +74,4 @@ the mockup ⇄ baseline page that is reviewed before push.
 
 _17 screens · 60 states & edge cases total._
 
-**v2 redesign.** Each screen spec ends with a *v2 redesign (Blue Banking)* section (states in light/dark, scrolling and stress behaviour, numbered annotations) drafted from `docs/product_requirements/`; images are in `../screenshots/screens/v2/`. Design report: `docs/work/feature-screen-redesigns--01J6dvJN/design/design-report.md`.
+**v2 redesign.** Each screen spec ends with a *v2 redesign (Blue Banking)* section (states in light/dark, scrolling and stress behaviour, numbered annotations) drafted from `docs/product_requirements/`; images are in `../screenshots/screens/v2/`.

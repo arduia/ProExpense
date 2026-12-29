@@ -105,7 +105,7 @@ subprojects {
     // excludes from nearly every rule (see the `excludes: ['**/test/**', ...]` entries), and their
     // DetektCreateBaselineTask counterparts silently no-op without ever writing a baseline file
     // (confirmed empirically — the task reports success but produces no output). Test code quality
-    // is covered by AGENTS.md's TDD/backbone rules, not detekt smells.
+    // is covered by CONTRIBUTING.md's test rules, not detekt smells.
     fun isMainVariant(taskName: String) = !taskName.endsWith("Test")
 
     // Only wire a baseline into the check task when one was actually generated — detekt's baseline
@@ -161,7 +161,7 @@ subprojects {
     }
 }
 
-// iOS compatibility gates — see AGENTS.md "iOS Compatibility" and docs/ios_compatibility_plan.md.
+// iOS compatibility gates — see CONTRIBUTING.md "iOS compatibility" and docs/ios_compatibility_plan.md.
 val requiredIosTargets = setOf("iosArm64", "iosSimulatorArm64")
 
 tasks.register("checkIosTargets") {

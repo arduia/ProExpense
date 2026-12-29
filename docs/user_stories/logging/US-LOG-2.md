@@ -150,5 +150,5 @@ keeps every saved record meaningful without slowing down valid entry.
 
 ## Notes
 
-The 999,999,999.99 ceiling is a product-wide guard (see AGENTS.md product constraints), not unique
+The 999,999,999.99 ceiling is a product-wide guard (see CONTRIBUTING.md product limits), not unique
 to this screen — any future amount-entry surface must enforce the same cap.

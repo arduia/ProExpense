@@ -2,7 +2,7 @@
 
 > **Source of truth for product intent and decision-making.**  
 > Feature scope, requirements, and roadmap: [`finance_tracker_product.md`](finance_tracker_product.md).  
-> Agent workflow and engineering gates: [`../AGENTS.md`](../AGENTS.md).
+> Engineering rules: [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 ---
 
@@ -195,7 +195,7 @@ Use this when prioritizing work, reviewing PRs, or resolving ambiguity.
 
 ## Engineering Philosophy
 
-Product beliefs map to how we build (detailed in `AGENTS.md`):
+Product beliefs map to how we build (detailed in `CONTRIBUTING.md`):
 
 | Product belief | Engineering expression |
 |---|---|
@@ -234,7 +234,7 @@ We do not try to out-YNAB YNAB. Our edge is the intersection PRD calls out:
 | Why does this project exist? | **This file** |
 | What exactly do we build? | [`finance_tracker_product.md`](finance_tracker_product.md) |
 | How do modules fit together? | [`module_structure.md`](module_structure.md) |
-| How do agents implement safely? | [`../AGENTS.md`](../AGENTS.md) |
+| How is a change built and tested? | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | How should screens look? | `pro-expense-finance-tracker/project/DESIGN-SYSTEM.md` |
 
 ---

@@ -12,9 +12,6 @@
 /.idea/
 **/build/outputs/roborazzi/
 
-# PR review workbooks are published as Claude artifacts (AGENTS.md Step 7.2); only the notes JSON is committed.
-docs/pr-reviews/*.xlsx
-
 # Python bytecode (scripts/ tests)
 __pycache__/
 *.pyc
@@ -23,10 +20,32 @@ __pycache__/
 app/src/*/google-services.json
 app/src/*/*/google-services.json
 
-# Session work trackers are local working memory (AGENTS.md "Session work tracker"): never committed.
-docs/work/*/
-!docs/work/_templates/
-
-# Brainstorm content is private (artifact only); the invented worked example is the one exception.
+# Agent instructions, skills and their tools are private: they are unpacked here locally and never committed.
+# scripts/check-private-files.sh fails in CI when one is.
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+/.agent-kit/
+.agents/
+.claude/
+.cursor/
+/docs/feature_delivery_pipeline.md
+/docs/google_cloud_access.md
+/docs/pr-reviews/
+/docs/work/
+/scripts/install-android-skills.sh
+/scripts/interaction-graph.py
+/scripts/nav-graph.py
+/scripts/pipeline-review.py
+/scripts/pr-review-sheet.py
+/scripts/update-codebase-snapshot.sh
+/scripts/work-tracker.sh
+/scripts/tests/test_agent_kit.py
+/scripts/tests/test_cloud_approval.py
+/scripts/tests/test_install_android_skills.py
+/scripts/tests/test_interaction_graph.py
+/scripts/tests/test_nav_graph.py
+/scripts/tests/test_pipeline_review.py
+/scripts/tests/test_pr_review_sheet.py
+/scripts/tests/test_work_tracker.py
 brainstorm-stage-*.md
-!.agents/skills/brainstorm/**/brainstorm-stage-*.md

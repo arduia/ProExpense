@@ -12,7 +12,7 @@ seams the iOS-readiness principles require.
 - `pro-expense-detail-design-plan.md` — screen-by-screen integration plan; Phase 0 is the
   prerequisite this document fleshes out
 - `docs/module_structure.md` — module/dependency rules
-- `AGENTS.md` — repository-pattern + iOS-readiness constraints (non-negotiable)
+- `CONTRIBUTING.md` — repository-pattern + iOS-readiness constraints (non-negotiable)
 - Current codebase under `core/domain`, `core/data`, `core/storage`, `feature/*`
 
 ---
@@ -34,14 +34,14 @@ What already exists in the repo (read directly, not assumed):
 
 **Conclusion:** the Data Layer is genuinely greenfield. The schema and tech choices are already
 decided (SQLDelight + SQLCipher, not Room/CoreData as the PRD's older tech-stack table says —
-the code overrides the doc here per `AGENTS.md` precedence). What's missing is everything that
+the code overrides the doc here). What's missing is everything that
 turns those `.sq` files and contracts into a working, encrypted, reactive data layer.
 
 ---
 
 ## 2. Constraints That Shape the Design
 
-From `AGENTS.md` / `docs/project_philosophy.md` (non-negotiable):
+From `CONTRIBUTING.md` / `docs/project_philosophy.md` (non-negotiable):
 
 1. **Repository pattern is the only data access path** — no ViewModel/screen touches SQLDelight
    directly, ever (this is also the iOS-readiness seam).
@@ -332,7 +332,7 @@ unwieldy.
 
 ## 8. Testing Strategy
 
-Per `AGENTS.md`'s "fakes at repository boundary" rule:
+Per `CONTRIBUTING.md`'s "fakes at repository boundary" rule:
 
 - **Feature/ViewModel tests**: fake `core:data` implementations in-memory (e.g.
   `FakeFinanceRecordRepository` backed by a `MutableList`) — no SQLDelight, no Robolectric.

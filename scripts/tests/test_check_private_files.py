@@ -5,11 +5,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "check-brainstorm-private.sh"
+SCRIPT = Path(__file__).resolve().parents[1] / "check-private-files.sh"
 REAL_ID = "BRN-" + "ZZZ-9"
 
 
-class CheckBrainstormPrivateTest(unittest.TestCase):
+class CheckPrivateFilesTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
@@ -35,10 +35,22 @@ class CheckBrainstormPrivateTest(unittest.TestCase):
         return subprocess.run(["bash", str(SCRIPT), *args], cwd=self.root, capture_output=True,
                               text=True, env={**clean, **env})
 
-    def test_clean_repository_and_worked_example_pass(self):
-        self.add(".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-1.md", "# BRN-LOG-1 Example")
+    def test_clean_repository_passes(self):
+        self.add("app/src/main/java/UserAgent.kt", "class UserAgent // BRN-LOG-1")
+        self.add("docs/agents-of-change.md", "text")
         result = self.check("HEAD")
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_agent_files_fail_wherever_they_are(self):
+        for path in ("AGENTS.md", "app/claude.md", "CLAUDE.local.md", ".claude/settings.json", "app/.cursor/rules/a.mdc",
+                     ".agents/skills/x/SKILL.md", ".agent-kit/kit.py", ".cursorrules", ".mcp.json",
+                     ".github/copilot-instructions.md", "docs/work/a--b/status.md", "docs/pr-reviews/x.json"):
+            with self.subTest(path=path):
+                self.add(path, "x")
+                result = self.check()
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(path, result.stderr)
+                self.git("rm", "-q", "--cached", path)
 
     def test_staged_stage_document_fails(self):
         self.add("docs/work/x/brainstorm-stage-1.md", "An idea")
@@ -47,7 +59,7 @@ class CheckBrainstormPrivateTest(unittest.TestCase):
         self.assertIn("brainstorm-stage-1.md", result.stderr)
 
     def test_staged_file_naming_a_brainstorm_fails(self):
-        self.add("docs/pr-reviews/x.json", f"BRN-LOG-1 and {REAL_ID} finished")
+        self.add("docs/x.json", f"BRN-LOG-1 and {REAL_ID} finished")
         self.assertEqual(self.check().returncode, 1)
 
     def test_commit_message_naming_a_brainstorm_fails(self):

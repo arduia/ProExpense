@@ -1,4 +1,4 @@
-"""Tests for scripts/design-compare.py (AGENTS.md Step 2.1 / Step 6, design-to-implementation check).
+"""Tests for scripts/design-compare.py (design-to-implementation check).
 
 Run: python3 -m unittest discover -s scripts/tests -v
 """

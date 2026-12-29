@@ -23,7 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Covers the Product UX lens check in AGENTS.md Step 3 (auto-focus the primary input) for a
+ * Covers the CONTRIBUTING.md user interface rule (focus the primary input) for a
  * representative "create a new record" sheet. Roborazzi/screenshot tests can't prove this —
  * they capture a static frame, not whether `FocusRequester.requestFocus()` actually landed — and
  * there's no adb/emulator in this environment to check on a real device, so a Compose UI Test

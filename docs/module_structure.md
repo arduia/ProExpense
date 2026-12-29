@@ -86,4 +86,4 @@ Every module above declares `iosArm64()` + `iosSimulatorArm64()` in addition to 
 This is enforced by the `checkIosTargets` Gradle task (fails the build if a KMP module is missing
 either target) and verified end-to-end by `verifyIosCompat` (cross-compiles iOS klibs for every
 module; part of `verifyAll`). See `docs/ios_compatibility_plan.md` for the phased roadmap and
-`AGENTS.md` → "iOS Compatibility" for the enforcement rules new modules must follow.
+`CONTRIBUTING.md` → "iOS compatibility" for the enforcement rules new modules must follow.
