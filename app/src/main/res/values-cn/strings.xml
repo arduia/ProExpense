@@ -369,4 +369,5 @@
     <string name="more_tax_not_saved">未能保存税额设置。请重试。</string>
     <string name="home_drive_pin_message">云端硬盘需要 PIN</string>
     <string name="home_drive_pin_action">输入 PIN</string>
+    <string name="more_backup">备份</string>
 </resources>

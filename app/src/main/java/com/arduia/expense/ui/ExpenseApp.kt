@@ -122,8 +122,8 @@ import com.arduia.expense.ui.home.toToast
 import com.arduia.expense.ui.more.BudgetMonth
 import com.arduia.expense.ui.more.BudgetOnScreen
 import com.arduia.expense.ui.more.CalendarStartSheets
-import com.arduia.expense.ui.more.ClearingInMore
 import com.arduia.expense.ui.more.CloudSyncPage
+import com.arduia.expense.ui.more.DataFlowsInMore
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.more.TaxCategories
@@ -263,6 +263,7 @@ fun ExpenseApp(
     // And Android's save window, for the backup before clearing (REQ-MORE-5 R8).
     val (clearSession, clearState) = features.importExport.clearData()
     val (copySession, copyState) = features.importExport.driveCopy()
+    val (backupSession, backupState) = features.importExport.backup()
     features.importExport.BackupWindows()
     LaunchedEffect(Unit) { if (clearSession.isUnfinished) clearSession.finishInterrupted() }
     var isStartingAgain by remember { mutableStateOf(false) }
@@ -285,13 +286,16 @@ fun ExpenseApp(
             profileEditor.close()
             googleDriveOpen.value = false
             clearSession.close()
+            backupSession.close()
             if (!isCloudOverHome) copySession.close()
         }
     }
-    val clearing =
-        ClearingInMore(
+    val dataFlows =
+        DataFlowsInMore(
             isOpen = clearState.value.isOpen,
             isCopyOpen = copyState.value.isOpen,
+            isBackupOpen = backupState.value.isOpen,
+            onOpenBackup = backupSession::open,
             onOpen = clearSession::open,
             onOpenCopy = copySession::open,
         )
@@ -1121,7 +1125,7 @@ fun ExpenseApp(
                                                     taxCategories =
                                                         TaxCategories(itemCategories.default, itemCategories.custom),
                                                     onEnterDrivePin = enterDrivePin,
-                                                    clearing = clearing,
+                                                    dataFlows = dataFlows,
                                                 )
                                             else ->
                                                 HomeShell(
@@ -1168,7 +1172,7 @@ fun ExpenseApp(
                             CloudSyncPage(
                                 features = features,
                                 isPinOn = pinConfigured == true,
-                                clearing = clearing,
+                                dataFlows = dataFlows,
                                 onBack = { shellStack.close(ShellRoute.CloudSync) },
                             )
                         ShellRoute.QuickLog ->

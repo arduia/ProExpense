@@ -54,18 +54,7 @@ class SqlDelightSettlementRepository(
     override suspend fun record(settlement: Settlement): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                database.transaction {
-                    queries.insertSettlement(
-                        id = settlement.id,
-                        person_id = People(database).idOfKey(settlement.personKey),
-                        amount_cents = settlement.money.amount.valueInCents,
-                        currency_code = settlement.money.currency.code,
-                        direction = settlement.direction.toCode(),
-                        recorded_at = settlement.recordedAtEpochMillis,
-                        note = settlement.note,
-                    )
-                }
-                Unit
+                database.transaction { database.writePayback(settlement) }
             }
         }
 
@@ -82,6 +71,19 @@ class SqlDelightSettlementRepository(
             .map { rows -> rows.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
 }
 
+/** Call it inside a transaction. */
+internal fun ProExpenseDatabase.writePayback(settlement: Settlement) {
+    settlementQueries.insertSettlement(
+        id = settlement.id,
+        person_id = People(this).idOfKey(settlement.personKey),
+        amount_cents = settlement.money.amount.valueInCents,
+        currency_code = settlement.money.currency.code,
+        direction = settlement.direction.toCode(),
+        recorded_at = settlement.recordedAtEpochMillis,
+        note = settlement.note,
+    )
+}
+
 /**
  * The answers to "same person?", kept on the people themselves: the same person points at the other one
  * ([Person.merged_into]), a different one has a row in `person_distinct`.
@@ -95,63 +97,67 @@ class SqlDelightPersonAliasRepository(
     override suspend fun answer(alias: PersonAlias): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                database.transaction {
-                    val people = People(database)
-                    val a = people.idOfKey(alias.keyA)
-                    val b = people.idOfKey(alias.keyB)
-                    val rows = queries.selectLivePeople().executeAsList().associateBy { it.id }
-                    val answerId = RowIds.distinct(a, b)
-                    if (alias.isSamePerson) {
-                        queries.deleteDistinct(answerId)
-                        val roots = setOf(rows.rootOf(a), rows.rootOf(b))
-                        if (roots.size == 2) queries.setMergedInto(roots.min(), roots.max())
-                    } else {
-                        if (rows.rootOf(a) == rows.rootOf(b)) {
-                            queries.setMergedInto(null, if (rows[a]?.merged_into != null) a else b)
-                        }
-                        queries.upsertDistinct(answerId, minOf(a, b), maxOf(a, b))
-                    }
-                }
+                database.transaction { database.writeAnswer(alias) }
             }
         }
 
     override suspend fun getAll(): Result<List<PersonAlias>> =
         withContext(dispatcher) {
-            catchingResult {
-                answers(queries.selectLivePeople().executeAsList(), queries.selectDistinct().executeAsList())
-            }
+            catchingResult { database.answers() }
         }
 
     override fun observeAll(): Flow<List<PersonAlias>> =
         combine(
             queries.selectLivePeople().asFlow().mapToList(dispatcher),
             queries.selectDistinct().asFlow().mapToList(dispatcher),
-            ::answers,
+            ::answersOf,
         ).distinctUntilChanged()
+}
 
-    private fun answers(
-        people: List<Person>,
-        distinct: List<Person_distinct>,
-    ): List<PersonAlias> {
-        val rows = people.associateBy { it.id }
-        val same = people.mapNotNull { alias(it, rows[it.merged_into], isSame = true) }
-        val different = distinct.mapNotNull { alias(rows[it.person_a], rows[it.person_b], isSame = false) }
-        return (same + different).distinct().sortedWith(compareBy({ it.keyA }, { it.keyB }))
-    }
+internal fun ProExpenseDatabase.answers(): List<PersonAlias> =
+    answersOf(personQueries.selectLivePeople().executeAsList(), personQueries.selectDistinct().executeAsList())
 
-    private fun alias(
-        a: Person?,
-        b: Person?,
-        isSame: Boolean,
-    ): PersonAlias? {
-        if (a == null || b == null || a.name_key == b.name_key) return null
-        return PersonAlias(minOf(a.name_key, b.name_key), maxOf(a.name_key, b.name_key), isSame)
+/** Call it inside a transaction. */
+internal fun ProExpenseDatabase.writeAnswer(alias: PersonAlias) {
+    val people = People(this)
+    val a = people.idOfKey(alias.keyA)
+    val b = people.idOfKey(alias.keyB)
+    val rows = personQueries.selectLivePeople().executeAsList().associateBy { it.id }
+    val answerId = RowIds.distinct(a, b)
+    if (alias.isSamePerson) {
+        personQueries.deleteDistinct(answerId)
+        val roots = setOf(rows.rootOf(a), rows.rootOf(b))
+        if (roots.size == 2) personQueries.setMergedInto(roots.min(), roots.max())
+    } else {
+        if (rows.rootOf(a) == rows.rootOf(b)) {
+            personQueries.setMergedInto(null, if (rows[a]?.merged_into != null) a else b)
+        }
+        personQueries.upsertDistinct(answerId, minOf(a, b), maxOf(a, b))
     }
+}
 
-    private fun Map<String, Person>.rootOf(id: String): String {
-        var root = id
-        val passed = mutableSetOf<String>()
-        while (passed.add(root)) root = this[root]?.merged_into?.takeIf { it in this } ?: return root
-        return root
-    }
+private fun answersOf(
+    people: List<Person>,
+    distinct: List<Person_distinct>,
+): List<PersonAlias> {
+    val rows = people.associateBy { it.id }
+    val same = people.mapNotNull { alias(it, rows[it.merged_into], isSame = true) }
+    val different = distinct.mapNotNull { alias(rows[it.person_a], rows[it.person_b], isSame = false) }
+    return (same + different).distinct().sortedWith(compareBy({ it.keyA }, { it.keyB }))
+}
+
+private fun alias(
+    a: Person?,
+    b: Person?,
+    isSame: Boolean,
+): PersonAlias? {
+    if (a == null || b == null || a.name_key == b.name_key) return null
+    return PersonAlias(minOf(a.name_key, b.name_key), maxOf(a.name_key, b.name_key), isSame)
+}
+
+private fun Map<String, Person>.rootOf(id: String): String {
+    var root = id
+    val passed = mutableSetOf<String>()
+    while (passed.add(root)) root = this[root]?.merged_into?.takeIf { it in this } ?: return root
+    return root
 }

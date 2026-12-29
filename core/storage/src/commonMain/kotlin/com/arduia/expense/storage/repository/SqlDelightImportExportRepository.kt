@@ -1,23 +1,18 @@
 package com.arduia.expense.storage.repository
 
-import com.arduia.expense.data.BackupContents
+import com.arduia.expense.data.BackupComparison
 import com.arduia.expense.data.BackupEntries
 import com.arduia.expense.data.CategoryRepository
-import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.FinanceRecordRepository
-import com.arduia.expense.data.FriendDraft
 import com.arduia.expense.data.FriendRepository
-import com.arduia.expense.data.FriendSaveResult
 import com.arduia.expense.data.ImportExportRepository
-import com.arduia.expense.data.ImportSummary
 import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.PersonAliasRepository
-import com.arduia.expense.data.PhotoChange
 import com.arduia.expense.data.PlanGroupRepository
 import com.arduia.expense.data.PlanItemRepository
 import com.arduia.expense.data.PlanRepository
-import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.RepeatRuleRepository
+import com.arduia.expense.data.RestoreSummary
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
@@ -30,7 +25,6 @@ import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.IncludedTax
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
-import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanPerson
@@ -42,18 +36,18 @@ import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.TaxPercent
 import com.arduia.expense.domain.withUsableTax
 import com.arduia.expense.storage.catchingResult
-import com.arduia.expense.storage.mapping.escapeJsonString
-import com.arduia.expense.storage.mapping.extractJsonNumber
-import com.arduia.expense.storage.mapping.extractJsonString
-import com.arduia.expense.storage.mapping.extractNestedNumber
-import com.arduia.expense.storage.mapping.extractNestedString
+import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.mapping.toIncludedTax
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 class SqlDelightImportExportRepository(
+    private val database: ProExpenseDatabase,
     private val financeRecordRepository: FinanceRecordRepository,
     private val loanRepository: LoanRepository,
     private val sharedCostRepository: SharedCostRepository,
@@ -65,26 +59,10 @@ class SqlDelightImportExportRepository(
     private val planItemRepository: PlanItemRepository? = null,
     private val planGroupRepository: PlanGroupRepository? = null,
     private val categoryRepository: CategoryRepository? = null,
-    private val settings: AppMetaStore? = null,
-    private val profile: ProfileRepository? = null,
+    private val settings: AppMetaLocalStore? = null,
+    private val profile: AppMetaProfileRepository? = null,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ImportExportRepository {
-    override suspend fun exportAll(format: ExportFormat): Result<String> =
-        withContext(dispatcher) {
-            val allResult = financeRecordRepository.getAll()
-            catchingResult {
-                val records =
-                    when (allResult) {
-                        is Result.Success -> allResult.data
-                        is Result.Error -> throw Exception(allResult.message, allResult.cause)
-                    }
-                when (format) {
-                    ExportFormat.CSV -> toCsv(records)
-                    ExportFormat.JSON -> toJson(records)
-                }
-            }
-        }
-
     override suspend fun exportGrouped(): Result<Map<String, String>> =
         withContext(dispatcher) {
             catchingResult {
@@ -119,7 +97,7 @@ class SqlDelightImportExportRepository(
                 val settlements = settlementRepository?.getAll()?.let { unwrap(it) }
                 val aliases = personAliasRepository?.getAll()?.let { unwrap(it) }
                 buildMap {
-                    put(BackupEntries.EXPENSES, toCsv(records))
+                    put(BackupEntries.EXPENSES, expensesToCsv(records))
                     categoryRepository?.let { put(BackupEntries.CATEGORIES, CategoryCsv.toCsv(unwrap(it.getAll()))) }
                     put(BackupEntries.LOANS, PeopleCsv.loansToCsv(loans))
                     put(BackupEntries.SHARED_COSTS, PeopleCsv.sharedCostsToCsv(sharedCosts))
@@ -179,149 +157,26 @@ class SqlDelightImportExportRepository(
         )
     }
 
-    override suspend fun importPeopleData(files: Map<String, String>): Result<ImportSummary> =
+    override suspend fun compare(files: Map<String, String>): Result<BackupComparison> =
         withContext(dispatcher) {
-            catchingResult { ImportTally().also { importEntries(files, it) }.all() }
+            catchingResult { BackupRestore(database, settings, profile).compare(files) }
         }
 
-    override suspend fun previewBackup(files: Map<String, String>): Result<BackupContents> =
-        withContext(dispatcher) {
-            catchingResult {
-                fun <T> read(
-                    file: String,
-                    parse: (String) -> List<T>,
-                ) = files[file]?.let(parse).orEmpty()
-
-                BackupContents(
-                    expenses = expensesOf(files).size,
-                    repeatingBills =
-                        read(BackupEntries.REPEATING_BILLS) {
-                            RepeatRuleCsv.parse(it).items.filter { rule ->
-                                rule.isActive
-                            }
-                        }.size,
-                    plans = read(BackupEntries.PLANS) { PlanCsv.parsePlans(it).items }.size,
-                    loans = read(BackupEntries.LOANS, PeopleCsv::parseLoans).size,
-                    sharedCosts =
-                        read(BackupEntries.SHARED_COSTS) { PeopleCsv.parseSharedCosts(it).items }.size +
-                            read(BackupEntries.PAYBACKS, PeopleCsv::parseSettlements).size,
-                    friends = read(BackupEntries.FRIENDS, FriendCsv::parse).size,
-                    categories = read(BackupEntries.CATEGORIES) { CategoryCsv.parse(it).items }.count { it.isCustom },
-                    hasSettings = files.keys.any { it in BackupEntries.SETTINGS_AND_PROFILE },
-                )
-            }
-        }
-
-    override suspend fun importBackup(
+    override suspend fun restore(
         files: Map<String, String>,
         withSettings: Boolean,
-    ): Result<ImportSummary> =
-        withContext(dispatcher) {
-            catchingResult {
-                val tally = ImportTally()
-                val expenses = expensesOf(files)
-                expenses.forEach { tally.add(BackupEntries.EXPENSES, financeRecordRepository.upsert(it)) }
-                importEntries(files, tally)
-                // A loan or shared cost writes its own expense again, without what the user corrected in it.
-                val rewritten = tally.ownExpenses
-                expenses.filter { it.id.value in rewritten }.forEach { financeRecordRepository.upsert(it) }
-                if (withSettings) importSettings(files)
-                tally.entries()
+    ): Result<RestoreSummary> {
+        var written: Result<RestoreSummary>? = null
+        return try {
+            withContext(dispatcher) {
+                val caller = currentCoroutineContext()
+                catchingResult {
+                    BackupRestore(database, settings, profile).restore(files, withSettings) { caller.ensureActive() }
+                }.also { written = it }
             }
-        }
-
-    private fun expensesOf(files: Map<String, String>): List<FinanceRecord> =
-        files[BackupEntries.EXPENSES]?.let(::parseCsv)
-            ?: files[BackupEntries.EXPENSES_JSON]?.let(::parseJson)
-            ?: emptyList()
-
-    private suspend fun importEntries(
-        files: Map<String, String>,
-        tally: ImportTally,
-    ) {
-        importCategoriesAndBills(files, tally)
-        importPeople(files, tally)
-        planRepository?.let { PlanImport(it, planItemRepository, planGroupRepository, tally).import(files) }
-        friendRepository?.let { importFriends(it, files, tally) }
-        planRepository?.repair()
-    }
-
-    private suspend fun importCategoriesAndBills(
-        files: Map<String, String>,
-        tally: ImportTally,
-    ) {
-        val categories = CategoryCsv.parse(files[BackupEntries.CATEGORIES].orEmpty())
-        categories.items.forEach {
-            val kind = if (it.isCustom) BackupEntries.CATEGORIES else ImportTally.BUILT_IN
-            tally.add(kind, categoryRepository?.upsert(it))
-        }
-        val bills = RepeatRuleCsv.parse(files[BackupEntries.REPEATING_BILLS].orEmpty())
-        bills.items.forEach { tally.add(BackupEntries.REPEATING_BILLS, repeatRuleRepository?.upsert(it)) }
-        tally.skip(categories.skipped + bills.skipped)
-    }
-
-    private suspend fun importPeople(
-        files: Map<String, String>,
-        tally: ImportTally,
-    ) {
-        files[BackupEntries.LOANS]?.let { csv ->
-            PeopleCsv.parseLoans(csv).forEach {
-                tally.add(BackupEntries.LOANS, loanRepository.upsert(it))
-                if (it.recordAsTransaction) tally.ownExpenses += it.id.value
-            }
-        }
-        files[BackupEntries.SHARED_COSTS]?.let { csv ->
-            val parsed = PeopleCsv.parseSharedCosts(csv)
-            tally.skip(parsed.skipped)
-            parsed.items.forEach {
-                tally.add(BackupEntries.SHARED_COSTS, sharedCostRepository.update(it))
-                if (it.recordAsTransaction) tally.ownExpenses += it.id.value
-            }
-        }
-        files[BackupEntries.PAYBACKS]?.let { csv ->
-            PeopleCsv.parseSettlements(csv).forEach {
-                tally.add(BackupEntries.PAYBACKS, settlementRepository?.record(it))
-            }
-        }
-        files["person_aliases.csv"]?.let { csv ->
-            PeopleCsv.parseAliases(csv).forEach { tally.add("person_aliases.csv", personAliasRepository?.answer(it)) }
-        }
-    }
-
-    private suspend fun importFriends(
-        repo: FriendRepository,
-        files: Map<String, String>,
-        tally: ImportTally,
-    ) {
-        val photos = files["friend_photos.csv"]?.let { FriendCsv.parsePhotos(it) }.orEmpty()
-        files[BackupEntries.FRIENDS]?.let { csv ->
-            val known = unwrap(repo.getAll()).associateBy { it.key }
-            FriendCsv.parse(csv).forEach { row ->
-                val draft = FriendDraft(row.name, row.avatarIndex, row.phone, row.email, row.note)
-                val photo = photos[row.id]
-                val existing = known[PersonKey.of(row.name)]
-                val saved =
-                    if (existing == null) {
-                        repo.create(draft, photo)
-                    } else {
-                        repo.update(existing.id, draft, photo?.let { PhotoChange.Set(it) } ?: PhotoChange.Keep)
-                    }
-                tally.add(BackupEntries.FRIENDS, saved is Result.Success && saved.data is FriendSaveResult.Saved)
-            }
-        }
-        repo.linkAll()
-    }
-
-    private suspend fun importSettings(files: Map<String, String>) {
-        files[BackupEntries.SETTINGS]?.let { csv ->
-            val values = SettingsCsv.parse(csv)
-            settings?.update { it.withBackup(values) }
-        }
-        files[BackupEntries.PROFILE]?.let { csv ->
-            val saved = ProfileCsv.parse(csv) ?: return
-            val repo = profile ?: return
-            val name = saved.name.ifBlank { unwrap(repo.getDisplayName()) }
-            unwrap(repo.saveProfile(name, saved.picture))
+        } catch (e: CancellationException) {
+            // Cancelled after the last record: everything is in, and the caller has to know.
+            written ?: throw e
         }
     }
 
@@ -330,171 +185,6 @@ class SqlDelightImportExportRepository(
             is Result.Success -> result.data
             is Result.Error -> throw Exception(result.message, result.cause)
         }
-
-    override suspend fun importFrom(
-        content: String,
-        format: ExportFormat,
-    ): Result<ImportSummary> =
-        withContext(dispatcher) {
-            catchingResult {
-                val records =
-                    when (format) {
-                        ExportFormat.CSV -> parseCsv(content)
-                        ExportFormat.JSON -> parseJson(content)
-                    }
-
-                var importedCount = 0
-                var skippedCount = 0
-
-                for (record in records) {
-                    val result = financeRecordRepository.upsert(record)
-                    if (result is Result.Success) {
-                        importedCount++
-                    } else {
-                        skippedCount++
-                    }
-                }
-
-                ImportSummary(importedCount, skippedCount)
-            }
-        }
-
-    override suspend fun previewImport(
-        content: String,
-        format: ExportFormat,
-    ): Result<List<FinanceRecord>> =
-        withContext(dispatcher) {
-            catchingResult {
-                when (format) {
-                    ExportFormat.CSV -> parseCsv(content)
-                    ExportFormat.JSON -> parseJson(content)
-                }
-            }
-        }
-
-    private fun toCsv(records: List<FinanceRecord>): String = expensesToCsv(records)
-
-    private fun toJson(records: List<FinanceRecord>): String {
-        val jsonRecords =
-            records.map { record ->
-                val linkJson = buildLinkJson(record.link)
-                val note = record.note?.let { escapeJsonString(it) } ?: ""
-
-                val money = record.money
-                val moneyJson = """"money":{"cents":${money.amount.valueInCents},"code":"${money.currency.code}"}"""
-                val home = record.homeCurrencyMoney
-                val homeJson = """"homeMoney":{"cents":${home.amount.valueInCents},"code":"${home.currency.code}"}"""
-                val ids = """"id":"${record.id.value}","categoryId":"${record.categoryId.value}""""
-                val head = """$ids,$moneyJson,$homeJson,"type":"${record.type.name}","""
-                val tail = """"note":"$note","recordedAtEpochMillis":${record.recordedAtEpochMillis},"link":$linkJson"""
-                val tax = record.tax?.let(::buildTaxJson).orEmpty()
-                "{$head$tail$tax}"
-            }
-        return "[" + jsonRecords.joinToString(",") + "]"
-    }
-
-    private fun buildTaxJson(tax: IncludedTax): String {
-        val percent = tax.percent?.let { ""","percent":"$it"""" }.orEmpty()
-        return ""","tax":{"cents":${tax.amount.valueInCents}$percent}"""
-    }
-
-    private fun buildLinkJson(link: RecordLink): String =
-        when {
-            link is RecordLink.ToPlan -> """{"type":"${exportLinkParts(link).first}","id":"${link.planId.value}"}"""
-            link is RecordLink.ToLoan -> """{"type":"DEBT","id":"${link.loanId.value}"}"""
-            link is RecordLink.ToSharedCost -> """{"type":"SHARED_COST","id":"${link.sharedCostId.value}"}"""
-            else -> """{"type":"NONE"}"""
-        }
-
-    private fun parseCsv(content: String): List<FinanceRecord> = parseExpensesCsv(content)
-
-    private fun parseJson(content: String): List<FinanceRecord> {
-        val records = mutableListOf<FinanceRecord>()
-
-        var i = content.indexOf('[')
-        if (i == -1) return emptyList()
-        i++
-
-        while (i < content.length) {
-            val start = content.indexOf('{', i)
-            if (start == -1) break
-
-            var braceCount = 0
-            var end = start
-            while (end < content.length) {
-                when (content[end]) {
-                    '{' -> braceCount++
-                    '}' -> {
-                        braceCount--
-                        if (braceCount == 0) break
-                    }
-                }
-                end++
-            }
-
-            if (end >= content.length) break
-
-            try {
-                val jsonObj = content.substring(start, end + 1)
-                val record = parseJsonRecord(jsonObj)
-                if (record != null) {
-                    records.add(record)
-                }
-            } catch (e: Exception) {
-                // Skip malformed records
-            }
-
-            i = end + 1
-        }
-
-        return records
-    }
-
-    private fun parseJsonRecord(json: String): FinanceRecord? {
-        return try {
-            val id = extractJsonString(json, "id") ?: return null
-            val moneyCents = extractNestedNumber(json, "money", "cents") ?: return null
-            val moneyCode = extractNestedString(json, "money", "code") ?: return null
-            val categoryId = extractJsonString(json, "categoryId") ?: return null
-            val type = extractJsonString(json, "type") ?: return null
-            val note = extractJsonString(json, "note")
-            val recordedAt = extractJsonNumber(json, "recordedAtEpochMillis") ?: return null
-
-            // Older exports predate multi-currency and never wrote a homeMoney object — home money
-            // then equals money, matching the CSV importer's same fallback.
-            val homeMoneyCents = extractNestedNumber(json, "homeMoney", "cents") ?: moneyCents
-            val homeMoneyCode = extractNestedString(json, "homeMoney", "code") ?: moneyCode
-
-            val linkType = extractNestedString(json, "link", "type") ?: "NONE"
-            val linkId = extractNestedString(json, "link", "id")
-            val link =
-                when (linkType) {
-                    "PLAN" -> RecordLink.ToPlan(PlanId(linkId ?: ""))
-                    "PLAN_ONLY" -> RecordLink.ToPlan(PlanId(linkId ?: ""), personal = false)
-                    "DEBT" -> RecordLink.ToLoan(LoanId(linkId ?: ""))
-                    "SHARED_COST" -> RecordLink.ToSharedCost(SharedCostId(linkId ?: ""))
-                    else -> RecordLink.None
-                }
-
-            FinanceRecord(
-                id = RecordId(id),
-                money = Money(Amount(moneyCents), CurrencyCode(moneyCode)),
-                homeCurrencyMoney = Money(Amount(homeMoneyCents), CurrencyCode(homeMoneyCode)),
-                categoryId = CategoryId(categoryId),
-                type = RecordType.valueOf(type),
-                note = if (note.isNullOrEmpty()) null else note,
-                recordedAtEpochMillis = recordedAt,
-                link = link,
-                tax =
-                    parseExportTax(
-                        extractNestedNumber(json, "tax", "cents")?.toString(),
-                        extractNestedString(json, "tax", "percent"),
-                    ),
-            ).withUsableTax()
-        } catch (e: Exception) {
-            null
-        }
-    }
 }
 
 internal fun expensesToCsv(
@@ -529,7 +219,7 @@ internal fun expensesToCsv(
 }
 
 internal fun parseExpensesCsv(content: String): List<FinanceRecord> {
-    // Every field is written quoted (see toCsv), so a note containing a literal newline is
+    // Every field is written quoted (see expensesToCsv), so a note containing a literal newline is
     // valid CSV — but naively splitting the whole file on "\n" breaks that one quoted record
     // into multiple fragments. splitCsvRecords tracks quote state so only an *unquoted*
     // newline ends a record.

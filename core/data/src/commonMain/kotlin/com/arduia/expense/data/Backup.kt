@@ -3,7 +3,6 @@ package com.arduia.expense.data
 /** The files of an exported ZIP (REQ-MORE-5 R17, R18). What the export gains is added here, or import skips it. */
 object BackupEntries {
     const val EXPENSES = "expenses.csv"
-    const val EXPENSES_JSON = "expenses.json"
     const val CATEGORIES = "categories.csv"
     const val REPEATING_BILLS = "repeat_rules.csv"
     const val PLANS = "plans.csv"
@@ -36,8 +35,6 @@ object BackupEntries {
             "plan_categories.csv",
             "plan_rates.csv",
         ) + SETTINGS_AND_PROFILE
-
-    val ALL = GROUPED + EXPENSES_JSON
 }
 
 /** What a backup holds, counted before anything is imported. */
@@ -54,4 +51,34 @@ data class BackupContents(
     val hasSettings: Boolean = false,
 ) {
     val entries: Int get() = expenses + repeatingBills + plans + loans + sharedCosts + friends + categories
+
+    operator fun minus(other: BackupContents) =
+        BackupContents(
+            expenses = expenses - other.expenses,
+            repeatingBills = repeatingBills - other.repeatingBills,
+            plans = plans - other.plans,
+            loans = loans - other.loans,
+            sharedCosts = sharedCosts - other.sharedCosts,
+            friends = friends - other.friends,
+            categories = categories - other.categories,
+            hasSettings = hasSettings,
+        )
 }
+
+/** A backup beside what is on this phone (REQ-IE-2 R13). */
+data class BackupComparison(
+    /** Not on this phone, or deleted there: what a restore adds. */
+    val new: BackupContents,
+    /** Stay as they are on this phone. */
+    val alreadyHere: BackupContents,
+    val unreadable: BackupContents,
+) {
+    val hasSettings: Boolean get() = new.hasSettings
+}
+
+/** What a restore did (REQ-IE-2 R17). */
+data class RestoreSummary(
+    val added: BackupContents,
+    val alreadyHere: BackupContents,
+    val withSettings: Boolean,
+)

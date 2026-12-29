@@ -93,8 +93,7 @@ internal enum class MoreStep {
     Hub,
     Profile,
     Currency,
-    Export,
-    Import,
+    Backup,
     Clear,
     Sync,
     DriveCopy,
@@ -141,7 +140,7 @@ fun MoreFlow(
     // Empty until the categories are read.
     taxCategories: TaxCategories = TaxCategories(),
     onEnterDrivePin: () -> Unit = {},
-    clearing: ClearingInMore = ClearingInMore(),
+    dataFlows: DataFlowsInMore = DataFlowsInMore(),
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -179,9 +178,10 @@ fun MoreFlow(
     var isDriveOpen by googleDriveOpen
     val shownStep =
         when {
-            clearing.isCopyOpen -> MoreStep.DriveCopy
+            dataFlows.isCopyOpen -> MoreStep.DriveCopy
             isDriveOpen -> MoreStep.Sync
-            clearing.isOpen -> MoreStep.Clear
+            dataFlows.isOpen -> MoreStep.Clear
+            dataFlows.isBackupOpen -> MoreStep.Backup
             profile.isOpen -> MoreStep.Profile
             else -> step
         }
@@ -211,6 +211,7 @@ fun MoreFlow(
     var taxSettings by remember { mutableStateOf<TaxSettings?>(null) }
     LaunchedEffect(taxRepository) { taxRepository.observe().collect { taxSettings = it } }
     val taxRowLabel = stringResource(R.string.more_tax)
+    val backupRowLabel = stringResource(R.string.more_backup)
     val taxRowValue = taxRowValue(taxSettings, taxCategories)
     var biometricEnrolled by remember { mutableStateOf(false) }
     var stayUnlockedInBackground by remember { mutableStateOf(false) }
@@ -292,6 +293,14 @@ fun MoreFlow(
         if (!initialDisplayName.isNullOrBlank()) displayName = initialDisplayName
     }
 
+    // Restoring a backup may bring another name (REQ-IE-2 R16).
+    LaunchedEffect(dataFlows.isBackupOpen) {
+        val name = (profileRepository.getDisplayName() as? Result.Success)?.data ?: return@LaunchedEffect
+        if (name == displayName) return@LaunchedEffect
+        displayName = name
+        onDisplayNameChanged(name)
+    }
+
     // Until it is known, opening the budget reads it again: a failed read is not "no budget".
     LaunchedEffect(step) {
         if (budget != BudgetOnScreen.Reading) return@LaunchedEffect
@@ -312,11 +321,6 @@ fun MoreFlow(
         defaultCategoryRepository.observeDefaultCategoryId().collect { id -> id?.let { defaultCategoryId = it } }
     }
     LaunchedEffect(Unit) {
-        // Load display name
-        when (val result = profileRepository.getDisplayName()) {
-            is Result.Success -> displayName = result.data
-            is Result.Error -> Unit
-        }
         // Load home currency
         when (val result = currencyRepository.getSettings()) {
             is Result.Success -> {
@@ -376,6 +380,7 @@ fun MoreFlow(
             monthStartLabel,
             monthStartValue,
             taxRowLabel,
+            backupRowLabel,
             taxRowValue,
             appVersion,
             biometricEnrolled,
@@ -403,6 +408,7 @@ fun MoreFlow(
                                 "budget" -> setting.copy(value = monthlyBudgetLabel)
                                 WEEK_START_ROW_ID -> setting.copy(label = weekStartLabel, value = weekStartValue)
                                 MONTH_START_ROW_ID -> setting.copy(label = monthStartLabel, value = monthStartValue)
+                                "backup" -> setting.copy(label = backupRowLabel)
                                 "tax" -> setting.copy(label = taxRowLabel, value = taxRowValue)
                                 "category" -> setting.copy(value = expenseCategoryLabel(defaultCategoryId))
                                 "theme" ->
@@ -545,9 +551,8 @@ fun MoreFlow(
                         onSettingClick = { id ->
                             when (id) {
                                 "currency" -> step = MoreStep.Currency
-                                "export" -> step = MoreStep.Export
-                                "import" -> step = MoreStep.Import
-                                "clear" -> clearing.onOpen()
+                                "backup" -> dataFlows.onOpenBackup()
+                                "clear" -> dataFlows.onOpen()
                                 CLOUD_SYNC_ROW_ID -> isDriveOpen = true
                                 "pin" -> if (pinEnabled) showPinManageSheet = true else onPinClick()
                                 "budget" -> step = MoreStep.Budget
@@ -640,15 +645,7 @@ fun MoreFlow(
                         },
                         onBack = { step = MoreStep.Hub },
                     )
-                MoreStep.Export ->
-                    features.importExport.ExportFlow(
-                        onBack = { step = MoreStep.Hub },
-                    )
-                MoreStep.Import ->
-                    features.importExport.ImportFlow(
-                        onBack = { step = MoreStep.Hub },
-                        onOpenSync = { isDriveOpen = true },
-                    )
+                MoreStep.Backup -> features.importExport.BackupFlow(onOpenSync = { isDriveOpen = true })
                 MoreStep.Clear ->
                     features.importExport.ClearDataFlow(
                         host =
@@ -666,7 +663,7 @@ fun MoreFlow(
                     features.sync.GoogleDrive(
                         onBack = { isDriveOpen = false },
                         confirm = { then -> if (pinEnabled) afterAppPin = then else then() },
-                        onDeleteCopy = clearing.onOpenCopy,
+                        onDeleteCopy = dataFlows.onOpenCopy,
                     )
                 MoreStep.Categories ->
                     features.categories.CategoryListFlow(
@@ -816,10 +813,12 @@ fun MoreFlow(
     }
 }
 
-/** Clear data and Delete the Drive copy: they outlive the PIN lock and this screen, so they are opened outside it. */
-class ClearingInMore(
+/** Backup, Clear data and Delete the Drive copy outlive the PIN lock and this screen, so they are opened outside it. */
+class DataFlowsInMore(
     val isOpen: Boolean = false,
     val isCopyOpen: Boolean = false,
+    val isBackupOpen: Boolean = false,
+    val onOpenBackup: () -> Unit = {},
     val onOpen: () -> Unit = {},
     val onOpenCopy: (isUnfinished: Boolean) -> Unit = {},
 )

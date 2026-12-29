@@ -16,6 +16,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** Of its own, so that this backup and the one Clear data makes never remove each other. */
+private const val LOCKED = "locked"
+
 /** The place the user chose, so that tests can have one that is full or changes what it gets. */
 internal interface ChosenPlaces {
     fun write(
@@ -55,11 +58,13 @@ internal class PhoneBackupFiles(
         files: Map<String, String>,
         password: String,
         version: String,
+        isLocked: Boolean,
     ): BackupFile? =
         withContext(worker) {
             try {
                 val name = "proexpense-${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(today())}.zip"
-                val zip = ExportFileWriter.writeZipTo(folder, files, name, password)
+                val own = if (isLocked) File(folder, LOCKED) else folder
+                val zip = ExportFileWriter.writeZipTo(own, files, name, password, isLocked)
                 val read = zip.inputStream().use { ImportZipReader.read(it, password) }
                 if ((read as? ImportZipReader.ZipRead.Success)?.files == files) {
                     BackupFile(zip.path, name, zip.inputStream().checksum(), password.isNotBlank(), version)
@@ -111,5 +116,5 @@ private fun InputStream.checksum(): String {
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         while (input.read(buffer) >= 0) Unit
     }
-    return digest.digest().joinToString("") { "%02x".format(it) }
+    return digest.digest().toHex()
 }

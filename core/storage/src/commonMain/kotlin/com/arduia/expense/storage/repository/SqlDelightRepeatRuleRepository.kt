@@ -48,21 +48,7 @@ class SqlDelightRepeatRuleRepository(
     override suspend fun upsert(rule: RepeatRule): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                database.categoryQueries.expectCategory(rule.categoryId.value)
-                queries.upsertRule(
-                    id = rule.id.value,
-                    source_record_id = rule.sourceRecordId?.value,
-                    amount_cents = rule.money.amount.valueInCents,
-                    currency_code = rule.money.currency.code,
-                    category_id = rule.categoryId.value,
-                    note = rule.note,
-                    frequency = rule.frequency.toCode(),
-                    anchor_day = rule.anchorDay.toLong(),
-                    anchor_month = rule.anchorMonth?.toLong(),
-                    next_due_epoch_day = rule.nextDueEpochDay,
-                    is_active = if (rule.isActive) 1L else 0L,
-                )
-                Unit
+                database.writeRule(rule)
             }
         }
 
@@ -92,4 +78,21 @@ class SqlDelightRepeatRuleRepository(
                 Unit
             }
         }
+}
+
+internal fun ProExpenseDatabase.writeRule(rule: RepeatRule) {
+    categoryQueries.expectCategory(rule.categoryId.value)
+    repeatRuleQueries.upsertRule(
+        id = rule.id.value,
+        source_record_id = rule.sourceRecordId?.value,
+        amount_cents = rule.money.amount.valueInCents,
+        currency_code = rule.money.currency.code,
+        category_id = rule.categoryId.value,
+        note = rule.note,
+        frequency = rule.frequency.toCode(),
+        anchor_day = rule.anchorDay.toLong(),
+        anchor_month = rule.anchorMonth?.toLong(),
+        next_due_epoch_day = rule.nextDueEpochDay,
+        is_active = if (rule.isActive) 1L else 0L,
+    )
 }

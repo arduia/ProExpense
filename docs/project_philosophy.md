@@ -141,7 +141,7 @@ How the beliefs show up in the product:
 - Record history
 - Shared costs
 - Auth setup (PIN)
-- Secure import & export (CSV/JSON)
+- Secure backup & restore (ZIP; CSV of entries in Reports)
 - Offline-first local storage
 
 **Explicitly out of scope for MVP** — treating these as in-scope is a philosophy violation:

@@ -47,7 +47,7 @@ Read **`docs/project_philosophy.md`** for beliefs, decision framework, and non-n
 **MVP scope** (build toward — details in PRD):
 
 - Quick manual logging · Multi-currency (basic, manual rates) · Record history
-- Shared costs · Secure import/export (CSV/JSON) · Auth setup (PIN)
+- Shared costs · Secure backup & restore (ZIP; CSV of entries in Reports) · Auth setup (PIN)
 - Local storage is the default and source of truth — Google Drive cloud sync (`feature:sync`) is
   an opt-in addition, off until the user connects an account; see `docs/user_stories/sync/`
 

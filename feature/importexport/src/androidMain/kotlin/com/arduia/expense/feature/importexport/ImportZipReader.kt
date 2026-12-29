@@ -3,6 +3,7 @@ package com.arduia.expense.feature.importexport
 import com.arduia.expense.data.BackupEntries
 import net.lingala.zip4j.exception.ZipException
 import net.lingala.zip4j.io.inputstream.ZipInputStream
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 
@@ -27,19 +28,31 @@ object ImportZipReader {
 
     const val FORMAT_ENTRY = "format.json"
 
-    /** The backup format this app writes; a missing [FORMAT_ENTRY] means version 1, an unreadable one is refused. */
-    const val FORMAT_VERSION = 3
+    /** The newest backup format this app knows; a missing [FORMAT_ENTRY] means 1, an unreadable one is refused. */
+    const val FORMAT_VERSION = 4
 
-    fun formatJson(): String = "{\"version\":$FORMAT_VERSION}"
+    /** Without the app's own lock a backup is still one that earlier versions can open. */
+    private const val UNLOCKED_VERSION = 3
+
+    /** Far more than any backup; a file made to fill the memory ends here. */
+    private const val MAX_UNPACKED = 200L * 1024 * 1024
+
+    fun formatJson(isLocked: Boolean = false): String {
+        val version = if (isLocked) FORMAT_VERSION else UNLOCKED_VERSION
+        return "{\"version\":$version}"
+    }
 
     private val VERSION_FIELD = Regex("\"version\"\\s*:\\s*(\\d+)")
 
     fun read(
         inputStream: InputStream,
         password: String? = null,
+        maxUnpacked: Long = MAX_UNPACKED,
     ): ZipRead =
         try {
-            ZipInputStream(inputStream, password?.takeIf { it.isNotBlank() }?.toCharArray()).use { toRead(filesIn(it)) }
+            ZipInputStream(inputStream, password?.takeIf { it.isNotBlank() }?.toCharArray()).use {
+                toRead(filesIn(it, password, maxUnpacked))
+            }
         } catch (e: ZipException) {
             // Missing password surfaces as a generic ZipException, not Type.WRONG_PASSWORD
             val passwordProblem =
@@ -50,13 +63,47 @@ object ImportZipReader {
             ZipRead.Unreadable
         }
 
-    private fun filesIn(zip: ZipInputStream): Map<String, String> =
-        generateSequence { zip.nextEntry }
-            .map { it.fileName.substringAfterLast('/') }
-            .filter { it == FORMAT_ENTRY || it in BackupEntries.ALL }
-            .associateWith { zip.readBytes().toString(Charsets.UTF_8) }
+    private fun filesIn(
+        zip: ZipInputStream,
+        password: String?,
+        maxUnpacked: Long,
+    ): Map<String, String> {
+        val files = mutableMapOf<String, String>()
+        var left = maxUnpacked
+        var entry = zip.nextEntry
+        while (entry != null) {
+            val name = entry.fileName.substringAfterLast('/')
+            // Unpacked in any case, so that one of another name cannot be endless either.
+            val content = zip.readAtMost(left)
+            left -= content.size
+            if (name == BackupLock.ENTRY || name == FORMAT_ENTRY || name in BackupEntries.GROUPED) {
+                files[name] = content.toString(Charsets.UTF_8)
+            }
+            if (name == BackupLock.ENTRY) {
+                val lock = files.getValue(name)
+                if (!BackupLock.isKnown(lock)) return files
+                zip.setPassword(BackupLock.keyOf(lock, password).toCharArray())
+            }
+            entry = zip.nextEntry
+        }
+        return files
+    }
 
-    private fun toRead(files: Map<String, String>): ZipRead {
+    private fun InputStream.readAtMost(max: Long): ByteArray {
+        val content = ByteArrayOutputStream()
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var read = read(buffer)
+        while (read >= 0) {
+            if (content.size() + read > max) throw IOException("Larger than any backup")
+            content.write(buffer, 0, read)
+            read = read(buffer)
+        }
+        return content.toByteArray()
+    }
+
+    private fun toRead(read: Map<String, String>): ZipRead {
+        read[BackupLock.ENTRY]?.takeUnless(BackupLock::isKnown)?.let { return ZipRead.NewerVersion(FORMAT_VERSION + 1) }
+        val files = read - BackupLock.ENTRY
         val format = files[FORMAT_ENTRY]
         val version =
             if (format == null) {

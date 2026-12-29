@@ -159,6 +159,7 @@ class PlanExportImportTest {
             val shared = SqlDelightSharedCostRepository(db, records, Dispatchers.Unconfined)
             val io =
                 SqlDelightImportExportRepository(
+                    db,
                     records,
                     loans,
                     shared,
@@ -196,7 +197,7 @@ class PlanExportImportTest {
             SqlDelightClearDataRepository(db, Dispatchers.Unconfined).clear(setOf(DataKind.PLANS))
             assertTrue(plans.observeAll().first().isEmpty())
 
-            io.importPeopleData(files)
+            io.restore(files, withSettings = false)
             assertEquals(
                 "Bali",
                 plans

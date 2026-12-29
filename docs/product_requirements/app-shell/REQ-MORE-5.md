@@ -140,8 +140,8 @@ When clearing, the user may choose to clear Google Drive in the same run. The ba
 | R26 | With R22 on, everything in Drive shall first be brought to this phone, so that the ZIP also holds what other phones sent. If a file of the copy cannot be read, clearing Drive is not possible and the reason is shown. |
 | R27 | A ZIP in Drive counts as saved when it was read back from Drive and is the same. No clearing, "Delete the Drive copy", new copy or changed Drive PIN shall remove a ZIP. |
 | R28 | Start over shall clear Drive first and this phone after it. If Drive cannot be cleared, or only partly, nothing is removed from this phone and "Try again" is offered. For chosen kinds the phone is cleared first and Drive follows with the sync; without a connection the result says that Drive follows at the next one. |
-| R29 | Data import shall list the ZIPs in Drive, newest first, with date, number of records and whether a password is needed, and import them like a file. Signed out, it offers to sign in. A file stays possible without an account. |
-| R30 | A ZIP in Drive can be deleted from that list after a question. |
+| R29 | Data import shall list the ZIPs in Drive, newest first, with date, number of records and whether a password is needed, and import them like a file. Signed out, it offers to sign in. A file stays possible without an account. *Now on the Restore tab of Backup ([REQ-IE-2](../importexport/REQ-IE-2.md) R12).* |
+| R30 | A ZIP in Drive can be deleted from that list after a question. *Now REQ-IE-2 R12.* |
 
 ### Cases
 

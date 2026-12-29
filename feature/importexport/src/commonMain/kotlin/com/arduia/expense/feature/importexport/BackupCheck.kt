@@ -29,11 +29,12 @@ data class BackupFile(
 
 /** Writes the backup and proves that what was saved is the same, file by file and byte by byte (REQ-MORE-5 R6). */
 interface BackupFiles {
-    /** Null when it could not be written or read back completely. */
+    /** Null when it could not be written or read back completely. [isLocked] keeps other apps from opening it. */
     suspend fun make(
         files: Map<String, String>,
         password: String,
         version: String,
+        isLocked: Boolean = false,
     ): BackupFile?
 
     /** True when [place] holds exactly [file] afterwards. */
@@ -362,14 +363,14 @@ private fun BackupState.withCloud(place: CloudPlace): BackupState {
 private val CloudPlace.copyOwner: String?
     get() = (this as? CloudPlace.SignedIn)?.takeIf { it.need != CloudNeed.RECORDS }?.email
 
-private fun BackupFile?.toWords(): List<String> =
+internal fun BackupFile?.toWords(): List<String> =
     if (this == null) {
         List(BackupCheck.FILE_WORDS) { "" }
     } else {
         listOf(path, name, checksum, hasPassword.toString(), version)
     }
 
-private fun backupFileOf(words: List<String>): BackupFile? {
+internal fun backupFileOf(words: List<String>): BackupFile? {
     if (words.size < BackupCheck.FILE_WORDS || words.first().isEmpty()) return null
     val next = words.iterator()
     return BackupFile(

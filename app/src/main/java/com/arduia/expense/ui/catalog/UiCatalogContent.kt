@@ -42,10 +42,12 @@ import com.arduia.expense.feature.history.ui.preview.previewJournalQuickNote
 import com.arduia.expense.feature.history.ui.preview.previewJournalSearchNone
 import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.feature.importexport.ClearStep
+import com.arduia.expense.feature.importexport.CloudImportState
+import com.arduia.expense.feature.importexport.ui.BackupTabsActions
+import com.arduia.expense.feature.importexport.ui.BackupTabsScreen
 import com.arduia.expense.feature.importexport.ui.ClearChooseScreen
-import com.arduia.expense.feature.importexport.ui.MoreExportScreen
+import com.arduia.expense.feature.importexport.ui.preview.previewBackupPage
 import com.arduia.expense.feature.importexport.ui.preview.previewClear
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreExportFiles
 import com.arduia.expense.feature.loan.ui.LoanDetailScreen
 import com.arduia.expense.feature.loan.ui.LoanFormActions
 import com.arduia.expense.feature.loan.ui.LoanFormScreen
@@ -692,8 +694,8 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                             onBack = {},
                         )
                     },
-                    UiCatalogEntry("more_export", "Data export") {
-                        MoreExportScreen(files = previewMoreExportFiles, onExport = {}, onBack = {})
+                    UiCatalogEntry("more_backup", "Backup") {
+                        BackupTabsScreen(previewBackupPage, CloudImportState(), BackupTabsActions())
                     },
                     UiCatalogEntry("more_clear", "Clear data", edge = true) {
                         ClearChooseScreen(

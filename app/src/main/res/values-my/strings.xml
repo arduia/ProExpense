@@ -233,6 +233,7 @@
     <string name="more_profile_save_failed">ပရိုဖိုင်ကို မသိမ်းနိုင်ပါ။ ထပ်မံကြိုးစားပါ။</string>
     <string name="more_profile_picture_title">သင့်ပုံ</string>
     <string name="more_profile_picture_change">သင့်ပုံကို ပြောင်းရန်</string>
+    <string name="more_backup">ဘက်ခ်အပ်</string>
     <string name="more_tax">အသုံးစရိတ်ပေါ်ရှိ အခွန်</string>
     <string name="more_tax_off">ပိတ်</string>
     <string name="more_tax_choose_category">အမျိုးအစား ရွေးရန်</string>

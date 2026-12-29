@@ -375,4 +375,5 @@
     <string name="more_tax_not_saved">Die Steuereinstellung konnte nicht gespeichert werden. Bitte noch einmal versuchen.</string>
     <string name="home_drive_pin_message">Cloud-Speicher benötigt die PIN</string>
     <string name="home_drive_pin_action">PIN eingeben</string>
+    <string name="more_backup">Backup</string>
 </resources>

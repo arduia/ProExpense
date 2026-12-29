@@ -61,9 +61,11 @@ class AppMetaProfileRepository(
     ): Result<Unit> =
         catchingResult {
             store.updateWith(alongside = { picture?.let(::storePicture) }) { it.copy(displayName = name) }
-            // Only after the commit: a failed save must leave the name everywhere as it was (REQ-MORE-3 R5).
-            keyValueStore.putString(KEY_DISPLAY_NAME, name)
+            nameCommitted(name)
         }
+
+    /** Only after the commit: a failed save must leave the name everywhere as it was (REQ-MORE-3 R5). */
+    internal fun nameCommitted(name: String) = keyValueStore.putString(KEY_DISPLAY_NAME, name)
 
     override suspend fun fillEmpty(
         name: String,
@@ -87,7 +89,7 @@ class AppMetaProfileRepository(
             nameWritten || pictureWritten
         }
 
-    private fun storePicture(picture: ProfilePicture) {
+    internal fun storePicture(picture: ProfilePicture) {
         when (picture) {
             ProfilePicture.None -> pictures.deletePicture()
             is ProfilePicture.Avatar -> pictures.upsertPicture(avatar_index = picture.index.toLong(), jpeg = null)

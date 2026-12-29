@@ -116,3 +116,10 @@ internal fun ProExpenseDatabase.writePlanRate(rate: PlanRate) {
 
 // A placeholder expense needs a category; the real expense brings its own.
 internal const val ANY_CATEGORY = "food"
+
+/** What a plan still says about entries that are gone. */
+internal fun ProExpenseDatabase.repairPlans() {
+    planQueries.deleteFundSettlements()
+    planQueries.clearFundSettlements()
+    planQueries.releaseDeadItemLinks()
+}

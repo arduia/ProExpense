@@ -1,42 +1,19 @@
 package com.arduia.expense.data
 
-import com.arduia.expense.domain.FinanceRecord
-
-enum class ExportFormat {
-    CSV,
-    JSON,
-}
-
-data class ImportSummary(
-    val importedCount: Int,
-    val skippedCount: Int,
-)
-
 interface ImportExportRepository {
-    suspend fun exportAll(format: ExportFormat): Result<String>
-
     /** Everything the app keeps, as one CSV per kind, by file name ([BackupEntries]); one ZIP on the platform. */
     suspend fun exportGrouped(): Result<Map<String, String>>
 
-    /** Counts what [files] of a backup hold, by file name. */
-    suspend fun previewBackup(files: Map<String, String>): Result<BackupContents>
+    /** What a restore of [files], by file name, would add to this phone. Changes nothing. */
+    suspend fun compare(files: Map<String, String>): Result<BackupComparison>
 
-    /** Brings back every kind of data in [files]; settings and profile only [withSettings] (REQ-MORE-5 R17, R18). */
-    suspend fun importBackup(
+    /**
+     * Adds every record of [files] that is not on this phone, or nothing: an error or a cancelled caller leaves
+     * everything as it was (REQ-IE-2 R14, R15). A summary comes back only when everything was written, also when the
+     * caller was cancelled too late to stop it. Settings and profile are replaced only [withSettings] (R16).
+     */
+    suspend fun restore(
         files: Map<String, String>,
         withSettings: Boolean,
-    ): Result<ImportSummary>
-
-    /** Everything in [files] except expenses, settings and profile. Files that are absent are skipped. */
-    suspend fun importPeopleData(files: Map<String, String>): Result<ImportSummary>
-
-    suspend fun importFrom(
-        content: String,
-        format: ExportFormat,
-    ): Result<ImportSummary>
-
-    suspend fun previewImport(
-        content: String,
-        format: ExportFormat,
-    ): Result<List<FinanceRecord>>
+    ): Result<RestoreSummary>
 }

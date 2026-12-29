@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -18,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.data.CloudNeed
@@ -63,16 +65,13 @@ internal fun PlaceCard(
     below: (@Composable () -> Unit)? = null,
 ) {
     val dimens = ProExpenseTheme.dimensions
-    // Beside large text there is no room for it: the name of the file would break in the middle.
-    val isLargeText = LocalDensity.current.fontScale >= LARGE_TEXT
     ProCard(modifier = modifier.fillMaxWidth(), padding = 0.dp) {
         Column {
-            InfoRow(
+            SavedRow(
                 title = title,
                 line = line,
+                isSaved = isSaved,
                 leading = leading,
-                trailing = if (isSaved && !isLargeText) ({ SavedPill() }) else null,
-                below = { if (isSaved && isLargeText) SavedPill(Modifier.padding(top = dimens.space8)) },
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
             below?.let {
@@ -84,6 +83,31 @@ internal fun PlaceCard(
             }
         }
     }
+}
+
+/** Where something is, and whether it is saved there. */
+@Composable
+internal fun SavedRow(
+    title: String,
+    line: String?,
+    isSaved: Boolean,
+    leading: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    titleStyle: TextStyle = ProExpenseTheme.typography.bodySemiBold,
+) {
+    // Beside large text there is no room for it: the name of the file would break in the middle.
+    val isLargeText = LocalDensity.current.fontScale >= LARGE_TEXT
+    InfoRow(
+        title = title,
+        line = line,
+        titleStyle = titleStyle,
+        leading = leading,
+        trailing = if (isSaved && !isLargeText) ({ SavedPill() }) else null,
+        below = {
+            if (isSaved && isLargeText) SavedPill(Modifier.padding(top = ProExpenseTheme.dimensions.space8))
+        },
+        modifier = modifier,
+    )
 }
 
 private const val LARGE_TEXT = 1.5f
@@ -326,11 +350,15 @@ internal fun PlaceButton(
 }
 
 @Composable
-internal fun Reason(text: String) {
+internal fun Reason(
+    text: String,
+    style: TextStyle = ProExpenseTheme.typography.captionSemiBold,
+    color: Color = ProExpenseTheme.colors.warning,
+) {
     Text(
         text = text,
-        style = ProExpenseTheme.typography.captionSemiBold,
-        color = ProExpenseTheme.colors.warning,
+        style = style,
+        color = color,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
@@ -340,6 +368,8 @@ internal fun Reason(text: String) {
 internal fun WorkLine(
     text: String,
     modifier: Modifier = Modifier,
+    style: TextStyle = ProExpenseTheme.typography.captionSemiBold,
+    color: Color = ProExpenseTheme.colors.primaryText,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -356,10 +386,21 @@ internal fun WorkLine(
         )
         Text(
             text = text,
-            style = ProExpenseTheme.typography.captionSemiBold,
-            color = colors.primaryText,
+            style = style,
+            color = color,
         )
     }
+}
+
+/** Why something is not possible now; nothing is broken. */
+@Composable
+internal fun CalmReason(text: String) =
+    Reason(text, style = ProExpenseTheme.typography.cardNote, color = ProExpenseTheme.colors.onSurfaceMuted)
+
+/** What went wrong. */
+@Composable
+internal fun ProblemReason(text: String) {
+    Reason(text, style = ProExpenseTheme.typography.cardNote, color = ProExpenseTheme.colors.danger)
 }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)

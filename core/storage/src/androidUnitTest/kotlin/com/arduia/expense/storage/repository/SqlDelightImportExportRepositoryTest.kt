@@ -1,6 +1,5 @@
 package com.arduia.expense.storage.repository
 
-import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
@@ -35,6 +34,7 @@ private fun importExportRepo(database: ProExpenseDatabase): SqlDelightImportExpo
             dispatcher = Dispatchers.Unconfined,
         )
     return SqlDelightImportExportRepository(
+        database = database,
         financeRecordRepository = financeRecordRepository,
         loanRepository = loanRepository,
         sharedCostRepository = sharedCostRepository,
@@ -144,6 +144,13 @@ class SqlDelightImportExportRepositoryTest {
             assertEquals("0", parseCsvLine(rows.single { it.contains("\"Active\"") })[ARCHIVED_COLUMN])
         }
 
+    private suspend fun restoredElsewhere(source: SqlDelightImportExportRepository): List<FinanceRecord> {
+        val database = inMemoryDatabase()
+        val files = (source.exportGrouped() as Result.Success).data
+        assertTrue(importExportRepo(database).restore(files, withSettings = false) is Result.Success)
+        return (SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined).getAll() as Result.Success).data
+    }
+
     private suspend fun seedForeignCurrencyRecord(
         repo: SqlDelightImportExportRepository,
         financeRecordRepository: SqlDelightFinanceRecordRepository,
@@ -183,8 +190,7 @@ class SqlDelightImportExportRepositoryTest {
                 ),
             )
 
-            val csv = (repo.exportAll(ExportFormat.CSV) as Result.Success).data
-            val previewed = (repo.previewImport(csv, ExportFormat.CSV) as Result.Success).data
+            val previewed = restoredElsewhere(repo)
 
             assertEquals(1, previewed.size)
             val record = previewed.single()
@@ -203,8 +209,7 @@ class SqlDelightImportExportRepositoryTest {
             val repo = importExportRepo(database)
             seedForeignCurrencyRecord(repo, financeRecordRepository)
 
-            val csv = (repo.exportAll(ExportFormat.CSV) as Result.Success).data
-            val previewed = (repo.previewImport(csv, ExportFormat.CSV) as Result.Success).data
+            val previewed = restoredElsewhere(repo)
 
             assertEquals(1, previewed.size)
             val record = previewed.single()
@@ -212,27 +217,6 @@ class SqlDelightImportExportRepositoryTest {
             assertEquals(4_500, record.money.amount.valueInCents)
             assertEquals(home, record.homeCurrencyMoney.currency)
             assertEquals(4_860, record.homeCurrencyMoney.amount.valueInCents)
-        }
-
-    @Test
-    fun jsonRoundTrip_foreignCurrencyRecord_preservesHomeCurrencyAmount() =
-        runTest {
-            val database = inMemoryDatabase()
-            val financeRecordRepository =
-                SqlDelightFinanceRecordRepository(database, Dispatchers.Unconfined)
-            val repo = importExportRepo(database)
-            seedForeignCurrencyRecord(repo, financeRecordRepository)
-
-            val json = (repo.exportAll(ExportFormat.JSON) as Result.Success).data
-            val previewed = (repo.previewImport(json, ExportFormat.JSON) as Result.Success).data
-
-            assertEquals(1, previewed.size)
-            val record = previewed.single()
-            assertEquals(CurrencyCode("EUR"), record.money.currency)
-            assertEquals(4_500, record.money.amount.valueInCents)
-            assertEquals(home, record.homeCurrencyMoney.currency)
-            assertEquals(4_860, record.homeCurrencyMoney.amount.valueInCents)
-            assertEquals("Dinner in Lisbon", record.note)
         }
 
     @Test
@@ -266,8 +250,7 @@ class SqlDelightImportExportRepositoryTest {
                 ),
             )
 
-            val csv = (repo.exportAll(ExportFormat.CSV) as Result.Success).data
-            val previewed = (repo.previewImport(csv, ExportFormat.CSV) as Result.Success).data
+            val previewed = restoredElsewhere(repo)
 
             assertEquals(2, previewed.size)
             assertEquals(multiLineNote, previewed.first { it.id.value == "r-multiline" }.note)
@@ -275,7 +258,7 @@ class SqlDelightImportExportRepositoryTest {
         }
 
     @Test
-    fun jsonRoundTrip_noteWithQuotesAndNewlines_survivesUnescaped() =
+    fun csvRoundTrip_noteWithQuotesAndNewlines_survivesUnescaped() =
         runTest {
             val database = inMemoryDatabase()
             val financeRecordRepository =
@@ -294,8 +277,7 @@ class SqlDelightImportExportRepositoryTest {
                 ),
             )
 
-            val json = (repo.exportAll(ExportFormat.JSON) as Result.Success).data
-            val previewed = (repo.previewImport(json, ExportFormat.JSON) as Result.Success).data
+            val previewed = restoredElsewhere(repo)
 
             assertEquals(1, previewed.size)
             assertEquals(noteWithQuotesAndNewlines, previewed.single().note)

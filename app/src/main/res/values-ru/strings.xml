@@ -387,4 +387,5 @@
     <string name="more_tax_not_saved">Не удалось сохранить настройку налога. Попробуйте ещё раз.</string>
     <string name="home_drive_pin_message">Для облачного диска нужен PIN</string>
     <string name="home_drive_pin_action">Ввести PIN</string>
+    <string name="more_backup">Резервная копия</string>
 </resources>
