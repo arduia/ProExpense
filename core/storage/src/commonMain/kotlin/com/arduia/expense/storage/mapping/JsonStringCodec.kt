@@ -65,26 +65,3 @@ internal fun extractJsonNumber(
         ?.get(1)
         ?.toLongOrNull()
 }
-
-/**
- * Reads a field from inside a nested `"objectKey":{...}` object rather than the top level — e.g.
- * `money.cents` in `"money":{"cents":123,"code":"USD"}`. A plain wildcard between the outer and
- * inner key can't work here since `[^:]*` can never cross the colon that follows the outer key,
- * so the object's contents are isolated first and searched independently.
- */
-internal fun extractNestedObject(
-    json: String,
-    objectKey: String,
-): String? = Regex("\"$objectKey\"\\s*:\\s*\\{([^}]*)\\}").find(json)?.groupValues?.get(1)
-
-internal fun extractNestedString(
-    json: String,
-    objectKey: String,
-    fieldKey: String,
-): String? = extractNestedObject(json, objectKey)?.let { extractJsonString(it, fieldKey) }
-
-internal fun extractNestedNumber(
-    json: String,
-    objectKey: String,
-    fieldKey: String,
-): Long? = extractNestedObject(json, objectKey)?.let { extractJsonNumber(it, fieldKey) }

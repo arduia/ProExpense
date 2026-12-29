@@ -177,11 +177,7 @@ class SqlDelightPlanRepository(
     override suspend fun repair(): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.transaction {
-                    queries.deleteFundSettlements()
-                    queries.clearFundSettlements()
-                    queries.releaseDeadItemLinks()
-                }
+                database.transaction { database.repairPlans() }
             }
         }
 

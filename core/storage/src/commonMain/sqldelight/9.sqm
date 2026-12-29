@@ -1,0 +1,5 @@
+-- Version 9 to 10 (REQ-IE-2 R4): the last backup saved on the Backup page. Nothing is known about earlier ones.
+ALTER TABLE app_meta ADD COLUMN last_backup_at INTEGER;
+ALTER TABLE app_meta ADD COLUMN last_backup_records INTEGER;
+ALTER TABLE app_meta ADD COLUMN last_backup_place INTEGER;
+ALTER TABLE app_meta ADD COLUMN last_backup_version TEXT;

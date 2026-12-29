@@ -12,6 +12,7 @@ import com.arduia.expense.data.DuplicateCheckRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.ImportExportRepository
+import com.arduia.expense.data.LastBackupStore
 import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.LockoutRepository
@@ -38,6 +39,7 @@ import com.arduia.expense.storage.repository.AppMetaBudgetRepository
 import com.arduia.expense.storage.repository.AppMetaCalendarStartRepository
 import com.arduia.expense.storage.repository.AppMetaCurrencySettingsRepository
 import com.arduia.expense.storage.repository.AppMetaDefaultCategoryRepository
+import com.arduia.expense.storage.repository.AppMetaLastBackupStore
 import com.arduia.expense.storage.repository.AppMetaLocalStore
 import com.arduia.expense.storage.repository.AppMetaLocaleRepository
 import com.arduia.expense.storage.repository.AppMetaLockoutRepository
@@ -115,6 +117,7 @@ class ProExpenseStorage internal constructor(
     val recentSearchRepository: RecentSearchRepository,
     val startOverMark: StartOverMark,
     val keyValueData: PersonalDataStore,
+    val lastBackupStore: LastBackupStore,
 ) {
     /** Idempotently inserts the built-in categories (INSERT OR IGNORE) — safe to call every launch. */
     suspend fun seedDefaultCategories() =
@@ -201,6 +204,7 @@ class ProExpenseStorage internal constructor(
                 sharedCostRepository = sharedCostRepository,
                 importExportRepository =
                     SqlDelightImportExportRepository(
+                        database = database,
                         financeRecordRepository = financeRecordRepository,
                         loanRepository = loanRepository,
                         sharedCostRepository = sharedCostRepository,
@@ -252,6 +256,7 @@ class ProExpenseStorage internal constructor(
                 recentSearchRepository = SqlDelightRecentSearchRepository(database.recentSearchQueries, dispatcher),
                 startOverMark = KeyValueStartOverMark(keyValueStore),
                 keyValueData = KeyValuePersonalData(keyValueStore, syncStatusRepository, connectivityModeRepository),
+                lastBackupStore = AppMetaLastBackupStore(appMetaStore),
             )
         }
     }

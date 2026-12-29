@@ -239,6 +239,7 @@ class PlanLinksTest {
             phone.plans.setRate(PlanRate(p1, thb, 28_000))
             val io =
                 SqlDelightImportExportRepository(
+                    phone.db,
                     phone.records,
                     SqlDelightLoanRepository(phone.db, phone.records, Dispatchers.Unconfined),
                     SqlDelightSharedCostRepository(phone.db, phone.records, Dispatchers.Unconfined),
@@ -248,13 +249,14 @@ class PlanLinksTest {
 
             val files = ok(io.exportGrouped())
             SqlDelightClearDataRepository(phone.db, Dispatchers.Unconfined).clear(setOf(DataKind.PLANS))
-            io.importPeopleData(files)
+            io.restore(files, withSettings = false)
 
             assertEquals(listOf(PlanRate(p1, thb, 28_000)), phone.plans.observeRates(p1).first())
         }
 
     private fun io(phone: LinkPhone) =
         SqlDelightImportExportRepository(
+            phone.db,
             phone.records,
             SqlDelightLoanRepository(phone.db, phone.records, Dispatchers.Unconfined),
             SqlDelightSharedCostRepository(phone.db, phone.records, Dispatchers.Unconfined),
@@ -275,7 +277,7 @@ class PlanLinksTest {
             val files = ok(io(phone).exportGrouped())
             SqlDelightClearDataRepository(phone.db, Dispatchers.Unconfined).clear(setOf(DataKind.PLANS))
             assertNull(phone.description())
-            io(phone).importPeopleData(files)
+            io(phone).restore(files, withSettings = false)
 
             assertEquals(text, phone.description())
         }
@@ -288,11 +290,11 @@ class PlanLinksTest {
             phone.plans.upsert(Plan(p1, "Wedding", PlanType.EVENT, usd, 100L))
             val older = ok(io(phone).exportGrouped()).mapValues { it.value.replace(",description", "") }
             phone.plans.upsert(Plan(p1, "Wedding", PlanType.EVENT, usd, 100L, description = "Hall 2"))
-            io(phone).importPeopleData(older)
+            io(phone).restore(older, withSettings = false)
             assertEquals("Hall 2", phone.description())
 
             val fresh = LinkPhone()
-            io(fresh).importPeopleData(older)
+            io(fresh).restore(older, withSettings = false)
             assertEquals("Wedding", ok(fresh.plans.getById(p1))?.name)
             assertNull(fresh.description())
         }

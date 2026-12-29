@@ -28,6 +28,7 @@ class FriendSyncAndExportTest {
         val sync = SqlDelightSyncDataRepository(db, records, loans, shared, settlements, aliases, Dispatchers.Unconfined)
         val files =
             SqlDelightImportExportRepository(
+                db,
                 records,
                 loans,
                 shared,
@@ -111,7 +112,7 @@ class FriendSyncAndExportTest {
             assertNotNull(files["friends.csv"])
             assertNotNull(files["friend_photos.csv"])
 
-            b.files.importPeopleData(files)
+            b.files.restore(files, withSettings = false)
 
             val aiko = ok(b.friends.getAll()).first { it.name == "Aiko" }
             assertEquals("a@b.co", aiko.email)
@@ -121,12 +122,12 @@ class FriendSyncAndExportTest {
         }
 
     @Test
-    fun `importing a friend that already exists updates it instead of duplicating`() =
+    fun `restoring a friend that already exists does not duplicate them`() =
         runTest {
             val a = Phone()
             ok(a.friends.create(FriendDraft("Aiko")))
             val files = ok(a.files.exportGrouped())
-            a.files.importPeopleData(files)
+            a.files.restore(files, withSettings = false)
             assertEquals(1, ok(a.friends.getAll()).size)
         }
 }

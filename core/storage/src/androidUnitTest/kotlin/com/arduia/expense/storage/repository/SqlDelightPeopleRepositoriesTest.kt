@@ -115,6 +115,7 @@ class PeopleDataRoundTripTest {
         val aliases = SqlDelightPersonAliasRepository(db, d)
         val io =
             SqlDelightImportExportRepository(
+                db,
                 records,
                 loans,
                 splits,
@@ -149,9 +150,10 @@ class PeopleDataRoundTripTest {
 
             val target = inMemoryDatabase()
             val (io2, splits2, rest2) = build(target)
-            val summary = (io2.importPeopleData(files) as Result.Success).data
+            val summary = (io2.compare(files) as Result.Success).data
 
-            assertEquals(0, summary.skippedCount)
+            assertEquals(0, summary.unreadable.entries)
+            assertTrue(io2.restore(files, withSettings = false) is Result.Success)
             val back = (splits2.getAll() as Result.Success).data.single()
             assertEquals(back.participants[1].id, back.payerId)
             assertEquals(setOf(back.participants[0].id), back.settledParticipantIds)
@@ -165,9 +167,9 @@ class PeopleDataRoundTripTest {
     fun `an older backup without people files imports nothing and fails nothing`() =
         runTest {
             val (io, _, _) = build(inMemoryDatabase())
-            val summary = (io.importPeopleData(mapOf("expenses.csv" to "id")) as Result.Success).data
-            assertEquals(0, summary.importedCount)
-            assertEquals(0, summary.skippedCount)
+            val files = mapOf("expenses.csv" to "id")
+            assertEquals(0, (io.compare(files) as Result.Success).data.unreadable.entries)
+            assertEquals(0, (io.restore(files, withSettings = false) as Result.Success).data.added.entries)
         }
 
     @Test
@@ -177,8 +179,9 @@ class PeopleDataRoundTripTest {
             val old =
                 "id,title,total_cents,currency_code,participant_count,recorded_at,archived\n" +
                     "\"x\",\"T\",\"100\",\"USD\",\"2\",\"1\",\"0\""
-            val summary = (io.importPeopleData(mapOf("shared_costs.csv" to old)) as Result.Success).data
-            assertEquals(1, summary.skippedCount)
+            val files = mapOf("shared_costs.csv" to old)
+            assertEquals(1, (io.compare(files) as Result.Success).data.unreadable.sharedCosts)
+            assertTrue(io.restore(files, withSettings = false) is Result.Success)
             assertTrue((splits.getAll() as Result.Success).data.isEmpty())
         }
 }

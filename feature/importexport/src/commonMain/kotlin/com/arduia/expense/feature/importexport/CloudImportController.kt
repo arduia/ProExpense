@@ -32,29 +32,46 @@ data class CloudImportState(
     val notDeleted: CloudBackupFile? = null,
 )
 
-/** The backups in the cloud, to import one or to delete it (REQ-MORE-5 R29, R30). */
+/** The backups in the cloud, to restore one or to delete it (REQ-IE-2 R12). It asks for nothing before [open]. */
 class CloudImportController(
     private val scope: CoroutineScope,
     private val cloud: CloudBackup,
     private val files: CloudBackupFiles,
-    private val onOpened: (name: String, content: ByteArray) -> Unit,
+    private val onDeleted: suspend (CloudBackupFile) -> Unit = {},
+    private val onOpened: (file: CloudBackupFile, content: ByteArray) -> Unit,
 ) {
     private val mutableState = MutableStateFlow(CloudImportState())
     val state: StateFlow<CloudImportState> = mutableState.asStateFlow()
 
+    private var following: Job? = null
     private var listing: Job? = null
     private var opening: Job? = null
+    private var hasJustSignedIn = false
 
-    init {
-        scope.launch { cloud.place.collect { place -> mutableState.update { it.copy(place = place) } } }
-        scope.launch {
-            cloud.place
-                .filter { it != CloudPlace.Loading }
-                .map { place ->
-                    (place as? CloudPlace.SignedIn)?.let { it.email to it.need?.takeIf(ofTheAccount::contains) }
-                }.distinctUntilChanged()
-                .collect { account -> accountChanged(account != null, account?.second) }
-        }
+    fun follow() {
+        if (following?.isActive == true) return
+        following =
+            scope.launch {
+                launch { cloud.place.collect { place -> mutableState.update { it.copy(place = place) } } }
+                cloud.place
+                    .filter { it != CloudPlace.Loading }
+                    .map { place -> (place as? CloudPlace.SignedIn)?.let { it.email to it.accountNeed } }
+                    .distinctUntilChanged()
+                    .collect { account -> accountChanged(account != null, account?.second) }
+            }
+    }
+
+    fun close() {
+        listOf(following, listing, opening).forEach { it?.cancel() }
+        mutableState.value = CloudImportState()
+    }
+
+    /** The next look asks the cloud again: a backup was added. */
+    fun forgetList() {
+        if (following?.isActive != true) return
+        following?.cancel()
+        listing?.cancel()
+        mutableState.update { it.copy(files = null) }
     }
 
     private fun accountChanged(
@@ -64,11 +81,14 @@ class CloudImportController(
         listing?.cancel()
         // Of the account before, or of a time before the connection was lost.
         mutableState.update { it.copy(files = null, need = need, hasFailed = false, asked = null) }
-        if (isSignedIn && need == null) load(mayAsk = false)
+        if (isSignedIn && need == null) load(mayAsk = hasJustSignedIn)
+        if (isSignedIn) hasJustSignedIn = false
     }
 
     fun signIn() {
-        scope.launch { cloud.signIn() }
+        // The one who just signed in expects the question for the permission too.
+        hasJustSignedIn = true
+        scope.launch { cloud.signIn(keepRecords = false) }
     }
 
     fun tryAgain() = load(mayAsk = true)
@@ -98,7 +118,7 @@ class CloudImportController(
             scope.launch {
                 val answer = files.open(file.id)
                 mutableState.update { it.copy(busy = null, notOpened = file.takeIf { answer is Result.Error }) }
-                if (answer is Result.Success) onOpened(file.name, answer.data)
+                if (answer is Result.Success) onOpened(file, answer.data)
             }
     }
 
@@ -120,6 +140,7 @@ class CloudImportController(
         mutableState.update { it.copy(asked = null, busy = file, notOpened = null, notDeleted = null) }
         scope.launch {
             val isDeleted = files.delete(file.id)
+            if (isDeleted) onDeleted(file)
             mutableState.update {
                 if (isDeleted) {
                     it.copy(busy = null, files = it.files?.minus(file))
@@ -129,9 +150,8 @@ class CloudImportController(
             }
         }
     }
-
-    private companion object {
-        /** What concerns only the synced copy does not keep a file from being read. */
-        val ofTheAccount = setOf(CloudNeed.ONLINE_MODE, CloudNeed.CONNECTION, CloudNeed.ACCESS)
-    }
 }
+
+/** What concerns only the synced copy does not keep a file from being saved or read. */
+internal val CloudPlace.SignedIn.accountNeed: CloudNeed?
+    get() = need?.takeIf { it == CloudNeed.ONLINE_MODE || it == CloudNeed.CONNECTION || it == CloudNeed.ACCESS }

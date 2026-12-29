@@ -81,10 +81,10 @@ class DriveBackup(
 
     private suspend fun waiting(): Int = rows.segmentsToSend().sumOf { rows.read(it).changes }
 
-    override suspend fun signIn() =
+    override suspend fun signIn(keepRecords: Boolean) =
         controller.signIn(
             keepProfile = false,
-            keepRecords = true,
+            keepRecords = keepRecords,
             fill = false,
             onRefused = {},
         )

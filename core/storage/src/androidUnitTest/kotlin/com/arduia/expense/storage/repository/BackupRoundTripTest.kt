@@ -27,6 +27,7 @@ class BackupRoundTripTest {
         val rules = SqlDelightRepeatRuleRepository(db, Unconfined)
         val files =
             SqlDelightImportExportRepository(
+                database = db,
                 financeRecordRepository = records,
                 loanRepository = SqlDelightLoanRepository(db, records, Unconfined),
                 sharedCostRepository = SqlDelightSharedCostRepository(db, records, Unconfined),
@@ -61,20 +62,20 @@ class BackupRoundTripTest {
             old.rules.upsert(rent)
 
             val new = Phone()
-            val summary = ok(new.files.importPeopleData(ok(old.files.exportGrouped())))
+            val summary = ok(new.files.restore(ok(old.files.exportGrouped()), withSettings = false))
 
-            assertEquals(2 to 0, summary.importedCount to summary.skippedCount)
+            assertEquals(1, summary.added.categories)
             assertEquals(listOf(pets), ok(new.categories.getAll()))
             assertEquals(listOf(rent), ok(new.rules.getAll()).map { it.copy(updatedAtEpochMillis = 0) })
         }
 
     @Test
-    fun aRowThatCannotBeReadIsCountedAndTheRestIsImported() =
+    fun aRowThatCannotBeReadIsCountedAndTheRestIsRestored() =
         runTest {
             val files = mapOf("categories.csv" to "id,name,type\n\"a\",\"\",\"EXPENSE\"\n\"b\",\"Books\",\"EXPENSE\"")
             val phone = Phone()
-            val summary = ok(phone.files.importPeopleData(files))
-            assertEquals(1 to 1, summary.importedCount to summary.skippedCount)
+            assertEquals(1, ok(phone.files.compare(files)).unreadable.categories)
+            ok(phone.files.restore(files, withSettings = false))
             assertEquals(listOf("Books"), ok(phone.categories.getAll()).map { it.name })
         }
 }

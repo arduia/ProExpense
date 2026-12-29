@@ -2,6 +2,7 @@ package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToOneOrNull
+import com.arduia.expense.data.LastBackup
 import com.arduia.expense.storage.EarlySettings
 import com.arduia.expense.storage.db.AppMetaQueries
 import com.arduia.expense.storage.db.App_meta
@@ -49,6 +50,7 @@ data class AppMetaSnapshot(
     val taxEnabled: Boolean = false,
     val taxBasisPoints: Long? = null,
     val taxCategoryIds: String = DEFAULT_TAX_CATEGORY_IDS,
+    val lastBackup: LastBackup? = null,
 ) {
     companion object {
         const val DEFAULT_TAX_CATEGORY_IDS = "shopping"
@@ -179,6 +181,8 @@ internal fun App_meta.toSnapshot(): AppMetaSnapshot {
         taxEnabled = row.tax_enabled != 0L,
         taxBasisPoints = row.tax_basis_points,
         taxCategoryIds = row.tax_category_ids,
+        lastBackup =
+            lastBackupOf(row.last_backup_at, row.last_backup_records, row.last_backup_place, row.last_backup_version),
     )
 }
 
@@ -208,5 +212,9 @@ internal fun AppMetaQueries.write(snapshot: AppMetaSnapshot) {
         tax_enabled = if (snapshot.taxEnabled) 1L else 0L,
         tax_basis_points = snapshot.taxBasisPoints,
         tax_category_ids = snapshot.taxCategoryIds,
+        last_backup_at = snapshot.lastBackup?.savedAtEpochMillis,
+        last_backup_records = snapshot.lastBackup?.records?.toLong(),
+        last_backup_place = snapshot.lastBackup?.place?.toCode(),
+        last_backup_version = snapshot.lastBackup?.version,
     )
 }

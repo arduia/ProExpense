@@ -85,7 +85,7 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
             override val place = MutableStateFlow<CloudPlace>(CloudPlace.SignedOut())
             var deletions = 0
 
-            override suspend fun signIn() = Unit
+            override suspend fun signIn(keepRecords: Boolean) = Unit
 
             override suspend fun saveNow(): CloudSave = CloudSave.Saved
 
@@ -567,7 +567,7 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         assertEquals(0 to 1, amounts())
         tap(hasText("Done"))
 
-        openImport()
+        openRestore()
         rule.waitUntilExactlyOneExists(hasTestTag("cloud-backup"), WAIT_MILLIS)
         tap(hasTestTag("cloud-backup"))
         rule.waitUntilAtLeastOneExists(hasSetTextAction(), WAIT_MILLIS)
@@ -581,19 +581,23 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         tap(hasTestTag("cloud-backup"))
         rule.waitUntilAtLeastOneExists(hasSetTextAction(), WAIT_MILLIS)
         rule.onNode(hasSetTextAction()).performTextReplacement("12345678")
-        tap(hasText("Unlock"))
-        rule.waitUntilAtLeastOneExists(hasTestTag("import-start"), WAIT_MILLIS)
-        tap(hasTestTag("import-start"))
-        rule.waitUntilAtLeastOneExists(hasText("Imported", substring = true), WAIT_MILLIS)
+        tap(hasText("Open"))
+        rule.waitUntilAtLeastOneExists(hasTestTag("restore-start"), WAIT_MILLIS)
+        waitFor("Restore 2 records")
+        assertEquals(0 to 1, amounts())
+        tap(hasTestTag("restore-start"))
+        waitFor("2 records are back")
         assertEquals(2 to 1, amounts())
         back()
         rule.waitUntilAtLeastOneExists(hasContentDescription("Open your profile, Maya"), WAIT_MILLIS)
     }
 
-    private fun openImport() {
-        waitFor("Data import")
-        tap(hasText("Data import"))
-        waitFor("A backup file")
+    private fun openRestore() {
+        waitFor("Backup")
+        tap(hasText("Backup"))
+        waitFor("Restore")
+        tap(hasText("Restore"))
+        waitFor("Choose a file")
     }
 
     // C33: a backup goes only after the question; the phone's own back answers no.
@@ -602,7 +606,7 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         files.kept += CloudBackupFile("7", "proexpense-2026-12-29.zip", SAVED_AT, records = 3) to ByteArray(1)
         cloud.place.value = CloudPlace.SignedIn("maya@example.com")
         openMore()
-        openImport()
+        openRestore()
         val bin = hasContentDescription("Delete the backup of", substring = true)
         rule.waitUntilAtLeastOneExists(bin, WAIT_MILLIS)
         tap(bin)
@@ -619,10 +623,10 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
     }
 
     @Test
-    fun cloudSync_openedFromDataImport_leadsBackToIt() {
+    fun cloudSync_openedFromRestore_leadsBackToIt() {
         cloud.place.value = CloudPlace.SignedIn("maya@example.com", need = CloudNeed.ONLINE_MODE)
         openMore()
-        openImport()
+        openRestore()
         tap(hasText("Open Cloud sync"))
         rule.waitUntilAtLeastOneExists(hasTestTag("drive-profile"), WAIT_MILLIS)
         cloud.place.value = CloudPlace.SignedIn("maya@example.com")

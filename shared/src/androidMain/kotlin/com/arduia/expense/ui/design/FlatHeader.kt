@@ -79,6 +79,8 @@ fun ProFlatHeader(
     systemBack: Boolean = true,
     // False while something runs that must not be left: the tile is faded, and system back does nothing either.
     backEnabled: Boolean = true,
+    // False where there is nothing to go back to until what runs has ended; its own button stops it.
+    hasBack: Boolean = true,
     // Horizontal padding of a parent that still wraps the header: the header bleeds back out
     // through it so its edge lands on the header inset, not inset twice. 0 when edge to edge.
     outerInset: Dp = 0.dp,
@@ -110,25 +112,27 @@ fun ProFlatHeader(
                 horizontalArrangement = Arrangement.spacedBy(dimens.space12),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // 44dp tile (user decision, wider than the canvas 36dp); the 48dp minimum touch target
-                // adds only 2dp per side without inflating the header (REQ-UI-1 R1a).
-                Box(
-                    modifier =
-                        Modifier
-                            .size(dimens.backTileSize)
-                            .alpha(if (backEnabled) 1f else DISABLED_ALPHA)
-                            .clip(backShape)
-                            .background(colors.surface)
-                            .border(BorderStroke(1.dp, colors.line), backShape)
-                            .proRippleClickable(onClick = onBack, role = Role.Button, enabled = backEnabled),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ProIcon(
-                        glyph = ProIconGlyph.Back,
-                        contentDescription = backContentDescription ?: stringResource(R.string.back),
-                        tint = colors.onSurfaceVariant,
-                        size = dimens.backTileIcon,
-                    )
+                if (hasBack) {
+                    // 44dp tile (user decision, wider than the canvas 36dp); the 48dp minimum touch target
+                    // adds only 2dp per side without inflating the header (REQ-UI-1 R1a).
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(dimens.backTileSize)
+                                .alpha(if (backEnabled) 1f else DISABLED_ALPHA)
+                                .clip(backShape)
+                                .background(colors.surface)
+                                .border(BorderStroke(1.dp, colors.line), backShape)
+                                .proRippleClickable(onClick = onBack, role = Role.Button, enabled = backEnabled),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ProIcon(
+                            glyph = ProIconGlyph.Back,
+                            contentDescription = backContentDescription ?: stringResource(R.string.back),
+                            tint = colors.onSurfaceVariant,
+                            size = dimens.backTileIcon,
+                        )
+                    }
                 }
                 titleLeading?.invoke()
                 Column(modifier = Modifier.weight(1f)) {

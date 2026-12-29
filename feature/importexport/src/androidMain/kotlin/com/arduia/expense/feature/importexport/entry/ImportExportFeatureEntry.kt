@@ -4,34 +4,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import com.arduia.expense.feature.importexport.BackupPageState
+import com.arduia.expense.feature.importexport.BackupSession
 import com.arduia.expense.feature.importexport.ClearDataSession
 import com.arduia.expense.feature.importexport.ClearDataState
 import com.arduia.expense.feature.importexport.DriveCopySession
 import com.arduia.expense.feature.importexport.DriveCopyState
+import com.arduia.expense.feature.importexport.ui.BackupFlow
 import com.arduia.expense.feature.importexport.ui.BackupWindows
 import com.arduia.expense.feature.importexport.ui.ClearDataFlow
 import com.arduia.expense.feature.importexport.ui.DataFlowHost
 import com.arduia.expense.feature.importexport.ui.DriveCopyFlow
-import com.arduia.expense.feature.importexport.ui.ExportSettingsFlow
-import com.arduia.expense.feature.importexport.ui.ImportDataFlow
 import org.koin.compose.koinInject
 
 interface ImportExportFeatureEntry {
+    /** Whether Backup is open is known to its session, which outlives the PIN lock, and not to a screen. */
     @Composable
-    fun ExportFlow(
-        onBack: () -> Unit,
-        onExport: () -> Unit = {},
+    fun backup(): Pair<BackupSession, State<BackupPageState>>
+
+    @Composable
+    fun BackupFlow(
+        onOpenSync: () -> Unit,
         modifier: Modifier = Modifier,
     )
 
-    @Composable
-    fun ImportFlow(
-        onBack: () -> Unit,
-        onOpenSync: () -> Unit = {},
-        modifier: Modifier = Modifier,
-    )
-
-    /** Whether Clear data is open, and above everything else, is known to its session and not to a screen. */
+    /** The same for Clear data, which also lies above everything else. */
     @Composable
     fun clearData(): Pair<ClearDataSession, State<ClearDataState>>
 
@@ -57,21 +54,17 @@ interface ImportExportFeatureEntry {
 
 internal class ImportExportFeatureEntryImpl : ImportExportFeatureEntry {
     @Composable
-    override fun ExportFlow(
-        onBack: () -> Unit,
-        onExport: () -> Unit,
-        modifier: Modifier,
-    ) {
-        ExportSettingsFlow(onBack = onBack, onExport = onExport, modifier = modifier)
+    override fun backup(): Pair<BackupSession, State<BackupPageState>> {
+        val session = koinInject<BackupSession>()
+        return session to session.state.collectAsState()
     }
 
     @Composable
-    override fun ImportFlow(
-        onBack: () -> Unit,
+    override fun BackupFlow(
         onOpenSync: () -> Unit,
         modifier: Modifier,
     ) {
-        ImportDataFlow(onBack = onBack, onOpenSync = onOpenSync, modifier = modifier)
+        BackupFlow(session = koinInject(), onOpenSync = onOpenSync, modifier = modifier)
     }
 
     @Composable
@@ -104,7 +97,7 @@ internal class ImportExportFeatureEntryImpl : ImportExportFeatureEntry {
 
     @Composable
     override fun BackupWindows() {
-        BackupWindows(clearData = koinInject(), driveCopy = koinInject())
+        BackupWindows(clearData = koinInject(), driveCopy = koinInject(), own = koinInject())
     }
 }
 

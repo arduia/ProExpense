@@ -29,16 +29,18 @@ import com.arduia.expense.data.CloudNeed
 import com.arduia.expense.data.CloudPlace
 import com.arduia.expense.feature.importexport.CloudImportState
 import com.arduia.expense.feature.importexport.R
+import com.arduia.expense.feature.importexport.ui.components.CalmReason
 import com.arduia.expense.feature.importexport.ui.components.DriveInfo
 import com.arduia.expense.feature.importexport.ui.components.InfoRow
 import com.arduia.expense.feature.importexport.ui.components.PageLabel
 import com.arduia.expense.feature.importexport.ui.components.PlaceButton
 import com.arduia.expense.feature.importexport.ui.components.PlaceCard
+import com.arduia.expense.feature.importexport.ui.components.ProblemReason
 import com.arduia.expense.feature.importexport.ui.components.Reason
 import com.arduia.expense.feature.importexport.ui.components.RowsCard
 import com.arduia.expense.feature.importexport.ui.components.WorkLine
 import com.arduia.expense.feature.importexport.ui.preview.previewCloudBackups
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportEmpty
+import com.arduia.expense.feature.importexport.ui.preview.previewRestoreTab
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProCard
@@ -71,7 +73,7 @@ class CloudImportActions(
     val onDelete: () -> Unit = {},
 )
 
-/** The user's backups in Google Drive, or why they are not shown (REQ-MORE-5 R29, R30). */
+/** The user's backups in Google Drive, or why they are not shown (REQ-IE-2 R12). */
 @Composable
 internal fun CloudBackupsPart(
     state: CloudImportState,
@@ -87,7 +89,11 @@ internal fun CloudBackupsPart(
             NotShownCard(place.email, state.need, actions)
         files == null ->
             ProCard(modifier = Modifier.fillMaxWidth(), padding = ProExpenseTheme.dimensions.space14) {
-                WorkLine(stringResource(R.string.import_cloud_looking))
+                WorkLine(
+                    text = stringResource(R.string.import_cloud_looking),
+                    style = ProExpenseTheme.typography.body,
+                    color = ProExpenseTheme.colors.onSurface,
+                )
             }
         files.isEmpty() ->
             RowsCard(
@@ -135,7 +141,7 @@ private fun NotShownCard(
         isSaved = false,
         leading = { ProMarkTile(ProMark.GoogleDrive) },
         below = {
-            Reason(stringResource(reason))
+            CalmReason(stringResource(reason))
             PlaceButton(
                 text = stringResource(button),
                 onClick = if (need == CloudNeed.ONLINE_MODE) actions.onOpenSync else actions.onTryAgain,
@@ -195,7 +201,7 @@ private fun BackupRow(
         problem?.let {
             ProItemDivider()
             Box(Modifier.padding(dimens.space14)) {
-                Reason(stringResource(it))
+                ProblemReason(stringResource(it))
             }
         }
     }
@@ -226,17 +232,20 @@ private fun backupLine(file: CloudBackupFile): String {
 
 /** "Dec 29, 2026, 10:42 AM", in the phone's language and clock. */
 @Composable
-internal fun backupTime(file: CloudBackupFile): String {
+internal fun backupTime(file: CloudBackupFile): String = timeText(file.savedAtEpochMillis)
+
+@Composable
+internal fun timeText(epochMillis: Long): String {
     val context = LocalContext.current
-    val time = DateFormat.getTimeFormat(context).format(Date(file.savedAtEpochMillis))
-    return stringResource(R.string.import_cloud_time, backupDay(file), time)
+    val time = DateFormat.getTimeFormat(context).format(Date(epochMillis))
+    return stringResource(R.string.import_cloud_time, dayText(epochMillis), time)
 }
 
 @Composable
-private fun backupDay(file: CloudBackupFile): String {
+private fun dayText(epochMillis: Long): String {
     val day =
         Instant
-            .fromEpochMilliseconds(file.savedAtEpochMillis)
+            .fromEpochMilliseconds(epochMillis)
             .toLocalDateTime(TimeZone.currentSystemDefault())
             .date
     return rememberDateRangeText(currentYear = day.year).format(day, SharedR.string.date_range_pattern_day_year)
@@ -255,7 +264,7 @@ fun DeleteBackupDialog(
         iconTint = ProExpenseTheme.colors.danger,
         iconBackground = ProExpenseTheme.colors.dangerTint,
         title = stringResource(R.string.import_cloud_ask),
-        body = AnnotatedString(stringResource(R.string.import_cloud_ask_line, backupDay(shown))),
+        body = AnnotatedString(stringResource(R.string.import_cloud_ask_line, dayText(shown.savedAtEpochMillis))),
         confirmLabel = stringResource(R.string.import_cloud_ask_yes),
         onConfirm = onDelete,
         dismissLabel = stringResource(R.string.import_cloud_ask_no),
@@ -291,9 +300,6 @@ private fun CloudBackupsPreview(
     @PreviewParameter(CloudBackupsPreviews::class) state: CloudImportState,
 ) {
     ProExpenseTheme {
-        Box {
-            MoreImportScreen(previewMoreImportEmpty, ImportActions(), cloud = state)
-            DeleteBackupDialog(state.asked, onDelete = {}, onKeep = {})
-        }
+        BackupTabsScreen(previewRestoreTab, state, BackupTabsActions())
     }
 }

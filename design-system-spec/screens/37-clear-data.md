@@ -1,6 +1,6 @@
 # 37 · Clear data
 
-**Flow:** More → Clear data; More → Cloud sync → Delete the Drive copy; More → Data Import · REQ-MORE-5  
+**Flow:** More → Clear data; More → Cloud sync → Delete the Drive copy; REQ-MORE-5  
 **Purpose:** Clear all or some data on this phone, with Google Drive or without it, or only the copy in Drive, and only after a checked backup.
 **Status:** implemented (REQ-MORE-5)
 
@@ -78,17 +78,6 @@
 | Delete the Drive copy: Deleting | deletion runs | ![Deleting · light](../screenshots/screens/drive-delete-working-light.png) | ![Deleting · dark](../screenshots/screens/drive-delete-working-dark.png) | `DriveCopyScreenshotTest.working` `DriveCopyScreenshotTest.working_dark` |
 | Delete the Drive copy: Deleted | all record files are gone | ![Deleted · light](../screenshots/screens/drive-delete-done-light.png) | ![Deleted · dark](../screenshots/screens/drive-delete-done-dark.png) | `DriveCopyScreenshotTest.done` `DriveCopyScreenshotTest.done_dark` |
 | Delete the Drive copy: Not finished | the connection was lost halfway | ![Not finished · light](../screenshots/screens/drive-delete-failed-light.png) | ![Not finished · dark](../screenshots/screens/drive-delete-failed-dark.png) | `DriveCopyScreenshotTest.notFinished` `DriveCopyScreenshotTest.notFinished_dark` |
-| Data Import: Looking for backups | the page opens, signed in | ![Looking for backups · light](../screenshots/screens/clear-cloud-import-loading-light.png) | ![Looking for backups · dark](../screenshots/screens/clear-cloud-import-loading-dark.png) | `CloudImportScreenshotTest.loading` `CloudImportScreenshotTest.loading_dark` |
-| Data Import: Backups | at least one, newest first | ![Backups · light](../screenshots/screens/clear-cloud-import-list-light.png) | ![Backups · dark](../screenshots/screens/clear-cloud-import-list-dark.png) | `CloudImportScreenshotTest.list` `CloudImportScreenshotTest.list_dark` |
-| Data Import: No backup | Drive answered and there is none | ![No backup · light](../screenshots/screens/clear-cloud-import-none-light.png) | ![No backup · dark](../screenshots/screens/clear-cloud-import-none-dark.png) | `CloudImportScreenshotTest.none` `CloudImportScreenshotTest.none_dark` |
-| Data Import: Signed out | no Google account; not shown on phones without Google services | ![Signed out · light](../screenshots/screens/clear-cloud-import-signed-out-light.png) | ![Signed out · dark](../screenshots/screens/clear-cloud-import-signed-out-dark.png) | `CloudImportScreenshotTest.signedOut` `CloudImportScreenshotTest.signedOut_dark` |
-| Data Import: Not shown | offline; Online mode off and permission have their own line and button | ![Not shown · light](../screenshots/screens/clear-cloud-import-offline-light.png) | ![Not shown · dark](../screenshots/screens/clear-cloud-import-offline-dark.png) | `CloudImportScreenshotTest.offline` `CloudImportScreenshotTest.offline_dark` |
-| Data Import: Opening | a backup was tapped | ![Opening · light](../screenshots/screens/clear-cloud-import-opening-light.png) | ![Opening · dark](../screenshots/screens/clear-cloud-import-opening-dark.png) | `CloudImportScreenshotTest.opening` `CloudImportScreenshotTest.opening_dark` |
-| Data Import: Could not open | the download failed | ![Could not open · light](../screenshots/screens/clear-cloud-import-failed-light.png) | ![Could not open · dark](../screenshots/screens/clear-cloud-import-failed-dark.png) | `CloudImportScreenshotTest.failed` `CloudImportScreenshotTest.failed_dark` |
-| Data Import: Delete question | the bin was tapped | ![Delete question · light](../screenshots/screens/clear-cloud-import-delete-light.png) | ![Delete question · dark](../screenshots/screens/clear-cloud-import-delete-dark.png) | `CloudImportScreenshotTest.delete` `CloudImportScreenshotTest.delete_dark` |
-| Data Import: Reading | a file was chosen | ![Reading · light](../screenshots/screens/data-import-reading-light.png) | ![Reading · dark](../screenshots/screens/data-import-reading-dark.png) | `MoreScreenshotTest.more_import_reading` `MoreScreenshotTest.more_import_reading_dark` |
-| Data Import: With settings | the file holds settings and a profile | ![With settings · light](../screenshots/screens/data-import-full-light.png) | ![With settings · dark](../screenshots/screens/data-import-full-dark.png) | `MoreScreenshotTest.more_import_full` `MoreScreenshotTest.more_import_full_dark` |
-| Data Import: Without settings | the switch is off | ![Without settings · light](../screenshots/screens/data-import-settings-off-light.png) | ![Without settings · dark](../screenshots/screens/data-import-settings-off-dark.png) | `MoreScreenshotTest.more_import_settings_off` `MoreScreenshotTest.more_import_settings_off_dark` |
 
 ## Behavior & interactions
 
@@ -111,8 +100,7 @@
   - Deleted from another phone: never shows removed entries on this phone
 - **Delete the Drive copy.** Entered from: Cloud sync (10), also above Home · Back → Cloud sync
   - Deleting: never shows “Deleted” before Drive confirmed the last file
-- **Data Import.** Entered from: More (9) · Back → More; from an opened file → where a backup is chosen, nothing imported
-  - Reading: never shows an error before the reading ended
+- **Restoring a backup** is described in [38 Backup](38-backup.md).
 - **Scroll:** the content scrolls; the buttons stay in reach.
 
 ## Component composition
@@ -201,14 +189,6 @@
 | What happens | `ProCard` rows: entries stay, phones that stop syncing with number and names, profile stays |
 | Question | `ProAlertDialog`: red circle with trash icon, red **Delete the copy**, white **Keep the copy** |
 | Bottom buttons | `ProButton` large, pinned below the scrolling content: red **Delete the copy**, white **Keep the copy** |
-
-### Data Import
-
-| Element | Component |
-|---|---|
-| In this file | one `ProCard` with a row for **every** kind and its amount |
-| Settings and profile | `ProSwitchItem`; hidden for files from earlier app versions |
-| Buttons | white **Choose file…**, blue **Import n records** |
 
 **Two more states of the Google Drive card**, not drawn because only the line and the button differ: *Enter Drive PIN* (`ClearSaveScreenshotTest.save_copyPin`) and *Update the app* (`ClearSaveScreenshotTest.save_updateApp`).
 
@@ -428,30 +408,9 @@ Entered from: Clearing. Back: More; after Start over the first launch.
 
 After a problem all entries are still on the phone. Try again goes on where it stopped.
 
-### Data Import
+### Restoring a backup
 
-Entered from: More → Data Import. Back: More; from an opened backup: this page.
-
-| State | Shows when |
-|---|---|
-| Looking for backups | the page opens, signed in |
-| Backups | at least one, newest first |
-| No backup | Drive answered and there is none |
-| Signed out | no Google account; not shown on phones without Google services |
-| Not shown | offline; Online mode off and permission have their own line and button |
-| Opening | a backup was tapped |
-| Could not open | the download failed |
-| Delete question | the bin was tapped |
-
-| Element | Form |
-|---|---|
-| Backup row | Drive tile, date and time, “450 records · with a password”; the whole row opens it; 48dp bin at the end |
-| Opening | Ring in place of the bin; everything else inactive |
-| File card | Tile, title, line and outlined Choose file… button, always there |
-| Question | `ProAlertDialog`, destructive: Delete backup (red), Keep it |
-| After opening | Today’s preview page, password step and import, unchanged |
-
-Opening a backup changes nothing; importing is still a separate button. Deleting is asked first and cannot be undone.
+Moved to [38 Backup](38-backup.md) (REQ-IE-2), with its states.
 
 ### Annotations of the switch
 

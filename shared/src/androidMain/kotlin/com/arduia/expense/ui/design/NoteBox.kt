@@ -16,32 +16,39 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
-/** A message in the page: amber when something needs the user, a calm blue when nothing went wrong. */
+/** A message in the page: amber when something needs the user, calm blue when nothing is wrong, red for a problem. */
 @Composable
 fun ProNoteBox(
     text: String,
     modifier: Modifier = Modifier,
     title: String? = null,
     isCalm: Boolean = false,
+    isProblem: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val ink = if (isCalm) colors.onSurface else colors.warning
+    val fill =
+        when {
+            isProblem -> colors.dangerTint
+            isCalm -> colors.primaryTint
+            else -> colors.warningTint
+        }
+    val ink = if (isCalm || isProblem) colors.onSurface else colors.warning
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .background(if (isCalm) colors.primaryTint else colors.warningTint, ProExpenseTheme.shapes.tile)
+                .background(fill, ProExpenseTheme.shapes.tile)
                 .padding(horizontal = dimens.space14, vertical = dimens.space12)
                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
-        title?.let { Text(text = it, style = typography.bodySemiBold, color = ink) }
+        title?.let { Text(text = it, style = typography.bodySemiBold, color = if (isProblem) colors.danger else ink) }
         Text(text = text, style = typography.body, color = ink)
     }
 }
 
-@Preview(name = "Note box — problem, titled, calm", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Preview(name = "Note box — all kinds", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
 @Composable
 private fun ProNoteBoxPreview() {
     ProExpenseTheme {
@@ -49,6 +56,7 @@ private fun ProNoteBoxPreview() {
             ProNoteBox("Couldn’t reach Google. Nothing was changed.")
             ProNoteBox("Everything is safe on this phone.", title = "Drive access is needed")
             ProNoteBox("Sign-in wasn’t finished. Nothing was changed.", isCalm = true)
+            ProNoteBox("Nothing was changed.", title = "This file can’t be read", isProblem = true)
         }
     }
 }

@@ -1,6 +1,5 @@
 package com.arduia.expense.storage.repository
 
-import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
@@ -60,16 +59,17 @@ class SyncFormatCompatibilityTest {
                 SqlDelightFinanceRecordRepository(target, Dispatchers.Unconfined)
             val importer =
                 SqlDelightImportExportRepository(
+                    database = target,
                     financeRecordRepository = targetRecords,
                     loanRepository = SqlDelightLoanRepository(target, targetRecords, Dispatchers.Unconfined),
                     sharedCostRepository =
                         SqlDelightSharedCostRepository(target, targetRecords, Dispatchers.Unconfined),
                     dispatcher = Dispatchers.Unconfined,
                 )
-            val imported = importer.importFrom(files.getValue("expenses.csv"), ExportFormat.CSV)
-            val people = importer.importPeopleData(files)
+            val compared = (importer.compare(files) as Result.Success).data
+            val restored = (importer.restore(files, withSettings = false) as Result.Success).data
 
-            assertEquals(1, (imported as Result.Success).data.importedCount)
-            assertTrue(people is Result.Success)
+            assertEquals(0, compared.unreadable.entries)
+            assertEquals(1, restored.added.expenses)
         }
 }

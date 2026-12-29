@@ -3,6 +3,7 @@
 > **Service:** `feature:importexport` · **Screens:** 13 More → Data export · Import picked · **Priority:** 🔴 Must
 > **Status:** 📝 Draft — derived from the canvas designs; awaiting review
 > **Builds on:** US-IE-1, US-IE-2
+> **Replaced in part by [REQ-IE-2](REQ-IE-2.md):** R1 (formats and file list), R3 (share window), R5 (CSV and JSON files), R6, R7, R10, A1–A3. R2, R4, R8 and R9 stay.
 
 ## Requirements
 
@@ -36,8 +37,8 @@
 | A2 | An import error names the first invalid row and reason and offers **Choose another file**; it never shows the file's path or full content. |
 | A3 | An export error names the cause when known (e.g. no free space), offers **Try again**, and leaves no partial file. |
 
-## Open questions
+## Answered questions
 
-- **Q1 Partial imports.** Proposed: all-or-nothing.
-- **Q2 Duplicates.** Proposed: skip records that already exist (same id), report the count.
-- **Q3 Encryption.** Proposed: AES-256 zip; confirm the format with the importer.
+- **Q1 Partial imports.** All or nothing; records that cannot be read are named first and left out (REQ-IE-2 R13, R15).
+- **Q2 Duplicates.** The record on the phone stays (REQ-IE-2 R14).
+- **Q3 Encryption.** AES-256 ZIP.

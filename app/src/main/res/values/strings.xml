@@ -215,15 +215,12 @@
     <string name="more_reports_sub">Monthly category breakdown</string>
     <string name="more_categories">Category List</string>
     <string name="more_categories_sub">Default and custom categories</string>
-    <string name="more_export">Export data</string>
-    <string name="more_export_sub">Download records as CSV</string>
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="more_clear">Clear all data</string>
     <string name="more_clear_sub">Remove all records from this device</string>
     <string name="more_security">PIN authentication</string>
     <string name="more_security_sub">PIN, biometrics, and recovery</string>
-    <string name="more_import_sub">Restore records from CSV</string>
 
     <!-- Currency -->
     <string name="currency_setting_title">Home currency</string>
@@ -481,6 +478,7 @@
     <string name="more_profile_save_failed">Couldn’t save your profile. Try again.</string>
     <string name="more_profile_picture_title">Your picture</string>
     <string name="more_profile_picture_change">Change your picture</string>
+    <string name="more_backup">Backup</string>
     <string name="more_tax">Tax on expenses</string>
     <string name="more_tax_off">Off</string>
     <string name="more_tax_choose_category">Choose category</string>

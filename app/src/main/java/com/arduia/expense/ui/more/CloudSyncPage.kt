@@ -20,14 +20,14 @@ import com.arduia.expense.feature.auth.R as AuthR
 internal fun CloudSyncPage(
     features: FeatureUiRegistry,
     isPinOn: Boolean,
-    clearing: ClearingInMore,
+    dataFlows: DataFlowsInMore,
     onBack: () -> Unit,
 ) {
     var afterAppPin by remember { mutableStateOf<(() -> Unit)?>(null) }
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
     val rtl = rememberProRtl()
-    val page: Int = if (clearing.isCopyOpen) 1 else 0
+    val page: Int = if (dataFlows.isCopyOpen) 1 else 0
     AnimatedContent(
         targetState = page,
         transitionSpec = {
@@ -41,7 +41,7 @@ internal fun CloudSyncPage(
             features.sync.GoogleDrive(
                 onBack = onBack,
                 confirm = { then -> if (isPinOn) afterAppPin = then else then() },
-                onDeleteCopy = clearing.onOpenCopy,
+                onDeleteCopy = dataFlows.onOpenCopy,
             )
         }
     }

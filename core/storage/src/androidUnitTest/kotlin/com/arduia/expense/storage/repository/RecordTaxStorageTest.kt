@@ -1,6 +1,5 @@
 package com.arduia.expense.storage.repository
 
-import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SharedCostInput
@@ -60,6 +59,7 @@ private class Store(
     val shared = SqlDelightSharedCostRepository(db, records, Dispatchers.Unconfined)
     val transfer =
         SqlDelightImportExportRepository(
+            database = db,
             financeRecordRepository = records,
             loanRepository = loans,
             sharedCostRepository = shared,
@@ -75,6 +75,12 @@ private class Store(
             SqlDelightPersonAliasRepository(db, Dispatchers.Unconfined),
             Dispatchers.Unconfined,
         )
+
+    suspend fun restore(files: Map<String, String>) =
+        transfer
+            .restore(files, withSettings = false)
+            .value()
+            .added.expenses
 
     suspend fun files(): Map<String, String> = sync.exportFiles().value()
 
@@ -122,14 +128,11 @@ class RecordTaxStorageTest {
             source.records.upsert(expense("percent", IncludedTax(Amount(4_12), TaxPercent(825))))
             source.records.upsert(expense("exact", exact, note = "says \"tax\":{\"cents\":9}"))
             source.records.upsert(expense("none"))
-            ExportFormat.entries.filter { it == ExportFormat.CSV || it == ExportFormat.JSON }.forEach { format ->
-                val target = Store()
-                val content = source.transfer.exportAll(format).value()
-                target.transfer.importFrom(content, format)
-                assertEquals(IncludedTax(Amount(4_12), TaxPercent(825)), target.tax("percent"), "$format")
-                assertEquals(exact, target.tax("exact"), "$format")
-                assertNull(target.tax("none"), "$format")
-            }
+            val target = Store()
+            target.restore(source.transfer.exportGrouped().value())
+            assertEquals(IncludedTax(Amount(4_12), TaxPercent(825)), target.tax("percent"))
+            assertEquals(exact, target.tax("exact"))
+            assertNull(target.tax("none"))
         }
 
     @Test
@@ -140,13 +143,7 @@ class RecordTaxStorageTest {
                 "id,money_cents,money_code,category_id,type,note,recorded_at,link_type,link_id," +
                     "home_money_cents,home_money_code\n" +
                     "\"e1\",\"5400\",\"USD\",\"shopping\",\"EXPENSE\",\"ink\",\"1000\",\"\",\"\",\"5400\",\"USD\""
-            assertEquals(
-                1,
-                store.transfer
-                    .importFrom(csv, ExportFormat.CSV)
-                    .value()
-                    .importedCount,
-            )
+            assertEquals(1, store.restore(mapOf("expenses.csv" to csv)))
             assertNull(store.tax())
         }
 
@@ -156,14 +153,7 @@ class RecordTaxStorageTest {
             listOf("abc" to "8", "-5" to "", "0" to "", "6000" to "", "99999999999999999999" to "8").forEach { (cents, percent) ->
                 val store = Store()
                 val csv = expensesToCsv(listOf(expense(tax = byPercent))).replace("\"400\",\"8\"", "\"$cents\",\"$percent\"")
-                assertEquals(
-                    1,
-                    store.transfer
-                        .importFrom(csv, ExportFormat.CSV)
-                        .value()
-                        .importedCount,
-                    cents,
-                )
+                assertEquals(1, store.restore(mapOf("expenses.csv" to csv)), cents)
                 assertNull(store.tax(), cents)
             }
         }

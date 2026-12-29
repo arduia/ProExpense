@@ -30,16 +30,7 @@ class SqlDelightCategoryRepository(
     override suspend fun upsert(category: Category): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.insertCategory(
-                    id = category.id.value,
-                    name = category.name,
-                    is_custom = if (category.isCustom) 1L else 0L,
-                    sort_order = category.sortOrder.toLong(),
-                    icon_id = category.iconId,
-                    type = category.type.toCode(),
-                    color_id = category.colorId,
-                )
-                Unit
+                database.writeCategory(category)
             }
         }
 
@@ -73,4 +64,16 @@ class SqlDelightCategoryRepository(
             .asFlow()
             .mapToList(dispatcher)
             .map { rows -> rows.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
+}
+
+internal fun ProExpenseDatabase.writeCategory(category: Category) {
+    categoryQueries.insertCategory(
+        id = category.id.value,
+        name = category.name,
+        is_custom = if (category.isCustom) 1L else 0L,
+        sort_order = category.sortOrder.toLong(),
+        icon_id = category.iconId,
+        type = category.type.toCode(),
+        color_id = category.colorId,
+    )
 }
