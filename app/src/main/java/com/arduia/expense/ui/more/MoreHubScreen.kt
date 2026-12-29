@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,7 +48,8 @@ import com.arduia.expense.ui.design.proIconClickable
 import com.arduia.expense.ui.preview.CLOUD_SYNC_ROW_ID
 import com.arduia.expense.ui.preview.MoreFeatureRowUi
 import com.arduia.expense.ui.preview.MoreHubUiState
-import com.arduia.expense.ui.preview.MoreSettingKind
+import com.arduia.expense.ui.preview.MoreSettingGroup
+import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -86,8 +88,6 @@ fun MoreHubScreen(
                 MoreAvatar(name = state.profile.name, picture = profilePicture, onClick = onProfileClick)
             }
 
-            val switches = state.settings.filter { it.kind == MoreSettingKind.Toggle }
-            val preferences = state.settings.filterNot { it.kind == MoreSettingKind.Toggle }
             Column(
                 modifier =
                     Modifier
@@ -99,37 +99,14 @@ fun MoreHubScreen(
                 verticalArrangement = Arrangement.spacedBy(dimens.space16),
             ) {
                 MorePrivacyNote()
-                if (switches.isNotEmpty()) {
-                    MoreGroupCard(items = switches) { setting ->
-                        MoreSettingRow(
-                            setting = setting,
-                            onClick = { onSettingClick(setting.id) },
-                            onToggle = { on -> onSettingToggle(setting.id, on) },
-                        )
-                    }
-                }
-
                 MoreSection(label = stringResource(R.string.more_tools)) {
                     MoreToolGrid(tools = state.features, onClick = onFeatureClick)
                 }
 
-                MoreSection(label = stringResource(R.string.more_settings)) {
-                    MoreGroupCard(items = preferences) { setting ->
-                        val cloud = setting.cloud?.takeIf { it.online != null }
-                        if (cloud != null) {
-                            MoreCloudSyncRow(
-                                icon = setting.icon,
-                                row = cloud,
-                                onClick = { onSettingClick(setting.id) },
-                                onOnlineChange = { on -> onSettingToggle(setting.id, on) },
-                                onEnterPin = onEnterDrivePin,
-                            )
-                        } else {
-                            MoreSettingRow(
-                                setting = setting,
-                                onClick = { onSettingClick(setting.id) },
-                                onToggle = { on -> onSettingToggle(setting.id, on) },
-                            )
+                state.settingGroups().forEach { (group, rows) ->
+                    MoreSection(label = group.title()) {
+                        MoreGroupCard(items = rows) { setting ->
+                            MoreHubSettingRow(setting, onSettingClick, onSettingToggle, onEnterDrivePin)
                         }
                     }
                 }
@@ -141,6 +118,44 @@ fun MoreHubScreen(
             onTabSelected = onTabSelected,
             onAddClick = onAddClick,
             modifier = Modifier.align(Alignment.BottomCenter),
+        )
+    }
+}
+
+@Composable
+private fun MoreSettingGroup.title(): String =
+    stringResource(
+        when (this) {
+            MoreSettingGroup.Money -> R.string.more_group_money
+            MoreSettingGroup.General -> R.string.more_group_general
+            MoreSettingGroup.Alerts -> R.string.more_group_alerts
+            MoreSettingGroup.Security -> R.string.more_group_security
+            MoreSettingGroup.YourData -> R.string.more_group_data
+            MoreSettingGroup.About -> R.string.more_group_about
+        },
+    )
+
+@Composable
+private fun MoreHubSettingRow(
+    setting: MoreSettingRowUi,
+    onClick: (String) -> Unit,
+    onToggle: (String, Boolean) -> Unit,
+    onEnterDrivePin: () -> Unit,
+) {
+    val cloud = setting.cloud?.takeIf { it.online != null }
+    if (cloud != null) {
+        MoreCloudSyncRow(
+            icon = setting.icon,
+            row = cloud,
+            onClick = { onClick(setting.id) },
+            onOnlineChange = { on -> onToggle(setting.id, on) },
+            onEnterPin = onEnterDrivePin,
+        )
+    } else {
+        MoreSettingRow(
+            setting = setting,
+            onClick = { onClick(setting.id) },
+            onToggle = { on -> onToggle(setting.id, on) },
         )
     }
 }
@@ -258,7 +273,12 @@ private fun MoreSection(
     val typography = ProExpenseTheme.typography
 
     Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
-        Text(text = label, style = typography.eyebrow, color = colors.onSurfaceVariant)
+        Text(
+            text = label,
+            style = typography.eyebrow,
+            color = colors.onSurfaceVariant,
+            modifier = Modifier.semantics { heading() },
+        )
         content()
     }
 }

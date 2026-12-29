@@ -72,6 +72,7 @@ import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.expenseCategoryLabel
 import com.arduia.expense.ui.preview.CLOUD_SYNC_ROW_ID
 import com.arduia.expense.ui.preview.MONTH_START_ROW_ID
+import com.arduia.expense.ui.preview.MoreSettingGroup
 import com.arduia.expense.ui.preview.MoreSettingKind
 import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.preview.WEEK_START_ROW_ID
@@ -444,6 +445,7 @@ fun MoreFlow(
                                         id = REMINDERS_BLOCKED_ROW_ID,
                                         icon = ProIconGlyph.Bell,
                                         label = remindersBlockedLabel,
+                                        group = MoreSettingGroup.Alerts,
                                         value = remindersBlockedAction,
                                         kind = MoreSettingKind.Nav,
                                     ),
@@ -457,6 +459,7 @@ fun MoreFlow(
                                         id = "biometric",
                                         icon = ProIconGlyph.Fingerprint,
                                         label = "Biometric unlock",
+                                        group = MoreSettingGroup.Security,
                                         kind = MoreSettingKind.Toggle,
                                         toggleOn = biometricEnrolled,
                                         enabled = biometricCapable,
@@ -469,6 +472,7 @@ fun MoreFlow(
                                         id = "stayUnlocked",
                                         icon = ProIconGlyph.Clock,
                                         label = "Stay unlocked while switching apps",
+                                        group = MoreSettingGroup.Security,
                                         kind = MoreSettingKind.Toggle,
                                         toggleOn = stayUnlockedInBackground,
                                     ),
@@ -476,6 +480,7 @@ fun MoreFlow(
                                         id = "lockNow",
                                         icon = ProIconGlyph.Lock,
                                         label = "Lock now",
+                                        group = MoreSettingGroup.Security,
                                         kind = MoreSettingKind.Nav,
                                     ),
                                 )

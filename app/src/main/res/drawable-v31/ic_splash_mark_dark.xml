@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Four dots appear clockwise from the top left, then lines join them. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="288dp"
+            android:height="288dp"
+            android:viewportWidth="288"
+            android:viewportHeight="288">
+            <group
+                android:translateX="48"
+                android:translateY="48">
+                <path
+                    android:name="line_1"
+                    android:pathData="M58,58H134"
+                    android:strokeWidth="12"
+                    android:strokeColor="@color/splash_mark_dark"
+                    android:trimPathEnd="0" />
+                <path
+                    android:name="line_2"
+                    android:pathData="M134,58V134"
+                    android:strokeWidth="12"
+                    android:strokeColor="@color/splash_mark_dark"
+                    android:trimPathEnd="0" />
+                <path
+                    android:name="line_3"
+                    android:pathData="M134,135H58"
+                    android:strokeWidth="12"
+                    android:strokeColor="@color/splash_mark_dark"
+                    android:trimPathEnd="0" />
+                <path
+                    android:name="line_4"
+                    android:pathData="M58,134V58"
+                    android:strokeWidth="12"
+                    android:strokeColor="@color/splash_mark_dark"
+                    android:trimPathEnd="0" />
+                <group
+                    android:name="dot_1"
+                    android:pivotX="58"
+                    android:pivotY="58"
+                    android:scaleX="0"
+                    android:scaleY="0">
+                    <path
+                        android:fillColor="@color/splash_mark_dark"
+                        android:pathData="M48,58a10,10 0,1 0,20 0a10,10 0,1 0,-20 0Z" />
+                </group>
+                <group
+                    android:name="dot_2"
+                    android:pivotX="134"
+                    android:pivotY="58"
+                    android:scaleX="0"
+                    android:scaleY="0">
+                    <path
+                        android:fillColor="@color/splash_mark_dark"
+                        android:pathData="M124,58a10,10 0,1 0,20 0a10,10 0,1 0,-20 0Z" />
+                </group>
+                <group
+                    android:name="dot_3"
+                    android:pivotX="134"
+                    android:pivotY="134"
+                    android:scaleX="0"
+                    android:scaleY="0">
+                    <path
+                        android:fillColor="@color/splash_mark_dark"
+                        android:pathData="M124,134a10,10 0,1 0,20 0a10,10 0,1 0,-20 0Z" />
+                </group>
+                <group
+                    android:name="dot_4"
+                    android:pivotX="58"
+                    android:pivotY="134"
+                    android:scaleX="0"
+                    android:scaleY="0">
+                    <path
+                        android:fillColor="@color/splash_mark_dark"
+                        android:pathData="M48,134a10,10 0,1 0,20 0a10,10 0,1 0,-20 0Z" />
+                </group>
+                <path
+                    android:name="mark"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/splash_mark_dark"
+                    android:pathData="M140,126L140,66a10,10 0,1 0,-14 -14L66,52A10,10 0,1 0,52 66v60a10,10 0,1 0,13.17 15h61.66A10,10 0,1 0,140 126ZM125.37,129L66.63,129A9.91,9.91 0,0 0,64 126L64,66a9.39,9.39 0,0 0,2 -2h60a9.39,9.39 0,0 0,2 2v60A9.91,9.91 0,0 0,125.37 129Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target
+        android:name="dot_1"
+        android:animation="@animator/splash_mark_dot_1" />
+    <target
+        android:name="dot_2"
+        android:animation="@animator/splash_mark_dot_2" />
+    <target
+        android:name="dot_3"
+        android:animation="@animator/splash_mark_dot_3" />
+    <target
+        android:name="dot_4"
+        android:animation="@animator/splash_mark_dot_4" />
+    <target
+        android:name="line_1"
+        android:animation="@animator/splash_mark_line_1" />
+    <target
+        android:name="line_2"
+        android:animation="@animator/splash_mark_line_2" />
+    <target
+        android:name="line_3"
+        android:animation="@animator/splash_mark_line_3" />
+    <target
+        android:name="line_4"
+        android:animation="@animator/splash_mark_line_4" />
+    <target
+        android:name="mark"
+        android:animation="@animator/splash_mark_fill" />
+</animated-vector>

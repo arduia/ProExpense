@@ -113,6 +113,14 @@ class ProfileSetupScreenshotTest {
     @Test
     fun profile_start_dark() = show(ProfileSetupState(google = offer), darkTheme = true)
 
+    private val filled = ProfileSetupState(name = "Maya", selectedCurrencyCode = "EUR", google = offer)
+
+    @Test
+    fun profile_filled() = show(filled)
+
+    @Test
+    fun profile_filled_dark() = show(filled, darkTheme = true)
+
     @Test
     fun profile_checking() = show(signedIn(ProfileCopyStatus.CHECKING))
 

@@ -370,4 +370,10 @@
     <string name="home_drive_pin_message">云端硬盘需要 PIN</string>
     <string name="home_drive_pin_action">输入 PIN</string>
     <string name="more_backup">备份</string>
+    <string name="more_group_money">资金</string>
+    <string name="more_group_general">通用</string>
+    <string name="more_group_alerts">提醒</string>
+    <string name="more_group_security">安全</string>
+    <string name="more_group_data">您的数据</string>
+    <string name="more_group_about">关于</string>
 </resources>

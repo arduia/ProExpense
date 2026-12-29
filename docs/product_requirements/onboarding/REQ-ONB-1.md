@@ -4,6 +4,11 @@
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, ✅ Implemented — requester: "Approved", stage 1):** intro slides show the features added since the first intro (R10–R12)
 > **Amendment A2 (2026-12-13, ✅ Implemented — requester: "approved", stages 1 and 3):** language and theme can be chosen from the intro (R16–R22)
 > **Amendment A3 (✅ Implemented):** the profile step gets a picture and an optional Google sign-in, both owned by [REQ-ONB-2](REQ-ONB-2.md); R5 and R9 are now met as written (a name was still required before)
+> **Amendment A4 (✅ Implemented — option A, stage 1):** a small theme switch on the slide itself, language in its own popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
+> **Amendment A5 (✅ Implemented — splash S1, stage 1):** the splash, the other slides and the profile step join the same look (R32–R37); it replaces the accent line and navy ground of the splash (R1, R3) and the illustration content of R14 named there
+> **Amendment A6 (✅ Implemented — asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
+> **Amendment A8 (✅ Implemented — requester: "let's use connect the dots"):** the system splash draws the mark by connecting its dots, at the same size as the app's own splash (R46, R47); it replaces the drawing of R38
+> **Amendment A7 (✅ Implemented — option A):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
@@ -59,6 +64,56 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R24 | **(A2)** The control on the slides shall show both current choices as symbols: a globe with the language (its name, or its short code where the name does not fit) and the theme symbol — sun for Light, moon for Dark, half-filled circle for System — followed by a dropdown arrow. It updates the moment either choice changes, and its spoken label gives both ("Language English, theme System"). |
 | R23 | **(A2)** The language list may grow: when it is taller than the card it scrolls inside the card, with a fade or a half-visible row at the clipped edge, and the Theme section stays visible above it; the card never grows past the screen. |
 
+### Amendment A4 — theme on the slide, no Skip, lifetime free, calendar report
+
+| ID | Requirement |
+|----|-------------|
+| R25 | **(A4)** Every intro slide shall show a small theme switch at the top right: one flat, rounded, sunken track with three symbols in this order: System (computer screen), Light (sun), Dark (moon). The selected one sits on a lighter block that fills the full height of the track; all symbols keep one neutral colour. One tap applies and saves the theme (R18, R20); nothing opens. The default stays System. It replaces the Theme section of the card (R16, R17, R24). |
+| R26 | **(A4)** A separate language button at the top left of every slide shows a globe and the full name of the current language in its own script ("English", "မြန်မာ", "ไทย"), in the same sunken style as the theme switch. It opens a small popup directly below the button, lined up with its left edge and without dimming the slide, that holds the languages only (R17 list, R19 and R23 behaviour) with the current one marked. Choosing one, tapping outside or system back closes it (R22). Its spoken label is "Language English". |
+| R27 | **(A4)** The intro shall have no Skip action. Get started stays on every slide and leads to Profile Setup, so the intro can still be left at any point. Replaces the Skip part of R4. |
+| R28 | **(A4)** The Welcome slide shall say "Core features are lifetime free. No ads." below its body text. Core features are those the app offers without payment today; the line promises nothing about later extras (REQ-PRD-1, product core 1). |
+| R29 | **(A4)** The Reports slide shall show a sample month as the calendar of the Reports screen: seven columns, day numbers, and the same four colour levels (none, low, middle, high), with the month's total above it. It replaces the donut (R14). Sample figures only (R13). |
+| R30 | **(A4)** The Reports slide body shall read "See where the month went, day by day." (R12). |
+| R31 | **(A4)** The switch and the language button are drawn 36 dp high. Each theme symbol reacts over its whole 36 dp by 36 dp block, above the 31 dp minimum for chips and tabs, and is announced by name with its selected state ("Dark theme, selected"). At 200 % font scale and on a 320 dp wide phone both controls stay on one line, uncut. |
+
+### Amendment A5 — one look from splash to profile
+
+| ID | Requirement |
+|----|-------------|
+| R32 | **(A5)** The splash shall use the app's own background (light or dark, following the saved theme where the platform allows it) with the brand mark alone, without a tile behind it (white in dark; in light the brand blue, because white cannot be seen there), in the same circle and position as the Welcome illustration, the name in the title style and the tagline below. The accent line is removed. No buttons, loading text or progress (R1). |
+| R33 | **(A5)** From the app icon to the first screen there shall be one background colour: the system launch window uses the same colour as the splash. Moving to Welcome, the circle, title and tagline stay in place and only their content changes; with reduce-motion on it changes without movement (R3). |
+| R34 | **(A5)** On every slide the illustration and the title shall sit at the same height, whatever the length of the body text. "Money with friends" fits one line in English at normal font size. |
+| R35 | **(A5)** The slides shall show real-looking samples instead of grey bars: Quick Log an amount, three categories and Save; Money with friends as today; Event Budget the amount left, the progress and two spendings that add up; Journal one day with three entries that add up to its total. Sample figures only (R13). |
+| R36 | **(A5)** Profile Setup shall have a Back button beside the title. It and system back return to the slide the user came from, and nothing typed is lost; an open sheet closes first (REQ-ONB-2 R22). The step line and the "All set in one step" label are removed. |
+| R37 | **(A5)** Profile Setup shall say "You can change all of this later in More." above Start tracking. Fields, the Google row and their behaviour are unchanged. |
+
+### Amendment A6 — Android's own splash animation
+
+| ID | Requirement |
+|----|-------------|
+| R38 | **(A6)** Opening the app shall use Android's own splash screen: the brand mark alone in the centre on the splash background, drawn once in 0.6 s (how: R46) (Android recommends at most 1 s). Before Android 12, where the system cannot animate the icon, the finished mark is shown still. |
+| R39 | **(A6)** The system splash shall hand over to the splash of R32 as one movement: the mark moves into the circle, then the name and tagline appear. The user never sees two splashes, two marks or a blank frame. When Android opens the app without showing the mark (for example from a notification), the splash of R32 is shown directly. |
+| R40 | **(A6)** With the data ready, the first screen shall appear at most 1.5 s after the system splash starts on a cold start (1.8 s plus the launch window before). When the app is still in memory, the name and tagline are left out and the first screen follows the mark. The mark is never cut off half drawn, and a slow start keeps the splash until the data is ready. |
+| R41 | **(A6)** The launch shall follow the theme saved in the app, also when the phone uses the other one. Where the system draws before the app can say so (before Android 12, and the first start after this update), its first moment follows the phone. With reduce-motion on, the finished mark is shown and nothing moves. |
+
+### Amendment A7 — the list of lifetime-free core features
+
+| ID | Requirement |
+|----|-------------|
+| R42 | **(A7)** The intro shall list the lifetime-free core features by name, each with a tick, in this order: Quick Log, Journal, Budgets and events, Splits and loans, Reports, PIN and backup. The statement of R28 stays with the list. |
+| R43 | **(A7)** The list shall name only what the app offers without payment today, and nothing that is still an extra or planned (REQ-PRD-1, product core 1 and 2). It is a public promise: a name may be added later, not taken away. |
+| R44 | **(A7)** The list is information only: tapping it does nothing and it does not look like buttons. A screen reader reads the statement, then each name once. |
+| R45 | **(A7)** No name is cut off at 200 % font scale, on a 320 dp wide phone, or in Thai and Burmese; the list may be scrolled to, with a fade at the edge. |
+
+The list is a card on the Welcome slide, in place of the one-line statement (A7-Q1, option A).
+
+### Amendment A8 — connect the dots, at one size
+
+| ID | Requirement |
+|---|---|
+| R46 | **(A8)** Android's splash shall draw the brand mark by its corners: four dots appear one after another, clockwise from the top left, then lines join them, 0.6 s in all. The last picture is the still mark, same size and place. |
+| R47 | **(A8)** The mark on the app's splash shall be as big as the one Android draws (96 dp), so it moves without resizing. Only where the circle has no room for it (short windows, large text) may it be smaller, and then it shrinks during the move. |
+
 ## Cases
 
 | ID | Condition | Expected outcome | Checks |
@@ -83,6 +138,33 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | C19 | **(A2)** Open the card on a phone set to Thai, nothing saved | Theme is listed first with System marked; the language is English (marked); the intro is still English | R17 |
 | C20 | **(A2)** Open the card with more languages than fit | The language list scrolls inside the card with an edge fade; Theme stays visible at the top; the card fits the screen | R23 |
 | C18 | **(A2)** Never touch the control | First launch behaves exactly as before: English, System theme, same routing, Skip and Get started | R16 |
+| C21 | **(A4)** Tap the moon on any slide | The intro turns dark at once on the same slide, the moon is marked, nothing opens; More › Theme later shows Dark | R25 |
+| C22 | **(A4)** Tap the language button | A popup with English, မြန်မာ, ไทย and no theme choice; English marked | R26 |
+| C23 | **(A4)** Pick ไทย in the popup on slide 5 | The popup closes; slide 5 is shown in Thai with the theme unchanged | R26, R19 |
+| C24 | **(A4)** Popup open, system back | The popup closes, the slide stays | R26, R22 |
+| C25 | **(A4)** Look for Skip on all six slides | None; Get started on each leads to Profile Setup | R27 |
+| C26 | **(A4)** Open slide 1 | "Core features are lifetime free. No ads." is visible, also at 200 % font scale by scrolling | R28 |
+| C27 | **(A4)** Open slide 5, light and dark | The month calendar with the colours of the Reports screen; no donut | R29, R30 |
+| C28 | **(A5)** Cold start in light and in dark | One background colour from the icon to the first screen; no flash of another colour | R32, R33 |
+| C29 | **(A5)** First launch with reduce-motion on | Splash and Welcome change without movement | R33 |
+| C30 | **(A5)** Go through all six slides | Illustration and title do not move up or down between slides | R34 |
+| C31 | **(A5)** Add up the samples on Event Budget and Journal | They match the totals shown | R35 |
+| C32 | **(A5)** Type a name and pick EUR, go back, then Get started again | The slide the user came from is shown; name and EUR are still there | R36 |
+| C33 | **(A5)** Open a sheet on Profile Setup, press back twice | The sheet closes, then the intro is shown | R36 |
+| C34 | **(A6)** Cold start on Android 12 or later | The mark is drawn once and moves into the circle, name and tagline appear, then the first screen | R38, R39 |
+| C35 | **(A6)** Cold start before Android 12 | The finished mark, still, then the same hand-over | R38 |
+| C36 | **(A6)** Theme Dark in the app, phone in light, open the app again | Dark from the first frame on Android 12 or later; no light frame once the app draws on older versions | R41 |
+| C37 | **(A6)** Leave with back, open the app again at once | The mark, then the first screen, without the name | R40 |
+| C38 | **(A6)** Open the app from a reminder | One splash, then the PIN lock or the screen the reminder points to | R39 |
+| C39 | **(A6)** Change the language in the intro | The same slide returns; no splash is shown again | R39, R19 |
+| C40 | **(A7)** Open the intro and go to the list | Six names in the R42 order, each ticked, with "Core features are lifetime free. No ads." or its equal | R42 |
+| C41 | **(A7)** Tap a name in the list | Nothing happens | R44 |
+| C42 | **(A7)** 200 % font scale, 320 dp width, Thai, Burmese | All six names can be read in full | R45 |
+| C43 | **(A7)** Change theme or language while the list is shown | The same slide with the list in the new theme or language | R42, R19 |
+| C44 | **(A8)** Open the app on Android 12 or later | Dots, then lines, then the finished mark, without a jump at the end | R46 |
+| C45 | **(A8)** Compare both splashes on a usual phone, a 360×640 one and in landscape | Same size on the usual phone; on the others the mark stays inside the circle | R47 |
+
+C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the theme is not in the popup.
 
 ## Required verification
 
@@ -91,8 +173,22 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 - `compose-product-auditor` pass; shared-component check (page indicator, nav row unchanged).
 - Story update: US-ONB-1 carousel order (Step 4.5).
 - **(A2)** Unit/Compose: the choice shows the More options, marks the current one, calls back with the selection (C12–C14, C18); system back order (C16). A fake language/theme repository proves persistence is the More store (C13, C15). Roborazzi baselines: intro with the control, the choice open, light and dark, 200 % font (C12, C14, C17). Language recreation keeps the slide and typed profile data (C15; instrumented or Robolectric recreate test). `compose-product-auditor` pass, navigation/back-stack proof (C16), shared-component check (reuse the More option rows), iOS compile (`verifyIosCompat`) if a `commonMain` contract changes. Story update: US-ONB-1 (new scenarios).
+- **(A4)** Compose tests for C21–C26 and the state matrix (theme change and language change keep the slide; the popup never reopens after a language change). Roborazzi baselines for all changed slides, the popup, light and dark, 200 % font, 320 dp width and landscape. Wording guard for R28 in English, Thai and Burmese. Touch-target check with no new exception. `verifyIosCompat` through `verifyAll`. Story update: US-ONB-1.
+
+- **(A5)** Compose tests for C30, C32 and C33, a check of the sample sums (C31), baselines for the splash, all slides and Profile Setup in light and dark, 200 % font, 320 dp and landscape. C28 needs a device or emulator, because the launch window is drawn by the system.
+- **(A6)** Unit tests for the splash steps (order, warm start, slow data, no mark, reduce-motion) and for the saved launch theme; baselines for the splash of R32. The system's own drawing (C34–C38) needs a device or emulator.
+
+- **(A7)** Compose tests for C40, C41 and C43; baselines of the slide with the list in light and dark, 200 % font, 320 dp, landscape, Thai and Burmese; a wording test that the six names match R42 in each language.
+- **(A8)** The drawable played frame by frame and its last frame compared with the still mark (C44); the size rule per window (C45). The launch itself needs a phone.
 
 ## Open questions
+
+- **A7-Q1 Where the list stands.** Decided: A, a card on Welcome.
+- **A7-Q2 Which features are listed.** Decided: the six names of R42.
+- **A5-Q1 Splash look.** Settled by the requester: S1, the app's own background.
+- **A4-Q1 What "core features" covers.** Proposed: every feature in the app today.
+- **A4-Q3 Language component.** Settled by the requester: full name on the button, popup directly below it.
+- **A4-Q2 Symbol for System.** Settled by the requester: the computer screen of the reference picture.
 
 - **A1-Q1 Slide set.** Settled and approved by the requester (2026-12-13): six slides, each feature separate.
 - **A1-Q2 Shared Costs.** Proposed: the People slide replaces it; the split flow stays reachable from People and Add expense.

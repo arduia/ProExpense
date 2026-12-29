@@ -162,22 +162,22 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                 listOf(
                     UiCatalogEntry("splash", "Splash") { SplashScreen() },
                     UiCatalogEntry("onboarding_welcome", "Onboarding · welcome") {
-                        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 0)
+                        OnboardingScreenContent(onGetStarted = {}, initialPage = 0)
                     },
                     UiCatalogEntry("onboarding_quick_log", "Onboarding · quick log") {
-                        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 1)
+                        OnboardingScreenContent(onGetStarted = {}, initialPage = 1)
                     },
                     UiCatalogEntry("onboarding_friends", "Onboarding · money with friends") {
-                        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 2)
+                        OnboardingScreenContent(onGetStarted = {}, initialPage = 2)
                     },
                     UiCatalogEntry("onboarding_event_budget", "Onboarding · event budget") {
-                        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 3)
+                        OnboardingScreenContent(onGetStarted = {}, initialPage = 3)
                     },
                     UiCatalogEntry("onboarding_reports", "Onboarding · reports") {
-                        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 4)
+                        OnboardingScreenContent(onGetStarted = {}, initialPage = 4)
                     },
                     UiCatalogEntry("onboarding_journal", "Onboarding · journal") {
-                        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 5)
+                        OnboardingScreenContent(onGetStarted = {}, initialPage = 5)
                     },
                     UiCatalogEntry("profile_merged", "Profile · setup") {
                         ProfileSetupScreenContent(

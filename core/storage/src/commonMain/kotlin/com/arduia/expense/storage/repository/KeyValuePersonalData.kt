@@ -25,6 +25,7 @@ class KeyValuePersonalData(
             KeyValueSyncStatusRepository.KEYS +
                 KeyValueConnectivityModeRepository.KEY_OFFLINE +
                 AppMetaLocaleRepository.KEY_LANGUAGE_TAG +
+                AppMetaThemeRepository.KEY_LAUNCH_THEME +
                 AppMetaProfileRepository.KEY_ONBOARDING_COMPLETE +
                 AppMetaProfileRepository.KEY_DISPLAY_NAME +
                 LOCK_DURING_UPDATE

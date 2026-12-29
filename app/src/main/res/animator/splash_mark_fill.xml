@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The finished mark covers its parts at the end, so the last picture is the still mark. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="40"
+    android:propertyName="fillAlpha"
+    android:startOffset="560"
+    android:valueFrom="0"
+    android:valueTo="1"
+    android:valueType="floatType" />

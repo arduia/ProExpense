@@ -82,7 +82,7 @@ class IntroRecreationTest {
                 )
             }
         }
-        rule.onNodeWithText("Skip").performClick()
+        rule.onNodeWithText("Get started").performClick()
         rule.waitForIdle()
         rule.onNode(hasSetTextAction()).performTextInput("Maya")
         rule.onNodeWithContentDescription("Add your picture").performClick()

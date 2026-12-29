@@ -3,6 +3,7 @@
 > **Service:** `app` (More) · **Screens:** 13 More (hub, Currency, Language, Theme, Google Drive, Import picked, Clear data) · **Priority:** 🔴 Must
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review
 > **Builds on:** US-MORE-1…4, REQ-NOTIF-1/2 (Notifications toggle), US-AUTH-1/6 (PIN), US-SYNC-1…7, US-IE-1/2
+> **Amendment G1 (✅ Implemented — option A, stage 1):** settings are separated into named groups (R15–R18); it replaces the order in R1
 > **Amended by REQ-UI-6:** a saved monthly budget is changed in two steps (Q4).
 
 ## Summary
@@ -48,6 +49,10 @@ on the device unless sync is turned on. Each preference and tool opens a focused
 | R12 | Import screen: after a file is chosen show its name and "N records found" and the action "Import N records"; the file is read on-device only; **Choose another file** replaces the selection (US-IE-2). |
 | R13 | *Replaced by [REQ-MORE-5](REQ-MORE-5.md):* Clear data removes nothing before the data was saved and checked in another place. |
 | R14 | Every sub-screen has a back affordance returning to More with the hub's scroll position kept. |
+| R15 | **(G1)** The hub shall list, top to bottom: the privacy line, Tools, then the settings in six named groups, each a card under its own heading: **Money** (Currency, Monthly budget, Default category, Tax on expenses), **General** (Language, Theme, Week starts on, Month starts on), **Alerts** (Notifications, Reminders), **Security** (PIN authentication and, while the PIN is on, Biometric unlock, Stay unlocked while switching apps, Lock now), **Your data** (Cloud sync, Backup, Clear data), **About** (App version). |
+| R16 | **(G1)** Every row keeps its label, value, switch and destination; only its place changes. The separate card of switches above Tools is removed: each switch sits in its group. |
+| R17 | **(G1)** A row that appears on a condition appears in its group: "Reminders are blocked" under Reminders, the security rows under PIN authentication, Cloud sync when it is available. A group without rows shows no heading. |
+| R18 | **(G1)** Group headings shall be announced as headings by a screen reader and wrap, never cut, at 200 % font scale. |
 
 ## Cases
 
@@ -65,6 +70,17 @@ on the device unless sync is turned on. Each preference and tool opens a focused
 | C10 | Clear data → Keep my data | Nothing removed ([REQ-MORE-5](REQ-MORE-5.md)) | R13 |
 | C11 | Clear data → Start over, after a checked backup | Everything removed; the app opens as on first launch ([REQ-MORE-5](REQ-MORE-5.md) C2) | R13 |
 | C12 | Back from Reports | Returns to More at the same scroll position | R6, R14 |
+| C13 | **(G1)** Open More with the PIN off | Six headings in the R15 order; Security holds only PIN authentication | R15, R17 |
+| C14 | **(G1)** Turn the PIN on | Biometric unlock, Stay unlocked and Lock now appear under PIN authentication, nothing else moves group | R15, R17 |
+| C15 | **(G1)** Reminders on, phone blocks them | The blocked row is directly under Reminders in Alerts | R17 |
+| C16 | **(G1)** Every row before and after the change | Same set of rows, each once, same destination | R16 |
+| C17 | **(G1)** Open Backup, go back | More at the same scroll position | R14, R16 |
+
+## Required verification (G1)
+
+- Unit test: every setting belongs to exactly one group, in order (C13–C16). Compose tests: C14, C15, C17.
+- Roborazzi: hub from top to bottom, PIN off and on, light and dark, 200 % font. `compose-product-auditor` pass.
+- Wording: six headings reviewed in English, Thai and Burmese. Story update: US-MORE-1.
 
 ## Added states (design review round 2)
 

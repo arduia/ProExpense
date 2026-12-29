@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -70,6 +71,7 @@ fun FirstLaunchFlow(
             currencySearchQuery = currencySearchQuery,
         )
 
+    val steps = rememberSaveableStateHolder()
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
     val rtl = rememberProRtl()
@@ -86,43 +88,46 @@ fun FirstLaunchFlow(
         },
         label = "firstLaunchStep",
     ) { target ->
-        when (target) {
-            FirstLaunchStep.Onboarding -> {
-                OnboardingScreenContent(
-                    modifier = modifier,
-                    onGetStarted = { stepName = FirstLaunchStep.ProfileSetup.name },
-                    onSkip = { stepName = FirstLaunchStep.ProfileSetup.name },
-                    language = language,
-                    themeMode = themeMode,
-                    onThemeModeChange = onThemeModeChange,
-                    onLanguageChange = onLanguageChange,
-                )
-            }
-            FirstLaunchStep.ProfileSetup -> {
-                AskForDrivePin(profileState)
-                ProfileSetupScreenContent(
-                    modifier = modifier,
-                    state = profileState,
-                    actions =
-                        ProfileSetupActions(
-                            onNameChange = profile.actions.onNameChange,
-                            onOpenPicker = profile.actions.onOpenPicker,
-                            onClosePicker = profile.actions.onClosePicker,
-                            onPickPhoto = profile.actions.onPickPhoto,
-                            onPickAvatar = profile.actions.onPickAvatar,
-                            onRemovePicture = profile.actions.onRemovePicture,
-                            onEditName = profile.actions.onEditName,
-                            crop = profile.actions.crop,
-                            onCurrencySelected = { chosenCurrency = it },
-                            onOpenCurrencySheet = { showCurrencySheet = true },
-                            onCloseCurrencySheet = {
-                                showCurrencySheet = false
-                                currencySearchQuery = ""
-                            },
-                            onCurrencySearchChange = { currencySearchQuery = it },
-                            onStartTracking = { onComplete(selectedCurrencyCode) },
-                        ),
-                )
+        // Keeps the slide and everything saveable on the step that is left, so Back finds it again (R36).
+        steps.SaveableStateProvider(target.name) {
+            when (target) {
+                FirstLaunchStep.Onboarding -> {
+                    OnboardingScreenContent(
+                        modifier = modifier,
+                        onGetStarted = { stepName = FirstLaunchStep.ProfileSetup.name },
+                        language = language,
+                        themeMode = themeMode,
+                        onThemeModeChange = onThemeModeChange,
+                        onLanguageChange = onLanguageChange,
+                    )
+                }
+                FirstLaunchStep.ProfileSetup -> {
+                    AskForDrivePin(profileState)
+                    ProfileSetupScreenContent(
+                        modifier = modifier,
+                        state = profileState,
+                        actions =
+                            ProfileSetupActions(
+                                onNameChange = profile.actions.onNameChange,
+                                onOpenPicker = profile.actions.onOpenPicker,
+                                onClosePicker = profile.actions.onClosePicker,
+                                onPickPhoto = profile.actions.onPickPhoto,
+                                onPickAvatar = profile.actions.onPickAvatar,
+                                onRemovePicture = profile.actions.onRemovePicture,
+                                onEditName = profile.actions.onEditName,
+                                crop = profile.actions.crop,
+                                onCurrencySelected = { chosenCurrency = it },
+                                onOpenCurrencySheet = { showCurrencySheet = true },
+                                onCloseCurrencySheet = {
+                                    showCurrencySheet = false
+                                    currencySearchQuery = ""
+                                },
+                                onCurrencySearchChange = { currencySearchQuery = it },
+                                onStartTracking = { onComplete(selectedCurrencyCode) },
+                                onBack = { stepName = FirstLaunchStep.Onboarding.name },
+                            ),
+                    )
+                }
             }
         }
     }

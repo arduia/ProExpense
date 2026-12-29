@@ -43,6 +43,7 @@ import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.more.MoreCloudSyncRow
 import com.arduia.expense.ui.more.MoreSettingRow
+import com.arduia.expense.ui.preview.MoreSettingGroup
 import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -185,7 +186,14 @@ class GoogleDriveScreenshotTest {
                 .plus(on to CloudStatus.Waiting(WaitReason.NEXT_SYNC))
                 .forEach { (drive, status) ->
                     val cloud = cloudSyncRow(drive, status) ?: return@forEach
-                    val row = MoreSettingRowUi("sync", ProIconGlyph.Cloud, cloud.label, cloud.value)
+                    val row =
+                        MoreSettingRowUi(
+                            "sync",
+                            ProIconGlyph.Cloud,
+                            cloud.label,
+                            MoreSettingGroup.YourData,
+                            cloud.value,
+                        )
                     if (cloud.online == null) {
                         MoreSettingRow(row, onClick = {}, onToggle = {})
                     } else {

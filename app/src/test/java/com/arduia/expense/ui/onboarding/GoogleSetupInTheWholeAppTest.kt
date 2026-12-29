@@ -53,8 +53,8 @@ class GoogleSetupInTheWholeAppTest : WholeAppTest() {
     private fun openProfileStep(state: GoogleProfileState) {
         google.state.value = state
         open(setUp = false)
-        waitFor("Skip")
-        tap("Skip")
+        waitFor("Get started")
+        tap("Get started")
         waitFor("Start tracking")
     }
 

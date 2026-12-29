@@ -71,6 +71,48 @@ of nested settings.
 * PIN auth, Biometric (greyed until PIN is on), Currency, Monthly budget, Default category,
   Language, Theme (Light/Dark/System), Backup, Clear data, and App version are all present.
 
+### Scenario 3 — Settings in six groups (REQ-MORE-1 R15, R16, C13)
+
+**Given**
+
+* The PIN is off.
+
+**When**
+
+* I open More.
+
+**Then**
+
+* The settings are under Money, General, Alerts, Security, Your data and About, in that order; every row is there once, and Security holds only PIN authentication.
+
+### Scenario 4 — Conditional rows stay in their group (R17, C14, C15, C16)
+
+**Given**
+
+* A PIN is set, the phone blocks reminders, or Cloud sync is not available.
+
+**When**
+
+* I open More.
+
+**Then**
+
+* Biometric unlock, Stay unlocked and Lock now are under PIN authentication; the blocked row is directly under Reminders; without Cloud sync, Your data starts with Backup; a group without rows has no heading.
+
+### Scenario 5 — Headings and position (R14, R18, C17)
+
+**Given**
+
+* I use a screen reader, or come back from a setting.
+
+**When**
+
+* More shows.
+
+**Then**
+
+* Group names are read as headings, and the page is where I left it.
+
 ---
 
 ## Functional Requirements
@@ -126,7 +168,7 @@ only when PIN is on") was never actually true. It now reads live `pinEnabled` +
 `PinAuthRepository.enrollBiometric()`/`clearBiometric()`. Tapping it while blocked shows
 "Please enable PIN first to use biometric authentication." (US-AUTH-6 Scenario 3) via `ProToast`,
 since a disabled `Switch` swallows touches — the row itself is now clickable when disabled to
-catch that tap. Covered by `MoreScreenshotTest.edge_more_hub_pin_on`.
+catch that tap. Covered by `MoreScreenshotTest.more_groups_pin_on`.
 
 Also fixed: the "Default category" row had no tap handler at all (silent no-op) and no backing
 preference. Added `DefaultCategoryRepository` (backed by `app_meta.default_category_id`), a

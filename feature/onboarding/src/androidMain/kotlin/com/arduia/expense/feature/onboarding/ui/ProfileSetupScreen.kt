@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.ProfileCopyStatus
@@ -42,6 +43,7 @@ import com.arduia.expense.ui.design.PictureCropUi
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
+import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProPictureCropHost
@@ -53,10 +55,10 @@ import com.arduia.expense.ui.design.ProfileCardPicture
 import com.arduia.expense.ui.design.ProfileCurrencyRow
 import com.arduia.expense.ui.design.ProfileIdentityCard
 import com.arduia.expense.ui.design.ProfileNameField
-import com.arduia.expense.ui.design.ProfileStepHeader
 import com.arduia.expense.ui.design.SearchField
 import com.arduia.expense.ui.design.defaultCurrencyOptions
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.verticalFadingEdge
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -105,6 +107,7 @@ class ProfileSetupActions(
     val onCloseCurrencySheet: () -> Unit = {},
     val onCurrencySearchChange: (String) -> Unit = {},
     val onStartTracking: () -> Unit = {},
+    val onBack: () -> Unit = {},
 )
 
 @Composable
@@ -137,25 +140,26 @@ fun ProfileSetupScreenContent(
                     .fillMaxSize()
                     .background(colors.paper)
                     .statusBarsPadding()
-                    .navigationBarsPadding()
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(bottom = dimens.space18),
+                    .navigationBarsPadding(),
         ) {
+            // Before the sheets and the crop page, whose own back handling then comes first (R36).
+            ProFlatHeader(title = stringResource(R.string.profile_setup_title), onBack = actions.onBack)
+            val scroll = rememberScrollState()
             Column(
                 modifier =
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(dimens.space18),
+                        .verticalFadingEdge(scroll)
+                        .verticalScroll(scroll)
+                        .padding(horizontal = dimens.screenPadding)
+                        .padding(vertical = dimens.space12),
+                verticalArrangement = Arrangement.spacedBy(dimens.space16),
             ) {
-                ProfileStepHeader(
-                    step = 1,
-                    totalSteps = 1,
-                    eyebrow = stringResource(R.string.profile_setup_eyebrow),
-                    title = stringResource(R.string.profile_setup_title),
-                    subtitle = stringResource(R.string.profile_setup_description),
-                    modifier = Modifier.padding(top = dimens.space8),
+                Text(
+                    text = stringResource(R.string.profile_setup_description),
+                    style = typography.body,
+                    color = colors.onSurfaceVariant,
                 )
 
                 SetupIdentityCard(state, currencyOptions, actions.onOpenPicker)
@@ -194,13 +198,27 @@ fun ProfileSetupScreenContent(
                 }
             }
 
+            Text(
+                text = stringResource(R.string.profile_setup_later),
+                style = typography.caption,
+                color = colors.onSurfaceMuted,
+                textAlign = TextAlign.Center,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = dimens.screenPadding)
+                        .padding(top = dimens.space8),
+            )
             ProButton(
                 text = stringResource(R.string.start_tracking),
                 onClick = actions.onStartTracking,
                 size = ProButtonSize.Lg,
                 enabled = state.canStartTracking,
                 fillMaxWidth = true,
-                modifier = Modifier.padding(top = dimens.space16),
+                modifier =
+                    Modifier
+                        .padding(horizontal = dimens.screenPadding)
+                        .padding(top = dimens.space12, bottom = dimens.space20),
             )
         }
         CurrencySheet(state, actions, currencyOptions)
@@ -220,7 +238,6 @@ private fun SetupIdentityCard(
     val code = state.selectedCurrencyCode
     val picture = state.picture
     ProfileIdentityCard(
-        eyebrow = stringResource(R.string.profile_identity_eyebrow),
         greeting =
             if (name.isEmpty()) {
                 stringResource(R.string.profile_identity_greeting_empty)

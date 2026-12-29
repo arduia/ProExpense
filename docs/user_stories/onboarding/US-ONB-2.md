@@ -5,14 +5,14 @@
 
 ## Title
 
-> Skip the intro
+> Leave the intro with Get started
 
 ---
 
 ## User Story
 
 **As an** impatient user
-**I want to** skip onboarding
+**I want to** leave the intro on any slide
 **So that** I can start tracking immediately
 
 ---
@@ -21,16 +21,14 @@
 
 ### Background
 
-Not every user needs the feature tour — some already know what they want and just want to get to
-Home. A visible `Skip` and an always-present `Get started` CTA let any user bail out of the
-carousel at any point without being forced through every slide.
+Not every user needs the feature tour. `Get started` is on every slide, so the intro can be left at any
+point; a second action for the same thing (`Skip`) only added a choice and was removed (REQ-ONB-1 R27).
 
 ### Scope
 
 **In Scope**
 
-* `Skip` action on every slide except the last.
-* Bottom-anchored `Get started` CTA present on every slide.
+* Bottom-anchored `Get started` on every slide.
 * Jump straight to Profile Setup, then Home.
 
 **Out of Scope**
@@ -41,35 +39,21 @@ carousel at any point without being forced through every slide.
 
 ## Acceptance Criteria
 
-### Scenario 1 — Skip is available mid-carousel
+### Scenario 1 — No Skip on any slide (R27, C25)
 
 **Given**
 
-* I am on any slide except the last.
+* I am on any of the six slides.
 
 **When**
 
-* I look at the top-right of the screen.
+* I look at the screen.
 
 **Then**
 
-* A `Skip` action is present.
+* There is no `Skip`; `Get started` is present.
 
-### Scenario 2 — Skip jumps to setup
-
-**Given**
-
-* I tap `Skip`.
-
-**When**
-
-* It is actioned.
-
-**Then**
-
-* I jump straight to Profile Setup, then Home — no remaining slides are shown.
-
-### Scenario 3 — Get started always available
+### Scenario 2 — Get started leads to setup (R27, C3)
 
 **Given**
 
@@ -77,37 +61,37 @@ carousel at any point without being forced through every slide.
 
 **When**
 
-* I view it.
+* I tap `Get started`.
 
 **Then**
 
-* The bottom-anchored `Get started` CTA is present so I can exit the carousel from anywhere.
+* Profile Setup opens — no remaining slides are shown.
 
 ---
 
 ## Functional Requirements
 
-* [ ] `Skip` renders on slides 1 through second-to-last; hidden on the final slide.
-* [ ] Tapping `Skip` or `Get started` routes to Profile Setup, bypassing remaining slides.
+* [ ] No `Skip` action exists in the intro.
+* [ ] Tapping `Get started` routes to Profile Setup, bypassing remaining slides.
 
 ---
 
 ## Non-Functional Requirements
 
-* [ ] **Accessibility** — `Skip` and `Get started` meet the 48dp minimum touch target.
+* [ ] **Accessibility** — `Get started` meets the 48dp minimum touch target.
 
 ---
 
 ## Business Rules
 
-* Skipping never skips Profile Setup — currency/name selection always happens once before Home.
+* Leaving the intro never skips Profile Setup — currency/name selection always happens once before Home.
 
 ---
 
 ## UI / UX Notes
 
 * **Design / Mockup:** [`02-onboarding.md`](../../../design-system-spec/screens/02-onboarding.md).
-* **User Flow:** Onboarding (any slide) → `Skip`/`Get started` → Profile Setup → Home.
+* **User Flow:** Onboarding (any slide) → `Get started` → Profile Setup → Home.
 
 ---
 
@@ -129,5 +113,4 @@ carousel at any point without being forced through every slide.
 
 ## Notes
 
-`Skip` and `Get started` both route to the same destination — there is no separate "fully skip
-setup" path, since currency selection is mandatory once.
+There is no "fully skip setup" path, since currency selection is mandatory once.

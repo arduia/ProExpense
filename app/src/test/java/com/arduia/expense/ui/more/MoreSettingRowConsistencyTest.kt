@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.preview.MoreSettingGroup
 import com.arduia.expense.ui.preview.MoreSettingKind
 import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -54,7 +55,14 @@ class MoreSettingRowConsistencyTest {
                 Column {
                     MoreSettingRow(
                         setting =
-                            MoreSettingRowUi("theme", ProIconGlyph.Sparkle, "Theme", "System", MoreSettingKind.Nav),
+                            MoreSettingRowUi(
+                                "theme",
+                                ProIconGlyph.Sparkle,
+                                "Theme",
+                                MoreSettingGroup.General,
+                                "System",
+                                MoreSettingKind.Nav,
+                            ),
                         onClick = {},
                         onToggle = {},
                     )
@@ -64,6 +72,7 @@ class MoreSettingRowConsistencyTest {
                                 "notifications",
                                 ProIconGlyph.Bell,
                                 "Notifications",
+                                MoreSettingGroup.Alerts,
                                 kind = MoreSettingKind.Toggle,
                                 toggleOn = on,
                             ),
@@ -103,6 +112,7 @@ class MoreSettingRowConsistencyTest {
                                 "sync",
                                 ProIconGlyph.Cloud,
                                 "Cloud sync",
+                                MoreSettingGroup.YourData,
                                 "Not connected",
                                 MoreSettingKind.Nav,
                             ),
@@ -124,7 +134,14 @@ class MoreSettingRowConsistencyTest {
             ProExpenseTheme {
                 Column {
                     MoreSettingRow(
-                        setting = MoreSettingRowUi("theme", ProIconGlyph.Sparkle, "Theme", "System"),
+                        setting =
+                            MoreSettingRowUi(
+                                "theme",
+                                ProIconGlyph.Sparkle,
+                                "Theme",
+                                MoreSettingGroup.General,
+                                "System",
+                            ),
                         onClick = {},
                         onToggle = {},
                     )

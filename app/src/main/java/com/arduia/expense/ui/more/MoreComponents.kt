@@ -37,7 +37,7 @@ import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.centeredGlyph
 
-private const val LABEL_MAX_LINES = 2
+private const val LABEL_MAX_LINES = 3
 private const val STACKED_VALUE_FONT_SCALE = 1.5f
 
 /**

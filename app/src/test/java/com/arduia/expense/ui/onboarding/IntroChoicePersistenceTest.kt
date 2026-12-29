@@ -50,8 +50,5 @@ class IntroChoicePersistenceTest {
         }
 
     @Test
-    fun shortCodes_matchTheLanguageTags() {
-        assertEquals(listOf("EN", "MY", "TH"), AppLanguage.entries.map { it.shortCode })
-        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromTag(""))
-    }
+    fun anUnknownLanguage_isEnglish() = assertEquals(AppLanguage.ENGLISH, AppLanguage.fromTag(""))
 }

@@ -376,4 +376,10 @@
     <string name="home_drive_pin_message">Cloud-Speicher benötigt die PIN</string>
     <string name="home_drive_pin_action">PIN eingeben</string>
     <string name="more_backup">Backup</string>
+    <string name="more_group_money">GELD</string>
+    <string name="more_group_general">ALLGEMEIN</string>
+    <string name="more_group_alerts">HINWEISE</string>
+    <string name="more_group_security">SICHERHEIT</string>
+    <string name="more_group_data">DEINE DATEN</string>
+    <string name="more_group_about">ÜBER</string>
 </resources>

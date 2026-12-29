@@ -8,7 +8,7 @@
 | [REQ-HOME-2](REQ-HOME-2.md) | Home shows a safe daily pace, a week chart and a "why over" view | 🔴 Must | 📝 Draft |
 | [REQ-HOME-3](REQ-HOME-3.md) | Customize Home quick access: easy to reorder, select and see | 🟡 Should | ✅ Approved |
 | [REQ-HOME-4](REQ-HOME-4.md) | Home answers each person's question first | 🔴 Must | ✅ Approved |
-| [REQ-MORE-1](REQ-MORE-1.md) | More: switches first, tool grid, preferences, sub-screens | 🔴 Must | 📝 Draft |
+| [REQ-MORE-1](REQ-MORE-1.md) | More: switches first, tool grid, preferences, sub-screens | 🔴 Must | 📝 Draft · G1 ✅ Approved |
 | [REQ-MORE-2](REQ-MORE-2.md) | Data security: see where my data lives and switch every cloud feature online or offline | 🔴 Must | ✅ Implemented; screens replaced by REQ-SYNC-3 |
 | [REQ-MORE-3](REQ-MORE-3.md) | Your profile: open it from the corner of More | 🟡 Should | ✅ Implemented |
 | [REQ-MORE-4](REQ-MORE-4.md) | Choose the day the week and the month start on | 🟡 Should | ✅ Implemented |

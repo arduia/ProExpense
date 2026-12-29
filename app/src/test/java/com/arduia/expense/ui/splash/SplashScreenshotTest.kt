@@ -68,7 +68,13 @@ class SplashScreenshotTest {
             SplashScreen()
         }
 
-    // Short window: title and tagline must stay clear of the bottom accent line.
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun splash_compact() =
+        capture {
+            SplashScreen()
+        }
+
     @Test
     @Config(qualifiers = "w844dp-h390dp")
     fun splash_landscape() =

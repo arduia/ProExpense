@@ -17,6 +17,7 @@ import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.feature.onboarding.ui.OnboardingScreenContent
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
+import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -65,7 +66,7 @@ class OnboardingScreenshotTest {
         darkTheme: Boolean = false,
         fontScale: Float = 1f,
     ) = capture(darkTheme, fontScale) {
-        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = page)
+        OnboardingScreenContent(onGetStarted = {}, initialPage = page)
     }
 
     @Test
@@ -105,36 +106,75 @@ class OnboardingScreenshotTest {
     fun onboarding_journal_dark() = slide(5, darkTheme = true)
 
     @Test
+    @Config(sdk = [33], qualifiers = "w360dp-h640dp")
+    fun onboarding_welcome_compact() = slide(0)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w320dp-h568dp")
+    fun onboarding_welcome_smallest() = slide(0)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w844dp-h390dp")
+    fun onboarding_welcome_landscape() = slide(0)
+
+    @Test
+    fun onboarding_welcome_font200() = slide(0, fontScale = 2f)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w360dp-h800dp")
+    fun onboarding_welcome_narrow_font200() = slide(0, fontScale = 2f)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w360dp-h640dp")
+    fun onboarding_friends_compact() = slide(2)
+
+    @Test
     fun onboarding_friends_font200() = slide(2, fontScale = 2f)
 
     @Test
-    fun onboarding_event_budget_font200() = slide(3, fontScale = 2f)
+    @Config(sdk = [33], qualifiers = "my-w390dp-h844dp")
+    fun onboarding_friends_burmese() =
+        capture { OnboardingScreenContent(onGetStarted = {}, initialPage = 2, language = AppLanguage.MYANMAR) }
 
-    private fun openCard(
+    @Test
+    @Config(sdk = [33], qualifiers = "th-w390dp-h844dp")
+    fun onboarding_welcome_thai() = welcomeIn(AppLanguage.THAI)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "my-w390dp-h844dp")
+    fun onboarding_welcome_burmese() = welcomeIn(AppLanguage.MYANMAR)
+
+    private fun welcomeIn(language: AppLanguage) {
+        capture { OnboardingScreenContent(onGetStarted = {}, language = language) }
+    }
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w800dp-h1280dp")
+    fun onboarding_welcome_tablet() = slide(0)
+
+    private fun openLanguage(
         darkTheme: Boolean = false,
-        themeMode: ThemeMode = ThemeMode.SYSTEM,
+        themeMode: ThemeMode = ThemeMode.LIGHT,
     ) {
         composeTestRule.setContent {
             ProExpenseTheme(darkTheme = darkTheme) {
                 Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
-                    OnboardingScreenContent(onGetStarted = {}, onSkip = {}, themeMode = themeMode)
+                    OnboardingScreenContent(onGetStarted = {}, themeMode = themeMode)
                 }
             }
         }
-        composeTestRule.onNodeWithContentDescription("Language English, theme ${themeMode.label()}").performClick()
+        composeTestRule.onNodeWithContentDescription("Language English").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onRoot().captureRoboImageWithTolerance(roots = composeTestRule.onAllNodes(isRoot()))
     }
 
-    private fun ThemeMode.label() = name.lowercase().replaceFirstChar { it.uppercase() }
+    @Test
+    fun onboarding_language_open() = openLanguage()
 
     @Test
-    fun onboarding_choice_open() = openCard()
+    fun onboarding_language_open_dark() = openLanguage(darkTheme = true, themeMode = ThemeMode.DARK)
 
     @Test
-    fun onboarding_choice_open_dark() = openCard(darkTheme = true, themeMode = ThemeMode.DARK)
-
-    @Test
-    @Config(sdk = [33], qualifiers = "w${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp-h${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp")
-    fun onboarding_choice_open_landscape() = openCard()
+    @Config(sdk = [33], qualifiers = "w844dp-h390dp")
+    fun onboarding_language_open_landscape() = openLanguage()
 }
