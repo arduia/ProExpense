@@ -1,21 +1,27 @@
 {
   "title": "Save everything before clearing data",
-  "summary": "Clear data now asks people to save everything first, in Google Drive, in a file or both, and checks that the save is really complete before anything can be removed. They can clear chosen kinds of entries or start over with an empty app, and the copy in Google Drive can be deleted separately. A backup file now holds everything, and import brings all of it back.",
+  "summary": "Clear data now asks people to save everything first, in Google Drive, in a file or both, and checks that the save is really complete before anything can be removed. They can clear chosen kinds of entries or start over with an empty app. A switch clears Google Drive at the same time, and then a backup file in Drive or on the phone is needed first. Data Import lists the backups in Drive and brings everything back.",
   "overview": {
     "not_included": "No list of deleted items to undo from, and no clearing of single periods. The database structure does not change.",
     "key_points": [
       "Nothing can be cleared until everything is saved in Google Drive or a file, and the save was checked.",
       "If anything changes after the save, the app asks for one more save.",
       "The app PIN is asked before the last step, and the last step names what goes, what stays and how to get it back.",
-      "Clearing the phone never touches the copy in Google Drive. Deleting that copy is a separate action that needs a saved file.",
       "Backup files now also hold plans, loans, shared costs, repeating bills, settings and the profile. Before, import skipped files without expenses.",
       "Reset app after a forgotten PIN removes the same things as Start over.",
-      "Export used to leave readable copies in the app's private cache, even when the ZIP had a password. It no longer does, and old ones are removed."
+      "Export used to leave readable copies in the app's private cache, even when the ZIP had a password. It no longer does, and old ones are removed.",
+      "Clear Google Drive too is a switch on the check page and always off at first. With it off, Drive stays as it is.",
+      "With the switch on, everything in Drive is brought to the phone first, and only a checked backup file counts as saved. Synced entries don't, because they will be cleared.",
+      "Start over clears Drive before the phone. If that fails, nothing is removed from the phone and it can be tried again.",
+      "Clearing chosen kinds also removes them from the other phones at their next sync; those phones are named.",
+      "Backups in Drive are never removed by clearing or a new copy, only one by one in Data Import after a question."
     ],
     "risks": [
       "Deleting the Drive copy stops sync on the other phones. An earlier app version stops too and asks for an update.",
       "Android's save window with the PIN lock and two real phones on one Drive account still need a person to try them.",
-      "Thai and Burmese texts were not read by a native speaker."
+      "Thai and Burmese texts were not read by a native speaker.",
+      "An earlier app version that chooses Start new for a lost Drive PIN also deletes the backups in Drive. The file on the phone is the safer second place.",
+      "Sending a backup over 5 MB and clearing with two phones were tested with a stand-in for Google Drive, not with a real account."
     ],
     "checked": "The full project check passed, and every designed state was compared with the approved designs in light and dark. Not yet tried on a real phone."
   },
@@ -23,16 +29,18 @@
     "A new place that stores personal data must be registered for Start over. A test fails when it is forgotten.",
     "The Drive format has version 5 for a deleted copy, so every phone with an earlier app version stops syncing until it is updated.",
     "The save window of Reports moved to the shared module and is used by both; Reports works as before.",
-    "The password field, alert dialog, button row and flat header gained options used by other screens; the border and padding of the password field now belong to the field, so Data Export looks slightly tighter."
+    "The password field, alert dialog, button row and flat header gained options used by other screens; the border and padding of the password field now belong to the field, so Data Export looks slightly tighter.",
+    "The app's folder in Google Drive can now hold backup files. Every place that lists or deletes files there passes over them, and new code has to do the same.",
+    "The shared switch row can show a picture at its start and can be greyed out; other screens look as before."
   ],
   "security": {
     "pin-lock": {
       "status": "ok",
-      "note": "The PIN lock covers every step, tested in the whole app. The PIN is asked again before clearing and before deleting the Drive copy."
+      "note": "The PIN lock covers every step, tested in the whole app. The PIN is asked again before clearing, with Drive or without, and before deleting the Drive copy."
     },
     "data-export": {
       "status": "ok",
-      "note": "The ZIP now holds everything, including settings and the profile. A password is offered and on by default; without one the screen says anyone with the file can read it."
+      "note": "The ZIP holds everything, including settings and the profile, and can now also be saved in the user's own Drive. A password is offered and on by default; without one the screen says anyone who can open the file can read it."
     },
     "storage": {
       "status": "ok",
@@ -40,7 +48,7 @@
     },
     "network": {
       "status": "ok",
-      "note": "Only Google Drive, only after sign-in and a tap: a sync, or the deletion of the records files. No new address."
+      "note": "Only Google Drive, only after sign-in and a tap: a sync, a backup upload and its check, the list of backups, or a deletion. The upload uses Google's resumable upload at the same host."
     },
     "permissions": {
       "status": "untouched"
@@ -50,7 +58,7 @@
     },
     "personal-data-logs": {
       "status": "ok",
-      "note": "Nothing is logged. The file password is kept in memory only and never in saved state."
+      "note": "Nothing is logged. The backup password is kept in memory only. Google can read the number of records and whether a password is set, next to the date and size of a backup."
     },
     "dependencies": {
       "status": "untouched"
@@ -255,6 +263,79 @@
         ],
         "status": "pass",
         "requirement": "US-AUTH-8"
+      },
+      {
+        "id": "US-MORE-4 / Scenario 8",
+        "scenario": "Clear Google Drive too",
+        "verifies": "A backup file comes first, what other phones sent is in it, Drive is cleared before the phone, and backups in Drive stay.",
+        "tests": [
+          "ClearDataInTheWholeAppTest.startOver_withDrive_clearsDriveFirst_andKeepsTheBackup",
+          "ClearDataSessionTest.startOver_clearsTheCloudFirst",
+          "ClearDataSessionTest.whatArrivesWithTheLastCheck_leadsBackToSaving",
+          "BackupCheckTest.clearingTheCloudToo_aFinishedSyncDoesNotCount",
+          "BackupCheckTest.aFileInTheCloud_countsOnceItWasReadBack",
+          "DriveClearingTest.prepare_bringsWhatOtherPhonesSent_andNamesThem",
+          "DriveClearingTest.clearing_deletesCopyAndProfile_andKeepsBackups",
+          "DriveBackupFilesTest.aFileThatDiffers_isNotSaved_andIsRemoved",
+          "DriveBackupFilesTest.aBackup_outlivesTheCopy",
+          "KtorDriveUploadTest"
+        ],
+        "status": "pass",
+        "requirement": "REQ-MORE-5"
+      },
+      {
+        "id": "US-MORE-4 / Scenario 9",
+        "scenario": "Clear some kinds everywhere",
+        "verifies": "Chosen kinds go here, in Drive and on the other phone; the rest keeps syncing and an import brings them back.",
+        "tests": [
+          "StartOverStorageTest.clearing in the cloud too leaves deletions for the next sync",
+          "StartOverStorageTest.an import after clearing in the cloud too brings everything back",
+          "SeveralPhonesTest.clearedInDriveToo_leavesTheOtherPhone_andANewOne",
+          "ClearDataSessionTest.some_areClearedHere_thenSent_andSyncStaysOn",
+          "ClearDataSessionTest.some_withoutAConnection_theCloudFollows",
+          "ClearDataInTheWholeAppTest.someKinds_withDrive_comeBackFromTheBackupThere"
+        ],
+        "status": "pass",
+        "requirement": "REQ-MORE-5"
+      },
+      {
+        "id": "US-MORE-4 / Scenario 10",
+        "scenario": "Drive cannot be cleared",
+        "verifies": "The phone keeps everything, Try again goes on where it stopped, and the switch stays off with a reason.",
+        "tests": [
+          "ClearDataInTheWholeAppTest.startOver_whenDriveCannotBeCleared_removesNothing",
+          "ClearDataSessionTest.theCloudFails_thisPhoneKeepsEverything_andTryingAgainEndsIt",
+          "ClearDataSessionTest.whatStandsInTheWay_turnsItOff_andIsShown",
+          "ClearDataSessionTest.aLateAnswer_doesNotTurnItOnAgain",
+          "DriveClearingTest.interruptedAnywhere_isNotFinished_andGoesOnFromThere",
+          "DriveClearingTest.refused_changesNothing"
+        ],
+        "status": "pass",
+        "requirement": "REQ-MORE-5"
+      },
+      {
+        "id": "US-IE-2 / Scenario 5",
+        "scenario": "A backup in Google Drive",
+        "verifies": "Backups are listed newest first, open like a file, and are deleted after a question; other states are never shown as empty.",
+        "tests": [
+          "CloudImportControllerTest",
+          "DriveBackupFilesTest.saved_isReadBack_andListedNewestFirst",
+          "DriveBackupFilesTest.deleting_removesThisBackupOnly",
+          "ClearDataInTheWholeAppTest.deletingABackup_asksFirst",
+          "ClearDataInTheWholeAppTest.cloudSync_openedFromDataImport_leadsBackToIt"
+        ],
+        "status": "pass",
+        "requirement": "US-IE-2"
+      },
+      {
+        "id": "REQ-MORE-5 / Large backup",
+        "scenario": "A backup over 5 MB in a real Drive account",
+        "verifies": "Needs a real Google account and a large file.",
+        "tests": [
+          "by hand"
+        ],
+        "status": "not-run",
+        "requirement": "REQ-MORE-5"
       }
     ]
   },
@@ -262,23 +343,23 @@
     ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
     "app/detekt-baseline-DevDebug.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "app/detekt-baseline-DevRelease.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "app/detekt-baseline-ProductionDebug.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "app/detekt-baseline-ProductionRelease.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "app/detekt-baseline.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
     "app/src/main/java/com/arduia/expense/di/PersonalDataModule.kt": {
@@ -341,11 +422,11 @@
     "core/data/src/commonTest/kotlin/com/arduia/expense/data/StartOverTest.kt": {},
     "core/storage/detekt-baseline-MetadataCommonMain.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "core/storage/detekt-baseline-MetadataMain.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/AndroidPlatformKeyValueStore.kt": {},
     "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/SettingsDuringUpdate.kt": {},
@@ -378,7 +459,7 @@
     "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SharedSettings.kt": {},
     "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {
       "critical": true,
-      "review": "Everything happens in one transaction. Check that each choice removes only its own tables and that the built-in categories return."
+      "review": "Everything happens in one transaction. Check that each choice removes only its own tables, that built-in categories return, and that clearing in Drive too leaves deletions for the sync."
     },
     "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
       "critical": true,
@@ -415,11 +496,11 @@
     "docs/user_stories/importexport/US-IE-2.md": {},
     "feature/auth/detekt-baseline-AndroidDebug.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "feature/auth/detekt-baseline-AndroidRelease.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/di/AuthModule.kt": {},
     "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/entry/AuthFeatureEntry.kt": {},
@@ -434,19 +515,19 @@
     "feature/auth/src/commonTest/kotlin/com/arduia/expense/feature/auth/AuthUseCasesTest.kt": {},
     "feature/importexport/detekt-baseline-AndroidDebug.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "feature/importexport/detekt-baseline-AndroidRelease.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "feature/importexport/detekt-baseline-MetadataCommonMain.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "feature/importexport/detekt-baseline-MetadataMain.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ExportFileWriter.kt": {
       "critical": true,
@@ -474,7 +555,11 @@
       "critical": true,
       "review": "Deleted: replaced by the new Clear data screens."
     },
-    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/MoreImportScreen.kt": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/MoreImportScreen.kt": {
+      "resolved": [
+        "Back in an opened backup was announced as going to More, but it leads to the list of backups → the label is now neutral."
+      ]
+    },
     "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/ProtectFileSheet.kt": {},
     "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/components/DataPage.kt": {},
     "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/components/ImportExportComponents.kt": {},
@@ -500,11 +585,11 @@
         "A Drive save still counted after the copy was deleted, records were turned off or another account was used, so the last step could name a backup that was gone → such a save now ends with its copy; tested."
       ],
       "critical": true,
-      "review": "When a save counts, and when a later change makes it stop counting."
+      "review": "When a save counts, and when a later change makes it stop counting. With Drive being cleared, only a checked backup file counts."
     },
     "feature/importexport/src/commonMain/kotlin/com/arduia/expense/feature/importexport/ClearDataSession.kt": {
       "critical": true,
-      "review": "No way to the last step without a valid save, checked once more right before clearing."
+      "review": "No way to the last step without a valid save, checked once more right before clearing. With Drive: Drive first, then the phone, and nothing removed here when Drive fails."
     },
     "feature/importexport/src/commonMain/kotlin/com/arduia/expense/feature/importexport/DriveCopySession.kt": {
       "critical": true,
@@ -519,19 +604,19 @@
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/ReportFolder.kt": {},
     "feature/sync/detekt-baseline-AndroidDebug.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "feature/sync/detekt-baseline-AndroidRelease.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "feature/sync/detekt-baseline-MetadataCommonMain.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "feature/sync/detekt-baseline-MetadataMain.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/entry/SyncFeatureEntry.kt": {},
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveFlow.kt": {},
@@ -574,11 +659,11 @@
     "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileControllerTest.kt": {},
     "shared/detekt-baseline-AndroidDebug.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "shared/detekt-baseline-AndroidRelease.xml": {
       "critical": true,
-      "review": "Only changed signatures, generated database code, Compose naming and five classes with more than 11 functions were added."
+      "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AlertDialog.kt": {},
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ButtonRow.kt": {},
@@ -588,7 +673,63 @@
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/platform/SaveWindow.kt": {},
     "shared/src/androidMain/res/values-my/strings.xml": {},
     "shared/src/androidMain/res/values-th/strings.xml": {},
-    "shared/src/androidMain/res/values/strings.xml": {}
+    "shared/src/androidMain/res/values/strings.xml": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DriveClearing.kt": {
+      "critical": true,
+      "review": "The order (bring everything here, delete the copy, then the profile) and that an interrupted run goes on without joining what is left.",
+      "security": [
+        {
+          "severity": "medium",
+          "point": "Deletes the synced copy and the profile in the user's Drive for good. It runs only with the switch on, after a checked backup, the PIN and the last step; backups are kept."
+        }
+      ]
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DriveBackupFiles.kt": {
+      "critical": true,
+      "review": "A backup counts only after it was downloaded again and is the same; one that differs is deleted.",
+      "concerns": [
+        "If the connection is lost between sending and checking a backup, it is not counted as saved, but the unchecked file can stay in Drive and be listed."
+      ]
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DrivePin.kt": {
+      "critical": true,
+      "review": "Start new after a lost Drive PIN must keep the backups."
+    },
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/KtorDriveRemoteDataSource.kt": {
+      "critical": true,
+      "review": "The upload in two steps: announce, then send to the address Google gives. That address is itself the permission and is not stored or logged.",
+      "concerns": [
+        "A real upload over 5 MB was not tried; the test uses a stand-in server."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/cleardata/ClearCloudScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/cleardata/CloudImportScreenshotTest.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/CloudBackupFiles.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/CloudClearing.kt": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Loan.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Person.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Plan.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Record.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/RepeatRule.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Settlement.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Split.sq": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/CloudBackupsPart.kt": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/components/CloudChoicePart.kt": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/components/PlaceRows.kt": {},
+    "feature/importexport/src/commonMain/kotlin/com/arduia/expense/feature/importexport/CloudImportController.kt": {},
+    "feature/importexport/src/commonTest/kotlin/com/arduia/expense/feature/importexport/CloudImportControllerTest.kt": {},
+    "feature/sync/src/androidUnitTest/kotlin/com/arduia/expense/feature/sync/KtorDriveUploadTest.kt": {},
+    "feature/sync/src/androidUnitTest/kotlin/com/arduia/expense/feature/sync/SeveralPhonesTest.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DriveRemoteDataSource.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/RenewingDriveRemote.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/DriveBackupFilesTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/DriveBackupHarness.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/DriveClearingTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/DrivePinTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileFakes.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SwitchItems.kt": {},
+    "shared/src/androidMain/res/drawable/ic_device.xml": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.cleardata.ClearDataScreenshotTest.choose*.png": {
@@ -658,6 +799,34 @@
     "app/src/test/screenshots/com.arduia.expense.ui.sync.GoogleDriveScreenshotTest.*.png": {
       "screen": "Cloud sync",
       "description": "One new row: Delete the copy in Google Drive."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.cleardata.ClearCloudScreenshotTest.review_[!t]*.png": {
+      "screen": "Clear data: check, with Drive",
+      "description": "A switch clears Google Drive too; it says what happens there or why it is not possible."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.cleardata.ClearCloudScreenshotTest.review_threePhones*.png": {
+      "screen": "Clear data: check, several phones",
+      "description": "Every other phone that uses the copy is named."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.cleardata.ClearCloudScreenshotTest.save*.png": {
+      "screen": "Clear data: save a backup first",
+      "description": "With the switch on, a backup file in Drive, on the phone or both is needed."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.cleardata.ClearCloudScreenshotTest.confirm*.png": {
+      "screen": "Clear data: last step, with Drive",
+      "description": "What goes from the phone and from Drive, and how to get it back. Drive is cleared first."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.cleardata.ClearCloudScreenshotTest.result*.png": {
+      "screen": "Clear data: result, with Drive",
+      "description": "What was cleared where, or that nothing was removed and how to try again."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.cleardata.ClearCloudScreenshotTest.stress*.png": {
+      "screen": "Clear data with Drive: other sizes",
+      "description": "Large text, landscape, Burmese and Thai."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.cleardata.CloudImportScreenshotTest.*.png": {
+      "screen": "Data Import: backups in Drive",
+      "description": "The backups in Google Drive, newest first; open or delete one, or choose a file."
     }
   }
 }
