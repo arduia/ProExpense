@@ -1,10 +1,14 @@
 package com.arduia.expense.ui
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.content.res.Resources
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -15,17 +19,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import com.arduia.expense.BuildConfig
 import com.arduia.expense.ExpenseApplication
+import com.arduia.expense.R
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.feature.notifications.NotificationIntents
+import com.arduia.expense.storage.repository.LaunchThemeStore
 import com.arduia.expense.storage.repository.peekLanguageTag
 import com.arduia.expense.ui.design.AppLanguage
+import com.arduia.expense.ui.splash.LaunchSplash
+import com.arduia.expense.ui.splash.handOverTo
+import com.arduia.expense.ui.theme.ProDefaultMotion
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.ui.theme.isReduceMotionOn
 import org.koin.compose.koinInject
 import java.util.Locale
 
@@ -43,8 +54,16 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val isRecreation = savedInstanceState != null
+        // Before Android 12 the first window follows the phone; from here on it is the saved theme.
+        setTheme(LaunchThemeStore.peek(this).splashTheme() ?: R.style.Theme_Splash)
+        val systemSplash = installSplashScreen()
         super.onCreate(savedInstanceState)
-        pendingDestination = NotificationIntents.launchDestination(intent, isRecreation = savedInstanceState != null)
+        // A screen that is only built anew has no launch window, and one asked for would flash.
+        val launch = if (isRecreation) LaunchSplash.recreated() else LaunchSplash.launched(isWarm = wasShown)
+        if (!isRecreation) systemSplash.handOverTo(launch, ProDefaultMotion) { isReduceMotionOn(this) }
+        wasShown = true
+        pendingDestination = NotificationIntents.launchDestination(intent, isRecreation = isRecreation)
         (application as ExpenseApplication).ensureStarted()
         enableEdgeToEdge()
         // Every screen shows financial data (amounts, PIN entry) — block screenshots/screen
@@ -59,6 +78,7 @@ class MainActivity : FragmentActivity() {
                 pendingDestination = pendingDestination,
                 onDestinationHandled = { pendingDestination = null },
                 onStartedOver = { startActivity(Intent.makeRestartActivityTask(componentName)) },
+                launch = launch,
             )
         }
     }
@@ -72,6 +92,27 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         NotificationIntents.destinationFrom(intent)?.let { pendingDestination = it }
+    }
+
+    private companion object {
+        /** The app's name was shown since the process started, so the next launch goes on without it. */
+        var wasShown = false
+    }
+}
+
+/** Null follows the phone. The names are kept by Android across updates; see theme.xml. */
+private fun ThemeMode.splashTheme(): Int? =
+    when (this) {
+        ThemeMode.LIGHT -> R.style.Theme_Splash_Light
+        ThemeMode.DARK -> R.style.Theme_Splash_Dark
+        ThemeMode.SYSTEM -> null
+    }
+
+/** So that the next launch window already has the theme: the app's copy, and Android's own from Android 12. */
+private fun Activity.keepLaunchTheme(mode: ThemeMode) {
+    LaunchThemeStore.save(this, mode)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        splashScreen.setSplashScreenTheme(mode.splashTheme() ?: Resources.ID_NULL)
     }
 }
 
@@ -94,15 +135,19 @@ private fun ThemedExpenseApp(
     pendingDestination: NotificationDestination?,
     onDestinationHandled: () -> Unit,
     onStartedOver: () -> Unit,
+    launch: LaunchSplash,
 ) {
     val themeRepository: ThemeRepository = koinInject()
-    // System is the product default (US-MORE-3) — seed the pre-load placeholder with it too, so
-    // a fresh install's first frame already follows the OS before the persisted value resolves.
-    var themeMode by remember { mutableStateOf(ThemeMode.SYSTEM) }
+    val activity = checkNotNull(LocalActivity.current)
+    // The copy of the launch window, so the first frame matches it; System on a fresh install (US-MORE-3).
+    var themeMode by remember { mutableStateOf(LaunchThemeStore.peek(activity)) }
 
     LaunchedEffect(Unit) {
         when (val result = themeRepository.getThemeMode()) {
-            is Result.Success -> themeMode = result.data
+            is Result.Success -> {
+                themeMode = result.data
+                activity.keepLaunchTheme(result.data)
+            }
             is Result.Error -> Unit
         }
     }
@@ -122,13 +167,17 @@ private fun ThemedExpenseApp(
     ProExpenseTheme(darkTheme = darkTheme) {
         com.arduia.expense.ui.design.ProProvideFriendPhotos(photoSource) {
             ExpenseApp(
-                onThemeModeChanged = { themeMode = it },
+                onThemeModeChanged = {
+                    themeMode = it
+                    activity.keepLaunchTheme(it)
+                },
                 // The language is already persisted by the caller before this fires (see MoreFlow /
                 // FirstLaunchFlow) — attachBaseContext() re-reads it fresh on recreate().
                 onLanguageChanged = onLanguageChanged,
                 pendingDestination = pendingDestination,
                 onDestinationHandled = onDestinationHandled,
                 onStartedOver = onStartedOver,
+                launch = launch,
             )
         }
     }

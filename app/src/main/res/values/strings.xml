@@ -186,7 +186,6 @@
     <string name="more_hub">More</string>
     <string name="more_hub_eyebrow">SETTINGS &amp; EXTRAS</string>
     <string name="more_features_section">FEATURES</string>
-    <string name="more_settings_section">SETTINGS</string>
     <string name="more_profile_subtitle">All data local · no account</string>
     <string name="more_reports">Reports</string>
     <string name="more_loan">Loans</string>
@@ -286,7 +285,12 @@
     <string name="more_eyebrow">SETTINGS &amp; EXTRAS</string>
     <string name="more_title">More</string>
     <string name="more_features">FEATURES</string>
-    <string name="more_settings">SETTINGS</string>
+    <string name="more_group_money">MONEY</string>
+    <string name="more_group_general">GENERAL</string>
+    <string name="more_group_alerts">ALERTS</string>
+    <string name="more_group_security">SECURITY</string>
+    <string name="more_group_data">YOUR DATA</string>
+    <string name="more_group_about">ABOUT</string>
 
     <!-- Category list -->
     <string name="home_today_section">Today</string>

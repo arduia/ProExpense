@@ -151,12 +151,13 @@ import com.arduia.expense.ui.shell.recordRouteView
 import com.arduia.expense.ui.shell.rememberRouteArrived
 import com.arduia.expense.ui.shell.rememberShellBackStack
 import com.arduia.expense.ui.shell.shellGate
+import com.arduia.expense.ui.splash.LaunchSplash
+import com.arduia.expense.ui.splash.LaunchStep
 import com.arduia.expense.ui.splash.SplashScreen
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.tabTransition
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.atStartOfDayIn
@@ -167,7 +168,6 @@ import java.util.Locale
 import com.arduia.expense.feature.sharedcost.R as SharedCostR
 
 private const val DEFAULT_HOME_CURRENCY = "USD"
-private const val SPLASH_DURATION_MILLIS = 1800L
 private const val SPLIT_STATE = "split"
 
 @Composable
@@ -196,8 +196,8 @@ fun ExpenseApp(
     onDestinationHandled: () -> Unit = {},
     /** Everything was removed: the app begins again, with nothing of before in memory. */
     onStartedOver: () -> Unit = {},
+    launch: LaunchSplash = remember { LaunchSplash.launched(isWarm = false) },
 ) {
-    var showSplash by rememberSaveable { mutableStateOf(true) }
     var onboardingComplete by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var pinConfigured by remember { mutableStateOf<Boolean?>(null) }
     // Deliberately `remember`, not `rememberSaveable` — on API < 29, onSaveInstanceState can run
@@ -808,8 +808,7 @@ fun ExpenseApp(
     }
 
     LaunchedEffect(Unit) {
-        delay(SPLASH_DURATION_MILLIS)
-        showSplash = false
+        launch.run()
     }
 
     LaunchedEffect(onboardingComplete) {
@@ -839,7 +838,7 @@ fun ExpenseApp(
 
     val gate =
         shellGate(
-            showSplash = showSplash,
+            showSplash = launch.step != LaunchStep.Done,
             onboardingComplete = onboardingComplete,
             hasPendingDraft = pendingDraftState != null,
             pinConfigured = pinConfigured,
@@ -867,7 +866,7 @@ fun ExpenseApp(
 
     ShellBox(shownCalendarStart, modifier) {
         when (gate) {
-            ShellGate.Splash -> SplashScreen()
+            ShellGate.Splash -> SplashScreen(step = launch.step, onMarkPlaced = { launch.markBounds = it })
             ShellGate.Onboarding -> {
                 val draft by profileEditor.state.collectAsState()
                 val found by googleProfile.found.collectAsState()

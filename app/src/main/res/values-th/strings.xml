@@ -28,7 +28,12 @@
     <string name="more_eyebrow">การตั้งค่าและเพิ่มเติม</string>
     <string name="more_title">เพิ่มเติม</string>
     <string name="more_features">ฟีเจอร์</string>
-    <string name="more_settings">การตั้งค่า</string>
+    <string name="more_group_money">การเงิน</string>
+    <string name="more_group_general">ทั่วไป</string>
+    <string name="more_group_alerts">การแจ้งเตือน</string>
+    <string name="more_group_security">ความปลอดภัย</string>
+    <string name="more_group_data">ข้อมูลของคุณ</string>
+    <string name="more_group_about">เกี่ยวกับ</string>
     <string name="more_budget_toggle_caption">รีเซ็ตอัตโนมัติทุกวันที่ 1 ของเดือน</string>
     <string name="week_starts_on">วันเริ่มสัปดาห์</string>
     <string name="month_starts_on">วันเริ่มเดือน</string>

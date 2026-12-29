@@ -388,4 +388,10 @@
     <string name="home_drive_pin_message">Для облачного диска нужен PIN</string>
     <string name="home_drive_pin_action">Ввести PIN</string>
     <string name="more_backup">Резервная копия</string>
+    <string name="more_group_money">ДЕНЬГИ</string>
+    <string name="more_group_general">ОСНОВНЫЕ</string>
+    <string name="more_group_alerts">УВЕДОМЛЕНИЯ</string>
+    <string name="more_group_security">БЕЗОПАСНОСТЬ</string>
+    <string name="more_group_data">ВАШИ ДАННЫЕ</string>
+    <string name="more_group_about">О ПРИЛОЖЕНИИ</string>
 </resources>

@@ -37,12 +37,13 @@ class PersonalDataTest {
     private val otherPlaces =
         mapOf(
             // Emptied key by key by KeyValuePersonalData, because the mark of Start over itself is there too.
-            "onboarding_state" to "ProExpenseStorageAndroid.kt",
-            "AppMetaLocaleRepository.PREFS_NAME" to "AppMetaLocalePeek.android.kt",
+            "onboarding_state" to setOf("ProExpenseStorageAndroid.kt"),
+            "AppMetaLocaleRepository.PREFS_NAME" to
+                setOf("AppMetaLocalePeek.android.kt", "LaunchThemeStore.android.kt"),
             // Only the key of the empty database; without it the app could not open it again.
-            "proexpense_secure_store" to "AndroidDatabaseKeyManager.kt",
+            "proexpense_secure_store" to setOf("AndroidDatabaseKeyManager.kt"),
             // The names given to PreferencesData, which is what empties them.
-            "name" to "PreferencesData.kt",
+            "name" to setOf("PreferencesData.kt"),
         )
 
     @Test
@@ -56,7 +57,7 @@ class PersonalDataTest {
                     (constant?.groupValues?.get(1) ?: name.trim('"')) to file
                 }
             }
-        val unknown = found.filter { (name, file) -> name !in PERSONAL_PLACES && otherPlaces[name] != file }
+        val unknown = found.filter { (name, file) -> name !in PERSONAL_PLACES && file !in otherPlaces[name].orEmpty() }
         assertEquals("Clear it in PersonalDataModule", emptyList<Pair<String, String>>(), unknown)
         assertTrue(found.size > PERSONAL_PLACES.size)
         val cleared = sources.getValue("PersonalDataModule.kt")

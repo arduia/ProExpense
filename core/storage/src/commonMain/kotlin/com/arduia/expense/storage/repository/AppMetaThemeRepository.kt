@@ -21,4 +21,9 @@ class AppMetaThemeRepository(
 
     private fun String.toThemeModeOrDefault(): ThemeMode =
         ThemeMode.entries.firstOrNull { it.name.equals(this, ignoreCase = true) } ?: ThemeMode.SYSTEM
+
+    companion object {
+        /** Android's copy for the launch window; see LaunchThemeStore. */
+        const val KEY_LAUNCH_THEME = "launch_theme"
+    }
 }
