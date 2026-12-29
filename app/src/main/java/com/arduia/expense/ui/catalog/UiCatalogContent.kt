@@ -41,9 +41,10 @@ import com.arduia.expense.feature.history.ui.preview.previewJournalDetail
 import com.arduia.expense.feature.history.ui.preview.previewJournalQuickNote
 import com.arduia.expense.feature.history.ui.preview.previewJournalSearchNone
 import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
-import com.arduia.expense.feature.importexport.ui.MoreClearScreen
+import com.arduia.expense.feature.importexport.ClearStep
+import com.arduia.expense.feature.importexport.ui.ClearChooseScreen
 import com.arduia.expense.feature.importexport.ui.MoreExportScreen
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreClearOptions
+import com.arduia.expense.feature.importexport.ui.preview.previewClear
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreExportFiles
 import com.arduia.expense.feature.loan.ui.LoanDetailScreen
 import com.arduia.expense.feature.loan.ui.LoanFormActions
@@ -695,11 +696,11 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                         MoreExportScreen(files = previewMoreExportFiles, onExport = {}, onBack = {})
                     },
                     UiCatalogEntry("more_clear", "Clear data", edge = true) {
-                        MoreClearScreen(
-                            options = previewMoreClearOptions,
-                            checkedIds = setOf("expenses"),
+                        ClearChooseScreen(
+                            state = previewClear(ClearStep.CHOOSE),
                             onToggle = {},
-                            onClear = {},
+                            onReview = {},
+                            onStartOver = {},
                             onBack = {},
                         )
                     },

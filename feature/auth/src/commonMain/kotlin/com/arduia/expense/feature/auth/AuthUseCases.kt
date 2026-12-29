@@ -1,7 +1,5 @@
 package com.arduia.expense.feature.auth
 
-import com.arduia.expense.data.ClearDataRepository
-import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.Result
 
 const val PIN_RECOVERY_MAX_ATTEMPTS = 5
@@ -107,21 +105,5 @@ class DisablePinUseCase(
         if (result is Result.Error) return result
         repository.clearBiometric()
         return Result.Success(Unit)
-    }
-}
-
-/**
- * The last way out after a forgotten PIN. The Google account goes first and the PIN last, so that nothing comes
- * back by itself and records that could not be cleared stay locked (REQ-SYNC-3 R19).
- */
-class ResetAppUseCase(
-    private val clearData: ClearDataRepository,
-    private val cloud: CloudRecords,
-    private val disablePin: DisablePinUseCase,
-) {
-    suspend operator fun invoke(): Result<Unit> {
-        cloud.removeAccount()
-        val cleared = clearData.clearAll()
-        return if (cleared is Result.Error) cleared else disablePin()
     }
 }

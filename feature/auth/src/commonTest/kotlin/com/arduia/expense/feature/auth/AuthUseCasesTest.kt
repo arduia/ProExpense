@@ -1,7 +1,5 @@
 package com.arduia.expense.feature.auth
 
-import com.arduia.expense.data.ClearDataRepository
-import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.Result
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -276,57 +274,5 @@ class DisablePinUseCaseTest {
 
             assertIs<Result.Error>(result)
             assertTrue(repo.biometricEnrolled)
-        }
-}
-
-/** REQ-SYNC-3 R19 / C24. */
-class ResetAppUseCaseTest {
-    private val steps = mutableListOf<String>()
-    private var clearResult: Result<Unit> = Result.Success(Unit)
-    private val pin = FakePinAuthRepository(pin = "123456")
-
-    private val clearData =
-        object : ClearDataRepository {
-            override suspend fun clearExpenses() = error("not used")
-
-            override suspend fun clearEvents() = error("not used")
-
-            override suspend fun clearLoans() = error("not used")
-
-            override suspend fun clearSharedCosts() = error("not used")
-
-            override suspend fun clearAll(): Result<Unit> {
-                steps += "clear, pin set: ${pin.pin != null}"
-                return clearResult
-            }
-        }
-    private val cloud =
-        object : CloudRecords {
-            override suspend fun isOn() = true
-
-            override suspend fun hasAccount() = true
-
-            override suspend fun turnOff() = Unit
-
-            override suspend fun removeAccount() {
-                steps += "account"
-            }
-        }
-    private val reset = ResetAppUseCase(clearData, cloud, DisablePinUseCase(pin))
-
-    @Test
-    fun removesTheAccount_thenTheRecords_thenThePin() =
-        runTest {
-            assertIs<Result.Success<Unit>>(reset())
-            assertEquals(listOf("account", "clear, pin set: true"), steps)
-            assertEquals(null, pin.pin)
-        }
-
-    @Test
-    fun recordsThatCouldNotBeCleared_stayBehindThePin() =
-        runTest {
-            clearResult = Result.Error("full")
-            assertIs<Result.Error>(reset())
-            assertEquals("123456", pin.pin)
         }
 }

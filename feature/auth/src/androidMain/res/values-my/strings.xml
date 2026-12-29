@@ -57,4 +57,6 @@
     <string name="pin_change_verify_helper">ပြောင်းလဲရန် သင့်လက်ရှိ PIN ကို ရိုက်ထည့်ပါ</string>
     <string name="pin_change_new_heading">ဂဏန်း ၆ လုံးပါ PIN အသစ် ရွေးချယ်ပါ</string>
     <string name="pin_drive_verify_helper">Drive PIN ကို ပြောင်းရန် အက်ပ် PIN ကို ထည့်ပါ</string>
+    <string name="pin_clear_verify_helper">အချက်အလက် ရှင်းလင်းရန် အက်ပ် PIN ကို ထည့်ပါ</string>
+    <string name="pin_drive_copy_verify_helper">Drive ရှိ မိတ္တူကို ဖျက်ရန် အက်ပ် PIN ကို ထည့်ပါ</string>
 </resources>

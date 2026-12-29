@@ -15,6 +15,7 @@ interface AuthFeatureEntry {
     @Composable
     fun PinLockFlow(
         onUnlocked: () -> Unit,
+        onReset: () -> Unit,
         modifier: Modifier,
     )
 
@@ -49,10 +50,11 @@ internal class AuthFeatureEntryImpl : AuthFeatureEntry {
     @Composable
     override fun PinLockFlow(
         onUnlocked: () -> Unit,
+        onReset: () -> Unit,
         modifier: Modifier,
     ) {
         com.arduia.expense.feature.auth.ui
-            .PinLockFlow(onUnlocked = onUnlocked, modifier = modifier)
+            .PinLockFlow(onUnlocked = onUnlocked, onReset = onReset, modifier = modifier)
     }
 
     @Composable

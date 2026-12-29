@@ -195,6 +195,16 @@ class GoogleDriveScreenshotTest {
         }
     }
 
+    // REQ-MORE-5 R16; its row is in every image with records on.
+    @Test
+    fun copyDeleted() = show(profileOnly.copy(isCopyDeleted = true))
+
+    @Test
+    fun copyDeleted_dark() = show(profileOnly.copy(isCopyDeleted = true), dark = true)
+
+    @Test
+    fun copyHalfDeleted() = show(profileOnly.copy(isDeletionOpen = true))
+
     @Test
     fun start() = show(GoogleDriveUiState.SignedOut())
 

@@ -56,6 +56,7 @@ import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.auth.shouldRelockOnBackground
 import com.arduia.expense.feature.currency.CurrencyRepository
 import com.arduia.expense.feature.history.entry.JournalEntryActions
+import com.arduia.expense.feature.importexport.ui.DataFlowHost
 import com.arduia.expense.feature.loan.ObservePeopleUseCase
 import com.arduia.expense.feature.loan.ui.people.PersonPlanUi
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
@@ -121,6 +122,7 @@ import com.arduia.expense.ui.home.toToast
 import com.arduia.expense.ui.more.BudgetMonth
 import com.arduia.expense.ui.more.BudgetOnScreen
 import com.arduia.expense.ui.more.CalendarStartSheets
+import com.arduia.expense.ui.more.ClearingInMore
 import com.arduia.expense.ui.more.CloudSyncPage
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
@@ -192,6 +194,8 @@ fun ExpenseApp(
     onLanguageChanged: () -> Unit = {},
     pendingDestination: NotificationDestination? = null,
     onDestinationHandled: () -> Unit = {},
+    /** Everything was removed: the app begins again, with nothing of before in memory. */
+    onStartedOver: () -> Unit = {},
 ) {
     var showSplash by rememberSaveable { mutableStateOf(true) }
     var onboardingComplete by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -256,18 +260,41 @@ fun ExpenseApp(
     val profileEditor = rememberProfileEditor()
     // Above the lock gate too: Google's own windows can background the app (REQ-SYNC-2 R1).
     val googleDriveOpen = rememberSaveable { mutableStateOf(false) }
+    // And Android's save window, for the backup before clearing (REQ-MORE-5 R8).
+    val (clearSession, clearState) = features.importExport.clearData()
+    val (copySession, copyState) = features.importExport.driveCopy()
+    features.importExport.BackupWindows()
+    LaunchedEffect(Unit) { if (clearSession.isUnfinished) clearSession.finishInterrupted() }
+    var isStartingAgain by remember { mutableStateOf(false) }
+    val startAgain = {
+        // The splash until the new start is there; what is left of the old screens names removed data.
+        isStartingAgain = true
+        clearSession.close()
+        onStartedOver()
+    }
     // The same holds for a friend added while splitting a bill, and for the split under the form (REQ-SHC-1 P25).
     val splitFriendForm = features.people.rememberFriendFormSession()
     val splitState = rememberSaveableStateHolder()
     val isSplitOpen = ShellRoute.SharedCosts in shellStack
     LaunchedEffect(isSplitOpen) { if (!isSplitOpen) splitState.removeState(SPLIT_STATE) }
     // Leaving More drops the edits, as back does — a tapped notification can switch tabs with the page open.
-    LaunchedEffect(selectedTab, onboardingComplete) {
+    // Cloud sync also lies over Home, with the way to delete its copy.
+    val isCloudOverHome = ShellRoute.CloudSync in shellStack
+    LaunchedEffect(selectedTab, onboardingComplete, isCloudOverHome) {
         if (onboardingComplete == true && selectedTab != HomeNavTab.More) {
             profileEditor.close()
             googleDriveOpen.value = false
+            clearSession.close()
+            if (!isCloudOverHome) copySession.close()
         }
     }
+    val clearing =
+        ClearingInMore(
+            isOpen = clearState.value.isOpen,
+            isCopyOpen = copyState.value.isOpen,
+            onOpen = clearSession::open,
+            onOpenCopy = copySession::open,
+        )
     val homeSettling by homeCapture.settling.collectAsState()
     val homeHost = rememberHomeHost()
     val driveController: GoogleDriveController = koinInject()
@@ -828,6 +855,12 @@ fun ExpenseApp(
         }
     }
 
+    if (isStartingAgain) return SplashScreen()
+    // Over every gate, the PIN lock included: the PIN is gone too, and it names no entries.
+    if (clearState.value.isStartingOver) {
+        return features.importExport.ClearDataFlow(DataFlowHost(onStartedOver = startAgain), modifier)
+    }
+
     ShellBox(shownCalendarStart, modifier) {
         when (gate) {
             ShellGate.Splash -> SplashScreen()
@@ -910,6 +943,7 @@ fun ExpenseApp(
             ShellGate.PinLock ->
                 features.auth.PinLockFlow(
                     onUnlocked = { unlocked = true },
+                    onReset = startAgain,
                     modifier = Modifier,
                 )
             ShellGate.Shell -> {
@@ -1087,6 +1121,7 @@ fun ExpenseApp(
                                                     taxCategories =
                                                         TaxCategories(itemCategories.default, itemCategories.custom),
                                                     onEnterDrivePin = enterDrivePin,
+                                                    clearing = clearing,
                                                 )
                                             else ->
                                                 HomeShell(
@@ -1133,6 +1168,7 @@ fun ExpenseApp(
                             CloudSyncPage(
                                 features = features,
                                 isPinOn = pinConfigured == true,
+                                clearing = clearing,
                                 onBack = { shellStack.close(ShellRoute.CloudSync) },
                             )
                         ShellRoute.QuickLog ->

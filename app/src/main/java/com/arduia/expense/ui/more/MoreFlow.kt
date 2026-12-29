@@ -46,6 +46,7 @@ import com.arduia.expense.feature.auth.DisablePinUseCase
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.currency.CurrencyRepository
 import com.arduia.expense.feature.currency.SaveHomeCurrencyUseCase
+import com.arduia.expense.feature.importexport.ui.DataFlowHost
 import com.arduia.expense.feature.notifications.NotificationPermission
 import com.arduia.expense.feature.notifications.NotificationToggle
 import com.arduia.expense.feature.notifications.NotificationToggleAction
@@ -96,6 +97,7 @@ internal enum class MoreStep {
     Import,
     Clear,
     Sync,
+    DriveCopy,
     Categories,
     Budget,
     Tax,
@@ -139,6 +141,7 @@ fun MoreFlow(
     // Empty until the categories are read.
     taxCategories: TaxCategories = TaxCategories(),
     onEnterDrivePin: () -> Unit = {},
+    clearing: ClearingInMore = ClearingInMore(),
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -176,7 +179,9 @@ fun MoreFlow(
     var isDriveOpen by googleDriveOpen
     val shownStep =
         when {
+            clearing.isCopyOpen -> MoreStep.DriveCopy
             isDriveOpen -> MoreStep.Sync
+            clearing.isOpen -> MoreStep.Clear
             profile.isOpen -> MoreStep.Profile
             else -> step
         }
@@ -542,7 +547,7 @@ fun MoreFlow(
                                 "currency" -> step = MoreStep.Currency
                                 "export" -> step = MoreStep.Export
                                 "import" -> step = MoreStep.Import
-                                "clear" -> step = MoreStep.Clear
+                                "clear" -> clearing.onOpen()
                                 CLOUD_SYNC_ROW_ID -> isDriveOpen = true
                                 "pin" -> if (pinEnabled) showPinManageSheet = true else onPinClick()
                                 "budget" -> step = MoreStep.Budget
@@ -645,12 +650,22 @@ fun MoreFlow(
                     )
                 MoreStep.Clear ->
                     features.importExport.ClearDataFlow(
-                        onBack = { step = MoreStep.Hub },
+                        host =
+                            DataFlowHost(
+                                hasPin = pinEnabled,
+                                onOpenSync = { isDriveOpen = true },
+                                onEnterCopyPin = onEnterDrivePin,
+                                onUpdateApp = { StorePage.open(context) },
+                            ) { onVerified, onCancel ->
+                                AppPin(features, AuthR.string.pin_clear_verify_helper, onVerified, onCancel)
+                            },
                     )
+                MoreStep.DriveCopy -> DriveCopyPage(features, isPinOn = pinEnabled)
                 MoreStep.Sync ->
                     features.sync.GoogleDrive(
                         onBack = { isDriveOpen = false },
                         confirm = { then -> if (pinEnabled) afterAppPin = then else then() },
+                        onDeleteCopy = clearing.onOpenCopy,
                     )
                 MoreStep.Categories ->
                     features.categories.CategoryListFlow(
@@ -799,6 +814,14 @@ fun MoreFlow(
         ProToastHost(toast = toast, onDismiss = { toast = null })
     }
 }
+
+/** Clear data and Delete the Drive copy: they outlive the PIN lock and this screen, so they are opened outside it. */
+class ClearingInMore(
+    val isOpen: Boolean = false,
+    val isCopyOpen: Boolean = false,
+    val onOpen: () -> Unit = {},
+    val onOpenCopy: (isUnfinished: Boolean) -> Unit = {},
+)
 
 /** Empty until it is known, so the row never reads "Off" while tax is on (REQ-LOG-2 R2). */
 @Composable

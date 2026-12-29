@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.fragment.app.FragmentActivity
 import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.Result
+import com.arduia.expense.data.StartOver
 import com.arduia.expense.feature.auth.BiometricAuthenticator
 import com.arduia.expense.feature.auth.PIN_RECOVERY_MAX_ATTEMPTS
 import com.arduia.expense.feature.auth.PinAuthRepository
@@ -27,7 +28,6 @@ import com.arduia.expense.feature.auth.PinEntryMode
 import com.arduia.expense.feature.auth.PinEntryUiState
 import com.arduia.expense.feature.auth.R
 import com.arduia.expense.feature.auth.RecoveryAnswerResult
-import com.arduia.expense.feature.auth.ResetAppUseCase
 import com.arduia.expense.feature.auth.ResetPinUseCase
 import com.arduia.expense.feature.auth.VerifyPinResult
 import com.arduia.expense.feature.auth.VerifyPinUseCase
@@ -50,6 +50,7 @@ private enum class PinLockStep { Entry, Recovery, RecoverNewPin, RecoverConfirmP
 @Composable
 fun PinLockFlow(
     onUnlocked: () -> Unit,
+    onReset: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
@@ -60,7 +61,7 @@ fun PinLockFlow(
     val verifyPin: VerifyPinUseCase = koinInject()
     val verifyRecoveryAnswer: VerifyRecoveryAnswerUseCase = koinInject()
     val resetPin: ResetPinUseCase = koinInject()
-    val resetApp: ResetAppUseCase = koinInject()
+    val startOver: StartOver = koinInject()
     val cloud: CloudRecords = koinInject()
     val scope = rememberCoroutineScope()
     val activity = LocalContext.current as? FragmentActivity
@@ -351,7 +352,7 @@ fun PinLockFlow(
             hasCloudAccount = hasCloudAccount,
             onConfirm = {
                 showResetConfirm = false
-                scope.launch { if (resetApp() is Result.Success) onUnlocked() }
+                scope.launch { if (startOver() is Result.Success) onReset() }
             },
             onDismiss = { showResetConfirm = false },
         )
@@ -391,7 +392,7 @@ fun ResetAppDialog(
 @Composable
 private fun PinLockFlowPreview() {
     ProExpenseTheme {
-        PinLockFlow(onUnlocked = {})
+        PinLockFlow(onUnlocked = {}, onReset = {})
     }
 }
 

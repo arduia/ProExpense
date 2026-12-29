@@ -3,12 +3,16 @@ package com.arduia.expense
 import android.app.Application
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.PlanRepository
+import com.arduia.expense.data.StartOver
 import com.arduia.expense.di.appModule
+import com.arduia.expense.di.personalDataModule
 import com.arduia.expense.feature.auth.di.authModule
 import com.arduia.expense.feature.categories.di.categoriesModule
 import com.arduia.expense.feature.currency.di.currencyModule
 import com.arduia.expense.feature.history.di.historyModule
+import com.arduia.expense.feature.importexport.ExportFileWriter
 import com.arduia.expense.feature.importexport.di.importExportModule
+import com.arduia.expense.feature.importexport.di.importExportPlatformModule
 import com.arduia.expense.feature.loan.di.loanModule
 import com.arduia.expense.feature.loan.di.loanPlatformModule
 import com.arduia.expense.feature.logging.di.loggingModule
@@ -70,12 +74,14 @@ class ExpenseApplication :
                 sharedCostModule,
                 categoriesModule,
                 importExportModule,
+                importExportPlatformModule,
                 syncModule,
                 syncPlatformModule,
                 onboardingModule,
                 notificationsModule,
                 notificationsPlatformModule,
                 appModule,
+                personalDataModule,
             )
         }
         val opener = get<BackgroundStorage>().opener
@@ -90,12 +96,15 @@ class ExpenseApplication :
     fun onAppShown() {
         appScope.launch {
             val isReady = get<BackgroundStorage>().opener.state.value == StorageState.Ready
-            if (isReady) get<AutoSyncCoordinator>().onAppOpen()
+            if (isReady && !get<StartOver>().isUnfinished) get<AutoSyncCoordinator>().onAppOpen()
         }
     }
 
     private suspend fun onStorageReady() =
         coroutineScope {
+            // Before anything is written or sent: a Start over that was interrupted ends first (REQ-MORE-5 R11).
+            get<StartOver>().finish()
+            ExportFileWriter.deleteLeftovers(this@ExpenseApplication)
             launch { get<ProExpenseStorage>().seedDefaultCategories() }
             launch { get<FriendRepository>().linkAll() }
             launch { get<PlanRepository>().repair() }
