@@ -160,6 +160,10 @@
     <string name="cloud_row_waiting_pin">รอ PIN</string>
     <string name="cloud_row_waiting_permission">รอการอนุญาต</string>
     <string name="cloud_row_no_connection">ไม่มีการเชื่อมต่อ</string>
+    <string name="drive_delete_copy">ลบสำเนาใน Drive</string>
+    <string name="drive_delete_copy_line">รายการของคุณยังอยู่ในโทรศัพท์</string>
+    <string name="drive_copy_gone_title">สำเนาใน Drive ถูกลบจากโทรศัพท์เครื่องอื่น</string>
+    <string name="drive_copy_gone_line">รายการบันทึกไม่ซิงค์แล้ว รายการของคุณยังอยู่ในโทรศัพท์เครื่องนี้ เปิด \"รายการบันทึก\" เพื่อสร้างสำเนาใหม่จากเครื่องนี้</string>
     <string name="drive_status_synced_title">รายการของคุณอยู่ในคลาวด์แล้ว</string>
     <string name="drive_status_synced">หากเครื่องนี้หาย ลงชื่อเข้าใช้ในเครื่องใหม่ แล้วรายการของคุณจะกลับมา</string>
     <string name="drive_status_synced_pin">หากเครื่องนี้หาย ลงชื่อเข้าใช้ในเครื่องใหม่และใส่ PIN ของ Drive เพื่อนำรายการกลับมา</string>

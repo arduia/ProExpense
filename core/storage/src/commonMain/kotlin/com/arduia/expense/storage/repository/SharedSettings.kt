@@ -103,3 +103,16 @@ internal fun ProExpenseDatabase.takeInSettings() {
     val received = SharedSettings(settingQueries).received(settings)
     if (received != settings) appMetaQueries.write(received)
 }
+
+/** The settings of a backup (REQ-MORE-5 R17) are the ones that are the same on every phone. */
+internal fun AppMetaSnapshot.toBackup(): Map<String, String> =
+    (listOf(homeCurrency) + others + budgetIn(homeCurrencyCode))
+        .mapNotNull { setting -> setting.read(this)?.let { setting.id to it } }
+        .toMap()
+
+/** A setting that [values] does not name stays as it is. */
+internal fun AppMetaSnapshot.withBackup(values: Map<String, String>): AppMetaSnapshot {
+    fun SharedSetting.applied(to: AppMetaSnapshot) = values[id]?.let { to.write(it) } ?: to
+    val general = (listOf(homeCurrency) + others).fold(this) { settings, setting -> setting.applied(settings) }
+    return budgetIn(general.homeCurrencyCode).applied(general)
+}

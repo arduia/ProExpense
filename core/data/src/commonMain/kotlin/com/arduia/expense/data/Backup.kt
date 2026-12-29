@@ -1,0 +1,57 @@
+package com.arduia.expense.data
+
+/** The files of an exported ZIP (REQ-MORE-5 R17, R18). What the export gains is added here, or import skips it. */
+object BackupEntries {
+    const val EXPENSES = "expenses.csv"
+    const val EXPENSES_JSON = "expenses.json"
+    const val CATEGORIES = "categories.csv"
+    const val REPEATING_BILLS = "repeat_rules.csv"
+    const val PLANS = "plans.csv"
+    const val LOANS = "debts.csv"
+    const val SHARED_COSTS = "shared_costs.csv"
+    const val PAYBACKS = "settlements.csv"
+    const val FRIENDS = "friends.csv"
+    const val SETTINGS = "settings.csv"
+    const val PROFILE = "profile.csv"
+
+    val SETTINGS_AND_PROFILE = setOf(SETTINGS, PROFILE)
+
+    /** Everything a full export writes. */
+    val GROUPED =
+        setOf(
+            EXPENSES,
+            CATEGORIES,
+            REPEATING_BILLS,
+            PLANS,
+            LOANS,
+            SHARED_COSTS,
+            PAYBACKS,
+            FRIENDS,
+            "person_aliases.csv",
+            "friend_photos.csv",
+            "plan_items.csv",
+            "plan_people.csv",
+            "plan_fund.csv",
+            "plan_fund_payments.csv",
+            "plan_categories.csv",
+            "plan_rates.csv",
+        ) + SETTINGS_AND_PROFILE
+
+    val ALL = GROUPED + EXPENSES_JSON
+}
+
+/** What a backup holds, counted before anything is imported. */
+data class BackupContents(
+    val expenses: Int = 0,
+    val repeatingBills: Int = 0,
+    val plans: Int = 0,
+    val loans: Int = 0,
+    /** Shared costs and paybacks. */
+    val sharedCosts: Int = 0,
+    val friends: Int = 0,
+    /** Only the user's own. */
+    val categories: Int = 0,
+    val hasSettings: Boolean = false,
+) {
+    val entries: Int get() = expenses + repeatingBills + plans + loans + sharedCosts + friends + categories
+}

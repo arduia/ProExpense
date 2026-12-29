@@ -324,4 +324,42 @@ class DrivePinFlowTest {
         const val FRAMES_MS = 700L
         const val HINT = "Old school locker"
     }
+
+    // REQ-ONB-2 R27: right after signing in here the PIN page opens by itself, once; back returns to Cloud sync.
+    @Test
+    fun signingIn_opensThePinPage_andBackClosesItForGood() {
+        listOf(::systemBack, ::headerBack).forEachIndexed { index, back ->
+            if (index == 0) open(on)
+            shown.value = GoogleDriveUiState.SignedOut()
+            rule.waitForIdle()
+            tap("google-sign-in")
+            shown.value = needsPin
+            rule.waitForIdle()
+            assertShown("Enter your Drive PIN")
+            back()
+            assertGone("Enter your Drive PIN")
+            shown.value = needsPin.copy(autoEnabled = false)
+            rule.waitForIdle()
+            assertGone("Enter your Drive PIN")
+            assertEquals(0, backs)
+        }
+    }
+
+    @Test
+    fun thePinPage_waitsForTheQuestionAboutTheAccount() {
+        open(on.copy(records = item.copy(on = false, line = DriveLine.NONE), lock = null))
+        tap("drive-records")
+        tap("drive-remove")
+        shown.value = needsPin
+        rule.waitForIdle()
+        assertGone("Enter your Drive PIN")
+        systemBack()
+        assertShown("Enter your Drive PIN")
+    }
+
+    @Test
+    fun aPinThatWasAlreadyNeeded_opensNothingByItself() {
+        open(needsPin)
+        assertGone("Enter your Drive PIN")
+    }
 }

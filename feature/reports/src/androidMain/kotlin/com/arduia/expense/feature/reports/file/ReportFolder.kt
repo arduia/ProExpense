@@ -37,6 +37,12 @@ class ReportFolder(
             .forEach { it.deleteRecursively() }
     }
 
+    /** Nothing is left, not even a report that waits for its place (REQ-MORE-5 R12). */
+    @Synchronized
+    fun clear() {
+        root.deleteRecursively()
+    }
+
     companion object {
         private const val NAME = "reports"
         private var shared: ReportFolder? = null

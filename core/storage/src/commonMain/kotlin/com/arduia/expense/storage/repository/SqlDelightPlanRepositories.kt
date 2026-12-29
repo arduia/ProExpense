@@ -96,13 +96,15 @@ class SqlDelightPlanRepository(
                     when {
                         plan.status != PlanStatus.CLOSED -> null
                         wasClosed -> existing?.closed_at
-                        else -> currentEpochMillis()
+                        // A backup says when it was closed.
+                        else -> plan.closedAtEpochMillis ?: currentEpochMillis()
                     }
                 database.transaction {
                     val key = plan.name.trim().lowercase()
                     val others = queries.selectAllPlans().executeAsList().filter { it.id != plan.id.value }
                     check(others.none { it.name_key == key }) { "Another plan has this name" }
-                    database.writePlan(plan, existing?.created_at ?: currentEpochMillis(), closedAt)
+                    val createdAt = plan.createdAtEpochMillis.takeIf { it > 0 } ?: currentEpochMillis()
+                    database.writePlan(plan, existing?.created_at ?: createdAt, closedAt)
                 }
             }
         }

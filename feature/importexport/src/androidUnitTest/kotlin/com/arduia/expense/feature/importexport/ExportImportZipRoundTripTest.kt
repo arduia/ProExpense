@@ -1,6 +1,6 @@
 package com.arduia.expense.feature.importexport
 
-import com.arduia.expense.data.ExportFormat
+import com.arduia.expense.data.BackupEntries
 import com.arduia.expense.feature.importexport.ImportZipReader.ZipRead
 import java.io.File
 import kotlin.test.AfterTest
@@ -14,7 +14,7 @@ class ExportImportZipRoundTripTest {
     private val files =
         mapOf(
             "expenses.csv" to "id,money_cents\n\"r1\",\"5000\"",
-            "events.csv" to "id,name\n\"e1\",\"Trip\"",
+            "plans.csv" to "id,name\n\"e1\",\"Trip\"",
         )
 
     @AfterTest
@@ -23,12 +23,12 @@ class ExportImportZipRoundTripTest {
     }
 
     @Test
-    fun plainZip_roundTripsExpensesCsv() {
+    fun plainZip_roundTripsEveryFile() {
         val zip = ExportFileWriter.writeZipTo(tempDir, files, "export.zip")
 
-        val read = zip.inputStream().use { ImportZipReader.readExpensesCsv(it) }
+        val read = zip.inputStream().use { ImportZipReader.read(it) }
 
-        assertEquals(ZipRead.Success(files.getValue("expenses.csv"), ExportFormat.CSV), read)
+        assertEquals(ZipRead.Success(files), read)
     }
 
     @Test
@@ -36,74 +36,70 @@ class ExportImportZipRoundTripTest {
         val jsonFiles = mapOf("expenses.json" to """[{"id":"r1"}]""")
         val zip = ExportFileWriter.writeZipTo(tempDir, jsonFiles, "export.zip")
 
-        val read = zip.inputStream().use { ImportZipReader.readExpensesCsv(it) }
+        val read = zip.inputStream().use { ImportZipReader.read(it) }
 
-        assertEquals(ZipRead.Success(jsonFiles.getValue("expenses.json"), ExportFormat.JSON), read)
+        assertEquals(ZipRead.Success(jsonFiles), read)
     }
 
     @Test
     fun encryptedZip_roundTripsWithCorrectPassword() {
         val zip = ExportFileWriter.writeZipTo(tempDir, files, "export.zip", password = "s3cret")
 
-        val read = zip.inputStream().use { ImportZipReader.readExpensesCsv(it, password = "s3cret") }
+        val read = zip.inputStream().use { ImportZipReader.read(it, password = "s3cret") }
 
-        assertEquals(ZipRead.Success(files.getValue("expenses.csv"), ExportFormat.CSV), read)
+        assertEquals(ZipRead.Success(files), read)
     }
 
     @Test
     fun encryptedZip_missingOrWrongPassword_reportsNeedsPassword() {
         val zip = ExportFileWriter.writeZipTo(tempDir, files, "export.zip", password = "s3cret")
 
-        val withoutPassword = zip.inputStream().use { ImportZipReader.readExpensesCsv(it) }
-        val wrongPassword = zip.inputStream().use { ImportZipReader.readExpensesCsv(it, password = "nope") }
+        val withoutPassword = zip.inputStream().use { ImportZipReader.read(it) }
+        val wrongPassword = zip.inputStream().use { ImportZipReader.read(it, password = "nope") }
 
         assertEquals(ZipRead.NeedsPassword, withoutPassword)
         assertEquals(ZipRead.NeedsPassword, wrongPassword)
     }
 
+    // REQ-MORE-5 C17
     @Test
-    fun zipWithoutExpensesCsv_reportsNoExpensesCsv() {
-        val zip = ExportFileWriter.writeZipTo(tempDir, mapOf("events.csv" to "id\n\"e1\""), "export.zip")
+    fun zipWithLoansOnly_isRead() {
+        val loans = mapOf("debts.csv" to "id\n\"d1\"")
+        val zip = ExportFileWriter.writeZipTo(tempDir, loans, "export.zip")
 
-        val read = zip.inputStream().use { ImportZipReader.readExpensesCsv(it) }
+        assertEquals(ZipRead.Success(loans), zip.inputStream().use { ImportZipReader.read(it) })
+    }
 
-        assertEquals(ZipRead.NoExpensesCsv, read)
+    @Test
+    fun zipOfSomethingElse_isNoBackup() {
+        val zip = ExportFileWriter.writeZipTo(tempDir, mapOf("holiday.txt" to "sun"), "export.zip")
+
+        assertEquals(ZipRead.NoBackup, zip.inputStream().use { ImportZipReader.read(it) })
+    }
+
+    // REQ-MORE-5 C16: with and without a password, every kind of file comes back.
+    @Test
+    fun everyKindOfFile_isReadBack() {
+        val all = BackupEntries.GROUPED.associateWith { "id\n\"$it, \"\"ก\"\"\"" }
+        listOf(null, "s3cret").forEach { password ->
+            val zip = ExportFileWriter.writeZipTo(tempDir, all, "export.zip", password)
+            assertEquals(ZipRead.Success(all), zip.inputStream().use { ImportZipReader.read(it, password) })
+        }
+    }
+
+    // REQ-MORE-5: nothing readable is left beside a ZIP with a password.
+    @Test
+    fun export_leavesOnlyTheZip() {
+        val zip = ExportFileWriter.writeZipTo(tempDir, files, "export.zip", password = "s3cret")
+
+        assertEquals(listOf(zip), tempDir.listFiles()?.toList())
     }
 
     @Test
     fun nonZipContent_reportsUnreadable() {
-        val read = "just,a,csv".byteInputStream().use { ImportZipReader.readExpensesCsv(it) }
+        val read = "just,a,csv".byteInputStream().use { ImportZipReader.read(it) }
 
-        assertTrue(read == ZipRead.Unreadable || read == ZipRead.NoExpensesCsv)
-    }
-
-    // US-IE-2 / REQ-PRD-1 R23: a backup restores people data (loans, splits, settlements, aliases).
-    @Test
-    fun zip_carriesPeopleFilesAlongsideTheExpenses() {
-        val withPeople =
-            files +
-                mapOf(
-                    "debts.csv" to "id\n\"d1\"",
-                    "shared_costs.csv" to "id\n\"s1\"",
-                    "settlements.csv" to "id\n\"t1\"",
-                    "person_aliases.csv" to "key_a\n\"sam\"",
-                )
-        val zip = ExportFileWriter.writeZipTo(tempDir, withPeople, "export.zip")
-
-        val read = zip.inputStream().use { ImportZipReader.readExpensesCsv(it) } as ZipRead.Success
-
-        assertEquals(withPeople.getValue("expenses.csv"), read.content)
-        assertEquals(setOf("debts.csv", "shared_costs.csv", "settlements.csv", "person_aliases.csv"), read.peopleFiles.keys)
-        assertEquals(withPeople.getValue("settlements.csv"), read.peopleFiles.getValue("settlements.csv"))
-    }
-
-    @Test
-    fun zip_withoutPeopleFilesHasNone() {
-        val zip = ExportFileWriter.writeZipTo(tempDir, files, "export.zip")
-
-        val read = zip.inputStream().use { ImportZipReader.readExpensesCsv(it) } as ZipRead.Success
-
-        assertTrue(read.peopleFiles.isEmpty())
+        assertTrue(read == ZipRead.Unreadable || read == ZipRead.NoBackup)
     }
 
     // REQ-PRD-2 R1 (C1, C2): the backup says which format it is, and a newer one is refused.
@@ -123,16 +119,16 @@ class ExportImportZipRoundTripTest {
 
     @Test
     fun zipWithoutFormatFile_isReadAsVersion1() {
-        val read = ExportFileWriter.writeZipTo(tempDir, files, "export.zip").inputStream().use { ImportZipReader.readExpensesCsv(it) }
-        assertEquals(ZipRead.Success(files.getValue("expenses.csv"), ExportFormat.CSV), read)
-        val old = java.io.File(tempDir, "old.zip")
+        val read = ExportFileWriter.writeZipTo(tempDir, files, "export.zip").inputStream().use { ImportZipReader.read(it) }
+        assertEquals(ZipRead.Success(files), read)
+        val old = File(tempDir, "old.zip")
         net.lingala.zip4j
             .ZipFile(old)
-            .addFile(java.io.File(tempDir, "expenses.csv"))
+            .addFiles(files.map { (name, content) -> File(tempDir, name).apply { writeText(content) } })
         assertEquals(
-            ZipRead.Success(files.getValue("expenses.csv"), ExportFormat.CSV),
+            ZipRead.Success(files),
             old.inputStream().use {
-                ImportZipReader.readExpensesCsv(it)
+                ImportZipReader.read(it)
             },
         )
     }
@@ -141,13 +137,13 @@ class ExportImportZipRoundTripTest {
     fun zipFromANewerVersion_isRefusedWithItsVersion() {
         val zip = ExportFileWriter.writeZipTo(tempDir, files + ("format.json" to """{"version":4}"""), "export.zip")
 
-        assertEquals(ZipRead.NewerVersion(4), zip.inputStream().use { ImportZipReader.readExpensesCsv(it) })
+        assertEquals(ZipRead.NewerVersion(4), zip.inputStream().use { ImportZipReader.read(it) })
     }
 
     @Test
     fun zipWithAnUnreadableFormatFile_isRefusedAsUnreadable() {
         val zip = ExportFileWriter.writeZipTo(tempDir, files + ("format.json" to "not json"), "export.zip")
 
-        assertEquals(ZipRead.Unreadable, zip.inputStream().use { ImportZipReader.readExpensesCsv(it) })
+        assertEquals(ZipRead.Unreadable, zip.inputStream().use { ImportZipReader.read(it) })
     }
 }

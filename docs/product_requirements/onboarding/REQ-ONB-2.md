@@ -31,7 +31,7 @@ The profile step gains a picture and an optional Google sign-in. Google fills in
 | R6a | A name that came from Google or Drive shall be locked, with a pencil button that opens it in place (REQ-MORE-3 R2). An empty name, and one typed before the answer came, stay open. |
 | R7 | With the copy on, an earlier copy shall be read before anything is written, and it wins over Google's name and photo. Its home currency is used only on the profile step and only when the user picked none. |
 | R8 | A result shall appear only after the check has finished; until then the card says "Looking for your saved profile…", then "Bringing your records back…" while only the records are missing. "Your data is back" needs both. |
-| R9 | Start tracking shall not depend on a name or on Google. It is unavailable only while a chosen photo is being prepared. A running check continues after Home opens and then fills in only what is still empty. |
+| R9 | Start tracking shall not depend on a name or on signing in. It is unavailable while a chosen photo is being prepared and, after sign-in, while the profile (name, picture) is being fetched; meanwhile the name and the picture cannot be changed either. Records still on their way hold nothing up. When Google's answer takes longer than 15 seconds, all of it is available again; the check goes on and then fills in only what is still empty. |
 | R10 | Cancelling the sign-in shall change nothing and say so calmly, not as an error. When Drive permission is declined, left unticked or interrupted, the sign-in stays and the card says "Signed in, without Google Drive" with "Turn on". |
 | R11 | Offline, the sheet shall say so and disable the Google button. A failed sign-in says nothing was changed. When Drive cannot be reached, "Try again" is offered, the profile on the phone is untouched and the copy is sent later without a window. A damaged file is replaced by the profile of this phone. |
 | R12 | Without Google services or a configured client ID, card and section shall not be shown. |
@@ -49,6 +49,7 @@ The profile step gains a picture and an optional Google sign-in. Google fills in
 | R24 | Every way a sign-in can stop shall have its own message in the sheet, shown only after Google has answered. An answer that comes after the sheet was closed brings it back, unless the user closed Google's window. Opened anew, the sheet shows no earlier message. |
 | R25 | When a profile is saved on the phone and its copy newly misses Drive, a toast shall say so on the screen in use, once per new problem and never at app start. |
 | R26 | A Drive that cannot be reached and a Drive that refuses the copy shall be told apart. |
+| R27 | When the records turn out to need the Drive PIN after signing in, the Drive PIN page shall open by itself, once, on the profile step and on the Cloud sync screen. On the profile step it waits until an open sheet or the crop page is closed. Both backs close it and lead to where it was; it does not come back by itself, and "Enter PIN" stays there. |
 
 ## Cases
 
@@ -65,7 +66,7 @@ The profile step gains a picture and an optional Google sign-in. Google fills in
 | C9 | Phone offline | Message, button off | R11 |
 | C10 | Sign-in fails | "Couldn’t sign in. Nothing was changed. Check your internet or VPN, then try again." | R11 |
 | C11 | Connection lost during the check | "Couldn’t reach Google Drive"; sent once back online, without a window | R11 |
-| C12 | Start tracking during the check | Home at once; only empty parts are filled in later | R9 |
+| C12 | The profile is being fetched | Name, picture and Start tracking are off: "One moment, then you can go on"; after 15 seconds they are on again, and only empty parts are filled in later | R9 |
 | C13 | No Google services, or no client ID | No card, no section | R12 |
 | C14 | Save after the permission expired | Renewed once, saved | R13 |
 | C15 | Permission taken back at Google, then a save | "Signed in, without Google Drive"; the profile is saved on the phone | R13 |
@@ -85,11 +86,14 @@ The profile step gains a picture and an optional Google sign-in. Google fills in
 | C29 | "Maya" comes from Google | The name is locked; the pencil opens it; what is typed then is kept | R6a |
 | C30 | A letter is typed, then Google answers | The field stays open and keeps what was typed | R5, R6a |
 | C31 | Copy found, records still on their way, then there | "Bringing your records back…", then "Your data is back"; never earlier | R8 |
+| C32 | Start tracking while only the records are on their way | Home at once; the records follow | R9 |
+| C33 | Signed in, the records need the Drive PIN | The PIN page opens by itself; back closes it, the card offers "Enter PIN" | R27 |
 
 ## Wording
 
 | English | What it should mean to the user |
 |---------|---------------------------------|
+| Looking for your saved profile… · Getting your profile… · One moment, then you can go on | It is short, and I can continue right after |
 | Set up with Google Drive · Bring back or fill in your data | A quicker way, my choice |
 | Keep in your Google Drive · Profile · Records | What I turn on, and that it is mine |
 | In a private folder that only Pro Expense uses. It has no extra password, so Google could still open it. | An honest limit, no promise the app cannot keep |

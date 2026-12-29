@@ -2,63 +2,175 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:ImportDataFlow.kt$@Composable fun ImportDataFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, previewImport: PreviewImportUseCase = koinInject(), importData: ImportDataUseCase = koinInject(), importPeopleData: ImportPeopleDataUseCase = koinInject(), )</ID>
-    <ID>CyclomaticComplexMethod:ImportZipReader.kt$ImportZipReader$fun readExpensesCsv( inputStream: InputStream, password: String? = null, ): ZipRead</ID>
-    <ID>FunctionNaming:ClearDataFlow.kt$@Composable fun ClearConfirmDialog( visible: Boolean, isInCloud: Boolean, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ClearDataFlow.kt$@Composable fun ClearDataFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, clearSelectedData: ClearSelectedDataUseCase = koinInject(), cloud: CloudRecords = koinInject(), )</ID>
-    <ID>FunctionNaming:ClearDataFlow.kt$@Preview( name = "Clear data flow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ClearDataFlowPreview()</ID>
-    <ID>FunctionNaming:ClearDataFlow.kt$@Preview(name = "Clear dialog, records in Drive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 480) @Composable private fun ClearConfirmDialogSyncedPreview()</ID>
+    <ID>FunctionNaming:BackupWindows.kt$@Composable internal fun BackupWindows( clearData: ClearDataSession, driveCopy: DriveCopySession, )</ID>
+    <ID>FunctionNaming:BackupWindows.kt$@Composable private fun BackupWindow(backup: BackupCheck)</ID>
+    <ID>FunctionNaming:ClearChooseScreen.kt$@Composable fun ClearChooseScreen( state: ClearDataState, onToggle: (DataKind) -&gt; Unit, onReview: () -&gt; Unit, onStartOver: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ClearChooseScreen.kt$@Composable private fun ChoiceCard( kind: DataKind, amounts: DataAmounts, isChosen: Boolean, onToggle: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ClearChooseScreen.kt$@Composable private fun LoadingCard(kind: DataKind)</ID>
+    <ID>FunctionNaming:ClearChooseScreen.kt$@Composable private fun StartOverCard( isNothingRecorded: Boolean, enabled: Boolean, onClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ClearChooseScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearChoosePreview( @PreviewParameter(ChoosePreviewStates::class) state: ClearDataState, )</ID>
+    <ID>FunctionNaming:ClearConfirmScreen.kt$@Composable fun ClearConfirmScreen( state: ClearDataState, places: SavedPlaces, onClear: () -&gt; Unit, onKeep: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ClearConfirmScreen.kt$@Composable internal fun WorkingMessage( title: Int, line: Int, )</ID>
+    <ID>FunctionNaming:ClearConfirmScreen.kt$@Composable private fun EverythingInBoth(places: SavedPlaces)</ID>
+    <ID>FunctionNaming:ClearConfirmScreen.kt$@Composable private fun PhoneInfo( title: Int, line: String?, )</ID>
+    <ID>FunctionNaming:ClearConfirmScreen.kt$@Composable private fun Removed( amounts: DataAmounts, kinds: Set&lt;DataKind&gt;, isStartOver: Boolean, )</ID>
+    <ID>FunctionNaming:ClearConfirmScreen.kt$@Composable private fun WayBack( places: SavedPlaces, isStartOver: Boolean, )</ID>
+    <ID>FunctionNaming:ClearConfirmScreen.kt$@Composable private fun Where( places: SavedPlaces, otherPhones: List&lt;String&gt;, )</ID>
+    <ID>FunctionNaming:ClearConfirmScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearConfirmPreview( @PreviewParameter(ConfirmPreviewStates::class) preview: Pair&lt;ClearDataState, SavedPlaces&gt;, )</ID>
+    <ID>FunctionNaming:ClearDataFlow.kt$@Composable internal fun ClearDataFlow( session: ClearDataSession, host: DataFlowHost, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ClearDataFlow.kt$@Composable internal fun DriveCopyFlow( session: DriveCopySession, host: DataFlowHost, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ClearDataFlow.kt$@Composable private fun ClearDataPage( page: ClearPage, state: ClearDataState, backup: BackupState, session: ClearDataSession, host: DataFlowHost, )</ID>
+    <ID>FunctionNaming:ClearDataFlow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearDataFlowPreview()</ID>
+    <ID>FunctionNaming:ClearDataFlow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun DriveCopyFlowPreview()</ID>
+    <ID>FunctionNaming:ClearResultScreen.kt$@Composable fun ClearFinishingScreen(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:ClearResultScreen.kt$@Composable fun ClearResultScreen( state: ClearDataState, onDone: () -&gt; Unit, onTryAgain: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ClearResultScreen.kt$@Composable private fun ColumnScope.BackupCard( places: SavedPlaces, isStartOver: Boolean, )</ID>
+    <ID>FunctionNaming:ClearResultScreen.kt$@Composable private fun NotCleared( cloudResult: CloudResult?, onTryAgain: () -&gt; Unit, onClose: () -&gt; Unit, modifier: Modifier, )</ID>
+    <ID>FunctionNaming:ClearResultScreen.kt$@Composable private fun ResultHeader(onBack: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:ClearResultScreen.kt$@Composable private fun SomeCleared( state: ClearDataState, onDone: () -&gt; Unit, modifier: Modifier, )</ID>
+    <ID>FunctionNaming:ClearResultScreen.kt$@Composable private fun StartedOver( state: ClearDataState, onStart: () -&gt; Unit, modifier: Modifier, )</ID>
+    <ID>FunctionNaming:ClearResultScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearFinishingPreview()</ID>
+    <ID>FunctionNaming:ClearResultScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearResultPreview( @PreviewParameter(ResultPreviewStates::class) state: ClearDataState, )</ID>
+    <ID>FunctionNaming:ClearReviewScreen.kt$@Composable fun ClearReviewScreen( state: ClearDataState, isSignedIn: Boolean, onContinue: () -&gt; Unit, onKeep: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, cloudActions: CloudChoiceActions = CloudChoiceActions(), )</ID>
+    <ID>FunctionNaming:ClearReviewScreen.kt$@Composable private fun AccountRow(isSignedIn: Boolean)</ID>
+    <ID>FunctionNaming:ClearReviewScreen.kt$@Composable private fun ChosenRemoved( amounts: DataAmounts, kinds: Set&lt;DataKind&gt;, )</ID>
+    <ID>FunctionNaming:ClearReviewScreen.kt$@Composable private fun ColumnScope.OthersStay( amounts: DataAmounts, kinds: Set&lt;DataKind&gt;, )</ID>
+    <ID>FunctionNaming:ClearReviewScreen.kt$@Composable private fun EverythingRemoved( amounts: DataAmounts, isSignedIn: Boolean, )</ID>
+    <ID>FunctionNaming:ClearReviewScreen.kt$@Composable private fun ReviewPreview( isStartOver: Boolean, isSignedIn: Boolean = true, choice: CloudChoice = CloudChoice(), )</ID>
+    <ID>FunctionNaming:ClearReviewScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearReviewPreview( @PreviewParameter(ChoicePreviews::class) preview: Pair&lt;Boolean, CloudChoice&gt;, )</ID>
+    <ID>FunctionNaming:ClearReviewScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearReviewSignedOutPreview()</ID>
+    <ID>FunctionNaming:ClearSaveScreen.kt$@Composable fun ClearSaveScreen( state: BackupState, actions: SaveActions, onContinue: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ClearSaveScreen.kt$@Composable private fun SaveNote(state: BackupState)</ID>
+    <ID>FunctionNaming:ClearSaveScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearSavePreview( @PreviewParameter(SavePreviewStates::class) state: BackupState, )</ID>
+    <ID>FunctionNaming:CloudBackupsPart.kt$@Composable fun DeleteBackupDialog( file: CloudBackupFile?, onDelete: () -&gt; Unit, onKeep: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CloudBackupsPart.kt$@Composable internal fun CloudBackupsPart( state: CloudImportState, actions: CloudImportActions, )</ID>
+    <ID>FunctionNaming:CloudBackupsPart.kt$@Composable private fun BackupRow( file: CloudBackupFile, state: CloudImportState, actions: CloudImportActions, )</ID>
+    <ID>FunctionNaming:CloudBackupsPart.kt$@Composable private fun NotShownCard( email: String, need: CloudNeed?, actions: CloudImportActions, )</ID>
+    <ID>FunctionNaming:CloudBackupsPart.kt$@Composable private fun OpeningRing()</ID>
+    <ID>FunctionNaming:CloudBackupsPart.kt$@Composable private fun SignInCard( place: CloudPlace.SignedOut, onSignIn: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CloudBackupsPart.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun CloudBackupsPreview( @PreviewParameter(CloudBackupsPreviews::class) state: CloudImportState, )</ID>
+    <ID>FunctionNaming:CloudChoicePart.kt$@Composable internal fun CloudChoicePart( choice: CloudChoice, isStartOver: Boolean, actions: CloudChoiceActions, )</ID>
+    <ID>FunctionNaming:CloudChoicePart.kt$@Composable private fun ChoiceProblem( problem: CloudCheck, actions: CloudChoiceActions, )</ID>
+    <ID>FunctionNaming:CloudChoicePart.kt$@Composable private fun ShownPart( choice: CloudChoice, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CloudChoicePart.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun CloudChoicePartPreview()</ID>
+    <ID>FunctionNaming:DataPage.kt$@Composable internal fun AmountFigure(amount: Int)</ID>
+    <ID>FunctionNaming:DataPage.kt$@Composable internal fun DataPage( modifier: Modifier = Modifier, header: @Composable () -&gt; Unit = {}, footer: (@Composable ColumnScope.() -&gt; Unit)? = null, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DataPage.kt$@Composable internal fun InfoRow( title: String, modifier: Modifier = Modifier, line: String? = null, titleStyle: TextStyle = ProExpenseTheme.typography.bodySemiBold, isCompact: Boolean = false, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, below: @Composable () -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:DataPage.kt$@Composable internal fun PageButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, variant: ProButtonVariant = ProButtonVariant.Primary, size: ProButtonSize = ProButtonSize.Lg, enabled: Boolean = true, leading: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>FunctionNaming:DataPage.kt$@Composable internal fun PageLabel(text: String)</ID>
+    <ID>FunctionNaming:DataPage.kt$@Composable internal fun RowsCard( rows: List&lt;@Composable () -&gt; Unit&gt;, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:DataPage.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 480) @Composable private fun DataPagePreview()</ID>
+    <ID>FunctionNaming:DriveCopyScreen.kt$@Composable fun DriveCopyScreen( state: DriveCopyState, backup: BackupState, actions: DriveCopyActions, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:DriveCopyScreen.kt$@Composable private fun ColumnScope.BeforeDeleting( state: DriveCopyState, backup: BackupState, actions: DriveCopyActions, )</ID>
+    <ID>FunctionNaming:DriveCopyScreen.kt$@Composable private fun PhonesRow(otherPhones: List&lt;String&gt;)</ID>
+    <ID>FunctionNaming:DriveCopyScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun DriveCopyPreview( @PreviewParameter(DriveCopyPreviewStates::class) preview: Pair&lt;DriveCopyState, BackupState&gt;, )</ID>
     <ID>FunctionNaming:ExportSettingsFlow.kt$@Composable fun ExportSettingsFlow( onBack: () -&gt; Unit, onExport: () -&gt; Unit = {}, modifier: Modifier = Modifier, exportGroupedData: ExportGroupedDataUseCase = koinInject(), exportData: ExportDataUseCase = koinInject(), )</ID>
     <ID>FunctionNaming:ExportSettingsFlow.kt$@Preview( name = "Export settings flow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ExportSettingsFlowPreview()</ID>
-    <ID>FunctionNaming:ImportDataFlow.kt$@Composable fun ImportDataFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, previewImport: PreviewImportUseCase = koinInject(), importData: ImportDataUseCase = koinInject(), importPeopleData: ImportPeopleDataUseCase = koinInject(), )</ID>
+    <ID>FunctionNaming:ImportDataFlow.kt$@Composable fun ImportDataFlow( onBack: () -&gt; Unit, onOpenSync: () -&gt; Unit, modifier: Modifier = Modifier, previewBackup: PreviewBackupUseCase = koinInject(), importBackup: ImportBackupUseCase = koinInject(), cloud: CloudBackup = koinInject(), cloudFiles: CloudBackupFiles = koinInject(), )</ID>
+    <ID>FunctionNaming:ImportDataFlow.kt$@Composable private fun NewerBackupDialog( visible: Boolean, onChooseFile: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ImportDataFlow.kt$@Preview( name = "Import data flow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ImportDataFlowPreview()</ID>
     <ID>FunctionNaming:ImportExportComponents.kt$@Composable fun &lt;T&gt; ImportExportGroupCard( items: List&lt;T&gt;, modifier: Modifier = Modifier, row: @Composable (T) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ImportExportComponents.kt$@Composable fun ClearDataCard( option: MoreClearOptionUi, checked: Boolean, onToggle: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ImportExportComponents.kt$@Composable fun ExportFileRow( fileName: String, subtitle: String, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:ImportExportComponents.kt$@Composable private fun ClearCheckBox(checked: Boolean)</ID>
-    <ID>FunctionNaming:ImportExportFeatureEntry.kt$ImportExportFeatureEntry$@Composable fun ClearDataFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ImportExportFeatureEntry.kt$ImportExportFeatureEntry$@Composable fun BackupWindows()</ID>
+    <ID>FunctionNaming:ImportExportFeatureEntry.kt$ImportExportFeatureEntry$@Composable fun ClearDataFlow( host: DataFlowHost, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ImportExportFeatureEntry.kt$ImportExportFeatureEntry$@Composable fun DriveCopyFlow( host: DataFlowHost, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ImportExportFeatureEntry.kt$ImportExportFeatureEntry$@Composable fun ExportFlow( onBack: () -&gt; Unit, onExport: () -&gt; Unit = {}, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:ImportExportFeatureEntry.kt$ImportExportFeatureEntry$@Composable fun ImportFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:MoreClearScreen.kt$@Composable fun MoreClearScreen( options: List&lt;MoreClearOptionUi&gt;, checkedIds: Set&lt;String&gt;, onToggle: (String) -&gt; Unit, onClear: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:MoreClearScreen.kt$@Preview( name = "More — clear data (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreClearDarkPreview()</ID>
-    <ID>FunctionNaming:MoreClearScreen.kt$@Preview( name = "More — clear data", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreClearPreview()</ID>
+    <ID>FunctionNaming:ImportExportFeatureEntry.kt$ImportExportFeatureEntry$@Composable fun ImportFlow( onBack: () -&gt; Unit, onOpenSync: () -&gt; Unit = {}, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MoreExportScreen.kt$@Composable fun MoreExportScreen( files: List&lt;MoreExportFileUi&gt;, onExport: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, password: String = "", onPasswordChange: (String) -&gt; Unit = {}, formatIndex: Int = 0, onFormatChange: (Int) -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:MoreExportScreen.kt$@Preview( name = "More — data export (JSON format)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreExportJsonPreview()</ID>
     <ID>FunctionNaming:MoreExportScreen.kt$@Preview( name = "More — data export (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreExportDarkPreview()</ID>
     <ID>FunctionNaming:MoreExportScreen.kt$@Preview( name = "More — data export (password set)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreExportPasswordPreview()</ID>
     <ID>FunctionNaming:MoreExportScreen.kt$@Preview( name = "More — data export", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreExportPreview()</ID>
-    <ID>FunctionNaming:MoreImportScreen.kt$@Composable fun MoreImportScreen( state: MoreImportUiState, onChooseFile: () -&gt; Unit, onImport: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, onPasswordChange: (String) -&gt; Unit = {}, onUnlock: () -&gt; Unit = {}, )</ID>
-    <ID>FunctionNaming:MoreImportScreen.kt$@Preview( name = "More — data import (empty)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreImportEmptyPreview()</ID>
-    <ID>FunctionNaming:MoreImportScreen.kt$@Preview( name = "More — data import (empty, dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreImportEmptyDarkPreview()</ID>
-    <ID>FunctionNaming:MoreImportScreen.kt$@Preview( name = "More — data import (error)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreImportErrorPreview()</ID>
-    <ID>FunctionNaming:MoreImportScreen.kt$@Preview( name = "More — data import (file picked)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreImportPickedPreview()</ID>
-    <ID>FunctionNaming:MoreImportScreen.kt$@Preview( name = "More — data import (password-protected zip)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreImportLockedPreview()</ID>
-    <ID>LongMethod:ImportDataFlow.kt$@Composable fun ImportDataFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, previewImport: PreviewImportUseCase = koinInject(), importData: ImportDataUseCase = koinInject(), importPeopleData: ImportPeopleDataUseCase = koinInject(), )</ID>
-    <ID>LongMethod:ImportDataFlow.kt$suspend fun readAndPreview( uri: Uri, fileName: String, password: String, )</ID>
+    <ID>FunctionNaming:MoreImportScreen.kt$@Composable fun MoreImportScreen( state: ImportUiState, actions: ImportActions, modifier: Modifier = Modifier, cloud: CloudImportState = CloudImportState(place = CloudPlace.Unavailable), )</ID>
+    <ID>FunctionNaming:MoreImportScreen.kt$@Composable private fun Contents( contents: BackupContents, state: ImportUiState, actions: ImportActions, )</ID>
+    <ID>FunctionNaming:MoreImportScreen.kt$@Composable private fun FileCard( fileName: String, status: String, )</ID>
+    <ID>FunctionNaming:MoreImportScreen.kt$@Composable private fun FromFile( onChooseFile: () -&gt; Unit, enabled: Boolean, )</ID>
+    <ID>FunctionNaming:MoreImportScreen.kt$@Composable private fun Unlock( state: ImportUiState, actions: ImportActions, )</ID>
+    <ID>FunctionNaming:MoreImportScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun MoreImportDarkPreview()</ID>
+    <ID>FunctionNaming:MoreImportScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun MoreImportPreview( @PreviewParameter(ImportPreviewStates::class) state: ImportUiState, )</ID>
+    <ID>FunctionNaming:PlaceRows.kt$@Composable internal fun DriveInfo( title: Int, line: String?, )</ID>
+    <ID>FunctionNaming:PlaceRows.kt$@Composable internal fun FileInfo( title: Int, line: String, )</ID>
+    <ID>FunctionNaming:PlaceRows.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun PlaceRowsPreview()</ID>
+    <ID>FunctionNaming:ProtectFileSheet.kt$@Composable fun ProtectFileSheet( visible: Boolean, onChoosePlace: (password: String) -&gt; Unit, onClose: () -&gt; Unit, modifier: Modifier = Modifier, initial: FilePassword = FilePassword(), texts: ProtectTexts = ProtectTexts.File, )</ID>
+    <ID>FunctionNaming:ProtectFileSheet.kt$@Composable private fun PasswordFields( password: FilePassword, onChange: (FilePassword) -&gt; Unit, @StringRes note: Int, )</ID>
+    <ID>FunctionNaming:ProtectFileSheet.kt$@Composable private fun ProtectPreview( password: FilePassword, texts: ProtectTexts = ProtectTexts.File, )</ID>
+    <ID>FunctionNaming:ProtectFileSheet.kt$@Composable private fun SheetContent( password: FilePassword, onChange: (FilePassword) -&gt; Unit, onChoosePlace: () -&gt; Unit, onClose: () -&gt; Unit, texts: ProtectTexts, )</ID>
+    <ID>FunctionNaming:ProtectFileSheet.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ProtectBackupPreview()</ID>
+    <ID>FunctionNaming:ProtectFileSheet.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ProtectFileDifferentPreview()</ID>
+    <ID>FunctionNaming:ProtectFileSheet.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ProtectFileNonePreview()</ID>
+    <ID>FunctionNaming:ProtectFileSheet.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ProtectFilePreview()</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Composable internal fun DrivePlaceCard( state: BackupState, actions: SaveActions, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Composable internal fun FilePlaceCard( state: BackupState, onSave: () -&gt; Unit, modifier: Modifier = Modifier, isMain: Boolean = state.isFileTheWay(), enabled: Boolean = true, )</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Composable internal fun PlaceButton( text: String, onClick: () -&gt; Unit, isMain: Boolean, enabled: Boolean, )</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Composable internal fun PlaceCard( title: String, line: String?, isSaved: Boolean, leading: @Composable () -&gt; Unit, modifier: Modifier = Modifier, below: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Composable internal fun Reason(text: String)</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Composable internal fun WorkLine( text: String, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Composable private fun DriveStep( state: BackupState, actions: SaveActions, )</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Composable private fun NeedButton( need: CloudNeed, isBusy: Boolean, actions: SaveActions, )</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Composable private fun NeedLine(need: CloudNeed)</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Composable private fun ProtectedLine()</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Composable private fun SavedPill(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:SavePlaces.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun SavePlacesPreview()</ID>
     <ID>LongMethod:MoreExportScreen.kt$@Composable fun MoreExportScreen( files: List&lt;MoreExportFileUi&gt;, onExport: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, password: String = "", onPasswordChange: (String) -&gt; Unit = {}, formatIndex: Int = 0, onFormatChange: (Int) -&gt; Unit = {}, )</ID>
-    <ID>LongMethod:MoreImportScreen.kt$@Composable fun MoreImportScreen( state: MoreImportUiState, onChooseFile: () -&gt; Unit, onImport: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, onPasswordChange: (String) -&gt; Unit = {}, onUnlock: () -&gt; Unit = {}, )</ID>
-    <ID>LongParameterList:MoreClearScreen.kt$( options: List&lt;MoreClearOptionUi&gt;, checkedIds: Set&lt;String&gt;, onToggle: (String) -&gt; Unit, onClear: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:ClearChooseScreen.kt$( state: ClearDataState, onToggle: (DataKind) -&gt; Unit, onReview: () -&gt; Unit, onStartOver: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:ClearConfirmScreen.kt$( state: ClearDataState, places: SavedPlaces, onClear: () -&gt; Unit, onKeep: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:ClearReviewScreen.kt$( state: ClearDataState, isSignedIn: Boolean, onContinue: () -&gt; Unit, onKeep: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, cloudActions: CloudChoiceActions = CloudChoiceActions(), )</ID>
+    <ID>LongParameterList:DataPage.kt$( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, variant: ProButtonVariant = ProButtonVariant.Primary, size: ProButtonSize = ProButtonSize.Lg, enabled: Boolean = true, leading: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:DataPage.kt$( title: String, modifier: Modifier = Modifier, line: String? = null, titleStyle: TextStyle = ProExpenseTheme.typography.bodySemiBold, isCompact: Boolean = false, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, below: @Composable () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:ImportDataFlow.kt$( onBack: () -&gt; Unit, onOpenSync: () -&gt; Unit, modifier: Modifier = Modifier, previewBackup: PreviewBackupUseCase = koinInject(), importBackup: ImportBackupUseCase = koinInject(), cloud: CloudBackup = koinInject(), cloudFiles: CloudBackupFiles = koinInject(), )</ID>
     <ID>LongParameterList:MoreExportScreen.kt$( files: List&lt;MoreExportFileUi&gt;, onExport: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, password: String = "", onPasswordChange: (String) -&gt; Unit = {}, formatIndex: Int = 0, onFormatChange: (Int) -&gt; Unit = {}, )</ID>
-    <ID>LongParameterList:MoreImportScreen.kt$( state: MoreImportUiState, onChooseFile: () -&gt; Unit, onImport: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, onPasswordChange: (String) -&gt; Unit = {}, onUnlock: () -&gt; Unit = {}, )</ID>
-    <ID>MaxLineLength:ImportZipReader.kt$ImportZipReader$setOf("debts.csv", "shared_costs.csv", "settlements.csv", "person_aliases.csv", "friends.csv", "friend_photos.csv")</ID>
-    <ID>NestedBlockDepth:ImportZipReader.kt$ImportZipReader$fun readExpensesCsv( inputStream: InputStream, password: String? = null, ): ZipRead</ID>
-    <ID>ReturnCount:ImportDataFlow.kt$suspend fun readAndPreview( uri: Uri, fileName: String, password: String, )</ID>
-    <ID>SwallowedException:ImportZipReader.kt$ImportZipReader$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:ImportZipReader.kt$ImportZipReader$e: Exception</ID>
-    <ID>UnusedPrivateMember:ClearDataFlow.kt$@Preview( name = "Clear data flow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ClearDataFlowPreview()</ID>
-    <ID>UnusedPrivateMember:ClearDataFlow.kt$@Preview(name = "Clear dialog, records in Drive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 480) @Composable private fun ClearConfirmDialogSyncedPreview()</ID>
+    <ID>LongParameterList:MoreImportScreen.kt$ImportActions$( val onBack: () -&gt; Unit = {}, val onChooseFile: () -&gt; Unit = {}, val onPassword: (String) -&gt; Unit = {}, val onUnlock: () -&gt; Unit = {}, val onWithSettings: (Boolean) -&gt; Unit = {}, val onImport: () -&gt; Unit = {}, val cloud: CloudImportActions = CloudImportActions(), )</ID>
+    <ID>LongParameterList:ProtectFileSheet.kt$( visible: Boolean, onChoosePlace: (password: String) -&gt; Unit, onClose: () -&gt; Unit, modifier: Modifier = Modifier, initial: FilePassword = FilePassword(), texts: ProtectTexts = ProtectTexts.File, )</ID>
+    <ID>LongParameterList:SavePlaces.kt$( title: String, line: String?, isSaved: Boolean, leading: @Composable () -&gt; Unit, modifier: Modifier = Modifier, below: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>MagicNumber:ClearChooseScreen.kt$1.4f</ID>
+    <ID>MagicNumber:ClearChooseScreen.kt$2.5f</ID>
+    <ID>MagicNumber:ClearChooseScreen.kt$3.4f</ID>
+    <ID>MagicNumber:ClearChooseScreen.kt$3f</ID>
+    <ID>MagicNumber:ClearDataPreviewData.kt$11</ID>
+    <ID>MagicNumber:ClearDataPreviewData.kt$4</ID>
+    <ID>MagicNumber:ClearDataPreviewData.kt$412</ID>
+    <ID>MagicNumber:ClearDataPreviewData.kt$5</ID>
+    <ID>MagicNumber:ClearDataPreviewData.kt$6</ID>
+    <ID>MagicNumber:DataPage.kt$1_412</ID>
+    <ID>MatchingDeclarationName:ClearDataFlow.kt$DataFlowHost</ID>
+    <ID>MatchingDeclarationName:ClearReviewScreen.kt$CloudChoiceActions</ID>
+    <ID>MatchingDeclarationName:CloudBackupsPart.kt$CloudImportActions</ID>
+    <ID>MatchingDeclarationName:DriveCopyScreen.kt$DriveCopyActions</ID>
+    <ID>MatchingDeclarationName:ImportExportPreviewData.kt$MoreExportFileUi</ID>
+    <ID>MatchingDeclarationName:MoreImportScreen.kt$ImportActions</ID>
+    <ID>MatchingDeclarationName:SavePlaces.kt$SaveActions</ID>
+    <ID>ReturnCount:ClearDataTexts.kt$@Composable internal fun amountsText( vararg amounts: Pair&lt;Int, Int&gt;, isSentence: Boolean = false, ): String?</ID>
+    <ID>SpreadOperator:ClearDataTexts.kt$(*all.filter { it.first in kinds }.map { it.second }.toTypedArray(), isSentence = isSentence)</ID>
+    <ID>SpreadOperator:ClearDataTexts.kt$(*plans())</ID>
+    <ID>SpreadOperator:ClearDataTexts.kt$(*sharedCosts())</ID>
+    <ID>SwallowedException:ImportZipReader.kt$ImportZipReader$e: IOException</ID>
+    <ID>TooManyFunctions:SavePlaces.kt$com.arduia.expense.feature.importexport.ui.components.SavePlaces.kt</ID>
+    <ID>UnusedPrivateMember:ClearChooseScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearChoosePreview( @PreviewParameter(ChoosePreviewStates::class) state: ClearDataState, )</ID>
+    <ID>UnusedPrivateMember:ClearConfirmScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearConfirmPreview( @PreviewParameter(ConfirmPreviewStates::class) preview: Pair&lt;ClearDataState, SavedPlaces&gt;, )</ID>
+    <ID>UnusedPrivateMember:ClearDataFlow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearDataFlowPreview()</ID>
+    <ID>UnusedPrivateMember:ClearDataFlow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun DriveCopyFlowPreview()</ID>
+    <ID>UnusedPrivateMember:ClearResultScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearFinishingPreview()</ID>
+    <ID>UnusedPrivateMember:ClearResultScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearResultPreview( @PreviewParameter(ResultPreviewStates::class) state: ClearDataState, )</ID>
+    <ID>UnusedPrivateMember:ClearReviewScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearReviewPreview( @PreviewParameter(ChoicePreviews::class) preview: Pair&lt;Boolean, CloudChoice&gt;, )</ID>
+    <ID>UnusedPrivateMember:ClearReviewScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearReviewSignedOutPreview()</ID>
+    <ID>UnusedPrivateMember:ClearSaveScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ClearSavePreview( @PreviewParameter(SavePreviewStates::class) state: BackupState, )</ID>
+    <ID>UnusedPrivateMember:CloudBackupsPart.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun CloudBackupsPreview( @PreviewParameter(CloudBackupsPreviews::class) state: CloudImportState, )</ID>
+    <ID>UnusedPrivateMember:CloudChoicePart.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun CloudChoicePartPreview()</ID>
+    <ID>UnusedPrivateMember:DataPage.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 480) @Composable private fun DataPagePreview()</ID>
+    <ID>UnusedPrivateMember:DriveCopyScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun DriveCopyPreview( @PreviewParameter(DriveCopyPreviewStates::class) preview: Pair&lt;DriveCopyState, BackupState&gt;, )</ID>
     <ID>UnusedPrivateMember:ExportSettingsFlow.kt$@Preview( name = "Export settings flow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ExportSettingsFlowPreview()</ID>
     <ID>UnusedPrivateMember:ImportDataFlow.kt$@Preview( name = "Import data flow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ImportDataFlowPreview()</ID>
-    <ID>UnusedPrivateMember:MoreClearScreen.kt$@Preview( name = "More — clear data (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreClearDarkPreview()</ID>
-    <ID>UnusedPrivateMember:MoreClearScreen.kt$@Preview( name = "More — clear data", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreClearPreview()</ID>
     <ID>UnusedPrivateMember:MoreExportScreen.kt$@Preview( name = "More — data export (JSON format)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreExportJsonPreview()</ID>
     <ID>UnusedPrivateMember:MoreExportScreen.kt$@Preview( name = "More — data export (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreExportDarkPreview()</ID>
     <ID>UnusedPrivateMember:MoreExportScreen.kt$@Preview( name = "More — data export (password set)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreExportPasswordPreview()</ID>
     <ID>UnusedPrivateMember:MoreExportScreen.kt$@Preview( name = "More — data export", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreExportPreview()</ID>
-    <ID>UnusedPrivateMember:MoreImportScreen.kt$@Preview( name = "More — data import (empty)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreImportEmptyPreview()</ID>
-    <ID>UnusedPrivateMember:MoreImportScreen.kt$@Preview( name = "More — data import (empty, dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreImportEmptyDarkPreview()</ID>
-    <ID>UnusedPrivateMember:MoreImportScreen.kt$@Preview( name = "More — data import (error)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreImportErrorPreview()</ID>
-    <ID>UnusedPrivateMember:MoreImportScreen.kt$@Preview( name = "More — data import (file picked)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreImportPickedPreview()</ID>
-    <ID>UnusedPrivateMember:MoreImportScreen.kt$@Preview( name = "More — data import (password-protected zip)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreImportLockedPreview()</ID>
+    <ID>UnusedPrivateMember:MoreImportScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun MoreImportDarkPreview()</ID>
+    <ID>UnusedPrivateMember:MoreImportScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun MoreImportPreview( @PreviewParameter(ImportPreviewStates::class) state: ImportUiState, )</ID>
+    <ID>UnusedPrivateMember:PlaceRows.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun PlaceRowsPreview()</ID>
+    <ID>UnusedPrivateMember:ProtectFileSheet.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ProtectBackupPreview()</ID>
+    <ID>UnusedPrivateMember:ProtectFileSheet.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ProtectFileDifferentPreview()</ID>
+    <ID>UnusedPrivateMember:ProtectFileSheet.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ProtectFileNonePreview()</ID>
+    <ID>UnusedPrivateMember:ProtectFileSheet.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ProtectFilePreview()</ID>
+    <ID>UnusedPrivateMember:SavePlaces.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun SavePlacesPreview()</ID>
   </CurrentIssues>
 </SmellBaseline>

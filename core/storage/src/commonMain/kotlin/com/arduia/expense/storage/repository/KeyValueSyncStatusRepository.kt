@@ -48,6 +48,7 @@ class KeyValueSyncStatusRepository(
         store.putString(KEY_FAILURE, "${kind.name},$atEpochMillis")
         // Another failure says nothing about the PIN, so it leaves this as it is.
         if (kind == SyncFailureKind.PIN_NEEDED) store.putBoolean(KEY_PIN_NEEDED, true)
+        if (kind == SyncFailureKind.COPY_DELETED) store.putBoolean(KEY_COPY_DELETED, true)
         state.value = read()
     }
 
@@ -57,7 +58,26 @@ class KeyValueSyncStatusRepository(
         state.value = read()
     }
 
+    override fun copyWanted() {
+        store.putBoolean(KEY_COPY_DELETED, false)
+        store.putBoolean(KEY_DELETION_OPEN, false)
+        if (state.value.lastFailure == SyncFailureKind.COPY_DELETED) store.putString(KEY_FAILURE, "")
+        state.value = read()
+    }
+
+    override fun copyDeletionSeen() {
+        store.putBoolean(KEY_COPY_DELETED, false)
+        state.value = read()
+    }
+
+    override fun setDeletionOpen(isOpen: Boolean) {
+        store.putBoolean(KEY_DELETION_OPEN, isOpen)
+        state.value = read()
+    }
+
     override fun reset() {
+        store.putBoolean(KEY_COPY_DELETED, false)
+        store.putBoolean(KEY_DELETION_OPEN, false)
         store.putString(KEY_SUCCESS, "")
         store.putString(KEY_FAILURE, "")
         store.putBoolean(KEY_PIN_NEEDED, false)
@@ -88,6 +108,8 @@ class KeyValueSyncStatusRepository(
             lastFailureAtEpochMillis = if (failureKind == null) null else failure.getOrNull(1)?.toLongOrNull(),
             // An earlier version stored only the failure.
             pinNeeded = store.getBoolean(KEY_PIN_NEEDED, failureKind == SyncFailureKind.PIN_NEEDED),
+            isCopyDeleted = store.getBoolean(KEY_COPY_DELETED, false),
+            isDeletionOpen = store.getBoolean(KEY_DELETION_OPEN, false),
         )
     }
 
@@ -97,13 +119,17 @@ class KeyValueSyncStatusRepository(
         return SyncFailureKind.entries.firstOrNull { it.name == current }
     }
 
-    private companion object {
-        val defaults = SyncStatus()
+    internal companion object {
+        private val defaults = SyncStatus()
         const val KEY_AUTO = "sync_auto"
         const val KEY_WIFI = "sync_wifi_only"
         const val KEY_SUCCESS = "sync_last_success"
         const val KEY_FAILURE = "sync_last_failure"
         const val KEY_PIN_NEEDED = "sync_pin_needed"
+        const val KEY_COPY_DELETED = "sync_copy_deleted"
+        const val KEY_DELETION_OPEN = "sync_deletion_open"
+        val KEYS =
+            listOf(KEY_AUTO, KEY_WIFI, KEY_SUCCESS, KEY_FAILURE, KEY_PIN_NEEDED, KEY_COPY_DELETED, KEY_DELETION_OPEN)
     }
 }
 

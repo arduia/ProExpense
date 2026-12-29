@@ -12,7 +12,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import com.arduia.expense.feature.auth.ui.ResetAppDialog
-import com.arduia.expense.feature.importexport.ui.ClearConfirmDialog
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.theme.ProArtboard
@@ -52,26 +51,14 @@ class CloudCopyDialogScreenshotTest {
         rule.onRoot().captureRoboImageWithTolerance()
     }
 
-    private val clear =
-        @Composable { ClearConfirmDialog(visible = true, isInCloud = true, onConfirm = {}, onDismiss = {}) }
     private val reset =
         @Composable { ResetAppDialog(visible = true, hasCloudAccount = true, onConfirm = {}, onDismiss = {}) }
-
-    @Test
-    fun clear() = show(dialog = clear)
-
-    @Test
-    fun clear_dark() = show(dark = true, dialog = clear)
 
     @Test
     fun reset() = show(dialog = reset)
 
     @Test
     fun reset_dark() = show(dark = true, dialog = reset)
-
-    @Test
-    @Config(qualifiers = "w360dp-h640dp")
-    fun stress_clear_compact_font130() = show(fontScale = 1.3f, dialog = clear)
 
     @Test
     @Config(qualifiers = "w360dp-h640dp")

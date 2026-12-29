@@ -5,14 +5,18 @@ import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.data.ProfileCopyStatus
+import com.arduia.expense.domain.ProfilePicture
 import com.arduia.expense.feature.sync.profile.GoogleProfileController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,8 +31,25 @@ class GoogleSetup(
     private val recordsRefused = MutableStateFlow(false)
     private var job: Job? = null
 
+    /** The part of fetching the profile that took too long; setup no longer waits for it. */
+    private val givenUp = MutableStateFlow<Fetching?>(null)
+
+    init {
+        scope.launch {
+            combine(profile.state, drive.state, profile.isPhotoComing, ::fetchingOf)
+                .distinctUntilChanged()
+                .collectLatest { fetching ->
+                    givenUp.value = null
+                    if (fetching != null) {
+                        delay(LONGEST_WAIT_MILLIS)
+                        givenUp.value = fetching
+                    }
+                }
+        }
+    }
+
     override val state: StateFlow<GoogleProfileState> =
-        combine(profile.state, drive.state, recordsRefused, ::stateOf)
+        combine(profile.state, drive.state, recordsRefused, profile.isPhotoComing, givenUp, ::stateOf)
             // The two follow the same account, but not in the same moment.
             .filterNotNull()
             .stateIn(scope, SharingStarted.Eagerly, GoogleProfileState.Unavailable)
@@ -70,26 +91,51 @@ class GoogleSetup(
         job = scope.launch { block() }
     }
 
+    /** What the profile step waits for; null once the name and the picture are settled. */
+    private fun fetchingOf(
+        profile: GoogleProfileState,
+        drive: GoogleDriveUiState,
+        isPhotoComing: Boolean,
+    ): Fetching? {
+        if (profile !is GoogleProfileState.SignedIn) return null
+        val isAsking = (drive as? GoogleDriveUiState.SignedIn)?.profile?.line == DriveLine.ASKING
+        return when {
+            profile.copy == ProfileCopyStatus.CHECKING -> if (isAsking) Fetching.PERMISSION else Fetching.COPY
+            // The picture kept in Drive wins, so Google's is not waited for.
+            isPhotoComing && found.value.picture == ProfilePicture.None -> Fetching.PHOTO
+            else -> null
+        }
+    }
+
+    private fun stateOf(
+        profile: GoogleProfileState,
+        drive: GoogleDriveUiState,
+        recordsRefused: Boolean,
+        isPhotoComing: Boolean,
+        givenUp: Fetching?,
+    ): GoogleProfileState? =
+        when (profile) {
+            is GoogleProfileState.SignedIn ->
+                (drive as? GoogleDriveUiState.SignedIn)?.let {
+                    val records = recordsStatusOf(it)
+                    val isRefused = recordsRefused && records == ProfileCopyStatus.OFF
+                    val fetching = fetchingOf(profile, drive, isPhotoComing)
+                    profile.copy(
+                        records = if (isRefused) ProfileCopyStatus.NEEDS_PERMISSION else records,
+                        profileComing = fetching != null && fetching != givenUp,
+                    )
+                }
+            else -> profile
+        }
+
+    private enum class Fetching { PERMISSION, COPY, PHOTO }
+
     private companion object {
+        const val LONGEST_WAIT_MILLIS = 15_000L
         val CAN_TRY_AGAIN =
             setOf(ProfileCopyStatus.NEEDS_PERMISSION, ProfileCopyStatus.OFFLINE, ProfileCopyStatus.FAILED)
     }
 }
-
-private fun stateOf(
-    profile: GoogleProfileState,
-    drive: GoogleDriveUiState,
-    recordsRefused: Boolean,
-): GoogleProfileState? =
-    when (profile) {
-        is GoogleProfileState.SignedIn ->
-            (drive as? GoogleDriveUiState.SignedIn)?.let {
-                val records = recordsStatusOf(it)
-                val isRefused = recordsRefused && records == ProfileCopyStatus.OFF
-                profile.copy(records = if (isRefused) ProfileCopyStatus.NEEDS_PERMISSION else records)
-            }
-        else -> profile
-    }
 
 private fun recordsStatusOf(drive: GoogleDriveUiState.SignedIn): ProfileCopyStatus =
     when (drive.records.line) {

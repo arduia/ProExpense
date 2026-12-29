@@ -76,4 +76,7 @@ interface SyncRowRepository {
     suspend fun hasSomethingToSend(): Boolean
 
     suspend fun read(segment: String): SegmentRows
+
+    /** What the other phones of this copy are called. */
+    suspend fun otherPhones(): List<String>
 }

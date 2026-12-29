@@ -118,7 +118,7 @@ visible); the older `more-hub.png` above predates the row.
 
 ### Clear data
 
-![Clear data](../screenshots/screens/more-clear.png)
+Replaced by [37 Clear data](37-clear-data.md) (REQ-MORE-5).
 
 ### Google Drive (REQ-SYNC-2)
 
@@ -174,12 +174,11 @@ These states add to the table above and win where an older image differs: every 
 | Two things at once | a damaged part and pairs to check | R14, R17 | ![Two things at once · light](../screenshots/screens/more-drive-both-light.png) | ![Two things at once · dark](../screenshots/screens/more-drive-both-dark.png) | `GoogleDriveScreenshotTest.twoThings` `GoogleDriveScreenshotTest.twoThings_dark` |
 | Row · something to check | pairs wait for an answer | R17 | ![Row · something to check · light](../screenshots/screens/more-drive-row-check-light.png) | ![Row · something to check · dark](../screenshots/screens/more-drive-row-check-dark.png) | `GoogleDriveScreenshotTest.row` `GoogleDriveScreenshotTest.row_dark` |
 | Row · PIN needed | this phone still needs the Drive PIN | R24 | ![Row · PIN needed · light](../screenshots/screens/more-drive-row-pin-light.png) | ![Row · PIN needed · dark](../screenshots/screens/more-drive-row-pin-dark.png) | `GoogleDriveScreenshotTest.row` `GoogleDriveScreenshotTest.row_dark` |
-| Clear while records are in Drive | records are kept in Drive | R18 | ![Clear while records are in Drive · light](../screenshots/screens/more-clear-synced-light.png) | ![Clear while records are in Drive · dark](../screenshots/screens/more-clear-synced-dark.png) | `CloudCopyDialogScreenshotTest.clear` `CloudCopyDialogScreenshotTest.clear_dark` |
 
 - **Protected row:** hidden until the lock of the copy is known. **Add PIN** or **Change** opens [Drive PIN](34-drive-pin.md).
 - **Something to check:** **Check** opens [Same expense?](35-same-expense.md). It never hides a damaged part.
 - **More row:** a grey line when there is something to check, an amber one when the Drive PIN is needed.
-- **Clear Data** first turns records off, then clears this phone. The copy in Drive stays and comes back when records are turned on again.
+- **Delete the Drive copy** is the last row of the Records card while records are kept in Drive, and after a deletion that did not finish. It and the notice "The Drive copy was deleted from another phone" are in [37 Clear data](37-clear-data.md).
 
 ### Cloud sync — one row, one screen (REQ-SYNC-3 R37–R40)
 
@@ -219,7 +218,7 @@ Replaces the Data security row, banner and screen. The Google Drive screen above
 - Cloud sync: the row opens one screen for the account, the profile copy and record sync. Nothing is sent before Continue with Google, and never by a switch alone while signed out.
 - Currency: single default applied to all entries; selector for common currencies. Tapping a currency only **stages** the pick (Save button disabled until it differs from the current selection); tapping Save opens a confirm dialog — title “Change home currency?”, body “New entries will use {currency name} ({code}) going forward. Existing records keep their original currency.”, actions Save / Cancel. The change only applies on confirm.
 - Data export: separate CSVs (expenses / events / loans / shared_costs) zipped into one file — nothing uploaded.
-- Clear data: selective — user picks what to wipe; each option requires a confirmation dialog; irreversible.
+- Clear data: see [37 Clear data](37-clear-data.md); a checked backup comes before anything is removed.
 - Biometric tap while PIN off → “Please enable PIN first to use biometric authentication.”
 
 - Start of the week and month: a tap on a week choice saves it and closes the sheet; a month day is picked first, then saved, because it moves the budget. Back, close and a tap outside leave the saved day. Monthly budget opens the same month sheet. Behaviour: see "Annotations — Start of the week and month".
@@ -454,7 +453,6 @@ Notifications row (REQ-NOTIF-1). Markers on `more-hub-notifications-annotated.pn
 | More · Import picked | ![](../screenshots/screens/v2/More-Import-light.png) | ![](../screenshots/screens/v2/More-Import-dark.png) | ![](../screenshots/screens/v2/More-Import-annotated.png) |
 | More · Import · Progress | ![](../screenshots/screens/v2/More-Import-Progress-light.png) | ![](../screenshots/screens/v2/More-Import-Progress-dark.png) | ![](../screenshots/screens/v2/More-Import-Progress-annotated.png) |
 | More · Import · Error | ![](../screenshots/screens/v2/More-Import-Error-light.png) | ![](../screenshots/screens/v2/More-Import-Error-dark.png) | ![](../screenshots/screens/v2/More-Import-Error-annotated.png) |
-| More · Clear data | ![](../screenshots/screens/v2/More-Clear-light.png) | ![](../screenshots/screens/v2/More-Clear-dark.png) | ![](../screenshots/screens/v2/More-Clear-annotated.png) |
 | Data export | ![](../screenshots/screens/v2/Data-Export-light.png) | ![](../screenshots/screens/v2/Data-Export-dark.png) | ![](../screenshots/screens/v2/Data-Export-annotated.png) |
 | Data · Export · Error | ![](../screenshots/screens/v2/Data-Export-Error-light.png) | ![](../screenshots/screens/v2/Data-Export-Error-dark.png) | ![](../screenshots/screens/v2/Data-Export-Error-annotated.png) |
 
@@ -542,13 +540,7 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 #### ⑦ Clear data
 
-- **State:** More · Clear data
-- **Concern:** behaviour · failure
-- **Requirement:** REQ-MORE-1 R13
-- **What happens:**
-  - When confirmed → every record, category, event, loan and split is removed, the PIN stays, and the app returns to first-run routing.
-  - Delete all data is a separate tap from the screen entry; Cancel and system back both leave data untouched.
-- **Not shown in the design because:** Irreversible effect and exits.
+Replaced by the annotations of [37 Clear data](37-clear-data.md) (REQ-MORE-5).
 
 #### ⑧ Export password
 

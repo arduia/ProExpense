@@ -64,6 +64,8 @@ sealed interface GoogleProfileState {
         val email: String,
         val copy: ProfileCopyStatus,
         val records: ProfileCopyStatus = ProfileCopyStatus.OFF,
+        /** The name or picture is being fetched, so setup waits; false again when that takes too long (R9). */
+        val profileComing: Boolean = copy == ProfileCopyStatus.CHECKING,
     ) : GoogleProfileState
 }
 

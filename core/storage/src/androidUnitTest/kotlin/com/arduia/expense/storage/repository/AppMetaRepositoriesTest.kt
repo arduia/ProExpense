@@ -42,6 +42,10 @@ private class FakeKeyValueStore(
     ) {
         backing[key] = value
     }
+
+    override fun remove(key: String) {
+        backing -= key
+    }
 }
 
 class AppMetaRepositoriesTest {

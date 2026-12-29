@@ -488,6 +488,31 @@ deleteRatesOfPlan:
 UPDATE plan_rate SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), rate_micros = 0
 WHERE plan_id = ? AND deleted_at IS NULL AND changed_at > 0;
 
+-- Cleared in Drive and on the other phones too: every row is deleted as if by hand (REQ-MORE-5 R24).
+deleteAllPlanItems:
+UPDATE plan_item SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), title = '', expected_cents = NULL, record_id = NULL, category_id = NULL, extra = NULL
+WHERE plan_item.deleted_at IS NULL AND plan_item.changed_at > 0;
+
+deleteAllPlanPeople:
+UPDATE plan_person SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), extra = NULL
+WHERE plan_person.deleted_at IS NULL AND plan_person.changed_at > 0;
+
+deleteAllFundEntries:
+UPDATE plan_fund_entry SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), cents = 0, extra = NULL
+WHERE plan_fund_entry.deleted_at IS NULL AND plan_fund_entry.changed_at > 0;
+
+deleteAllPlanBudgets:
+UPDATE plan_budget SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), planned_cents = 0, extra = NULL
+WHERE plan_budget.deleted_at IS NULL AND plan_budget.changed_at > 0;
+
+deleteAllPlanRates:
+UPDATE plan_rate SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), rate_micros = 0, extra = NULL
+WHERE plan_rate.deleted_at IS NULL AND plan_rate.changed_at > 0;
+
+deleteAllPlans:
+UPDATE plan SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), name = '', name_key = '', start_date = NULL, end_date = NULL, limit_cents = NULL, trip_currency_code = NULL, description = NULL, extra = NULL
+WHERE plan.deleted_at IS NULL AND plan.changed_at > 0;
+
 wipePlanItems:
 DELETE FROM plan_item;
 

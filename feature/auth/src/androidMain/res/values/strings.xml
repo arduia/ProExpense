@@ -66,4 +66,6 @@
     <string name="pin_change_new_heading">Choose a new 6-digit PIN</string>
     <string name="pin_change_success">PIN changed</string>
     <string name="pin_drive_verify_helper">Enter your app PIN to change the Drive PIN</string>
+    <string name="pin_clear_verify_helper">Enter your app PIN to clear data</string>
+    <string name="pin_drive_copy_verify_helper">Enter your app PIN to delete the Drive copy</string>
 </resources>

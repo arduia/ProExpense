@@ -2,6 +2,7 @@ package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.arduia.expense.data.BASE_SEGMENT
+import com.arduia.expense.data.DataKind
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SyncFile
 import com.arduia.expense.domain.PlanId
@@ -277,7 +278,7 @@ class SqlDelightSyncRowRepositoryTest {
         runBlocking {
             a.expense("r", "ferry")
             settleAll(drive, a, b)
-            assertIs<Result.Success<*>>(SqlDelightClearDataRepository(a.database).clearExpenses())
+            assertIs<Result.Success<*>>(SqlDelightClearDataRepository(a.database).clear(setOf(DataKind.EXPENSES)))
             assertEquals("", a.value("SELECT note FROM record_row"))
 
             a.sync.forgetFiles()
@@ -410,5 +411,15 @@ class SqlDelightSyncRowRepositoryTest {
     private companion object {
         const val RUNS = 150
         const val STEPS = 60
+    }
+
+    // REQ-MORE-5 R15: neither this phone, nor one it replaced, nor one without a name.
+    @Test
+    fun otherPhones_areTheOnesThatStillUseTheCopy() {
+        val phone = RowPhone(id = "me")
+        phone.driver.exec("INSERT OR REPLACE INTO sync_phone(id, name) VALUES ('me', 'Pixel 9')")
+        phone.driver.exec("INSERT INTO sync_phone(id, name) VALUES ('b', 'Pixel 7'), ('c', 'Galaxy'), ('d', '')")
+        phone.driver.exec("INSERT INTO sync_phone(id, name, taken_over_by) VALUES ('old', 'Pixel 9', 'me')")
+        assertEquals(listOf("Galaxy", "Pixel 7"), runBlocking { phone.sync.otherPhones() })
     }
 }

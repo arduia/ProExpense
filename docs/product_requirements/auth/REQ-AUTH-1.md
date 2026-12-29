@@ -42,7 +42,7 @@ a keypad with clear error states and a temporary lockout; a forgotten PIN is rec
 | ID | Requirement |
 |---|---|
 | A1 | Changing or turning off the PIN first asks for the current PIN; wrong attempts count toward the same lockout as unlock. |
-| A2 | **Reset the app** is offered only after recovery fails, erases all local data and settings after a second explicit confirmation, and returns to first launch. |
+| A2 | **Reset the app** is offered only after recovery fails, erases all local data and settings after a second explicit confirmation, and returns to first launch. It clears the same as Start over and says whether a copy is in Drive ([REQ-MORE-5](../app-shell/REQ-MORE-5.md) R19). |
 
 ## Open questions
 

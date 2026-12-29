@@ -113,4 +113,6 @@
     <string name="percent_over_100">ใส่เปอร์เซ็นต์ไม่เกิน 100</string>
     <string name="pin_show">แสดง PIN</string>
     <string name="pin_hide">ซ่อน PIN</string>
+    <string name="password_show">แสดงรหัสผ่าน</string>
+    <string name="password_hide">ซ่อนรหัสผ่าน</string>
 </resources>

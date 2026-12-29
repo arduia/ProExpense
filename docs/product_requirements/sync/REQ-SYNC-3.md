@@ -56,8 +56,8 @@ Sync shall send and fetch only the parts that changed, lock them before they lea
 | R15 | Rows and columns that an app version does not know shall be kept and sent back unchanged. A newer Drive format shall stop the sync without any change. |
 | R16 | A new expense shall get its ID from its source, so that saving twice, the same repeating bill on two phones, the same bought plan item on two phones and a repeated import each give one entry. |
 | R17 | Two entries with the same type, amount, currency and day, made on different phones, shall be shown as a pair to check. Nothing shall be removed without an answer. **Keep one** keeps the earlier entry, moves a repeat or plan link of the removed entry to it, and can be undone from the message that follows; the answer applies on every phone. |
-| R18 | Clear Data while records sync is on shall first turn it off, then clear the selection on this phone. The Drive copy stays, and the dialog says so. |
-| R19 | Reset app shall remove the PIN, the records, the Google account and the stored key. Nothing shall sync until the user signs in again. |
+| R18 | Clear Data while records sync is on shall first turn it off, then clear the selection on this phone. The Drive copy stays, and the screens say so. *Extended by [REQ-MORE-5](../app-shell/REQ-MORE-5.md): nothing is cleared before a checked save; the copy itself is deleted in Cloud sync, and other phones then stop syncing (R14–R16).* |
+| R19 | Reset app shall remove the PIN, the records, the Google account and the stored key. Nothing shall sync until the user signs in again. *It clears the same as Start over ([REQ-MORE-5](../app-shell/REQ-MORE-5.md) R12, R19).* |
 | R20 | The first updated phone shall move the old Drive copy to the new form and delete the readable files only after all new files are stored. An interrupted change-over shall continue at the next sync. |
 | R21 | The database update shall keep every record, amount and link. If it fails, the old database shall remain usable for another try. |
 | R22 | Two live people with the same name shall be joined into one. "Different people" shall undo it and be remembered. |
@@ -222,6 +222,11 @@ Thai and Burmese keep the same calm tone and need a native reader.
 | Friend photos and the home currency sync; every change is sent by itself while automatic sync is on | Requested by the requester; replaces the earlier choice to keep photos on the phone |
 | Equal names mean the same person | `friend.name_key` is unique today |
 | 180 days, 300 rows, 30 days, 5 tries, 60 characters, optional hint | Agent's proposals, approved by the requester |
+
+## Amended by REQ-MORE-5
+
+- **Backup files (R27):** the folder in Drive can also hold the user's backups (`proexpense-<date>.zip`). Syncing passes over them, and no new copy, deleted copy or changed Drive PIN removes them.
+- **Clearing (R23, R24, R28):** clearing chosen kinds can send the deletions to the copy and so to the other phones. Start over can delete the copy and the profile in Drive before this phone is cleared.
 
 ## As built
 

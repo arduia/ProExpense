@@ -37,7 +37,7 @@ class RenewingDriveRemoteTest {
                 folder
             }
         }
-        return SyncEngine(remote, fakeParts(), status, connection::recordsOn, FakeConnectivity()) { 1L }
+        return SyncEngine(remote, fakeParts(), status, connection.recordsSwitch, FakeConnectivity()) { 1L }
     }
 
     // C4: nothing is remembered between two syncs, so the age of the sign-in does not matter.

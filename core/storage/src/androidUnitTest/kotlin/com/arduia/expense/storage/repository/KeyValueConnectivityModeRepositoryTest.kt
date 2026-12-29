@@ -30,6 +30,10 @@ class KeyValueConnectivityModeRepositoryTest {
         ) {
             backing[key] = value
         }
+
+        override fun remove(key: String) {
+            backing -= key
+        }
     }
 
     @Test

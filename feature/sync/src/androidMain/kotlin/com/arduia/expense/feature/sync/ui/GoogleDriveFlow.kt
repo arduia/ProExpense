@@ -23,6 +23,7 @@ import com.arduia.expense.feature.sync.DuplicateController
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.R
+import com.arduia.expense.feature.sync.asksForPin
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -44,6 +45,7 @@ fun GoogleDriveFlow(
     duplicates: DuplicateController = koinInject(),
     /** Asks for the app's own PIN first when there is one, then goes on. */
     confirm: (then: () -> Unit) -> Unit = { it() },
+    onDeleteCopy: (isUnfinished: Boolean) -> Unit = {},
 ) {
     val state by controller.state.collectAsState()
     val cloud by controller.cloudStatus.collectAsState()
@@ -57,6 +59,16 @@ fun GoogleDriveFlow(
     var isChecking by rememberSaveable { mutableStateOf(false) }
     val lock = (state as? GoogleDriveUiState.SignedIn)?.lock
     val isSignedIn = state is GoogleDriveUiState.SignedIn
+
+    var isPinDue by rememberSaveable { mutableStateOf(false) }
+    val isPinNeeded = state.asksForPin && (state as? GoogleDriveUiState.SignedIn)?.isAsking == false
+    // Once after each time records are turned on here; later the PIN row offers it.
+    LaunchedEffect(isPinDue, isPinNeeded, isRemoving) {
+        if (isPinDue && isPinNeeded && !isRemoving) {
+            isPinDue = false
+            pin.startEntry()
+        }
+    }
 
     LaunchedEffect(controller) {
         controller.declined.collect { toast = driveDeclinedToast(context, it) }
@@ -76,11 +88,22 @@ fun GoogleDriveFlow(
                 choice = DriveChoice(keepProfile, keepRecords),
                 actions =
                     GoogleDriveActions(
-                        onBack = onBack,
+                        onBack = {
+                            controller.copyDeletionSeen()
+                            onBack()
+                        },
                         onProfile = { if (isSignedIn) controller.setProfile(it) else keepProfile = it },
-                        onRecords = { if (isSignedIn) controller.setRecords(it) else keepRecords = it },
+                        onRecords = {
+                            if (isSignedIn) {
+                                isPinDue = it
+                                controller.setRecords(it)
+                            } else {
+                                keepRecords = it
+                            }
+                        },
                         onSignIn = {
                             hasTried = true
+                            isPinDue = keepRecords
                             controller.signIn(keepProfile, keepRecords)
                         },
                         onSyncNow = controller::syncNow,
@@ -92,6 +115,9 @@ fun GoogleDriveFlow(
                         onEnterPin = pin::startEntry,
                         onCheck = { isChecking = true },
                         onOnline = { controller.setOffline(!it) },
+                        onDeleteCopy = {
+                            onDeleteCopy((state as? GoogleDriveUiState.SignedIn)?.isDeletionOpen == true)
+                        },
                     ),
             )
             RemoveAccountDialog(

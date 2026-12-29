@@ -4,6 +4,7 @@
   <CurrentIssues>
     <ID>LongParameterList:AutoSyncCoordinator.kt$AutoSyncCoordinator$( private val scope: CoroutineScope, private val rows: SyncRowRepository, private val status: SyncStatusRepository, private val isOn: suspend () -&gt; Boolean, private val engine: SyncEngine, private val control: AutoSyncControl, private val connectivity: ConnectivityModeRepository, private val now: () -&gt; Long, )</ID>
     <ID>ReturnCount:SegmentCodec.kt$SegmentCodec$fun openLabel( text: String, key: ByteArray, ): SegmentLabel?</ID>
+    <ID>TooManyFunctions:DriveBackup.kt$DriveBackup : CloudBackup</ID>
     <ID>TooManyFunctions:DrivePinController.kt$DrivePinController</ID>
     <ID>TooManyFunctions:GoogleDriveController.kt$GoogleDriveController : CloudRecords</ID>
     <ID>TooManyFunctions:GoogleProfileController.kt$GoogleProfileController : ProfileCopy</ID>

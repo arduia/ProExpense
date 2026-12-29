@@ -138,6 +138,14 @@ class DriveConnection(
         }
     }
 
+    /** For the sync itself: another phone deleted the copy (REQ-MORE-5 R16). */
+    val recordsSwitch =
+        object : RecordsSwitch {
+            override suspend fun isOn() = recordsOn()
+
+            override suspend fun turnOff() = setRecordsOn(false)
+        }
+
     /** The user's own choice, so an older record connection no longer decides anything. */
     suspend fun setRecordsOn(on: Boolean) = update { it.copy(recordsOn = on, converted = true) }
 

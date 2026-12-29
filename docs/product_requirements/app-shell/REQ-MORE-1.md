@@ -46,7 +46,7 @@ on the device unless sync is turned on. Each preference and tool opens a focused
 | R10 | Theme screen offers Light, Dark, System (each with its description); System follows the phone; Save applies immediately and persists. |
 | R11 | Google Drive screen: states the opt-in and privacy model, and shows account email, last-sync time ("Never synced yet" before the first sync), **Sync now** and **Disconnect** (US-SYNC-1/6). *Changed by [REQ-SYNC-2](../sync/REQ-SYNC-2.md): the screen is "Google Drive", with profile and records.* |
 | R12 | Import screen: after a file is chosen show its name and "N records found" and the action "Import N records"; the file is read on-device only; **Choose another file** replaces the selection (US-IE-2). |
-| R13 | Clear data: a confirmation screen listing what is removed (records, categories, events, loans, splits), stating it cannot be undone, offering **Export a backup** first, **Delete all data** (destructive) and **Cancel** (US-MORE-4). |
+| R13 | *Replaced by [REQ-MORE-5](REQ-MORE-5.md):* Clear data removes nothing before the data was saved and checked in another place. |
 | R14 | Every sub-screen has a back affordance returning to More with the hub's scroll position kept. |
 
 ## Cases
@@ -62,8 +62,8 @@ on the device unless sync is turned on. Each preference and tool opens a focused
 | C7 | Choose Dark, Save | App switches to dark immediately; survives restart | R10 |
 | C8 | Pick a backup with 42 records | "42 records found" + "Import 42 records" | R12 |
 | C9 | Pick an unreadable file | Error message; Import stays disabled; nothing changed | R12 |
-| C10 | Clear data → Cancel | Nothing deleted | R13 |
-| C11 | Clear data → Delete all data | Everything removed; app returns to first-run routing | R13 |
+| C10 | Clear data → Keep my data | Nothing removed ([REQ-MORE-5](REQ-MORE-5.md)) | R13 |
+| C11 | Clear data → Start over, after a checked backup | Everything removed; the app opens as on first launch ([REQ-MORE-5](REQ-MORE-5.md) C2) | R13 |
 | C12 | Back from Reports | Returns to More at the same scroll position | R6, R14 |
 
 ## Added states (design review round 2)

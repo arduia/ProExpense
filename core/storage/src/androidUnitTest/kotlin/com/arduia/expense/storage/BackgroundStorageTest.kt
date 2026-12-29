@@ -45,6 +45,10 @@ class BackgroundStorageTest {
                 key: String,
                 value: Boolean,
             ) = Unit
+
+            override fun remove(key: String) {
+                kept -= key
+            }
         }
     private val before = AppMetaSnapshot.DEFAULT.copy(pinHash = "hash", themeMode = "dark", failedAttemptCount = 1)
 

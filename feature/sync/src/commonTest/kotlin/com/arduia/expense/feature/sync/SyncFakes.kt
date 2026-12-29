@@ -22,6 +22,7 @@ internal class FakeDrive : DriveRemoteDataSource {
         val label: String?,
         val createdAt: String,
         var bytes: ByteArray,
+        val backup: BackupMark? = null,
     )
 
     private val stored = linkedMapOf<String, Stored>()
@@ -85,9 +86,10 @@ internal class FakeDrive : DriveRemoteDataSource {
         name: String,
         label: String?,
         bytes: ByteArray,
+        backup: BackupMark? = null,
     ): String {
         val id = "id${nextId++}"
-        stored[id] = Stored(name, label, nextId.toString().padStart(6, '0'), bytes)
+        stored[id] = Stored(name, label, "2026-12-01T10:00:00.${nextId.toString().padStart(6, '0')}Z", bytes, backup)
         log += id
         return id
     }
@@ -97,7 +99,7 @@ internal class FakeDrive : DriveRemoteDataSource {
     private fun remote(
         id: String,
         file: Stored,
-    ) = RemoteFile(id, file.name, file.label, file.bytes.contentHashCode().toString(), file.createdAt)
+    ) = RemoteFile(id, file.name, file.label, file.bytes.contentHashCode().toString(), file.createdAt, file.backup)
 
     override suspend fun listFiles(): Result<List<RemoteFile>> {
         listGate?.await()
@@ -136,7 +138,26 @@ internal class FakeDrive : DriveRemoteDataSource {
         return Result.Success(remote(id, file))
     }
 
+    /** What arrives instead of what was sent. */
+    var spoil: (ByteArray) -> ByteArray = { it }
+
+    override suspend fun uploadLarge(
+        name: String,
+        bytes: ByteArray,
+        mark: BackupMark,
+    ): Result<RemoteFile> {
+        beforeUpload()
+        uploadError?.let { return it }
+        val id = add(name, null, spoil(bytes), mark)
+        return Result.Success(remote(id, stored.getValue(id)))
+    }
+
+    var beforeDelete: suspend (name: String?) -> Unit = {}
+    var deleteError: Result.Error? = null
+
     override suspend fun delete(fileId: String): Result<Unit> {
+        beforeDelete(stored[fileId]?.name)
+        deleteError?.let { return it }
         removeId(fileId)
         return Result.Success(Unit)
     }
@@ -256,6 +277,10 @@ internal class FakeRows(
 
     override suspend fun read(segment: String) =
         segments[segment].orEmpty().let { SegmentRows(it.toList(), through = 1, changes = it.size) }
+
+    var others = listOf<String>()
+
+    override suspend fun otherPhones() = others
 
     companion object {
         const val BAD_ROW = "bad"
@@ -390,12 +415,29 @@ internal class FakeStatus : SyncStatusRepository {
         failure = kind
         val pinNeeded = flow.value.pinNeeded || kind == SyncFailureKind.PIN_NEEDED
         flow.value =
-            flow.value.copy(lastFailure = kind, lastFailureAtEpochMillis = atEpochMillis, pinNeeded = pinNeeded)
+            flow.value.copy(
+                lastFailure = kind,
+                lastFailureAtEpochMillis = atEpochMillis,
+                pinNeeded = pinNeeded,
+                isCopyDeleted = flow.value.isCopyDeleted || kind == SyncFailureKind.COPY_DELETED,
+            )
     }
 
     override fun pinEntered() {
         val left = flow.value.lastFailure.takeIf { it != SyncFailureKind.PIN_NEEDED }
         flow.value = flow.value.copy(lastFailure = left, pinNeeded = false)
+    }
+
+    override fun copyWanted() {
+        flow.value = flow.value.copy(isCopyDeleted = false, isDeletionOpen = false)
+    }
+
+    override fun copyDeletionSeen() {
+        flow.value = flow.value.copy(isCopyDeleted = false)
+    }
+
+    override fun setDeletionOpen(isOpen: Boolean) {
+        flow.value = flow.value.copy(isDeletionOpen = isOpen)
     }
 
     override fun reset() {

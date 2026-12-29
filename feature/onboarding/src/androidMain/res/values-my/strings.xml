@@ -48,6 +48,8 @@
 <string name="google_profile_title">Google Drive ဖြင့် ပြင်ဆင်ရန်</string>
 <string name="google_profile_offer_line">သင့်အချက်အလက်ကို ပြန်ယူပါ သို့မဟုတ် ဖြည့်ပါ</string>
 <string name="google_profile_checking">သိမ်းထားသော ပရိုဖိုင်ကို ရှာနေသည်…</string>
+<string name="google_profile_getting">သင့်ပရိုဖိုင်ကို ယူနေသည်…</string>
+<string name="google_profile_wait_line">ခဏစောင့်ပါ၊ ပြီးလျှင် ဆက်လုပ်နိုင်ပါသည်</string>
 <string name="google_profile_checking_line">ဤအတောအတွင်း ဆက်လုပ်နိုင်ပါသည်</string>
 <string name="google_profile_signed_in">Google ဖြင့် ဝင်ပြီးပါပြီ</string>
 <string name="google_profile_signed_in_line">%1$s · Google Drive တွင် ဘာမျှ မထားပါ</string>

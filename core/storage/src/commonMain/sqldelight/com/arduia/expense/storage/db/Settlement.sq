@@ -69,5 +69,10 @@ deleteSettlement:
 UPDATE settlement SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), note = NULL, amount_cents = 0
 WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 
+-- Cleared in Drive and on the other phones too: every row is deleted as if by hand (REQ-MORE-5 R24).
+deleteAllSettlements:
+UPDATE settlement SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), note = NULL, amount_cents = 0, extra = NULL
+WHERE settlement.deleted_at IS NULL AND settlement.changed_at > 0;
+
 wipeSettlements:
 DELETE FROM settlement;

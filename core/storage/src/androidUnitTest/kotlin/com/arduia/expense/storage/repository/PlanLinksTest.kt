@@ -1,5 +1,6 @@
 package com.arduia.expense.storage.repository
 
+import com.arduia.expense.data.DataKind
 import com.arduia.expense.data.FriendDeleteResult
 import com.arduia.expense.data.FriendDraft
 import com.arduia.expense.data.FriendSaveResult
@@ -246,7 +247,7 @@ class PlanLinksTest {
                 )
 
             val files = ok(io.exportGrouped())
-            SqlDelightClearDataRepository(phone.db, Dispatchers.Unconfined).clearEvents()
+            SqlDelightClearDataRepository(phone.db, Dispatchers.Unconfined).clear(setOf(DataKind.PLANS))
             io.importPeopleData(files)
 
             assertEquals(listOf(PlanRate(p1, thb, 28_000)), phone.plans.observeRates(p1).first())
@@ -272,7 +273,7 @@ class PlanLinksTest {
             phone.plans.upsert(Plan(p1, "Wedding", PlanType.EVENT, usd, 100L, description = text))
 
             val files = ok(io(phone).exportGrouped())
-            SqlDelightClearDataRepository(phone.db, Dispatchers.Unconfined).clearEvents()
+            SqlDelightClearDataRepository(phone.db, Dispatchers.Unconfined).clear(setOf(DataKind.PLANS))
             assertNull(phone.description())
             io(phone).importPeopleData(files)
 

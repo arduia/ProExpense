@@ -57,4 +57,6 @@
     <string name="pin_change_verify_helper">ป้อน PIN ปัจจุบันของคุณเพื่อเปลี่ยน</string>
     <string name="pin_change_new_heading">เลือก PIN ใหม่ 6 หลัก</string>
     <string name="pin_drive_verify_helper">ใส่ PIN ของแอปเพื่อเปลี่ยน PIN ของ Drive</string>
+    <string name="pin_clear_verify_helper">ใส่ PIN ของแอปเพื่อล้างข้อมูล</string>
+    <string name="pin_drive_copy_verify_helper">ใส่ PIN ของแอปเพื่อลบสำเนาใน Drive</string>
 </resources>

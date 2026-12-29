@@ -128,6 +128,11 @@ namePhone:
 INSERT INTO sync_phone(id, name) VALUES ((SELECT phone_id FROM sync_clock), :name)
 ON CONFLICT(id) DO UPDATE SET name = excluded.name, deleted_at = NULL;
 
+selectOtherPhones:
+SELECT name FROM sync_phone
+WHERE id <> (SELECT phone_id FROM sync_clock) AND taken_over_by IS NULL AND name <> '' AND deleted_at IS NULL
+ORDER BY name;
+
 -- This phone goes on under a new ID; entries that name the old one are still its own.
 takeOver:
 INSERT INTO sync_phone(id, taken_over_by) VALUES (:oldId, (SELECT phone_id FROM sync_clock))
@@ -135,6 +140,9 @@ ON CONFLICT(id) DO UPDATE SET taken_over_by = excluded.taken_over_by;
 
 takeOverEarlier:
 UPDATE sync_phone SET taken_over_by = (SELECT phone_id FROM sync_clock) WHERE taken_over_by = :oldId;
+
+wipePhones:
+DELETE FROM sync_phone;
 
 wipeOtherPhones:
 DELETE FROM sync_phone WHERE taken_over_by IS NULL OR taken_over_by <> (SELECT phone_id FROM sync_clock);

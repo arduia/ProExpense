@@ -76,6 +76,8 @@ fun ProfileCardPicture(
     avatarIndex: Int? = null,
     photo: ImageBitmap? = null,
     busy: Boolean = false,
+    /** False while the picture may not be changed; the camera goes too. */
+    enabled: Boolean = true,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val onCard = ProExpenseTheme.colors.onPrimary
@@ -86,6 +88,7 @@ fun ProfileCardPicture(
         size = ProAvatarSize.Card,
         busy = busy,
         busyColor = onCard,
+        enabled = enabled,
     ) {
         Box {
             if (avatarIndex == null && photo == null) {
@@ -98,7 +101,9 @@ fun ProfileCardPicture(
             } else {
                 ProAvatar(initial = "", size = ProAvatarSize.Card, avatarIndex = avatarIndex, photo = photo)
             }
-            ProAvatarBadge(Modifier.align(Alignment.BottomEnd).offset(dimens.space4, dimens.space4), onColor = true)
+            if (enabled) {
+                ProAvatarBadge(Modifier.align(Alignment.BottomEnd).offset(dimens.space4, dimens.space4), onColor = true)
+            }
         }
     }
 }

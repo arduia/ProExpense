@@ -69,6 +69,7 @@ class GoogleDriveActions(
     val onEnterPin: () -> Unit = {},
     val onCheck: () -> Unit = {},
     val onOnline: (Boolean) -> Unit = {},
+    val onDeleteCopy: () -> Unit = {},
 )
 
 /** What to keep, as chosen before the first sign-in; both by default (REQ-SYNC-2 R3). */
@@ -174,6 +175,25 @@ private fun Intro() {
 }
 
 @Composable
+private fun AccountCard(
+    state: GoogleDriveUiState.SignedIn,
+    actions: GoogleDriveActions,
+) {
+    ProMarkCard(
+        mark = ProMark.GoogleDrive,
+        title = state.email,
+        line = stringResource(R.string.drive_account_line),
+        below = {
+            ProItemDivider()
+            OnlineModeRow(state.offline, actions)
+        },
+    ) {
+        val status = if (state.isOnline) R.string.cloud_online else R.string.cloud_offline
+        ProStatePill(stringResource(status), positive = state.isOnline, modifier = Modifier.testTag("cloud-status"))
+    }
+}
+
+@Composable
 private fun SignedInBody(
     state: GoogleDriveUiState.SignedIn,
     cloud: CloudStatus,
@@ -189,19 +209,16 @@ private fun SignedInBody(
                 .padding(horizontal = dimens.screenPadding, vertical = dimens.space18),
         verticalArrangement = Arrangement.spacedBy(dimens.space18),
     ) {
-        CloudStatusCard(cloud, hasPin = state.lock?.hasPin == true)
-        ProMarkCard(
-            mark = ProMark.GoogleDrive,
-            title = state.email,
-            line = stringResource(R.string.drive_account_line),
-            below = {
-                ProItemDivider()
-                OnlineModeRow(state.offline, actions)
-            },
-        ) {
-            val status = if (state.isOnline) R.string.cloud_online else R.string.cloud_offline
-            ProStatePill(stringResource(status), positive = state.isOnline, modifier = Modifier.testTag("cloud-status"))
+        if (state.isCopyDeleted) {
+            ProNoteBox(
+                title = stringResource(R.string.drive_copy_gone_title),
+                text = stringResource(R.string.drive_copy_gone_line),
+                modifier = Modifier.testTag("drive-copy-gone"),
+            )
+        } else {
+            CloudStatusCard(cloud, hasPin = state.lock?.hasPin == true)
         }
+        AccountCard(state, actions)
         Section(R.string.drive_section_kept, note = if (state.isOn) null else R.string.drive_nothing_sent) {
             DriveItemsCard(
                 profile = state.profile,
@@ -215,9 +232,10 @@ private fun SignedInBody(
         if (state.toCheck > 0) {
             Section(R.string.drive_section_check) { ToCheckCard(state.toCheck, actions.onCheck) }
         }
-        if (state.hasRecordSettings) {
+        // A deletion that is not finished is offered although records are off by then.
+        if (state.hasRecordSettings || state.isDeletionOpen) {
             Section(R.string.drive_section_records) {
-                RecordSettingsCard(state.autoEnabled, state.wifiOnly, actions.onAuto, actions.onWifiOnly)
+                RecordSettingsCard(state, actions)
             }
         }
         ProTextAction(
@@ -364,6 +382,8 @@ private class DrivePreviewStates : PreviewParameterProvider<GoogleDriveUiState> 
             on.copy(damagedFiles = 1),
             on.copy(toCheck = 1),
             on.copy(toCheck = 3),
+            on.copy(records = off, isCopyDeleted = true),
+            on.copy(records = off, isDeletionOpen = true),
         )
 }
 

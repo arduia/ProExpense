@@ -49,3 +49,6 @@ DELETE FROM setting WHERE id = ?;
 -- Change time 1 loses to any version of another phone.
 offerSetting:
 INSERT OR IGNORE INTO setting(id, value, changed_at) VALUES (?, ?, 1);
+
+wipeSettings:
+DELETE FROM setting;

@@ -13,6 +13,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.work.testing.WorkManagerTestInitHelper
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import com.arduia.expense.data.GoogleProfile
+import com.arduia.expense.di.personalDataModule
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.PhotoProcessor
 import com.arduia.expense.feature.auth.di.authModule
@@ -20,6 +21,7 @@ import com.arduia.expense.feature.categories.di.categoriesModule
 import com.arduia.expense.feature.currency.di.currencyModule
 import com.arduia.expense.feature.history.di.historyModule
 import com.arduia.expense.feature.importexport.di.importExportModule
+import com.arduia.expense.feature.importexport.di.importExportPlatformModule
 import com.arduia.expense.feature.loan.di.loanModule
 import com.arduia.expense.feature.loan.di.loanPlatformModule
 import com.arduia.expense.feature.loan.photo.AndroidPhotoProcessor
@@ -97,6 +99,8 @@ abstract class WholeAppTest {
 
     protected var pendingDestination by mutableStateOf<NotificationDestination?>(null)
 
+    protected var restarts = 0
+
     protected fun open(
         overrides: Module = module { },
         setUp: Boolean = true,
@@ -118,6 +122,7 @@ abstract class WholeAppTest {
                     ExpenseApp(
                         pendingDestination = pendingDestination,
                         onDestinationHandled = { pendingDestination = null },
+                        onStartedOver = { restarts++ },
                     )
                 }
             }
@@ -148,11 +153,13 @@ abstract class WholeAppTest {
                 sharedCostModule,
                 categoriesModule,
                 importExportModule,
+                importExportPlatformModule,
                 syncModule,
                 syncPlatformModule,
                 onboardingModule,
                 notificationsModule,
                 notificationsPlatformModule,
+                personalDataModule,
             )
     }
 }

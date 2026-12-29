@@ -9,6 +9,17 @@ data class RemoteFile(
     val label: String? = null,
     val checksum: String = "",
     val createdAt: String = "",
+    /** Only on a ZIP the user saved here (REQ-MORE-5 R27). */
+    val backup: BackupMark? = null,
+) {
+    /** Belongs to the user, not to the copy: no sync, clearing or new copy may delete it. */
+    val isBackup: Boolean get() = backup != null
+}
+
+/** What the list of backups says without downloading them; Google can read it too. */
+data class BackupMark(
+    val records: Int?,
+    val hasPassword: Boolean,
 )
 
 /** What happened in the folder since a token; [token] is where the next question starts. */
@@ -47,6 +58,13 @@ interface DriveRemoteDataSource {
         bytes: ByteArray,
         /** Kept beside a new file as a private property; it stays when the file is replaced. */
         label: String? = null,
+    ): Result<RemoteFile>
+
+    /** For a backup, which may be larger than the 5 MB that [upload] can take. A part of it is never kept. */
+    suspend fun uploadLarge(
+        name: String,
+        bytes: ByteArray,
+        mark: BackupMark,
     ): Result<RemoteFile>
 
     suspend fun delete(fileId: String): Result<Unit>

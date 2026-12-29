@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -33,6 +34,9 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 private const val TITLE_MAX_LINES = 2
+
+/** The same as a button that cannot be used. */
+private const val DISABLED_ALPHA = 0.42f
 
 private fun Modifier.bleedHorizontally(inset: Dp): Modifier =
     if (inset == 0.dp) {
@@ -73,6 +77,8 @@ fun ProFlatHeader(
     backContentDescription: String? = null,
     trailing: (@Composable () -> Unit)? = null,
     systemBack: Boolean = true,
+    // False while something runs that must not be left: the tile is faded, and system back does nothing either.
+    backEnabled: Boolean = true,
     // Horizontal padding of a parent that still wraps the header: the header bleeds back out
     // through it so its edge lands on the header inset, not inset twice. 0 when edge to edge.
     outerInset: Dp = 0.dp,
@@ -89,7 +95,7 @@ fun ProFlatHeader(
     val typography = ProExpenseTheme.typography
     val backShape = ProExpenseTheme.shapes.tileSmall
 
-    if (systemBack) BackHandler(onBack = onBack)
+    if (systemBack) BackHandler { if (backEnabled) onBack() }
 
     Column(modifier = modifier.fillMaxWidth().bleedHorizontally(outerInset)) {
         Column(
@@ -110,10 +116,11 @@ fun ProFlatHeader(
                     modifier =
                         Modifier
                             .size(dimens.backTileSize)
+                            .alpha(if (backEnabled) 1f else DISABLED_ALPHA)
                             .clip(backShape)
                             .background(colors.surface)
                             .border(BorderStroke(1.dp, colors.line), backShape)
-                            .proRippleClickable(onClick = onBack, role = Role.Button),
+                            .proRippleClickable(onClick = onBack, role = Role.Button, enabled = backEnabled),
                     contentAlignment = Alignment.Center,
                 ) {
                     ProIcon(

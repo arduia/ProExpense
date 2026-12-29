@@ -25,4 +25,8 @@ class AndroidPlatformKeyValueStore(
     ) {
         prefs.edit().putBoolean(key, value).commit()
     }
+
+    override fun remove(key: String) {
+        prefs.edit().remove(key).commit()
+    }
 }

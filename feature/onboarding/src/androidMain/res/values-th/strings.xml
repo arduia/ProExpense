@@ -48,6 +48,8 @@
 <string name="google_profile_title">ตั้งค่าด้วย Google Drive</string>
 <string name="google_profile_offer_line">นำข้อมูลของคุณกลับมา หรือเติมโปรไฟล์ให้</string>
 <string name="google_profile_checking">กำลังหาโปรไฟล์ที่คุณเก็บไว้…</string>
+<string name="google_profile_getting">กำลังดึงโปรไฟล์ของคุณ…</string>
+<string name="google_profile_wait_line">รอสักครู่ แล้วทำต่อได้เลย</string>
 <string name="google_profile_checking_line">ระหว่างนี้คุณทำต่อได้เลย</string>
 <string name="google_profile_signed_in">ลงชื่อเข้าใช้ด้วย Google แล้ว</string>
 <string name="google_profile_signed_in_line">%1$s · ไม่ได้เก็บอะไรไว้ใน Google Drive</string>

@@ -126,6 +126,18 @@ class AppMetaLocalStore(
         }
     }
 
+    /** As on the first launch. Not an [update]: that would bring back the budget kept for the default currency. */
+    suspend fun reset(alongside: () -> Unit) {
+        withContext(dispatcher) {
+            mutex.withLock {
+                queries.transaction {
+                    queries.write(AppMetaSnapshot.DEFAULT)
+                    alongside()
+                }
+            }
+        }
+    }
+
     private fun change(transform: (AppMetaSnapshot) -> AppMetaSnapshot): AppMetaSnapshot {
         val old = queries.snapshot()
         val new = SharedSettings(database.settingQueries).changed(old, transform(old))

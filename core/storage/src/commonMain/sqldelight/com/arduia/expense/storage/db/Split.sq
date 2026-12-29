@@ -165,6 +165,15 @@ WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 setArchived:
 UPDATE split SET is_archived = ? WHERE id = ?;
 
+-- Cleared in Drive and on the other phones too: every row is deleted as if by hand (REQ-MORE-5 R24).
+deleteAllShares:
+UPDATE split_share SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), share_cents = NULL, extra = NULL
+WHERE split_share.deleted_at IS NULL AND split_share.changed_at > 0;
+
+deleteAllSplits:
+UPDATE split SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), title = '', total_cents = 0, extra = NULL
+WHERE split.deleted_at IS NULL AND split.changed_at > 0;
+
 forgetSplits:
 UPDATE split SET changed_at = -2, title = '', total_cents = 0, extra = NULL, deleted_at = NULL;
 

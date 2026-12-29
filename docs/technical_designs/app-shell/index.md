@@ -16,4 +16,5 @@
 | [TD-UI-5](TD-UI-5.md) | One clear toast message | REQ-UI-5 | ✅ Implemented |
 | [TD-HOME-6](TD-HOME-6.md) | Week chart on Home and Reports | REQ-HOME-5 | ✅ Implemented |
 | [TD-UI-6](TD-UI-6.md) | Everyday refinements: Home order, split icon, Loans button, budget steps, report loading | REQ-UI-6 | ✅ Implemented |
+| [TD-MORE-5](TD-MORE-5.md) | Clear data: checked backup, Start over, deleting the Drive copy, clearing Drive too | REQ-MORE-5 | ✅ Implemented · A1 ✅ Approved |
 | [TD-MORE-4](TD-MORE-4.md) | One rule for where the week and the month start | REQ-MORE-4 | ✅ Implemented |

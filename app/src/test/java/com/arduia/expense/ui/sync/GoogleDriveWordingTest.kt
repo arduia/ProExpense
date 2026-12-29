@@ -67,7 +67,15 @@ class GoogleDriveWordingTest {
         val banned = Regex(words, RegexOption.IGNORE_CASE)
         // Leaving a copy behind that nobody can open does delete it, and must say so.
         // Online mode says that nothing is disconnected.
-        val honest = setOf("drive_pin_forgot_body", "drive_pin_start_new", "cloud_online_mode_off")
+        val honest =
+            setOf(
+                "drive_pin_forgot_body",
+                "drive_pin_start_new",
+                "cloud_online_mode_off",
+                // Deleting the copy is for good, and is called so (REQ-MORE-5 R15).
+                "drive_delete_copy",
+                "drive_copy_gone_title",
+            )
         val offenders = drive("").filter { (key, text) -> key !in honest && banned.containsMatchIn(text) }
         assertTrue(offenders.toString(), offenders.isEmpty())
     }

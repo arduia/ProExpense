@@ -119,6 +119,7 @@ fun ProAvatarEditSlot(
     size: ProAvatarSize = ProAvatarSize.Slot,
     busy: Boolean = false,
     busyColor: Color = ProExpenseTheme.colors.primary,
+    enabled: Boolean = true,
     avatar: @Composable () -> Unit,
 ) {
     val diameter = avatarDiameter(size)
@@ -140,7 +141,7 @@ fun ProAvatarEditSlot(
                     .semantics { this.contentDescription = contentDescription }
                     .testTag("friend-picture-slot")
                     .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onClick),
+                    .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         )
     }
 }

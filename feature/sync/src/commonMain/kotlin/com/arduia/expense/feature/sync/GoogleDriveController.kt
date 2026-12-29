@@ -193,6 +193,9 @@ class GoogleDriveController(
             }
         }
 
+    /** Cloud sync was left with the notice on it (REQ-MORE-5 R16). */
+    fun copyDeletionSeen() = records.status.copyDeletionSeen()
+
     fun setAuto(enabled: Boolean) {
         records.status.setAuto(enabled)
         records.auto.apply(enabled, records.status.status.value.wifiOnly)
@@ -318,14 +321,15 @@ class GoogleDriveController(
     }
 
     /** The settings are kept while records are off, so they apply again from here. */
-    private suspend fun startRecords() {
+    internal suspend fun startRecords() {
+        records.status.copyWanted()
         connection.setRecordsOn(true)
         records.status.status.value
             .let { records.auto.apply(it.autoEnabled, it.wifiOnly) }
     }
 
     /** Off is stored first, so that no other sync starts in between. */
-    private suspend fun stopRecords() {
+    internal suspend fun stopRecords() {
         connection.setRecordsOn(false)
         records.auto.apply(false, records.status.status.value.wifiOnly)
         records.engine.stop()

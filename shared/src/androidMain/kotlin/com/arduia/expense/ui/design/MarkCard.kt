@@ -54,7 +54,7 @@ fun ProMarkCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimens.space12),
         ) {
-            MarkTile(mark)
+            ProMarkTile(mark)
             Column(Modifier.weight(1f)) {
                 Text(title, style = typography.bodySemiBold, color = colors.onSurface)
                 Text(line, style = typography.caption, color = colors.onSurfaceMuted)
@@ -66,7 +66,7 @@ fun ProMarkCard(
 }
 
 @Composable
-private fun MarkTile(mark: ProMark) {
+fun ProMarkTile(mark: ProMark) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val shape = ProExpenseTheme.shapes.tileSmall

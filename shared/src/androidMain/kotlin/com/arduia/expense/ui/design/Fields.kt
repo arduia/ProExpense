@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -58,7 +59,8 @@ fun ProfileNameField(
     placeholder: String,
     modifier: Modifier = Modifier,
     locked: Boolean = false,
-    onUnlock: () -> Unit = {},
+    /** Null while the name may not be opened, so there is no pencil. */
+    onUnlock: (() -> Unit)? = {},
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -67,11 +69,15 @@ fun ProfileNameField(
     if (locked) {
         LockedName(
             value = value,
-            onEdit = {
-                field = TextFieldValue(value, TextRange(value.length))
-                isUnlocking = true
-                onUnlock()
-            },
+            placeholder = placeholder,
+            onEdit =
+                onUnlock?.let {
+                    {
+                        field = TextFieldValue(value, TextRange(value.length))
+                        isUnlocking = true
+                        it()
+                    }
+                },
             modifier = modifier,
         )
         return
@@ -113,33 +119,36 @@ fun ProfileNameField(
 @Composable
 private fun LockedName(
     value: String,
-    onEdit: () -> Unit,
+    placeholder: String,
+    onEdit: (() -> Unit)?,
     modifier: Modifier,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     NameBox(border = colors.line, fill = colors.paperAlt, icon = colors.muted, modifier = modifier) {
         Text(
-            text = value,
-            style = ProExpenseTheme.typography.bodyMedium,
-            color = colors.onSurface,
+            text = value.ifEmpty { placeholder },
+            style = ProExpenseTheme.typography.run { if (value.isEmpty()) body else bodyMedium },
+            color = if (value.isEmpty()) colors.muted else colors.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        ProIcon(
-            glyph = ProIconGlyph.Edit,
-            contentDescription = stringResource(R.string.profile_name_edit),
-            tint = colors.primaryText,
-            size = dimens.iconFact,
-            modifier =
-                Modifier
-                    .testTag("profile-name-edit")
-                    .proOverflowTarget()
-                    .clip(CircleShape)
-                    .proCircularRippleClickable(onClick = onEdit, role = Role.Button)
-                    .wrapContentSize(),
-        )
+        if (onEdit != null) {
+            ProIcon(
+                glyph = ProIconGlyph.Edit,
+                contentDescription = stringResource(R.string.profile_name_edit),
+                tint = colors.primaryText,
+                size = dimens.iconFact,
+                modifier =
+                    Modifier
+                        .testTag("profile-name-edit")
+                        .proOverflowTarget()
+                        .clip(CircleShape)
+                        .proCircularRippleClickable(onClick = onEdit, role = Role.Button)
+                        .wrapContentSize(),
+            )
+        }
     }
 }
 
@@ -169,38 +178,53 @@ private fun NameBox(
     }
 }
 
+/** With [error] the border says that something is wrong; the words for it stand below, from the caller. */
 @Composable
 fun PasswordField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    isError: Boolean = false,
+    imeAction: ImeAction = ImeAction.Done,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    var visible by remember { mutableStateOf(false) }
+    val shape = ProExpenseTheme.shapes.searchField
+    var isVisible by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
+    val border =
+        when {
+            isError -> colors.danger
+            isFocused -> colors.primary
+            else -> colors.lineStrong
+        }
 
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(ProExpenseTheme.shapes.searchField)
-                .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.searchField)
-                .background(colors.surface)
-                .padding(horizontal = dimens.space14, vertical = dimens.space12),
-        textStyle = typography.bodyMedium.copy(color = colors.onSurface),
+        modifier = modifier.fillMaxWidth().onFocusChanged { isFocused = it.isFocused },
+        textStyle = typography.fieldValue.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
+        keyboardActions = keyboardActions,
+        visualTransformation = if (isVisible) VisualTransformation.None else PasswordVisualTransformation(),
         decorationBox = { inner ->
+            // Drawn inside the field, so a tap anywhere in the box starts typing.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(dimens.space10),
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = dimens.buttonLg.height)
+                        .clip(shape)
+                        .background(colors.surface)
+                        .border(BorderStroke(dimens.buttonBorderWidth, border), shape)
+                        .padding(horizontal = dimens.space14),
             ) {
                 Box(modifier = Modifier.weight(1f)) {
                     if (value.isEmpty()) {
@@ -208,15 +232,28 @@ fun PasswordField(
                     }
                     inner()
                 }
-                ProIcon(
-                    glyph = if (visible) ProIconGlyph.EyeOff else ProIconGlyph.Eye,
-                    contentDescription = if (visible) "Hide password" else "Show password",
-                    tint = colors.muted,
-                    size = dimens.iconInline,
-                    modifier = Modifier.proIconClickable(onClick = { visible = !visible }),
-                )
+                PasswordEye(isVisible, onClick = { isVisible = !isVisible })
             }
         },
+    )
+}
+
+@Composable
+private fun PasswordEye(
+    isVisible: Boolean,
+    onClick: () -> Unit,
+) {
+    ProIcon(
+        glyph = if (isVisible) ProIconGlyph.EyeOff else ProIconGlyph.Eye,
+        contentDescription = stringResource(if (isVisible) R.string.password_hide else R.string.password_show),
+        tint = ProExpenseTheme.colors.muted,
+        size = ProExpenseTheme.dimensions.iconFact,
+        modifier =
+            Modifier
+                .proOverflowTarget()
+                .clip(CircleShape)
+                .proCircularRippleClickable(onClick = onClick, role = Role.Button)
+                .wrapContentSize(),
     )
 }
 

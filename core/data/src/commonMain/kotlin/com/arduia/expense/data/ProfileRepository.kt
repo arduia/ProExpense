@@ -8,7 +8,7 @@ interface ProfileRepository {
 
     suspend fun getDisplayName(): Result<String>
 
-    /** Never in an export or in record sync (REQ-MORE-3 R9); only in the opt-in encrypted profile copy (REQ-ONB-2). */
+    /** Never in record sync (REQ-MORE-3 R9); only in the profile copy (REQ-ONB-2) and a backup ZIP (REQ-MORE-5). */
     fun observePicture(): Flow<ProfilePicture>
 
     /** Saves both or neither; a null [picture] keeps the stored one (REQ-MORE-3 R4, R5). */

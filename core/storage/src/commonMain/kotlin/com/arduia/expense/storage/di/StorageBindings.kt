@@ -1,6 +1,7 @@
 package com.arduia.expense.storage.di
 
 import com.arduia.expense.storage.ProExpenseStorage
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /**
@@ -41,4 +42,6 @@ val storageBindings =
         single { get<ProExpenseStorage>().personAliasRepository }
         single { get<ProExpenseStorage>().friendRepository }
         single { get<ProExpenseStorage>().recentSearchRepository }
+        single { get<ProExpenseStorage>().startOverMark }
+        single(named("key values")) { get<ProExpenseStorage>().keyValueData }
     }

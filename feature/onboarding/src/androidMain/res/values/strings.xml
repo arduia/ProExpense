@@ -54,6 +54,8 @@
 <string name="google_profile_title">Set up with Google Drive</string>
 <string name="google_profile_offer_line">Bring back or fill in your data</string>
 <string name="google_profile_checking">Looking for your saved profile…</string>
+<string name="google_profile_getting">Getting your profile…</string>
+<string name="google_profile_wait_line">One moment, then you can go on</string>
 <string name="google_profile_checking_line">You can carry on in the meantime</string>
 <string name="google_profile_signed_in">Signed in with Google</string>
 <string name="google_profile_signed_in_line">%1$s · nothing kept in Google Drive</string>

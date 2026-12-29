@@ -58,6 +58,7 @@ class MainActivity : FragmentActivity() {
                 onLanguageChanged = { recreate() },
                 pendingDestination = pendingDestination,
                 onDestinationHandled = { pendingDestination = null },
+                onStartedOver = { startActivity(Intent.makeRestartActivityTask(componentName)) },
             )
         }
     }
@@ -92,6 +93,7 @@ private fun ThemedExpenseApp(
     onLanguageChanged: () -> Unit,
     pendingDestination: NotificationDestination?,
     onDestinationHandled: () -> Unit,
+    onStartedOver: () -> Unit,
 ) {
     val themeRepository: ThemeRepository = koinInject()
     // System is the product default (US-MORE-3) — seed the pre-load placeholder with it too, so
@@ -126,6 +128,7 @@ private fun ThemedExpenseApp(
                 onLanguageChanged = onLanguageChanged,
                 pendingDestination = pendingDestination,
                 onDestinationHandled = onDestinationHandled,
+                onStartedOver = onStartedOver,
             )
         }
     }

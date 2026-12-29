@@ -84,8 +84,11 @@ data class ProfileSetupState(
     val showCurrencySheet: Boolean = false,
     val currencySearchQuery: String = "",
 ) {
+    /** Name and picture are on their way from Google, so they are not edited or saved meanwhile. */
+    val isProfileComing: Boolean get() = (google.state as? GoogleProfileState.SignedIn)?.profileComing == true
+
     // A photo still being prepared would be left out of the profile.
-    val canStartTracking: Boolean get() = !picture.processing
+    val canStartTracking: Boolean get() = !picture.processing && !isProfileComing
 }
 
 class ProfileSetupActions(
@@ -168,8 +171,8 @@ fun ProfileSetupScreenContent(
                         value = state.name,
                         onValueChange = actions.onNameChange,
                         placeholder = stringResource(R.string.profile_name_hint_optional),
-                        locked = state.nameLocked,
-                        onUnlock = actions.onEditName,
+                        locked = state.nameLocked || state.isProfileComing,
+                        onUnlock = actions.onEditName.takeUnless { state.isProfileComing },
                     )
                 }
 
@@ -238,6 +241,7 @@ private fun SetupIdentityCard(
             avatarIndex = picture.avatarIndex,
             photo = picture.photo,
             busy = picture.processing,
+            enabled = !state.isProfileComing,
         )
     }
 }
@@ -249,7 +253,7 @@ private fun PictureSheet(
 ) {
     val picture = state.picture
     ProPicturePickerSheet(
-        visible = picture.pickerOpen,
+        visible = picture.pickerOpen && !state.isProfileComing,
         title = stringResource(R.string.profile_picture_title),
         onClose = actions.onClosePicker,
     ) {

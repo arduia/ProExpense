@@ -141,6 +141,8 @@ class SqlDelightSyncRowRepository(
             }
         }
 
+    override suspend fun otherPhones(): List<String> = inBackground { sync.selectOtherPhones().executeAsList() }
+
     private fun readTable(
         table: String,
         columns: List<SyncColumn>,

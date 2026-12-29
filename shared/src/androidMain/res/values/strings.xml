@@ -116,4 +116,6 @@
     <string name="percent_over_100">Enter a percent up to 100</string>
     <string name="pin_show">Show PIN</string>
     <string name="pin_hide">Hide PIN</string>
+    <string name="password_show">Show password</string>
+    <string name="password_hide">Hide password</string>
 </resources>

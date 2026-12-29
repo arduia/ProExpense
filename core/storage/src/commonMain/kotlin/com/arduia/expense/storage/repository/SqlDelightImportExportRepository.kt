@@ -1,5 +1,7 @@
 package com.arduia.expense.storage.repository
 
+import com.arduia.expense.data.BackupContents
+import com.arduia.expense.data.BackupEntries
 import com.arduia.expense.data.CategoryRepository
 import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.FinanceRecordRepository
@@ -14,6 +16,7 @@ import com.arduia.expense.data.PhotoChange
 import com.arduia.expense.data.PlanGroupRepository
 import com.arduia.expense.data.PlanItemRepository
 import com.arduia.expense.data.PlanRepository
+import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SettlementRepository
@@ -62,6 +65,8 @@ class SqlDelightImportExportRepository(
     private val planItemRepository: PlanItemRepository? = null,
     private val planGroupRepository: PlanGroupRepository? = null,
     private val categoryRepository: CategoryRepository? = null,
+    private val settings: AppMetaStore? = null,
+    private val profile: ProfileRepository? = null,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ImportExportRepository {
     override suspend fun exportAll(format: ExportFormat): Result<String> =
@@ -114,30 +119,34 @@ class SqlDelightImportExportRepository(
                 val settlements = settlementRepository?.getAll()?.let { unwrap(it) }
                 val aliases = personAliasRepository?.getAll()?.let { unwrap(it) }
                 buildMap {
-                    put("expenses.csv", toCsv(records))
-                    categoryRepository?.let { put("categories.csv", CategoryCsv.toCsv(unwrap(it.getAll()))) }
-                    put("debts.csv", PeopleCsv.loansToCsv(loans))
-                    put("shared_costs.csv", PeopleCsv.sharedCostsToCsv(sharedCosts))
-                    settlements?.let { put("settlements.csv", PeopleCsv.settlementsToCsv(it)) }
+                    put(BackupEntries.EXPENSES, toCsv(records))
+                    categoryRepository?.let { put(BackupEntries.CATEGORIES, CategoryCsv.toCsv(unwrap(it.getAll()))) }
+                    put(BackupEntries.LOANS, PeopleCsv.loansToCsv(loans))
+                    put(BackupEntries.SHARED_COSTS, PeopleCsv.sharedCostsToCsv(sharedCosts))
+                    settlements?.let { put(BackupEntries.PAYBACKS, PeopleCsv.settlementsToCsv(it)) }
                     aliases?.let { put("person_aliases.csv", PeopleCsv.aliasesToCsv(it)) }
-                    repeatRules?.let { put("repeat_rules.csv", RepeatRuleCsv.toCsv(it)) }
+                    repeatRules?.let { put(BackupEntries.REPEATING_BILLS, RepeatRuleCsv.toCsv(it)) }
                     exportPlans()?.let { putAll(it) }
-                    friendRepository?.let { repo ->
-                        val friends = unwrap(repo.getAll())
-                        put("friends.csv", FriendCsv.toCsv(friends))
-                        val photos =
-                            friends
-                                .filter { it.hasPhoto }
-                                .mapNotNull { f ->
-                                    unwrap(repo.photo(f.id))?.let {
-                                        f.id to
-                                            it
-                                    }
-                                }.toMap()
-                        if (photos.isNotEmpty()) put("friend_photos.csv", FriendCsv.photosToCsv(photos))
+                    friendRepository?.let { putAll(exportFriends(it)) }
+                    settings?.let { put(BackupEntries.SETTINGS, SettingsCsv.toCsv(it.read().toBackup())) }
+                    profile?.let {
+                        val name = unwrap(it.getDisplayName())
+                        put(BackupEntries.PROFILE, ProfileCsv.toCsv(name, it.observePicture().first()))
                     }
                 }
             }
+        }
+
+    private suspend fun exportFriends(repo: FriendRepository): Map<String, String> =
+        buildMap {
+            val friends = unwrap(repo.getAll())
+            put(BackupEntries.FRIENDS, FriendCsv.toCsv(friends))
+            val photos =
+                friends
+                    .filter { it.hasPhoto }
+                    .mapNotNull { friend -> unwrap(repo.photo(friend.id))?.let { friend.id to it } }
+                    .toMap()
+            if (photos.isNotEmpty()) put("friend_photos.csv", FriendCsv.photosToCsv(photos))
         }
 
     private suspend fun exportPlans(): Map<String, String>? {
@@ -160,7 +169,7 @@ class SqlDelightImportExportRepository(
             rates += unwrap(planRepository.getRates(p.id))
         }
         return mapOf(
-            "plans.csv" to PlanCsv.plansToCsv(plans),
+            BackupEntries.PLANS to PlanCsv.plansToCsv(plans),
             "plan_items.csv" to PlanCsv.itemsToCsv(items),
             "plan_people.csv" to PlanCsv.peopleToCsv(people),
             "plan_fund.csv" to PlanCsv.fundToCsv(fund),
@@ -170,137 +179,151 @@ class SqlDelightImportExportRepository(
         )
     }
 
-    private suspend fun importPlans(
+    override suspend fun importPeopleData(files: Map<String, String>): Result<ImportSummary> =
+        withContext(dispatcher) {
+            catchingResult { ImportTally().also { importEntries(files, it) }.all() }
+        }
+
+    override suspend fun previewBackup(files: Map<String, String>): Result<BackupContents> =
+        withContext(dispatcher) {
+            catchingResult {
+                fun <T> read(
+                    file: String,
+                    parse: (String) -> List<T>,
+                ) = files[file]?.let(parse).orEmpty()
+
+                BackupContents(
+                    expenses = expensesOf(files).size,
+                    repeatingBills =
+                        read(BackupEntries.REPEATING_BILLS) {
+                            RepeatRuleCsv.parse(it).items.filter { rule ->
+                                rule.isActive
+                            }
+                        }.size,
+                    plans = read(BackupEntries.PLANS) { PlanCsv.parsePlans(it).items }.size,
+                    loans = read(BackupEntries.LOANS, PeopleCsv::parseLoans).size,
+                    sharedCosts =
+                        read(BackupEntries.SHARED_COSTS) { PeopleCsv.parseSharedCosts(it).items }.size +
+                            read(BackupEntries.PAYBACKS, PeopleCsv::parseSettlements).size,
+                    friends = read(BackupEntries.FRIENDS, FriendCsv::parse).size,
+                    categories = read(BackupEntries.CATEGORIES) { CategoryCsv.parse(it).items }.count { it.isCustom },
+                    hasSettings = files.keys.any { it in BackupEntries.SETTINGS_AND_PROFILE },
+                )
+            }
+        }
+
+    override suspend fun importBackup(
         files: Map<String, String>,
-        tally: (Boolean) -> Unit,
-    ): Int {
-        val plans = planRepository ?: return 0
-        var skipped = 0
-        files["plans.csv"]?.let { csv ->
-            val parsed = PlanCsv.parsePlans(csv)
-            skipped += parsed.skipped
-            val hasDescription = PlanCsv.hasDescription(csv)
-            parsed.items.forEach { plan ->
-                // A file older than descriptions says nothing about them, so a plan already here keeps its own.
-                val saved =
-                    if (hasDescription) {
-                        plan
-                    } else {
-                        plan.copy(description = unwrap(plans.getById(plan.id))?.description)
-                    }
-                tally(plans.upsert(saved) is Result.Success)
+        withSettings: Boolean,
+    ): Result<ImportSummary> =
+        withContext(dispatcher) {
+            catchingResult {
+                val tally = ImportTally()
+                val expenses = expensesOf(files)
+                expenses.forEach { tally.add(BackupEntries.EXPENSES, financeRecordRepository.upsert(it)) }
+                importEntries(files, tally)
+                // A loan or shared cost writes its own expense again, without what the user corrected in it.
+                val rewritten = tally.ownExpenses
+                expenses.filter { it.id.value in rewritten }.forEach { financeRecordRepository.upsert(it) }
+                if (withSettings) importSettings(files)
+                tally.entries()
             }
         }
-        planItemRepository?.let { repo ->
-            files["plan_items.csv"]?.let { csv ->
-                val parsed = PlanCsv.parseItems(csv)
-                skipped += parsed.skipped
-                parsed.items.forEach { tally(repo.upsert(it) is Result.Success) }
-            }
-        }
-        planGroupRepository?.let { repo ->
-            files["plan_people.csv"]?.let { csv ->
-                val parsed = PlanCsv.parsePeople(csv)
-                skipped += parsed.skipped
-                parsed.items.groupBy { it.planId }.forEach { (id, list) ->
-                    tally(repo.setPeople(id, list) is Result.Success)
-                }
-            }
-            files["plan_fund.csv"]?.let { csv ->
-                val parsed = PlanCsv.parseFund(csv)
-                skipped += parsed.skipped
-                parsed.items.forEach { tally(repo.addFundEntry(it) is Result.Success) }
-            }
-            files["plan_fund_payments.csv"]?.let { csv ->
-                val parsed = PlanCsv.parseFundPayments(csv)
-                skipped += parsed.skipped
-                parsed.items.forEach { tally(repo.addFundPayment(it) is Result.Success) }
-            }
-        }
-        files["plan_categories.csv"]?.let { csv ->
-            val parsed = PlanCsv.parseCategories(csv)
-            skipped += parsed.skipped
-            parsed.items.groupBy({ it.first }, { it.second to it.third }).forEach { (id, pairs) ->
-                tally(plans.setTripCategoryPlans(PlanId(id), pairs.toMap()) is Result.Success)
-            }
-        }
-        files["plan_rates.csv"]?.let { csv ->
-            val parsed = PlanCsv.parseRates(csv)
-            skipped += parsed.skipped
-            parsed.items.forEach { tally(plans.setRate(it) is Result.Success) }
-        }
-        return skipped
+
+    private fun expensesOf(files: Map<String, String>): List<FinanceRecord> =
+        files[BackupEntries.EXPENSES]?.let(::parseCsv)
+            ?: files[BackupEntries.EXPENSES_JSON]?.let(::parseJson)
+            ?: emptyList()
+
+    private suspend fun importEntries(
+        files: Map<String, String>,
+        tally: ImportTally,
+    ) {
+        importCategoriesAndBills(files, tally)
+        importPeople(files, tally)
+        planRepository?.let { PlanImport(it, planItemRepository, planGroupRepository, tally).import(files) }
+        friendRepository?.let { importFriends(it, files, tally) }
+        planRepository?.repair()
     }
 
     private suspend fun importCategoriesAndBills(
         files: Map<String, String>,
-        tally: (Boolean) -> Unit,
-    ): Int {
-        val categories = CategoryCsv.parse(files["categories.csv"].orEmpty())
-        categories.items.forEach { tally(categoryRepository?.upsert(it) is Result.Success) }
-        val bills = RepeatRuleCsv.parse(files["repeat_rules.csv"].orEmpty())
-        bills.items.forEach { tally(repeatRuleRepository?.upsert(it) is Result.Success) }
-        return categories.skipped + bills.skipped
+        tally: ImportTally,
+    ) {
+        val categories = CategoryCsv.parse(files[BackupEntries.CATEGORIES].orEmpty())
+        categories.items.forEach {
+            val kind = if (it.isCustom) BackupEntries.CATEGORIES else ImportTally.BUILT_IN
+            tally.add(kind, categoryRepository?.upsert(it))
+        }
+        val bills = RepeatRuleCsv.parse(files[BackupEntries.REPEATING_BILLS].orEmpty())
+        bills.items.forEach { tally.add(BackupEntries.REPEATING_BILLS, repeatRuleRepository?.upsert(it)) }
+        tally.skip(categories.skipped + bills.skipped)
     }
 
-    override suspend fun importPeopleData(files: Map<String, String>): Result<ImportSummary> =
-        withContext(dispatcher) {
-            catchingResult {
-                var imported = 0
-                var skipped = 0
-
-                fun tally(ok: Boolean) = if (ok) imported++ else skipped++
-                skipped += importCategoriesAndBills(files, ::tally)
-                files["debts.csv"]?.let { csv ->
-                    PeopleCsv.parseLoans(csv).forEach { tally(loanRepository.upsert(it) is Result.Success) }
-                }
-                files["shared_costs.csv"]?.let { csv ->
-                    val parsed = PeopleCsv.parseSharedCosts(csv)
-                    skipped += parsed.skipped
-                    parsed.items.forEach { tally(sharedCostRepository.update(it) is Result.Success) }
-                }
-                files["settlements.csv"]?.let { csv ->
-                    PeopleCsv.parseSettlements(csv).forEach {
-                        tally(settlementRepository?.record(it) is Result.Success)
-                    }
-                }
-                files["person_aliases.csv"]?.let { csv ->
-                    PeopleCsv.parseAliases(csv).forEach { tally(personAliasRepository?.answer(it) is Result.Success) }
-                }
-                skipped += importPlans(files, ::tally)
-                friendRepository?.let { repo ->
-                    val photos = files["friend_photos.csv"]?.let { FriendCsv.parsePhotos(it) }.orEmpty()
-                    files["friends.csv"]?.let { csv ->
-                        val known = unwrap(repo.getAll()).associateBy { it.key }
-                        FriendCsv.parse(csv).forEach { row ->
-                            val draft = FriendDraft(row.name, row.avatarIndex, row.phone, row.email, row.note)
-                            val photo = photos[row.id]
-                            val existing = known[PersonKey.of(row.name)]
-                            val saved =
-                                if (existing == null) {
-                                    repo.create(draft, photo)
-                                } else {
-                                    repo.update(
-                                        existing.id,
-                                        draft,
-                                        if (photo !=
-                                            null
-                                        ) {
-                                            PhotoChange.Set(photo)
-                                        } else {
-                                            PhotoChange.Keep
-                                        },
-                                    )
-                                }
-                            tally(saved is Result.Success && saved.data is FriendSaveResult.Saved)
-                        }
-                    }
-                    repo.linkAll()
-                }
-                planRepository?.repair()
-                ImportSummary(imported, skipped)
+    private suspend fun importPeople(
+        files: Map<String, String>,
+        tally: ImportTally,
+    ) {
+        files[BackupEntries.LOANS]?.let { csv ->
+            PeopleCsv.parseLoans(csv).forEach {
+                tally.add(BackupEntries.LOANS, loanRepository.upsert(it))
+                if (it.recordAsTransaction) tally.ownExpenses += it.id.value
             }
         }
+        files[BackupEntries.SHARED_COSTS]?.let { csv ->
+            val parsed = PeopleCsv.parseSharedCosts(csv)
+            tally.skip(parsed.skipped)
+            parsed.items.forEach {
+                tally.add(BackupEntries.SHARED_COSTS, sharedCostRepository.update(it))
+                if (it.recordAsTransaction) tally.ownExpenses += it.id.value
+            }
+        }
+        files[BackupEntries.PAYBACKS]?.let { csv ->
+            PeopleCsv.parseSettlements(csv).forEach {
+                tally.add(BackupEntries.PAYBACKS, settlementRepository?.record(it))
+            }
+        }
+        files["person_aliases.csv"]?.let { csv ->
+            PeopleCsv.parseAliases(csv).forEach { tally.add("person_aliases.csv", personAliasRepository?.answer(it)) }
+        }
+    }
+
+    private suspend fun importFriends(
+        repo: FriendRepository,
+        files: Map<String, String>,
+        tally: ImportTally,
+    ) {
+        val photos = files["friend_photos.csv"]?.let { FriendCsv.parsePhotos(it) }.orEmpty()
+        files[BackupEntries.FRIENDS]?.let { csv ->
+            val known = unwrap(repo.getAll()).associateBy { it.key }
+            FriendCsv.parse(csv).forEach { row ->
+                val draft = FriendDraft(row.name, row.avatarIndex, row.phone, row.email, row.note)
+                val photo = photos[row.id]
+                val existing = known[PersonKey.of(row.name)]
+                val saved =
+                    if (existing == null) {
+                        repo.create(draft, photo)
+                    } else {
+                        repo.update(existing.id, draft, photo?.let { PhotoChange.Set(it) } ?: PhotoChange.Keep)
+                    }
+                tally.add(BackupEntries.FRIENDS, saved is Result.Success && saved.data is FriendSaveResult.Saved)
+            }
+        }
+        repo.linkAll()
+    }
+
+    private suspend fun importSettings(files: Map<String, String>) {
+        files[BackupEntries.SETTINGS]?.let { csv ->
+            val values = SettingsCsv.parse(csv)
+            settings?.update { it.withBackup(values) }
+        }
+        files[BackupEntries.PROFILE]?.let { csv ->
+            val saved = ProfileCsv.parse(csv) ?: return
+            val repo = profile ?: return
+            val name = saved.name.ifBlank { unwrap(repo.getDisplayName()) }
+            unwrap(repo.saveProfile(name, saved.picture))
+        }
+    }
 
     private fun <T> unwrap(result: Result<T>): T =
         when (result) {

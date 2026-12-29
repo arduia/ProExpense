@@ -272,6 +272,11 @@ deletePhoto:
 UPDATE photo SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), jpeg = NULL
 WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 
+-- Cleared in Drive and on the other phones too: every row is deleted as if by hand (REQ-MORE-5 R24).
+deleteAllDistinct:
+UPDATE person_distinct SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), extra = NULL
+WHERE person_distinct.deleted_at IS NULL AND person_distinct.changed_at > 0;
+
 wipeDistinct:
 DELETE FROM person_distinct;
 
@@ -284,3 +289,6 @@ DELETE FROM person;
 -- Cleared on this phone only: change time 1 loses to any version still in Drive.
 forgetAnswers:
 UPDATE person SET merged_into = NULL, changed_at = 1, changed_by = '' WHERE merged_into IS NOT NULL;
+
+releaseAnswers:
+UPDATE person SET merged_into = NULL WHERE merged_into IS NOT NULL AND person.deleted_at IS NULL AND person.changed_at > 0;

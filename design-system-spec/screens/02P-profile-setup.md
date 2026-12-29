@@ -10,7 +10,9 @@
 | State | Shows when | Requirement | Light | Dark | Implementation |
 |---|---|---|---|---|---|
 | Start | nothing typed, not signed in; the picture is the person icon | R1, R19 | ![Start · light](../screenshots/screens/profile-setup-start-light.png) | ![Start · dark](../screenshots/screens/profile-setup-start-dark.png) | `ProfileSetupScreenshotTest.profile_start` `ProfileSetupScreenshotTest.profile_start_dark` |
-| Looking | signed in, the copy is on and Drive has not answered yet | R8 | ![Looking · light](../screenshots/screens/profile-setup-checking-light.png) | ![Looking · dark](../screenshots/screens/profile-setup-checking-dark.png) | `ProfileSetupScreenshotTest.profile_checking` `ProfileSetupScreenshotTest.profile_checking_dark` |
+| Looking | signed in, the copy is on and Drive has not answered yet; the name, the picture and Start tracking are off | R8, R9 | ![Looking · light](../screenshots/screens/profile-setup-checking-light.png) | ![Looking · dark](../screenshots/screens/profile-setup-checking-dark.png) | `ProfileSetupScreenshotTest.profile_checking` `ProfileSetupScreenshotTest.profile_checking_dark` |
+| Looking · longer than 15 seconds | Google has not answered yet; everything can be used again | R9 | — | — | `ProfileSetupScreenshotTest.profile_slow` `ProfileSetupScreenshotTest.profile_slow_dark` |
+| Getting the profile | only the Google photo is still on its way, without a copy | R9 | — | — | `ProfileSetupScreenshotTest.profile_photo_coming` `ProfileSetupScreenshotTest.profile_photo_coming_dark` |
 | Data found | both came back; the fields are filled in, the name is locked | R6a, R7, R8 | ![Data found · light](../screenshots/screens/profile-setup-restored-light.png) | ![Data found · dark](../screenshots/screens/profile-setup-restored-dark.png) | `ProfileSetupScreenshotTest.profile_restored` `ProfileSetupScreenshotTest.profile_restored_dark` |
 | Records on their way | the profile is there, the records are still being fetched | R8, REQ-SYNC-2 R4 | ![Records on their way · light](../screenshots/screens/profile-setup-records-coming-light.png) | ![Records on their way · dark](../screenshots/screens/profile-setup-records-coming-dark.png) | `ProfileSetupScreenshotTest.profile_records_coming` `ProfileSetupScreenshotTest.profile_records_coming_dark` |
 | Records not here yet | the profile came back, the records did not | REQ-SYNC-2 R8 | — | — | `ProfileSetupScreenshotTest.profile_records_missing` `ProfileSetupScreenshotTest.profile_records_missing_dark` |
@@ -43,6 +45,8 @@
 | Preparing photo | a chosen photo is being prepared: ring on the picture, Start tracking off | R17 | — | — | `ProfileSetupScreenshotTest.profile_processing` `ProfileSetupScreenshotTest.profile_processing_dark` |
 | Currency picker | "More currencies" was tapped | REQ-ONB-1 R7 | ![Currency picker · light](../screenshots/screens/v2/Profile-Currency-light.png) | ![Currency picker · dark](../screenshots/screens/v2/Profile-Currency-dark.png) | `ProfileSetupScreenshotTest.profile_currency_sheet` `ProfileSetupScreenshotTest.profile_currency_sheet_dark` |
 
+**Changed after the mockup:** the Looking mockup still shows the pencil, the camera and an active Start tracking; since R9 was changed they are off meanwhile.
+
 **Older mockups:** Looking, Copy on, Signed in, No Google photo, Drive access not given, Drive not reached and Copy from a newer app were drawn before the name was locked and before the records joined; the name field and the words follow Data found and the wording in REQ-ONB-2.
 
 **Messages without a mockup (added after the design was approved):** they use the approved message box and card unchanged, only with other words. The one visual addition is the calm box (`primaryTint`, `onSurface` text) for a window the user closed.
@@ -52,7 +56,8 @@
 - **Identity card** (top) is a live preview: picture, "Hi, {name}" ("Hi there" when empty) and "Tracking in … · CODE". The picture opens the picture sheet.
 - **Google Drive card** opens the sheet. After sign-in the same card shows the result; its action is "Turn on" or "Try again".
 - **Google sheet**: two switch rows, Profile and Records, as on the Google Drive screen, both on.
-- **Name** is optional. One that came from Google or Drive is locked; the pencil opens it in place. **Start tracking** never waits for Google; it is off only while a chosen photo is being prepared.
+- **Name** is optional. One that came from Google or Drive is locked; the pencil opens it in place. While the profile is being fetched there is no pencil and no camera, and **Start tracking** is off, for 15 seconds at most; it is also off while a chosen photo is being prepared. Records on their way hold nothing up.
+- **Drive PIN:** when the records need it, its page ([34](34-drive-pin.md)) opens by itself once, after any open sheet is closed. Back returns here; the card keeps "Enter PIN".
 - **Home currency**: a 2×2 grid; **More currencies** opens the searchable list.
 - **Scroll:** everything scrolls together; Start tracking stays pinned. Both sheets scroll.
 - **Back:** system back closes the crop page first, then an open sheet; otherwise it leaves the app, as before.
@@ -230,11 +235,11 @@ _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at
 - **What happens:** One encrypted file in the app's own hidden Drive folder: name, picture, home currency. No expense, no email address. It has no password of its own, so the sheet says that Google could still open it. When the file was written by a newer app → it is left alone.
 - **Not shown in the design because:** storage.
 
-### ⑥ Start tracking during the check
+### ⑥ Leaving while something is on its way
 
-- **Concern:** behaviour · **Requirement:** REQ-ONB-1 R9, REQ-ONB-2 R9 (C12, C25)
-- **What happens:** When tapped → Home opens at once; name, picture and currency are saved together. When Drive or the photo answers later → only what is still empty is filled in.
-- **Not shown in the design because:** happens on the next screen.
+- **Concern:** behaviour · **Requirement:** REQ-ONB-1 R9, REQ-ONB-2 R9, R27 (C12, C32, C33)
+- **What happens:** When the profile is being fetched → the page waits, 15 seconds at most. When only the records are on their way → Home opens at once and they follow. When the wait was given up and the answer comes later → only what is still empty is filled in. When the records need the Drive PIN after Home has opened → Home's own card asks for it.
+- **Not shown in the design because:** depends on timing.
 
 ### ⑦ Name limit
 
