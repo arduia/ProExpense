@@ -7,12 +7,14 @@
 
 ## Settings in six groups (REQ-MORE-1 G1)
 
-_Draft: approved in direction, to be built. The images and the test names are added with the build. This section wins over older notes on this page._
+This order replaces the switches card and the flat Settings list in older images on this page.
 
-| State | Shows when | Implementation |
-|---|---|---|
-| PIN on | a PIN is set; Security has four rows | — drawn, not built yet |
-| PIN off, reminders blocked | no PIN; the phone blocks reminders | — drawn, not built yet |
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| PIN on | a PIN is set; Security has four rows | ![](../screenshots/screens/more-groups-pin-on-light.png) | ![](../screenshots/screens/more-groups-pin-on-dark.png) | `MoreScreenshotTest.more_groups_pin_on` `MoreScreenshotTest.more_groups_pin_on_dark` |
+| PIN off, reminders blocked | no PIN; the phone blocks reminders | ![](../screenshots/screens/more-groups-pin-off-light.png) | ![](../screenshots/screens/more-groups-pin-off-dark.png) | `MoreScreenshotTest.more_groups_pin_off` `MoreScreenshotTest.more_groups_pin_off_dark` |
+| Stress · 360 wide | — | ![](../screenshots/screens/more-groups-pin-on-compact.png) | — | `MoreScreenshotTest.more_groups_compact` |
+| Stress · 200% text | — | ![](../screenshots/screens/more-groups-pin-on-font200.png) | — | `MoreScreenshotTest.more_groups_font200` |
 
 | Group | Rows, in this order |
 |---|---|
@@ -23,7 +25,12 @@ _Draft: approved in direction, to be built. The images and the test names are ad
 | Your data | Cloud sync when available · Backup · Clear data |
 | About | App version |
 
-Above them, unchanged: the privacy line and Tools. Headings, cards and rows are the ones More uses today; the card of switches above Tools is gone.
+Above them, unchanged: the privacy line and Tools. Headings, cards and rows are the ones More uses today.
+
+![](../screenshots/screens/more-groups-pin-off-annotated.png)
+
+1. **Headings** — *accessibility, R18.* Read as headings, so a screen reader can jump from group to group. When the text is large → they wrap, never cut. When a group has no rows → its heading is not shown.
+2. **Alerts and Security** — *state, R17.* When a PIN is set or removed → rows appear or disappear only under PIN authentication, and the page keeps its scroll position. When the phone blocks reminders → the blocked row is directly under Reminders.
 
 ## States
 

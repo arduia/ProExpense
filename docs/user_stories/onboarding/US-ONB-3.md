@@ -83,6 +83,48 @@ stays enabled regardless.
 
 * The identity preview card updates live.
 
+### Scenario 4 — Back returns to the slide and keeps everything (REQ-ONB-1 R36, C32)
+
+**Given**
+
+* I came from slide 4, typed a name and picked EUR.
+
+**When**
+
+* I tap Back or use system back, then tap `Get started` again.
+
+**Then**
+
+* Slide 4 shows, then Profile Setup with the name and EUR still there; the app is never left.
+
+### Scenario 5 — An open sheet closes first (R36, C33)
+
+**Given**
+
+* A sheet or the crop page is open on Profile Setup.
+
+**When**
+
+* I use system back twice.
+
+**Then**
+
+* The sheet closes; then the slide shows.
+
+### Scenario 6 — It can be changed later (R37)
+
+**Given**
+
+* I am on Profile Setup.
+
+**When**
+
+* I look above `Start tracking`.
+
+**Then**
+
+* It says "You can change all of this later in More."; there is no step line.
+
 ---
 
 ## Functional Requirements

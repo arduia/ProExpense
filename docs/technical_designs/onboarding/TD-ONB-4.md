@@ -1,7 +1,7 @@
 # TD-ONB-4 — One opening: Android splash animation, intro controls, Back on the profile step
 
 > **Service:** `app`, `feature:onboarding`, `shared` design, `core:storage` · **Requirements:** REQ-ONB-1 A4–A6 (R25–R41, C21–C39) · **Screens:** 01, 02, 02P
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved
 
 ## Scope
 

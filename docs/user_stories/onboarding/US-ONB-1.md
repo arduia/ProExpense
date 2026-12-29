@@ -32,11 +32,12 @@ before asking for any input, without forcing a use-case choice that would add fr
 * Splash → Onboarding carousel transition.
 * Slides: Welcome → Quick Log → Money with friends → Event Budget → Reports → Journal.
 * Page-dot progress indicator, `Back`/`Next` navigation.
-* Language and theme choice on every slide (REQ-ONB-1 A2, Scenarios 5–8).
+* A theme switch and a language button on every slide (REQ-ONB-1 A4, Scenarios 5–8).
+* What the slides say and show: the lifetime-free line, the month calendar, real-looking samples (Scenarios 9–11).
 
 **Out of Scope**
 
-* Skipping the intro — covered by [US-ONB-2](US-ONB-2.md).
+* Leaving the intro early — covered by [US-ONB-2](US-ONB-2.md).
 * Profile/currency setup that follows — covered by [US-ONB-3](US-ONB-3.md), [US-ONB-4](US-ONB-4.md).
 * Launch routing logic — covered by [US-ONB-5](US-ONB-5.md).
 
@@ -100,11 +101,11 @@ before asking for any input, without forcing a use-case choice that would add fr
 
 * `Back` is shown from slide 2 onward and `Next` is hidden on the last slide.
 
-### Scenario 5 — Language and theme control on every slide (REQ-ONB-1 R16, R21, C12, C18)
+### Scenario 5 — Theme switch and language button on every slide (REQ-ONB-1 R25, R26, R31, C12, C18)
 
 **Given**
 
-* It is the first launch and the user has not touched the control.
+* It is the first launch and the user has not touched either control.
 
 **When**
 
@@ -112,27 +113,28 @@ before asking for any input, without forcing a use-case choice that would add fr
 
 **Then**
 
-* A pill with the language code and the theme symbol is visible at the top; Skip and Next are unchanged; with no tap the intro stays English with the System theme.
+* The language button with the full name of the language is at the top left and the switch with System, Light and Dark at the top right; System is selected.
+* With no tap the intro stays English and follows the phone's light or dark mode.
 
-### Scenario 6 — Theme applies at once (R17, R18, C14, C19)
+### Scenario 6 — Theme applies at once (R18, R20, R25, C14, C21)
 
 **Given**
 
-* The language and theme card is open.
+* The user is on any slide.
 
 **When**
 
-* The user picks Dark.
+* The user taps the moon.
 
 **Then**
 
-* The intro turns dark immediately, the card stays open with Dark marked, and the pill shows the moon. Theme is listed first, System is the default, and the language stays English even on a phone set to another language.
+* The intro turns dark on the same slide, the moon is selected and nothing opens; More › Theme shows Dark afterwards.
 
-### Scenario 7 — Language keeps the place (R19, R20, C13, C15)
+### Scenario 7 — Language keeps the place (R19, R20, R26, C13, C15, C22, C23, C39)
 
 **Given**
 
-* The user is on slide 4 with the card open.
+* The user is on slide 4 and opened the language popup, which lists the languages only.
 
 **When**
 
@@ -140,13 +142,13 @@ before asking for any input, without forcing a use-case choice that would add fr
 
 **Then**
 
-* The card closes and the intro redraws in Thai on slide 4; the choice is saved in the same store as More › Language; a profile name or currency already entered is kept.
+* The popup closes and slide 4 returns in Thai, without the splash or slide 1 in between; the choice is saved in the same store as More › Language; a profile name or currency already entered is kept.
 
-### Scenario 8 — Back closes the card first; many languages scroll (R22, R23, C16, C20)
+### Scenario 8 — Back closes the popup first; many languages scroll (R22, R23, C16, C20, C24)
 
 **Given**
 
-* The card is open.
+* The language popup is open.
 
 **When**
 
@@ -154,7 +156,50 @@ before asking for any input, without forcing a use-case choice that would add fr
 
 **Then**
 
-* The card closes and the slide is unchanged (a second back moves to the previous slide); with many languages the list scrolls inside the card with an edge fade and Theme stays visible.
+* The popup closes and the slide is unchanged (a second back moves to the previous slide); with many languages the list scrolls inside the popup.
+
+### Scenario 9 — Core features are lifetime free (R28, C26)
+
+**Given**
+
+* The user opens the app for the first time.
+
+**When**
+
+* The Welcome slide shows.
+
+**Then**
+
+* "Core features are lifetime free. No ads." is below its text, in the chosen language, and can be reached at every text size.
+
+### Scenario 10 — The Reports slide shows a month calendar (R29, R30, C27)
+
+**Given**
+
+* The user is on the Reports slide.
+
+**When**
+
+* It shows, in light or dark.
+
+**Then**
+
+* A sample month as a calendar in the four colours of the Reports screen, its total above, and "See where the month went, day by day."
+
+### Scenario 11 — Slides stay in place and their samples add up (R34, R35, C30, C31)
+
+**Given**
+
+* The user goes through all six slides.
+
+**When**
+
+* The slide changes.
+
+**Then**
+
+* Picture and title stay at the same height whatever the length of the text.
+* The amounts on Event Budget and Journal add up to the totals shown.
 
 ---
 
@@ -191,7 +236,7 @@ before asking for any input, without forcing a use-case choice that would add fr
 
 ## Dependencies
 
-* **Story/Task:** [US-ONB-2](US-ONB-2.md) (skip), [US-ONB-5](US-ONB-5.md) (launch routing).
+* **Story/Task:** [US-ONB-2](US-ONB-2.md) (leaving the intro), [US-ONB-5](US-ONB-5.md) (launch routing).
 
 ---
 

@@ -7,19 +7,22 @@
 
 ## Back and header (REQ-ONB-1 R36, R37)
 
-_Draft: approved in direction, to be built. The images and the test names are added with the build. This section wins over older notes on this page._
-
-| State | Shows when | Implementation |
-|---|---|---|
-| Start | opened with Get started | — drawn, not built yet |
-| Filled in | a name was typed and another currency picked | — drawn, not built yet |
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| Start | opened with Get started | ![](../screenshots/screens/profile-setup-start-light.png) | ![](../screenshots/screens/profile-setup-start-dark.png) | `ProfileSetupScreenshotTest.profile_start` `ProfileSetupScreenshotTest.profile_start_dark` |
+| Filled in | a name was typed and another currency picked | ![](../screenshots/screens/profile-setup-filled-light.png) | ![](../screenshots/screens/profile-setup-filled-dark.png) | `ProfileSetupScreenshotTest.profile_filled` `ProfileSetupScreenshotTest.profile_filled_dark` |
 
 | Element | Form |
 |---|---|
-| Header | `ProFlatHeader`: 44dp back tile and "Make it yours", pinned; the step line and the "All set in one step" label are gone; the description is the first line of the page |
+| Header | `ProFlatHeader`: 44dp back tile and "Make it yours", pinned; the description is the first line of the page. Older images below still show the step line, which is gone |
 | Line above the button | "You can change all of this later in More.", `caption`, muted, centred, pinned with Start tracking |
 
-Back (on screen and system) returns to the slide the user came from with name, picture and currency kept; an open sheet or the crop page closes first.
+| Stress | Image | Implementation |
+|---|---|---|
+| 360×640 | ![](../screenshots/screens/profile-setup-start-compact.png) | `ProfileSetupScreenshotTest.stress_small` |
+| Short window | ![](../screenshots/screens/profile-setup-start-landscape.png) | `ProfileSetupScreenshotTest.stress_landscape` |
+| 200% text | ![](../screenshots/screens/profile-setup-start-font200.png) | `ProfileSetupScreenshotTest.stress_font200` |
+| Long name | ![](../screenshots/screens/profile-setup-filled-long.png) | — the name limit is 30 characters (R8); wrapping is covered by `ProfileSetupScreenshotTest.stress_font200` |
 
 ## States
 
@@ -262,3 +265,11 @@ _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at
 - **Concern:** rule · **Requirement:** REQ-ONB-1 R8, REQ-ONB-2 R5 (C6)
 - **What happens:** When a 31st character is typed → refused. When Google's name is longer → the field stays empty, nothing is cut.
 - **Not shown in the design because:** data-dependent.
+
+### ⑧ Back
+
+![](../screenshots/screens/profile-setup-filled-annotated.png)
+
+- **Concern:** behaviour · state · **Requirement:** REQ-ONB-1 R36 (C32, C33)
+- **What happens:** When Back or system back is used → the slide the user came from returns; name, picture, currency and a running Google sign-in are kept, and Get started shows them again. When the crop page or a sheet is open → that closes first. When a language is picked on the slide in between → everything typed is still kept.
+- **Not shown in the design because:** the target and what is kept are invisible.

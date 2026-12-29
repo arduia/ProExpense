@@ -71,6 +71,48 @@ of nested settings.
 * PIN auth, Biometric (greyed until PIN is on), Currency, Monthly budget, Default category,
   Language, Theme (Light/Dark/System), Backup, Clear data, and App version are all present.
 
+### Scenario 3 — Settings in six groups (REQ-MORE-1 R15, R16, C13)
+
+**Given**
+
+* The PIN is off.
+
+**When**
+
+* I open More.
+
+**Then**
+
+* The settings are under Money, General, Alerts, Security, Your data and About, in that order; every row is there once, and Security holds only PIN authentication.
+
+### Scenario 4 — Conditional rows stay in their group (R17, C14, C15, C16)
+
+**Given**
+
+* A PIN is set, the phone blocks reminders, or Cloud sync is not available.
+
+**When**
+
+* I open More.
+
+**Then**
+
+* Biometric unlock, Stay unlocked and Lock now are under PIN authentication; the blocked row is directly under Reminders; without Cloud sync, Your data starts with Backup; a group without rows has no heading.
+
+### Scenario 5 — Headings and position (R14, R18, C17)
+
+**Given**
+
+* I use a screen reader, or come back from a setting.
+
+**When**
+
+* More shows.
+
+**Then**
+
+* Group names are read as headings, and the page is where I left it.
+
 ---
 
 ## Functional Requirements
