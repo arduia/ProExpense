@@ -130,6 +130,8 @@ class StartDuringUpdateTest : WholeAppTest() {
         }
         type("000000")
         rule.waitUntil(WAIT_MILLIS) { countOfWrongPins().startsWith("1,") }
+        // The attempt is stored before the old digits are cleared; typing in between loses digits.
+        rule.waitUntilAtLeastOneExists(hasText("Incorrect PIN, try again"), WAIT_MILLIS)
         rule.onAllNodesWithTag("home_list").assertCountEquals(0)
         type("123456")
         waitForHome()
