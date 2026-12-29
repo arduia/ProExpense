@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.CalendarStartRepository
 import com.arduia.expense.data.DefaultCategoryRepository
@@ -153,7 +154,7 @@ class MoreBiometricGatingTest {
     fun biometricRow_shown_whenPinConfigured() {
         renderMoreFlow(pinConfigured = true)
 
-        rule.onNodeWithText("Biometric unlock").assertIsDisplayed()
+        rule.onNodeWithText("Biometric unlock").performScrollTo().assertIsDisplayed()
     }
 }
 

@@ -4,22 +4,22 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
 import com.arduia.expense.feature.currency.ui.MoreCurrencyScreen
 import com.arduia.expense.feature.currency.ui.preview.previewMoreCurrencies
 import com.arduia.expense.feature.sync.ui.CloudSyncRowUi
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.HomeNavTab
-import com.arduia.expense.ui.design.ProIconGlyph
-import com.arduia.expense.ui.preview.MoreSettingKind
-import com.arduia.expense.ui.preview.MoreSettingRowUi
+import com.arduia.expense.ui.preview.MoreHubUiState
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -103,7 +103,6 @@ class MoreScreenshotTest {
             selectedTab = HomeNavTab.More,
             onTabSelected = {},
             onAddClick = {},
-            scrollState = rememberScrollState(Int.MAX_VALUE),
         )
     }
 
@@ -126,44 +125,16 @@ class MoreScreenshotTest {
     @Test
     fun more_tax_choose_category_dark() = captureTaxRow("Choose category", darkTheme = true)
 
-    @Test
-    fun edge_more_hub_pin_on() =
-        capture {
+    /** The whole page at once, so every group is in the picture. */
+    private fun captureGroups(
+        state: MoreHubUiState,
+        darkTheme: Boolean = false,
+        fontScale: Float = 1f,
+    ) = capture(darkTheme) {
+        val density = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
             MoreHubScreen(
-                state =
-                    previewMoreHub.copy(
-                        settings =
-                            previewMoreHub.settings.flatMap { setting ->
-                                when (setting.id) {
-                                    "pin" ->
-                                        listOf(
-                                            setting.copy(value = "On"),
-                                            MoreSettingRowUi(
-                                                id = "biometric",
-                                                icon = ProIconGlyph.Fingerprint,
-                                                label = "Biometric unlock",
-                                                kind = MoreSettingKind.Toggle,
-                                                toggleOn = true,
-                                                enabled = true,
-                                            ),
-                                            MoreSettingRowUi(
-                                                id = "stayUnlocked",
-                                                icon = ProIconGlyph.Clock,
-                                                label = "Stay unlocked while switching apps",
-                                                kind = MoreSettingKind.Toggle,
-                                                toggleOn = false,
-                                            ),
-                                            MoreSettingRowUi(
-                                                id = "lockNow",
-                                                icon = ProIconGlyph.Lock,
-                                                label = "Lock now",
-                                                kind = MoreSettingKind.Nav,
-                                            ),
-                                        )
-                                    else -> listOf(setting)
-                                }
-                            },
-                    ),
+                state = state,
                 onFeatureClick = {},
                 onSettingClick = {},
                 onSettingToggle = { _, _ -> },
@@ -172,6 +143,31 @@ class MoreScreenshotTest {
                 onAddClick = {},
             )
         }
+    }
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w390dp-h1800dp")
+    fun more_groups_pin_on() = captureGroups(moreHubPinOn)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w390dp-h1800dp")
+    fun more_groups_pin_on_dark() = captureGroups(moreHubPinOn, darkTheme = true)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w390dp-h1640dp")
+    fun more_groups_pin_off() = captureGroups(moreHubRemindersBlocked)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w390dp-h1640dp")
+    fun more_groups_pin_off_dark() = captureGroups(moreHubRemindersBlocked, darkTheme = true)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w360dp-h1800dp")
+    fun more_groups_compact() = captureGroups(moreHubPinOn)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w390dp-h2500dp")
+    fun more_groups_font200() = captureGroups(moreHubPinOn, fontScale = 2f)
 
     @Test
     fun more_default_category() =

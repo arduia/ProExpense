@@ -55,6 +55,7 @@ import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.design.rememberDateRangeText
 import com.arduia.expense.ui.preview.MONTH_START_ROW_ID
+import com.arduia.expense.ui.preview.MoreSettingGroup
 import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -265,6 +266,7 @@ private fun MonthStartRow(month: BudgetMonth) {
             id = MONTH_START_ROW_ID,
             icon = ProIconGlyph.Calendar,
             label = stringResource(R.string.month_starts_on),
+            group = MoreSettingGroup.General,
             value = stringResource(SharedR.string.day_of_month, calendarStart.monthDay),
             detail = stringResource(R.string.more_budget_this_month, dates),
         )

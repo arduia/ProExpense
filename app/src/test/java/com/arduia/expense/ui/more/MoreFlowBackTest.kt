@@ -178,13 +178,19 @@ class MoreFlowBackTest {
         rule.onNodeWithTag(CLOUD_SYNC_REMINDER_TAG).assertDoesNotExist()
     }
 
+    /** Your data then lies clear of the bottom bar, which covers a row that is only just scrolled in. */
+    private fun scrollToTheEnd() {
+        rule.onNodeWithText("App version").performScrollTo()
+        rule.waitForIdle()
+    }
+
     // REQ-SYNC-3 C58 (R37): one place for the cloud; the card, the row and the screen it replaced are gone.
     @Test
-    fun oneItemForTheCloud_directlyBelowTheBudget() {
+    fun oneItemForTheCloud_firstOfYourData() {
         show()
         rule.onAllNodesWithText("Cloud sync").assertCountEquals(1)
         listOf("Data security", "Drive Cloud", "Local").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
-        val rows = listOf("Monthly budget", "Cloud sync", "Week starts on")
+        val rows = listOf("YOUR DATA", "Cloud sync", "Backup")
         val tops =
             rows.map {
                 rule
@@ -216,7 +222,8 @@ class MoreFlowBackTest {
     @Test
     fun theSwitch_pausesWithoutLeavingMore() {
         val controller = show()
-        rule.onNodeWithTag(CLOUD_SYNC_SWITCH_TAG).performScrollTo().performClick()
+        scrollToTheEnd()
+        rule.onNodeWithTag(CLOUD_SYNC_SWITCH_TAG).performClick()
         verify(exactly = 1) { controller.setOffline(true) }
         drive.value = profileOnly.copy(offline = true)
         rule.waitForIdle()
@@ -235,7 +242,8 @@ class MoreFlowBackTest {
         show()
         listOf("Cloud drive requires PIN", "Enter PIN").forEach { rule.onNodeWithText(it).assertExists() }
         rule.onNodeWithText("Waiting for PIN").assertExists()
-        rule.onNodeWithTag(CLOUD_SYNC_REMINDER_TAG).performScrollTo().performClick()
+        scrollToTheEnd()
+        rule.onNodeWithTag(CLOUD_SYNC_REMINDER_TAG).performClick()
         assertEquals(1, pinOpened)
         rule.onNodeWithTag("drive-profile").assertDoesNotExist()
 
@@ -258,7 +266,8 @@ class MoreFlowBackTest {
         show()
         rule.onNodeWithText("Waiting for permission").assertExists()
         rule.onNodeWithText("Enter PIN").assertDoesNotExist()
-        rule.onNodeWithText("Cloud drive needs permission").performScrollTo().performClick()
+        scrollToTheEnd()
+        rule.onNodeWithText("Cloud drive needs permission").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("drive-profile").assertIsDisplayed()
         assertEquals(0, pinOpened)
