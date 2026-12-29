@@ -167,6 +167,8 @@ internal class FullPhone(
 
     private suspend fun fillSettings() {
         value(storage.profileRepository.saveProfile("Maya", ProfilePicture.Photo(byteArrayOf(1, 2, 3))))
+        // A budget from before the home currency was changed is kept, and stays known (REQ-SYNC-3 R41).
+        storage.appMetaStore.update { it.copy(monthlyBudgetCents = 50_000) }
         storage.appMetaStore.update {
             it.copy(
                 monthlyBudgetCents = 150_000,

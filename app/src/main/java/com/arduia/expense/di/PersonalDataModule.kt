@@ -1,6 +1,7 @@
 package com.arduia.expense.di
 
 import android.content.Context
+import androidx.core.app.NotificationManagerCompat
 import com.arduia.expense.data.PersonalDataStore
 import com.arduia.expense.data.PreferencesData
 import com.arduia.expense.data.StartOver
@@ -38,6 +39,11 @@ val personalDataModule =
             val planned: ReminderScheduler = get()
             PersonalDataStore { planned.setScheduled(false) }
         }
+        // A reminder about the budget or a loan that is still in the notification list.
+        single<PersonalDataStore>(named("shown notifications")) {
+            val context: Context = androidContext()
+            PersonalDataStore { NotificationManagerCompat.from(context).cancelAll() }
+        }
         single<PersonalDataStore>(named("files")) {
             val context: Context = androidContext()
             PersonalDataStore {
@@ -49,7 +55,7 @@ val personalDataModule =
         // In this order: what is turned off asks its own preferences whether it is on.
         single {
             val stores =
-                listOf("notifications", "reminders", "files", "key values", "preferences")
+                listOf("notifications", "reminders", "shown notifications", "files", "key values", "preferences")
                     .map { get<PersonalDataStore>(named(it)) }
             StartOver(get(), get(), stores, get())
         }

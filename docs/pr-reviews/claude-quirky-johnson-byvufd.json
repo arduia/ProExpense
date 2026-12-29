@@ -400,7 +400,8 @@
       "critical": true,
       "review": "Every preferences file and folder with personal data is listed, and notifications are switched off before their settings are removed.",
       "resolved": [
-        "The push address stayed registered after Start over, because its settings were removed first → the order is now fixed and tested."
+        "The push address stayed registered after Start over, because its settings were removed first → the order is now fixed and tested.",
+        "Reminders already in the notification list stayed after Start over → they are removed too."
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
@@ -493,7 +494,10 @@
     "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SharedSettings.kt": {},
     "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {
       "critical": true,
-      "review": "Everything happens in one transaction. Check that each choice removes only its own tables, that built-in categories return, and that clearing in Drive too leaves deletions for the sync."
+      "review": "Everything happens in one transaction. Check that each choice removes only its own tables, that built-in categories return, and that clearing in Drive too leaves deletions for the sync.",
+      "resolved": [
+        "Start over brought back a budget set before the home currency was changed → the settings are now reset without looking at remembered budgets."
+      ]
     },
     "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
       "critical": true,
@@ -793,7 +797,8 @@
     "feature/onboarding/src/androidMain/res/values/strings.xml": {},
     "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileController.kt": {},
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Avatar.kt": {},
-    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProfileIdentityCard.kt": {}
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProfileIdentityCard.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaLocalStore.kt": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.cleardata.ClearDataScreenshotTest.choose*.png": {

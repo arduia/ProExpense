@@ -41,7 +41,7 @@ The app shall let the user clear all or some data on the phone, and delete the c
 | R9 | With nothing recorded, the save step is skipped and only Start over is offered. |
 | R10 | The app PIN shall be asked when one is set, before the last step. |
 | R11 | The selection shall be cleared completely or not at all. An interrupted Start over is finished at the next start, before anything else is shown. |
-| R12 | Start over shall remove all entries, friends, own categories, profile, settings, PIN, Google account and keys, notification choice, drafts, search history and temporary files from the phone, and open the app as on first launch. |
+| R12 | Start over shall remove all entries, friends, own categories, profile, settings, PIN, Google account and keys, notification choice, drafts, search history, temporary files and reminders still in the notification list from the phone, and open the app as on first launch. The monthly budget goes for every home currency that was used, not only the present one. |
 | R13 | The result shall always be shown: what was removed and where the backup is, or that nothing was removed. |
 | R14 | Clearing the phone shall turn records sync off and leave the Drive copy unchanged. |
 | R15 | Deleting the Drive copy shall be a separate action. It needs a saved file, the PIN and a last step, and leaves the entries on every phone. |
@@ -159,6 +159,8 @@ When clearing, the user may choose to clear Google Drive in the same run. The ba
 | C31 | Upload incomplete, Drive full or content differs | Not counted as saved; the half file is removed | R27 |
 | C32 | Import with no ZIP in Drive, signed out, or offline | A calm line each; the file way works | R29 |
 | C33 | Deleting a ZIP | Asked first; then gone from the list | R30 |
+| C34 | Start over after the home currency was changed, with a budget from before | No budget in any currency | R12 |
+| C35 | Start over with a reminder still in the notification list | The reminder is gone | R12 |
 
 ### Required verification
 

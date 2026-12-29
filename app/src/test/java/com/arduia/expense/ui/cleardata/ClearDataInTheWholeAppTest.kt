@@ -1,6 +1,8 @@
 package com.arduia.expense.ui.cleardata
 
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -358,6 +360,8 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
 
     /** Something in every place of the app outside its database (REQ-MORE-5 R12). */
     private fun leaveTraces() {
+        val shown = Notification.Builder(context, "budget").setSmallIcon(android.R.drawable.ic_dialog_info).build()
+        notifications.notify(7, shown)
         (PERSONAL_PLACES + "app").forEach { name ->
             preferences(name).edit().putString(TRACE, "Maya").commit()
         }
@@ -366,7 +370,10 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         }
     }
 
+    private val notifications get() = context.getSystemService(NotificationManager::class.java)
+
     private fun assertNoTraces() {
+        assertEquals(0, notifications.activeNotifications.size)
         val left = PERSONAL_PLACES.filter { preferences(it).contains(TRACE) }
         assertEquals(emptyList<String>(), left)
         // The storage's own file is emptied key by key; nothing it writes itself may stay.

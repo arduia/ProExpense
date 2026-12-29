@@ -73,7 +73,7 @@ class SqlDelightClearDataRepository(
             catchingResult {
                 // First, because an error after the entries are gone could not be told apart from one before.
                 deleteOldCopies()
-                settings.updateWith(alongside = { database.clearEverything() }) { AppMetaSnapshot.DEFAULT }
+                settings.reset(alongside = { database.clearEverything() })
             }
         }
 }

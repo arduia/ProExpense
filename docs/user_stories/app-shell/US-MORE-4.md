@@ -53,7 +53,7 @@ mistake; a copy does. Nothing is removed before the data was saved in Google Dri
 
 ### Scenario 4 — Start over
 
-**Given** my data was saved, **When** I start over, **Then** nothing personal is left on the phone and the app opens as on first launch, also when it was closed in the middle (R11, R12; C2, C11).
+**Given** my data was saved, **When** I start over, **Then** nothing personal is left on the phone and the app opens as on first launch, also when it was closed in the middle (R11, R12; C2, C11, C34, C35).
 
 ### Scenario 5 — Something goes wrong
 
