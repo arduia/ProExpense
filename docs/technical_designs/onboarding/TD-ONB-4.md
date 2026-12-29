@@ -1,6 +1,6 @@
 # TD-ONB-4 — One opening: Android splash animation, intro controls, Back on the profile step
 
-> **Service:** `app`, `feature:onboarding`, `shared` design, `core:storage` · **Requirements:** REQ-ONB-1 A4–A6 (R25–R41, C21–C39) · **Screens:** 01, 02, 02P
+> **Service:** `app`, `feature:onboarding`, `shared` design, `core:storage` · **Requirements:** REQ-ONB-1 A4–A6 (R25–R41, C21–C39), A8 (R46, R47, C44, C45) · **Screens:** 01, 02, 02P
 > **Status:** ✅ Implemented
 
 ## Scope
@@ -206,6 +206,7 @@ Root rule unchanged. No PIN exists before setup; for a returning user the PIN lo
 | R32, R34 | `SplashScreenshotTest`, bounds test over all slides and the splash |
 | R36, R37 | `ProfileBackTest`, `ProfileSetupScreenshotTest` |
 | R38–R41 | `LaunchSplashTest`, `LaunchThemeStoreTest`, resource test (themes, ground equals `paper`, icon animated from API 31) |
+| R46, R47 | `LaunchMarkTest` (the animation frame by frame, size per window) |
 
 **Cannot test in-session:** what Android itself draws (C28, C34–C38). Check by hand on one phone with Android 12 or later and one before it, light and dark.
 
@@ -217,7 +218,8 @@ Root rule unchanged. No PIN exists before setup; for a returning user the PIN lo
 
 ## Built differently from the design
 
-- The logo is a share of the picture's size, so it shrinks with the circle in short windows; Android's icon is scaled to it during the move.
+- The logo is 96dp in both splashes (`markImageSize`): Android's icon is 288dp with the mark's 192dp image in it, and the app draws the same image at 192dp. Below a 192dp picture it takes the picture's size, and Android's icon is scaled to it during the move. The move also measures Android's real icon, so a phone that draws it differently still ends in the right place.
+- The drawing is four dots and four lines instead of one outline (A8). The finished mark covers them in the last 40 ms.
 - When Android shows no splash of its own, the wait ends after 400 ms; the complete splash is already on screen meanwhile.
 - A recreated activity registers no exit listener: before Android 12 that alone would show the icon again.
 - The identity card on the profile step lost its "YOUR PROFILE" line, as in the approved mockup.

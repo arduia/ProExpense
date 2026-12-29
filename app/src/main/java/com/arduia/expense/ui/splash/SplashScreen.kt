@@ -27,6 +27,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
 import com.arduia.expense.ui.design.IntroBackdrop
 import com.arduia.expense.ui.design.IntroHeroLayout
@@ -35,10 +37,11 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.shared.R as SharedR
 
-// The mark spans 125.7 of the drawing's 192 units, so this image shows a 96dp mark, the size Android draws.
+/** Android draws the mark's image this wide on every phone; the mark in it is half as wide. */
+private val SystemMarkImage = 192.dp
 
-/** The mark's image fills this much of the picture: at full size 192dp, the size Android draws it at. */
-private const val MARK_IMAGE_SHARE = 0.686f
+/** As big as Android draws it, so nothing resizes on the way; smaller only where the circle has no room. */
+internal fun markImageSize(pictureSize: Dp): Dp = minOf(SystemMarkImage, pictureSize)
 
 /** The mark on its way ([LaunchStep.Moving]) is Android's own; everything around it fades in under it. */
 @Composable
@@ -92,7 +95,7 @@ fun SplashScreen(
                 colorFilter = ColorFilter.tint(colors.brandMark),
                 modifier =
                     Modifier
-                        .requiredSize(metrics.pictureSize * MARK_IMAGE_SHARE)
+                        .requiredSize(markImageSize(metrics.pictureSize))
                         .alpha(if (isMoving) 0f else 1f)
                         .onGloballyPositioned { onMarkPlaced(it.boundsInWindow()) },
             )

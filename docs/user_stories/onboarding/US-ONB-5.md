@@ -54,7 +54,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **Then**
 
-* Android draws the mark in 0.6 s (a still mark before Android 12), it moves into the circle, and name and tagline follow for 0.5 s; at most 1.5 s in all, with nothing to tap.
+* Android draws the mark in 0.6 s, four dots first and then the lines between them (a still mark before Android 12), it moves into the circle, and name and tagline follow for 0.5 s; at most 1.5 s in all, with nothing to tap.
 
 ### Scenario 2 — Routing after splash
 
@@ -125,6 +125,20 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 **Then**
 
 * It is dark from the first frame on Android 12 or later, and from the app's first frame on older versions; with reduce-motion on, nothing moves.
+
+### Scenario 7 — The mark keeps its size (REQ-ONB-1 R46, R47, C44, C45)
+
+**Given**
+
+* Android has finished drawing the mark.
+
+**When**
+
+* The mark moves into the circle of the app's splash.
+
+**Then**
+
+* It is the same mark, without a jump, and it stays 96dp; only on short windows or with large text it becomes smaller, inside the circle.
 
 ---
 

@@ -7,19 +7,19 @@
 
 ## States
 
-Requirement: REQ-ONB-1 A5, A6 (R32, R33, R38–R41).
+Requirement: REQ-ONB-1 A5, A6 (R32, R33, R38–R41) and A8 (R46, R47).
 
 | State | Shows when | Light | Dark | Implementation |
 |---|---|---|---|---|
-| 1 · Android draws the mark | the system splash is on screen; Android 12 or later | ![](../screenshots/screens/splash-drawing-light.png) | ![](../screenshots/screens/splash-drawing-dark.png) | — drawn by Android itself; its parts are checked by `LaunchThemeResourcesTest`, the picture on a phone |
+| 1 · Android draws the mark | the system splash is on screen; Android 12 or later | ![](../screenshots/screens/splash-drawing-light.png) | ![](../screenshots/screens/splash-drawing-dark.png) | — drawn by Android itself; its frames are checked by `LaunchMarkTest`, the launch itself on a phone |
 | 2 · Mark complete | the drawing ended, or it cannot be animated (older Android, reduce-motion) | ![](../screenshots/screens/splash-ready-light.png) | ![](../screenshots/screens/splash-ready-dark.png) | — drawn by Android itself, as above |
 | 3 · Name and tagline | cold start, after the hand-over, until the data is ready | ![](../screenshots/screens/splash-name-light.png) | ![](../screenshots/screens/splash-name-dark.png) | `SplashScreenshotTest.splash` `SplashScreenshotTest.splashDark` |
 
 | Element | Form |
 |---|---|
 | Ground | `paper` of the theme, one colour from the launch window to the first screen; no gradient, glow or accent line |
-| Mark | the launcher mark alone, 96dp, no tile: white in dark, `primary` in light |
-| Drawing | the frame line runs once clockwise from the top left corner, then the finished mark, 600 ms in all |
+| Mark | the launcher mark alone, 96dp in both splashes, no tile: white in dark, `primary` in light |
+| Drawing | four dots pop in clockwise from the top left (190 ms each, 55 ms apart), from 250 ms lines grow clockwise between them, then the finished mark; 600 ms in all |
 | Circle and dots | the `primaryTint` circle (262dp) and two dots of the Welcome illustration, same place |
 | Text | "Pro Expense" in `onboardingSlideTitle`, tagline in `onboardingBody`, at the height of the Welcome title and body |
 
@@ -27,7 +27,7 @@ Motion: the mark moves from the centre into the circle in 280 ms (`ProMotion` sc
 
 ## Stress behaviour
 
-Splash and intro slides share `IntroHeroLayout`: between a top band of 64dp and a bottom band of 148dp the picture is 280dp when there is room and shrinks (never under 96dp) when the window is short or the text is large. The splash has no top or bottom controls but keeps the same bands, so nothing moves when Welcome follows.
+Splash and intro slides share `IntroHeroLayout`: between a top band of 64dp and a bottom band of 148dp the picture is 280dp when there is room and shrinks (never under 96dp) when the window is short or the text is large. The mark stays 96dp while the picture is at least 192dp wide; below that it is half as wide as the picture. The splash has no top or bottom controls but keeps the same bands, so nothing moves when Welcome follows.
 
 | Variant | Image | Implementation |
 |---|---|---|

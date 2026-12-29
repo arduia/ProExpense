@@ -7,6 +7,7 @@
 > **Amendment A4 (✅ Implemented — option A, stage 1):** a small theme switch on the slide itself, language in its own popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
 > **Amendment A5 (✅ Implemented — splash S1, stage 1):** the splash, the other slides and the profile step join the same look (R32–R37); it replaces the accent line and navy ground of the splash (R1, R3) and the illustration content of R14 named there
 > **Amendment A6 (✅ Implemented — asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
+> **Amendment A8 (✅ Implemented — requester: "let's use connect the dots"):** the system splash draws the mark by connecting its dots, at the same size as the app's own splash (R46, R47); it replaces the drawing of R38
 > **Amendment A7 (✅ Implemented — option A):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
@@ -90,7 +91,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 
 | ID | Requirement |
 |----|-------------|
-| R38 | **(A6)** Opening the app shall use Android's own splash screen: the brand mark alone in the centre on the splash background, drawn once from corner to corner in 0.6 s (Android recommends at most 1 s). Before Android 12, where the system cannot animate the icon, the finished mark is shown still. |
+| R38 | **(A6)** Opening the app shall use Android's own splash screen: the brand mark alone in the centre on the splash background, drawn once in 0.6 s (how: R46) (Android recommends at most 1 s). Before Android 12, where the system cannot animate the icon, the finished mark is shown still. |
 | R39 | **(A6)** The system splash shall hand over to the splash of R32 as one movement: the mark moves into the circle, then the name and tagline appear. The user never sees two splashes, two marks or a blank frame. When Android opens the app without showing the mark (for example from a notification), the splash of R32 is shown directly. |
 | R40 | **(A6)** With the data ready, the first screen shall appear at most 1.5 s after the system splash starts on a cold start (1.8 s plus the launch window before). When the app is still in memory, the name and tagline are left out and the first screen follows the mark. The mark is never cut off half drawn, and a slow start keeps the splash until the data is ready. |
 | R41 | **(A6)** The launch shall follow the theme saved in the app, also when the phone uses the other one. Where the system draws before the app can say so (before Android 12, and the first start after this update), its first moment follows the phone. With reduce-motion on, the finished mark is shown and nothing moves. |
@@ -105,6 +106,13 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R45 | **(A7)** No name is cut off at 200 % font scale, on a 320 dp wide phone, or in Thai and Burmese; the list may be scrolled to, with a fade at the edge. |
 
 The list is a card on the Welcome slide, in place of the one-line statement (A7-Q1, option A).
+
+### Amendment A8 — connect the dots, at one size
+
+| ID | Requirement |
+|---|---|
+| R46 | **(A8)** Android's splash shall draw the brand mark by its corners: four dots appear one after another, clockwise from the top left, then lines join them, 0.6 s in all. The last picture is the still mark, same size and place. |
+| R47 | **(A8)** The mark on the app's splash shall be as big as the one Android draws (96 dp), so it moves without resizing. Only where the circle has no room for it (short windows, large text) may it be smaller, and then it shrinks during the move. |
 
 ## Cases
 
@@ -153,6 +161,8 @@ The list is a card on the Welcome slide, in place of the one-line statement (A7-
 | C41 | **(A7)** Tap a name in the list | Nothing happens | R44 |
 | C42 | **(A7)** 200 % font scale, 320 dp width, Thai, Burmese | All six names can be read in full | R45 |
 | C43 | **(A7)** Change theme or language while the list is shown | The same slide with the list in the new theme or language | R42, R19 |
+| C44 | **(A8)** Open the app on Android 12 or later | Dots, then lines, then the finished mark, without a jump at the end | R46 |
+| C45 | **(A8)** Compare both splashes on a usual phone, a 360×640 one and in landscape | Same size on the usual phone; on the others the mark stays inside the circle | R47 |
 
 C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the theme is not in the popup.
 
@@ -169,6 +179,7 @@ C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the them
 - **(A6)** Unit tests for the splash steps (order, warm start, slow data, no mark, reduce-motion) and for the saved launch theme; baselines for the splash of R32. The system's own drawing (C34–C38) needs a device or emulator.
 
 - **(A7)** Compose tests for C40, C41 and C43; baselines of the slide with the list in light and dark, 200 % font, 320 dp, landscape, Thai and Burmese; a wording test that the six names match R42 in each language.
+- **(A8)** The drawable played frame by frame and its last frame compared with the still mark (C44); the size rule per window (C45). The launch itself needs a phone.
 
 ## Open questions
 
