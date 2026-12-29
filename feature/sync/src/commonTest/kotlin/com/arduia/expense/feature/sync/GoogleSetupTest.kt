@@ -10,6 +10,7 @@ import com.arduia.expense.data.ProfileCopyStatus.OFF
 import com.arduia.expense.data.ProfileCopyStatus.ON
 import com.arduia.expense.data.ProfileCopyStatus.RESTORED
 import com.arduia.expense.data.Result
+import com.arduia.expense.domain.ProfilePicture
 import com.arduia.expense.feature.sync.profile.DriveAccessResult
 import com.arduia.expense.feature.sync.profile.FakeAccess
 import com.arduia.expense.feature.sync.profile.FakeAccounts
@@ -43,6 +44,7 @@ class GoogleSetupTest {
     private val profileFolder = FakeFolder()
     private val drive = FakeDrive()
     private val phone = FakePhone()
+    private var photo = CompletableDeferred<ByteArray?>().also { it.complete(null) }
     private val seen = mutableListOf<GoogleProfileState>()
 
     /** What the card says about the profile and the records, one after the other. */
@@ -51,6 +53,17 @@ class GoogleSetupTest {
             seen
                 .filterIsInstance<GoogleProfileState.SignedIn>()
                 .map { it.copy to it.records }
+                .fold(emptyList<Pair<ProfileCopyStatus, ProfileCopyStatus>>()) { all, step ->
+                    if (all.lastOrNull() == step) all else all + step
+                }
+
+    /** Whether setup waits for the profile, one after the other. */
+    private val waits
+        get() =
+            seen
+                .filterIsInstance<GoogleProfileState.SignedIn>()
+                .map { it.profileComing }
+                .fold(emptyList<Boolean>()) { all, wait -> if (all.lastOrNull() == wait) all else all + wait }
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest(UnconfinedTestDispatcher()) { block() }
 
@@ -59,7 +72,7 @@ class GoogleSetupTest {
         val status = FakeStatus()
         val connectivity = FakeConnectivity()
         val connection = scope.driveConnection(access, accounts, phone = phone)
-        val services = GoogleServices({ profileFolder }, { null }, MarkingCipher)
+        val services = GoogleServices({ profileFolder }, { photo.await() }, MarkingCipher)
         val profile = GoogleProfileController(scope, connection, services, LocalProfile(phone, phone))
         val parts = fakeParts(rows = FakeRows())
         val remote = { RenewingDriveRemote(connection) { drive } }
@@ -164,5 +177,66 @@ class GoogleSetupTest {
             setup.tryAgain()
             settle()
             assertEquals(1, access.asked.size)
+        }
+
+    // REQ-ONB-2 R9: only the profile is waited for, never the records.
+    @Test
+    fun setupWaits_untilTheProfileIsHere_andNotForTheRecords() =
+        test {
+            putProfile("Maya T")
+            profileFolder.listGate = CompletableDeferred()
+            drive.listGate = CompletableDeferred()
+            setup().signIn(keepProfile = true, keepRecords = true)
+            settle()
+            assertEquals(listOf(true), waits)
+            profileFolder.listGate?.complete(Unit)
+            settle()
+            assertEquals(listOf(true, false), waits)
+            assertEquals(RESTORED to CHECKING, steps.last())
+        }
+
+    @Test
+    fun aSlowDrive_isWaitedForOnlyAWhile_andTheAnswerStillComes() =
+        test {
+            putProfile("Maya T")
+            profileFolder.listGate = CompletableDeferred()
+            val setup = setup()
+            setup.signIn(keepProfile = true, keepRecords = true)
+            testScheduler.advanceTimeBy(14_000)
+            testScheduler.runCurrent()
+            assertEquals(listOf(true), waits)
+            testScheduler.advanceTimeBy(2_000)
+            testScheduler.runCurrent()
+            assertEquals(listOf(true, false), waits)
+            assertEquals(CHECKING, steps.last().first)
+            profileFolder.listGate?.complete(Unit)
+            settle()
+            assertEquals("Maya T", setup.found.value.name)
+            assertEquals(listOf(true, false), waits, "it never waits again for the same answer")
+        }
+
+    @Test
+    fun googlesPictureIsWaitedFor_alsoWithoutACopy() =
+        test {
+            photo = CompletableDeferred()
+            val setup = setup()
+            setup.signIn(keepProfile = false, keepRecords = false)
+            settle()
+            assertEquals(listOf(true), waits)
+            photo.complete(byteArrayOf(1))
+            settle()
+            assertEquals(listOf(true, false), waits)
+            assertTrue(setup.found.value.picture is ProfilePicture.Photo)
+        }
+
+    @Test
+    fun aPictureFromDrive_endsTheWaitForGooglesPicture() =
+        test {
+            photo = CompletableDeferred()
+            val saved = FoundProfile("Maya T", ProfilePicture.Avatar(3))
+            profileFolder.files[PROFILE_COPY_FILE] = MarkingCipher.seal(ProfileFile.encode(saved), "1001")
+            setup().signIn(keepProfile = true, keepRecords = false)
+            settle()
+            assertEquals(listOf(true, false), waits)
         }
 }

@@ -67,9 +67,9 @@ Everything stays optional: the app has no account of its own, and setup works wi
 
 **Given** Google or Drive cannot be reached, **When** I continue or save, **Then** the app says so, my profile on the phone is safe, and the copy is sent when the connection is back.
 
-### Scenario 8 — Setup never waits
+### Scenario 8 — Setup waits only for my profile
 
-**Given** the check is still running, **When** I tap Start tracking, **Then** Home opens at once and only what is still empty is filled in later.
+**Given** I signed in and my profile is being fetched, **When** I look at the page, **Then** the name, the picture and Start tracking are off for that moment; **When** only my records are still on their way, **Then** I can go on; **When** Google takes longer than 15 seconds, **Then** everything is on again and only what is still empty is filled in later.
 
 ### Scenario 9 — Remove the account
 
@@ -110,6 +110,10 @@ Everything stays optional: the app has no account of its own, and setup works wi
 ### Scenario 18 — My records come back too
 
 **Given** the Records switch is on, **When** I sign in, **Then** the card says that my records are on their way and, only when both parts are here, that my data is back ([US-SYNC-1](../sync/US-SYNC-1.md) Scenario 9).
+
+### Scenario 19 — My records need the Drive PIN
+
+**Given** my records are kept behind a Drive PIN, **When** I sign in during setup or on the Cloud sync screen, **Then** the PIN page opens by itself, once; **When** I go back, **Then** I am where I was, it does not open again by itself, and I can still tap "Enter PIN".
 
 ---
 

@@ -59,7 +59,8 @@ fun ProfileNameField(
     placeholder: String,
     modifier: Modifier = Modifier,
     locked: Boolean = false,
-    onUnlock: () -> Unit = {},
+    /** Null while the name may not be opened, so there is no pencil. */
+    onUnlock: (() -> Unit)? = {},
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -68,11 +69,15 @@ fun ProfileNameField(
     if (locked) {
         LockedName(
             value = value,
-            onEdit = {
-                field = TextFieldValue(value, TextRange(value.length))
-                isUnlocking = true
-                onUnlock()
-            },
+            placeholder = placeholder,
+            onEdit =
+                onUnlock?.let {
+                    {
+                        field = TextFieldValue(value, TextRange(value.length))
+                        isUnlocking = true
+                        it()
+                    }
+                },
             modifier = modifier,
         )
         return
@@ -114,33 +119,36 @@ fun ProfileNameField(
 @Composable
 private fun LockedName(
     value: String,
-    onEdit: () -> Unit,
+    placeholder: String,
+    onEdit: (() -> Unit)?,
     modifier: Modifier,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     NameBox(border = colors.line, fill = colors.paperAlt, icon = colors.muted, modifier = modifier) {
         Text(
-            text = value,
-            style = ProExpenseTheme.typography.bodyMedium,
-            color = colors.onSurface,
+            text = value.ifEmpty { placeholder },
+            style = ProExpenseTheme.typography.run { if (value.isEmpty()) body else bodyMedium },
+            color = if (value.isEmpty()) colors.muted else colors.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        ProIcon(
-            glyph = ProIconGlyph.Edit,
-            contentDescription = stringResource(R.string.profile_name_edit),
-            tint = colors.primaryText,
-            size = dimens.iconFact,
-            modifier =
-                Modifier
-                    .testTag("profile-name-edit")
-                    .proOverflowTarget()
-                    .clip(CircleShape)
-                    .proCircularRippleClickable(onClick = onEdit, role = Role.Button)
-                    .wrapContentSize(),
-        )
+        if (onEdit != null) {
+            ProIcon(
+                glyph = ProIconGlyph.Edit,
+                contentDescription = stringResource(R.string.profile_name_edit),
+                tint = colors.primaryText,
+                size = dimens.iconFact,
+                modifier =
+                    Modifier
+                        .testTag("profile-name-edit")
+                        .proOverflowTarget()
+                        .clip(CircleShape)
+                        .proCircularRippleClickable(onClick = onEdit, role = Role.Button)
+                        .wrapContentSize(),
+            )
+        }
     }
 }
 

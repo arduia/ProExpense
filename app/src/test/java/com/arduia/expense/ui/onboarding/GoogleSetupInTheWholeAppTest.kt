@@ -2,6 +2,8 @@ package com.arduia.expense.ui.onboarding
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -42,6 +44,12 @@ import org.robolectric.annotation.GraphicsMode
 )
 @Category(ComposeUiTests::class)
 class GoogleSetupInTheWholeAppTest : WholeAppTest() {
+    /** Drive took too long, so setup no longer waits. */
+    private val slowDrive =
+        GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.CHECKING, profileComing = false)
+    private val recordsComing =
+        GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON, ProfileCopyStatus.CHECKING)
+
     private fun openProfileStep(state: GoogleProfileState) {
         google.state.value = state
         open(setUp = false)
@@ -89,13 +97,20 @@ class GoogleSetupInTheWholeAppTest : WholeAppTest() {
         assertEquals(listOf(ProfileChoices()), google.saves)
     }
 
-    // REQ-SYNC-3 R25: the profile comes without the PIN; the question opens from the card and back returns to it.
+    // REQ-ONB-2 R27: the PIN page opens by itself once; back returns to the card, which still offers it.
     @Test
-    fun recordsBehindAPin_areAskedForFromTheCard() {
+    fun recordsBehindAPin_openThePinPageByItself_once() {
         openProfileStep(GoogleProfileState.SignedOut())
         google.found.value = FoundProfile("Maya")
         google.state.value =
             GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.RESTORED, ProfileCopyStatus.PIN_NEEDED)
+        waitFor("Enter your Drive PIN")
+        back()
+        rule.waitUntilDoesNotExist(hasText("Enter your Drive PIN"), WAIT_MILLIS)
+        google.state.value =
+            GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON, ProfileCopyStatus.PIN_NEEDED)
+        rule.waitForIdle()
+        rule.onNodeWithText("Enter your Drive PIN").assertDoesNotExist()
         waitFor("Your records need your Drive PIN")
         tap("Enter PIN")
         waitFor("Enter your Drive PIN")
@@ -105,6 +120,43 @@ class GoogleSetupInTheWholeAppTest : WholeAppTest() {
         tap("Start tracking")
         waitForHome()
         assertEquals("Maya", saved().name)
+    }
+
+    // REQ-ONB-2 R27: an open sheet is finished first.
+    @Test
+    fun thePinPage_waitsForAnOpenSheet() {
+        openProfileStep(recordsComing)
+        tap("More currencies")
+        waitFor("Search currency...")
+        google.state.value =
+            GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON, ProfileCopyStatus.PIN_NEEDED)
+        rule.waitForIdle()
+        rule.onNodeWithText("Enter your Drive PIN").assertDoesNotExist()
+        back()
+        waitFor("Enter your Drive PIN")
+    }
+
+    // R9: nothing can be changed or saved while the profile is on its way; records alone hold nothing up.
+    @Test
+    fun whileTheProfileIsComing_nothingIsEditedOrStarted() {
+        openProfileStep(GoogleProfileState.SignedOut())
+        rule.onNode(hasSetTextAction()).performTextReplacement("Ana")
+        google.state.value =
+            GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.CHECKING, ProfileCopyStatus.CHECKING)
+        waitFor("One moment, then you can go on")
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
+        rule.onNodeWithTag("profile-name-edit").assertDoesNotExist()
+        rule.onNodeWithTag("friend-picture-slot").assertIsNotEnabled()
+        rule.onNode(hasText("Start tracking") and hasClickAction()).assertIsNotEnabled()
+
+        google.state.value =
+            GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.RESTORED, ProfileCopyStatus.CHECKING)
+        waitFor("Bringing your records back…")
+        rule.onNode(hasSetTextAction()).assertExists()
+        rule.onNodeWithTag("friend-picture-slot").assertIsEnabled()
+        tap("Start tracking")
+        waitForHome()
+        assertEquals("Ana", saved().name)
     }
 
     // R6a: the pencil opens a name that came from Google; what is then typed is the user's own.
@@ -167,7 +219,7 @@ class GoogleSetupInTheWholeAppTest : WholeAppTest() {
     // R25: Home says so when the copy fails after Start tracking.
     @Test
     fun aCopyThatMissesDrive_isToldOnHome() {
-        openProfileStep(GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.CHECKING))
+        openProfileStep(slowDrive)
         tap("Start tracking")
         waitForHome()
         google.copyMissed.tryEmit(ProfileCopyStatus.FAILED)
@@ -187,7 +239,7 @@ class GoogleSetupInTheWholeAppTest : WholeAppTest() {
     // C9 (R5): the photo and name may arrive after Start; an empty greeting is filled, nothing else moves.
     @Test
     fun aNameArrivingAfterStart_reachesHome() {
-        openProfileStep(GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.CHECKING))
+        openProfileStep(slowDrive)
         tap("Start tracking")
         waitForHome()
         runBlocking { storage.profileRepository.fillEmpty("Maya", ProfilePicture.None) }

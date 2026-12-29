@@ -1,6 +1,6 @@
 {
   "title": "Save everything before clearing data",
-  "summary": "Clear data now asks people to save everything first, in Google Drive, in a file or both, and checks that the save is really complete before anything can be removed. They can clear chosen kinds of entries or start over with an empty app. A switch clears Google Drive at the same time, and then a backup file in Drive or on the phone is needed first. Data Import lists the backups in Drive and brings everything back.",
+  "summary": "Clear data now asks people to save everything first, in Google Drive, in a file or both, and checks that the save is really complete before anything can be removed. They can clear chosen kinds of entries or start over with an empty app. A switch clears Google Drive at the same time, and then a backup file in Drive or on the phone is needed first. Data Import lists the backups in Drive and brings everything back. After signing in with Google, setup now waits for the profile, and the Drive PIN page opens by itself when the records need it.",
   "overview": {
     "not_included": "No list of deleted items to undo from, and no clearing of single periods. The database structure does not change.",
     "key_points": [
@@ -14,7 +14,9 @@
       "With the switch on, everything in Drive is brought to the phone first, and only a checked backup file counts as saved. Synced entries don't, because they will be cleared.",
       "Start over clears Drive before the phone. If that fails, nothing is removed from the phone and it can be tried again.",
       "Clearing chosen kinds also removes them from the other phones at their next sync; those phones are named.",
-      "Backups in Drive are never removed by clearing or a new copy, only one by one in Data Import after a question."
+      "Backups in Drive are never removed by clearing or a new copy, only one by one in Data Import after a question.",
+      "Setup waits for the name and picture from Google, 15 seconds at most. Records still on their way hold nothing up.",
+      "When records need the Drive PIN, its page opens once by itself after sign-in, on setup and in Cloud sync. Back closes it."
     ],
     "risks": [
       "Deleting the Drive copy stops sync on the other phones. An earlier app version stops too and asks for an update.",
@@ -83,6 +85,11 @@
         "title": "Recover from a forgotten PIN",
         "change": "updated",
         "source": "docs/user_stories/auth/US-AUTH-8.md"
+      },
+      {
+        "id": "US-ONB-6",
+        "title": "Fill in my profile with Google",
+        "source": "docs/user_stories/onboarding/US-ONB-6.md"
       }
     ],
     "scenarios": [
@@ -336,6 +343,33 @@
         ],
         "status": "not-run",
         "requirement": "REQ-MORE-5"
+      },
+      {
+        "id": "US-ONB-6 / Scenario 8",
+        "scenario": "Setup waits only for my profile",
+        "verifies": "Name, picture and Start tracking are off while the profile is fetched, 15 seconds at most, and never for the records.",
+        "tests": [
+          "GoogleSetupTest.setupWaits_untilTheProfileIsHere_andNotForTheRecords",
+          "GoogleSetupTest.aSlowDrive_isWaitedForOnlyAWhile_andTheAnswerStillComes",
+          "GoogleSetupTest.googlesPictureIsWaitedFor_alsoWithoutACopy",
+          "GoogleSetupTest.aPictureFromDrive_endsTheWaitForGooglesPicture",
+          "GoogleSetupInTheWholeAppTest.whileTheProfileIsComing_nothingIsEditedOrStarted"
+        ],
+        "status": "pass",
+        "requirement": "US-ONB-6"
+      },
+      {
+        "id": "US-ONB-6 / Scenario 19",
+        "scenario": "My records need the Drive PIN",
+        "verifies": "The PIN page opens once by itself after sign-in, back closes it for good, and Enter PIN stays.",
+        "tests": [
+          "GoogleSetupInTheWholeAppTest.recordsBehindAPin_openThePinPageByItself_once",
+          "GoogleSetupInTheWholeAppTest.thePinPage_waitsForAnOpenSheet",
+          "DrivePinFlowTest.signingIn_opensThePinPage_andBackClosesItForGood",
+          "DrivePinFlowTest.aPinThatWasAlreadyNeeded_opensNothingByItself"
+        ],
+        "status": "pass",
+        "requirement": "US-ONB-6"
       }
     ]
   },
@@ -619,7 +653,11 @@
       "review": "Only changed signatures, generated database code, Compose naming, previews and false reports of unreachable code were added."
     },
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/entry/SyncFeatureEntry.kt": {},
-    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveFlow.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveFlow.kt": {
+      "resolved": [
+        "The PIN page could open over the question about removing the Google account → it waits until that is closed."
+      ]
+    },
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveItems.kt": {},
     "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/GoogleDriveScreen.kt": {},
     "feature/sync/src/androidMain/res/values-my/strings.xml": {},
@@ -729,7 +767,33 @@
     "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileFakes.kt": {},
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SwitchItems.kt": {},
-    "shared/src/androidMain/res/drawable/ic_device.xml": {}
+    "shared/src/androidMain/res/drawable/ic_device.xml": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/GoogleSetup.kt": {
+      "critical": true,
+      "review": "The 15-second limit: nobody may be stuck in setup when Google does not answer, and the wait must not start again for the same answer."
+    },
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/FirstLaunchFlow.kt": {
+      "critical": true,
+      "review": "The PIN page opens once, never over an open sheet, and not again after back or turning the phone."
+    },
+    "app/src/test/java/com/arduia/expense/ui/onboarding/GoogleSetupInTheWholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/ProfileSetupScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sync/DrivePinFlowTest.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/GoogleProfile.kt": {},
+    "design-system-spec/screens/02P-profile-setup.md": {},
+    "docs/product_requirements/onboarding/REQ-ONB-2.md": {},
+    "docs/technical_designs/onboarding/TD-ONB-3.md": {},
+    "docs/user_stories/onboarding/US-ONB-6.md": {},
+    "feature/onboarding/detekt-baseline-AndroidDebug.xml": {},
+    "feature/onboarding/detekt-baseline-AndroidRelease.xml": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/GoogleProfileCard.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/ProfileSetupScreen.kt": {},
+    "feature/onboarding/src/androidMain/res/values-my/strings.xml": {},
+    "feature/onboarding/src/androidMain/res/values-th/strings.xml": {},
+    "feature/onboarding/src/androidMain/res/values/strings.xml": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileController.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Avatar.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProfileIdentityCard.kt": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.cleardata.ClearDataScreenshotTest.choose*.png": {
@@ -827,6 +891,18 @@
     "app/src/test/screenshots/com.arduia.expense.ui.cleardata.CloudImportScreenshotTest.*.png": {
       "screen": "Data Import: backups in Drive",
       "description": "The backups in Google Drive, newest first; open or delete one, or choose a file."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_checking*.png": {
+      "description": "While the saved profile is looked for, the pencil, the camera and Start tracking are off.",
+      "screen": "Profile setup"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_slow*.png": {
+      "description": "After 15 seconds without an answer everything can be used again.",
+      "screen": "Profile setup"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_photo_coming*.png": {
+      "description": "The Google photo is on its way; the page waits for it for a moment.",
+      "screen": "Profile setup"
     }
   }
 }

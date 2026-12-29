@@ -3,6 +3,7 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>FunctionNaming:FirstLaunchFlow.kt$@Composable fun FirstLaunchFlow( profile: ProfileSetupDraft, onComplete: (currencyCode: String) -&gt; Unit, modifier: Modifier = Modifier, language: AppLanguage = AppLanguage.DEFAULT, themeMode: ThemeMode = ThemeMode.SYSTEM, onThemeModeChange: (ThemeMode) -&gt; Unit = {}, onLanguageChange: (AppLanguage) -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:FirstLaunchFlow.kt$@Composable private fun AskForDrivePin(state: ProfileSetupState)</ID>
     <ID>FunctionNaming:FirstLaunchFlow.kt$@Preview( name = "First launch — onboarding", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun FirstLaunchOnboardingPreview()</ID>
     <ID>FunctionNaming:FirstLaunchFlow.kt$@Preview( name = "First launch — profile name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun FirstLaunchProfilePreview()</ID>
     <ID>FunctionNaming:GoogleProfileCard.kt$@Composable fun GoogleProfileCard( google: GoogleProfileUi, modifier: Modifier = Modifier, )</ID>

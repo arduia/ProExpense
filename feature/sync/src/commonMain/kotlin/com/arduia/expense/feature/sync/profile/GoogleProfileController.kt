@@ -128,6 +128,9 @@ class GoogleProfileController(
     private val _copyMissed = MutableSharedFlow<ProfileCopyStatus>(extraBufferCapacity = 1)
     val copyMissed: SharedFlow<ProfileCopyStatus> = _copyMissed.asSharedFlow()
 
+    private val photoComing = MutableStateFlow(false)
+    val isPhotoComing: StateFlow<Boolean> = photoComing.asStateFlow()
+
     private val fromGoogle = MutableStateFlow(FoundProfile())
     private val fromDrive = MutableStateFlow(FoundProfile())
 
@@ -169,7 +172,10 @@ class GoogleProfileController(
         if (!fill) return
         fromGoogle.value = FoundProfile(name = profileNameFrom(identity))
         offer()
-        identity.photoUrl?.let { url -> forAccount { offerPhoto(url) } }
+        identity.photoUrl?.let { url ->
+            photoComing.value = true
+            forAccount { offerPhoto(url) }
+        }
     }
 
     override suspend fun startCopy() {
@@ -208,6 +214,7 @@ class GoogleProfileController(
         val running = accountJobs.children.toList()
         accountJobs.cancelChildren()
         running.joinAll()
+        photoComing.value = false
     }
 
     /** The profile was saved on the phone: fills what is still empty and updates the copy when it is on. */
@@ -231,9 +238,16 @@ class GoogleProfileController(
     }
 
     private suspend fun offerPhoto(url: String) {
-        val jpeg = google.photos.fetch(url) ?: return
-        fromGoogle.update { it.copy(picture = ProfilePicture.Photo(jpeg)) }
-        if (offer()) {
+        val isFilled =
+            try {
+                google.photos.fetch(url)?.let { jpeg ->
+                    fromGoogle.update { it.copy(picture = ProfilePicture.Photo(jpeg)) }
+                    offer()
+                } ?: false
+            } finally {
+                photoComing.value = false
+            }
+        if (isFilled) {
             connection.update { it.copy(pending = true) }
             copy()
         }

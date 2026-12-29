@@ -63,7 +63,7 @@ fun GoogleProfileCard(
 private fun lookOf(state: GoogleProfileState.SignedIn): CardLook {
     val parts = listOf(state.copy, state.records)
     return when {
-        ProfileCopyStatus.CHECKING in parts -> busyLook(isProfile = state.copy == ProfileCopyStatus.CHECKING)
+        state.profileComing || ProfileCopyStatus.CHECKING in parts -> busyLook(state)
         state.records == ProfileCopyStatus.PIN_NEEDED -> {
             val isProfileBack = state.copy == ProfileCopyStatus.RESTORED
             CardLook(
@@ -97,11 +97,21 @@ private fun lookOf(state: GoogleProfileState.SignedIn): CardLook {
 private val RETRY = setOf(ProfileCopyStatus.FAILED, ProfileCopyStatus.OFFLINE)
 
 @Composable
-private fun busyLook(isProfile: Boolean) =
+private fun busyLook(state: GoogleProfileState.SignedIn) =
     CardLook(
         mark = ProMark.Busy,
-        title = stringResource(if (isProfile) R.string.google_profile_checking else R.string.google_records_checking),
-        line = stringResource(R.string.google_profile_checking_line),
+        title =
+            stringResource(
+                when {
+                    state.copy == ProfileCopyStatus.CHECKING -> R.string.google_profile_checking
+                    state.profileComing -> R.string.google_profile_getting
+                    else -> R.string.google_records_checking
+                },
+            ),
+        line =
+            stringResource(
+                if (state.profileComing) R.string.google_profile_wait_line else R.string.google_profile_checking_line,
+            ),
     )
 
 @Composable

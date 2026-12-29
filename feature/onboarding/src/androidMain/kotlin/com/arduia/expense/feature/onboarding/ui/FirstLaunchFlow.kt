@@ -2,12 +2,16 @@ package com.arduia.expense.feature.onboarding.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.data.GoogleProfileState
+import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.design.defaultCurrencyOptions
@@ -95,6 +99,7 @@ fun FirstLaunchFlow(
                 )
             }
             FirstLaunchStep.ProfileSetup -> {
+                AskForDrivePin(profileState)
                 ProfileSetupScreenContent(
                     modifier = modifier,
                     state = profileState,
@@ -119,6 +124,24 @@ fun FirstLaunchFlow(
                         ),
                 )
             }
+        }
+    }
+}
+
+/** Opens the Drive PIN page once by itself, as soon as nothing else is open; after that the card offers it. */
+@Composable
+private fun AskForDrivePin(state: ProfileSetupState) {
+    val focus = LocalFocusManager.current
+    var isAsked by rememberSaveable { mutableStateOf(false) }
+    val isNeeded = (state.google.state as? GoogleProfileState.SignedIn)?.records == ProfileCopyStatus.PIN_NEEDED
+    val isCovered = state.showCurrencySheet || state.picture.pickerOpen || state.picture.crop != null
+    LaunchedEffect(isNeeded, isCovered) {
+        if (!isNeeded) {
+            isAsked = false
+        } else if (!isAsked && !isCovered) {
+            isAsked = true
+            focus.clearFocus()
+            state.google.actions.onEnterPin()
         }
     }
 }

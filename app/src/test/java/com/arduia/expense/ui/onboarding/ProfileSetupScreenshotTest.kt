@@ -87,7 +87,7 @@ class ProfileSetupScreenshotTest {
             state.picture.processing ||
                 (state.google.state as? GoogleProfileState.SignedOut)?.signingIn == true ||
                 (state.google.state as? GoogleProfileState.SignedIn)?.let {
-                    ProfileCopyStatus.CHECKING in listOf(it.copy, it.records)
+                    it.profileComing || ProfileCopyStatus.CHECKING in listOf(it.copy, it.records)
                 } == true ||
                 state.picture.crop?.busy == true
         composeTestRule.mainClock.autoAdvance = !isBusy
@@ -118,6 +118,36 @@ class ProfileSetupScreenshotTest {
 
     @Test
     fun profile_checking_dark() = show(signedIn(ProfileCopyStatus.CHECKING), darkTheme = true)
+
+    private val slow =
+        GoogleProfileState.SignedIn(
+            "maya@example.com",
+            ProfileCopyStatus.CHECKING,
+            ProfileCopyStatus.CHECKING,
+            profileComing = false,
+        )
+
+    @Test
+    fun profile_slow() = show(signedIn(ProfileCopyStatus.CHECKING).copy(google = GoogleProfileUi(slow)))
+
+    @Test
+    fun profile_slow_dark() {
+        show(signedIn(ProfileCopyStatus.CHECKING).copy(google = GoogleProfileUi(slow)), darkTheme = true)
+    }
+
+    private val photoComing =
+        ProfileSetupState(
+            google =
+                GoogleProfileUi(
+                    GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.OFF, profileComing = true),
+                ),
+        )
+
+    @Test
+    fun profile_photo_coming() = show(photoComing)
+
+    @Test
+    fun profile_photo_coming_dark() = show(photoComing, darkTheme = true)
 
     @Test
     fun profile_restored() = show(signedIn(ProfileCopyStatus.RESTORED))

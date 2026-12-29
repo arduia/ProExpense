@@ -104,9 +104,12 @@ sequenceDiagram
 | Looking | Connection lost | looking | not reached | on |
 | Without a copy, not reached, off | Turn on, Try again | looking | any result | signed out |
 | On | Permission taken back, next save | on | without a copy | failed |
+| Looking | the profile answers, records still coming | name, picture and Start tracking off | on, records on their way | off again; an open name field while looking |
+| Looking | 15 seconds without an answer | off | on, still looking | off again for the same answer |
+| Records on their way | the Drive PIN is needed | an open sheet stays | PIN page, once | the page a second time by itself |
 | Picture chosen or removed | a photo arrives | the choice | the choice | the other photo |
 
-Proven by `GoogleProfileControllerTest` (every emitted state) and `GoogleSetupInTheWholeAppTest`.
+Proven by `GoogleProfileControllerTest` (every emitted state), `GoogleSetupTest` (the wait), `DrivePinFlowTest` (Cloud sync) and `GoogleSetupInTheWholeAppTest`.
 
 ## Decisions
 
@@ -114,6 +117,7 @@ Proven by `GoogleProfileControllerTest` (every emitted state) and `GoogleSetupIn
 |----------|-----|-------------|
 | Key from the account id | works on a new phone with nothing to remember | password: safer against Google, lost with the password |
 | Account managed on the Google Drive screen | one account for profile and records ([TD-SYNC-3](../sync/TD-SYNC-3.md)) | Your profile |
+| Setup waits for the profile, at most 15 seconds | an edit made meanwhile would compete with the answer; a bad connection must not lock anyone in | never wait (before): the PIN and the saved profile were easy to miss |
 | Currency from the copy only on the profile step | a home currency must not change under the user | apply any time |
 | Client ID read from `local.properties` or the environment | the repository is public; without one the card is hidden | commit it |
 | "Delete all data" and a reset PIN keep the account | same as record sync; nothing is uploaded by them | forget the account too |

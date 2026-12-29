@@ -23,6 +23,7 @@ import com.arduia.expense.feature.sync.DuplicateController
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.R
+import com.arduia.expense.feature.sync.asksForPin
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -59,6 +60,16 @@ fun GoogleDriveFlow(
     val lock = (state as? GoogleDriveUiState.SignedIn)?.lock
     val isSignedIn = state is GoogleDriveUiState.SignedIn
 
+    var isPinDue by rememberSaveable { mutableStateOf(false) }
+    val isPinNeeded = state.asksForPin && (state as? GoogleDriveUiState.SignedIn)?.isAsking == false
+    // Once after each time records are turned on here; later the PIN row offers it.
+    LaunchedEffect(isPinDue, isPinNeeded, isRemoving) {
+        if (isPinDue && isPinNeeded && !isRemoving) {
+            isPinDue = false
+            pin.startEntry()
+        }
+    }
+
     LaunchedEffect(controller) {
         controller.declined.collect { toast = driveDeclinedToast(context, it) }
     }
@@ -82,9 +93,17 @@ fun GoogleDriveFlow(
                             onBack()
                         },
                         onProfile = { if (isSignedIn) controller.setProfile(it) else keepProfile = it },
-                        onRecords = { if (isSignedIn) controller.setRecords(it) else keepRecords = it },
+                        onRecords = {
+                            if (isSignedIn) {
+                                isPinDue = it
+                                controller.setRecords(it)
+                            } else {
+                                keepRecords = it
+                            }
+                        },
                         onSignIn = {
                             hasTried = true
+                            isPinDue = keepRecords
                             controller.signIn(keepProfile, keepRecords)
                         },
                         onSyncNow = controller::syncNow,
