@@ -46,6 +46,10 @@ class ProfilePictureStorageTest {
                         key: String,
                         value: Boolean,
                     ) = Unit
+
+                    override fun remove(key: String) {
+                        prefs -= key
+                    }
                 },
             pictures = db.profilePictureQueries,
             dispatcher = Dispatchers.Unconfined,

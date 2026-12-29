@@ -9,3 +9,6 @@ interface EarlySettings {
     /** Null also for a change that has to wait for the database. */
     suspend fun update(transform: (AppMetaSnapshot) -> AppMetaSnapshot): AppMetaSnapshot?
 }
+
+/** Wrong PINs counted while the database is being updated. */
+internal const val LOCK_DURING_UPDATE = "lock_during_update"

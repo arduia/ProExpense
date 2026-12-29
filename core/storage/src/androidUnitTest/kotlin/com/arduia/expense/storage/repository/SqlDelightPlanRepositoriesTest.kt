@@ -1,5 +1,6 @@
 package com.arduia.expense.storage.repository
 
+import com.arduia.expense.data.DataKind
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
@@ -192,7 +193,7 @@ class PlanExportImportTest {
             plans.setTripCategoryPlans(PlanId("g"), mapOf("food" to 20_000))
 
             val files = (io.exportGrouped() as com.arduia.expense.data.Result.Success<Map<String, String>>).data
-            SqlDelightClearDataRepository(db, Dispatchers.Unconfined).clearEvents()
+            SqlDelightClearDataRepository(db, Dispatchers.Unconfined).clear(setOf(DataKind.PLANS))
             assertTrue(plans.observeAll().first().isEmpty())
 
             io.importPeopleData(files)

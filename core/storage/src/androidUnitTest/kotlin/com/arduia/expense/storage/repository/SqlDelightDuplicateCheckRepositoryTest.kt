@@ -1,6 +1,7 @@
 package com.arduia.expense.storage.repository
 
 import com.arduia.expense.data.ClearDataRepository
+import com.arduia.expense.data.DataKind
 import com.arduia.expense.data.DuplicatePair
 import com.arduia.expense.data.RemovedDuplicate
 import com.arduia.expense.data.Result
@@ -229,7 +230,7 @@ class SqlDelightDuplicateCheckRepositoryTest {
         runTest {
             a.sync.nameThisPhone("Pixel 9")
             a.add("before")
-            repeat(2) { assertIs<Result.Success<Unit>>(a.clearing().clearEvents()) }
+            repeat(2) { assertIs<Result.Success<Unit>>(a.clearing().clear(setOf(DataKind.PLANS))) }
             a.add("after", more = arrayOf("made_by" to a.sync.phoneId()))
             assertEquals(emptyList(), a.pairs())
             settleAll(drive, a, b)

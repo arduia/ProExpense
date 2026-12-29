@@ -1,6 +1,7 @@
 package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.arduia.expense.data.DataKind
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
@@ -64,7 +65,7 @@ class SqlDelightClearDataRepositoryTest {
             seedRecord(database, "rec-2")
             val repo = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
 
-            assertTrue(repo.clearEvents() is Result.Success)
+            assertTrue(repo.clear(setOf(DataKind.PLANS)) is Result.Success)
 
             val row = database.recordQueries.selectRecordById("rec-1").executeAsOne()
             assertEquals(null, row.tag_type)
@@ -78,7 +79,7 @@ class SqlDelightClearDataRepositoryTest {
             seedRecord(database, "rec-1", RecordLink.ToLoan(LoanId("loan-1")))
             val repo = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
 
-            assertTrue(repo.clearLoans() is Result.Success)
+            assertTrue(repo.clear(setOf(DataKind.LOANS)) is Result.Success)
 
             val row = database.recordQueries.selectRecordById("rec-1").executeAsOne()
             assertEquals(null, row.tag_type)
@@ -91,7 +92,7 @@ class SqlDelightClearDataRepositoryTest {
             seedRecord(database, "rec-1", RecordLink.ToSharedCost(SharedCostId("sc-1")))
             val repo = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
 
-            assertTrue(repo.clearSharedCosts() is Result.Success)
+            assertTrue(repo.clear(setOf(DataKind.SHARED_COSTS)) is Result.Success)
 
             val row = database.recordQueries.selectRecordById("rec-1").executeAsOne()
             assertEquals(null, row.tag_type)
@@ -104,7 +105,7 @@ class SqlDelightClearDataRepositoryTest {
             seedRecord(database, "rec-1", RecordLink.ToLoan(LoanId("loan-1")))
             val repo = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
 
-            assertTrue(repo.clearEvents() is Result.Success)
+            assertTrue(repo.clear(setOf(DataKind.PLANS)) is Result.Success)
 
             val row = database.recordQueries.selectRecordById("rec-1").executeAsOne()
             assertEquals("DEBT", row.tag_type)
@@ -119,7 +120,7 @@ class SqlDelightClearDataRepositoryTest {
             database.profilePictureQueries.upsertPicture(avatar_index = 3, jpeg = null)
             val repo = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
 
-            repo.clearLoans()
+            repo.clear(setOf(DataKind.LOANS))
             assertEquals(
                 3,
                 database.profilePictureQueries
@@ -159,7 +160,7 @@ class SqlDelightClearDataRepositoryTest {
             seedRecord(database, "rec-2", RecordLink.ToLoan(LoanId("loan-1")))
             val sync = SqlDelightSyncRowRepository(driver, database, Dispatchers.Unconfined)
 
-            assertTrue(SqlDelightClearDataRepository(database, Dispatchers.Unconfined).clearLoans() is Result.Success)
+            assertTrue(SqlDelightClearDataRepository(database, Dispatchers.Unconfined).clear(setOf(DataKind.LOANS)) is Result.Success)
             sync.settle()
 
             assertEquals(2, sync.segmentsToSend().sumOf { segment -> sync.read(segment).rows.count { "\"record\"" in it } })

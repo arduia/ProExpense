@@ -18,7 +18,7 @@ class KeyValueConnectivityModeRepository(
         state.value = offline
     }
 
-    private companion object {
+    internal companion object {
         const val KEY_OFFLINE = "connectivity_offline"
     }
 }

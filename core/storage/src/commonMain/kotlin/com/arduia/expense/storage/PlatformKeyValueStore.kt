@@ -25,4 +25,6 @@ interface PlatformKeyValueStore {
         key: String,
         value: Boolean,
     )
+
+    fun remove(key: String)
 }

@@ -16,6 +16,7 @@ import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.LockoutRepository
 import com.arduia.expense.data.PersonAliasRepository
+import com.arduia.expense.data.PersonalDataStore
 import com.arduia.expense.data.PlanGroupRepository
 import com.arduia.expense.data.PlanItemRepository
 import com.arduia.expense.data.PlanRepository
@@ -25,14 +26,13 @@ import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.data.SecurityStateReader
 import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
+import com.arduia.expense.data.StartOverMark
 import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncDataRepository
 import com.arduia.expense.data.SyncRowRepository
 import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.data.TaxSettingsRepository
 import com.arduia.expense.data.ThemeRepository
-import com.arduia.expense.domain.DEFAULT_CATEGORIES
-import com.arduia.expense.domain.toCode
 import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.repository.AppMetaBudgetRepository
 import com.arduia.expense.storage.repository.AppMetaCalendarStartRepository
@@ -47,6 +47,8 @@ import com.arduia.expense.storage.repository.AppMetaSyncRepository
 import com.arduia.expense.storage.repository.AppMetaTaxSettingsRepository
 import com.arduia.expense.storage.repository.AppMetaThemeRepository
 import com.arduia.expense.storage.repository.KeyValueConnectivityModeRepository
+import com.arduia.expense.storage.repository.KeyValuePersonalData
+import com.arduia.expense.storage.repository.KeyValueStartOverMark
 import com.arduia.expense.storage.repository.KeyValueSyncStatusRepository
 import com.arduia.expense.storage.repository.SqlDelightCategoryRepository
 import com.arduia.expense.storage.repository.SqlDelightClearDataRepository
@@ -65,6 +67,7 @@ import com.arduia.expense.storage.repository.SqlDelightSettlementRepository
 import com.arduia.expense.storage.repository.SqlDelightSharedCostRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncDataRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncRowRepository
+import com.arduia.expense.storage.repository.seedCategories
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -110,20 +113,13 @@ class ProExpenseStorage internal constructor(
     val friendRepository: FriendRepository,
     val connectivityModeRepository: ConnectivityModeRepository,
     val recentSearchRepository: RecentSearchRepository,
+    val startOverMark: StartOverMark,
+    val keyValueData: PersonalDataStore,
 ) {
     /** Idempotently inserts the built-in categories (INSERT OR IGNORE) — safe to call every launch. */
     suspend fun seedDefaultCategories() =
         withContext(dispatcher) {
-            database.categoryQueries.transaction {
-                DEFAULT_CATEGORIES.forEachIndexed { index, category ->
-                    database.categoryQueries.seedCategory(
-                        id = category.id.value,
-                        name = category.name,
-                        sort_order = index.toLong(),
-                        type = category.type.toCode(),
-                    )
-                }
-            }
+            database.transaction { database.seedCategories() }
         }
 
     companion object {
@@ -179,6 +175,15 @@ class ProExpenseStorage internal constructor(
             val planItemRepo =
                 SqlDelightPlanItemRepository(database, dispatcher)
             val planGroupRepo = SqlDelightPlanGroupRepository(database, dispatcher)
+            val profileRepository =
+                AppMetaProfileRepository(
+                    store = appMetaStore,
+                    keyValueStore = keyValueStore,
+                    pictures = database.profilePictureQueries,
+                    dispatcher = dispatcher,
+                )
+            val syncStatusRepository = KeyValueSyncStatusRepository(keyValueStore)
+            val connectivityModeRepository = KeyValueConnectivityModeRepository(keyValueStore)
             return ProExpenseStorage(
                 database = database,
                 appMetaStore = appMetaStore,
@@ -207,6 +212,8 @@ class ProExpenseStorage internal constructor(
                         planItemRepository = planItemRepo,
                         planGroupRepository = planGroupRepo,
                         categoryRepository = categoryRepository,
+                        settings = appMetaStore,
+                        profile = profileRepository,
                         dispatcher = dispatcher,
                     ),
                 clearDataRepository =
@@ -216,13 +223,7 @@ class ProExpenseStorage internal constructor(
                         appMetaStore,
                         deleteOldCopies = deleteOldCopies,
                     ),
-                profileRepository =
-                    AppMetaProfileRepository(
-                        store = appMetaStore,
-                        keyValueStore = keyValueStore,
-                        pictures = database.profilePictureQueries,
-                        dispatcher = dispatcher,
-                    ),
+                profileRepository = profileRepository,
                 localeRepository = AppMetaLocaleRepository(appMetaStore, keyValueStore),
                 defaultCategoryRepository = AppMetaDefaultCategoryRepository(appMetaStore),
                 taxSettingsRepository = AppMetaTaxSettingsRepository(appMetaStore),
@@ -245,10 +246,12 @@ class ProExpenseStorage internal constructor(
                     ),
                 syncRowRepository = SqlDelightSyncRowRepository(driver, database, dispatcher),
                 duplicateCheckRepository = SqlDelightDuplicateCheckRepository(database, dispatcher),
-                syncStatusRepository = KeyValueSyncStatusRepository(keyValueStore),
+                syncStatusRepository = syncStatusRepository,
                 friendRepository = friendRepository,
-                connectivityModeRepository = KeyValueConnectivityModeRepository(keyValueStore),
+                connectivityModeRepository = connectivityModeRepository,
                 recentSearchRepository = SqlDelightRecentSearchRepository(database.recentSearchQueries, dispatcher),
+                startOverMark = KeyValueStartOverMark(keyValueStore),
+                keyValueData = KeyValuePersonalData(keyValueStore, syncStatusRepository, connectivityModeRepository),
             )
         }
     }

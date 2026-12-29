@@ -1,5 +1,6 @@
 package com.arduia.expense.storage.repository
 
+import com.arduia.expense.data.DataKind
 import com.arduia.expense.data.MergeReport
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
@@ -271,7 +272,7 @@ class SqlDelightSyncDataRepositoryTest {
             val a = Phone()
             a.loans.upsert(loan("d1"))
             a.loans.delete(LoanId("d1"))
-            SqlDelightClearDataRepository(a.db, Dispatchers.Unconfined).clearLoans()
+            SqlDelightClearDataRepository(a.db, Dispatchers.Unconfined).clear(setOf(DataKind.LOANS))
 
             assertEquals(
                 emptyList(),

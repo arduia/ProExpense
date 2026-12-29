@@ -56,7 +56,7 @@ class SettingsDuringUpdate(
     fun end(driver: SqlDriver) {
         kept()?.let { (failedAttempts, until) ->
             ProExpenseDatabase(driver).appMetaQueries.setLock(failedAttempts, until).value
-            store.putString(KEY_LOCK, "")
+            store.putString(LOCK_DURING_UPDATE, "")
         }
         phase.value = Phase.Over
     }
@@ -65,11 +65,11 @@ class SettingsDuringUpdate(
         copy(failedAttemptCount = other.failedAttemptCount, lockoutUntil = other.lockoutUntil) == other
 
     private fun keep(settings: AppMetaSnapshot) {
-        store.putString(KEY_LOCK, "${settings.failedAttemptCount},${settings.lockoutUntil ?: ""}")
+        store.putString(LOCK_DURING_UPDATE, "${settings.failedAttemptCount},${settings.lockoutUntil ?: ""}")
     }
 
     private fun kept(): Lock? {
-        val parts = store.getString(KEY_LOCK).orEmpty().split(',')
+        val parts = store.getString(LOCK_DURING_UPDATE).orEmpty().split(',')
         return parts.first().toLongOrNull()?.let { Lock(it, parts.getOrNull(1)?.toLongOrNull()) }
     }
 
@@ -77,8 +77,4 @@ class SettingsDuringUpdate(
         val failedAttempts: Long,
         val until: Long?,
     )
-
-    private companion object {
-        const val KEY_LOCK = "lock_during_update"
-    }
 }

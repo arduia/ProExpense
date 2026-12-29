@@ -1,88 +1,117 @@
 package com.arduia.expense.storage.repository
 
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToOne
+import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.arduia.expense.data.ClearDataRepository
+import com.arduia.expense.data.DataAmounts
+import com.arduia.expense.data.DataKind
 import com.arduia.expense.data.Result
+import com.arduia.expense.shared.platformDigestHex
 import com.arduia.expense.storage.catchingResult
 import com.arduia.expense.storage.db.ProExpenseDatabase
+import com.arduia.expense.storage.db.SelectAmounts
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class SqlDelightClearDataRepository(
     private val database: ProExpenseDatabase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
     // The app passes its one store, so a settings write running at the same time is not lost.
-    private val settings: AppMetaStore = AppMetaLocalStore(database, dispatcher),
+    private val settings: AppMetaLocalStore = AppMetaLocalStore(database, dispatcher),
     private val deleteOldCopies: () -> Unit = {},
 ) : ClearDataRepository {
-    override suspend fun clearExpenses(): Result<Unit> =
-        clear {
-            clearRecords()
-            recentSearchQueries.deleteAllSearches()
-        }
+    override fun observeAmounts(): Flow<DataAmounts> =
+        database.clearDataQueries
+            .selectAmounts()
+            .asFlow()
+            .mapToOne(dispatcher)
+            .map { it.toAmounts() }
+            .distinctUntilChanged()
 
-    override suspend fun clearEvents(): Result<Unit> =
-        clear {
-            clearInsidePlans()
-            planQueries.forgetPlans()
-        }
+    /** Every entry moves the sync clock, also one that is received. The profile does not, and not every setting. */
+    override fun observeVersion(): Flow<String> =
+        combine(
+            database.syncQueries
+                .selectClock()
+                .asFlow()
+                .mapToOne(dispatcher),
+            settings.observe(),
+            database.profilePictureQueries
+                .selectPicture()
+                .asFlow()
+                .mapToOneOrNull(dispatcher),
+        ) { clock, settings, picture ->
+            val profile = listOf(settings.displayName, picture?.avatar_index, picture?.jpeg?.contentHashCode())
+            platformDigestHex("SHA-256", listOf(clock.last, clock.seen, settings.toBackup(), profile).toString())
+        }.distinctUntilChanged()
 
-    override suspend fun clearLoans(): Result<Unit> = clear { loanQueries.forgetLoans() }
-
-    override suspend fun clearSharedCosts(): Result<Unit> =
-        clear {
-            splitQueries.wipeShares()
-            splitQueries.forgetSplits()
-            clearPayments()
+    override suspend fun clear(kinds: Set<DataKind>): Result<Unit> =
+        withContext(dispatcher) {
+            catchingResult {
+                database.transaction {
+                    kinds.forEach { database.clear(it) }
+                    database.leaveDrive()
+                }
+            }
         }
 
     override suspend fun clearAll(): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                database.transaction {
-                    with(database) {
-                        clearRecords()
-                        clearInsidePlans()
-                        loanQueries.wipeLoans()
-                        splitQueries.wipeShares()
-                        splitQueries.wipeSplits()
-                        planQueries.wipePlans()
-                        clearPayments()
-                        personQueries.wipePhotos()
-                        personQueries.wipePeople()
-                        recentSearchQueries.deleteAllSearches()
-                        profilePictureQueries.deletePicture()
-                        leaveDrive()
-                    }
-                }
-                settings.update {
-                    it.copy(
-                        weekStartsOn = AppMetaSnapshot.DEFAULT.weekStartsOn,
-                        monthStartsOn = AppMetaSnapshot.DEFAULT.monthStartsOn,
-                    )
-                }
-                // The start of the week and month on the other phones stays as it is.
-                SharedSettings(database.settingQueries).forgetCalendar()
+                // First, because an error after the entries are gone could not be told apart from one before.
                 deleteOldCopies()
+                settings.updateWith(alongside = { database.clearEverything() }) { AppMetaSnapshot.DEFAULT }
             }
         }
+}
 
-    private suspend fun clear(rows: ProExpenseDatabase.() -> Unit): Result<Unit> =
-        withContext(dispatcher) {
-            catchingResult {
-                database.transaction {
-                    database.rows()
-                    database.leaveDrive()
-                }
-            }
+private fun SelectAmounts.toAmounts() =
+    DataAmounts(
+        kinds =
+            mapOf(
+                DataKind.EXPENSES to expenses.toInt(),
+                DataKind.REPEATING_BILLS to repeating_bills.toInt(),
+                DataKind.PLANS to plans.toInt(),
+                DataKind.LOANS to loans.toInt(),
+                DataKind.SHARED_COSTS to (splits + paybacks).toInt(),
+            ),
+        trips = trips.toInt(),
+        groups = groups.toInt(),
+        paybacks = paybacks.toInt(),
+        firstExpenseAt = first_expense_at,
+        lastExpenseAt = last_expense_at,
+        friends = friends.toInt(),
+        categories = categories.toInt(),
+    )
+
+private fun ProExpenseDatabase.clear(kind: DataKind) {
+    when (kind) {
+        DataKind.EXPENSES -> clearRecords()
+        DataKind.REPEATING_BILLS -> repeatRuleQueries.wipeRules()
+        DataKind.PLANS -> {
+            clearInsidePlans()
+            planQueries.forgetPlans()
         }
+        DataKind.LOANS -> loanQueries.forgetLoans()
+        DataKind.SHARED_COSTS -> {
+            splitQueries.wipeShares()
+            splitQueries.forgetSplits()
+            clearPayments()
+        }
+    }
 }
 
 private fun ProExpenseDatabase.clearRecords() {
     recordQueries.wipeAnswers()
     recordQueries.forgetItemRecords()
     recordQueries.wipeRecords()
-    repeatRuleQueries.wipeRules()
+    recentSearchQueries.deleteAllSearches()
 }
 
 private fun ProExpenseDatabase.clearInsidePlans() {
@@ -98,6 +127,28 @@ private fun ProExpenseDatabase.clearPayments() {
     settlementQueries.wipeSettlements()
     personQueries.wipeDistinct()
     personQueries.forgetAnswers()
+}
+
+/** Rows that point at others go before them. */
+private fun ProExpenseDatabase.clearEverything() {
+    clearRecords()
+    repeatRuleQueries.wipeRules()
+    clearInsidePlans()
+    loanQueries.wipeLoans()
+    splitQueries.wipeShares()
+    splitQueries.wipeSplits()
+    planQueries.wipePlans()
+    clearPayments()
+    personQueries.wipePhotos()
+    personQueries.wipePeople()
+    categoryQueries.wipeCategories()
+    profilePictureQueries.deletePicture()
+    settingQueries.wipeSettings()
+    syncQueries.wipeFiles()
+    syncQueries.wipeUnknown()
+    syncQueries.wipePhones()
+    syncQueries.newIdentity()
+    seedCategories()
 }
 
 // Clearing is for this phone only. It goes on as a new phone, so what it wrote to Drive before is not

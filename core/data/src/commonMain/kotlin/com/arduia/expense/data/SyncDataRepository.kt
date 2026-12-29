@@ -38,6 +38,9 @@ enum class SyncFailureKind {
     /** The copy has a Drive PIN this phone was not given yet (REQ-SYNC-3 R25). */
     PIN_NEEDED,
     NEWER_VERSION,
+
+    /** Another phone deleted the copy (REQ-MORE-5 R16). */
+    COPY_DELETED,
 }
 
 /** Persisted result and settings of Drive sync, shown on the sync screen and the More row (R8, R9, R13). */
@@ -54,6 +57,10 @@ data class SyncStatus(
     val lastFailureAtEpochMillis: Long? = null,
     /** The records in Drive are locked for this phone; another failure after that does not open them. */
     val pinNeeded: Boolean = false,
+    /** Another phone deleted the copy; said until it was seen or records are turned on again (REQ-MORE-5 R16). */
+    val isCopyDeleted: Boolean = false,
+    /** This phone began to delete the copy, and a part of it may be left (REQ-MORE-5 R15). */
+    val isDeletionOpen: Boolean = false,
 )
 
 interface SyncStatusRepository {
@@ -77,6 +84,14 @@ interface SyncStatusRepository {
 
     /** The right PIN was given, or the locked copy is gone: nothing asks for it any more (REQ-SYNC-3 R36). */
     fun pinEntered()
+
+    /** Records are turned on again, so a deleted copy is no news any more. */
+    fun copyWanted()
+
+    /** That another phone deleted the copy was read. */
+    fun copyDeletionSeen()
+
+    fun setDeletionOpen(isOpen: Boolean)
 
     /** Forgets the last result and the settings — used when the account is removed (R13). */
     fun reset()

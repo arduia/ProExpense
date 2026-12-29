@@ -1,6 +1,7 @@
 package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.arduia.expense.data.DataKind
 import com.arduia.expense.data.RecordPageCursor
 import com.arduia.expense.data.RecordPageFilter
 import com.arduia.expense.data.RecordTotals
@@ -265,9 +266,9 @@ class JournalQueriesTest {
             val recents = SqlDelightRecentSearchRepository(database.recentSearchQueries, Dispatchers.Unconfined)
             val clear = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
             recents.remember("mina")
-            clear.clearLoans()
+            clear.clear(setOf(DataKind.LOANS))
             assertEquals(listOf("mina"), current())
-            clear.clearExpenses()
+            clear.clear(setOf(DataKind.EXPENSES))
             assertEquals(emptyList(), current())
             recents.remember("mina")
             clear.clearAll()

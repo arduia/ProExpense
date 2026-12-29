@@ -2,6 +2,7 @@ package com.arduia.expense.storage.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.arduia.expense.data.CalendarStartChoice
+import com.arduia.expense.data.DataKind
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.WeekStart
@@ -85,7 +86,7 @@ class CalendarStartStorageTest {
             repo.setMonthDay(25)
             val clear = SqlDelightClearDataRepository(database, Dispatchers.Unconfined, store)
 
-            clear.clearExpenses()
+            clear.clear(setOf(DataKind.EXPENSES))
             assertEquals(CalendarStartChoice(WeekStart.SATURDAY, 25), repo.observe().first())
 
             clear.clearAll()

@@ -1,0 +1,17 @@
+-- How much is recorded on this phone (REQ-MORE-5 R1). Counted like the app lists them.
+selectAmounts:
+SELECT
+    (SELECT COUNT(*) FROM record_row) AS expenses,
+    (SELECT MIN(recorded_at) FROM record_row) AS first_expense_at,
+    (SELECT MAX(recorded_at) FROM record_row) AS last_expense_at,
+    (SELECT COUNT(*) FROM repeat_rule
+        WHERE repeat_rule.is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at > 0) AS repeating_bills,
+    (SELECT COUNT(*) FROM plan WHERE plan.deleted_at IS NULL AND plan.changed_at > 0) AS plans,
+    (SELECT COUNT(*) FROM plan WHERE plan.plan_type = 1 AND plan.deleted_at IS NULL AND plan.changed_at > 0) AS trips,
+    (SELECT COUNT(*) FROM plan WHERE plan.plan_type = 2 AND plan.deleted_at IS NULL AND plan.changed_at > 0) AS groups,
+    (SELECT COUNT(*) FROM loan_row) AS loans,
+    (SELECT COUNT(*) FROM split WHERE split.deleted_at IS NULL AND split.changed_at > 0) AS splits,
+    (SELECT COUNT(*) FROM settlement WHERE settlement.deleted_at IS NULL AND settlement.changed_at > 0) AS paybacks,
+    (SELECT COUNT(*) FROM friend_row) AS friends,
+    (SELECT COUNT(*) FROM category
+        WHERE category.is_custom = 1 AND category.deleted_at IS NULL AND category.changed_at > 0) AS categories;

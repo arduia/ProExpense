@@ -33,6 +33,11 @@ class KeyValueSyncStatusRepositoryTest {
             ) {
                 switches[key] = value
             }
+
+            override fun remove(key: String) {
+                texts -= key
+                switches -= key
+            }
         }
 
     private fun renameFailure(
@@ -119,6 +124,31 @@ class KeyValueSyncStatusRepositoryTest {
             keepEarlierDefaults()
         }
         assertEquals(true to false, status().run { autoEnabled to wifiOnly })
+    }
+
+    // REQ-MORE-5 R16: said until it was seen, also after a restart; the reason itself stays with Records.
+    @Test
+    fun aCopyDeletedElsewhere_isSaidUntilItWasSeen() {
+        val status = KeyValueSyncStatusRepository(store)
+        status.recordFailure(SyncFailureKind.COPY_DELETED, 5)
+        status.recordFailure(SyncFailureKind.OFFLINE, 6)
+        assertEquals(true, KeyValueSyncStatusRepository(store).status.value.isCopyDeleted)
+        status.copyDeletionSeen()
+        assertEquals(false, KeyValueSyncStatusRepository(store).status.value.isCopyDeleted)
+    }
+
+    // REQ-MORE-5 R15: an unfinished deletion is known after a restart, and ends when a new copy is wanted.
+    @Test
+    fun anUnfinishedDeletion_isRemembered_untilANewCopyIsWanted() {
+        val status = KeyValueSyncStatusRepository(store)
+        status.setDeletionOpen(true)
+        status.recordFailure(SyncFailureKind.COPY_DELETED, 5)
+        val later = KeyValueSyncStatusRepository(store)
+        assertEquals(true, later.status.value.isDeletionOpen)
+        later.copyWanted()
+        val wanted = KeyValueSyncStatusRepository(store).status.value
+        assertEquals(false, wanted.isDeletionOpen || wanted.isCopyDeleted)
+        assertNull(wanted.lastFailure)
     }
 
     @Test

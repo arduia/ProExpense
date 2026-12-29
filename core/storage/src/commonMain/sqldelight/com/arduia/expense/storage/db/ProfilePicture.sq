@@ -1,4 +1,4 @@
--- The user's own picture (REQ-MORE-3): an avatar or a photo in one row, no row for none. Never exported or synced.
+-- The user's own picture (REQ-MORE-3): an avatar or a photo in one row, no row for none. Never synced as a record; a backup ZIP holds it (REQ-MORE-5).
 CREATE TABLE profile_picture (
     id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
     avatar_index INTEGER,

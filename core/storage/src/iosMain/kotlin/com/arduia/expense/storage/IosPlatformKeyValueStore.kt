@@ -27,4 +27,6 @@ class IosPlatformKeyValueStore(
     ) {
         defaults.setBool(value, forKey = key)
     }
+
+    override fun remove(key: String) = defaults.removeObjectForKey(key)
 }
