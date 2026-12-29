@@ -1,19 +1,19 @@
 # User Story
 
-> **ID:** US-IE-1 · **Service:** `feature:importexport` · **Screen:** 13 More → Data export
+> **ID:** US-IE-1 · **Service:** `feature:importexport` · **Screen:** 38 Backup
 > **Priority:** 🔴 Must · **Status:** ✅ Implemented · **Persona:** ✈️ Carlos (Frequent Traveler)
 
 ## Title
 
-> Export my data
+> Back up my data
 
 ---
 
 ## User Story
 
 **As** Carlos ✈️
-**I want to** export all my records to a file
-**So that** I own my data and can back it up myself, without relying on any cloud service
+**I want to** save everything I recorded as one checked backup
+**So that** I own my data and can bring it back on any phone
 
 ---
 
@@ -21,82 +21,84 @@
 
 ### Background
 
-Data ownership is a non-negotiable product constraint — there is no cloud sync, so the only backup
-path is a local export the user fully controls. Splitting by record type into separate CSVs (rather
-than one mixed file) keeps the export human-readable and easy to inspect or re-import selectively.
+Data ownership is a non-negotiable product rule. Requirement:
+[REQ-IE-2](../../product_requirements/importexport/REQ-IE-2.md).
 
 ### Scope
 
 **In Scope**
 
-* Building a zip of per-type CSVs (expenses / events / loans / shared_costs).
-* A JSON format option — a single `expenses.json` file, per PRD's "export as CSV, JSON, or PDF."
-* Sharing the resulting file via the OS share sheet.
+* The Back up tab of More → Backup: what a backup holds, the place, an optional password, the check, the result.
 
 **Out of Scope**
 
-* Importing a previously exported file — covered by [US-IE-2](US-IE-2.md).
+* Restoring — [US-IE-2](US-IE-2.md). The backup inside Clear data — REQ-MORE-5. The CSV of entries in Reports.
 
 ---
 
 ## Acceptance Criteria
 
-### Scenario 1 — Building the export file
+### Scenario 1 — A checked backup in Google Drive (C1)
 
-**Given**
+**Given** 450 records and Google Drive chosen, **When** I set a password and save, **Then** the backup is read back from Drive, the result names place, amount and password, and it becomes my last backup.
 
-* I trigger an export.
+### Scenario 2 — A file, without account or connection (C2, C3)
 
-**When**
+**Given** a file is chosen, **When** I leave the password off and save, **Then** the backup is written to the place I pick and opens in the app without a question. **When** I close Android's window instead, **Then** I am back on the tab, without an error and with nothing saved.
 
-* The file is built.
+### Scenario 3 — Only this app can open it (C9)
 
-**Then**
+**Given** a backup saved with or without a password, **When** another ZIP app opens it, **Then** it cannot read any content, not even with the right password.
 
-* Separate CSVs (expenses, events, loans, shared_costs) are generated and zipped into a single file.
+### Scenario 4 — It could not be saved (C4)
 
-### Scenario 2 — Sharing, not uploading
+**Given** no free space, a lost connection or a written file that differs, **When** I save, **Then** I read that it was not saved, no half file is left and my last backup is unchanged.
 
-**Given**
+### Scenario 5 — Google Drive cannot be used (C5)
 
-* The export completes.
+**Given** Drive is chosen and I am signed out, offline, have Online mode off or miss the permission, **When** I look at the tab, **Then** I see the reason with one action, the button is off, and a file can be chosen.
 
-**When**
+### Scenario 6 — Two different passwords (C6)
 
-* I share it.
+**Given** the password is turned on, **When** the two entries differ, **Then** saving is not possible and I am told after typing ended.
 
-**Then**
+### Scenario 7 — Has anything changed since? (C7, C20)
 
-* The file is created locally on-device and shared through the OS share sheet — nothing is
-  uploaded to any server.
+**Given** a last backup, **When** I add a record, **Then** I read "Changed since then". **When** I delete that backup in Drive, **Then** I read "No backup yet".
+
+### Scenario 8 — Nothing recorded (C8)
+
+**Given** an empty phone, **When** I open Backup, **Then** it opens on Restore, and the button on Back up is off.
 
 ---
 
 ## Functional Requirements
 
-* [ ] Export produces one CSV per record type (expenses, events, loans, shared_costs, repeat_rules — REQ-PRD-1 R23; import of repeat rules follows in phase C).
-* [ ] All per-type CSVs are packaged into a single zip file.
-* [ ] The zip is written to local device storage only.
-* [ ] Sharing the export uses the platform share sheet; no network call is made.
+* [x] A backup is one ZIP with every kind of record, settings and profile; format version 4 (REQ-IE-2 R3, R11).
+* [x] The app locks every backup itself; a password is optional, off at first, never stored or logged (R8, R11).
+* [x] A backup counts as saved only after it was read back from its place and is the same (R9).
+* [x] One place is always chosen; the app never changes it by itself (R5, R7).
+* [x] The last backup is remembered on this phone only (R4).
 
 ---
 
 ## Non-Functional Requirements
 
-* [ ] **Privacy** — export never transmits data off-device; the only distribution path is the
-  user's own choice via the OS share sheet.
+* [x] **Privacy** — a file never needs the network; nothing is sent before the user pressed the button that names Google Drive.
+* [x] **Reliability** — saving goes on when the screen or the app lock comes and goes.
 
 ---
 
 ## Business Rules
 
-* Export covers every record type the app stores; no record type is silently excluded.
+* Every kind of record the app stores is part of a backup; none is silently left out.
+* Without a password, anyone with Pro Expense can open the backup; the page says so.
 
 ---
 
 ## UI / UX Notes
 
-* **Design / Mockup:** [`13-more.md`](../../../design-system-spec/screens/13-more.md) → Data export.
+* **Design / Mockup:** [`38-backup.md`](../../../design-system-spec/screens/38-backup.md).
 
 ---
 
@@ -117,6 +119,9 @@ than one mixed file) keeps the export human-readable and easy to inspect or re-i
 ---
 
 ## Notes
+
+* **Backup page (REQ-IE-2):** Data export became the Back up tab. CSV and JSON files are no longer offered; the
+  notes below describe the former page.
 
 * **Gap fix (2026-07, JSON format option):** export only ever produced the grouped-CSV zip —
   `ExportDataUseCase(ExportFormat.JSON)` existed and was unit-tested but had no UI caller, so JSON

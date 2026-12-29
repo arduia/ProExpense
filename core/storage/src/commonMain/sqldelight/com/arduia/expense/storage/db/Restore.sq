@@ -1,0 +1,21 @@
+-- What is on this phone, for a restore (REQ-IE-2 R13, R14): deleted rows and rows that are only pointed at are not.
+selectRecordIds:
+SELECT id FROM record_row;
+
+selectCategoryIds:
+SELECT id FROM category WHERE category.deleted_at IS NULL AND category.changed_at > 0;
+
+selectRuleIds:
+SELECT id FROM repeat_rule WHERE repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at > 0;
+
+selectPlanIds:
+SELECT id FROM plan WHERE plan.deleted_at IS NULL AND plan.changed_at > 0;
+
+selectLoanIds:
+SELECT id FROM loan_row;
+
+selectSplitIds:
+SELECT id FROM split WHERE split.deleted_at IS NULL AND split.changed_at > 0;
+
+selectSettlementIds:
+SELECT id FROM settlement WHERE settlement.deleted_at IS NULL AND settlement.changed_at > 0;

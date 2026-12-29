@@ -169,7 +169,7 @@ class StartOverStorageTest {
 
             value(clearing.clear(DataKind.entries.toSet(), inCloudToo = true))
             assertTrue(DataKind.entries.all { amounts()[it] == 0 })
-            value(importExport.importBackup(backup, withSettings = false))
+            value(importExport.restore(backup, withSettings = false))
 
             assertEquals(before, amounts())
         }
@@ -180,7 +180,7 @@ class StartOverStorageTest {
         runTest {
             phone.fill()
             val inFile =
-                value(phone.storage.importExportRepository.previewBackup(value(phone.storage.importExportRepository.exportGrouped())))
+                value(phone.storage.importExportRepository.compare(value(phone.storage.importExportRepository.exportGrouped()))).alreadyHere
             val amounts = amounts()
             assertEquals(inFile.expenses, amounts[DataKind.EXPENSES])
             assertEquals(inFile.repeatingBills, amounts[DataKind.REPEATING_BILLS])
@@ -193,7 +193,7 @@ class StartOverStorageTest {
 
     // A large phone: everything is counted, exported and cleared.
     @Test
-    fun `ten thousand entries are cleared`() =
+    fun `ten thousand entries are cleared and restored`() =
         runTest {
             phone.fill()
             val before = amounts()[DataKind.EXPENSES]
@@ -208,11 +208,15 @@ class StartOverStorageTest {
             assertEquals(before + 10_000, amounts()[DataKind.EXPENSES])
 
             val importExport = phone.storage.importExportRepository
-            assertEquals(before + 10_000, value(importExport.previewBackup(value(importExport.exportGrouped()))).expenses)
+            val backup = value(importExport.exportGrouped())
+            assertEquals(before + 10_000, value(importExport.compare(backup)).alreadyHere.expenses)
 
             value(clearing.clear(setOf(DataKind.EXPENSES)))
             assertEquals(0, amounts()[DataKind.EXPENSES])
             assertTrue(amounts()[DataKind.LOANS] > 0)
+            assertEquals(before + 10_000, value(importExport.compare(backup)).new.expenses)
+            value(importExport.restore(backup, withSettings = false))
+            assertEquals(before + 10_000, amounts()[DataKind.EXPENSES])
         }
 
     // R9, C8

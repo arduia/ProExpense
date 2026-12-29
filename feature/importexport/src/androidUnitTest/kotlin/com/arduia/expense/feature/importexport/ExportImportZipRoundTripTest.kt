@@ -32,16 +32,6 @@ class ExportImportZipRoundTripTest {
     }
 
     @Test
-    fun plainZip_roundTripsExpensesJson() {
-        val jsonFiles = mapOf("expenses.json" to """[{"id":"r1"}]""")
-        val zip = ExportFileWriter.writeZipTo(tempDir, jsonFiles, "export.zip")
-
-        val read = zip.inputStream().use { ImportZipReader.read(it) }
-
-        assertEquals(ZipRead.Success(jsonFiles), read)
-    }
-
-    @Test
     fun encryptedZip_roundTripsWithCorrectPassword() {
         val zip = ExportFileWriter.writeZipTo(tempDir, files, "export.zip", password = "s3cret")
 
@@ -104,7 +94,7 @@ class ExportImportZipRoundTripTest {
 
     // REQ-PRD-2 R1 (C1, C2): the backup says which format it is, and a newer one is refused.
     @Test
-    fun export_writesFormatVersion2() {
+    fun export_writesTheFormatEarlierVersionsRead() {
         val zip = ExportFileWriter.writeZipTo(tempDir, files, "export.zip")
 
         val names =
@@ -135,9 +125,9 @@ class ExportImportZipRoundTripTest {
 
     @Test
     fun zipFromANewerVersion_isRefusedWithItsVersion() {
-        val zip = ExportFileWriter.writeZipTo(tempDir, files + ("format.json" to """{"version":4}"""), "export.zip")
+        val zip = ExportFileWriter.writeZipTo(tempDir, files + ("format.json" to """{"version":5}"""), "export.zip")
 
-        assertEquals(ZipRead.NewerVersion(4), zip.inputStream().use { ImportZipReader.read(it) })
+        assertEquals(ZipRead.NewerVersion(5), zip.inputStream().use { ImportZipReader.read(it) })
     }
 
     @Test

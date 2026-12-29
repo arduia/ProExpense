@@ -233,6 +233,7 @@
     <string name="more_profile_save_failed">บันทึกโปรไฟล์ไม่สำเร็จ โปรดลองอีกครั้ง</string>
     <string name="more_profile_picture_title">รูปของคุณ</string>
     <string name="more_profile_picture_change">เปลี่ยนรูปของคุณ</string>
+    <string name="more_backup">ข้อมูลสำรอง</string>
     <string name="more_tax">ภาษีในรายจ่าย</string>
     <string name="more_tax_off">ปิด</string>
     <string name="more_tax_choose_category">เลือกหมวดหมู่</string>

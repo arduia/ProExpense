@@ -99,6 +99,14 @@ The row is the last setting above App version and opens [33 · Tax on expenses](
 
 ![More hub](../screenshots/screens/more-hub.png)
 
+### More hub — one Backup row (REQ-IE-2)
+
+One row, **Backup**, stands above Clear data in place of Data export and Data import. It opens [38 Backup](38-backup.md).
+
+| State | Shows when | Light | Dark | Implementation |
+|---|---|---|---|---|
+| Backup row | always | ![Backup row · light](../screenshots/screens/more-hub-backup-light.png) | ![Backup row · dark](../screenshots/screens/more-hub-backup-dark.png) | `MoreNotificationsRowScreenshotTest.more_hub_notifications_on` `MoreNotificationsRowScreenshotTest.more_hub_notifications_on_dark` |
+
 ### More hub — Notifications row (refined, REQ-NOTIF-1)
 
 Rendered from the implementation (`MoreNotificationsRowScreenshotTest`, tall artboard so the row is
@@ -112,9 +120,9 @@ visible); the older `more-hub.png` above predates the row.
 
 ![Currency](../screenshots/screens/more-currency.png)
 
-### Data export
+### Data export, Data import
 
-![Data export](../screenshots/screens/more-export.png)
+Replaced by [38 Backup](38-backup.md) (REQ-IE-2). The sections about them below describe the former pages.
 
 ### Clear data
 

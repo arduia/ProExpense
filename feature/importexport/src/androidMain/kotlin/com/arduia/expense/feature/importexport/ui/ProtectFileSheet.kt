@@ -58,7 +58,7 @@ fun ProtectFileSheet(
     onChoosePlace: (password: String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    initial: FilePassword = FilePassword(),
+    initial: FilePassword? = null,
     texts: ProtectTexts = ProtectTexts.File,
 ) {
     ProBottomSheetHost(
@@ -70,7 +70,7 @@ fun ProtectFileSheet(
         contentPadding = ProExpenseTheme.dimensions.screenPadding,
         containerColor = ProExpenseTheme.colors.paper,
     ) {
-        var password by remember { mutableStateOf(initial) }
+        var password by remember { mutableStateOf(initial ?: FilePassword(isOn = texts.startsOn)) }
         SheetContent(
             password = password,
             onChange = { password = it },
@@ -87,6 +87,9 @@ enum class ProtectTexts(
     @StringRes val line: Int,
     @StringRes val note: Int,
     @StringRes val action: Int,
+    @StringRes val switchLine: Int = R.string.protect_switch_line,
+    /** Where a password is only an extra, it is not suggested, and nothing about it is amber. */
+    val startsOn: Boolean = true,
 ) {
     File(R.string.protect_title, R.string.protect_line, R.string.protect_note_line, R.string.protect_choose_place),
     BackupInFile(
@@ -100,6 +103,24 @@ enum class ProtectTexts(
         R.string.protect_backup_line,
         R.string.protect_backup_note_line,
         R.string.save_backup_drive_action,
+    ),
+
+    /** The app locks these itself (REQ-IE-2 R8, R11). */
+    LockedFile(
+        R.string.protect_backup_title,
+        R.string.protect_locked_line,
+        R.string.protect_backup_note_line,
+        R.string.protect_choose_place,
+        R.string.protect_locked_switch_line,
+        startsOn = false,
+    ),
+    LockedInDrive(
+        R.string.protect_backup_title,
+        R.string.protect_locked_line,
+        R.string.protect_backup_note_line,
+        R.string.save_backup_drive_action,
+        R.string.protect_locked_switch_line,
+        startsOn = false,
     ),
 }
 
@@ -129,12 +150,12 @@ private fun SheetContent(
         ProCard(padding = 0.dp) {
             ProSwitchItem(
                 title = stringResource(R.string.protect_switch),
-                subtitle = stringResource(R.string.protect_switch_line),
+                subtitle = stringResource(texts.switchLine),
                 checked = password.isOn,
                 onChange = { onChange(FilePassword(isOn = it)) },
             )
         }
-        if (password.isOn) PasswordFields(password, onChange, texts.note)
+        if (password.isOn) PasswordFields(password, onChange, texts)
         PageButton(
             text = stringResource(texts.action),
             onClick = onChoosePlace,
@@ -152,7 +173,7 @@ private fun SheetContent(
 private fun PasswordFields(
     password: FilePassword,
     onChange: (FilePassword) -> Unit,
-    @StringRes note: Int,
+    texts: ProtectTexts,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val focusManager = LocalFocusManager.current
@@ -187,8 +208,9 @@ private fun PasswordFields(
     }
     Box {
         ProNoteBox(
-            text = stringResource(note),
+            text = stringResource(texts.note),
             title = stringResource(R.string.protect_note),
+            isCalm = !texts.startsOn,
         )
     }
 }
@@ -222,3 +244,11 @@ private fun ProtectFileDifferentPreview() {
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun ProtectFileNonePreview() = ProtectPreview(FilePassword(isOn = false))
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun ProtectLockedBackupPreview() = ProtectPreview(FilePassword(isOn = false), ProtectTexts.LockedInDrive)
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun ProtectLockedFilePreview() = ProtectPreview(FilePassword(), ProtectTexts.LockedFile)

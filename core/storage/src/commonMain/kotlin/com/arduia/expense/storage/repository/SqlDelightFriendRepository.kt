@@ -65,7 +65,7 @@ class SqlDelightFriendRepository(
                     if (errors != null) return@transactionWithResult errors
                     // Somebody already named in a loan or a split becomes the friend, with everything they are in.
                     val id = q.findByKey(PersonKey.of(draft.name)).executeAsOneOrNull()?.id ?: newId()
-                    save(id, draft)
+                    database.writeFriend(id, draft)
                     if (photo != null) q.upsertPhoto(id, photo)
                     FriendSaveResult.Saved(q.selectFriend(id).executeAsOne().toDomain())
                 }
@@ -85,7 +85,7 @@ class SqlDelightFriendRepository(
                     if (errors != null) return@transactionWithResult errors
                     val name = draft.name.trim()
                     val key = PersonKey.of(name)
-                    save(id, draft.copy(name = name))
+                    database.writeFriend(id, draft.copy(name = name))
                     when (photo) {
                         PhotoChange.Keep -> Unit
                         PhotoChange.Remove -> q.deletePhoto(id)
@@ -136,16 +136,7 @@ class SqlDelightFriendRepository(
         withContext(dispatcher) {
             catchingResult {
                 database.transactionWithResult {
-                    People(database).joinSameNames()
-                    val known =
-                        q
-                            .selectAllFriends()
-                            .executeAsList()
-                            .map { it.name_key }
-                            .toMutableSet()
-                    val new = q.selectUnsavedPeople().executeAsList().filter { known.add(it.name_key) }
-                    new.forEach { q.markFriend(it.id) }
-                    new.size
+                    database.linkPeople()
                 }
             }
         }
@@ -158,7 +149,7 @@ class SqlDelightFriendRepository(
                     val known = q.findByKey(key).executeAsOneOrNull()
                     val id = known?.id ?: newId()
                     if (known == null) {
-                        save(id, FriendDraft(name = name.trim().take(FriendRules.NAME_MAX)))
+                        database.writeFriend(id, FriendDraft(name = name.trim().take(FriendRules.NAME_MAX)))
                     } else if (known.is_friend == 0L) {
                         q.markFriend(id)
                     }
@@ -176,26 +167,40 @@ class SqlDelightFriendRepository(
         return if (errors.isEmpty()) null else FriendSaveResult.Invalid(errors)
     }
 
-    private fun save(
-        id: String,
-        draft: FriendDraft,
-    ) {
-        val name = draft.name.trim()
-        q.upsertFriend(
-            id = id,
-            name = name,
-            name_key = PersonKey.of(name),
-            avatar_index = draft.avatarIndex?.takeIf { it in 0 until FRIEND_AVATAR_COUNT }?.toLong(),
-            phone = draft.phone.cleaned(),
-            email = draft.email.cleaned(),
-            note = draft.note.cleaned(),
-        )
-    }
-
     private fun countRecords(key: String): Int {
         val ids = q.selectIdsByKey(key).executeAsList()
         return q.countUses(ids).executeAsOne().toInt()
     }
+}
+
+/** Everybody named in an entry becomes a friend. Call it inside a transaction. */
+internal fun ProExpenseDatabase.linkPeople(): Int {
+    People(this).joinSameNames()
+    val known =
+        personQueries
+            .selectAllFriends()
+            .executeAsList()
+            .map { it.name_key }
+            .toMutableSet()
+    val new = personQueries.selectUnsavedPeople().executeAsList().filter { known.add(it.name_key) }
+    new.forEach { personQueries.markFriend(it.id) }
+    return new.size
+}
+
+internal fun ProExpenseDatabase.writeFriend(
+    id: String,
+    draft: FriendDraft,
+) {
+    val name = draft.name.trim()
+    personQueries.upsertFriend(
+        id = id,
+        name = name,
+        name_key = PersonKey.of(name),
+        avatar_index = draft.avatarIndex?.takeIf { it in 0 until FRIEND_AVATAR_COUNT }?.toLong(),
+        phone = draft.phone.cleaned(),
+        email = draft.email.cleaned(),
+        note = draft.note.cleaned(),
+    )
 }
 
 private fun String?.cleaned(): String? = this?.trim()?.takeIf { it.isNotEmpty() }

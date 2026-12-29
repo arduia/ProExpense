@@ -1,19 +1,19 @@
 # User Story
 
-> **ID:** US-IE-2 · **Service:** `feature:importexport` · **Screen:** 13 More → Data export
+> **ID:** US-IE-2 · **Service:** `feature:importexport` · **Screen:** 38 Backup
 > **Priority:** 🔴 Must · **Status:** ✅ Implemented · **Persona:** ✈️ Carlos (Frequent Traveler)
 
 ## Title
 
-> Import from a backup
+> Restore a backup
 
 ---
 
 ## User Story
 
 **As** Carlos ✈️
-**I want to** import records from a CSV/JSON backup file
-**So that** I can move to a new device with no cloud account required
+**I want to** bring a backup back without losing what is on my phone
+**So that** I can move to a new device or recover my records
 
 ---
 
@@ -21,110 +21,89 @@
 
 ### Background
 
-Since there's no account or cloud sync, switching devices (or recovering from a reinstall) depends
-entirely on the user's own exported backup. Import needs to read directly from the local file
-system and land the records exactly where they'd appear had they been logged natively.
+A restore must be safe to try. It shows what it will do, adds everything or nothing, and never changes a record that is
+already here. Requirement: [REQ-IE-2](../../product_requirements/importexport/REQ-IE-2.md).
 
 ### Scope
 
 **In Scope**
 
-* Reading a CSV/JSON backup from the local file system.
-* Surfacing imported records in Journal/History.
+* The Restore tab of More → Backup: backups in Google Drive, a file, the review, restoring, the result.
 
 **Out of Scope**
 
-* Producing the export file itself — covered by [US-IE-1](US-IE-1.md).
+* Saving a backup — [US-IE-1](US-IE-1.md). Choosing kinds, or replacing single records.
 
 ---
 
 ## Acceptance Criteria
 
-### Scenario 1 — Reading the backup
+### Scenario 1 — What is new (C10, C17)
 
-**Given**
+**Given** a backup with 450 records of which 40 are on my phone, **When** I open it, **Then** I read 410 new per kind and 40 already here; restoring adds the 410 and the result shows both. **When** all are here, **Then** I read "Everything is already here".
 
-* A CSV/JSON backup file.
+### Scenario 2 — My records stay (C11, C12, C13)
 
-**When**
+**Given** a record, or a plan with its items, that differs on my phone, **When** I restore, **Then** the phone's version stays with everything inside it. A record I deleted counts as new and comes back.
 
-* I import it.
+### Scenario 3 — A backup from a newer app version (C19)
 
-**Then**
+**Given** the backup names a newer format version, **When** I open it, **Then** nothing is changed and I am told to update the app. Backups of every earlier version are restored.
 
-* Records are read directly from the local file system — no network access is involved.
+### Scenario 4 — All or nothing (C14)
 
-### Scenario 2 — Imported records appear
+**Given** a restore is running, **When** it fails, I stop it or the app is closed, **Then** nothing was changed, and I am told so when the app is open.
 
-**Given**
+### Scenario 5 — A backup in Google Drive (C16, C20)
 
-* The import succeeds.
+**Given** I am signed in, **When** I open the Restore tab, **Then** I see my backups, newest first, open one like a file, and can delete one after a question. Signed out or without a connection, a file still works.
 
-**When**
+### Scenario 6 — Records that cannot be read (C15)
 
-* I open Journal/History.
+**Given** 2 of 450 records are damaged, **When** I open the backup, **Then** they are named with their kind before anything is written, and the others can be restored.
 
-**Then**
+### Scenario 7 — A file that cannot be opened (C16)
 
-* The imported records appear there, indistinguishable from natively logged records.
+**Given** a wrong password, a CSV or JSON file, a damaged or foreign file, or one above 200 MB unpacked, **When** I open it, **Then** I read the reason, nothing was changed and I can choose another backup.
 
-### Scenario 3 — Backup from a newer app version (REQ-PRD-2 R1)
+### Scenario 8 — Settings and profile (C18)
 
-**Given**
-
-* The zip's `format.json` names a version newer than this app reads (a zip without it is version 1)
-
-**When**
-
-* I choose it for import
-
-**Then**
-
-* Nothing is imported; a dialog says the backup needs a newer app, with **Choose another file** and **Close**.
-
----
-
-### Scenario 4 — A complete backup
-
-**Given** a ZIP of this app, also one without expenses, **When** I import it, **Then** every kind of entry comes back, and I choose whether settings and profile come back too ([REQ-MORE-5](../../product_requirements/app-shell/REQ-MORE-5.md) R17, R18).
-
-### Scenario 5 — A backup in Google Drive
-
-**Given** I am signed in and saved backups in Drive, **When** I open Data Import, **Then** I see them, newest first, open one like a file, and can delete one after a question. Signed out or without a connection, a file still works ([REQ-MORE-5](../../product_requirements/app-shell/REQ-MORE-5.md) R29, R30; C32, C33).
+**Given** a backup with settings, **When** nothing is recorded on my phone, **Then** their switch is on; otherwise it is off. They change only with the switch on.
 
 ---
 
 ## Functional Requirements
 
-* [x] Export writes `format.json` (version 2); import refuses a higher version (`ZipRead.NewerVersion`).
-* [ ] Import reads a CSV/JSON file selected from local device storage.
-* [ ] Imported records are persisted through the same repository path as natively logged records.
-* [ ] Successfully imported records are visible in Journal/History immediately after import completes.
+* [x] A backup is compared before anything is written, and again inside the transaction (REQ-IE-2 R13–R15).
+* [x] All records of a restore are written in one transaction (R15).
+* [x] ZIP is the only file type; `format.json` versions 1 to 4 are read, a higher one is refused (R12, R18).
+* [x] The backups in Drive are listed with date, amount and whether a password is needed (R12).
 
 ---
 
 ## Non-Functional Requirements
 
-* [ ] **Reliability** — a malformed or partial backup file does not corrupt or partially overwrite
-  existing local data.
+* [x] **Reliability** — a damaged, partial or interrupted backup never leaves a part behind.
+* [ ] **Speed** — 10,000 records reviewed within 3 seconds and restored within 10 on a mid-range phone (measured by hand).
 
 ---
 
 ## Business Rules
 
 * A file is read on this phone only. The one other source is the user's own Google Drive, and only when an account is signed in.
+* The PIN is never part of a backup.
 
 ---
 
 ## UI / UX Notes
 
-* **Design / Mockup:** [`13-more.md`](../../../design-system-spec/screens/13-more.md) → Data import.
+* **Design / Mockup:** [`38-backup.md`](../../../design-system-spec/screens/38-backup.md).
 
 ---
 
 ## Dependencies
 
-* **Story/Task:** [US-IE-1](US-IE-1.md), [US-HIS-1](../history/US-HIS-1.md) (imported records appear in Journal).
+* **Story/Task:** [US-IE-1](US-IE-1.md), [US-HIS-1](../history/US-HIS-1.md) (restored records appear in Journal).
 
 ---
 
@@ -139,6 +118,8 @@ system and land the records exactly where they'd appear had they been logged nat
 ---
 
 ## Notes
+
+* **Backup page (REQ-IE-2):** Data import became the Restore tab. The notes below describe the former page.
 
 * **Gap fix (2026-07, JSON/CSV parser correctness):** JSON import silently imported **zero
   records** — `parseJsonRecord`'s nested-field regex (`"money.*cents"` etc.) could never match a

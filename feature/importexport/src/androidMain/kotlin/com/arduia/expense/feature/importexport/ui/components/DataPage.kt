@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.design.ProButton
@@ -126,6 +127,8 @@ internal fun InfoRow(
     title: String,
     modifier: Modifier = Modifier,
     line: String? = null,
+    /** For what must not push the row apart, like an account. */
+    isLineCut: Boolean = false,
     titleStyle: TextStyle = ProExpenseTheme.typography.bodySemiBold,
     isCompact: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
@@ -146,7 +149,15 @@ internal fun InfoRow(
         leading?.invoke()
         Column(Modifier.weight(1f)) {
             Text(title, style = titleStyle, color = colors.onSurface)
-            line?.let { Text(it, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted) }
+            line?.let {
+                Text(
+                    text = it,
+                    style = ProExpenseTheme.typography.caption,
+                    color = colors.onSurfaceMuted,
+                    maxLines = if (isLineCut) 1 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             below()
         }
         trailing?.invoke()
@@ -157,9 +168,16 @@ internal fun InfoRow(
 internal fun amountText(amount: Int): String = "%,d".format(Locale.US, amount)
 
 @Composable
-internal fun AmountFigure(amount: Int) {
+internal fun AmountFigure(
+    amount: Int,
+    isAdded: Boolean = false,
+) = RowFigure(if (isAdded) "+" + amountText(amount) else amountText(amount))
+
+/** What ends a row: an amount, or a word in its place. */
+@Composable
+internal fun RowFigure(text: String) {
     Text(
-        text = amountText(amount),
+        text = text,
         style = ProExpenseTheme.typography.monoFigure,
         color = ProExpenseTheme.colors.onSurfaceVariant,
     )

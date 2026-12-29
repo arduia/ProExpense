@@ -2,7 +2,6 @@ package com.arduia.expense.storage.repository
 
 import com.arduia.expense.data.BackupContents
 import com.arduia.expense.data.BackupEntries
-import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.ProfilePicture
 import kotlinx.coroutines.flow.first
@@ -11,7 +10,6 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
 // REQ-MORE-5 R17, R18 — a backup holds everything and brings everything back.
 class FullBackupTest {
@@ -20,7 +18,7 @@ class FullBackupTest {
     private suspend fun FullPhone.import(
         files: Map<String, String>,
         withSettings: Boolean = true,
-    ) = value(storage.importExportRepository.importBackup(files, withSettings))
+    ) = value(storage.importExportRepository.restore(files, withSettings))
 
     /** A friend gets the ID of the new phone; everything that names a friend uses the name. */
     private fun Map<String, String>.comparable() =
@@ -48,7 +46,7 @@ class FullBackupTest {
 
             val summary = new.import(files)
 
-            assertEquals(0, summary.skippedCount)
+            assertEquals(14 to 0, summary.added.entries to summary.alreadyHere.entries)
             val back = new.export()
             files.comparable().forEach { (name, rows) -> assertEquals(rows, back.comparable()[name], name) }
             assertEquals(files.keys, back.keys)
@@ -65,7 +63,7 @@ class FullBackupTest {
     fun thePreviewCountsEveryKind() =
         runTest {
             val phone = FullPhone().apply { fill() }
-            val contents = value(phone.storage.importExportRepository.previewBackup(phone.export()))
+            val contents = value(phone.storage.importExportRepository.compare(phone.export())).alreadyHere
             // lunch, on-trip, and the expenses of the loan and of the split
             val expected =
                 BackupContents(
@@ -87,8 +85,8 @@ class FullBackupTest {
         runTest {
             val files = FullPhone().apply { fill() }.export()
             val new = FullPhone()
-            val promised = value(new.storage.importExportRepository.previewBackup(files)).entries
-            assertEquals(promised, new.import(files).importedCount)
+            val promised = value(new.storage.importExportRepository.compare(files)).new.entries
+            assertEquals(promised, new.import(files).added.entries)
         }
 
     // C17
@@ -97,9 +95,9 @@ class FullBackupTest {
         runTest {
             val loans = FullPhone().apply { fill() }.export().filterKeys { it == "debts.csv" }
             val new = FullPhone()
-            val contents = value(new.storage.importExportRepository.previewBackup(loans))
+            val contents = value(new.storage.importExportRepository.compare(loans)).new
             assertEquals(2, contents.entries)
-            assertEquals(2, new.import(loans).importedCount)
+            assertEquals(2, new.import(loans).added.entries)
             assertEquals(2, value(new.storage.loanRepository.getAll()).size)
         }
 
@@ -109,7 +107,7 @@ class FullBackupTest {
         runTest {
             val older = FullPhone().apply { fill() }.export() - BackupEntries.SETTINGS_AND_PROFILE
             val new = FullPhone()
-            assertEquals(false, value(new.storage.importExportRepository.previewBackup(older)).hasSettings)
+            assertEquals(false, value(new.storage.importExportRepository.compare(older)).hasSettings)
             new.import(older)
             assertEquals(
                 "USD",
@@ -170,21 +168,9 @@ class FullBackupTest {
             val new = FullPhone()
             value(new.storage.planRepository.upsert(new.plan(PlanId("other"), "bali")))
 
-            assertEquals(0, new.import(files).skippedCount)
+            assertEquals(1, new.import(files).added.plans)
 
             val plans = value(new.storage.planRepository.getAll()).associate { it.id.value to it.name }
             assertEquals(mapOf("other" to "bali", "bali" to "Bali (2)"), plans)
-        }
-
-    @Test
-    fun aJsonFileOfExpensesIsCountedAndImported() =
-        runTest {
-            val old = FullPhone().apply { fill() }
-            val json = value(old.storage.importExportRepository.exportAll(ExportFormat.JSON))
-            val files = mapOf(BackupEntries.EXPENSES_JSON to json)
-            val new = FullPhone()
-            assertEquals(4, value(new.storage.importExportRepository.previewBackup(files)).expenses)
-            assertEquals(4, new.import(files).importedCount)
-            assertTrue(value(new.storage.financeRecordRepository.getAll()).size == 4)
         }
 }

@@ -68,6 +68,10 @@ class SyncedTablesTest {
                 "sync_connected",
                 "sync_account_email",
                 "sync_last_synced_at",
+                "last_backup_at",
+                "last_backup_records",
+                "last_backup_place",
+                "last_backup_version",
             )
         assertEquals(shared + ofThisPhone, settings.toSet())
     }

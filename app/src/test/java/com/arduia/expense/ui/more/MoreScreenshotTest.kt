@@ -13,17 +13,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.arduia.expense.feature.currency.ui.MoreCurrencyScreen
 import com.arduia.expense.feature.currency.ui.preview.previewMoreCurrencies
-import com.arduia.expense.feature.importexport.ui.ImportActions
-import com.arduia.expense.feature.importexport.ui.MoreExportScreen
-import com.arduia.expense.feature.importexport.ui.MoreImportScreen
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreExportFiles
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportDone
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportEmpty
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportError
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportFull
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportLocked
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportPicked
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreImportReading
 import com.arduia.expense.feature.sync.ui.CloudSyncRowUi
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
@@ -264,93 +253,6 @@ class MoreScreenshotTest {
                 onSelect = {},
                 onBack = {},
             )
-        }
-
-    @Test
-    fun more_export() =
-        capture {
-            MoreExportScreen(
-                files = previewMoreExportFiles,
-                onExport = {},
-                onBack = {},
-            )
-        }
-
-    @Test
-    fun more_export_dark() =
-        capture(darkTheme = true) {
-            MoreExportScreen(
-                files = previewMoreExportFiles,
-                onExport = {},
-                onBack = {},
-            )
-        }
-
-    @Test
-    fun more_export_password_set() =
-        capture {
-            MoreExportScreen(
-                files = previewMoreExportFiles,
-                onExport = {},
-                onBack = {},
-                password = "s3cret",
-            )
-        }
-
-    @Test
-    fun more_export_json_format() =
-        capture {
-            MoreExportScreen(
-                files = previewMoreExportFiles,
-                onExport = {},
-                onBack = {},
-                formatIndex = 1,
-            )
-        }
-
-    @Test
-    fun more_import_empty() = capture { MoreImportScreen(previewMoreImportEmpty, ImportActions()) }
-
-    @Test
-    fun more_import_empty_dark() = capture(darkTheme = true) { MoreImportScreen(previewMoreImportEmpty, ImportActions()) }
-
-    @Test
-    fun more_import_reading() = capture { MoreImportScreen(previewMoreImportReading, ImportActions()) }
-
-    @Test
-    fun more_import_reading_dark() = capture(darkTheme = true) { MoreImportScreen(previewMoreImportReading, ImportActions()) }
-
-    @Test
-    fun more_import_full() = capture { MoreImportScreen(previewMoreImportFull, ImportActions()) }
-
-    @Test
-    fun more_import_full_dark() = capture(darkTheme = true) { MoreImportScreen(previewMoreImportFull, ImportActions()) }
-
-    @Test
-    fun more_import_settings_off() = capture { MoreImportScreen(previewMoreImportFull.copy(withSettings = false), ImportActions()) }
-
-    @Test
-    fun more_import_settings_off_dark() =
-        capture(darkTheme = true) {
-            MoreImportScreen(previewMoreImportFull.copy(withSettings = false), ImportActions())
-        }
-
-    @Test
-    fun more_import_picked() = capture { MoreImportScreen(previewMoreImportPicked, ImportActions()) }
-
-    @Test
-    fun more_import_done() = capture { MoreImportScreen(previewMoreImportDone, ImportActions()) }
-
-    @Test
-    fun more_import_error() = capture { MoreImportScreen(previewMoreImportError, ImportActions()) }
-
-    @Test
-    fun more_import_locked() = capture { MoreImportScreen(previewMoreImportLocked, ImportActions()) }
-
-    @Test
-    fun more_import_wrong_password() =
-        capture {
-            MoreImportScreen(previewMoreImportLocked.copy(password = "1234", isPasswordWrong = true), ImportActions())
         }
 
     @Composable

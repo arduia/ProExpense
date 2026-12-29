@@ -12,6 +12,8 @@ import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.CloudSave
 import com.arduia.expense.data.DataAmounts
 import com.arduia.expense.data.DataKind
+import com.arduia.expense.data.LastBackup
+import com.arduia.expense.data.LastBackupStore
 import com.arduia.expense.data.NewCloudBackup
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.StartOverMark
@@ -93,7 +95,10 @@ internal class FakeCloudBackup : CloudBackup {
     var deletions = 0
     var signIns = 0
 
-    override suspend fun signIn() {
+    var isRecordsAsked: Boolean? = null
+
+    override suspend fun signIn(keepRecords: Boolean) {
+        isRecordsAsked = keepRecords
         signIns++
     }
 
@@ -118,14 +123,17 @@ internal class FakeBackupFiles : BackupFiles {
     var isSameAtPlace = true
     var hold: CompletableDeferred<Unit>? = null
     val passwords = mutableListOf<String>()
+    val locked = mutableListOf<Boolean>()
     val discarded = mutableListOf<BackupFile>()
 
     override suspend fun make(
         files: Map<String, String>,
         password: String,
         version: String,
+        isLocked: Boolean,
     ): BackupFile? {
         passwords += password
+        locked += isLocked
         hold?.await()
         return BackupFile("/cache/a.zip", "a.zip", "abc", password.isNotEmpty(), version).takeIf { canMake }
     }
@@ -173,6 +181,7 @@ internal class FakeCloudFiles : CloudBackupFiles {
 
     override suspend fun delete(id: String): Boolean {
         hold?.await()
+        if (canDelete) (found as? CloudBackups.Found)?.let { now -> found = CloudBackups.Found(now.files.filter { it.id != id }) }
         return canDelete
     }
 }
@@ -204,6 +213,42 @@ internal class FakeClearing(
         log += "send"
         hold?.await()
         return isSent
+    }
+}
+
+internal class FakeLastBackup(
+    backup: LastBackup? = null,
+) : LastBackupStore {
+    val backup = MutableStateFlow(backup)
+
+    override fun observe(): Flow<LastBackup?> = backup
+
+    override suspend fun save(backup: LastBackup): Result<Unit> {
+        this.backup.value = backup
+        return Result.Success(Unit)
+    }
+
+    override suspend fun forget(): Result<Unit> {
+        backup.value = null
+        return Result.Success(Unit)
+    }
+}
+
+/** Opens a backup with "s3cret", or without a password when it has none. */
+internal class FakeReader(
+    var read: BackupRead = BackupRead.Opened(mapOf("expenses.csv" to "a")),
+    var password: String = "",
+) : BackupReader {
+    val sources = mutableListOf<BackupSource>()
+    var hold: CompletableDeferred<Unit>? = null
+
+    override suspend fun read(
+        source: BackupSource,
+        password: String,
+    ): BackupRead {
+        sources += source
+        hold?.await()
+        return if (password == this.password) read else BackupRead.NeedsPassword
     }
 }
 

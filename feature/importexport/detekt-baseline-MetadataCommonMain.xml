@@ -2,8 +2,13 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>LongParameterList:BackupSession.kt$BackupSession$( private val scope: CoroutineScope, private val data: ClearDataRepository, private val export: ExportGroupedDataUseCase, private val files: BackupFiles, private val cloud: CloudBackup, private val cloudFiles: CloudBackupFiles, private val last: LastBackupStore, val restore: RestoreSession, private val now: () -&gt; Long = ::currentEpochMillis, )</ID>
+    <ID>LongParameterList:RestoreSession.kt$RestoreSession$( private val scope: CoroutineScope, private val repository: ImportExportRepository, private val reader: BackupReader, private val data: ClearDataRepository, private val last: LastBackupStore, cloud: CloudBackup, cloudFiles: CloudBackupFiles, )</ID>
     <ID>TooManyFunctions:BackupCheck.kt$BackupCheck</ID>
+    <ID>TooManyFunctions:BackupSession.kt$BackupSession</ID>
     <ID>TooManyFunctions:ClearDataSession.kt$ClearDataSession</ID>
+    <ID>TooManyFunctions:CloudImportController.kt$CloudImportController</ID>
     <ID>TooManyFunctions:DriveCopySession.kt$DriveCopySession</ID>
+    <ID>TooManyFunctions:RestoreSession.kt$RestoreSession</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** REQ-MORE-5 R29, R30: every state of the backups in Data Import, and what is never shown in between. */
+/** REQ-IE-2 R12: every state of the backups in Google Drive, and what is never shown in between. */
 class CloudImportControllerTest {
     private val cloud = FakeCloudBackup()
     private val files = FakeCloudFiles()
@@ -33,13 +33,14 @@ class CloudImportControllerTest {
         runTest {
             val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
             files.found = CloudBackups.Found(listOf(newest, older))
-            controller = CloudImportController(scope, cloud, files) { name, _ -> opened += name }
+            controller = CloudImportController(scope, cloud, files) { file, _ -> opened += file.name }
+            controller.follow()
             scope.launch { controller.state.toList(seen) }
             body()
             scope.coroutineContext[Job]?.cancel()
         }
 
-    // State matrix: Data Import, Open
+    // State matrix: Restore, tab opened
     @Test
     fun theList_isShownWhenTheCloudAnswered_andNeverAsEmptyBefore() =
         test {
@@ -85,6 +86,42 @@ class CloudImportControllerTest {
             cloud.place.value = CloudPlace.SignedOut()
             assertNull(now.files)
             assertEquals(before, files.asked.size)
+        }
+
+    @Test
+    fun beforeItIsOpened_andAfterItIsClosed_nothingIsAsked() =
+        test {
+            controller.close()
+            val before = files.asked.size
+            cloud.place.value = CloudPlace.SignedIn("other@example.com")
+            assertEquals(before, files.asked.size)
+            assertEquals(CloudImportState(), now)
+        }
+
+    // Only the account: nothing is synced because of it, and Google's question comes with it.
+    @Test
+    fun signingIn_keepsNoRecords_andAsksForThePermissionOnce() =
+        test {
+            cloud.place.value = CloudPlace.SignedOut()
+            controller.signIn()
+            assertEquals(false, cloud.isRecordsAsked)
+            cloud.place.value = CloudPlace.SignedIn("maya@example.com")
+            assertEquals(true, files.asked.last())
+            cloud.place.value = CloudPlace.SignedIn("maya@example.com", need = CloudNeed.CONNECTION)
+            cloud.place.value = CloudPlace.SignedIn("maya@example.com")
+            assertEquals(false, files.asked.last())
+        }
+
+    @Test
+    fun aNewBackup_isLookedForTheNextTime() =
+        test {
+            cloud.place.value = CloudPlace.SignedIn("maya@example.com")
+            controller.forgetList()
+            assertNull(now.files)
+            val before = files.asked.size
+            controller.follow()
+            assertEquals(before + 1, files.asked.size)
+            assertEquals(2, now.files?.size)
         }
 
     // What only concerns the synced copy does not hide the backups.

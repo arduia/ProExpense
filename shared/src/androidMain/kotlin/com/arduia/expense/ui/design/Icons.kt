@@ -74,6 +74,7 @@ enum class ProIconGlyph(
     CatDefault(R.drawable.ic_cat_default),
     Camera(R.drawable.ic_camera),
     Download(R.drawable.ic_download),
+    Upload(R.drawable.ic_upload),
     People(R.drawable.ic_people),
     Share(R.drawable.ic_share),
     Globe(R.drawable.ic_globe),

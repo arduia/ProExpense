@@ -31,12 +31,4 @@ class JsonStringCodecTest {
     fun extractJsonNumber_readsTopLevelInteger() {
         assertEquals(1_700_000_000_000L, extractJsonNumber("""{"recordedAtEpochMillis":1700000000000}""", "recordedAtEpochMillis"))
     }
-
-    @Test
-    fun extractNestedString_andNumber_readFieldsInsideANestedObject() {
-        val json = """{"money":{"cents":1250,"code":"USD"}}"""
-
-        assertEquals(1250L, extractNestedNumber(json, "money", "cents"))
-        assertEquals("USD", extractNestedString(json, "money", "code"))
-    }
 }

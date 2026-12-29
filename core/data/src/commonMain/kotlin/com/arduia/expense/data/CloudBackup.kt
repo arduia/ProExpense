@@ -76,7 +76,8 @@ enum class CloudDeletion {
 interface CloudBackup {
     val place: Flow<CloudPlace>
 
-    suspend fun signIn()
+    /** Without [keepRecords] only the account is there afterwards; nothing is synced because of it. */
+    suspend fun signIn(keepRecords: Boolean = true)
 
     /** Turns records on when they are off, brings an existing copy here first and sends everything. */
     suspend fun saveNow(): CloudSave

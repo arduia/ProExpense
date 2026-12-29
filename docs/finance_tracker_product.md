@@ -64,7 +64,7 @@ Simple records of money lent or owed. "I lent John $50" or "I owe Sarah $30." No
 Split and track shared expenses with friends, roommates, or travel companions. Simple, lightweight, and without needing a third-party app.
 
 ### 6. Secure Import & Export
-Export data anytime as CSV, JSON, or PDF. Import from a backup or another device with no cloud dependency. Supports encrypted exports for sensitive financial data, ensuring full data ownership and portability.
+Save a complete backup anytime as one ZIP file, on the phone or in your own Google Drive, and restore it on this or another device with no cloud dependency. The app locks each backup itself and a password can be added. The entries of a period can be saved as CSV or PDF from Reports.
 
 ### 7. Localization Experience
 Full app localization to support users worldwide. Includes translated UI, local date and number formats, region-specific currency defaults, and right-to-left (RTL) language support. The app should feel native to the user's region, not just translated.
@@ -192,7 +192,7 @@ Ship the leanest possible version that delivers real value to core users — no 
 - **Core features only** — no nice-to-haves, no distractions
 - **Quick Manual Logging** — fastest possible expense entry experience
 - **Multi-Currency (basic)** — log in any currency, set a home currency, manual exchange rates
-- **Secure Import & Export** — export as CSV/JSON, import from backup, local file transfer
+- **Secure Import & Export** — ZIP backup and restore, local file transfer; CSV of entries in Reports
 - **Record History** — view, filter, edit and delete past entries by date, category, or currency
 
 - **Auth Setup (PIN)** — optional but recommended PIN/passcode, fully local and offline, no account needed
@@ -316,8 +316,8 @@ Since the product targets a global audience, multi-currency support is a core re
 
 | # | Feature | Description | Priority |
 |---|---|---|---|
-| 15 | Export Data | Export all records as CSV or JSON | 🔴 Must Have |
-| 16 | Import Data | Import records from a CSV or JSON file | 🔴 Must Have |
+| 15 | Export Data | Save a ZIP backup of all records, to a file or the user's Google Drive | 🔴 Must Have |
+| 16 | Import Data | Restore records from a ZIP backup, all or nothing | 🔴 Must Have |
 
 ### 7. Foundation
 
@@ -372,7 +372,7 @@ Since the product targets a global audience, multi-currency support is a core re
 ### Import & Export
 | Layer | Technology |
 |---|---|
-| Formats | CSV, JSON |
+| Formats | ZIP (locked by the app); CSV of entries in Reports |
 | Transfer | Local file system, AirDrop (iOS), Files app (iOS), Android Sharesheet |
 
 ### Backend / Cloud
@@ -535,7 +535,7 @@ A complete end-to-end journey from idea to shipped product.
 - [ ] Multi-Currency — currency setting, manual exchange rate
 - [ ] Shared Costs — participant management, settlement
 - [ ] Auth Setup — PIN setup & authentication
-- [ ] Secure Import & Export — CSV/JSON, encryption
+- [ ] Secure Import & Export — ZIP backup, optional password
 - [ ] iOS (SwiftUI) + Android (Jetpack Compose) UI implementation
 - [ ] KMP shared business logic layer
 - [ ] QA testing (unit, integration, UI)

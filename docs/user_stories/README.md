@@ -53,7 +53,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 | [categories](categories/user-stories.md) | CAT-1…3 | 11 Category List | Category Management |
 | [reports](reports/user-stories.md) | REP-1…9 | 12 Reports · 30 Choose dates · 31 Download report · 32 Entries | Record History → Summary |
 | [auth](auth/user-stories.md) | AUTH-1…8 | 14 PIN Setup · 15 PIN Entry | Auth Setup (PIN) |
-| [importexport](importexport/user-stories.md) | IE-1…2 | 13 More → Data export | Secure Import & Export |
+| [importexport](importexport/user-stories.md) | IE-1…2 | 38 Backup | Secure Import & Export |
 | [sync](sync/user-stories.md) | SYNC-1…7 | 13 More → Cloud sync | Google Drive Cloud Sync (opt-in) |
 | [app-shell](app-shell/user-stories.md) | HOME-1…4 · MORE-1…6 | 03 Home · 13 More | Central hub / Foundation |
 

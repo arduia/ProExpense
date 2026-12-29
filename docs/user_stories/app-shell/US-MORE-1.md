@@ -32,7 +32,7 @@ of nested settings.
 
 * Feature links section (Loans, Shared Costs, Reports, Category List).
 * Settings section (PIN auth, Biometric, Currency, Monthly budget, Default category, Language,
-  Theme, Data export, Clear data, App version).
+  Theme, Backup, Clear data, App version).
 
 **Out of Scope**
 
@@ -69,7 +69,7 @@ of nested settings.
 **Then**
 
 * PIN auth, Biometric (greyed until PIN is on), Currency, Monthly budget, Default category,
-  Language, Theme (Light/Dark/System), Data export, Clear data, and App version are all present.
+  Language, Theme (Light/Dark/System), Backup, Clear data, and App version are all present.
 
 ---
 
