@@ -5,6 +5,22 @@
 
 ---
 
+## Back and header (REQ-ONB-1 R36, R37)
+
+_Draft: approved in direction, to be built. The images and the test names are added with the build. This section wins over older notes on this page._
+
+| State | Shows when | Implementation |
+|---|---|---|
+| Start | opened with Get started | — drawn, not built yet |
+| Filled in | a name was typed and another currency picked | — drawn, not built yet |
+
+| Element | Form |
+|---|---|
+| Header | `ProFlatHeader`: 44dp back tile and "Make it yours", pinned; the step line and the "All set in one step" label are gone; the description is the first line of the page |
+| Line above the button | "You can change all of this later in More.", `caption`, muted, centred, pinned with Start tracking |
+
+Back (on screen and system) returns to the slide the user came from with name, picture and currency kept; an open sheet or the crop page closes first.
+
 ## States
 
 | State | Shows when | Requirement | Light | Dark | Implementation |

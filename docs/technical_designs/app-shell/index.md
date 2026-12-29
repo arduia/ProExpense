@@ -18,3 +18,4 @@
 | [TD-UI-6](TD-UI-6.md) | Everyday refinements: Home order, split icon, Loans button, budget steps, report loading | REQ-UI-6 | ✅ Implemented |
 | [TD-MORE-5](TD-MORE-5.md) | Clear data: checked backup, Start over, deleting the Drive copy, clearing Drive too | REQ-MORE-5 | ✅ Implemented · A1 ✅ Approved |
 | [TD-MORE-4](TD-MORE-4.md) | One rule for where the week and the month start | REQ-MORE-4 | ✅ Implemented |
+| [TD-MORE-6](TD-MORE-6.md) | More settings in six groups | REQ-MORE-1 G1 | 📝 Proposed |

@@ -5,6 +5,26 @@
 
 ---
 
+## Settings in six groups (REQ-MORE-1 G1)
+
+_Draft: approved in direction, to be built. The images and the test names are added with the build. This section wins over older notes on this page._
+
+| State | Shows when | Implementation |
+|---|---|---|
+| PIN on | a PIN is set; Security has four rows | — drawn, not built yet |
+| PIN off, reminders blocked | no PIN; the phone blocks reminders | — drawn, not built yet |
+
+| Group | Rows, in this order |
+|---|---|
+| Money | Currency · Monthly budget · Default category · Tax on expenses |
+| General | Language · Theme · Week starts on · Month starts on |
+| Alerts | Notifications · Reminders · the blocked row when it applies |
+| Security | PIN authentication · with a PIN: Biometric unlock, Stay unlocked, Lock now |
+| Your data | Cloud sync when available · Backup · Clear data |
+| About | App version |
+
+Above them, unchanged: the privacy line and Tools. Headings, cards and rows are the ones More uses today; the card of switches above Tools is gone.
+
 ## States
 
 ### Your profile and the corner of More (REQ-MORE-3)

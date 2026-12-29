@@ -5,6 +5,32 @@
 
 ---
 
+## Intro slides (REQ-ONB-1 A4, A5)
+
+_Draft: approved in direction, to be built. The images and the test names are added with the build. This section wins over older notes on this page._
+
+| State | Shows when | Implementation |
+|---|---|---|
+| Welcome | first slide, and the default | — drawn, not built yet |
+| Language open | the language button was tapped, any slide | — drawn, not built yet |
+| Quick Log | slide 2 | — drawn, not built yet |
+| Money with friends | slide 3 | — drawn, not built yet |
+| Event Budget | slide 4 | — drawn, not built yet |
+| Reports | slide 5 | — drawn, not built yet |
+| Journal | slide 6 | — drawn, not built yet |
+
+| Element | Form |
+|---|---|
+| Language button | top left, 36dp high, radius 10dp, `trackInset` fill, globe 16dp and the full language name in `bodyMedium`; `trackThumb` fill while open |
+| Theme switch | top right, one `trackInset` track, radius 10dp, three 36×36dp blocks: screen, sun, moon; the selected block is `trackThumb` over the full height; symbols keep one neutral colour |
+| Language popup | card directly under the button, its left edge on the button's, 176dp wide, language rows of at least 48dp, tick on the current one; the slide is not dimmed |
+| Illustration, title, body | illustration 260dp at one fixed height on all slides, title 33sp on one line, body centred below |
+| Lifetime-free line | Welcome only: `primaryTint` pill, tick, "Core features are lifetime free. No ads." |
+| Reports sample | card with the month's total and a seven-column month in the four `calendarLevel` colours |
+| Bottom | Back from slide 2, six dots, Next except on the last slide, Get started on every slide; no Skip |
+
+The slide area scrolls when text is large or the window is short; the top row and the bottom stay pinned.
+
 ## States
 
 Six slides (REQ-ONB-1 A1). Images: `onb-1.png` … `onb-6.png` (light) and `onb-1-dark.png` … `onb-6-dark.png`; stress renders `onb-3-compact.png`, `onb-3-landscape.png`, `onb-3-font200.png`; annotated `onb-3-annotated.png`. Drawn from the design tokens (no Design canvas).

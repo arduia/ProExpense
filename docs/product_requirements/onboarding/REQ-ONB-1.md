@@ -4,8 +4,9 @@
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, ✅ Implemented — requester: "Approved", stage 1):** intro slides show the features added since the first intro (R10–R12)
 > **Amendment A2 (2026-12-13, ✅ Implemented — requester: "approved", stages 1 and 3):** language and theme can be chosen from the intro (R16–R22)
 > **Amendment A3 (✅ Implemented):** the profile step gets a picture and an optional Google sign-in, both owned by [REQ-ONB-2](REQ-ONB-2.md); R5 and R9 are now met as written (a name was still required before)
-> **Amendment A4 (📝 Proposed):** a small theme switch on the slide itself, language in its own popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
-> **Amendment A5 (📝 Proposed):** the splash, the other slides and the profile step join the same look (R32–R37); it replaces the accent line and navy ground of the splash (R1, R3) and the illustration content of R14 named there
+> **Amendment A4 (✅ Approved, option A, stage 1):** a small theme switch on the slide itself, language in its own popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
+> **Amendment A5 (✅ Approved, splash S1, stage 1):** the splash, the other slides and the profile step join the same look (R32–R37); it replaces the accent line and navy ground of the splash (R1, R3) and the illustration content of R14 named there
+> **Amendment A6 (✅ Approved, asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
@@ -84,6 +85,15 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R36 | **(A5)** Profile Setup shall have a Back button beside the title. It and system back return to the slide the user came from, and nothing typed is lost; an open sheet closes first (REQ-ONB-2 R22). The step line and the "All set in one step" label are removed. |
 | R37 | **(A5)** Profile Setup shall say "You can change all of this later in More." above Start tracking. Fields, the Google row and their behaviour are unchanged. |
 
+### Amendment A6 — Android's own splash animation
+
+| ID | Requirement |
+|----|-------------|
+| R38 | **(A6)** Opening the app shall use Android's own splash screen: the blue tile in the centre on the splash background, with the brand mark drawn once from corner to corner in 0.6 s (Android recommends at most 1 s). Before Android 12, where the system cannot animate the icon, the finished mark is shown still. |
+| R39 | **(A6)** The system splash shall hand over to the splash of R32 as one movement: the tile moves into the circle, then the name and tagline appear. The user never sees two splashes, two marks or a blank frame. When Android opens the app without showing the mark (for example from a notification), the splash of R32 is shown directly. |
+| R40 | **(A6)** With the data ready, the first screen shall appear at most 1.5 s after the system splash starts on a cold start (1.8 s plus the launch window before). When the app is still in memory, the name and tagline are left out and the first screen follows the mark. The mark is never cut off half drawn, and a slow start keeps the splash until the data is ready. |
+| R41 | **(A6)** The launch shall follow the theme saved in the app, also when the phone uses the other one. Where the system draws before the app can say so (before Android 12, and the first start after this update), its first moment follows the phone. With reduce-motion on, the finished mark is shown and nothing moves. |
+
 ## Cases
 
 | ID | Condition | Expected outcome | Checks |
@@ -121,6 +131,12 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | C31 | **(A5)** Add up the samples on Event Budget and Journal | They match the totals shown | R35 |
 | C32 | **(A5)** Type a name and pick EUR, go back, then Get started again | The slide the user came from is shown; name and EUR are still there | R36 |
 | C33 | **(A5)** Open a sheet on Profile Setup, press back twice | The sheet closes, then the intro is shown | R36 |
+| C34 | **(A6)** Cold start on Android 12 or later | The mark is drawn once, the tile moves into the circle, name and tagline appear, then the first screen | R38, R39 |
+| C35 | **(A6)** Cold start before Android 12 | The finished mark, still, then the same hand-over | R38 |
+| C36 | **(A6)** Theme Dark in the app, phone in light, open the app again | Dark from the first frame on Android 12 or later; no light frame once the app draws on older versions | R41 |
+| C37 | **(A6)** Leave with back, open the app again at once | The mark, then the first screen, without the name | R40 |
+| C38 | **(A6)** Open the app from a reminder | One splash, then the PIN lock or the screen the reminder points to | R39 |
+| C39 | **(A6)** Change the language in the intro | The same slide returns; no splash is shown again | R39, R19 |
 
 C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the theme is not in the popup.
 
@@ -134,10 +150,11 @@ C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the them
 - **(A4)** Compose tests for C21–C26 and the state matrix (theme change and language change keep the slide; the popup never reopens after a language change). Roborazzi baselines for all changed slides, the popup, light and dark, 200 % font, 320 dp width and landscape. Wording guard for R28 in English, Thai and Burmese. Touch-target check with no new exception. `verifyIosCompat` through `verifyAll`. Story update: US-ONB-1.
 
 - **(A5)** Compose tests for C30, C32 and C33, a check of the sample sums (C31), baselines for the splash, all slides and Profile Setup in light and dark, 200 % font, 320 dp and landscape. C28 needs a device or emulator, because the launch window is drawn by the system.
+- **(A6)** Unit tests for the splash steps (order, warm start, slow data, no mark, reduce-motion) and for the saved launch theme; baselines for the splash of R32. The system's own drawing (C34–C38) needs a device or emulator.
 
 ## Open questions
 
-- **A5-Q1 Splash look.** Proposed: the app's own background, so the opening flows into the intro; the other idea keeps a brand-blue ground.
+- **A5-Q1 Splash look.** Settled by the requester: S1, the app's own background.
 - **A4-Q1 What "core features" covers.** Proposed: every feature in the app today.
 - **A4-Q3 Language component.** Settled by the requester: full name on the button, popup directly below it.
 - **A4-Q2 Symbol for System.** Settled by the requester: the computer screen of the reference picture.

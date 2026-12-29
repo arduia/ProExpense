@@ -5,6 +5,26 @@
 
 ---
 
+## Launch and splash (REQ-ONB-1 A5, A6)
+
+_Draft: approved in direction, to be built. The images and the test names are added with the build. This section wins over older notes on this page._
+
+| State | Shows when | Implementation |
+|---|---|---|
+| 1 · Android draws the mark | the system splash is on screen; Android 12 or later | — drawn, not built yet |
+| 2 · Mark complete | the drawing ended, or it cannot be animated (older Android, reduce-motion) | — drawn, not built yet |
+| 3 · Name and tagline | cold start, after the hand-over, until the data is ready | — drawn, not built yet |
+
+| Element | Form |
+|---|---|
+| Ground | `paper` of the theme, one colour from the launch window to the first screen; no gradient, glow or accent line |
+| Tile | `primary`, 126dp, radius 31dp, the launcher mark in white |
+| Drawing | the frame line runs once clockwise from the top left corner, then the finished mark, 600 ms in all |
+| Circle and dots | the `primaryTint` circle (260dp) and two dots of the Welcome illustration, same place |
+| Text | "Pro Expense" in `onboardingSlideTitle`, tagline in `onboardingBody`, at the height of the Welcome title and body |
+
+Motion: the tile moves from the centre into the circle in 280 ms (`ProMotion` screen timing) while circle, name and tagline fade in; Welcome then replaces the tile and texts in place. Reduce-motion: no movement. No control, loading text or progress.
+
 ## States
 
 ### Splash
