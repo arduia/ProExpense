@@ -62,9 +62,9 @@ The launch from the app icon to the first screen, the six intro slides and the h
 
 **Launch**
 - `values/theme.xml`, `values-night/`: `Theme.Splash` (parent `Theme.SplashScreen`) with `windowSplashScreenBackground` = the paper colour, `windowSplashScreenAnimatedIcon`, `windowSplashScreenAnimationDuration` 600, `postSplashScreenTheme` = the app theme; `Theme.Splash.Light` and `Theme.Splash.Dark` fix one side. `windowSplashScreenBehavior` = `icon_preferred` from API 33.
-- `drawable/ic_splash_mark.xml` is still; `drawable-v31/ic_splash_mark.xml` is the animated vector (trim path, then the finished mark). 288dp canvas; the 126dp tile stays inside the 192dp circle that Android keeps.
+- `drawable/ic_splash_mark.xml` is still; `drawable-v31/ic_splash_mark.xml` is the animated vector (trim path, then the finished mark). One pair per theme, named by the light and dark launch themes: the mark is white in dark and `primary` in light. 288dp canvas; the 96dp mark stays inside the 192dp circle that Android keeps.
 - `MainActivity.onCreate`: read the copy with `peekLaunchTheme`, `setTheme` to the matching splash theme, `installSplashScreen()`, then `super.onCreate`. The first Compose frame starts with the same theme.
-- New `LaunchSplash` (app, `ui/splash/`): pure state holder with the steps `System → Moving → Named → Done`. The exit listener waits for the rest of the icon animation, makes the system view's ground transparent, moves its icon onto the tile position reported by `SplashScreen`, then removes it; the app's own tile is drawn only from that moment. No icon view, a recreated activity or reduce-motion goes to `Named` at once.
+- New `LaunchSplash` (app, `ui/splash/`): pure state holder with the steps `System → Moving → Named → Done`. The exit listener waits for the rest of the icon animation, makes the system view's ground transparent, moves its icon onto the mark position reported by `SplashScreen`, then removes it; the app's own mark is drawn only from that moment. No icon view, a recreated activity or reduce-motion goes to `Named` at once.
 - `showSplash` follows `LaunchSplash`: `Done` 500 ms after `Named` on a cold start, straight after the mark when the process has already shown it. `shellGate` is unchanged and still holds the splash while data is missing.
 - `SplashScreen()` is redrawn on `paper` with the Welcome geometry. Splash and slides share one `IntroHeroLayout` (`shared/ui/design`), so circle, title and body cannot drift apart.
 
@@ -211,7 +211,7 @@ Root rule unchanged. No PIN exists before setup; for a returning user the PIN lo
 
 ## Risks and mitigations
 
-- The tile may land a few pixels off on unusual screens: the target is measured from the drawn tile, not calculated.
+- The mark may land a few pixels off on unusual screens: the target is measured from the drawn mark, not calculated.
 - Some launchers skip the icon: the splash of R32 is shown directly.
 - Thai and Burmese texts need a native reader.
 

@@ -18,12 +18,12 @@ _Draft: approved in direction, to be built. The images and the test names are ad
 | Element | Form |
 |---|---|
 | Ground | `paper` of the theme, one colour from the launch window to the first screen; no gradient, glow or accent line |
-| Tile | `primary`, 126dp, radius 31dp, the launcher mark in white |
+| Mark | the launcher mark alone, 96dp, no tile: white in dark, `primary` in light |
 | Drawing | the frame line runs once clockwise from the top left corner, then the finished mark, 600 ms in all |
 | Circle and dots | the `primaryTint` circle (260dp) and two dots of the Welcome illustration, same place |
 | Text | "Pro Expense" in `onboardingSlideTitle`, tagline in `onboardingBody`, at the height of the Welcome title and body |
 
-Motion: the tile moves from the centre into the circle in 280 ms (`ProMotion` screen timing) while circle, name and tagline fade in; Welcome then replaces the tile and texts in place. Reduce-motion: no movement. No control, loading text or progress.
+Motion: the mark moves from the centre into the circle in 280 ms (`ProMotion` screen timing) while circle, name and tagline fade in; Welcome then replaces the mark and texts in place. Reduce-motion: no movement. No control, loading text or progress.
 
 ## States
 

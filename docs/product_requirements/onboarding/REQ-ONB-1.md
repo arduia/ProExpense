@@ -78,7 +78,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 
 | ID | Requirement |
 |----|-------------|
-| R32 | **(A5)** The splash shall use the app's own background (light or dark, following the saved theme where the platform allows it) with the brand mark on a blue tile in the same circle, size and position as the Welcome illustration, the name in the title style and the tagline below. The accent line is removed. No buttons, loading text or progress (R1). |
+| R32 | **(A5)** The splash shall use the app's own background (light or dark, following the saved theme where the platform allows it) with the brand mark alone, without a tile behind it (white in dark; in light the brand blue, because white cannot be seen there), in the same circle and position as the Welcome illustration, the name in the title style and the tagline below. The accent line is removed. No buttons, loading text or progress (R1). |
 | R33 | **(A5)** From the app icon to the first screen there shall be one background colour: the system launch window uses the same colour as the splash. Moving to Welcome, the circle, title and tagline stay in place and only their content changes; with reduce-motion on it changes without movement (R3). |
 | R34 | **(A5)** On every slide the illustration and the title shall sit at the same height, whatever the length of the body text. "Money with friends" fits one line in English at normal font size. |
 | R35 | **(A5)** The slides shall show real-looking samples instead of grey bars: Quick Log an amount, three categories and Save; Money with friends as today; Event Budget the amount left, the progress and two spendings that add up; Journal one day with three entries that add up to its total. Sample figures only (R13). |
@@ -89,8 +89,8 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 
 | ID | Requirement |
 |----|-------------|
-| R38 | **(A6)** Opening the app shall use Android's own splash screen: the blue tile in the centre on the splash background, with the brand mark drawn once from corner to corner in 0.6 s (Android recommends at most 1 s). Before Android 12, where the system cannot animate the icon, the finished mark is shown still. |
-| R39 | **(A6)** The system splash shall hand over to the splash of R32 as one movement: the tile moves into the circle, then the name and tagline appear. The user never sees two splashes, two marks or a blank frame. When Android opens the app without showing the mark (for example from a notification), the splash of R32 is shown directly. |
+| R38 | **(A6)** Opening the app shall use Android's own splash screen: the brand mark alone in the centre on the splash background, drawn once from corner to corner in 0.6 s (Android recommends at most 1 s). Before Android 12, where the system cannot animate the icon, the finished mark is shown still. |
+| R39 | **(A6)** The system splash shall hand over to the splash of R32 as one movement: the mark moves into the circle, then the name and tagline appear. The user never sees two splashes, two marks or a blank frame. When Android opens the app without showing the mark (for example from a notification), the splash of R32 is shown directly. |
 | R40 | **(A6)** With the data ready, the first screen shall appear at most 1.5 s after the system splash starts on a cold start (1.8 s plus the launch window before). When the app is still in memory, the name and tagline are left out and the first screen follows the mark. The mark is never cut off half drawn, and a slow start keeps the splash until the data is ready. |
 | R41 | **(A6)** The launch shall follow the theme saved in the app, also when the phone uses the other one. Where the system draws before the app can say so (before Android 12, and the first start after this update), its first moment follows the phone. With reduce-motion on, the finished mark is shown and nothing moves. |
 
@@ -131,7 +131,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | C31 | **(A5)** Add up the samples on Event Budget and Journal | They match the totals shown | R35 |
 | C32 | **(A5)** Type a name and pick EUR, go back, then Get started again | The slide the user came from is shown; name and EUR are still there | R36 |
 | C33 | **(A5)** Open a sheet on Profile Setup, press back twice | The sheet closes, then the intro is shown | R36 |
-| C34 | **(A6)** Cold start on Android 12 or later | The mark is drawn once, the tile moves into the circle, name and tagline appear, then the first screen | R38, R39 |
+| C34 | **(A6)** Cold start on Android 12 or later | The mark is drawn once and moves into the circle, name and tagline appear, then the first screen | R38, R39 |
 | C35 | **(A6)** Cold start before Android 12 | The finished mark, still, then the same hand-over | R38 |
 | C36 | **(A6)** Theme Dark in the app, phone in light, open the app again | Dark from the first frame on Android 12 or later; no light frame once the app draws on older versions | R41 |
 | C37 | **(A6)** Leave with back, open the app again at once | The mark, then the first screen, without the name | R40 |
