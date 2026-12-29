@@ -37,6 +37,9 @@ Banking.html` / `variant-blue-app.jsx`). **1 CSS px = 1 dp.**
 | `paper` | `#F5F5F5` | `Color(0xFFF5F5F5)` | App background / sheet surface |
 | `card` | `#FFFFFF` | `Color(0xFFFFFFFF)` | Cards, sheets, nav, fields, keys |
 | `surfaceInset` | `#EEEEEE` | `Color(0xFFEEEEEE)` | A part set into a card or row (reminder strip) |
+| `trackInset` | `#E4E4E4` | `Color(0xFFE4E4E4)` | Sunken track of the theme switch and the language button |
+| `trackThumb` | `#FFFFFF` | `Color(0xFFFFFFFF)` | Chosen block in the track; language button while its popup is open |
+| `brandMark` | `#0277BD` | `Color(0xFF0277BD)` | Logo without a tile (splash) |
 | `ink` | `#212121` | `Color(0xFF212121)` | Primary text; selected filter chip bg |
 | `ink2` | `#424242` | `Color(0xFF424242)` | Secondary text, icon buttons |
 | `ink3` | `#757575` | `Color(0xFF757575)` | Captions, labels, de-emphasized decimals |
@@ -66,6 +69,9 @@ Banking.html` / `variant-blue-app.jsx`). **1 CSS px = 1 dp.**
 | `paper` | `#0D1622` | `Color(0xFF0D1622)` | App background |
 | `card` | `#18232F` | `Color(0xFF18232F)` | Cards, sheets, nav, fields |
 | `surfaceInset` | `#223140` | `Color(0xFF223140)` | A part set into a card or row (reminder strip) |
+| `trackInset` | `#18232F` | `Color(0xFF18232F)` | Sunken track |
+| `trackThumb` | `#3D4B5B` | `Color(0xFF3D4B5B)` | Chosen block in the track |
+| `brandMark` | `#FFFFFF` | `Color(0xFFFFFFFF)` | Logo without a tile (splash) |
 | `ink` | `#F2F6FB` | `Color(0xFFF2F6FB)` | Primary text |
 | `ink2` | `#C2CEDB` | `Color(0xFFC2CEDB)` | Secondary text |
 | `ink3` | `#8A97A7` | `Color(0xFF8A97A7)` | Captions |

@@ -4,9 +4,9 @@
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, ✅ Implemented — requester: "Approved", stage 1):** intro slides show the features added since the first intro (R10–R12)
 > **Amendment A2 (2026-12-13, ✅ Implemented — requester: "approved", stages 1 and 3):** language and theme can be chosen from the intro (R16–R22)
 > **Amendment A3 (✅ Implemented):** the profile step gets a picture and an optional Google sign-in, both owned by [REQ-ONB-2](REQ-ONB-2.md); R5 and R9 are now met as written (a name was still required before)
-> **Amendment A4 (✅ Approved, option A, stage 1):** a small theme switch on the slide itself, language in its own popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
-> **Amendment A5 (✅ Approved, splash S1, stage 1):** the splash, the other slides and the profile step join the same look (R32–R37); it replaces the accent line and navy ground of the splash (R1, R3) and the illustration content of R14 named there
-> **Amendment A6 (✅ Approved, asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
+> **Amendment A4 (✅ Implemented — option A, stage 1):** a small theme switch on the slide itself, language in its own popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
+> **Amendment A5 (✅ Implemented — splash S1, stage 1):** the splash, the other slides and the profile step join the same look (R32–R37); it replaces the accent line and navy ground of the splash (R1, R3) and the illustration content of R14 named there
+> **Amendment A6 (✅ Implemented — asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary

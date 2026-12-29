@@ -168,7 +168,7 @@ only when PIN is on") was never actually true. It now reads live `pinEnabled` +
 `PinAuthRepository.enrollBiometric()`/`clearBiometric()`. Tapping it while blocked shows
 "Please enable PIN first to use biometric authentication." (US-AUTH-6 Scenario 3) via `ProToast`,
 since a disabled `Switch` swallows touches — the row itself is now clickable when disabled to
-catch that tap. Covered by `MoreScreenshotTest.edge_more_hub_pin_on`.
+catch that tap. Covered by `MoreScreenshotTest.more_groups_pin_on`.
 
 Also fixed: the "Default category" row had no tap handler at all (silent no-op) and no backing
 preference. Added `DefaultCategoryRepository` (backed by `app_meta.default_category_id`), a

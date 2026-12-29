@@ -1,7 +1,7 @@
 # TD-MORE-6 — More settings in six groups
 
 > **Service:** `app` · **Requirements:** REQ-MORE-1 G1 (R15–R18, C13–C17) · **Screens:** 13
-> **Status:** ✅ Approved
+> **Status:** ✅ Implemented
 
 ## Scope
 

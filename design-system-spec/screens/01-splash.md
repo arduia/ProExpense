@@ -27,7 +27,7 @@ Motion: the mark moves from the centre into the circle in 280 ms (`ProMotion` sc
 
 ## Stress behaviour
 
-Splash and intro slides share `IntroHeroLayout`: between a top band of 64dp and a bottom band of 150dp the picture is 280dp when there is room and shrinks (never under 96dp) when the window is short or the text is large. The splash has no top or bottom controls but keeps the same bands, so nothing moves when Welcome follows.
+Splash and intro slides share `IntroHeroLayout`: between a top band of 64dp and a bottom band of 148dp the picture is 280dp when there is room and shrinks (never under 96dp) when the window is short or the text is large. The splash has no top or bottom controls but keeps the same bands, so nothing moves when Welcome follows.
 
 | Variant | Image | Implementation |
 |---|---|---|

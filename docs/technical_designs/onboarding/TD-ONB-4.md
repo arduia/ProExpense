@@ -1,7 +1,7 @@
 # TD-ONB-4 — One opening: Android splash animation, intro controls, Back on the profile step
 
 > **Service:** `app`, `feature:onboarding`, `shared` design, `core:storage` · **Requirements:** REQ-ONB-1 A4–A6 (R25–R41, C21–C39) · **Screens:** 01, 02, 02P
-> **Status:** ✅ Approved
+> **Status:** ✅ Implemented
 
 ## Scope
 
@@ -214,6 +214,13 @@ Root rule unchanged. No PIN exists before setup; for a returning user the PIN lo
 - The mark may land a few pixels off on unusual screens: the target is measured from the drawn mark, not calculated.
 - Some launchers skip the icon: the splash of R32 is shown directly.
 - Thai and Burmese texts need a native reader.
+
+## Built differently from the design
+
+- The logo is a share of the picture's size, so it shrinks with the circle in short windows; Android's icon is scaled to it during the move.
+- When Android shows no splash of its own, the wait ends after 400 ms; the complete splash is already on screen meanwhile.
+- A recreated activity registers no exit listener: before Android 12 that alone would show the icon again.
+- The identity card on the profile step lost its "YOUR PROFILE" line, as in the approved mockup.
 
 ## Assumptions & sources
 
