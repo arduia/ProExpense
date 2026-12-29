@@ -4,7 +4,7 @@
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, ✅ Implemented — requester: "Approved", stage 1):** intro slides show the features added since the first intro (R10–R12)
 > **Amendment A2 (2026-12-13, ✅ Implemented — requester: "approved", stages 1 and 3):** language and theme can be chosen from the intro (R16–R22)
 > **Amendment A3 (✅ Implemented):** the profile step gets a picture and an optional Google sign-in, both owned by [REQ-ONB-2](REQ-ONB-2.md); R5 and R9 are now met as written (a name was still required before)
-> **Amendment A4 (📝 Proposed):** theme switch on the slide itself, language in its own popup, no Skip, the free-for-life line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
+> **Amendment A4 (📝 Proposed):** one small control with language and theme on the slide itself, languages in a popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
@@ -60,17 +60,17 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R24 | **(A2)** The control on the slides shall show both current choices as symbols: a globe with the language (its name, or its short code where the name does not fit) and the theme symbol — sun for Light, moon for Dark, half-filled circle for System — followed by a dropdown arrow. It updates the moment either choice changes, and its spoken label gives both ("Language English, theme System"). |
 | R23 | **(A2)** The language list may grow: when it is taller than the card it scrolls inside the card, with a fade or a half-visible row at the clipped edge, and the Theme section stays visible above it; the card never grows past the screen. |
 
-### Amendment A4 — theme on the slide, no Skip, free for life, calendar report
+### Amendment A4 — theme on the slide, no Skip, lifetime free, calendar report
 
 | ID | Requirement |
 |----|-------------|
-| R25 | **(A4)** Every intro slide shall show a theme switch at the top right with three symbols in this order: System (phone), Light (sun), Dark (moon). One tap applies and saves the theme (R18, R20); nothing opens. The current one is marked; the default stays System. It replaces the Theme section of the card (R16, R17, R24). |
-| R26 | **(A4)** Every intro slide shall show a language button at the top left: globe, short code, arrow. It opens a popup that holds the languages only (R17 list, R19 and R23 behaviour). Choosing one, tapping outside or system back closes it (R22). Its spoken label is "Language English". |
+| R25 | **(A4)** Every intro slide shall show one compact control at the top right that holds the language button and the theme switch side by side. The theme part has three symbols in this order: System (phone), Light (sun), Dark (moon). One tap applies and saves the theme (R18, R20); nothing opens. The current one is marked; the default stays System. It replaces the pill and the Theme section of the card (R16, R17, R24). |
+| R26 | **(A4)** The language button in that control shows a globe, the short code and an arrow. It opens a popup that holds the languages only (R17 list, R19 and R23 behaviour). Choosing one, tapping outside or system back closes it (R22). Its spoken label is "Language English". |
 | R27 | **(A4)** The intro shall have no Skip action. Get started stays on every slide and leads to Profile Setup, so the intro can still be left at any point. Replaces the Skip part of R4. |
-| R28 | **(A4)** The Welcome slide shall say "Core features are free for life. No ads." below its body text. Core features are those the app offers without payment today; the line promises nothing about later extras (REQ-PRD-1, product core 1). |
+| R28 | **(A4)** The Welcome slide shall say "Core features are lifetime free. No ads." below its body text. Core features are those the app offers without payment today; the line promises nothing about later extras (REQ-PRD-1, product core 1). |
 | R29 | **(A4)** The Reports slide shall show a sample month as the calendar of the Reports screen: seven columns, day numbers, and the same four colour levels (none, low, middle, high), with the month's total above it. It replaces the donut (R14). Sample figures only (R13). |
 | R30 | **(A4)** The Reports slide body shall read "See where the month went, day by day." (R12). |
-| R31 | **(A4)** Each theme symbol and the language button shall have a touch target of at least 44 dp wide and 48 dp high, and be announced by name with its selected state ("Dark theme, selected"). At 200 % font scale and on a 320 dp wide phone both controls stay on one line, uncut. |
+| R31 | **(A4)** The control is drawn 38 dp high. Each theme symbol and the language button shall react over at least 31 dp by 31 dp, the size for chips and tabs, with the press feedback filling its pill, and be announced by name with its selected state ("Dark theme, selected"). At 200 % font scale and on a 320 dp wide phone the control stays on one line, uncut. |
 
 ## Cases
 
@@ -101,7 +101,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | C23 | **(A4)** Pick ไทย in the popup on slide 5 | The popup closes; slide 5 is shown in Thai with the theme unchanged | R26, R19 |
 | C24 | **(A4)** Popup open, system back | The popup closes, the slide stays | R26, R22 |
 | C25 | **(A4)** Look for Skip on all six slides | None; Get started on each leads to Profile Setup | R27 |
-| C26 | **(A4)** Open slide 1 | "Core features are free for life. No ads." is visible, also at 200 % font scale by scrolling | R28 |
+| C26 | **(A4)** Open slide 1 | "Core features are lifetime free. No ads." is visible, also at 200 % font scale by scrolling | R28 |
 | C27 | **(A4)** Open slide 5, light and dark | The month calendar with the colours of the Reports screen; no donut | R29, R30 |
 
 C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the theme is not in the popup.
