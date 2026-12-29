@@ -2,6 +2,8 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ReturnCount:ImportExportUseCases.kt$ClearSelectedDataUseCase$suspend operator fun invoke(selectedIds: Set&lt;String&gt;): Result&lt;Unit&gt;</ID>
+    <ID>TooManyFunctions:BackupCheck.kt$BackupCheck</ID>
+    <ID>TooManyFunctions:ClearDataSession.kt$ClearDataSession</ID>
+    <ID>TooManyFunctions:DriveCopySession.kt$DriveCopySession</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -1,122 +1,215 @@
 package com.arduia.expense.feature.importexport.ui
 
-import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
-import com.arduia.expense.data.CloudRecords
-import com.arduia.expense.feature.importexport.ClearSelectedDataUseCase
-import com.arduia.expense.feature.importexport.R
-import com.arduia.expense.feature.importexport.ui.preview.previewMoreClearOptions
-import com.arduia.expense.ui.design.ProAlertDialog
-import com.arduia.expense.ui.design.ProButtonVariant
-import com.arduia.expense.ui.design.ProIconGlyph
+import androidx.compose.ui.unit.LayoutDirection
+import com.arduia.expense.data.CloudPlace
+import com.arduia.expense.feature.importexport.BackupCheck
+import com.arduia.expense.feature.importexport.BackupState
+import com.arduia.expense.feature.importexport.ClearDataSession
+import com.arduia.expense.feature.importexport.ClearDataState
+import com.arduia.expense.feature.importexport.ClearStep
+import com.arduia.expense.feature.importexport.DriveCopySession
+import com.arduia.expense.feature.importexport.DriveCopyState
+import com.arduia.expense.feature.importexport.DriveCopyStep
+import com.arduia.expense.feature.importexport.places
+import com.arduia.expense.feature.importexport.ui.components.SaveActions
+import com.arduia.expense.feature.importexport.ui.preview.previewBackup
+import com.arduia.expense.feature.importexport.ui.preview.previewClear
+import com.arduia.expense.ui.design.rememberLast
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
-import kotlinx.coroutines.launch
-import org.koin.compose.koinInject
+import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.stepTransition
+
+/** What these flows need from the rest of the app. */
+class DataFlowHost(
+    /** The app has a PIN of its own. */
+    val hasPin: Boolean = false,
+    val onOpenSync: () -> Unit = {},
+    val onEnterCopyPin: () -> Unit = {},
+    val onUpdateApp: () -> Unit = {},
+    /** Everything is removed; the app begins again, with nothing behind it. */
+    val onStartedOver: () -> Unit = {},
+    val pin: @Composable (onVerified: () -> Unit, onCancel: () -> Unit) -> Unit = { _, _ -> },
+)
 
 @Composable
-fun ClearDataFlow(
-    onBack: () -> Unit,
+internal fun ClearDataFlow(
+    session: ClearDataSession,
+    host: DataFlowHost,
     modifier: Modifier = Modifier,
-    clearSelectedData: ClearSelectedDataUseCase = koinInject(),
-    cloud: CloudRecords = koinInject(),
 ) {
-    val colors = ProExpenseTheme.colors
-    var checkedIds by remember { mutableStateOf(setOf("expenses")) }
-    var showConfirm by remember { mutableStateOf(false) }
-    var isInCloud by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-
-    Box(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(colors.paper),
-    ) {
-        MoreClearScreen(
-            options = previewMoreClearOptions,
-            checkedIds = checkedIds,
-            onToggle = { id ->
-                checkedIds = if (id in checkedIds) checkedIds - id else checkedIds + id
+    val current by session.state.collectAsState()
+    val currentBackup by session.backup.state.collectAsState()
+    // Closing empties the session at once, while the last screen is still sliding away.
+    val open = if (current.isOpen) current else null
+    val openBackup = if (current.isOpen) currentBackup else null
+    val state = rememberLast(open) ?: return
+    val backup = rememberLast(openBackup) ?: return
+    val page: ClearPage = state.screen
+    val motion = ProExpenseTheme.motion
+    val reduceMotion = rememberProReduceMotion()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Box(modifier.fillMaxSize()) {
+        AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                motion.stepTransition(initialState.ordinal, targetState.ordinal, reduceMotion = reduceMotion, rtl = rtl)
             },
-            onClear = {
-                scope.launch {
-                    isInCloud = cloud.isOn()
-                    showConfirm = true
-                }
-            },
-            onBack = onBack,
-        )
-
-        ClearConfirmDialog(
-            visible = showConfirm,
-            isInCloud = isInCloud,
-            onConfirm = {
-                showConfirm = false
-                scope.launch {
-                    clearSelectedData(checkedIds)
-                    checkedIds = emptySet()
-                    onBack()
-                }
-            },
-            onDismiss = { showConfirm = false },
+            label = "clearDataStep",
+        ) { screen ->
+            ClearDataPage(screen, state, backup, session, host)
+        }
+        ProtectFileSheet(
+            visible = current.isOpen && currentBackup.isAskingPassword,
+            onChoosePlace = session.backup::makeFile,
+            onClose = { session.backup.askPassword(false) },
         )
     }
 }
 
-/** While records are kept in Drive it says what happens to that copy (REQ-SYNC-3 R18). */
+/** Clearing stays on the page it was started from; only its content changes. */
+private enum class ClearPage { CHOOSE, REVIEW, SAVE, PIN, CONFIRM, FINISHING, RESULT }
+
+private val ClearDataState.screen: ClearPage
+    get() =
+        when (step) {
+            ClearStep.CHOOSE -> ClearPage.CHOOSE
+            ClearStep.REVIEW -> ClearPage.REVIEW
+            ClearStep.SAVE -> ClearPage.SAVE
+            ClearStep.PIN -> ClearPage.PIN
+            ClearStep.CONFIRM -> ClearPage.CONFIRM
+            ClearStep.WORKING -> if (isFinishing) ClearPage.FINISHING else ClearPage.CONFIRM
+            ClearStep.DONE, ClearStep.FAILED -> ClearPage.RESULT
+        }
+
 @Composable
-fun ClearConfirmDialog(
-    visible: Boolean,
-    isInCloud: Boolean,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
+private fun ClearDataPage(
+    page: ClearPage,
+    state: ClearDataState,
+    backup: BackupState,
+    session: ClearDataSession,
+    host: DataFlowHost,
 ) {
-    val title = if (isInCloud) R.string.more_clear_confirm_title_synced else R.string.more_clear_confirm_title
-    val body = if (isInCloud) R.string.more_clear_confirm_body_synced else R.string.more_clear_confirm_body
-    ProAlertDialog(
-        visible = visible,
-        icon = ProIconGlyph.Close,
-        iconTint = ProExpenseTheme.colors.danger,
-        iconBackground = ProExpenseTheme.colors.dangerTint,
-        title = stringResource(title),
-        body = AnnotatedString(stringResource(body)),
-        confirmLabel = stringResource(R.string.more_clear_confirm_action),
-        onConfirm = onConfirm,
-        dismissLabel = stringResource(R.string.more_clear_confirm_cancel),
-        onDismiss = onDismiss,
-        confirmVariant = ProButtonVariant.Danger,
-    )
+    when (page) {
+        ClearPage.CHOOSE ->
+            ClearChooseScreen(
+                state = state,
+                onToggle = session::toggle,
+                onReview = { session.review(isStartOver = false) },
+                onStartOver = { session.review(isStartOver = true) },
+                onBack = session::back,
+            )
+        ClearPage.REVIEW ->
+            ClearReviewScreen(
+                state = state,
+                isSignedIn = backup.cloud is CloudPlace.SignedIn,
+                onContinue = { session.next(host.hasPin) },
+                onKeep = session::close,
+                onBack = session::back,
+            )
+        ClearPage.SAVE ->
+            ClearSaveScreen(
+                state = backup,
+                actions = saveActions(session.backup, host),
+                onContinue = { session.next(host.hasPin) },
+                onBack = session::back,
+            )
+        ClearPage.PIN -> host.pin(session::pinVerified, session::back)
+        ClearPage.CONFIRM ->
+            ClearConfirmScreen(
+                state = state,
+                places = backup.places(),
+                onClear = session::clear,
+                onKeep = session::close,
+                onBack = session::back,
+            )
+        ClearPage.FINISHING -> ClearFinishingScreen()
+        ClearPage.RESULT ->
+            ClearResultScreen(
+                state = state,
+                onDone = { if (state.isEverythingGone) host.onStartedOver() else session.close() },
+                onTryAgain = session::clear,
+            )
+    }
 }
 
-@Preview(
-    name = "Clear data flow",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
+private val ClearDataState.isEverythingGone: Boolean get() = isStartOver && step == ClearStep.DONE
+
+private fun saveActions(
+    backup: BackupCheck,
+    host: DataFlowHost,
+) = SaveActions(
+    onSignIn = backup::signIn,
+    onSaveInCloud = backup::saveInCloud,
+    onOpenSync = host.onOpenSync,
+    onEnterCopyPin = host.onEnterCopyPin,
+    onUpdateApp = host.onUpdateApp,
+    onSaveFile = { backup.askPassword(true) },
 )
+
+@Composable
+internal fun DriveCopyFlow(
+    session: DriveCopySession,
+    host: DataFlowHost,
+    modifier: Modifier = Modifier,
+) {
+    val current by session.state.collectAsState()
+    val currentBackup by session.backup.state.collectAsState()
+    val open = if (current.isOpen) current else null
+    val openBackup = if (current.isOpen) currentBackup else null
+    val state = rememberLast(open) ?: return
+    val backup = rememberLast(openBackup) ?: return
+    Box(modifier.fillMaxSize()) {
+        if (state.step == DriveCopyStep.PIN) {
+            host.pin(session::pinVerified, session::back)
+        } else {
+            DriveCopyScreen(
+                state = state,
+                backup = backup,
+                actions =
+                    DriveCopyActions(
+                        onBack = session::back,
+                        onClose = session::close,
+                        onSaveFile = { session.backup.askPassword(true) },
+                        onAsk = { session.ask(host.hasPin) },
+                        onCheckAgain = session::checkAgain,
+                        onDelete = session::delete,
+                    ),
+            )
+        }
+        ProtectFileSheet(
+            visible = current.isOpen && currentBackup.isAskingPassword,
+            onChoosePlace = session.backup::makeFile,
+            onClose = { session.backup.askPassword(false) },
+        )
+    }
+}
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun ClearDataFlowPreview() {
     ProExpenseTheme {
-        ClearDataFlow(onBack = {})
+        ClearChooseScreen(previewClear(ClearStep.CHOOSE), onToggle = {}, onReview = {}, onStartOver = {}, onBack = {})
     }
 }
 
-@Preview(name = "Clear dialog, records in Drive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 480)
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun ClearConfirmDialogSyncedPreview() {
+private fun DriveCopyFlowPreview() {
     ProExpenseTheme {
-        ClearConfirmDialog(visible = true, isInCloud = true, onConfirm = {}, onDismiss = {})
+        DriveCopyScreen(
+            state = DriveCopyState(isOpen = true),
+            backup = previewBackup,
+            actions = DriveCopyActions(),
+        )
     }
 }

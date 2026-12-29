@@ -5,12 +5,12 @@ import net.lingala.zip4j.ZipFile
 import net.lingala.zip4j.model.ZipParameters
 import net.lingala.zip4j.model.enums.EncryptionMethod
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 /**
- * Writes a grouped export (filename -> CSV content) to the cache dir and zips it into a single
- * file for sharing (US-IE-1). Cache dir is intentional — these are transient share artifacts, not
- * user-owned long-term storage. A non-blank password produces an AES-encrypted zip (PRD's Secure
- * Import & Export).
+ * Writes a grouped export (filename -> CSV content) as one ZIP file in the cache dir (US-IE-1): it is only there
+ * until it is shared or saved. The CSVs are never on the disk by themselves, where they would be readable even
+ * when the ZIP has a password (REQ-MORE-5). A non-blank password produces an AES-encrypted ZIP.
  */
 object ExportFileWriter {
     private const val EXPORT_DIR_NAME = "exports"
@@ -20,7 +20,27 @@ object ExportFileWriter {
         files: Map<String, String>,
         zipFileName: String,
         password: String? = null,
-    ): File = writeZipTo(File(context.cacheDir, EXPORT_DIR_NAME), files, zipFileName, password)
+    ): File = writeZipTo(exportDir(context), files, zipFileName, password)
+
+    /**
+     * Files of an earlier export; earlier versions of the app also left readable CSVs here. A backup may still be
+     * waiting for Android's save window when the app was closed behind it, so that one goes after a day.
+     */
+    fun deleteLeftovers(context: Context) {
+        exportDir(context).deleteRecursively()
+        val yesterday = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
+        backupDir(context).listFiles()?.filter { it.lastModified() < yesterday }?.forEach { it.delete() }
+    }
+
+    /** For Start over (REQ-MORE-5 R12). */
+    fun deleteAll(context: Context) {
+        exportDir(context).deleteRecursively()
+        backupDir(context).deleteRecursively()
+    }
+
+    internal fun backupDir(context: Context) = File(context.cacheDir, "backup")
+
+    private fun exportDir(context: Context) = File(context.cacheDir, EXPORT_DIR_NAME)
 
     internal fun writeZipTo(
         exportDir: File,
@@ -30,14 +50,14 @@ object ExportFileWriter {
     ): File {
         exportDir.mkdirs()
         exportDir.listFiles()?.forEach { it.delete() }
-
-        val csvFiles =
-            (mapOf(ImportZipReader.FORMAT_ENTRY to ImportZipReader.formatJson()) + files).map { (name, content) ->
-                File(exportDir, name).apply { writeText(content) }
-            }
-
         val zipFile = File(exportDir, zipFileName)
-        zip(csvFiles, zipFile, password)
+        zipOf(zipFile, password).use { zip ->
+            val entries = mapOf(ImportZipReader.FORMAT_ENTRY to ImportZipReader.formatJson()) + files
+            entries.forEach { (name, content) ->
+                val parameters = zipParameters(password).apply { fileNameInZip = name }
+                zip.addStream(content.byteInputStream(), parameters)
+            }
+        }
         return zipFile
     }
 
@@ -48,15 +68,19 @@ object ExportFileWriter {
         password: String?,
     ) {
         if (zipFile.exists()) zipFile.delete()
-        if (password.isNullOrBlank()) {
-            ZipFile(zipFile).addFiles(files)
-        } else {
-            val parameters =
-                ZipParameters().apply {
-                    isEncryptFiles = true
-                    encryptionMethod = EncryptionMethod.AES
-                }
-            ZipFile(zipFile, password.toCharArray()).addFiles(files, parameters)
-        }
+        zipOf(zipFile, password).use { it.addFiles(files, zipParameters(password)) }
     }
+
+    private fun zipOf(
+        file: File,
+        password: String?,
+    ) = if (password.isNullOrBlank()) ZipFile(file) else ZipFile(file, password.toCharArray())
+
+    private fun zipParameters(password: String?) =
+        ZipParameters().apply {
+            if (!password.isNullOrBlank()) {
+                isEncryptFiles = true
+                encryptionMethod = EncryptionMethod.AES
+            }
+        }
 }

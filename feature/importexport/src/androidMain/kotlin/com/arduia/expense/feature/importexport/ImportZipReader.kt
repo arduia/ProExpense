@@ -1,23 +1,17 @@
 package com.arduia.expense.feature.importexport
 
-import com.arduia.expense.data.ExportFormat
+import com.arduia.expense.data.BackupEntries
 import net.lingala.zip4j.exception.ZipException
 import net.lingala.zip4j.io.inputstream.ZipInputStream
+import java.io.IOException
 import java.io.InputStream
 
-/**
- * Reads the expenses file out of an exported zip so the exported file round-trips through import
- * without manual extraction (US-IE-2). Both `expenses.csv` (the grouped-CSV export) and
- * `expenses.json` (the JSON export option) are recognized — the other per-type CSVs are reference
- * exports without an import path — except the people files (loans, splits, settlements, aliases),
- * which ride along so a backup restores them (REQ-PRD-1 R23).
- */
+/** Reads an exported ZIP back, every file of it (REQ-MORE-5 R18), with or without expenses. */
 object ImportZipReader {
     sealed interface ZipRead {
         data class Success(
-            val content: String,
-            val format: ExportFormat,
-            val peopleFiles: Map<String, String> = emptyMap(),
+            /** By file name ([BackupEntries]). */
+            val files: Map<String, String>,
         ) : ZipRead
 
         data class NewerVersion(
@@ -26,7 +20,7 @@ object ImportZipReader {
 
         object NeedsPassword : ZipRead
 
-        object NoExpensesCsv : ZipRead
+        object NoBackup : ZipRead
 
         object Unreadable : ZipRead
     }
@@ -40,53 +34,46 @@ object ImportZipReader {
 
     private val VERSION_FIELD = Regex("\"version\"\\s*:\\s*(\\d+)")
 
-    private const val EXPENSES_CSV_ENTRY = "expenses.csv"
-    private const val EXPENSES_JSON_ENTRY = "expenses.json"
-    private val PEOPLE_ENTRIES =
-        setOf("debts.csv", "shared_costs.csv", "settlements.csv", "person_aliases.csv", "friends.csv", "friend_photos.csv")
-
-    fun readExpensesCsv(
+    fun read(
         inputStream: InputStream,
         password: String? = null,
     ): ZipRead =
         try {
-            ZipInputStream(inputStream, password?.takeIf { it.isNotBlank() }?.toCharArray()).use { zip ->
-                var expenses: Pair<String, ExportFormat>? = null
-                val people = mutableMapOf<String, String>()
-                var version = 1
-                var entry = zip.nextEntry
-                while (entry != null) {
-                    val fileName = entry.fileName.substringAfterLast('/')
-                    val format =
-                        when (fileName) {
-                            EXPENSES_CSV_ENTRY -> ExportFormat.CSV
-                            EXPENSES_JSON_ENTRY -> ExportFormat.JSON
-                            else -> null
-                        }
-                    if (fileName == FORMAT_ENTRY) {
-                        val text = zip.readBytes().toString(Charsets.UTF_8)
-                        version = VERSION_FIELD
-                            .find(text)
-                            ?.groupValues
-                            ?.get(1)
-                            ?.toIntOrNull() ?: return ZipRead.Unreadable
-                    } else if (format != null) {
-                        expenses = zip.readBytes().toString(Charsets.UTF_8) to format
-                    } else if (fileName in PEOPLE_ENTRIES) {
-                        people[fileName] = zip.readBytes().toString(Charsets.UTF_8)
-                    }
-                    entry = zip.nextEntry
-                }
-                if (version > FORMAT_VERSION) return ZipRead.NewerVersion(version)
-                expenses?.let { ZipRead.Success(it.first, it.second, people) } ?: ZipRead.NoExpensesCsv
-            }
+            ZipInputStream(inputStream, password?.takeIf { it.isNotBlank() }?.toCharArray()).use { toRead(filesIn(it)) }
         } catch (e: ZipException) {
             // Missing password surfaces as a generic ZipException, not Type.WRONG_PASSWORD
             val passwordProblem =
                 e.type == ZipException.Type.WRONG_PASSWORD ||
                     e.message?.contains("password", ignoreCase = true) == true
             if (passwordProblem) ZipRead.NeedsPassword else ZipRead.Unreadable
-        } catch (e: Exception) {
+        } catch (e: IOException) {
             ZipRead.Unreadable
         }
+
+    private fun filesIn(zip: ZipInputStream): Map<String, String> =
+        generateSequence { zip.nextEntry }
+            .map { it.fileName.substringAfterLast('/') }
+            .filter { it == FORMAT_ENTRY || it in BackupEntries.ALL }
+            .associateWith { zip.readBytes().toString(Charsets.UTF_8) }
+
+    private fun toRead(files: Map<String, String>): ZipRead {
+        val format = files[FORMAT_ENTRY]
+        val version =
+            if (format == null) {
+                1
+            } else {
+                VERSION_FIELD
+                    .find(format)
+                    ?.groupValues
+                    ?.get(1)
+                    ?.toIntOrNull()
+            }
+        val entries = files - FORMAT_ENTRY
+        return when {
+            version == null -> ZipRead.Unreadable
+            version > FORMAT_VERSION -> ZipRead.NewerVersion(version)
+            entries.isEmpty() -> ZipRead.NoBackup
+            else -> ZipRead.Success(entries)
+        }
+    }
 }
