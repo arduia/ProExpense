@@ -136,6 +136,22 @@ class OnboardingScreenshotTest {
     fun onboarding_friends_burmese() =
         capture { OnboardingScreenContent(onGetStarted = {}, initialPage = 2, language = AppLanguage.MYANMAR) }
 
+    @Test
+    @Config(sdk = [33], qualifiers = "th-w390dp-h844dp")
+    fun onboarding_welcome_thai() = welcomeIn(AppLanguage.THAI)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "my-w390dp-h844dp")
+    fun onboarding_welcome_burmese() = welcomeIn(AppLanguage.MYANMAR)
+
+    private fun welcomeIn(language: AppLanguage) {
+        capture { OnboardingScreenContent(onGetStarted = {}, language = language) }
+    }
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w800dp-h1280dp")
+    fun onboarding_welcome_tablet() = slide(0)
+
     private fun openLanguage(
         darkTheme: Boolean = false,
         themeMode: ThemeMode = ThemeMode.LIGHT,

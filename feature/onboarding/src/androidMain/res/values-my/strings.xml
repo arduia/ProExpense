@@ -76,6 +76,9 @@
 <string name="google_profile_pin_enter">PIN ထည့်ရန်</string>
 <string name="google_records_found">သင့်မှတ်တမ်းများကို တွေ့ပါပြီ</string>
 <string name="onboarding_lifetime_free">အဓိက လုပ်ဆောင်ချက်များကို တစ်သက်တာ အခမဲ့ သုံးနိုင်သည်။ ကြော်ငြာ မပါပါ။</string>
+<string name="onboarding_free_budgets">ဘတ်ဂျက်နှင့် ပွဲများ</string>
+<string name="onboarding_free_splits">ဘေလ်ခွဲခြင်း၊ ချေးငွေ</string>
+<string name="onboarding_free_pin_backup">PIN နှင့် ဘက်ခ်အပ်</string>
 <string name="onboarding_language_button">ဘာသာစကား %1$s</string>
 <string name="onboarding_language_title">ဘာသာစကား</string>
 <string name="profile_setup_later">ဒါတွေအားလုံးကို “နောက်ထပ်” မှာ နောက်မှ ပြောင်းလို့ရပါတယ်။</string>

@@ -201,6 +201,22 @@ before asking for any input, without forcing a use-case choice that would add fr
 * Picture and title stay at the same height whatever the length of the text.
 * The amounts on Event Budget and Journal add up to the totals shown.
 
+### Scenario 12 — The free core features are listed by name (R42–R45, C40–C43)
+
+**Given**
+
+* The Welcome slide shows.
+
+**When**
+
+* The user looks at the card below its text.
+
+**Then**
+
+* Quick Log, Journal, Budgets and events, Splits and loans, Reports, PIN and backup are listed in this order under "Core features are lifetime free. No ads.".
+* Tapping the card does nothing.
+* Every name can be read in full on a small phone, with large text, in Thai and in Burmese.
+
 ---
 
 ## Functional Requirements

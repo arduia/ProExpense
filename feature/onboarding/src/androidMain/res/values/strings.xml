@@ -82,6 +82,9 @@
 <string name="google_profile_pin_enter">Enter PIN</string>
 <string name="google_records_found">Your records were found</string>
 <string name="onboarding_lifetime_free">Core features are lifetime free. No ads.</string>
+<string name="onboarding_free_budgets">Budgets and events</string>
+<string name="onboarding_free_splits">Splits and loans</string>
+<string name="onboarding_free_pin_backup">PIN and backup</string>
 <string name="onboarding_language_button">Language %1$s</string>
 <string name="onboarding_language_title">Language</string>
 <string name="profile_setup_later">You can change all of this later in More.</string>

@@ -7,7 +7,7 @@
 
 ## States
 
-Requirement: REQ-ONB-1 A1, A4, A5 (R10–R15, R25–R35).
+Requirement: REQ-ONB-1 A1, A4, A5, A7 (R10–R15, R25–R35, R42–R45).
 
 | State | Shows when | Light | Dark | Implementation |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ Requirement: REQ-ONB-1 A1, A4, A5 (R10–R15, R25–R35).
 | Theme switch | top right, one `trackInset` track, radius 10dp, three 36×36dp blocks: screen, sun, moon; the selected block is `trackThumb` over the full height; symbols keep one neutral colour |
 | Language popup | card directly under the button, its left edge on the button's, 176dp wide, language rows of at least 48dp, the current one on a neutral fill with a tick; the slide is not dimmed |
 | Illustration, title, body | illustration 280dp at one fixed height on all slides, title 33sp, body centred below |
-| Lifetime-free line | Welcome only: `primaryTint` pill, tick, "Core features are lifetime free. No ads." |
+| Lifetime-free list | Welcome only: `primaryTint` card, `weekCard` radius, as wide as the button and at most 420dp (`introCardMaxWidth`), no border or shadow. The statement in `bodySemiBold`, then six names in `navAction`, each with a 16dp tick, row by row: Quick Log, Journal, Budgets and events, Splits and loans, Reports, PIN and backup |
 | Reports sample | card with the month's total and a seven-column month in the four `calendarLevel` colours |
 | Bottom | Back from slide 2, six dots, Next except on the last slide, Get started on every slide; no Skip |
 
@@ -42,13 +42,16 @@ Illustration style: white `card` surfaces with a soft shadow (1dp `line` border 
 
 ## Stress behaviour
 
-The top row and the bottom are pinned. The slide area between them scrolls, with a fade at the cut edge. The picture shrinks first (280dp down to 96dp), by the same amount on every slide, so titles stay at one height. The language list scrolls inside the popup when it is longer than the window.
+The top row and the bottom are pinned. The slide area between them scrolls, with a fade at the cut edge. The picture shrinks first (280dp down to 96dp), by the same amount on every slide and the splash, so titles stay at one height; the free list takes room from it down to 160dp, then the slide scrolls. At 360×640 the whole list is visible. The list has two columns while every name keeps to one line, otherwise one. The language list scrolls inside the popup when it is longer than the window.
 
 | Variant | Image | Implementation |
 |---|---|---|
 | Welcome · 360×640 | ![](../screenshots/screens/intro-welcome-compact.png) | `OnboardingScreenshotTest.onboarding_welcome_compact` |
 | Welcome · short window | ![](../screenshots/screens/intro-welcome-landscape.png) | `OnboardingScreenshotTest.onboarding_welcome_landscape` |
 | Welcome · 200% text | ![](../screenshots/screens/intro-welcome-font200.png) | `OnboardingScreenshotTest.onboarding_welcome_font200` |
+| Welcome · Thai | ![](../screenshots/screens/intro-welcome-long.png) | `OnboardingScreenshotTest.onboarding_welcome_thai` |
+| Welcome · Burmese | — no mockup, rendered from the build | `OnboardingScreenshotTest.onboarding_welcome_burmese` |
+| Welcome · tablet | — no mockup, rendered from the build | `OnboardingScreenshotTest.onboarding_welcome_tablet` |
 | Money with friends · 360×640 | ![](../screenshots/screens/intro-friends-compact.png) | `OnboardingScreenshotTest.onboarding_friends_compact` |
 | Money with friends · 200% text | ![](../screenshots/screens/intro-friends-font200.png) | `OnboardingScreenshotTest.onboarding_friends_font200` |
 | Money with friends · Burmese | ![](../screenshots/screens/intro-friends-long.png) | `OnboardingScreenshotTest.onboarding_friends_burmese` |
@@ -83,11 +86,11 @@ The top row and the bottom are pinned. The slide area between them scrolls, with
 - **What happens:** When the text is large or the window short → the picture shrinks, then the slide scrolls; nothing is cut off or left out. When reduce-motion is on → slides change without sliding.
 - **Not shown in the design because:** a still picture does not show scrolling.
 
-### ⑤ Lifetime-free line
+### ⑤ Lifetime-free list
 
-- **Concern:** rule · **Requirement:** R28 (C26)
-- **What happens:** It covers the features the app offers without payment today and is never used for later extras. In Thai and Burmese it says the same, without "trial" or "limited".
-- **Not shown in the design because:** it is a promise, not a look.
+- **Concern:** rule · accessibility · **Requirement:** R28, R42–R45 (C26, C40–C43)
+- **What happens:** When it is tapped → nothing. When read aloud → the statement, then the names row by row; the ticks are silent. The names are a promise: only what the app offers without payment today, a name may be added and never taken away. When theme or language changes → the same slide with the list in the new one.
+- **Not shown in the design because:** order of reading and the promise cannot be drawn.
 
 ### ⑥ Get started, Next and Back
 

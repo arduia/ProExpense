@@ -24,9 +24,12 @@ private val PictureMin = 96.dp
 private val PictureMax = 280.dp
 private val GapMax = 64.dp
 
-/** Room for a title and a body; also for a two-line body and a line below it before the picture moves down. */
+/** Room for a title and a body; and for the list of free features below them. */
 private val TextRoom = 170.dp
-private val TextRoomWithGap = 240.dp
+private val TextRoomWithList = 264.dp
+
+/** The list may take this much from the picture; what is still missing then is scrolled to. */
+private val PictureBesideList = 160.dp
 
 /** Where the picture of the splash and of every intro slide sits, from the top of the usable screen. */
 @Immutable
@@ -50,8 +53,11 @@ data class IntroHeroMetrics(
         ): IntroHeroMetrics {
             val zone = height - TopBand - BottomBand
             val widthLimit = (width - 40.dp).coerceIn(PictureMin, PictureMax)
-            val size = (zone - TextRoom * fontScale).coerceIn(PictureMin, widthLimit)
-            val gap = (zone - size - TextRoomWithGap * fontScale).coerceIn(0.dp, GapMax)
+            val withoutList = (zone - TextRoom * fontScale).coerceIn(PictureMin, widthLimit)
+            val size =
+                (zone - TextRoomWithList * fontScale)
+                    .coerceIn(minOf(withoutList, PictureBesideList), withoutList)
+            val gap = (zone - size - TextRoomWithList * fontScale).coerceIn(0.dp, GapMax)
             return IntroHeroMetrics(pictureTop = TopBand + gap, pictureSize = size)
         }
     }
@@ -93,8 +99,8 @@ fun IntroHeroLayout(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = dimens.space10),
             )
-            below()
         }
+        below()
     }
 }
 

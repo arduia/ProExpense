@@ -40,7 +40,13 @@ class IntroHeroLayoutTest {
         listOf("Welcome", "Quick Log", "Money with friends", "Event Budget", "Reports", "Journal")
 
     @Test
-    fun c30_titlesOfAllSlidesAndTheSplash_startAtOneHeight() {
+    fun c30_titlesOfAllSlidesAndTheSplash_startAtOneHeight() = assertTitlesAreLevel()
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w360dp-h728dp")
+    fun c30_titlesAreLevel_whereTheListTakesRoomFromThePicture() = assertTitlesAreLevel()
+
+    private fun assertTitlesAreLevel() {
         val showSplash = mutableStateOf(false)
         rule.setContent {
             ProExpenseTheme {
@@ -80,6 +86,12 @@ class IntroHeroLayoutTest {
     @Test
     fun metrics_fullSizeOnAnUsualPhone() {
         assertEquals(IntroHeroMetrics(128.dp, 280.dp), IntroHeroMetrics.of(390.dp, 844.dp, 1f))
+    }
+
+    @Test
+    fun metrics_leaveRoomForTheFreeList_butNotAtAnyPrice() {
+        assertEquals(IntroHeroMetrics(64.dp, 252.dp), IntroHeroMetrics.of(360.dp, 728.dp, 1f))
+        assertEquals(160.dp, IntroHeroMetrics.of(320.dp, 568.dp, 1f).pictureSize)
     }
 
     @Test

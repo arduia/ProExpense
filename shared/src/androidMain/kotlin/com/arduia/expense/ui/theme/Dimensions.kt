@@ -103,6 +103,8 @@ data class ProDimens(
     val navBarHeight: Dp,
     val toastMinHeight: Dp,
     val toastMaxWidth: Dp,
+    /** The list of free features on Welcome, so it does not stretch on tablets. */
+    val introCardMaxWidth: Dp,
     val navItemPaddingVertical: Dp,
     val navFabOffset: Dp,
     val navFabProtrusion: Dp,
@@ -250,6 +252,7 @@ val ProDefaultDimens =
         navBarHeight = 72.dp,
         toastMinHeight = 52.dp,
         toastMaxWidth = 560.dp,
+        introCardMaxWidth = 420.dp,
         navItemPaddingVertical = 8.dp,
         navFabOffset = 60.dp,
         navFabProtrusion = 4.dp,

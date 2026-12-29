@@ -7,7 +7,7 @@
 > **Amendment A4 (✅ Implemented — option A, stage 1):** a small theme switch on the slide itself, language in its own popup, no Skip, the lifetime-free line, a calendar on the Reports slide (R25–R31); it replaces the parts of R4, R12, R14, R16, R17, R21, R22 and R24 named there
 > **Amendment A5 (✅ Implemented — splash S1, stage 1):** the splash, the other slides and the profile step join the same look (R32–R37); it replaces the accent line and navy ground of the splash (R1, R3) and the illustration content of R14 named there
 > **Amendment A6 (✅ Implemented — asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
-> **Amendment A7 (✅ Approved):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
+> **Amendment A7 (✅ Implemented — option A):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary

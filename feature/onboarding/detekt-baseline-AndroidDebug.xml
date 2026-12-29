@@ -24,9 +24,13 @@
     <ID>FunctionNaming:IntroTopBar.kt$@Composable private fun LanguagePopup( language: AppLanguage, onDismiss: () -&gt; Unit, onPick: (AppLanguage) -&gt; Unit, )</ID>
     <ID>FunctionNaming:IntroTopBar.kt$@Preview( name = "Intro top row — language open", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 300, showBackground = true, ) @Composable private fun IntroTopBarOpenPreview()</ID>
     <ID>FunctionNaming:IntroTopBar.kt$@Preview(name = "Intro top row — closed", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun IntroTopBarClosedPreview()</ID>
+    <ID>FunctionNaming:LifetimeFreeCard.kt$@Composable internal fun LifetimeFreeCard(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:LifetimeFreeCard.kt$@Composable private fun FreeFeature(name: String)</ID>
+    <ID>FunctionNaming:LifetimeFreeCard.kt$@Composable private fun OneOrTwoColumns(content: @Composable () -&gt; Unit)</ID>
+    <ID>FunctionNaming:LifetimeFreeCard.kt$@Preview(name = "Lifetime free — one column, large text, dark", widthDp = 350, fontScale = 2f) @Composable private fun LifetimeFreeCardLargeTextPreview()</ID>
+    <ID>FunctionNaming:LifetimeFreeCard.kt$@Preview(name = "Lifetime free — two columns", widthDp = 350) @Composable private fun LifetimeFreeCardPreview()</ID>
     <ID>FunctionNaming:OnboardingFeatureEntry.kt$OnboardingFeatureEntry$@Composable fun FirstLaunchFlow( profile: ProfileSetupDraft, onComplete: (currencyCode: String) -&gt; Unit, modifier: Modifier = Modifier, language: AppLanguage = AppLanguage.DEFAULT, themeMode: ThemeMode = ThemeMode.SYSTEM, onThemeModeChange: (ThemeMode) -&gt; Unit = {}, onLanguageChange: (AppLanguage) -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:OnboardingScreen.kt$@Composable fun OnboardingScreenContent( onGetStarted: () -&gt; Unit, modifier: Modifier = Modifier, initialPage: Int = 0, language: AppLanguage = AppLanguage.DEFAULT, themeMode: ThemeMode = ThemeMode.SYSTEM, onThemeModeChange: (ThemeMode) -&gt; Unit = {}, onLanguageChange: (AppLanguage) -&gt; Unit = {}, )</ID>
-    <ID>FunctionNaming:OnboardingScreen.kt$@Composable private fun LifetimeFreeLine()</ID>
     <ID>FunctionNaming:OnboardingScreen.kt$@Composable private fun OnboardingNavRow( currentPage: Int, onPage: (Int) -&gt; Unit, )</ID>
     <ID>FunctionNaming:OnboardingScreen.kt$@Composable private fun OnboardingSlideContent( slide: OnboardingSlide, metrics: IntroHeroMetrics, )</ID>
     <ID>FunctionNaming:OnboardingScreen.kt$@Preview( name = "Onboarding — journal (last)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun OnboardingJournalPreview()</ID>
@@ -73,6 +77,8 @@
     <ID>UnusedPrivateMember:GoogleProfileSheet.kt$@Preview(name = "Google sheet — every message", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun GoogleSheetMessagesPreview()</ID>
     <ID>UnusedPrivateMember:IntroTopBar.kt$@Preview( name = "Intro top row — language open", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 300, showBackground = true, ) @Composable private fun IntroTopBarOpenPreview()</ID>
     <ID>UnusedPrivateMember:IntroTopBar.kt$@Preview(name = "Intro top row — closed", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun IntroTopBarClosedPreview()</ID>
+    <ID>UnusedPrivateMember:LifetimeFreeCard.kt$@Preview(name = "Lifetime free — one column, large text, dark", widthDp = 350, fontScale = 2f) @Composable private fun LifetimeFreeCardLargeTextPreview()</ID>
+    <ID>UnusedPrivateMember:LifetimeFreeCard.kt$@Preview(name = "Lifetime free — two columns", widthDp = 350) @Composable private fun LifetimeFreeCardPreview()</ID>
     <ID>UnusedPrivateMember:OnboardingScreen.kt$@Preview( name = "Onboarding — journal (last)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun OnboardingJournalPreview()</ID>
     <ID>UnusedPrivateMember:OnboardingScreen.kt$@Preview( name = "Onboarding — money with friends", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun OnboardingFriendsPreview()</ID>
     <ID>UnusedPrivateMember:OnboardingScreen.kt$@Preview( name = "Onboarding — reports", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun OnboardingReportsPreview()</ID>

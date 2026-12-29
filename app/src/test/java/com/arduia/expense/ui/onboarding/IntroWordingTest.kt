@@ -20,6 +20,9 @@ class IntroWordingTest {
         val keys =
             listOf(
                 "onboarding_lifetime_free",
+                "onboarding_free_budgets",
+                "onboarding_free_splits",
+                "onboarding_free_pin_backup",
                 "onboarding_reports_subtitle",
                 "onboarding_theme_system",
                 "onboarding_theme_light",
@@ -44,6 +47,25 @@ class IntroWordingTest {
             "Core features are lifetime free. No ads.",
             strings("").getValue("onboarding_lifetime_free"),
         )
+    }
+
+    /** R42, R43: exactly these names, all of them in the app today without payment. */
+    @Test
+    fun r43_theFreeNames_areTheAgreedOnes() {
+        val names =
+            listOf(
+                "onboarding_quick_log_title",
+                "onboarding_journal_title",
+                "onboarding_free_budgets",
+                "onboarding_free_splits",
+                "onboarding_reports_title",
+                "onboarding_free_pin_backup",
+            ).map { strings("").getValue(it) }
+        assertEquals(
+            listOf("Quick Log", "Journal", "Budgets and events", "Splits and loans", "Reports", "PIN and backup"),
+            names,
+        )
+        assertEquals(3, strings("").keys.count { it.startsWith("onboarding_free_") })
     }
 
     @Test

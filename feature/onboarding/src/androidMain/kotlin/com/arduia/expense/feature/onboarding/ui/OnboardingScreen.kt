@@ -2,7 +2,6 @@ package com.arduia.expense.feature.onboarding.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,10 +26,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.feature.onboarding.R
@@ -107,39 +103,13 @@ private fun OnboardingSlideContent(
                 .verticalScroll(scroll)
                 .padding(top = metrics.pictureTop - IntroHeroMetrics.TopBand),
         below = {
-            if (slide.illustration == OnboardingIllustration.Welcome) LifetimeFreeLine()
+            if (slide.illustration == OnboardingIllustration.Welcome) {
+                val dimens = ProExpenseTheme.dimensions
+                LifetimeFreeCard(Modifier.padding(horizontal = dimens.screenPadding).padding(top = dimens.space20))
+            }
         },
     ) {
         OnboardingIllustration(type = slide.illustration)
-    }
-}
-
-@Composable
-private fun LifetimeFreeLine() {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    Row(
-        modifier =
-            Modifier
-                .padding(top = dimens.space20)
-                .clip(ProExpenseTheme.shapes.weekCard)
-                .background(colors.primaryTint)
-                .padding(horizontal = dimens.space12, vertical = dimens.space10),
-        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ProIcon(
-            glyph = ProIconGlyph.Check,
-            contentDescription = null,
-            tint = colors.primaryText,
-            size = dimens.iconInline,
-        )
-        Text(
-            text = stringResource(R.string.onboarding_lifetime_free),
-            style = ProExpenseTheme.typography.bodySemiBold,
-            color = colors.primaryText,
-            textAlign = TextAlign.Center,
-        )
     }
 }
 
