@@ -16,6 +16,7 @@
 | R6 | Import validates every row before writing anything; invalid rows are listed with the reason and the import writes nothing if any blocking error exists *(Q1)*. |
 | R7 | Imported records are merged, never overwriting existing records with the same id unless the user chooses *(Q2)*. |
 | R8 | A backup (format 3) also carries categories and repeating bills, and import brings them back; older backups import as before. *Added by [REQ-SYNC-3](../sync/REQ-SYNC-3.md) R7.* |
+| R9 | A ZIP also carries plans, friends, paybacks, settings and the profile with its picture. Import brings back every kind, also without expenses, and asks whether to bring back settings and profile. *Added by [REQ-MORE-5](../app-shell/REQ-MORE-5.md) R17, R18.* |
 
 ## Cases
 

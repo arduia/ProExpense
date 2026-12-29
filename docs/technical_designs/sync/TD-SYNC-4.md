@@ -144,7 +144,7 @@ Migrated rows have an empty `changed_by`. At the first sync a phone adopts the o
 
 | File | Content | Written by |
 |---|---|---|
-| `format.json` | `{"version":4}`, readable, so that older apps stop | first updated phone |
+| `format.json` | `{"version":4}`, readable, so that older apps stop; `{"version":5,"deleted":true}` after the copy was deleted (TD-MORE-5) | first updated phone |
 | `key-<n>` | The data key, the kind of lock and the encrypted hint; `n` rises with every change of the PIN or hint | first phone, later any phone that syncs |
 | random name | One segment | its owner only |
 

@@ -12,6 +12,7 @@
 | [REQ-MORE-2](REQ-MORE-2.md) | Data security: see where my data lives and switch every cloud feature online or offline | 🔴 Must | ✅ Implemented; screens replaced by REQ-SYNC-3 |
 | [REQ-MORE-3](REQ-MORE-3.md) | Your profile: open it from the corner of More | 🟡 Should | ✅ Implemented |
 | [REQ-MORE-4](REQ-MORE-4.md) | Choose the day the week and the month start on | 🟡 Should | ✅ Implemented |
+| [REQ-MORE-5](REQ-MORE-5.md) | Clear data only after a checked backup; delete the Drive copy | 🔴 Must | ✅ Implemented |
 | [REQ-NAV-1](REQ-NAV-1.md) | Consistent back control and back navigation | 🔴 Must | ✅ Approved |
 | [REQ-UI-1](REQ-UI-1.md) | Common components share one alignment | 🔴 Must | ✅ Approved |
 | [REQ-UI-2](REQ-UI-2.md) | Accessible tap targets, press feedback and meaningful screen transitions | 🔴 Must | ✅ Implemented · A1 ✅ Implemented |

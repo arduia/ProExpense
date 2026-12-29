@@ -43,7 +43,7 @@ no sign-in, no network.
 | R6 | The on-screen back and system back shall both return to More without saving, at the same scroll position. The crop page closes first, then an open picture sheet. A notification that opens another tab also drops the edits. |
 | R7 | The picture shall be none (the initial), one of the 24 avatars, or a photo from the system photo picker, chosen in the same sheet as a friend's picture. No storage or camera permission is requested. A chosen photo opens **Crop your picture**: the whole photo with a square on it, at first as large as it can be and centred. The square is moved by dragging, resized at its corners, stays square and inside the photo, and is never smaller than a quarter of the photo's width. **Use this picture** takes exactly that part, the way the photo is shown; back changes nothing. The same can be done with a screen reader. The part is scaled and refused by the rules of REQ-PRD-3 R10. Friends' pictures are still cropped to the middle. |
 | R8 | The picture shall appear in the corner of More and on Your profile. While a photo loads or if it cannot be read, the initial shows, or a person icon when there is no name — never a blank or broken image. |
-| R9 | The photo shall be kept only in the app's encrypted database, excluded from Android cloud backup and device transfer, and deleted when removed or replaced and with **Delete all data**. The only way it leaves the phone is the encrypted profile copy, when the user turned it on (REQ-ONB-2). |
+| R9 | The photo shall be kept only in the app's encrypted database, excluded from Android cloud backup and device transfer, and deleted when removed or replaced and with **Start over**. It leaves the phone in two ways, both started by the user: the encrypted profile copy (REQ-ONB-2) and a backup file ([REQ-MORE-5](REQ-MORE-5.md) R17). |
 | R10 | The profile shall make no network call unless the user signed in with Google (REQ-ONB-2) and shall not be visible while the app is locked. |
 
 ## Cases
@@ -63,7 +63,7 @@ no sign-in, no network.
 | C11 | Remove the picture, Save | The initial shows and the stored photo is gone | R7, R9 |
 | C12 | Back while the picture sheet is open | Only the sheet closes | R6 |
 | C13 | With a PIN set, choose a photo (the app locks behind the system picker), unlock | Your profile is still open with the typed name and the chosen photo | R7, R10 |
-| C14 | Delete all data | The picture is gone; the initial shows | R9 |
+| C14 | Start over | The picture is gone; the initial shows | R9 |
 | C15 | Choose a photo, move and resize the square, Use this picture | Exactly that part is the picture, also for a photo taken sideways | R7 |
 | C16 | Back on the crop page | The picture sheet is there again; the picture is unchanged | R6, R7 |
 | C17 | Signed in with Google, tap the name, then the pencil | Nothing at first; then the field is open in place, ready to type; locked again next time | R2 |

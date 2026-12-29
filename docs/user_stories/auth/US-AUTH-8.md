@@ -83,7 +83,7 @@ even recovery fails — otherwise the user's data becomes permanently inaccessib
 
 **Then**
 
-* "Reset app (clear all data)" is offered as a last resort.
+* "Reset app (clear all data)" is offered as a last resort. It clears the same as Start over ([US-MORE-4](../app-shell/US-MORE-4.md)).
 
 ---
 

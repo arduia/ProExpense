@@ -84,6 +84,12 @@ system and land the records exactly where they'd appear had they been logged nat
 
 ---
 
+### Scenario 4 — A complete backup
+
+**Given** a ZIP of this app, also one without expenses, **When** I import it, **Then** every kind of entry comes back, and I choose whether settings and profile come back too ([REQ-MORE-5](../../product_requirements/app-shell/REQ-MORE-5.md) R17, R18).
+
+---
+
 ## Functional Requirements
 
 * [x] Export writes `format.json` (version 2); import refuses a higher version (`ZipRead.NewerVersion`).

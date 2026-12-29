@@ -9,7 +9,7 @@ story is updated when the REQ is approved (AGENTS.md Step 4.5).
 | Service | Requirement | Screens |
 |---|---|---|
 | app-shell | [REQ-HOME-2](app-shell/REQ-HOME-2.md) | Home |
-| app-shell | [REQ-MORE-1](app-shell/REQ-MORE-1.md) | More + sub-screens |
+| app-shell | [REQ-MORE-1](app-shell/REQ-MORE-1.md), [REQ-MORE-5](app-shell/REQ-MORE-5.md) | More + sub-screens, Clear data |
 | onboarding | [REQ-ONB-1](onboarding/REQ-ONB-1.md), [REQ-ONB-2](onboarding/REQ-ONB-2.md) | Splash, intro, profile, Google sign-in |
 | logging | [REQ-LOG-1](logging/REQ-LOG-1.md), [REQ-LOG-2](logging/REQ-LOG-2.md) | Add expense, tax on an expense |
 | history | [REQ-HIS-1](history/REQ-HIS-1.md), [REQ-HIS-2](history/REQ-HIS-2.md), [REQ-HIS-3](history/REQ-HIS-3.md) | Journal, detail |

@@ -70,6 +70,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 34 | [Drive PIN](34-drive-pin.md) | More, first launch | 17 |
 | 35 | [Same expense?](35-same-expense.md) | More | 4 |
 | 36 | [Cloud sync status](36-cloud-sync-status.md) | Home, More | 25 |
+| 37 | [Clear data](37-clear-data.md) | More | 43 |
 
 _17 screens · 60 states & edge cases total._
 
