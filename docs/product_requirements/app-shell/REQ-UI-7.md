@@ -39,10 +39,10 @@ drawn in the same way. Home's standard shortcuts become Reports, Split, Loans, F
 | ID | Requirement |
 |----|-------------|
 | R1 | Each service shall have **two shades of one colour**, a dark main and a lighter second shade, drawn together in one icon, as in "Colours". The same service shall have the same icon and shades in every place in scope. Dark theme has a matching pair for each. |
-| R2 | The colours shall be in the lines of the icon only. On Home there is **no background** behind an icon: it stands straight on the tile. In the other places the icon stands as in the approved option of "Background in other places". |
+| R2 | The colours shall be in the lines of the icon only. Icons on **Home's shortcuts and the tools of More have no background**: they stand straight on the tile. Icons in Quick access, Shared costs and the settings rows of More **keep today's badge** behind them. |
 | R3 | Record a loan shall have the Loans colour. Categories and Category List shall share one icon, a double tag, in their own brown. Search Journal and every settings row of More shall have an icon in two shades of slate, so settings stay quieter than services. |
 | R4 | A shortcut on Home shall be a tile with a 28dp icon above its name. Four stand in one row. When a name does not fit a quarter of the width, all go two per row; a name is never cut. Holding a tile still opens Customize Home, and the attention dot still shows. |
-| R5 | The name shall always stand with its icon; colour is never the only sign. The main colour shall have a contrast of at least 4.5:1 on the tile and the second colour at least 3:1, in both themes. |
+| R5 | The name shall always stand with its icon; colour is never the only sign. The main colour shall have a contrast of at least 4.5:1 on the tile or badge it stands on and the second colour at least 3:1, in both themes. |
 | R6 | Split entries in lists shall have the Split icon on a teal badge, because every entry has a badge there. Loan entries do not change. |
 | R7 | The standard shortcuts shall be **Reports, Split, Loans, Friends**, in this order. |
 | R8 | A saved Home whose shortcuts are exactly the old standard (Reports, Loans, Split, Friends, in that order) shall move to R7 once. Any other choice or order of shortcuts is kept. Someone who later puts Loans before Split keeps that order. |
@@ -53,20 +53,20 @@ drawn in the same way. Home's standard shortcuts become Reports, Split, Loans, F
 
 | Service | Main | Second |
 |---------|------|--------|
-| Reports | `#01579B` | `#0397E0` |
+| Reports | `#01579B` | `#0288D1` |
 | Split | `#00695C` | `#1C9C88` |
 | Loans | `#303F9F` | `#7584D6` |
 | Friends | `#6A3A8C` | `#AE72C9` |
 | Categories | `#6D4C41` | `#A1857A` |
-| Settings, Search Journal | `#455A64` | `#7A909B` |
+| Settings, Search Journal | `#455A64` | `#71878F` |
 
-### Background in other places (Quick access, More, Shared costs)
+### Size and background
 
-| Option | Look |
-|--------|------|
-| **A** *(recommended)* | No background, as on Home. Icon 28dp; settings rows 24dp. |
-| **B** | Today's light blue or grey badge is kept. Icon 24dp; settings rows 21dp. The second shade is made slightly darker on a badge to meet R5. |
-
+| Place | Icon | Background |
+|-------|------|------------|
+| Home shortcuts, tools of More | 28dp | None |
+| Quick access, Shared costs | 24dp | Today's light blue badge (`primaryTint`) |
+| Settings rows of More | 21dp | Today's grey badge (`paperAlt`) |
 
 ## Cases
 
@@ -74,7 +74,7 @@ drawn in the same way. Home's standard shortcuts become Reports, Split, Loans, F
 |----|-----------|------------------|--------|
 | C1 | New install, Home | Reports, Split, Loans, Friends; 28dp two-colour icons above the names, nothing coloured behind them | R1, R2, R4, R7 |
 | C2 | Record a loan, Categories or Search Journal, on Home and in Quick access | Loans colour; brown double tag; slate | R3 |
-| C3 | More opened | Tools and settings in the same order as before; service icons as on Home; Category List a brown double tag; settings slate | R1, R3 |
+| C3 | More opened | Tools and settings in the same order as before; service icons as on Home, without a background; Category List a brown double tag; settings slate on their grey badge | R1, R3 |
 | C4 | Dark theme, every place in scope | The dark pair for each service; contrast as in R5 | R1, R5 |
 | C5 | Text at 200% | Shortcuts two per row, icon and name both visible | R4, R5 |
 | C6 | A loan is late | The attention dot shows on the Loans tile and is read aloud | R4 |
@@ -112,7 +112,7 @@ No new or changed text.
 
 - **Screens:** 03, Quick access, 10, 13, Friends, entry lists · **Modules:** `core:domain`, `shared`, `app`, `feature:sharedcost`, `feature:loan`
 - **Other requirements:** on approval, amends REQ-HOME-4 (shortcut pills become tiles; R23, R24) REQ-UI-6 (R6) and REQ-MORE-1 (icons)
-- **Design:** needed — dark theme and the remaining states · chosen by the requester: two shades of one colour (option C of four), icon 28dp
+- **Design:** needed — dark theme and the remaining states · chosen by the requester: two shades of one colour (option C of four), icon 28dp; background as in "Size and background" (option B outside Home, without it for the tools)
 - **Stage 3 (technical design):** needed — `HomeLayout` and its saved values are shared, and two-colour icons are new to the design system
 
 ## Assumptions & sources
@@ -120,7 +120,7 @@ No new or changed text.
 | Assumption | Source |
 |------------|--------|
 | "Not one color but the combination" means two colours inside each icon; "no background" means no badge behind it, while the white tile stays | Requester's feedback |
-| Taking the background away was asked for Home only; the new icons go to every place of the services, so the background elsewhere is a choice (options A and B) | Requester's feedback |
+| The background goes away on Home and in the tools of More, and stays everywhere else | Requester's feedback |
 | "More options, such as tool, category" means the tools, Category List and settings rows of More, and the other shortcuts of Quick access | Requester's feedback |
 | "Integrity" is shown by deep main colours | Requester's feedback; belief 7 in `docs/project_philosophy.md` |
 | Green and red are not used for a service: they already mean lent or fine, and borrowed or danger | `Color.kt`, `design-system-spec/tokens.md` |
@@ -129,6 +129,5 @@ No new or changed text.
 
 | Question | Proposed default |
 |----------|------------------|
-| Background behind icons outside Home? | A: none, as on Home |
 | Should split entries in lists change from orange to teal? | Yes, so split looks the same everywhere (R6) |
 | Should people who already use the app get the new order? | Yes, once, unless they arranged the shortcuts themselves (R8) |
