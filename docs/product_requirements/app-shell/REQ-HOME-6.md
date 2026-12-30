@@ -2,23 +2,25 @@
 
 > **Service:** `app` (Home) · **Screens:** 03 Home (first day, after the first save) · 04 Add Expense · **Priority:** 🔴 Must
 > **Status:** 📝 Proposed
-> **Extends:** US-HOME-3, REQ-HOME-4 (R9, C17), REQ-LOG-1 (R2) · **Together with:** REQ-ONB-1 A9 (splash)
+> **Extends:** US-HOME-3, REQ-HOME-4 (R9, C17), REQ-LOG-1 (R2)
 
 ## Summary
 
-A new user shall reach a saved first expense with as little to decide as possible, and see clearly that it worked.
-Home's first day starts with one card that asks what the expense was for; the answer opens the keypad with that
-category chosen. After the first save Home says so once, in place of the usual toast.
+A new user shall be invited to save a first expense while the app is fresh. Once Home opens after profile setup, a
+popup asks what they last spent on; the answer opens the keypad with that category chosen. It can be dismissed with one
+tap and does not come back. The first save is confirmed once, in place of the usual toast.
 
 ## Scope
 
 **In scope**
-- The start card on Home's first day; opening Add Expense with a category chosen.
+- The popup on the first Home after profile setup, for a profile made on this phone without Google Drive.
+- Opening Add Expense with a category chosen.
 - The one-time confirmation after the first save.
 
 **Out of scope**
-- The intro and Profile Setup (REQ-ONB-1, REQ-ONB-2); the rest of Add Expense (REQ-LOG-1).
-- Reminders, streaks, rewards or a checklist of tasks (philosophy, belief 1).
+- Home behind the popup: the first day stays as it is, with **Log your first expense**.
+- The splash (REQ-ONB-1 A9, decided separately), the intro and Profile Setup; the rest of Add Expense (REQ-LOG-1).
+- Asking again later, reminders, streaks, rewards or a checklist of tasks (philosophy, belief 1).
 - An amount or category suggested by the app: nothing is known about the user yet.
 
 ## Current behaviour
@@ -32,66 +34,75 @@ category chosen. After the first save Home says so once, in place of the usual t
 
 | ID | Requirement |
 |----|-------------|
-| R1 | On the first day Home shall show a start card first, in place of the "$0" card, the picture and "No expenses yet": title "Log your first expense", text "What was it for? It takes about five seconds.", the categories Food, Transport, Shopping and Bills, and **Something else**. Quick access follows. |
-| R2 | A category shall open the amount step with the keypad ready and that category chosen; it can still be changed there. |
-| R3 | **Something else** and the Add button shall open the amount step as today, with the default category. |
-| R4 | Closing the amount step shall return to the start card; nothing is saved and nothing is asked. |
-| R5 | When an expense or income is saved while Home was in its first day, Home shall show a confirmation card at the top: "Your first expense is in" (income: "Your first entry is in") and "Saved on this phone. Tap Add for the next one." It replaces the toast for that save; both never show together. |
-| R6 | The confirmation shall go away when it is closed, when a second entry is saved, when the entry is deleted, or when the app is closed. It never returns for the same entry, and is not stored. |
-| R7 | Entries that arrive by restore, import or sync shall show no confirmation. |
-| R8 | When every entry is deleted or the data is cleared, the start card shall show again. |
-| R9 | The start card shall never show before the entries are read, and never for a moment between saving and the new Home. |
-| R10 | Each category and Something else shall be a button of at least 48dp with its name read aloud. At 200 % font scale, on a 320dp wide phone, and in Thai and Burmese no name is cut off; the categories may wrap to two rows. |
+| R1 | When profile setup is finished without Google Drive and there is no entry and no loan, Home shall open and then show a popup: "What did you last spend on?", "A coffee counts. Pick one and type the amount.", the categories Food, Transport, Shopping and Bills, **Something else** and **Not now**. |
+| R2 | The popup shall not show when the user signed in to Google Drive during setup, whether or not something was found there, nor when entries or loans are already on the phone. |
+| R3 | The popup shall show once per finished setup. Not now, a tap outside it, system back, any choice in it, or closing the app ends it for good. That it was shown is not stored. |
+| R4 | A category shall close the popup and open the amount step with the keypad ready and that category chosen; it can still be changed there. **Something else** opens it with the default category. |
+| R5 | Closing the amount step or the popup shall lead to today's first-day Home. Nothing is saved, nothing is asked, and **Log your first expense** stays there. |
+| R6 | When an expense or income is saved while Home was in its first day, Home shall show a confirmation card at the top: "Your first expense is in" (income: "Your first entry is in") and "Saved on this phone. Tap Add for the next one." It replaces the toast for that save; both never show together. This holds for every way to the first entry, not only the popup. |
+| R7 | The confirmation shall go away when it is closed, when a second entry is saved, when the entry is deleted, or when the app is closed. It never returns for the same entry, and is not stored. |
+| R8 | Entries that arrive by restore, import or sync shall show no confirmation. |
+| R9 | The popup shall never show before the entries are read, over the PIN lock, or together with another sheet or dialog. It survives a rotation and a theme change. |
+| R10 | Each category and button shall be at least 48dp high with its name read aloud; the popup is announced with its question. At 200 % font scale, on a 320dp wide phone, in landscape, and in Thai and Burmese nothing is cut off: the categories may wrap to two rows and the popup scrolls. |
 
 ## Cases
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
-| C1 | First Home after setup | Start card, then Quick access; no "$0" card | R1 |
-| C2 | Tap Shopping, type 12.50, Save | Saved in Shopping; Home shows the confirmation, $12.50 and the entry; no toast | R2, R5 |
-| C3 | Tap Shopping, change to Food, Save | Saved in Food | R2 |
-| C4 | Tap Something else, or Add | Keypad with the default category | R3 |
-| C5 | Tap Food, close or press back | The start card, unchanged | R4 |
-| C6 | Close the confirmation | It goes; the rest stays in place | R6 |
-| C7 | Save a second entry with the confirmation open | The confirmation goes; the usual toast shows | R6 |
-| C8 | Delete the first entry | The start card, no confirmation | R6, R8 |
-| C9 | Restore a backup on the first day | Home with the restored entries, no confirmation | R7 |
-| C10 | Income saved first | "Your first entry is in" | R5 |
-| C11 | Saving fails | The amount step stays with its message; no confirmation | R5 |
-| C12 | Open the app with entries, slow storage | The loading state, never the start card | R9 |
-| C13 | 200 % font, 320dp, Thai, Burmese | All names readable, all buttons reachable | R10 |
-| C14 | A loan is recorded first, no expense | Home as today for a loan; the first expense shows the usual toast | R1, R5 |
+| C1 | Setup finished without Google Drive | Home opens, then the popup | R1 |
+| C2 | Signed in to Google Drive during setup, records or profile found | Home, no popup | R2 |
+| C3 | Signed in to Google Drive during setup, nothing found | Home, no popup | R2 |
+| C4 | Setup finished on a phone that already has entries or a loan | Home, no popup | R2 |
+| C5 | Not now, tap outside, or system back | First-day Home; the app stays open | R3, R5 |
+| C6 | Dismiss, go to another tab and back, or reopen the app | No popup | R3 |
+| C7 | The app is closed while the popup is open | No popup at the next start | R3 |
+| C8 | An existing user updates the app or opens an empty Home | No popup | R1, R3 |
+| C9 | Tap Shopping, type 12.50, Save | Saved in Shopping; Home shows the confirmation, $12.50 and the entry; no toast | R4, R6 |
+| C10 | Tap Something else | Keypad with the default category | R4 |
+| C11 | Tap Food, then close or press back | First-day Home, no popup | R4, R5 |
+| C12 | Dismiss, then **Log your first expense** and save | The confirmation | R6 |
+| C13 | Save a second entry with the confirmation open | The confirmation goes; the usual toast shows | R7 |
+| C14 | Close the confirmation, or delete the entry | It goes and does not return | R7 |
+| C15 | Restore a backup on the first day | Restored entries, no confirmation | R8 |
+| C16 | Income saved first | "Your first entry is in" | R6 |
+| C17 | Saving fails | The amount step stays with its message; no confirmation | R6 |
+| C18 | Rotate the phone with the popup open | The popup stays open | R9 |
+| C19 | 200 % font, 320dp, landscape, Thai, Burmese | All names readable, all buttons reachable | R10 |
+| C20 | "Clear everything" and a new setup | The popup shows again, as for a new user | R1, R3 |
 
 ## Non-functional constraints
 
 - Offline; no network call; nothing new is stored or sent.
-- From Home to a saved expense: a category, the amount, Save.
+- From the popup to a saved expense: a category, the amount, Save.
 
 ## Required verification
 
-- Unit tests for R5–R8 (when the confirmation shows and goes) and R2 (category carried over).
-- State matrix: first day → amount → saved, → closed, → deleted, each with every state in between (C5, C8, C12).
-- Roborazzi baselines of the start card and the confirmation, light and dark, 200 % font, 320dp, landscape, Thai, Burmese.
-- Navigation: back from the amount step returns to Home; `compose-product-auditor` pass; touch targets with no new exception.
+- Unit tests for when the popup shows and ends (R1–R3, R9), the category carried over (R4) and the confirmation (R6–R8).
+- State matrix: setup → Home → popup → amount → saved, and each way out, with every state in between (C1, C5, C11).
+- Roborazzi baselines of the popup and the confirmation, light and dark, 200 % font, 320dp, landscape, Thai, Burmese.
+- Navigation: back closes the popup before it leaves the app; nothing shows above the PIN lock.
+- `compose-product-auditor` pass; touch targets with no new exception.
 - Wording test for the new texts in English, Thai and Burmese; native-speaker review flagged.
 - `verifyAll`, with the iOS compile.
 
 ## Impact
 
-- **Screens:** 03, 04 (opening only) · **Modules:** `app`, `shared` if a component is extracted · **Other requirements:** US-HOME-3, US-HOME-5 S12, REQ-HOME-4 C17
+- **Screens:** 03 (popup, confirmation), 04 (opening only) · **Modules:** `app`, `shared` if a component is extracted · **Other requirements:** US-HOME-3, US-HOME-5 S12, REQ-HOME-4 C17
 - **Design:** needed · approved option: *(filled on approval)*
-- **Stage 3 (technical design):** needed: UI change on two flows and the launch.
+- **Stage 3 (technical design):** needed: UI change on two flows.
 
 ## Assumptions & sources
 
 | Assumption | Source |
 |------------|--------|
-| "New user first expense" means the way from Profile Setup to the first saved entry | the request; US-HOME-3 |
+| The popup is for a profile made on this phone, not through Google Drive | the request |
+| Anyone who signed in to Google Drive during setup counts as "via Drive" | the request, read strictly; Q2 |
 | Four categories, in the app's standard order | `ExpenseCategories.kt` (`food`, `transport`, `shopping`, `bills`) |
-| No checklist or reward | philosophy, belief 1 |
+| Asked once, never again | philosophy, belief 1 |
 
 ## Open questions
 
 | Question | Proposed default |
 |----------|------------------|
-| Q1 Does the first expense start on Home (option A) or directly after setup (option B)? | A: Home stays the place where every entry starts, and nobody is held up |
+| Q1 A sheet with the four categories, or a centred dialog with **Log it now**? | The sheet: answering it is already the first step of the entry |
+| Q2 Show it to someone who signed in to Google Drive but had nothing saved there? | No |

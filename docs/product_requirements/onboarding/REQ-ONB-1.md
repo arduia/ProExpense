@@ -9,7 +9,7 @@
 > **Amendment A6 (✅ Implemented — asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
 > **Amendment A8 (✅ Implemented — requester: "let's use connect the dots"):** the system splash draws the mark by connecting its dots, at the same size as the app's own splash (R46, R47); it replaces the drawing of R38
 > **Amendment A7 (✅ Implemented — option A):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
-> **Amendment A9 (📝 Proposed):** the splash shows what the notebook is for (R48–R51); together with [REQ-HOME-6](../app-shell/REQ-HOME-6.md)
+> **Amendment A9 (📝 Proposed):** the splash shows what the notebook is for (R48–R51); decided after [REQ-HOME-6](../app-shell/REQ-HOME-6.md)
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
