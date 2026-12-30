@@ -1,7 +1,7 @@
 # REQ-HOME-6 — The first expense
 
 > **Service:** `app` (Home) · **Screens:** 03 Home (first day, after the first save) · 04 Add Expense · **Priority:** 🔴 Must
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved (2026-12-30)
 > **Extends:** US-HOME-3, REQ-HOME-4 (R9, C17), REQ-LOG-1 (R2)
 
 ## Summary
@@ -88,7 +88,7 @@ does not come back. The first save is confirmed once with a small green mark in 
 ## Impact
 
 - **Screens:** 03 (popup, toast), 04 (opening only) · **Modules:** `app`, `shared` (the green mark in the toast) · **Other requirements:** US-HOME-3, US-HOME-5 S12, REQ-HOME-4 C17
-- **Design:** needed · approved option: *(filled on approval)*
+- **Design:** needed · approved option: centred popup with a close icon; first save in the usual toast with a green mark
 - **Stage 3 (technical design):** needed: UI change on two flows.
 
 ## Assumptions & sources
@@ -96,13 +96,11 @@ does not come back. The first save is confirmed once with a small green mark in 
 | Assumption | Source |
 |------------|--------|
 | The popup is for a profile made on this phone, not through Google Drive | the request |
-| Anyone who signed in to Google Drive during setup counts as "via Drive" | the request, read strictly; Q1 |
+| Anyone who signed in to Google Drive during setup counts as "via Drive" | the request, read strictly; approved |
 | Centred popup with a close icon and an inviting text | the requester's choice of option B |
 | No "Not now" button: the close icon takes its place | the request; one way out is enough to see |
 | Asked once, never again | philosophy, belief 1 |
 
 ## Open questions
 
-| Question | Proposed default |
-|----------|------------------|
-| Q1 Show it to someone who signed in to Google Drive but had nothing saved there? | No |
+None. Someone who signed in to Google Drive during setup does not see the popup, also when nothing was saved there (approved as proposed).
