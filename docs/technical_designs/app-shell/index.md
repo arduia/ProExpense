@@ -20,3 +20,4 @@
 | [TD-MORE-4](TD-MORE-4.md) | One rule for where the week and the month start | REQ-MORE-4 | ✅ Implemented |
 | [TD-MORE-6](TD-MORE-6.md) | More settings in six groups | REQ-MORE-1 G1 | ✅ Approved |
 | [TD-HOME-7](TD-HOME-7.md) | The first expense: popup on the first Home and the first-save toast | REQ-HOME-6 | ✅ Implemented |
+| [TD-UI-7](TD-UI-7.md) | Two-shade service icons and the new shortcut order | REQ-UI-7 | 📝 Proposed |

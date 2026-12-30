@@ -1,7 +1,7 @@
 # REQ-UI-7 — Two-shade service icons in every place; new standard shortcut order
 
 > **Service:** `app` (Home, More), `feature:sharedcost`, `feature:loan`, `shared`, `core:domain` · **Screens:** 03 Home, Quick access, 10 Shared costs, 13 More, Friends (empty state), split entries in lists · **Priority:** 🟡 Should
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved (2026-12-30)
 
 ## Summary
 
@@ -60,6 +60,19 @@ drawn in the same way. Home's standard shortcuts become Reports, Split, Loans, F
 | Categories | `#6D4C41` | `#A1857A` |
 | Settings, Search Journal | `#455A64` | `#71878F` |
 
+### Colours (dark theme)
+
+Here the main shade is the lighter one, so it stands out on the dark tile.
+
+| Service | Main | Second |
+|---------|------|--------|
+| Reports | `#7FD0F5` | `#2B9FDB` |
+| Split | `#6FD6C4` | `#2FA08F` |
+| Loans | `#AEB9F5` | `#7C8AE0` |
+| Friends | `#D9A9EC` | `#AD74C8` |
+| Categories | `#D9B8A8` | `#A98A7C` |
+| Settings, Search Journal | `#B4C3CE` | `#7F93A1` |
+
 ### Size and background
 
 | Place | Icon | Background |
@@ -111,7 +124,7 @@ No new or changed text.
 ## Impact
 
 - **Screens:** 03, Quick access, 10, 13, Friends, entry lists · **Modules:** `core:domain`, `shared`, `app`, `feature:sharedcost`, `feature:loan`
-- **Other requirements:** on approval, amends REQ-HOME-4 (shortcut pills become tiles; R23, R24) REQ-UI-6 (R6) and REQ-MORE-1 (icons)
+- **Other requirements:** amends REQ-HOME-4 (shortcut pills become tiles; R23, R24), REQ-UI-6 (R6) and REQ-MORE-1 (icons)
 - **Design:** needed — dark theme and the remaining states · chosen by the requester: two shades of one colour (option C of four), icon 28dp; background as in "Size and background" (option B outside Home, without it for the settings rows)
 - **Stage 3 (technical design):** needed — `HomeLayout` and its saved values are shared, and two-colour icons are new to the design system
 

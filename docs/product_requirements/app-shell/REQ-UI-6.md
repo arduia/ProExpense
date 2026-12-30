@@ -4,6 +4,8 @@
 > **Status:** ✅ Implemented
 
 > **Changed (2026-12):** the Voice and photo section in R2 was removed with voice entry and receipt scan. The rest stands.
+>
+> **Amended by REQ-UI-7:** the standard Home also has the shortcuts Reports, Split, Loans, Friends (R6).
 
 ## Summary
 
