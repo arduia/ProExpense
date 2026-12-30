@@ -59,7 +59,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         // A screen that is only built anew has no launch window, and one asked for would flash.
         val launch = if (isRecreation) LaunchSplash.recreated() else LaunchSplash.launched(isWarm = wasShown)
-        if (!isRecreation) systemSplash.handOverTo(launch)
+        if (!isRecreation) systemSplash.handOverTo(launch, window)
         wasShown = true
         pendingDestination = NotificationIntents.launchDestination(intent, isRecreation = isRecreation)
         (application as ExpenseApplication).ensureStarted()

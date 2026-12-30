@@ -23,7 +23,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-ONB-1 R48, R49 (C48, C53): the splash, light, dark and in small windows. */
+/** REQ-ONB-1 R56, R57 (C55, C56): the splash, light, dark and in small windows. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(

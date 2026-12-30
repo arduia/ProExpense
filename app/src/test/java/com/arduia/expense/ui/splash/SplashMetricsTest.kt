@@ -5,34 +5,31 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** REQ-ONB-1 R48, R49 (C48): the place of the splash in every window. */
+/** US-ONB-5 Scenario 7 (REQ-ONB-1 R57; C56): the place of the splash in every window. */
 class SplashMetricsTest {
     private fun metrics(
-        width: Int,
         height: Int,
-        title: Int = 40,
-    ) = SplashMetrics.of(width.dp, height.dp, title.dp, 24.dp)
+        title: Int = 46,
+    ) = SplashMetrics.of(height.dp, title.dp)
 
     @Test
-    fun r49_onAUsualPhone_theGroupIsCentred_and28Up() {
-        listOf(427 to 952, 390 to 844, 360 to 728).forEach { (width, height) ->
-            val place = metrics(width, height)
-            assertEquals(280.dp, place.pictureSize)
-            assertEquals(192.dp, place.markImageSize)
-            val top = place.pictureTop.value + 7f / 214f * 280f
-            assertEquals("$width x $height", height / 2f - 28f, (top + place.titleTop.value + 40f) / 2, 0.1f)
+    fun r57_onAUsualPhone_logoAndNameAreOneGroup_inTheExactMiddle() {
+        listOf(952, 844, 640).forEach { height ->
+            val place = metrics(height)
+            assertEquals(92.dp, place.markSize)
+            assertEquals(22f, (place.titleTop - place.markTop - place.markSize).value, 0.01f)
+            assertEquals("$height", height / 2f, (place.markTop + place.titleTop + 46.dp).value / 2, 0.01f)
         }
     }
 
     @Test
-    fun c48_shortWindow_givesUpTheWayUpFirst_thenThePicture() {
-        val shorter = metrics(360, 420)
-        assertEquals(280.dp, shorter.pictureSize)
-        assertTrue(metrics(844, 340).pictureSize < 280.dp)
-        listOf(metrics(360, 420), metrics(844, 340), metrics(360, 592, title = 160)).forEach {
-            // The ring reaches 6 units over the picture.
-            assertTrue("$it", it.pictureTop.value - 6f / 214f * it.pictureSize.value >= 0f)
+    fun c56_shortWindow_makesTheLogoSmaller_thenTheGap_andCutsNothing() {
+        assertEquals(68.dp, metrics(200).markSize)
+        assertEquals(48.dp, metrics(170).markSize)
+        assertTrue((metrics(170).titleTop - metrics(170).markTop) < 70.dp)
+        listOf(metrics(200) to 200, metrics(170) to 170).forEach { (place, height) ->
+            assertTrue("$place", place.markTop >= 32.dp || place.markSize == 48.dp)
+            assertTrue("$place", place.markTop >= 0.dp && place.titleTop + 46.dp <= height.dp)
         }
-        assertEquals(96.dp, metrics(320, 150).pictureSize)
     }
 }

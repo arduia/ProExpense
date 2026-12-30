@@ -42,10 +42,9 @@ data class ProColors(
     /** A flat control sunk into [paper], and the raised part that marks the choice in it. */
     val trackInset: Color,
     val trackThumb: Color,
-    /** The logo mark standing alone on [paper]. */
-    val brandMark: Color,
-    /** The thin ring around the circle of the splash. */
-    val splashRing: Color,
+    /** The one flat colour of the splash and of the launch window before it. */
+    val splashGround: Color,
+    val onSplash: Color,
     val keypadKeyPressed: Color,
     val success: Color,
     val successSoft: Color,
@@ -160,8 +159,8 @@ val ProLightColors =
         surfaceInset = Color(0xFFEEEEEE),
         trackInset = Color(0xFFE4E4E4),
         trackThumb = Color(0xFFFFFFFF),
-        brandMark = Color(0xFF0277BD),
-        splashRing = Color(0x614FC3F7),
+        splashGround = Color(0xFF0277BD),
+        onSplash = Color(0xFFFFFFFF),
         keypadKeyPressed = Color(0xFFEEEEEE),
         success = Color(0xFF2E7D32),
         successSoft = Color(0xFF81C784),
@@ -252,8 +251,8 @@ val ProDarkColors =
         surfaceInset = Color(0xFF223140),
         trackInset = Color(0xFF18232F),
         trackThumb = Color(0xFF3D4B5B),
-        brandMark = Color(0xFFFFFFFF),
-        splashRing = Color(0x524FC3F7),
+        splashGround = Color(0xFF0D4368),
+        onSplash = Color(0xFFFFFFFF),
         keypadKeyPressed = Color(0xFF223140),
         success = Color(0xFF5CC86A),
         successSoft = Color(0xFF5CC86A),

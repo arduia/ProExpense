@@ -7,50 +7,49 @@
 
 ## States
 
-Requirement: REQ-ONB-1 A9, A10 (R48–R55). Technical design: TD-ONB-6.
+Requirement: REQ-ONB-1 A11 (R56–R60). Technical design: TD-ONB-7.
 
 | State | Shows when | Light | Dark | Implementation |
 |---|---|---|---|---|
-| 1 · Background | Android's launch window, before the app draws | — | — | — one plain colour, drawn by Android; `LaunchThemeResourcesTest` proves it carries no mark |
-| 2 · Splash | cold start, for 600 ms, or longer while data is missing | ![](../screenshots/screens/splash-complete-light.png) | ![](../screenshots/screens/splash-complete-dark.png) | `SplashScreenshotTest.splash` `SplashScreenshotTest.splashDark` |
+| 1 · Plain colour | Android's launch window; also a warm start until the screen is ready | — | — | — one plain colour; `LaunchThemeResourcesTest` proves it is the colour of the splash and carries no mark |
+| 2 · Splash | cold start, for 600 ms, or longer while data is missing | ![](../screenshots/screens/splash-logo-light.png) | ![](../screenshots/screens/splash-logo-dark.png) | `SplashScreenshotTest.splash` `SplashScreenshotTest.splashDark` |
 
 | Element | Form |
 |---|---|
-| Ground | `paper` of the theme, one colour from the launch window to the first screen; no gradient or glow |
-| Mark | the launcher mark alone, 96dp, no tile: white in dark, `primary` in light |
-| Circle | plain `primaryTint` circle, 262dp |
-| Orbit ring | `splashRing`, 2dp wide, 17dp outside the circle, one `primarySoft` dot at the top right |
-| Text | "Pro Expense" in `onboardingSlideTitle`, 24dp under the picture; no tagline |
-| Place | circle, ring and name are one group in the middle of the screen, moved up a little (28dp) |
+| Ground | `splashGround`, one flat colour from the launch window on: `#0277BD` light, `#0D4368` dark; no gradient |
+| Logo | the launcher mark alone, 92dp, `onSplash` (white), no tile |
+| Name | "Pro Expense" in `splashName` (Prompt SemiBold 38/46, −0.025em), `onSplash`, 22dp under the logo; no tagline |
+| Place | logo and name are one group in the exact middle of the screen |
+| System bars | white icons while the splash is up |
 
-Motion: none on the splash itself. The first screen shows as the splash fades out in 200 ms. Reduce-motion: no fade. No control, loading text or progress.
+Motion: none, not even the change to the first screen. No control, loading text or progress.
 
-The ring is on the splash only. The intro slides and Profile Setup keep their circle and two plain dots.
+The intro slides and Profile Setup keep their own look.
 
 ## Stress behaviour
 
-In a short window the group first gives up its way up, then the picture shrinks (never under 96dp). The mark is 96dp until the picture is narrower than 192dp, then half the picture's width. The name wraps with large text. These images are of the build.
+In a short window the logo shrinks first (never under 48dp), then the gap. The name wraps with large text and is never cut. These images are of the build.
 
 | Variant | Image | Implementation |
 |---|---|---|
-| 360×640 | ![](../screenshots/screens/splash-complete-compact.png) | `SplashScreenshotTest.splash_compact` |
-| Short window | ![](../screenshots/screens/splash-complete-landscape.png) | `SplashScreenshotTest.splash_landscape` |
-| 200% text | ![](../screenshots/screens/splash-complete-font200.png) | `SplashScreenshotTest.splash_font200` |
+| 360×640 | ![](../screenshots/screens/splash-logo-compact.png) | `SplashScreenshotTest.splash_compact` |
+| Short window | ![](../screenshots/screens/splash-logo-landscape.png) | `SplashScreenshotTest.splash_landscape` |
+| 200% text | ![](../screenshots/screens/splash-logo-font200.png) | `SplashScreenshotTest.splash_font200` |
 
 ## Annotations
 
-![](../screenshots/screens/splash-complete-annotated.png)
+![](../screenshots/screens/splash-logo-annotated.png)
 
-### ① Mark: when the splash is left out
+### ① Logo: when it is left out
 
-- **Concern:** state · **Requirement:** R50, R52, R55 (C47, C53, C54)
-- **What happens:** When the app is opened fresh → the plain background, then the finished picture at once. When the app was still in memory, or the screen is turned or its language changes → its screen directly, no part of the splash. When the data takes longer than 0.6 s → the same picture stays, without a loading sign.
+- **Concern:** state · **Requirement:** R56, R58, R59 (C55, C57, C58)
+- **What happens:** When the app is opened fresh → the plain colour, then the finished picture at once. When the app was still in memory → at most the plain colour, then the screen. When the screen is turned or its language changes → the same screen, no splash colour. When the data takes longer than 0.6 s → the same picture stays, without a loading sign.
 - **Not shown in the design because:** it depends on how the app was opened.
 
-### ② Ring: the change to the first screen
+### ② Name: the change to the first screen
 
-- **Concern:** state · privacy · **Requirement:** R53–R55 (C49, C50)
-- **What happens:** When 0.6 s have passed and the data is ready → the first screen shows through the fading splash. When a PIN is set → that screen is the lock, never the content. When someone taps during the fade → nothing happens. When the saved theme differs from the phone's → the saved one is used from the first frame on Android 12 and later (R41).
+- **Concern:** state · privacy · **Requirement:** R56, R60 (C55, C59)
+- **What happens:** When 0.6 s have passed and the data is ready → the first screen is there at once and the bar icons are as before. When a PIN is set → that screen is the lock, never the content. When the saved theme differs from the phone's → the saved one is used from the first frame on Android 12 and later (R41).
 - **Not shown in the design because:** it happens over time.
 
 ## Behavior & interactions

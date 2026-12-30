@@ -21,7 +21,7 @@ Banking.html` / `variant-blue-app.jsx`). **1 CSS px = 1 dp.**
 | `primaryDeep` / `deep` | `#0288D1` | `Color(0xFF0288D1)` | Pressed / deep primary |
 | `primary` | `#039BE5` | `Color(0xFF039BE5)` | **Primary** — actions, active nav, Add button, links, amount `$` accents |
 | `primarySoft` / `soft` | `#4FC3F7` | `Color(0xFF4FC3F7)` | Soft accent, gradient highlight |
-| `splashRing` | `#4FC3F7` 38% | `Color(0x614FC3F7)` | Ring around the splash circle |
+| `splashGround` | `#0277BD` | `Color(0xFF0277BD)` | Flat colour of the splash and the launch window |
 | `primaryTint` / `tint` | `#E1F5FE` | `Color(0xFFE1F5FE)` | Tint behind icons, progress tracks, active wash |
 | `primaryTintSoft` / `tint2` | `#F0FAFF` | `Color(0xFFF0FAFF)` | Faintest blue wash |
 | `highlight` / `gold` | `#F2B33D` | `Color(0xFFF2B33D)` | Gold signal — badges, notification dot, over-budget chip |
@@ -40,7 +40,7 @@ Banking.html` / `variant-blue-app.jsx`). **1 CSS px = 1 dp.**
 | `surfaceInset` | `#EEEEEE` | `Color(0xFFEEEEEE)` | A part set into a card or row (reminder strip) |
 | `trackInset` | `#E4E4E4` | `Color(0xFFE4E4E4)` | Sunken track of the theme switch and the language button |
 | `trackThumb` | `#FFFFFF` | `Color(0xFFFFFFFF)` | Chosen block in the track; language button while its popup is open |
-| `brandMark` | `#0277BD` | `Color(0xFF0277BD)` | Logo without a tile (splash) |
+| `onSplash` | `#FFFFFF` | `Color(0xFFFFFFFF)` | Logo and name on `splashGround` |
 | `ink` | `#212121` | `Color(0xFF212121)` | Primary text; selected filter chip bg |
 | `ink2` | `#424242` | `Color(0xFF424242)` | Secondary text, icon buttons |
 | `ink3` | `#757575` | `Color(0xFF757575)` | Captions, labels, de-emphasized decimals |
@@ -55,7 +55,7 @@ Banking.html` / `variant-blue-app.jsx`). **1 CSS px = 1 dp.**
 | `primaryDeep` | `#0D4368` | `Color(0xFF0D4368)` | Deep primary |
 | `primary` | `#2BA9E8` | `Color(0xFF2BA9E8)` | Primary — brightened for dark surfaces |
 | `primarySoft` | `#4FC3F7` | `Color(0xFF4FC3F7)` | Soft accent |
-| `splashRing` | `#4FC3F7` 32% | `Color(0x524FC3F7)` | Ring around the splash circle |
+| `splashGround` | `#0D4368` | `Color(0xFF0D4368)` | Flat colour of the splash and the launch window |
 | `primaryTint` | `#2BA9E8` α0.15 | `Color(0x262BA9E8)` | Tint wash |
 | `primaryTintSoft` | `#2BA9E8` α0.08 | `Color(0x142BA9E8)` | Faintest wash |
 | `highlight` | `#F2B33D` | `Color(0xFFF2B33D)` | Gold (unchanged hue) |
@@ -73,7 +73,7 @@ Banking.html` / `variant-blue-app.jsx`). **1 CSS px = 1 dp.**
 | `surfaceInset` | `#223140` | `Color(0xFF223140)` | A part set into a card or row (reminder strip) |
 | `trackInset` | `#18232F` | `Color(0xFF18232F)` | Sunken track |
 | `trackThumb` | `#3D4B5B` | `Color(0xFF3D4B5B)` | Chosen block in the track |
-| `brandMark` | `#FFFFFF` | `Color(0xFFFFFFFF)` | Logo without a tile (splash) |
+| `onSplash` | `#FFFFFF` | `Color(0xFFFFFFFF)` | Logo and name on `splashGround` |
 | `ink` | `#F2F6FB` | `Color(0xFFF2F6FB)` | Primary text |
 | `ink2` | `#C2CEDB` | `Color(0xFFC2CEDB)` | Secondary text |
 | `ink3` | `#8A97A7` | `Color(0xFF8A97A7)` | Captions |

@@ -1,7 +1,7 @@
 # TD-ONB-7 — A flat blue splash with logo and name
 
 > **Service:** `app` (launch) · **Requirements:** REQ-ONB-1 A11 (R56–R60, C55–C59) · **Screens:** 01
-> **Status:** 📝 Proposed · replaces the drawing of [TD-ONB-6](TD-ONB-6.md); its launch steps and the 600 ms stay, its fade goes
+> **Status:** ✅ Implemented · replaces the drawing of [TD-ONB-6](TD-ONB-6.md); its launch steps and the 600 ms stay, its fade goes
 
 ## External interactions
 
@@ -26,10 +26,10 @@ No new dependency.
 - **Tokens:** `ProColors.splashGround` (`#0277BD` / `#0D4368`) and `onSplash` (white); typography `splashName` (Prompt SemiBold 38/46 sp, −0.025 em). `splashRing` and `brandMark` go, as only the old splash used them.
 - **Launch window:** `splash_ground_light` and `_dark` take the values of `splashGround`; `windowLightStatusBar` is false in both themes. `LaunchThemeResourcesTest` keeps resource and token equal.
 - **`SplashScreen`:** one `Layout` with mark and name. `SplashOrbit` is deleted.
-- **`SplashMetrics.of(width, height, titleHeight, titleGap)`:** mark 92 dp, gap 22 dp, group centred. Too little height: the mark shrinks to 48 dp at least, then the gap.
+- **`SplashMetrics.of(height, titleHeight)`:** mark 92 dp, gap 22 dp, group centred. Too little height: the mark shrinks to 48 dp at least, then the gap.
 - **`LaunchSplash`:** `showsSplash: Boolean` becomes `kind: Cold, Warm, Recreated`. Steps and the 600 ms stay.
 - **`SplashOverlay`:** Cold: the splash. Warm: the plain blue. Recreated: `paper`. It leaves in one frame, without a fade, so reduce-motion needs no case of its own. While it covers, nothing to tap exists below.
-- **Bar icons:** an effect in `SplashOverlay` sets both bars to light icons and restores the earlier values when the overlay leaves.
+- **Bar icons:** `WhiteBarIcons()` sets both bars to light icons while the splash or the plain blue is shown and restores the earlier values when it leaves. From Android 12, removing Android's view resets the icons to those of the theme, so `handOverTo` keeps them around that call.
 - **iOS:** Android UI only, no `commonMain` change. **Security:** the gate still decides what exists below; with a PIN only the lock screen does.
 
 ### Class relationships
@@ -40,12 +40,15 @@ classDiagram
   class LaunchSplash { <<changed>> +kind +step +run() }
   class SplashOverlay { <<changed>> ground per kind, bar icons, no fade }
   class SplashScreen { <<changed>> mark and name }
-  class SplashMetrics { <<changed>> +of(width, height, titleHeight, titleGap) }
+  class SplashMetrics { <<changed>> +of(height, titleHeight) }
+  class SplashBarIcons { <<new>> +WhiteBarIcons() +keepingBarIcons() }
   class SplashOrbit { <<removed>> }
   MainActivity --> LaunchSplash
   SplashOverlay --> LaunchSplash
   SplashOverlay --> SplashScreen
   SplashScreen --> SplashMetrics
+  SplashScreen --> SplashBarIcons
+  MainActivity --> SplashBarIcons
 ```
 
 ### Database schema

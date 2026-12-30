@@ -1,7 +1,7 @@
 # TD-ONB-6 — One calm splash with an orbit ring
 
 > **Service:** `app` (launch) · **Requirements:** REQ-ONB-1 A9, A10 (R48–R55, C47–C54) · **Screens:** 01
-> **Status:** ✅ Implemented · replaces the drawing and hand-over of [TD-ONB-4](TD-ONB-4.md)
+> **Status:** ✅ Implemented · its look and fade are replaced by [TD-ONB-7](TD-ONB-7.md) · replaces the drawing and hand-over of [TD-ONB-4](TD-ONB-4.md)
 
 ## Scope
 

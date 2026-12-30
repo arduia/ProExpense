@@ -29,7 +29,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **In Scope**
 
-* Android's launch window, and the splash with the mark, its orbit ring and the name.
+* Android's launch window, and the splash with the logo over the name on one flat colour.
 * Routing decision: first launch vs. returning, PIN on vs. off.
 * Draft-restore prompt priority over PIN Entry.
 
@@ -42,7 +42,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 ## Acceptance Criteria
 
-### Scenario 1 — Splash is brief and non-interactive (REQ-ONB-1 R48, R50, R55, C53)
+### Scenario 1 — Splash is brief and non-interactive (REQ-ONB-1 R55, R56, R58, C55)
 
 **Given**
 
@@ -54,7 +54,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **Then**
 
-* After the plain background the finished splash is there at once: mark, circle, ring and name, a still picture. After about 0.6 s the first screen fades in, with nothing to tap.
+* After the plain colour the finished splash is there at once: a white logo over the name, a still picture on the same colour, with nothing to tap. After about 0.6 s the first screen is there at once, without a fade.
 
 ### Scenario 2 — Routing after splash
 
@@ -84,7 +84,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 * The restore prompt shows before PIN Entry — no authentication is required just to see or discard the restore prompt.
 
-### Scenario 4 — One splash, one background (R33, R50, R52, C28, C47)
+### Scenario 4 — One splash, one colour (R58, R59, C55, C57, C58)
 
 **Given**
 
@@ -96,7 +96,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **Then**
 
-* The background is the app's own from the launch window to the first screen, without a second mark or a blank frame; when the app was still in memory, its screen shows directly, with no part of the splash.
+* The launch window and the splash have the same colour, without a second mark or a blank frame; when the app was still in memory, at most that colour shows before its screen, without the logo; turning the phone or changing the language shows none of it.
 
 ### Scenario 5 — The splash waits for the data (R55, C54)
 
@@ -126,7 +126,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 * It is dark from the first frame on Android 12 or later, and from the app's first frame on older versions; with reduce-motion on, nothing moves.
 
-### Scenario 7 — Everything fits (R48, R49, C48)
+### Scenario 7 — Everything fits (R57, C56)
 
 **Given**
 
@@ -138,9 +138,9 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **Then**
 
-* Circle, ring, dot and name are whole and one group a little above the middle; the mark is 96dp and gets smaller only when the picture does.
+* Logo and name are whole and one group in the exact middle; the logo is 92dp and gets smaller only in a short window.
 
-### Scenario 8 — Fading to the first screen (R53, R54, C49, C50)
+### Scenario 8 — From the splash to the first screen (R56, R60, C55, C59)
 
 **Given**
 
@@ -148,17 +148,17 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **When**
 
-* The first screen fades in.
+* The first screen comes.
 
 **Then**
 
-* Taps during the fade do nothing; with a PIN only the lock screen is there; with reduce-motion on, there is no fade.
+* It is there in one frame, nothing half-transparent; with a PIN it is the lock screen; the icons of the status and navigation bars, white during the splash, are as they were before.
 
 ---
 
 ## Functional Requirements
 
-* [ ] Splash has no tap targets and hides ready data for about 0.8 s on a cold start, fade included, and not at all when the app was in memory.
+* [ ] Splash has no tap targets and hides ready data for about 0.6 s on a cold start, and not at all when the app was in memory.
 * [ ] Routing branches correctly on (first launch) × (PIN on/off).
 * [ ] A pending draft's restore prompt always appears before any PIN gate.
 

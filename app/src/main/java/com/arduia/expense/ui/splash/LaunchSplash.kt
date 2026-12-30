@@ -21,13 +21,24 @@ enum class LaunchStep {
     Done,
 }
 
+/** What a launch shows until the first screen is there (REQ-ONB-1 R56, R59). */
+enum class LaunchKind {
+    /** Logo and name. */
+    Cold,
+
+    /** The app was still in memory: at most the plain colour of the launch window Android has just shown. */
+    Warm,
+
+    /** Only the screen is built anew, for a rotation or a language: no launch window, so no splash colour. */
+    Recreated,
+}
+
 /** The steps of one launch. Android's view is handled by the activity; this only decides what is shown. */
 @Stable
 class LaunchSplash private constructor(
-    /** False when the app was still in memory or is only built anew: then its screen comes directly (R52). */
-    val showsSplash: Boolean,
+    val kind: LaunchKind,
 ) {
-    var step by mutableStateOf(if (showsSplash) LaunchStep.System else LaunchStep.Done)
+    var step by mutableStateOf(if (kind == LaunchKind.Cold) LaunchStep.System else LaunchStep.Done)
         private set
 
     private var isSystemGone by mutableStateOf(false)
@@ -54,9 +65,8 @@ class LaunchSplash private constructor(
         const val SYSTEM_EXIT_WAIT_MILLIS = 400L
 
         /** [isWarm]: the app was still in memory, so its name was shown a moment ago. */
-        fun launched(isWarm: Boolean) = LaunchSplash(showsSplash = !isWarm)
+        fun launched(isWarm: Boolean) = LaunchSplash(if (isWarm) LaunchKind.Warm else LaunchKind.Cold)
 
-        /** The screen is only built anew, for a language change or a rotation. */
-        fun recreated() = LaunchSplash(showsSplash = false)
+        fun recreated() = LaunchSplash(LaunchKind.Recreated)
     }
 }

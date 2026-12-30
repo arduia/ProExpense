@@ -9,7 +9,7 @@
 > **Amendment A6 (✅ Implemented — asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
 > **Amendment A8 (✅ Implemented — requester: "let's use connect the dots"):** the system splash draws the mark by connecting its dots, at the same size as the app's own splash (R46, R47); it replaces the drawing of R38
 > **Amendment A7 (✅ Implemented — option A):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
-> **Amendment A11 (📝 Proposed, 2026-12-30):** a flat blue splash with a large white logo over the name (R56–R60); it replaces the look of R48 and R49, the background of R33 and R50 on the splash, and the fade of R53–R55
+> **Amendment A11 (✅ Implemented, 2026-12-30):** a flat blue splash with a large white logo over the name (R56–R60); it replaces the look of R48 and R49, the background of R33 and R50 on the splash, and the fade of R53–R55
 > **Amendment A10 (✅ Implemented — requester: "we will remove animation and will keep first splash screen. new design.", 2026-12-30):** the splash of A9 is a still picture (R55); it replaces the movement of R51 and the first half of R53.
 >
 > **Amendment A9 (✅ Implemented — requester: "approved", 2026-12-30):** one calm splash with an orbit ring (R48–R54); it replaces the tagline and the two plain dots of R32, the "stay in place" of R33, the drawing and hand-over of R38, R39, R46 and R47, and the warm start of R40

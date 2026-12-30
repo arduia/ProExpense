@@ -3,11 +3,10 @@ package com.arduia.expense.ui.splash
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.Layout
@@ -19,58 +18,57 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import com.arduia.expense.R
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlin.math.roundToInt
 import com.arduia.expense.shared.R as SharedR
 
-/** Mark, circle, ring and name (REQ-ONB-1 R48, R49, R55): a still picture from its first frame. */
+/** A large logo over the name on one flat colour (REQ-ONB-1 R56, R57): a still picture from its first frame. */
 @Composable
 fun SplashScreen(modifier: Modifier = Modifier) {
     val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
+    val nameStyle = ProExpenseTheme.typography.splashName
+    WhiteBarIcons()
     Layout(
         content = {
-            SplashOrbit()
             Image(
                 painter = painterResource(SharedR.drawable.ic_brand_mark),
                 contentDescription = null,
-                colorFilter = ColorFilter.tint(colors.brandMark),
+                colorFilter = ColorFilter.tint(colors.onSplash),
             )
             Text(
                 text = stringResource(R.string.app_name),
-                style = ProExpenseTheme.typography.onboardingSlideTitle,
-                color = colors.onSurface,
+                style = nameStyle,
+                color = colors.onSplash,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = dimens.space20).semantics { heading() },
+                modifier =
+                    Modifier
+                        .padding(horizontal = ProExpenseTheme.dimensions.space20)
+                        .semantics { heading() },
             )
         },
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(colors.paper)
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-        measurePolicy = splashPolicy(dimens.space24),
+        modifier = modifier.fillMaxSize().background(colors.splashGround),
+        measurePolicy = remember(nameStyle) { splashPolicy(nameStyle.lineHeight) },
     )
 }
 
-private fun splashPolicy(titleGap: Dp) =
-    MeasurePolicy { (orbit, mark, title), constraints ->
+private fun splashPolicy(nameLine: TextUnit) =
+    MeasurePolicy { (mark, title), constraints ->
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val titlePlaced = title.measure(Constraints(maxWidth = width))
-        val metrics = SplashMetrics.of(width.toDp(), height.toDp(), titlePlaced.height.toDp(), titleGap)
-        val picture = metrics.pictureSize.roundToPx()
+        // Prompt is taller than its line, and Compose adds the rest above and below: half of it on each side.
+        val line = nameLine.toPx()
+        val lines = ((titlePlaced.height + 1) / line).toInt()
+        val overhang = (titlePlaced.height - lines * line).coerceAtLeast(0f)
+        val metrics = SplashMetrics.of(height.toDp(), (titlePlaced.height - overhang).toDp())
         val image = metrics.markImageSize.roundToPx()
-        val orbitPlaced = orbit.measure(Constraints.fixed(picture, picture))
         val markPlaced = mark.measure(Constraints.fixed(image, image))
-        val pictureTop = metrics.pictureTop.roundToPx()
         layout(width, height) {
-            orbitPlaced.place((width - picture) / 2, pictureTop)
-            markPlaced.place((width - image) / 2, pictureTop + (picture - image) / 2)
-            titlePlaced.place((width - titlePlaced.width) / 2, metrics.titleTop.roundToPx())
+            markPlaced.place((width - image) / 2, metrics.markImageTop.roundToPx())
+            titlePlaced.place((width - titlePlaced.width) / 2, (metrics.titleTop.toPx() - overhang / 2).roundToInt())
         }
     }
 

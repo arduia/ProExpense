@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import androidx.core.splashscreen.R as SplashR
 
-/** US-ONB-5 Scenarios 4 and 6 (REQ-ONB-1 R33, R41, R50; C28, C36, C53): what Android itself draws. */
+/** US-ONB-5 Scenarios 4 and 6 (REQ-ONB-1 R41, R50, R58, R60; C36, C55, C59): what Android itself draws. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = Application::class)
 class LaunchThemeResourcesTest {
@@ -38,21 +38,27 @@ class LaunchThemeResourcesTest {
         AppCompatResources.getDrawable(context, value(theme, SplashR.attr.windowSplashScreenAnimatedIcon).resourceId)!!
 
     @Test
-    fun c28_ground_isTheAppsOwnPaper() {
-        assertEquals(ProLightColors.paper.toArgb(), ground(R.style.Theme_Splash_Light))
-        assertEquals(ProDarkColors.paper.toArgb(), ground(R.style.Theme_Splash_Dark))
+    fun c55_ground_isTheColourOfTheSplash() {
+        assertEquals(ProLightColors.splashGround.toArgb(), ground(R.style.Theme_Splash_Light))
+        assertEquals(ProDarkColors.splashGround.toArgb(), ground(R.style.Theme_Splash_Dark))
     }
 
     @Test
     fun c7_withoutASavedTheme_theLaunchFollowsThePhone() {
-        assertEquals(ProLightColors.paper.toArgb(), ground(R.style.Theme_Splash))
+        assertEquals(ProLightColors.splashGround.toArgb(), ground(R.style.Theme_Splash))
     }
 
     @Test
     @Config(sdk = [33], qualifiers = "night", application = Application::class)
     fun c7_withoutASavedTheme_theLaunchFollowsThePhone_atNight() {
-        assertEquals(ProDarkColors.paper.toArgb(), ground(R.style.Theme_Splash))
+        assertEquals(ProDarkColors.splashGround.toArgb(), ground(R.style.Theme_Splash))
     }
+
+    @Test
+    fun c59_theLaunchWindow_hasWhiteStatusIcons() =
+        listOf(R.style.Theme_Splash_Light, R.style.Theme_Splash_Dark).forEach { theme ->
+            assertEquals(0, value(theme, android.R.attr.windowLightStatusBar).data)
+        }
 
     // C53: no still mark before the app's own splash, on any version.
     @Test

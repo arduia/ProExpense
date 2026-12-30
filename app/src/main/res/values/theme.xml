@@ -20,7 +20,7 @@
 
     <style name="Theme.Splash.Light" parent="Base.Theme.Splash">
         <item name="windowSplashScreenBackground">@color/splash_ground_light</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="Theme.Splash.Dark" parent="Base.Theme.Splash">
