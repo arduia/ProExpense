@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.data.Result
@@ -25,6 +26,7 @@ import com.arduia.expense.ui.theme.ProArtboard
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
@@ -33,7 +35,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import com.arduia.expense.shared.R as SharedR
 
-/** US-HOME-3 Scenarios 2–5, REQ-HOME-6 on the whole app (C1, C3, C5, C6, C8, C9, C11, C13): setup to first entry. */
+/** US-HOME-3 Scenarios 2–5 on the whole app (C1, C3, C5, C6, C8, C9, C11, C13, C22, C23): setup to first entry. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -108,7 +110,7 @@ class FirstExpenseFlowTest : WholeAppTest() {
         assertOnlyFirstDayHome()
         tap("Journal")
         tap("Home")
-        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(5_000)
         assertOnlyFirstDayHome()
     }
 
@@ -116,6 +118,7 @@ class FirstExpenseFlowTest : WholeAppTest() {
     fun c5_aTapBesideThePopup_endsIt() {
         setUpAProfile()
         waitFor(title)
+        rule.mainClock.advanceTimeBy(1_000)
         rule.onRoot().performTouchInput { click(Offset(centerX, height * 0.95f)) }
         assertOnlyFirstDayHome()
     }
@@ -126,6 +129,35 @@ class FirstExpenseFlowTest : WholeAppTest() {
         waitFor(title)
         back()
         assertOnlyFirstDayHome()
+    }
+
+    @Test
+    fun c23_whoLooksAround_isNotInterrupted_andIsInvitedOnceBackOnHome() {
+        setUpAProfile()
+        tap("Journal")
+        rule.mainClock.advanceTimeBy(6_000)
+        rule.onNodeWithText(title).assertDoesNotExist()
+        val waitedAfterReturn = millisUntilThePopup { tap("Home") }
+        assertTrue("$waitedAfterReturn", waitedAfterReturn >= 3_000)
+    }
+
+    @Test
+    fun c22_scrollingHome_startsTheWaitAgain() {
+        setUpAProfile()
+        rule.mainClock.advanceTimeBy(2_000)
+        val waitedAfterScroll = millisUntilThePopup { rule.onRoot().performTouchInput { swipeUp() } }
+        assertTrue("$waitedAfterScroll", waitedAfterScroll >= 3_000)
+    }
+
+    // On the test's own clock, which also runs while the app settles.
+    private fun millisUntilThePopup(act: () -> Unit): Long {
+        rule.onNodeWithText(title).assertDoesNotExist()
+        val start = rule.mainClock.currentTime
+        rule.mainClock.autoAdvance = false
+        act()
+        rule.mainClock.advanceTimeUntil(8_000) { rule.onAllNodes(hasText(title)).fetchSemanticsNodes().isNotEmpty() }
+        rule.mainClock.autoAdvance = true
+        return rule.mainClock.currentTime - start
     }
 
     @Test
@@ -143,7 +175,7 @@ class FirstExpenseFlowTest : WholeAppTest() {
     fun c3_whoSignedInToGoogle_seesHomeOnly() {
         setUpAProfile(GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON))
         waitFor("Log your first expense")
-        rule.mainClock.advanceTimeBy(2_000)
+        rule.mainClock.advanceTimeBy(5_000)
         rule.onNodeWithText(title).assertDoesNotExist()
     }
 
@@ -152,7 +184,7 @@ class FirstExpenseFlowTest : WholeAppTest() {
         open()
         waitForHome()
         waitFor("Log your first expense")
-        rule.mainClock.advanceTimeBy(2_000)
+        rule.mainClock.advanceTimeBy(5_000)
         rule.onNodeWithText(title).assertDoesNotExist()
     }
 }

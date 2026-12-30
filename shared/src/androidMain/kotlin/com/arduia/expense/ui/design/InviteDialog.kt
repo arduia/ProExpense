@@ -36,6 +36,7 @@ fun ProInviteDialog(
     onAction: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    dismissOnTapBeside: Boolean = true,
     picture: @Composable () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
@@ -45,6 +46,7 @@ fun ProInviteDialog(
         onDismiss = onDismiss,
         modifier = modifier,
         dismissOnBack = true,
+        dismissOnTapBeside = dismissOnTapBeside,
         spokenTitle = title,
     ) {
         Box {

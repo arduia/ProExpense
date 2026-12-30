@@ -35,6 +35,8 @@ internal fun ProDialogShell(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     dismissOnBack: Boolean = false,
+    /** False swallows the tap instead. */
+    dismissOnTapBeside: Boolean = true,
     /** Read aloud when the dialog opens. */
     spokenTitle: String? = null,
     card: @Composable () -> Unit,
@@ -61,7 +63,7 @@ internal fun ProDialogShell(
                         .clickable(
                             interactionSource = null,
                             indication = null,
-                            onClick = onDismiss,
+                            onClick = { if (dismissOnTapBeside) onDismiss() },
                         ),
             )
         }

@@ -53,13 +53,13 @@ class FirstExpenseScreenshotTest {
                 ProExpenseTheme(darkTheme = dark) {
                     Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
                         HomeShell(state, HomeNavTab.Home, onTabSelected = {}, onAddClick = {}, actions = HomeActions())
-                        FirstExpenseDialog(isShown = toast == null, onTry = {}, onDismiss = {})
+                        FirstExpenseDialog(toast == null, remember { TouchWatch() }, onTry = {}, onDismiss = {})
                         ProToastHost(remember { toast }, onDismiss = {})
                     }
                 }
             }
         }
-        rule.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        rule.mainClock.advanceTimeBy(if (toast == null) QUIET_MILLIS + SETTLE_MILLIS else SETTLE_MILLIS)
         rule.onRoot().captureRoboImageWithTolerance()
     }
 
@@ -128,5 +128,6 @@ class FirstExpenseScreenshotTest {
 
     private companion object {
         const val SETTLE_MILLIS = 1_200L
+        const val QUIET_MILLIS = 3_000L
     }
 }

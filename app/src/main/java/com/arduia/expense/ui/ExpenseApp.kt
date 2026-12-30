@@ -110,6 +110,7 @@ import com.arduia.expense.ui.home.InvitePlace
 import com.arduia.expense.ui.home.NotebookCount
 import com.arduia.expense.ui.home.QuickAccessScreen
 import com.arduia.expense.ui.home.ReadState
+import com.arduia.expense.ui.home.TouchWatch
 import com.arduia.expense.ui.home.WeekMenuClosesOnLock
 import com.arduia.expense.ui.home.enteringDrivePin
 import com.arduia.expense.ui.home.homeCalendar
@@ -125,6 +126,7 @@ import com.arduia.expense.ui.home.rememberJournalRepeatBridge
 import com.arduia.expense.ui.home.rememberRead
 import com.arduia.expense.ui.home.savedToast
 import com.arduia.expense.ui.home.toToast
+import com.arduia.expense.ui.home.watchTouches
 import com.arduia.expense.ui.more.BudgetMonth
 import com.arduia.expense.ui.more.BudgetOnScreen
 import com.arduia.expense.ui.more.CalendarStartSheets
@@ -534,6 +536,7 @@ fun ExpenseApp(
     val isWritingEntry = ShellRoute.QuickLog in shellStack || pendingDraftState != null
     val firstSave = rememberFirstSave(isWritingEntry, notebook)
     val firstExpenseInvite = rememberFirstExpenseInvite()
+    val touches = remember { TouchWatch() }
     LaunchedEffect(notebook.isEmpty, isWritingEntry, firstExpenseInvite.isArmed) {
         firstExpenseInvite.onChange(notebook.isEmpty, isWritingEntry)
     }
@@ -880,7 +883,7 @@ fun ExpenseApp(
         return features.importExport.ClearDataFlow(DataFlowHost(onStartedOver = startAgain), modifier)
     }
 
-    ShellBox(shownCalendarStart, modifier) {
+    ShellBox(shownCalendarStart, modifier.watchTouches(touches)) {
         when (gate) {
             // SplashOverlay is drawn over whatever the gate shows.
             ShellGate.Splash -> Unit
@@ -1475,6 +1478,7 @@ fun ExpenseApp(
                             isOtherDialogOpen = homeDeleteTarget != null,
                         ),
                     ),
+                touches = touches,
                 onTry = {
                     firstExpenseInvite.end()
                     shellStack.open(ShellRoute.QuickLog)

@@ -56,7 +56,7 @@ one obvious CTA turns that into a clear invitation to log the first expense.
 
 * An illustration, "No expenses yet…", and a single CTA "Log your first expense" are shown.
 
-### Scenario 2 — Invited to a first expense (REQ-HOME-6 R1, R4, C1, C9)
+### Scenario 2 — Invited to a first expense (REQ-HOME-6 R1, R4, R11, C1, C9, C21–C25)
 
 **Given**
 
@@ -64,11 +64,13 @@ one obvious CTA turns that into a clear invitation to log the first expense.
 
 **When**
 
-* Home has opened.
+* Home has not been touched for 3 seconds.
 
 **Then**
 
 * A popup says "Your notebook is ready" and "Your last expense today, a clear picture by the end of the month."; **Try last expense** opens the keypad with the default category.
+* While I scroll, tap or look at other screens it does not come; it waits until Home is quiet again.
+* A tap that lands beside the popup just as it appears does not close it.
 
 ### Scenario 3 — Leaving the popup (R3, R5, C5–C7, C11)
 

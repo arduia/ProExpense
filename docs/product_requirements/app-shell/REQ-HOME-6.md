@@ -34,7 +34,7 @@ does not come back. The first save is confirmed once with a small green mark in 
 
 | ID | Requirement |
 |----|-------------|
-| R1 | When profile setup is finished without Google Drive and there is no entry and no loan, Home shall open and then show a centred popup: three category symbols, "Your notebook is ready", "Your last expense today, a clear picture by the end of the month.", the button **Try last expense**, and a close icon in the top right corner. |
+| R1 | When profile setup is finished without Google Drive and there is no entry and no loan, Home shall open and then, at a quiet moment (R11), show a centred popup: three category symbols, "Your notebook is ready", "Your last expense today, a clear picture by the end of the month.", the button **Try last expense**, and a close icon in the top right corner. |
 | R2 | The popup shall not show when the user signed in to Google Drive during setup, whether or not something was found there, nor when entries or loans are already on the phone. |
 | R3 | The popup shall show once per finished setup. The close icon, a tap outside it, system back, **Try last expense**, or closing the app ends it for good. That it was shown is not stored. |
 | R4 | **Try last expense** shall close the popup and open the amount step with the keypad ready and the default category chosen, as **Log your first expense** does. |
@@ -44,12 +44,13 @@ does not come back. The first save is confirmed once with a small green mark in 
 | R8 | Entries that arrive by restore, import or sync shall not show the first-save toast. |
 | R9 | The popup shall never show before the entries are read, over the PIN lock, or together with another sheet or dialog. It survives a rotation and a theme change. |
 | R10 | The close icon and the button shall be at least 48dp with their names read aloud; the symbols are decoration; the popup is announced with its title. At 200 % font scale, on a 320dp wide phone, in landscape, and in Thai and Burmese nothing is cut off: the text wraps, the popup scrolls, and the close icon stays in reach. |
+| R11 | The popup shall wait until Home has not been touched for 3 seconds. A touch, another screen or something open over the app starts the wait again. For the first half second a tap beside the popup shall not close it, because it was meant for Home. |
 
 ## Cases
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
-| C1 | Setup finished without Google Drive | Home opens, then the popup | R1 |
+| C1 | Setup finished without Google Drive | Home opens, then the popup | R1, R11 |
 | C2 | Signed in to Google Drive during setup, records or profile found | Home, no popup | R2 |
 | C3 | Signed in to Google Drive during setup, nothing found | Home, no popup | R2 |
 | C4 | Setup finished on a phone that already has entries or a loan | Home, no popup | R2 |
@@ -69,6 +70,11 @@ does not come back. The first save is confirmed once with a small green mark in 
 | C18 | Rotate the phone with the popup open | The popup stays open | R9 |
 | C19 | 200 % font, 320dp, landscape, Thai, Burmese | All text readable, close icon and button reachable | R10 |
 | C20 | "Clear everything" and a new setup | The popup shows again, as for a new user | R1, R3 |
+| C21 | Home is not touched for 3 seconds | The popup comes, once | R11 |
+| C22 | Scroll, tap or hold a finger on Home | No popup until 3 seconds after the last touch | R11 |
+| C23 | Open another tab or screen before the popup came, then return | No popup there; it comes after 3 quiet seconds back on Home | R11 |
+| C24 | Another window is in front, or the app is in the background | The popup waits, and the 3 seconds start again afterwards | R9, R11 |
+| C25 | A tap beside the popup just as it appears | It stays; a tap after half a second closes it | R3, R11 |
 
 ## Non-functional constraints
 

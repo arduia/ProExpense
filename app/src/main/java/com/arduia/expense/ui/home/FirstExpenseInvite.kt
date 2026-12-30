@@ -10,11 +10,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -85,19 +87,36 @@ fun FirstExpenseInvite.isShown(place: InvitePlace): Boolean =
         place.isTabOnTop &&
         !place.isOtherDialogOpen
 
-/** Home is seen first, then the popup comes up over it. */
+private const val QUIET_MILLIS = 3_000L
+private const val ON_ITS_WAY_MILLIS = 500L
+
+/**
+ * Comes up once Home has been left alone for a moment, so it never interrupts who is looking around (R11).
+ * A touch, another screen or another window starts the wait again.
+ */
 @Composable
 fun FirstExpenseDialog(
     isShown: Boolean,
+    touches: TouchWatch,
     onTry: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val homeFirst = ProExpenseTheme.motion.screenDurationMillis.toLong()
+    val isInFront = LocalWindowInfo.current.isWindowFocused
     // Saved, so that a rotation keeps the popup instead of bringing it up again.
     var isDue by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(isShown) {
-        if (isShown && !isDue) delay(homeFirst)
-        isDue = isShown
+    LaunchedEffect(isShown, isInFront) {
+        if (!isShown) {
+            isDue = false
+        } else if (!isDue && isInFront) {
+            touches.awaitQuiet(QUIET_MILLIS)
+            isDue = true
+        }
+    }
+    // A tap already on its way when the popup came up was meant for Home.
+    var endsBeside by remember { mutableStateOf(false) }
+    LaunchedEffect(isDue) {
+        if (isDue) delay(ON_ITS_WAY_MILLIS)
+        endsBeside = isDue
     }
     ProInviteDialog(
         visible = isShown && isDue,
@@ -106,6 +125,7 @@ fun FirstExpenseDialog(
         action = stringResource(R.string.first_expense_action),
         onAction = onTry,
         onDismiss = onDismiss,
+        dismissOnTapBeside = endsBeside,
     ) {
         FirstExpensePicture()
     }

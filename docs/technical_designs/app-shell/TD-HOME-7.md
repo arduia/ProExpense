@@ -49,7 +49,7 @@ No new dependency.
 
 ## Chosen design
 
-- **`FirstExpenseInvite`** (state holder, `rememberSaveable`): `onSetUp(google)` at the end of setup arms it when the state is not `SignedIn`; `end()` on close, outside tap, back or the button. `isShown(place)` is a pure function of gate, tab, screen on top, `isFirstDay` and other dialogs. The popup comes 280 ms after Home, so Home is seen first. When the entries turn out not to be empty, or someone opens the keypad before the popup came, it ends itself.
+- **`FirstExpenseInvite`** (state holder, `rememberSaveable`): `onSetUp(google)` at the end of setup arms it when the state is not `SignedIn`; `end()` on close, outside tap, back or the button. `isShown(place)` is a pure function of gate, tab, screen on top, `isFirstDay` and other dialogs. The popup comes at a quiet moment: `TouchWatch` looks at every touch in the shell (initial pass, nothing consumed) and `awaitQuiet` returns 3 s after the last one. Leaving Home or losing the window focus starts it again. For the first 500 ms a tap beside the popup is swallowed. When the entries turn out not to be empty, or someone opens the keypad before the popup came, it ends itself.
 - **Keypad:** the button ends the popup and calls `onLogFirstExpense`, so category and keypad are those of the existing button.
 - **First save:** `FirstSave` notes whether the notebook is empty when the keypad opens or a draft is restored. At the save it is a first one when it was, and there is no loan and at most one entry. Unread entries never count as first.
 - **Toast:** `savedToast(..., isFirst)` picks "First expense saved" or "First income saved" and sets `celebrates = true`. `ToastIcon` then draws a solid `toastDone` disc with a 4 dp ring at 24 % (dark 20 %) and draws the tick once in 280 ms. Bar, size, place and time do not change.
@@ -118,6 +118,7 @@ classDiagram
 | Before | Trigger | Allowed while settling | After | Forbidden in between | Test |
 |---|---|---|---|---|---|
 | Profile Setup | Start tracking | Home loading, Home | Home with popup | popup before entries are read, popup over the lock | `FirstExpenseInviteTest`, `FirstExpenseDialogTest` |
+| Home, waiting | touch, other screen, other window | Home without popup | popup 3 s after the last of them | popup while touching or elsewhere | `FirstExpenseDialogTest`, `FirstExpenseFlowTest` |
 | Profile Setup | Start tracking, signed in to Google | Home loading | Home | a flash of the popup | `FirstExpenseInviteTest` |
 | Popup | button | popup fading | keypad | popup over the keypad | `FirstExpenseFlowTest` |
 | Popup | close, outside, back | popup fading | first-day Home | leaving the app | `FirstExpenseFlowTest` |
@@ -174,8 +175,8 @@ Root rule tab → Home → exit is unchanged; the popup takes back before it.
 | Case | Type | Location |
 |---|---|---|
 | C1–C4, C6–C8, C20 | unit | `FirstExpenseInviteTest` |
-| C1, C3, C5, C6, C8, C9, C11, C13 | Compose, whole app | `FirstExpenseFlowTest` |
-| R1 order, C18 | Compose, frame by frame | `FirstExpenseDialogTest` |
+| C1, C3, C5, C6, C8, C9, C11, C13, C23 | Compose, whole app | `FirstExpenseFlowTest` |
+| C18, C21–C25 | Compose, frame by frame | `FirstExpenseDialogTest` |
 | R6 tick drawn once, reduce-motion | Compose, frame by frame | `CelebratingTickTest` |
 | C12, C13, C15, C16 | unit | `FirstSaveTest`, `HomeToastsTest` |
 | C19 | Roborazzi, touch targets | `FirstExpenseScreenshotTest` |

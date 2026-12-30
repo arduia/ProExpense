@@ -132,8 +132,8 @@ First expense popup (REQ-HOME-6 C19; these images are of the build):
 
 ![](../screenshots/screens/27-home-first-popup-annotated.png)
 
-- **① Popup** (state · R1–R3, R9, C1–C4, C18, C20): When setup ends without Google Drive → Home opens first, then the popup. When the person signed in to Google, or entries or a loan exist → never. When another tab, screen or dialog is open, or the app is locked → it waits. When the phone is turned → it stays.
-- **② Close icon** (behaviour · R3, R5, C5–C7): When it is tapped, or a place beside the popup, or system back → the first day, and it never comes back; the app stays open. When the app is closed → the same. Nothing is stored.
+- **① Popup** (state · R1–R3, R9, R11, C1–C4, C18, C20–C25): When setup ends without Google Drive → Home opens first; the popup comes once Home has not been touched for 3 seconds. When Home is scrolled or tapped → the 3 seconds start again. When the person signed in to Google, or entries or a loan exist → never. When another tab, screen or dialog is open, or the app is locked → it waits. When the phone is turned → it stays.
+- **② Close icon** (behaviour · R3, R5, C5–C7): When it is tapped, or a place beside the popup (after its first half second), or system back → the first day, and it never comes back; the app stays open. When the app is closed → the same. Nothing is stored.
 - **③ Try last expense** (behaviour · R4, C9, C11): When tapped → the keypad opens as from **Log your first expense**. When the keypad is closed → the first day, without the popup.
 
 ### Plan card
