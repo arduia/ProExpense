@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The same values as ProColors.paper and primary; LaunchThemeResourcesTest keeps them equal. -->
+<!-- The same values as ProColors.splashGround; LaunchThemeResourcesTest keeps them equal. -->
 <resources>
-    <color name="splash_ground_light">#F5F5F5</color>
-    <color name="splash_ground_dark">#0D1622</color>
-    <color name="splash_mark_light">#0277BD</color>
-    <color name="splash_mark_dark">#FFFFFF</color>
-    <integer name="splash_mark_duration">600</integer>
+    <color name="splash_ground_light">#0277BD</color>
+    <color name="splash_ground_dark">#0D4368</color>
 </resources>

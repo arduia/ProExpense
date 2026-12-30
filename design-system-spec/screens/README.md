@@ -35,7 +35,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 
 | # | Screen | Flow | States |
 |---|---|---|---|
-| 01 | [Splash](01-splash.md) | First launch | 3 |
+| 01 | [Splash](01-splash.md) | First launch | 2 |
 | 02 | [Onboarding](02-onboarding.md) | First launch | 5 |
 | 02·P | [Profile Setup](02P-profile-setup.md) | First launch · between Onboarding & Home | 22 |
 | 03 | [Home](03-home.md) | Central hub | 4 |
@@ -60,8 +60,8 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 24 | [Plan · Trip](24-plan-trip.md) | Plans | 9 |
 | 25 | [Plan · Group cost](25-plan-group.md) | Plans | 11 |
 | 26 | [Date range picker](26-date-range-picker.md) | Plans, Journal | 16 |
-| 27 | [Home for each kind of user](27-home-for-each-person.md) | Central hub · replaces the layout of 03 | 34 |
-| 28 | [Toast messages](28-toast-messages.md) | Cross-screen | 10 |
+| 27 | [Home for each kind of user](27-home-for-each-person.md) | Central hub · replaces the layout of 03 | 35 |
+| 28 | [Toast messages](28-toast-messages.md) | Cross-screen | 11 |
 | 29 | [Week chart](29-week-chart.md) | Home, Reports | 16 |
 | 30 | [Choose dates](30-choose-dates.md) | Reports | 4 |
 | 31 | [Download report](31-download-report.md) | Reports | 17 |

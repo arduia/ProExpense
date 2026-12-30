@@ -1,7 +1,6 @@
 package com.arduia.expense.ui.onboarding
 
 import androidx.activity.ComponentActivity
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -11,7 +10,6 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.onboarding.ui.OnboardingScreenContent
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.IntroHeroMetrics
-import com.arduia.expense.ui.splash.SplashScreen
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
@@ -40,19 +38,14 @@ class IntroHeroLayoutTest {
         listOf("Welcome", "Quick Log", "Money with friends", "Event Budget", "Reports", "Journal")
 
     @Test
-    fun c30_titlesOfAllSlidesAndTheSplash_startAtOneHeight() = assertTitlesAreLevel()
+    fun c30_titlesOfAllSlides_startAtOneHeight() = assertTitlesAreLevel()
 
     @Test
     @Config(sdk = [33], qualifiers = "w360dp-h728dp")
     fun c30_titlesAreLevel_whereTheListTakesRoomFromThePicture() = assertTitlesAreLevel()
 
     private fun assertTitlesAreLevel() {
-        val showSplash = mutableStateOf(false)
-        rule.setContent {
-            ProExpenseTheme {
-                if (showSplash.value) SplashScreen() else OnboardingScreenContent(onGetStarted = {})
-            }
-        }
+        rule.setContent { ProExpenseTheme { OnboardingScreenContent(onGetStarted = {}) } }
         val tops =
             titles.associateWith { title ->
                 val top =
@@ -64,14 +57,14 @@ class IntroHeroLayoutTest {
                 rule.waitForIdle()
                 top
             }
-        showSplash.value = true
-        rule.waitForIdle()
-        val splash =
-            rule
-                .onNodeWithText("Pro Expense")
-                .getUnclippedBoundsInRoot()
-                .top.value
-        assertEquals("$tops, splash $splash", 1, (tops.values + splash).map { Math.round(it) }.toSet().size)
+        assertEquals(
+            "$tops",
+            1,
+            tops.values
+                .map { Math.round(it) }
+                .toSet()
+                .size,
+        )
     }
 
     @Test

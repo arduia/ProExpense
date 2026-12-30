@@ -32,6 +32,7 @@ data class ProButtonSize(
 @Immutable
 data class ProDimens(
     val space2: Dp,
+    val space3: Dp,
     val space4: Dp,
     val space6: Dp,
     val space7: Dp,
@@ -160,6 +161,7 @@ val LocalProDimens = staticCompositionLocalOf { ProDefaultDimens }
 val ProDefaultDimens =
     ProDimens(
         space2 = 2.dp,
+        space3 = 3.dp,
         space4 = 4.dp,
         space6 = 6.dp,
         space7 = 7.dp,

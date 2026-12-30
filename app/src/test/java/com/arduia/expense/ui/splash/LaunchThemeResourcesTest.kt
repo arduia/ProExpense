@@ -1,8 +1,8 @@
 package com.arduia.expense.ui.splash
 
 import android.app.Application
-import android.graphics.drawable.AnimatedVectorDrawable
-import android.graphics.drawable.VectorDrawable
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import androidx.appcompat.content.res.AppCompatResources
@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import androidx.core.splashscreen.R as SplashR
 
-/** US-ONB-5 Scenarios 4 and 6 (REQ-ONB-1 R32, R38, R39, R41; C28, C34–C36): what Android itself draws. */
+/** US-ONB-5 Scenarios 4 and 6 (REQ-ONB-1 R41, R50, R58, R60; C36, C55, C59): what Android itself draws. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = Application::class)
 class LaunchThemeResourcesTest {
@@ -38,37 +38,39 @@ class LaunchThemeResourcesTest {
         AppCompatResources.getDrawable(context, value(theme, SplashR.attr.windowSplashScreenAnimatedIcon).resourceId)!!
 
     @Test
-    fun c28_ground_isTheAppsOwnPaper() {
-        assertEquals(ProLightColors.paper.toArgb(), ground(R.style.Theme_Splash_Light))
-        assertEquals(ProDarkColors.paper.toArgb(), ground(R.style.Theme_Splash_Dark))
-        assertEquals(ProLightColors.brandMark.toArgb(), context.getColor(R.color.splash_mark_light))
-        assertEquals(ProDarkColors.brandMark.toArgb(), context.getColor(R.color.splash_mark_dark))
+    fun c55_ground_isTheColourOfTheSplash() {
+        assertEquals(ProLightColors.splashGround.toArgb(), ground(R.style.Theme_Splash_Light))
+        assertEquals(ProDarkColors.splashGround.toArgb(), ground(R.style.Theme_Splash_Dark))
     }
 
     @Test
     fun c7_withoutASavedTheme_theLaunchFollowsThePhone() {
-        assertEquals(ProLightColors.paper.toArgb(), ground(R.style.Theme_Splash))
+        assertEquals(ProLightColors.splashGround.toArgb(), ground(R.style.Theme_Splash))
     }
 
     @Test
     @Config(sdk = [33], qualifiers = "night", application = Application::class)
     fun c7_withoutASavedTheme_theLaunchFollowsThePhone_atNight() {
-        assertEquals(ProDarkColors.paper.toArgb(), ground(R.style.Theme_Splash))
+        assertEquals(ProDarkColors.splashGround.toArgb(), ground(R.style.Theme_Splash))
     }
 
     @Test
-    fun c34_theMarkIsDrawnFromAndroid12_inTheTimeTheThemeNames() {
+    fun c59_theLaunchWindow_hasWhiteStatusIcons() =
         listOf(R.style.Theme_Splash_Light, R.style.Theme_Splash_Dark).forEach { theme ->
-            assertTrue(icon(theme) is AnimatedVectorDrawable)
-            assertEquals(600, value(theme, SplashR.attr.windowSplashScreenAnimationDuration).data)
-            assertEquals(R.style.Theme_ProExpense, value(theme, SplashR.attr.postSplashScreenTheme).resourceId)
+            assertEquals(0, value(theme, android.R.attr.windowLightStatusBar).data)
         }
-    }
+
+    // C53: no still mark before the app's own splash, on any version.
+    @Test
+    fun r50_androidShowsNoMark_andTheAppsThemeFollows() = assertNothingIsDrawn()
 
     @Test
     @Config(sdk = [28], application = Application::class)
-    fun c35_theMarkIsStillBeforeAndroid12() {
-        assertTrue(icon(R.style.Theme_Splash_Light) is VectorDrawable)
-        assertTrue(icon(R.style.Theme_Splash_Dark) is VectorDrawable)
-    }
+    fun r50_androidShowsNoMark_beforeAndroid12() = assertNothingIsDrawn()
+
+    private fun assertNothingIsDrawn() =
+        listOf(R.style.Theme_Splash, R.style.Theme_Splash_Light, R.style.Theme_Splash_Dark).forEach { theme ->
+            assertEquals(Color.TRANSPARENT, (icon(theme) as GradientDrawable).color?.defaultColor)
+            assertEquals(R.style.Theme_ProExpense, value(theme, SplashR.attr.postSplashScreenTheme).resourceId)
+        }
 }

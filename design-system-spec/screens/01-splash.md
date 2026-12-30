@@ -1,54 +1,55 @@
 # 01 · Splash
 
 **Flow:** Launch  
-**Purpose:** One movement from the app icon to the first screen. Routes to the right destination, then gets out of the way.
+**Purpose:** One still picture between the app icon and the first screen. Routes to the right destination, then gets out of the way.
 
 ---
 
 ## States
 
-Requirement: REQ-ONB-1 A5, A6 (R32, R33, R38–R41) and A8 (R46, R47).
+Requirement: REQ-ONB-1 A11 (R56–R60). Technical design: TD-ONB-7.
 
 | State | Shows when | Light | Dark | Implementation |
 |---|---|---|---|---|
-| 1 · Android draws the mark | the system splash is on screen; Android 12 or later | ![](../screenshots/screens/splash-drawing-light.png) | ![](../screenshots/screens/splash-drawing-dark.png) | — drawn by Android itself; its frames are checked by `LaunchMarkTest`, the launch itself on a phone |
-| 2 · Mark complete | the drawing ended, or it cannot be animated (older Android, reduce-motion) | ![](../screenshots/screens/splash-ready-light.png) | ![](../screenshots/screens/splash-ready-dark.png) | — drawn by Android itself, as above |
-| 3 · Name and tagline | cold start, after the hand-over, until the data is ready | ![](../screenshots/screens/splash-name-light.png) | ![](../screenshots/screens/splash-name-dark.png) | `SplashScreenshotTest.splash` `SplashScreenshotTest.splashDark` |
+| 1 · Plain colour | Android's launch window; also a warm start until the screen is ready | — | — | — one plain colour; `LaunchThemeResourcesTest` proves it is the colour of the splash and carries no mark |
+| 2 · Splash | cold start, for 600 ms, or longer while data is missing | ![](../screenshots/screens/splash-logo-light.png) | ![](../screenshots/screens/splash-logo-dark.png) | `SplashScreenshotTest.splash` `SplashScreenshotTest.splashDark` |
 
 | Element | Form |
 |---|---|
-| Ground | `paper` of the theme, one colour from the launch window to the first screen; no gradient, glow or accent line |
-| Mark | the launcher mark alone, 96dp in both splashes, no tile: white in dark, `primary` in light |
-| Drawing | four dots pop in clockwise from the top left (190 ms each, 55 ms apart), from 250 ms lines grow clockwise between them, then the finished mark; 600 ms in all |
-| Circle and dots | the `primaryTint` circle (262dp) and two dots of the Welcome illustration, same place |
-| Text | "Pro Expense" in `onboardingSlideTitle`, tagline in `onboardingBody`, at the height of the Welcome title and body |
+| Ground | `splashGround`, one flat colour from the launch window on: `#0277BD` light, `#0D4368` dark; no gradient |
+| Logo | the launcher mark alone, 92dp, `onSplash` (white), no tile |
+| Name | "Pro Expense" in `splashName` (Prompt SemiBold 38/46, −0.025em), `onSplash`, 22dp under the logo; no tagline |
+| Place | logo and name are one group in the exact middle of the screen |
+| System bars | white icons while the splash is up |
 
-Motion: the mark moves from the centre into the circle in 280 ms (`ProMotion` screen timing) while circle, name and tagline fade in; Welcome then replaces the mark and texts in place. Reduce-motion: no movement. No control, loading text or progress.
+Motion: none, not even the change to the first screen. No control, loading text or progress.
+
+The intro slides and Profile Setup keep their own look.
 
 ## Stress behaviour
 
-Splash and intro slides share `IntroHeroLayout`: between a top band of 64dp and a bottom band of 148dp the picture is 280dp when there is room and shrinks (never under 96dp) when the window is short or the text is large. The mark stays 96dp while the picture is at least 192dp wide; below that it is half as wide as the picture. The splash has no top or bottom controls but keeps the same bands, so nothing moves when Welcome follows.
+In a short window the logo shrinks first (never under 48dp), then the gap. The name wraps with large text and is never cut. These images are of the build.
 
 | Variant | Image | Implementation |
 |---|---|---|
-| 360×640 | ![](../screenshots/screens/splash-name-compact.png) | `SplashScreenshotTest.splash_compact` |
-| Short window | ![](../screenshots/screens/splash-name-landscape.png) | `SplashScreenshotTest.splash_landscape` |
-| 200% text | ![](../screenshots/screens/splash-name-font200.png) | `SplashScreenshotTest.splash_font200` |
+| 360×640 | ![](../screenshots/screens/splash-logo-compact.png) | `SplashScreenshotTest.splash_compact` |
+| Short window | ![](../screenshots/screens/splash-logo-landscape.png) | `SplashScreenshotTest.splash_landscape` |
+| 200% text | ![](../screenshots/screens/splash-logo-font200.png) | `SplashScreenshotTest.splash_font200` |
 
 ## Annotations
 
-![](../screenshots/screens/splash-name-annotated.png)
+![](../screenshots/screens/splash-logo-annotated.png)
 
-### ① Mark: one mark, never two
+### ① Logo: when it is left out
 
-- **Concern:** state · edge case · **Requirement:** R38–R40 (C34, C35, C37, C38)
-- **What happens:** When Android's drawing ends → its mark moves into the circle and the app's own mark takes its place. When Android shows no mark (opened from a notification, some launchers) → this screen shows at once. When the app was still in memory → name and tagline are left out. When a drawing is still running → it is finished first, never cut.
+- **Concern:** state · **Requirement:** R56, R58, R59 (C55, C57, C58)
+- **What happens:** When the app is opened fresh → the plain colour, then the finished picture at once. When the app was still in memory → at most the plain colour, then the screen. When the screen is turned or its language changes → the same screen, no splash colour. When the data takes longer than 0.6 s → the same picture stays, without a loading sign.
 - **Not shown in the design because:** it depends on how the app was opened.
 
-### ② Name: how long it stays
+### ② Name: the change to the first screen
 
-- **Concern:** state · privacy · **Requirement:** R40, R41 (C1, C2, C36)
-- **What happens:** When the data is ready → the first screen follows 500 ms after the name. When it is not → the splash stays, without a loading sign. When a PIN is set → the lock screen follows, never the content. When the saved theme differs from the phone's → the saved one is used from the first frame on Android 12 and later.
+- **Concern:** state · privacy · **Requirement:** R56, R60 (C55, C59)
+- **What happens:** When 0.6 s have passed and the data is ready → the first screen is there at once and the bar icons are as before. When a PIN is set → that screen is the lock, never the content. When the saved theme differs from the phone's → the saved one is used from the first frame on Android 12 and later (R41).
 - **Not shown in the design because:** it happens over time.
 
 ## Behavior & interactions

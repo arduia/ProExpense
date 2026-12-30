@@ -29,7 +29,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **In Scope**
 
-* Android's own splash, its hand-over, and the splash with name and tagline.
+* Android's launch window, and the splash with the logo over the name on one flat colour.
 * Routing decision: first launch vs. returning, PIN on vs. off.
 * Draft-restore prompt priority over PIN Entry.
 
@@ -42,11 +42,11 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 ## Acceptance Criteria
 
-### Scenario 1 — Splash is brief and non-interactive (REQ-ONB-1 R1, R40, C34, C35)
+### Scenario 1 — Splash is brief and non-interactive (REQ-ONB-1 R55, R56, R58, C55)
 
 **Given**
 
-* The app launches and its data is ready.
+* The app is opened fresh and its data is ready.
 
 **When**
 
@@ -54,7 +54,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **Then**
 
-* Android draws the mark in 0.6 s, four dots first and then the lines between them (a still mark before Android 12), it moves into the circle, and name and tagline follow for 0.5 s; at most 1.5 s in all, with nothing to tap.
+* After the plain colour the finished splash is there at once: a white logo over the name, a still picture on the same colour, with nothing to tap. After about 0.6 s the first screen is there at once, without a fade.
 
 ### Scenario 2 — Routing after splash
 
@@ -84,7 +84,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 * The restore prompt shows before PIN Entry — no authentication is required just to see or discard the restore prompt.
 
-### Scenario 4 — One splash, one background (R32, R33, R39, C28, C38)
+### Scenario 4 — One splash, one colour (R58, R59, C55, C57, C58)
 
 **Given**
 
@@ -96,21 +96,21 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **Then**
 
-* The background is the app's own from the launch window to the first screen; there are never two marks or a blank frame, and when Android shows no mark the splash with the name shows at once.
+* The launch window and the splash have the same colour, without a second mark or a blank frame; when the app was still in memory, at most that colour shows before its screen, without the logo; turning the phone or changing the language shows none of it.
 
-### Scenario 5 — The splash waits for the data (R40, C37)
+### Scenario 5 — The splash waits for the data (R55, C54)
 
 **Given**
 
-* The data is not ready, or the app is still in memory.
+* The data is not ready.
 
 **When**
 
-* The mark is complete.
+* The splash has been shown for 0.6 s.
 
 **Then**
 
-* The splash stays until the data is ready; when the app was still in memory the first screen follows the mark without the name.
+* The same picture stays, without a loading sign, until the data is ready.
 
 ### Scenario 6 — The launch follows the saved theme (R41, C7, C36)
 
@@ -126,25 +126,39 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 * It is dark from the first frame on Android 12 or later, and from the app's first frame on older versions; with reduce-motion on, nothing moves.
 
-### Scenario 7 — The mark keeps its size (REQ-ONB-1 R46, R47, C44, C45)
+### Scenario 7 — Everything fits (R57, C56)
 
 **Given**
 
-* Android has finished drawing the mark.
+* A small phone, a short window or large text.
 
 **When**
 
-* The mark moves into the circle of the app's splash.
+* The splash shows.
 
 **Then**
 
-* It is the same mark, without a jump, and it stays 96dp; only on short windows or with large text it becomes smaller, inside the circle.
+* Logo and name are whole and one group in the exact middle; the logo is 92dp and gets smaller only in a short window.
+
+### Scenario 8 — From the splash to the first screen (R56, R60, C55, C59)
+
+**Given**
+
+* The splash is finished and the data is ready.
+
+**When**
+
+* The first screen comes.
+
+**Then**
+
+* It is there in one frame, nothing half-transparent; with a PIN it is the lock screen; the icons of the status and navigation bars, white during the splash, are as they were before.
 
 ---
 
 ## Functional Requirements
 
-* [ ] Splash has no tap targets and never hides ready data longer than 1.5 s on a cold start.
+* [ ] Splash has no tap targets and hides ready data for about 0.6 s on a cold start, and not at all when the app was in memory.
 * [ ] Routing branches correctly on (first launch) × (PIN on/off).
 * [ ] A pending draft's restore prompt always appears before any PIN gate.
 

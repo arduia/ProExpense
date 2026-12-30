@@ -6,6 +6,8 @@ import com.arduia.expense.domain.RecordType
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
 import com.arduia.expense.ui.design.ProToastKind
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,11 +19,12 @@ import org.robolectric.annotation.Config
 class HomeToastsTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
-    private fun saved(
+    private fun toast(
         raw: String,
         currency: String = "USD",
         type: RecordType = RecordType.EXPENSE,
         category: String = "food",
+        isFirst: Boolean = false,
     ) = savedToast(
         context,
         LoggedExpenseHandoff(
@@ -33,13 +36,34 @@ class HomeToastsTest {
             type = type,
         ),
         mapOf("food" to "Food", "custom-1" to "Household care"),
-    ).run { listOf(kind, text, amount, detail) }
+        isFirst,
+    )
+
+    private fun saved(
+        raw: String,
+        currency: String = "USD",
+        type: RecordType = RecordType.EXPENSE,
+        category: String = "food",
+    ) = toast(raw, currency, type, category).run { listOf(kind, text, amount, detail) }
 
     @Test
     fun c1_namesTheAmountAndTheCategory() = assertEquals(SAVED, saved("12.4"))
 
     @Test
     fun r4_incomeSaysIncome() = assertEquals("Income saved", saved("2400", type = RecordType.INCOME)[1])
+
+    // REQ-HOME-6 C9, C16: the same toast with its own words and the green mark; later ones have neither.
+    @Test
+    fun theFirstSave_saysSo_andCelebrates() {
+        val expense = toast("12.5", isFirst = true)
+        assertEquals(
+            listOf(ProToastKind.Done, "First expense saved", "$12.50", "Food"),
+            expense.run { listOf(kind, text, amount, detail) },
+        )
+        assertEquals("First income saved", toast("900", type = RecordType.INCOME, isFirst = true).text)
+        assertTrue(expense.celebrates)
+        assertFalse(toast("12.5").celebrates)
+    }
 
     @Test
     fun c2_theLargestAmount_isWhole() = assertEquals("$999,999,999.99", saved("999999999.99")[2])

@@ -112,7 +112,7 @@ selected day. These rules make the numbers predictable and testable.
 
 **Given** nothing has been logged yet
 **When** Home opens
-**Then** it shows $0 without the invitation, so "Log your first expense" is the only primary action
+**Then** it shows $0 without the invitation, so "Log your first expense" is the only primary action on the page (the one-time popup of [US-HOME-3](US-HOME-3.md) closes before it is reached)
 
 ---
 

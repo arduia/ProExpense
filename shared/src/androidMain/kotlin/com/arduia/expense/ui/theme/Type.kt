@@ -123,6 +123,8 @@ data class ProTypography(
     val sheetTitle: TextStyle,
     val sectionHead: TextStyle,
     val screenHeaderTitle: TextStyle,
+    /** The app's name under the large logo of the splash. */
+    val splashName: TextStyle,
     val onboardingSlideTitle: TextStyle,
     val onboardingBody: TextStyle,
     val profileScreenTitle: TextStyle,
@@ -277,6 +279,14 @@ val ProDefaultTypography =
                 letterSpacingEm = 0f,
                 fontWeight = FontWeight.SemiBold,
             ),
+        splashName =
+            titleTextStyle(
+                fontFamily = PromptFamily,
+                fontSizeSp = 38f,
+                lineHeightSp = 46f,
+                letterSpacingEm = -0.025f,
+                fontWeight = FontWeight.SemiBold,
+            ).copy(lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)),
         onboardingSlideTitle =
             titleTextStyle(
                 fontFamily = PromptFamily,

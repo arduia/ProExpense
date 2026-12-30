@@ -23,6 +23,7 @@
 | Home · group cost | running group cost showing (R6) | ![](../screenshots/screens/27-home-group-light.png) | ![](../screenshots/screens/27-home-group-dark.png) | `HomeForEachPersonScreenshotTest.group` |
 | Home · group cost (no budget) | running group cost showing (R6) | ![](../screenshots/screens/27-card-group-open-light.png) | ![](../screenshots/screens/27-card-group-open-dark.png) | `HomeForEachPersonScreenshotTest.group_open` |
 | Home · first day | everything loaded, no entry exists (R16) | ![](../screenshots/screens/27-home-first-light.png) | ![](../screenshots/screens/27-home-first-dark.png) | `HomeForEachPersonScreenshotTest.first_day` |
+| Home · first expense popup | the first Home after a setup without Google Drive, no entry and no loan (REQ-HOME-6 R1–R3) | ![](../screenshots/screens/27-home-first-popup-light.png) | ![](../screenshots/screens/27-home-first-popup-dark.png) | `FirstExpenseScreenshotTest.popup` `FirstExpenseScreenshotTest.popup_dark` |
 | Home · nothing today | today loaded and empty; no bill due; phone without voice and photo (R17–R19) | ![](../screenshots/screens/27-home-quiet-light.png) | ![](../screenshots/screens/27-home-quiet-dark.png) | `HomeForEachPersonScreenshotTest.quiet` |
 | Home · many bills | more than 3 due; one in another currency (R14, R17) | ![](../screenshots/screens/27-home-bills-light.png) | ![](../screenshots/screens/27-home-bills-dark.png) | `HomeForEachPersonScreenshotTest.many_bills` |
 | Home · long shortcut names | a label does not fit a quarter of the width (R23) | ![](../screenshots/screens/27-home-wide-light.png) | ![](../screenshots/screens/27-home-wide-dark.png) | `HomeForEachPersonScreenshotTest.long_shortcuts` |
@@ -54,6 +55,7 @@
 | Card labels | new `ProCardLabels`: 32dp pills in 48dp targets, selected `primaryTint` and `onPrimaryTint`; amber dot `tag` |
 | Main figure | Prompt; `success` safe to spend, `danger` over, `onSurface` otherwise; the unit is smaller, on the same line |
 | Bar | `ProBar` extended to two parts: `primary` spent, `warningAccent` bills, 8dp high, 2dp gap |
+| First expense popup | `ProInviteDialog`: the card of every dialog (16dp corners, 24dp margin), three category badges 50, 70 and 50dp, title `sheetTitle`, text `body`, `ProButton` Lg over the full width, close icon 48dp at the top right |
 | Card button | `ProButton` with plus |
 | Section title and count | `ProSectionHeader`, `ProSectionHeaderCount` (muted, never link-coloured) |
 | Shortcut | new `ProShortcutPill`: icon left of the label, 44dp high, `surface`, 1dp `line`; four in a row, or two per row when any label does not fit |
@@ -90,6 +92,7 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
 | Shortcuts | when one name does not fit a quarter of the width, all go two per row; names are never cut |
 | Card labels | one line, at most 200dp, then "…"; labels that do not fit scroll with a faded edge |
 | Plan button | the plan name is cut with "…"; "in IDR" stays |
+| First expense popup | symbols and text scroll with a faded edge; the button and the close icon stay |
 | Row titles | up to 2 lines; amounts never wrap or shrink below the list size |
 
 | Variant | Images |
@@ -98,6 +101,16 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
 | Landscape, expanded | ![](../screenshots/screens/27-customize-landscape.png) ![](../screenshots/screens/27-customize-reset-landscape.png) ![](../screenshots/screens/27-home-budget-expanded.png) ![](../screenshots/screens/27-home-budget-landscape.png) ![](../screenshots/screens/27-home-first-landscape.png) |
 | Text 130% and 200% | ![](../screenshots/screens/27-customize-font130.png) ![](../screenshots/screens/27-customize-font200.png) ![](../screenshots/screens/27-customize-reset-font200.png) ![](../screenshots/screens/27-friends-loan-font200.png) ![](../screenshots/screens/27-home-budget-font130.png) ![](../screenshots/screens/27-quickaccess-font200.png) |
 | Longest content | ![](../screenshots/screens/27-friends-loan-compact.png) ![](../screenshots/screens/27-home-budget-long.png) ![](../screenshots/screens/27-home-trip-long.png) |
+
+First expense popup (REQ-HOME-6 C19; these images are of the build):
+
+| Variant | Image | Implementation |
+|---|---|---|
+| 360×640 | ![](../screenshots/screens/27-home-first-popup-compact.png) | `FirstExpenseScreenshotTest.popup_compact` |
+| Landscape | ![](../screenshots/screens/27-home-first-popup-landscape.png) | `FirstExpenseScreenshotTest.popup_landscape` `FirstExpenseScreenshotTest.popup_landscape_font200` |
+| Text 200% | ![](../screenshots/screens/27-home-first-popup-font200.png) | `FirstExpenseScreenshotTest.popup_font200` |
+| Text 200%, 320×568 | ![](../screenshots/screens/27-home-first-popup-narrow-font200.png) | `FirstExpenseScreenshotTest.popup_narrow_font200` |
+| Thai · Burmese at 130% | ![](../screenshots/screens/27-home-first-popup-thai.png) ![](../screenshots/screens/27-home-first-popup-burmese.png) | `FirstExpenseScreenshotTest.popup_thai` `FirstExpenseScreenshotTest.popup_burmese` |
 
 ## Annotations
 
@@ -114,6 +127,14 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
 2. **Shortcuts** (behaviour · R22, R23, R25): When held → Customize Home, with a haptic. When Split is tapped → a new split opens on its total, with no sheet; back returns to Home. When Loan has a late loan → an orange dot, read out as "Loans, one is late". When Loans is tapped → the Loans screen opens and the dot clears.
 3. **Log** (state · R17): When saved → the bill leaves the list and the card counts it as spent. When Add is closed without saving → nothing changes. When skipped → Undo, as today.
 4. **Voice and photo** (edge case · R18): When the phone cannot do it → the section is absent. When it can but is off → one Turn on row. When only one of the two works → only that row.
+
+### First expense popup (REQ-HOME-6)
+
+![](../screenshots/screens/27-home-first-popup-annotated.png)
+
+- **① Popup** (state · R1–R3, R9, R11, C1–C4, C18, C20–C25): When setup ends without Google Drive → Home opens first; the popup comes once Home has not been touched for 3 seconds. When Home is scrolled or tapped → the 3 seconds start again. When the person signed in to Google, or entries or a loan exist → never. When another tab, screen or dialog is open, or the app is locked → it waits. When the phone is turned → it stays.
+- **② Close icon** (behaviour · R3, R5, C5–C7): When it is tapped, or a place beside the popup (after its first half second), or system back → the first day, and it never comes back; the app stays open. When the app is closed → the same. Nothing is stored.
+- **③ Try last expense** (behaviour · R4, C9, C11): When tapped → the keypad opens as from **Log your first expense**. When the keypad is closed → the first day, without the popup.
 
 ### Plan card
 

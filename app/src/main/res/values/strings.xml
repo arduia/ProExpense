@@ -130,7 +130,6 @@
     <string name="repeat_entry">Repeat Entry</string>
 
     <!-- First launch / onboarding -->
-    <string name="splash_tagline">Your private money notebook</string>
     <string name="journal_empty">No records yet — tap + to log your first expense</string>
     <string name="pin_change_title">Change your PIN</string>
     <string name="shared_history">History</string>
@@ -241,6 +240,11 @@
     <string name="toast_data_cleared">All records cleared on this device</string>
     <string name="toast_expense_saved_home">Expense saved</string>
     <string name="toast_income_saved_home">Income saved</string>
+    <string name="first_expense_title">Your notebook is ready</string>
+    <string name="first_expense_body">Your last expense today, a clear picture by the end of the month.</string>
+    <string name="first_expense_action">Try last expense</string>
+    <string name="first_expense_saved">First expense saved</string>
+    <string name="first_income_saved">First income saved</string>
     <string name="delete_confirm">Delete permanently</string>
 
     <!-- PIN -->

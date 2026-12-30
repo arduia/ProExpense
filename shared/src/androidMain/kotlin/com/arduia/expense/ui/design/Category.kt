@@ -43,6 +43,7 @@ fun LogCategoryBadge(
     // category-driven badge.
     overrideGlyph: ProIconGlyph? = null,
     overrideColors: CategoryColorPair? = null,
+    iconShare: Float = ICON_SHARE,
 ) {
     val catalogueKey = iconId?.takeIf { it.isNotBlank() } ?: categoryId
     val resolvedColorId = colorId?.takeIf { it.isNotBlank() }
@@ -53,7 +54,7 @@ fun LogCategoryBadge(
             else -> ProExpenseTheme.colors.category(catalogueKey)
         }
     val glyph = overrideGlyph ?: categoryIcon(catalogueKey)
-    val iconSize = size * 0.52f
+    val iconSize = size * iconShare
     Box(
         modifier =
             modifier
@@ -70,6 +71,8 @@ fun LogCategoryBadge(
         )
     }
 }
+
+private const val ICON_SHARE = 0.52f
 
 /** [ProIconGlyph] + [CategoryColorPair] pair for a non-category-driven row kind, or `null` for the
  * default category badge (plain [ProRowKind.EXPENSE]/[ProRowKind.INCOME]). */

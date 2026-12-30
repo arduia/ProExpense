@@ -358,6 +358,11 @@
     <string name="more_profile_picture_change">Dein Bild ändern</string>
     <string name="toast_expense_saved_home">Ausgabe gespeichert</string>
     <string name="toast_income_saved_home">Einnahme gespeichert</string>
+    <string name="first_expense_title">Dein Notizbuch ist bereit</string>
+    <string name="first_expense_body">Deine letzte Ausgabe heute, ein klares Bild am Monatsende.</string>
+    <string name="first_expense_action">Letzte Ausgabe ausprobieren</string>
+    <string name="first_expense_saved">Erste Ausgabe gespeichert</string>
+    <string name="first_income_saved">Erste Einnahme gespeichert</string>
     <string name="more_tax">Steuer auf Ausgaben</string>
     <string name="more_tax_off">Aus</string>
     <string name="more_tax_choose_category">Kategorie wählen</string>

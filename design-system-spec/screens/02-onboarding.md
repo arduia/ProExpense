@@ -42,7 +42,7 @@ Illustration style: white `card` surfaces with a soft shadow (1dp `line` border 
 
 ## Stress behaviour
 
-The top row and the bottom are pinned. The slide area between them scrolls, with a fade at the cut edge. The picture shrinks first (280dp down to 96dp), by the same amount on every slide and the splash, so titles stay at one height; the free list takes room from it down to 160dp, then the slide scrolls. At 360×640 the whole list is visible. The list has two columns while every name keeps to one line, otherwise one. The language list scrolls inside the popup when it is longer than the window.
+The top row and the bottom are pinned. The slide area between them scrolls, with a fade at the cut edge. The picture shrinks first (280dp down to 96dp), by the same amount on every slide, so titles stay at one height; the free list takes room from it down to 160dp, then the slide scrolls. At 360×640 the whole list is visible. The list has two columns while every name keeps to one line, otherwise one. The language list scrolls inside the popup when it is longer than the window.
 
 | Variant | Image | Implementation |
 |---|---|---|
