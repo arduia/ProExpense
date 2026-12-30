@@ -78,7 +78,6 @@ data class ProDimens(
     val avatarSlot: Dp,
     val avatarHero: Dp,
     /** Two-shade service icons: on a Home shortcut, on a badge or settings row, and in a message. */
-    val duoShortcut: Dp,
     val duoIcon: Dp,
     val duoMessage: Dp,
     val iconInline: Dp,
@@ -228,7 +227,6 @@ val ProDefaultDimens =
         avatarCard = 56.dp,
         avatarSlot = 72.dp,
         avatarHero = 96.dp,
-        duoShortcut = 28.dp,
         duoIcon = 24.dp,
         duoMessage = 32.dp,
         iconInline = 16.dp,

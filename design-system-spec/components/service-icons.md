@@ -22,7 +22,7 @@ stay one colour, see [icons.md](icons.md).
 
 | Place | Icon | Background |
 |---|---|---|
-| Home shortcut tile | 28dp | none, straight on the tile |
+| Home shortcut tile | 24dp | none, straight on the tile |
 | Settings row of More | 24dp in a 36dp space | none, straight on the row |
 | Tool tile of More, Shared costs row | 24dp | 36dp rounded, `primaryTint` |
 | Quick access row | 24dp | 38dp round, `primaryTint` |

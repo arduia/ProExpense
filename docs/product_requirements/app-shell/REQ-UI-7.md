@@ -6,8 +6,8 @@
 ## Summary
 
 Reports, Split, Loans and Friends each get an icon in two shades of its own colour, and the same icon
-is used in every place the service is shown, so a person finds it by a glance. On Home the icons are
-also bigger. The other options of Quick access and More, such as categories and settings, get icons
+is used in every place the service is shown, so a person finds it by a glance. On Home the icons stand
+above the names. The other options of Quick access and More, such as categories and settings, get icons
 drawn in the same way. Home's standard shortcuts become Reports, Split, Loans, Friends.
 
 ## Scope
@@ -41,7 +41,7 @@ drawn in the same way. Home's standard shortcuts become Reports, Split, Loans, F
 | R1 | Each service shall have **two shades of one colour**, a dark main and a lighter second shade, drawn together in one icon, as in "Colours". The same service shall have the same icon and shades in every place in scope. Dark theme has a matching pair for each. |
 | R2 | The colours shall be in the lines of the icon only. Icons on **Home's shortcuts and the settings rows of More have no background**: they stand straight on the tile or row. Icons of the tools of More, in Quick access and in Shared costs **keep today's badge** behind them. |
 | R3 | Record a loan shall have the Loans colour. Categories and Category List shall share one icon, a double tag, in their own brown. Search Journal and every settings row of More shall have an icon in two shades of slate, so settings stay quieter than services. |
-| R4 | A shortcut on Home shall be a tile with a 28dp icon above its name. Four stand in one row. When a name does not fit a quarter of the width, all go two per row; a name is never cut. Holding a tile still opens Customize Home, and the attention dot still shows. |
+| R4 | A shortcut on Home shall be a tile with a 24dp icon, the size of the tools in More, above its name. Four stand in one row. When a name does not fit a quarter of the width, all go two per row; a name is never cut. Holding a tile still opens Customize Home, and the attention dot still shows. |
 | R5 | The name shall always stand with its icon; colour is never the only sign. The main colour shall have a contrast of at least 4.5:1 on the tile or badge it stands on and the second colour at least 3:1, in both themes. |
 | R6 | Split entries in lists shall have the Split icon on a teal badge, because every entry has a badge there. Loan entries do not change. |
 | R7 | The standard shortcuts shall be **Reports, Split, Loans, Friends**, in this order. |
@@ -77,7 +77,7 @@ Here the main shade is the lighter one, so it stands out on the dark tile.
 
 | Place | Icon | Background |
 |-------|------|------------|
-| Home shortcuts | 28dp | None |
+| Home shortcuts | 24dp | None |
 | Settings rows of More | 24dp | None |
 | Tools of More, Quick access, Shared costs | 24dp | Today's light blue badge (`primaryTint`) |
 
@@ -85,7 +85,7 @@ Here the main shade is the lighter one, so it stands out on the dark tile.
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
-| C1 | New install, Home | Reports, Split, Loans, Friends; 28dp two-colour icons above the names, nothing coloured behind them | R1, R2, R4, R7 |
+| C1 | New install, Home | Reports, Split, Loans, Friends; 24dp two-colour icons above the names, nothing coloured behind them | R1, R2, R4, R7 |
 | C2 | Record a loan, Categories or Search Journal, on Home and in Quick access | Loans colour; brown double tag; slate | R3 |
 | C3 | More opened | Tools and settings in the same order as before; service icons as on Home, on their light blue badge; Category List a brown double tag; settings slate without a background | R1, R3 |
 | C4 | Dark theme, every place in scope | The dark pair for each service; contrast as in R5 | R1, R5 |
@@ -125,7 +125,7 @@ No new or changed text.
 
 - **Screens:** 03, Quick access, 10, 13, Friends, entry lists · **Modules:** `core:domain`, `shared`, `app`, `feature:sharedcost`, `feature:loan`
 - **Other requirements:** amends REQ-HOME-4 (shortcut pills become tiles; R23, R24), REQ-UI-6 (R6) and REQ-MORE-1 (icons)
-- **Design:** needed — dark theme and the remaining states · chosen by the requester: two shades of one colour (option C of four), icon 28dp; background as in "Size and background" (option B outside Home, without it for the settings rows)
+- **Design:** needed — dark theme and the remaining states · chosen by the requester: two shades of one colour (option C of four), icon 24dp, as the tools in More; background as in "Size and background" (option B outside Home, without it for the settings rows)
 - **Stage 3 (technical design):** needed — `HomeLayout` and its saved values are shared, and two-colour icons are new to the design system
 
 ## Assumptions & sources

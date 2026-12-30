@@ -61,7 +61,7 @@ class HomeSharedRolesTest {
 
     // REQ-UI-7 R4
     @Test
-    fun shortcutIcon_is28dp_andStandsAboveItsName() {
+    fun shortcutIcon_is24dp_andStandsAboveItsName() {
         rule.setContent { ProExpenseTheme { HomeScreenContent(previewHomeBudget, HomeActions()) } }
         HomeLayout.standardShortcuts.forEach { shortcut ->
             val inTile = hasAnyAncestor(hasTestTag(shortcutPillTag(shortcut.name)))
@@ -107,7 +107,7 @@ class HomeSharedRolesTest {
 
     private companion object {
         const val MIN_SHORTCUT_DP = 44
-        const val SHORTCUT_ICON_DP = 28f
+        const val SHORTCUT_ICON_DP = 24f
         val hasAnyText = SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)
     }
 }

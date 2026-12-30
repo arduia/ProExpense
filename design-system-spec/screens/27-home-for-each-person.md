@@ -60,7 +60,7 @@
 | First expense popup | `ProInviteDialog`: the card of every dialog (16dp corners, 24dp margin), three category badges 50, 70 and 50dp, title `sheetTitle`, text `body`, `ProButton` Lg over the full width, close icon 48dp at the top right |
 | Card button | `ProButton` with plus |
 | Section title and count | `ProSectionHeader`, `ProSectionHeaderCount` (muted, never link-coloured) |
-| Shortcut | `ProShortcutTile`: 28dp two-shade icon above the label, `surface`, 1dp `line`; four in a row, or two per row when any label does not fit |
+| Shortcut | `ProShortcutTile`: 24dp two-shade icon above the label, `surface`, 1dp `line`; four in a row, or two per row when any label does not fit |
 | Bills | `HomeRow` in `HomeBillsSection`, `ProSwipeActionsRow` |
 | Voice and photo | two `HomeRow`s in one `ProCard`, or one Turn on row |
 | Today | `TransactionRow` in one card |

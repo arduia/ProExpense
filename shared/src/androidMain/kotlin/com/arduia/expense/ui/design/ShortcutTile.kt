@@ -140,7 +140,7 @@ private fun ProShortcutTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(dimens.space6, Alignment.CenterVertically),
         ) {
-            ProDuoIcon(shortcut.glyph, size = dimens.duoShortcut)
+            ProDuoIcon(shortcut.glyph)
             Text(
                 text = shortcut.label,
                 style = ProExpenseTheme.typography.captionMedium,

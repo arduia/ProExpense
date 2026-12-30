@@ -150,7 +150,7 @@ No schema change: the Home layout is a setting on this phone.
 | Tap a tool or setting | tile or row | as today | as today | back |
 
 - **Inert areas:** the gaps between tiles; the icons are not controls of their own.
-- **Touch targets:** tile about 81 × 70dp on a 390dp phone.
+- **Touch targets:** tile about 81 × 66dp on a 390dp phone.
 - **States and limits:** late loan dot; two per row for long names or large text; names are never cut.
 - **Accidental action:** a stray tap opens a screen and changes nothing.
 
@@ -236,7 +236,7 @@ Searches: `ProShortcut`, `ProSelectRowModel`, `LogCategoryBadge(`, `rowKindBadge
 |--------------------|-----------|----------|
 | R7–R10, C8–C14 | unit | `HomeLayoutTest`, `HomeLayoutStoreTest` |
 | R5, C4: every pair on tile and badge, both themes | unit | `shared` theme tests, `DuoContrastTest` |
-| R4: 28dp icon, equal tile height, two per row | bounds | `HomeSharedRolesTest` |
+| R4: 24dp icon, equal tile height, two per row | bounds | `HomeSharedRolesTest` |
 | R1, C15: same glyph and tone in Home, Quick access, More, Shared costs, Friends | unit and Compose | `ServiceIconsTest` |
 | R6, C16 | unit, screenshots | `ServiceIconsTest`, `ServiceIconsScreenshotTest` |
 | R4, C6, C7 | existing interaction tests | `LoanDotTest`, `HomeNavigationTest` |
@@ -248,7 +248,7 @@ Searches: `ProShortcut`, `ProSelectRowModel`, `LogCategoryBadge(`, `rowKindBadge
 ## Risks and mitigations
 
 - Many baselines change at once: each changed screen is compared with its mockup before push.
-- Home's shortcut row is 26dp taller, so the content below moves down. Accepted with the design; more with two rows.
+- Home's shortcut row is 22dp taller, so the content below moves down. Accepted with the design; more with two rows.
 
 ## Assumptions & sources
 
