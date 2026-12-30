@@ -34,7 +34,7 @@ does not come back. The first save is confirmed once, in place of the usual toas
 
 | ID | Requirement |
 |----|-------------|
-| R1 | When profile setup is finished without Google Drive and there is no entry and no loan, Home shall open and then show a centred popup: three category symbols, "Your notebook is ready", "Start with the last thing you paid for, even a coffee. It takes about five seconds.", the button **Add expense**, and a close icon in the top right corner. |
+| R1 | When profile setup is finished without Google Drive and there is no entry and no loan, Home shall open and then show a centred popup: three category symbols, "Your notebook is ready", "Add your last expense to get started, even a coffee. It takes about five seconds.", the button **Add expense**, and a close icon in the top right corner. |
 | R2 | The popup shall not show when the user signed in to Google Drive during setup, whether or not something was found there, nor when entries or loans are already on the phone. |
 | R3 | The popup shall show once per finished setup. The close icon, a tap outside it, system back, **Add expense**, or closing the app ends it for good. That it was shown is not stored. |
 | R4 | **Add expense** shall close the popup and open the amount step with the keypad ready and the default category chosen, as **Log your first expense** does. |
