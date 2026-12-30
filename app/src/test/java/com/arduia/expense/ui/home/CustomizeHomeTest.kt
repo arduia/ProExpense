@@ -141,7 +141,7 @@ class CustomizeHomeTest {
 
     @Test
     fun c24_reset_asksFirst() {
-        layout = previewChangedLayout
+        layout = previewChangedLayout.moveShortcut(0, 1)
         render()
         rule.onNodeWithText("Reset to the standard Home").performScrollTo().performClick()
         rule.waitForIdle()
@@ -153,6 +153,7 @@ class CustomizeHomeTest {
         rule.onNodeWithText("Reset").performClick()
         rule.waitForIdle()
         assertEquals(HomeLayout(), layout)
+        assertEquals(listOf("Reports", "Split", "Debt", "Friends"), layout.shortcuts.map { it.name })
         assertEverySectionOnce()
     }
 

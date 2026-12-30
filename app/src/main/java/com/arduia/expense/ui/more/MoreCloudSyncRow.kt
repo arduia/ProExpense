@@ -21,7 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.sync.ui.CloudReminderUi
 import com.arduia.expense.feature.sync.ui.CloudSyncRowUi
-import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.design.ProReminderStrip
 import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.proClickable
@@ -36,7 +36,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
  */
 @Composable
 internal fun MoreCloudSyncRow(
-    icon: ProIconGlyph,
+    icon: ProDuoGlyph,
     row: CloudSyncRowUi,
     onClick: () -> Unit,
     onOnlineChange: (Boolean) -> Unit,
@@ -121,7 +121,7 @@ internal val previewCloudPermission =
 private fun MoreCloudSyncRowPreview() {
     ProExpenseTheme {
         MoreGroupCard(listOf(previewCloudSynced, previewCloudPaused, previewCloudPin, previewCloudPermission)) {
-            MoreCloudSyncRow(ProIconGlyph.Cloud, it, onClick = {}, onOnlineChange = {}, onEnterPin = {})
+            MoreCloudSyncRow(ProDuoGlyph.Cloud, it, onClick = {}, onOnlineChange = {}, onEnterPin = {})
         }
     }
 }

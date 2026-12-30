@@ -41,6 +41,7 @@ import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProTintHeader
+import com.arduia.expense.ui.design.ProToolBadge
 import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proHeaderTint
@@ -231,20 +232,7 @@ private fun MoreToolGrid(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(dimens.space8),
                     ) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(dimens.quickAccessIconSize)
-                                    .background(colors.primaryTint, ProExpenseTheme.shapes.tile),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            ProIcon(
-                                glyph = tool.icon,
-                                contentDescription = null,
-                                tint = colors.primaryText,
-                                size = dimens.iconInline,
-                            )
-                        }
+                        ProToolBadge(tool.icon)
                         Text(
                             text = tool.label,
                             style = ProExpenseTheme.typography.captionMedium,

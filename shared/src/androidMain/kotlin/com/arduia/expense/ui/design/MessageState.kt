@@ -32,7 +32,7 @@ class ProMessageAction(
  */
 @Composable
 fun ProMessageState(
-    glyph: ProIconGlyph,
+    glyph: ProGlyph,
     title: String,
     body: String?,
     modifier: Modifier = Modifier,
@@ -55,7 +55,8 @@ fun ProMessageState(
             modifier = Modifier.size(dimens.messageIconDisc).background(colors.primaryTint, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            ProIcon(glyph = glyph, contentDescription = null, tint = colors.primaryText, size = dimens.messageIconGlyph)
+            val size = if (glyph is ProDuoGlyph) dimens.duoMessage else dimens.messageIconGlyph
+            ProAnyIcon(glyph = glyph, tint = colors.primaryText, size = size)
         }
         Text(
             text = title,

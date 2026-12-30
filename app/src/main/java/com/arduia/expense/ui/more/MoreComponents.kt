@@ -24,13 +24,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.design.GlitchText
+import com.arduia.expense.ui.design.ProDuoGlyph
+import com.arduia.expense.ui.design.ProDuoIcon
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.design.proSwitchRow
-import com.arduia.expense.ui.preview.MoreFeatureRowUi
 import com.arduia.expense.ui.preview.MoreProfileUi
 import com.arduia.expense.ui.preview.MoreSettingKind
 import com.arduia.expense.ui.preview.MoreSettingRowUi
@@ -139,81 +140,17 @@ private fun MoreRowDivider() {
 }
 
 @Composable
-fun MoreFeatureRow(
-    feature: MoreFeatureRowUi,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .proClickable(onClick = onClick, shape = androidx.compose.ui.graphics.RectangleShape)
-                .padding(dimens.space14),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(dimens.quickAccessIconSize)
-                    .clip(ProExpenseTheme.shapes.tile)
-                    .background(colors.primaryTint),
-            contentAlignment = Alignment.Center,
-        ) {
-            ProIcon(
-                glyph = feature.icon,
-                contentDescription = null,
-                tint = colors.primary,
-                size = dimens.iconInline + 4.dp,
-            )
-        }
-        Text(
-            text = feature.label,
-            style = typography.bodySemiBold,
-            color = colors.onSurface,
-            modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        ProIcon(
-            glyph = ProIconGlyph.ChevronRight,
-            contentDescription = null,
-            tint = colors.muted,
-            size = dimens.iconInline,
-        )
-    }
-}
-
-@Composable
 internal fun RowDetail(text: String?) {
     if (text != null) {
         Text(text, style = ProExpenseTheme.typography.caption, color = ProExpenseTheme.colors.onSurfaceMuted)
     }
 }
 
-/** The round icon that starts every settings row. */
+/** The icon that starts every settings row, with nothing behind it. */
 @Composable
-internal fun SettingRowIcon(glyph: ProIconGlyph) {
-    val dimens = ProExpenseTheme.dimensions
-    Box(
-        modifier =
-            Modifier
-                .size(dimens.quickAccessIconSize)
-                .clip(CircleShape)
-                .background(ProExpenseTheme.colors.paperAlt),
-        contentAlignment = Alignment.Center,
-    ) {
-        ProIcon(
-            glyph = glyph,
-            contentDescription = null,
-            tint = ProExpenseTheme.colors.onSurfaceMuted,
-            size = dimens.iconInline,
-        )
+internal fun SettingRowIcon(glyph: ProDuoGlyph) {
+    Box(Modifier.size(ProExpenseTheme.dimensions.quickAccessIconSize), contentAlignment = Alignment.Center) {
+        ProDuoIcon(glyph)
     }
 }
 

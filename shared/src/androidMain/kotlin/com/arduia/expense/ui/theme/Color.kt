@@ -17,6 +17,16 @@ data class ProTileColors(
     val ink: Color,
 )
 
+/** Whose icon it is: each tone is one pair of shades, the same in every place (REQ-UI-7). */
+enum class ProDuoTone { Reports, Split, Loans, Friends, Categories, Settings }
+
+/** Two shades of one colour in one icon: [main] keeps 4.5:1 on its tile or badge, [second] 3:1. */
+@Immutable
+data class ProDuoColors(
+    val main: Color,
+    val second: Color,
+)
+
 @Immutable
 data class ProColors(
     val navy: Color,
@@ -111,7 +121,25 @@ data class ProColors(
     val categoryCoffee: CategoryColorPair,
     val categoryPet: CategoryColorPair,
     val categoryOther: CategoryColorPair,
+    val duoReports: ProDuoColors,
+    val duoSplit: ProDuoColors,
+    val duoLoans: ProDuoColors,
+    val duoFriends: ProDuoColors,
+    val duoCategories: ProDuoColors,
+    val duoSettings: ProDuoColors,
+    /** Behind the Split icon of an entry in a list. */
+    val splitTint: Color,
 ) {
+    fun duo(tone: ProDuoTone): ProDuoColors =
+        when (tone) {
+            ProDuoTone.Reports -> duoReports
+            ProDuoTone.Split -> duoSplit
+            ProDuoTone.Loans -> duoLoans
+            ProDuoTone.Friends -> duoFriends
+            ProDuoTone.Categories -> duoCategories
+            ProDuoTone.Settings -> duoSettings
+        }
+
     fun category(id: String): CategoryColorPair =
         when (id) {
             "food" -> categoryFood
@@ -218,6 +246,13 @@ val ProLightColors =
         categoryCoffee = CategoryColorPair(Color(0xFFB97D13), Color(0xFFFDF3DF)),
         categoryPet = CategoryColorPair(Color(0xFF66BB6A), Color(0xFFDCEDC8)),
         categoryOther = CategoryColorPair(Color(0xFF9E9E9E), Color(0xFFEEEEEE)),
+        duoReports = ProDuoColors(Color(0xFF01579B), Color(0xFF0288D1)),
+        duoSplit = ProDuoColors(Color(0xFF00695C), Color(0xFF1C9C88)),
+        duoLoans = ProDuoColors(Color(0xFF303F9F), Color(0xFF7584D6)),
+        duoFriends = ProDuoColors(Color(0xFF6A3A8C), Color(0xFFAE72C9)),
+        duoCategories = ProDuoColors(Color(0xFF6D4C41), Color(0xFFA1857A)),
+        duoSettings = ProDuoColors(Color(0xFF455A64), Color(0xFF71878F)),
+        splitTint = Color(0xFFE6F5F3),
     )
 
 private val darkHeroGradientStops =
@@ -310,4 +345,11 @@ val ProDarkColors =
         categoryCoffee = CategoryColorPair(Color(0xFFF0B84A), Color(0x29F2B33D)),
         categoryPet = CategoryColorPair(Color(0xFF5CC86A), Color(0x295CC86A)),
         categoryOther = CategoryColorPair(Color(0xFF8A97A7), Color(0xFF223140)),
+        duoReports = ProDuoColors(Color(0xFF7FD0F5), Color(0xFF2B9FDB)),
+        duoSplit = ProDuoColors(Color(0xFF6FD6C4), Color(0xFF2FA08F)),
+        duoLoans = ProDuoColors(Color(0xFFAEB9F5), Color(0xFF7C8AE0)),
+        duoFriends = ProDuoColors(Color(0xFFD9A9EC), Color(0xFFAD74C8)),
+        duoCategories = ProDuoColors(Color(0xFFD9B8A8), Color(0xFFA98A7C)),
+        duoSettings = ProDuoColors(Color(0xFFB4C3CE), Color(0xFF7F93A1)),
+        splitTint = Color(0x294DB6A5),
     )

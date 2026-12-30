@@ -87,7 +87,7 @@ class QuickAccessScreenTest {
         toggle(HomeShortcut.Friends)
         toggle(HomeShortcut.Categories)
         assertEquals(
-            listOf(HomeShortcut.Reports, HomeShortcut.Debt, HomeShortcut.Split, HomeShortcut.Categories),
+            listOf(HomeShortcut.Reports, HomeShortcut.Split, HomeShortcut.Debt, HomeShortcut.Categories),
             layout.shortcuts,
         )
     }
@@ -104,7 +104,7 @@ class QuickAccessScreenTest {
         }
         rule.waitForIdle()
         assertEquals(1, saved.size)
-        assertEquals(listOf(HomeShortcut.Friends, HomeShortcut.Split), layout.shortcuts.takeLast(2))
+        assertEquals(listOf(HomeShortcut.Friends, HomeShortcut.Debt), layout.shortcuts.takeLast(2))
     }
 
     private companion object {

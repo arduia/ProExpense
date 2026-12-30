@@ -152,7 +152,7 @@ class HomeNavigationTest {
             1f,
         )
         val lefts =
-            listOf("Debt", "Reports").map { name ->
+            listOf("Split", "Reports").map { name ->
                 rule.onNodeWithTag(shortcutPillTag(name)).getUnclippedBoundsInRoot().left
             }
         assertEquals(lefts.sorted(), lefts)

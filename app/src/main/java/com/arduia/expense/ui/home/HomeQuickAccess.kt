@@ -10,43 +10,43 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.R
 import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.domain.HomeShortcut
-import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.design.ProShortcut
-import com.arduia.expense.ui.design.ProShortcutPills
+import com.arduia.expense.ui.design.ProShortcutTiles
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 /** How a shortcut looks on Home and on the Quick access screen. */
 internal enum class ShortcutLook(
     val shortcut: HomeShortcut,
-    val glyph: ProIconGlyph,
+    val glyph: ProDuoGlyph,
     @StringRes val label: Int,
     @StringRes val line: Int,
 ) {
     Reports(
         HomeShortcut.Reports,
-        ProIconGlyph.FeatReports,
+        ProDuoGlyph.Reports,
         R.string.quick_access_reports,
         R.string.shortcut_reports_line,
     ),
-    Loan(HomeShortcut.Debt, ProIconGlyph.FeatLoan, R.string.quick_access_loan, R.string.shortcut_loan_line),
-    Split(HomeShortcut.Split, ProIconGlyph.FeatSplit, R.string.quick_access_split, R.string.shortcut_split_line),
-    Friends(HomeShortcut.Friends, ProIconGlyph.People, R.string.shortcut_friends, R.string.shortcut_friends_line),
+    Loan(HomeShortcut.Debt, ProDuoGlyph.Loans, R.string.quick_access_loan, R.string.shortcut_loan_line),
+    Split(HomeShortcut.Split, ProDuoGlyph.Split, R.string.quick_access_split, R.string.shortcut_split_line),
+    Friends(HomeShortcut.Friends, ProDuoGlyph.Friends, R.string.shortcut_friends, R.string.shortcut_friends_line),
     RecordLoan(
         HomeShortcut.RecordLoan,
-        ProIconGlyph.ArrowOut,
+        ProDuoGlyph.RecordLoan,
         R.string.shortcut_record_loan,
         R.string.shortcut_record_loan_line,
     ),
     Categories(
         HomeShortcut.Categories,
-        ProIconGlyph.Tag,
+        ProDuoGlyph.Categories,
         R.string.shortcut_categories,
         R.string.shortcut_categories_line,
     ),
     Search(
         HomeShortcut.SearchJournal,
-        ProIconGlyph.Journal,
+        ProDuoGlyph.SearchJournal,
         R.string.shortcut_search,
         R.string.shortcut_search_line,
     ),
@@ -68,7 +68,7 @@ internal fun HomeQuickAccess(
     val haptics = LocalHapticFeedback.current
     val loanAttention = stringResource(R.string.home_loan_attention)
     HomeSectionBlock(title = stringResource(R.string.quick_access_section), modifier = modifier) {
-        ProShortcutPills(
+        ProShortcutTiles(
             shortcuts =
                 shortcuts.map {
                     val look = ShortcutLook.of(it)

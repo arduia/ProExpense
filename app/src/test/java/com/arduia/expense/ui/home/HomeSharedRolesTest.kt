@@ -4,7 +4,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -12,6 +15,7 @@ import androidx.compose.ui.test.performScrollToNode
 import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.domain.HomeSection
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.design.duoIconTag
 import com.arduia.expense.ui.design.selectRowTag
 import com.arduia.expense.ui.design.shortcutPillTag
 import com.arduia.expense.ui.theme.ProArtboard
@@ -55,6 +59,21 @@ class HomeSharedRolesTest {
         assertTrue(sizes.first().second >= MIN_SHORTCUT_DP)
     }
 
+    // REQ-UI-7 R4
+    @Test
+    fun shortcutIcon_is28dp_andStandsAboveItsName() {
+        rule.setContent { ProExpenseTheme { HomeScreenContent(previewHomeBudget, HomeActions()) } }
+        HomeLayout.standardShortcuts.forEach { shortcut ->
+            val inTile = hasAnyAncestor(hasTestTag(shortcutPillTag(shortcut.name)))
+            val tag = duoIconTag(ShortcutLook.of(shortcut).glyph)
+            val icon = rule.onNode(hasTestTag(tag) and inTile, useUnmergedTree = true).getUnclippedBoundsInRoot()
+            val name = rule.onNode(hasAnyText and inTile, useUnmergedTree = true).getUnclippedBoundsInRoot()
+            assertEquals(SHORTCUT_ICON_DP, (icon.right - icon.left).value, 1f)
+            assertEquals(SHORTCUT_ICON_DP, (icon.bottom - icon.top).value, 1f)
+            assertTrue("$shortcut: icon ends ${icon.bottom}, name starts ${name.top}", name.top >= icon.bottom)
+        }
+    }
+
     @Test
     fun selectRows_shareOneHeight_onBothSettingsScreens() {
         var quickAccess by mutableStateOf(false)
@@ -88,5 +107,7 @@ class HomeSharedRolesTest {
 
     private companion object {
         const val MIN_SHORTCUT_DP = 44
+        const val SHORTCUT_ICON_DP = 28f
+        val hasAnyText = SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)
     }
 }

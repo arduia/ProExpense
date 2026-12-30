@@ -52,7 +52,7 @@ data class ProSelectRowModel(
     val id: String,
     val title: String,
     val line: String,
-    val glyph: ProIconGlyph,
+    val glyph: ProGlyph,
     val selected: Boolean,
     val state: String,
     val toggleLabel: String,
@@ -129,6 +129,7 @@ fun ProSelectRow(
             categoryId = "",
             overrideGlyph = model.glyph,
             overrideColors = CategoryColorPair(accent = colors.primaryText, tint = colors.primaryTint),
+            iconSize = dimens.duoIcon.takeIf { model.glyph is ProDuoGlyph },
         )
         Column(modifier = Modifier.weight(1f).padding(start = dimens.space12).padding(vertical = dimens.space4)) {
             Text(text = model.title, style = typography.bodyMedium, color = colors.onSurface)

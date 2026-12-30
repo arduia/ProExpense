@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.arduia.expense.testing.ComposeUiTests
-import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.preview.MoreSettingGroup
 import com.arduia.expense.ui.preview.MoreSettingKind
 import com.arduia.expense.ui.preview.MoreSettingRowUi
@@ -57,7 +57,7 @@ class MoreSettingRowConsistencyTest {
                         setting =
                             MoreSettingRowUi(
                                 "theme",
-                                ProIconGlyph.Sparkle,
+                                ProDuoGlyph.Sparkle,
                                 "Theme",
                                 MoreSettingGroup.General,
                                 "System",
@@ -70,7 +70,7 @@ class MoreSettingRowConsistencyTest {
                         setting =
                             MoreSettingRowUi(
                                 "notifications",
-                                ProIconGlyph.Bell,
+                                ProDuoGlyph.Bell,
                                 "Notifications",
                                 MoreSettingGroup.Alerts,
                                 kind = MoreSettingKind.Toggle,
@@ -110,7 +110,7 @@ class MoreSettingRowConsistencyTest {
                         setting =
                             MoreSettingRowUi(
                                 "sync",
-                                ProIconGlyph.Cloud,
+                                ProDuoGlyph.Cloud,
                                 "Cloud sync",
                                 MoreSettingGroup.YourData,
                                 "Not connected",
@@ -137,7 +137,7 @@ class MoreSettingRowConsistencyTest {
                         setting =
                             MoreSettingRowUi(
                                 "theme",
-                                ProIconGlyph.Sparkle,
+                                ProDuoGlyph.Sparkle,
                                 "Theme",
                                 MoreSettingGroup.General,
                                 "System",
@@ -145,7 +145,7 @@ class MoreSettingRowConsistencyTest {
                         onClick = {},
                         onToggle = {},
                     )
-                    MoreCloudSyncRow(ProIconGlyph.Cloud, previewCloudSynced, {}, {}, {})
+                    MoreCloudSyncRow(ProDuoGlyph.Cloud, previewCloudSynced, {}, {}, {})
                 }
             }
         }

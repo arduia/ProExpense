@@ -58,7 +58,7 @@ class HomeLayoutStoreTest {
     @Test
     fun c25_unorderedSetFromBeforeThat_isReadInTheStandardOrder() {
         prefs.edit().putStringSet("visible_tiles", setOf("Split", "Debt")).commit()
-        assertEquals(listOf(HomeShortcut.Debt, HomeShortcut.Split), HomeLayoutStore(context).load().shortcuts)
+        assertEquals(listOf(HomeShortcut.Split, HomeShortcut.Debt), HomeLayoutStore(context).load().shortcuts)
     }
 
     // R23: Plans, saved by an earlier version, becomes Friends in the same place.
@@ -91,6 +91,42 @@ class HomeLayoutStoreTest {
         assertEquals(chosen, HomeLayoutStore(context).load())
     }
 
+    // REQ-UI-7 C8: read in the new order, and nothing is written by reading it.
+    @Test
+    fun oldStandardShortcuts_areReadInTheNewOrder_withoutBeingWritten() {
+        prefs
+            .edit()
+            .putString("tile_order", OLD_SHORTCUTS)
+            .putInt("section_order_version", 2)
+            .commit()
+        repeat(2) { assertEquals(HomeLayout.standardShortcuts, HomeLayoutStore(context).load().shortcuts) }
+        assertEquals(OLD_SHORTCUTS, prefs.getString("tile_order", null))
+    }
+
+    // REQ-UI-7 C11
+    @Test
+    fun loansPutBackBeforeSplit_staysThereAfterARestart() {
+        val chosen = HomeLayout().moveShortcut(2, 1)
+        HomeLayoutStore(context).save(chosen)
+        assertEquals(OLD_SHORTCUTS, prefs.getString("tile_order", null))
+        assertEquals(chosen, HomeLayoutStore(context).load())
+    }
+
+    // REQ-UI-7 C12, R9
+    @Test
+    fun todayAboveWeekChosenOnTheLastVersion_isKeptWhileTheShortcutsMove() {
+        val sections = listOf(HomeSection.QuickAccess, HomeSection.Bills, HomeSection.Today, HomeSection.Week)
+        prefs
+            .edit()
+            .putString("section_order", sections.joinToString(",") { it.name })
+            .putString("tile_order", OLD_SHORTCUTS)
+            .putString("main_card", "CurrentPlan")
+            .putInt("section_order_version", 2)
+            .commit()
+        val expected = HomeLayout(sections, HomeLayout.standardShortcuts, HomeMainCardChoice.CurrentPlan)
+        assertEquals(expected, HomeLayoutStore(context).load())
+    }
+
     @Test
     fun savedAutomaticCard_opensOnMyMonth() {
         prefs.edit().putString("main_card", "Automatic").commit()
@@ -105,5 +141,6 @@ class HomeLayoutStoreTest {
 
     private companion object {
         const val OLD_ORDER = "QuickAccess,Bills,Capture,Today,Week"
+        const val OLD_SHORTCUTS = "Reports,Debt,Split,Friends"
     }
 }

@@ -1,6 +1,6 @@
 package com.arduia.expense.ui.more
 
-import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.preview.MoreHubUiState
 import com.arduia.expense.ui.preview.MoreSettingGroup
 import com.arduia.expense.ui.preview.MoreSettingKind
@@ -26,7 +26,7 @@ internal val moreHubPinOn =
             "pin",
             MoreSettingRowUi(
                 "biometric",
-                ProIconGlyph.Fingerprint,
+                ProDuoGlyph.Fingerprint,
                 "Biometric unlock",
                 MoreSettingGroup.Security,
                 kind = MoreSettingKind.Toggle,
@@ -34,12 +34,12 @@ internal val moreHubPinOn =
             ),
             MoreSettingRowUi(
                 "stayUnlocked",
-                ProIconGlyph.Clock,
+                ProDuoGlyph.Clock,
                 "Stay unlocked while switching apps",
                 MoreSettingGroup.Security,
                 kind = MoreSettingKind.Toggle,
             ),
-            MoreSettingRowUi("lockNow", ProIconGlyph.Lock, "Lock now", MoreSettingGroup.Security),
+            MoreSettingRowUi("lockNow", ProDuoGlyph.Lock, "Lock now", MoreSettingGroup.Security),
         )
 
 internal val moreHubRemindersBlocked =
@@ -47,7 +47,7 @@ internal val moreHubRemindersBlocked =
         "reminders",
         MoreSettingRowUi(
             "remindersBlocked",
-            ProIconGlyph.Bell,
+            ProDuoGlyph.Bell,
             "Notifications are off for Pro Expense",
             MoreSettingGroup.Alerts,
             value = "Open settings",

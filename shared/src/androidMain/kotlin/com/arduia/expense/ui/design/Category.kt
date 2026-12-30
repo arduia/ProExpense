@@ -41,9 +41,10 @@ fun LogCategoryBadge(
     // Split/Loan rows render a fixed glyph+tint identifying their kind instead of a category
     // lookup — set both together (see [rowKindBadgeOverride]) or leave both null for the default
     // category-driven badge.
-    overrideGlyph: ProIconGlyph? = null,
+    overrideGlyph: ProGlyph? = null,
     overrideColors: CategoryColorPair? = null,
-    iconShare: Float = ICON_SHARE,
+    iconShare: Float = if (overrideGlyph is ProDuoGlyph) DUO_ICON_SHARE else ICON_SHARE,
+    iconSize: Dp? = null,
 ) {
     val catalogueKey = iconId?.takeIf { it.isNotBlank() } ?: categoryId
     val resolvedColorId = colorId?.takeIf { it.isNotBlank() }
@@ -54,7 +55,6 @@ fun LogCategoryBadge(
             else -> ProExpenseTheme.colors.category(catalogueKey)
         }
     val glyph = overrideGlyph ?: categoryIcon(catalogueKey)
-    val iconSize = size * iconShare
     Box(
         modifier =
             modifier
@@ -63,25 +63,22 @@ fun LogCategoryBadge(
                 .background(colors.tint),
         contentAlignment = Alignment.Center,
     ) {
-        ProIcon(
-            glyph = glyph,
-            contentDescription = null,
-            tint = colors.accent,
-            size = iconSize,
-        )
+        ProAnyIcon(glyph = glyph, tint = colors.accent, size = iconSize ?: (size * iconShare))
     }
 }
 
 private const val ICON_SHARE = 0.52f
+private const val DUO_ICON_SHARE = 0.58f
 
-/** [ProIconGlyph] + [CategoryColorPair] pair for a non-category-driven row kind, or `null` for the
+/** [ProGlyph] + [CategoryColorPair] pair for a non-category-driven row kind, or `null` for the
  * default category badge (plain [ProRowKind.EXPENSE]/[ProRowKind.INCOME]). */
 fun rowKindBadgeOverride(
     rowKind: ProRowKind,
     colors: ProColors,
-): Pair<ProIconGlyph, CategoryColorPair>? =
+): Pair<ProGlyph, CategoryColorPair>? =
     when (rowKind) {
-        ProRowKind.SPLIT -> ProIconGlyph.FeatSplit to CategoryColorPair(accent = colors.tagDeep, tint = colors.tagTint)
+        ProRowKind.SPLIT ->
+            ProDuoGlyph.Split to CategoryColorPair(accent = colors.duoSplit.main, tint = colors.splitTint)
         // Badge color is independent of the amount's cash-flow color (see TransactionRow) —
         // Lent = success/green, Owe = danger/red, matching the Loan Tracker's own convention
         // (design-system-spec/screens/09-loan-tracker.md).

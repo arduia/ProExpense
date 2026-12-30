@@ -213,13 +213,13 @@ fun SpecSearchFilledCapture() {
 
 @Composable
 fun SpecQuickAccessCapture() {
-    ProShortcutPills(
+    ProShortcutTiles(
         shortcuts =
             listOf(
-                ProShortcut("reports", "Reports", ProIconGlyph.FeatReports),
-                ProShortcut("loan", "Loans", ProIconGlyph.FeatLoan, attention = "Loans, one is late"),
-                ProShortcut("split", "Split", ProIconGlyph.FeatSplit),
-                ProShortcut("friends", "Friends", ProIconGlyph.People),
+                ProShortcut("reports", "Reports", ProDuoGlyph.Reports),
+                ProShortcut("split", "Split", ProDuoGlyph.Split),
+                ProShortcut("loan", "Loans", ProDuoGlyph.Loans, attention = "Loans, one is late"),
+                ProShortcut("friends", "Friends", ProDuoGlyph.Friends),
             ),
         onClick = {},
         onLongClick = {},
@@ -429,8 +429,13 @@ fun SpecCardLabelsCapture() {
 }
 
 @Composable
-fun SpecShortcutPillsCapture() {
-    Box(Modifier.width(383.dp)) { ShortcutPillsSample() }
+fun SpecDuoIconsCapture() {
+    DuoIconsSample()
+}
+
+@Composable
+fun SpecShortcutTilesCapture() {
+    Box(Modifier.width(383.dp)) { ShortcutTilesSample() }
 }
 
 @Composable

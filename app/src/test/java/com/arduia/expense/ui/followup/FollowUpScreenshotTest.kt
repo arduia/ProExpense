@@ -26,6 +26,7 @@ import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.ProAlertDialog
+import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.more.MoreSettingRow
 import com.arduia.expense.ui.preview.MoreSettingGroup
@@ -147,7 +148,7 @@ class FollowUpScreenshotTest {
             MoreSettingRow(
                 MoreSettingRowUi(
                     "remindersBlocked",
-                    ProIconGlyph.Bell,
+                    ProDuoGlyph.Bell,
                     "Notifications are off for Pro Expense",
                     MoreSettingGroup.Alerts,
                     "Open settings",

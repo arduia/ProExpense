@@ -55,6 +55,7 @@ import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProAvatarSize
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProChoiceChips
+import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProHeaderIconButton
 import com.arduia.expense.ui.design.ProIconGlyph
@@ -211,7 +212,7 @@ private fun PeopleMessage(
     when {
         !state.hasFriends ->
             ProMessageState(
-                glyph = ProIconGlyph.People,
+                glyph = ProDuoGlyph.Friends,
                 title = stringResource(R.string.friends_none_title),
                 body = stringResource(R.string.friends_none_body),
                 primary = ProMessageAction(stringResource(R.string.people_split_a_bill), actions.onSplitBill),
@@ -221,14 +222,14 @@ private fun PeopleMessage(
             val clear = ProMessageAction(stringResource(R.string.people_search_clear)) { actions.onQueryChange("") }
             if (state.filter == FriendFilter.ALL) {
                 ProMessageState(
-                    glyph = ProIconGlyph.People,
+                    glyph = ProDuoGlyph.Friends,
                     title = stringResource(R.string.people_search_empty, query),
                     body = null,
                     primary = clear,
                 )
             } else {
                 ProMessageState(
-                    glyph = ProIconGlyph.People,
+                    glyph = ProDuoGlyph.Friends,
                     title = stringResource(R.string.friends_search_empty_here, query),
                     body = stringResource(R.string.friends_search_only_under, stringResource(state.filter.label())),
                     primary =
@@ -240,7 +241,7 @@ private fun PeopleMessage(
         else -> {
             val (title, body) = state.filter.emptyText()
             ProMessageState(
-                glyph = ProIconGlyph.People,
+                glyph = ProDuoGlyph.Friends,
                 title = stringResource(title),
                 body = stringResource(body),
                 primary = ProMessageAction(stringResource(R.string.friends_show_all)) { onFilter(FriendFilter.ALL) },
