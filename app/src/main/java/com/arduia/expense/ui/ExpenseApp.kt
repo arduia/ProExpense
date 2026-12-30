@@ -91,6 +91,7 @@ import com.arduia.expense.ui.design.rememberProSwipeGroupState
 import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.home.CustomizeHomeScreen
 import com.arduia.expense.ui.home.DrivePinCardReturns
+import com.arduia.expense.ui.home.FirstExpenseDialog
 import com.arduia.expense.ui.home.HomeActions
 import com.arduia.expense.ui.home.HomeBudget
 import com.arduia.expense.ui.home.HomeCardActions
@@ -105,13 +106,18 @@ import com.arduia.expense.ui.home.HomeSkippedToast
 import com.arduia.expense.ui.home.HomeView
 import com.arduia.expense.ui.home.HomeWeekActions
 import com.arduia.expense.ui.home.HomeWeekControl
+import com.arduia.expense.ui.home.InvitePlace
+import com.arduia.expense.ui.home.NotebookCount
 import com.arduia.expense.ui.home.QuickAccessScreen
 import com.arduia.expense.ui.home.ReadState
 import com.arduia.expense.ui.home.WeekMenuClosesOnLock
 import com.arduia.expense.ui.home.enteringDrivePin
 import com.arduia.expense.ui.home.homeCalendar
 import com.arduia.expense.ui.home.isRetrying
+import com.arduia.expense.ui.home.isShown
 import com.arduia.expense.ui.home.lateLoanIds
+import com.arduia.expense.ui.home.rememberFirstExpenseInvite
+import com.arduia.expense.ui.home.rememberFirstSave
 import com.arduia.expense.ui.home.rememberHomeCaptureController
 import com.arduia.expense.ui.home.rememberHomeHost
 import com.arduia.expense.ui.home.rememberHomeNow
@@ -153,6 +159,7 @@ import com.arduia.expense.ui.shell.rememberShellBackStack
 import com.arduia.expense.ui.shell.shellGate
 import com.arduia.expense.ui.splash.LaunchSplash
 import com.arduia.expense.ui.splash.LaunchStep
+import com.arduia.expense.ui.splash.SplashOverlay
 import com.arduia.expense.ui.splash.SplashScreen
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.tabTransition
@@ -522,6 +529,15 @@ fun ExpenseApp(
     LaunchedEffect(Unit) { driveController.tapFailed.collect { actionToast = cloudTapFailedToast(context, it) } }
     val monthReady = rememberMonthReadySwitch(shownCalendarStart, onBlocked = { actionToast = it })
 
+    // REQ-HOME-6: the invitation to a first expense, and the green mark when it is saved.
+    val notebook = NotebookCount(entries = recordsOrNull?.size, loans = loansRead.value?.size)
+    val isWritingEntry = ShellRoute.QuickLog in shellStack || pendingDraftState != null
+    val firstSave = rememberFirstSave(isWritingEntry, notebook)
+    val firstExpenseInvite = rememberFirstExpenseInvite()
+    LaunchedEffect(notebook.isEmpty, isWritingEntry, firstExpenseInvite.isArmed) {
+        firstExpenseInvite.onChange(notebook.isEmpty, isWritingEntry)
+    }
+
     val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { saved ->
         shellStack.close(ShellRoute.QuickLog)
         quickLogLinkedEventId = null
@@ -532,7 +548,7 @@ fun ExpenseApp(
         homeCapture.finishDueLog(saved = true)
         // Shown here (post-dismiss) rather than inside QuickLogFlow itself — that composable
         // unmounts as soon as the save completes, before its own toast could ever render.
-        actionToast = savedToast(context, saved, categoryNames)
+        actionToast = savedToast(context, saved, categoryNames, isFirst = firstSave.isFirst(notebook))
     }
 
     val splitEventOptions =
@@ -866,7 +882,8 @@ fun ExpenseApp(
 
     ShellBox(shownCalendarStart, modifier) {
         when (gate) {
-            ShellGate.Splash -> SplashScreen(step = launch.step, onMarkPlaced = { launch.markBounds = it })
+            // SplashOverlay is drawn over whatever the gate shows.
+            ShellGate.Splash -> Unit
             ShellGate.Onboarding -> {
                 val draft by profileEditor.state.collectAsState()
                 val found by googleProfile.found.collectAsState()
@@ -914,6 +931,7 @@ fun ExpenseApp(
                                             is Result.Error -> false
                                         }
                                 }
+                                firstExpenseInvite.onSetUp(googleProfile.state.value)
                                 onboardingComplete = true
                             }
                         },
@@ -1446,7 +1464,25 @@ fun ExpenseApp(
                 onConfirm = { homeCapture.confirmDelete(it) },
                 onDismiss = { homeCapture.dismissDelete() },
             )
+            FirstExpenseDialog(
+                isShown =
+                    firstExpenseInvite.isShown(
+                        InvitePlace(
+                            gate = gate,
+                            tab = selectedTab,
+                            isTabOnTop = shellStack.top == ShellRoute.Tabs,
+                            isFirstDay = homeModel.isFirstDay,
+                            isOtherDialogOpen = homeDeleteTarget != null,
+                        ),
+                    ),
+                onTry = {
+                    firstExpenseInvite.end()
+                    shellStack.open(ShellRoute.QuickLog)
+                },
+                onDismiss = firstExpenseInvite::end,
+            )
         }
+        SplashOverlay(launch, isCovering = gate == ShellGate.Splash)
     }
 }
 

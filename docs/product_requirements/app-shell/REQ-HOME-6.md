@@ -1,7 +1,7 @@
 # REQ-HOME-6 — The first expense
 
 > **Service:** `app` (Home) · **Screens:** 03 Home (first day, after the first save) · 04 Add Expense · **Priority:** 🔴 Must
-> **Status:** ✅ Approved (2026-12-30)
+> **Status:** ✅ Implemented (approved 2026-12-30)
 > **Extends:** US-HOME-3, REQ-HOME-4 (R9, C17), REQ-LOG-1 (R2)
 
 ## Summary

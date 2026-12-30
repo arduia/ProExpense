@@ -78,13 +78,6 @@ fun OnboardingIllustration(
     }
 }
 
-/** The circle and dots behind every slide, alone: the ground the splash puts the mark on. */
-@Composable
-fun IntroBackdrop(modifier: Modifier = Modifier) {
-    val colors = ProExpenseTheme.colors
-    Canvas(modifier = modifier.squareOfWidth()) { drawIlloBackdrop(colors) }
-}
-
 private fun Modifier.squareOfWidth(): Modifier =
     layout { measurable, constraints ->
         val side = constraints.maxWidth

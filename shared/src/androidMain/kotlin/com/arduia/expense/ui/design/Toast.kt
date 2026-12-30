@@ -1,6 +1,8 @@
 package com.arduia.expense.ui.design
 
 import android.content.res.Configuration
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,11 +15,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.platform.LocalDensity
@@ -36,6 +42,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.shared.R
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.ui.theme.rememberProReduceMotion
 import kotlin.math.max
 
 /** A tappable action on a toast, e.g. Undo. */
@@ -57,6 +64,8 @@ class ProToastData(
     val amount: String? = null,
     val detail: String? = null,
     val action: ProToastAction? = null,
+    /** A small green mark that draws itself, for something reached (REQ-HOME-6 R6). Only with [ProToastKind.Done]. */
+    val celebrates: Boolean = false,
 )
 
 /** The bar itself; screens show it through [ProToastHost]. */
@@ -92,7 +101,7 @@ fun ProToast(
     ) {
         Layout(
             content = {
-                ToastIcon(toast.kind)
+                if (toast.celebrates) CelebratingTick(toast) else ToastIcon(toast.kind)
                 ToastText(toast, onDismiss)
                 if (action != null) {
                     ProTextAction(
@@ -118,6 +127,43 @@ private fun ToastIcon(kind: ProToastKind) {
         contentAlignment = Alignment.Center,
     ) {
         ProIcon(glyph = kind.glyph(), contentDescription = null, tint = kind.tint(), size = dimens.iconInline)
+    }
+}
+
+/** The tick on a solid green disc with a soft ring; it draws itself once, when the bar has come up. */
+@Composable
+private fun CelebratingTick(toast: ProToastData) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val motion = ProExpenseTheme.motion
+    val reduceMotion = rememberProReduceMotion()
+    val drawn = remember(toast) { Animatable(if (reduceMotion) 1f else 0f) }
+    LaunchedEffect(toast) {
+        drawn.animateTo(
+            1f,
+            tween(motion.screenDurationMillis, delayMillis = motion.fadeDurationMillis, motion.standardEasing),
+        )
+    }
+    val halo = dimens.space4
+    Box(
+        modifier =
+            Modifier
+                .size(dimens.space28)
+                .drawBehind { drawCircle(colors.toastDoneHalo, size.minDimension / 2 + halo.toPx()) }
+                .background(colors.toastDone, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        ProIcon(
+            glyph = ProIconGlyph.Check,
+            contentDescription = null,
+            tint = colors.onSurface,
+            size = dimens.iconFact,
+            // A tick is written from left to right.
+            modifier =
+                Modifier.drawWithContent {
+                    clipRect(right = size.width * drawn.value) { this@drawWithContent.drawContent() }
+                },
+        )
     }
 }
 
@@ -240,6 +286,9 @@ private fun ProToastKindsPreview() {
             verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space10),
         ) {
             ProToast(ProToastData(ProToastKind.Done, "Expense saved", amount = "$12.40", detail = "Food"))
+            ProToast(
+                ProToastData(ProToastKind.Done, "First expense saved", "$12.50", "Food", celebrates = true),
+            )
             ProToast(ProToastData(ProToastKind.Done, "Split saved"))
             ProToast(ProToastData(ProToastKind.Done, "Added “Maya”", action = ProToastAction("View") {}))
             ProToast(ProToastData(ProToastKind.Removed, "“Bus to office” deleted", action = undo))

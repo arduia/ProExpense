@@ -44,6 +44,8 @@ data class ProColors(
     val trackThumb: Color,
     /** The logo mark standing alone on [paper]. */
     val brandMark: Color,
+    /** The thin ring around the circle of the splash. */
+    val splashRing: Color,
     val keypadKeyPressed: Color,
     val success: Color,
     val successSoft: Color,
@@ -75,6 +77,8 @@ data class ProColors(
     val toastDetail: Color,
     val toastAction: Color,
     val toastDone: Color,
+    /** The soft ring around the green disc of a first save. */
+    val toastDoneHalo: Color,
     val toastInfo: Color,
     val toastProblem: Color,
     /** Base hue for card/floating-surface drop shadows — blue-tinted (navy) in light, neutral black in dark. Alpha applied at the call site (see [proElevation]). */
@@ -157,6 +161,7 @@ val ProLightColors =
         trackInset = Color(0xFFE4E4E4),
         trackThumb = Color(0xFFFFFFFF),
         brandMark = Color(0xFF0277BD),
+        splashRing = Color(0x614FC3F7),
         keypadKeyPressed = Color(0xFFEEEEEE),
         success = Color(0xFF2E7D32),
         successSoft = Color(0xFF81C784),
@@ -186,6 +191,7 @@ val ProLightColors =
         toastDetail = Color(0xFFD6D6D6),
         toastAction = Color(0xFF4FC3F7),
         toastDone = Color(0xFF81C784),
+        toastDoneHalo = Color(0x3D81C784),
         toastInfo = Color(0xFF4FC3F7),
         toastProblem = Color(0xFFE57373),
         cardShadowTint = Color(0xFF01579B),
@@ -247,6 +253,7 @@ val ProDarkColors =
         trackInset = Color(0xFF18232F),
         trackThumb = Color(0xFF3D4B5B),
         brandMark = Color(0xFFFFFFFF),
+        splashRing = Color(0x524FC3F7),
         keypadKeyPressed = Color(0xFF223140),
         success = Color(0xFF5CC86A),
         successSoft = Color(0xFF5CC86A),
@@ -276,6 +283,7 @@ val ProDarkColors =
         toastDetail = Color(0xFF4A5563),
         toastAction = Color(0xFF0269A4),
         toastDone = Color(0xFF2E7D32),
+        toastDoneHalo = Color(0x332E7D32),
         toastInfo = Color(0xFF0269A4),
         toastProblem = Color(0xFFC62828),
         cardShadowTint = Color(0xFF000000),

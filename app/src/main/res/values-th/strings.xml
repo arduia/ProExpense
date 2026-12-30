@@ -25,6 +25,11 @@
     <string name="theme_system">ตามระบบ</string>
     <string name="toast_expense_saved_home">บันทึกรายจ่ายแล้ว</string>
     <string name="toast_income_saved_home">บันทึกรายรับแล้ว</string>
+    <string name="first_expense_title">สมุดบันทึกของคุณพร้อมแล้ว</string>
+    <string name="first_expense_body">รายจ่ายล่าสุดวันนี้ ภาพที่ชัดเจนเมื่อสิ้นเดือน</string>
+    <string name="first_expense_action">ลองบันทึกรายจ่ายล่าสุด</string>
+    <string name="first_expense_saved">บันทึกรายจ่ายแรกแล้ว</string>
+    <string name="first_income_saved">บันทึกรายรับแรกแล้ว</string>
     <string name="more_eyebrow">การตั้งค่าและเพิ่มเติม</string>
     <string name="more_title">เพิ่มเติม</string>
     <string name="more_features">ฟีเจอร์</string>

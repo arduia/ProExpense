@@ -14,19 +14,17 @@
         (SplashScreen.setSplashScreenTheme), so never rename Theme.Splash.Light or Theme.Splash.Dark.
     -->
     <style name="Base.Theme.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenAnimationDuration">@integer/splash_mark_duration</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_empty</item>
         <item name="postSplashScreenTheme">@style/Theme.ProExpense</item>
     </style>
 
     <style name="Theme.Splash.Light" parent="Base.Theme.Splash">
         <item name="windowSplashScreenBackground">@color/splash_ground_light</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark_light</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <style name="Theme.Splash.Dark" parent="Base.Theme.Splash">
         <item name="windowSplashScreenBackground">@color/splash_ground_dark</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark_dark</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 

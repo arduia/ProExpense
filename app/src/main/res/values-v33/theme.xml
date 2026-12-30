@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Base.Theme.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenAnimationDuration">@integer/splash_mark_duration</item>
-        <item name="postSplashScreenTheme">@style/Theme.ProExpense</item>
-        <item name="android:windowSplashScreenBehavior">icon_preferred</item>
-    </style>
-</resources>

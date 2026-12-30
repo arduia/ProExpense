@@ -12,6 +12,7 @@
 | Every kind | the bar on its own, one line per kind | R1–R3 | ![](../screenshots/screens/28-toast-kinds-light.png) | ![](../screenshots/screens/28-toast-kinds-dark.png) | `ToastScreenshotTest.kinds` |
 | Expense saved | an expense is saved; "Expense saved · $12.40 · Food" | R2, R4 | ![](../screenshots/screens/28-toast-saved-light.png) | ![](../screenshots/screens/28-toast-saved-dark.png) | `ToastScreenshotTest.saved` |
 | Largest amount, long category | text wraps, the amount stays whole | R4, R5 | ![](../screenshots/screens/28-toast-saved-long-light.png) | ![](../screenshots/screens/28-toast-saved-long-dark.png) | `ToastScreenshotTest.saved_long` |
+| First expense or income saved | the first entry of a notebook; "First expense saved · $12.50 · Food" with a small green mark (REQ-HOME-6 R6) | R2, R4 | ![](../screenshots/screens/28-toast-first-saved-light.png) | ![](../screenshots/screens/28-toast-first-saved-dark.png) | `FirstExpenseScreenshotTest.first_saved` `FirstExpenseScreenshotTest.first_saved_dark` `FirstExpenseScreenshotTest.first_income_saved` |
 | Deleted with Undo | an entry is deleted | R2 | ![](../screenshots/screens/28-toast-undo-light.png) | ![](../screenshots/screens/28-toast-undo-dark.png) | `ToastScreenshotTest.undo` |
 | Archived with Undo | a split is archived | R2 | ![](../screenshots/screens/28-toast-archived-light.png) | ![](../screenshots/screens/28-toast-archived-dark.png) | `ToastScreenshotTest.archived` |
 | Done with an action | an expense is paid from the fund; Change | R2 | ![](../screenshots/screens/28-toast-change-light.png) | ![](../screenshots/screens/28-toast-change-dark.png) | `ToastScreenshotTest.change` |
@@ -29,6 +30,7 @@
 | Text at 130% | ![](../screenshots/screens/28-toast-undo-font130.png) | two lines | `ToastScreenshotTest.undo_font130` |
 | Text at 200%, with an action | ![](../screenshots/screens/28-toast-undo-font200.png) | more than two lines beside Undo, so Undo moves below the text | `ToastScreenshotTest.undo_font200` |
 | Text at 200%, largest amount | ![](../screenshots/screens/28-toast-saved-long-font200.png) | up to six lines; the amount is never broken | `ToastScreenshotTest.saved_long_font200` |
+| Text at 200%, first save | ![](../screenshots/screens/28-toast-first-saved-font200.png) | the mark keeps its size, the amount stays whole (image of the build) | `FirstExpenseScreenshotTest.first_saved_font200` |
 | Landscape | ![](../screenshots/screens/28-toast-undo-landscape.png) | the bar stops at 560dp, centred | `ToastScreenshotTest.undo_landscape` |
 | Tablet | ![](../screenshots/screens/28-toast-undo-expanded.png) | the bar stops at 560dp, centred | `ToastScreenshotTest.undo_expanded` |
 | Right to left | ![](../screenshots/screens/28-toast-undo-rtl.png) | icon on the right, action on the left | `ToastScreenshotTest.undo_rtl` |
@@ -47,6 +49,7 @@
 | Amount and detail | `#D6D6D6` | `#4A5563` |
 | Icon disc | white 12% | `#0D1622` 8% |
 | Done | `#81C784` | `#2E7D32` |
+| First save | disc `#81C784`, ring 24%, tick `#212121` | disc `#2E7D32`, ring 20%, tick `#F2F6FB` |
 | Removed, Note, action | `#4FC3F7` | `#0269A4` |
 | Problem | `#E57373` | `#C62828` |
 
@@ -123,3 +126,15 @@ Lowest contrast: text and action 5.44:1, icon on its disc 3.69:1.
   - When a screen reader is on → it is read once without moving focus, a failure starting with "Problem"; a dismiss action does the same as a swipe.
   - When the phone reduces motion → it only fades.
 - **Not shown because:** a still picture has no time or touch.
+
+![First expense saved, marked 1](../screenshots/screens/28-toast-first-saved-annotated.png)
+
+### ⑦ Green mark — only for the first entry (marked 1)
+
+- **Concern:** rule · **Requirement:** REQ-HOME-6 R6–R8, C9, C12–C16
+- **What happens:**
+  - When the first expense or income of an empty notebook is saved, from any place → the usual toast with these words and the green mark; the tick draws itself once.
+  - When another entry is saved, or entries come from a backup or Google Drive → the usual toast, no green mark.
+  - When everything is deleted → the next entry counts as the first again.
+  - When the phone reduces motion → the tick stands at once.
+- **Not shown because:** it depends on what was saved before.

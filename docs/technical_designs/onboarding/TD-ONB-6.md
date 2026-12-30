@@ -1,7 +1,7 @@
 # TD-ONB-6 — One calm splash with an orbit ring
 
 > **Service:** `app` (launch) · **Requirements:** REQ-ONB-1 A9 (R48–R54, C46–C52) · **Screens:** 01
-> **Status:** 📝 Proposed · replaces the drawing and hand-over of [TD-ONB-4](TD-ONB-4.md)
+> **Status:** ✅ Implemented · replaces the drawing and hand-over of [TD-ONB-4](TD-ONB-4.md)
 
 ## Scope
 
@@ -20,7 +20,7 @@ The splash: look, animation and change to the first screen. Not covered: the int
 |---|---|---|
 | R48 | `SplashOrbit` draws circle, ring and dot from one `progress` value | `app` `ui/splash` |
 | R54 | the intro keeps `drawIlloBackdrop`, untouched | — |
-| R49 | `SplashMetrics`: group centred, up by 32 dp, shift limited by the free space | `app` `ui/splash` |
+| R49 | `SplashMetrics`: group centred, up by 28 dp with a 24 dp gap to the name, which puts circle and name where the approved picture has them; shift limited by the free space | `app` `ui/splash` |
 | R50 | transparent icon in both launch themes | `app` resources |
 | R51, R53 | one timeline drives mark, circle, name and ring | `app` `SplashScreen.kt` |
 | R51, R54 | the first screen is composed below, the splash fades out above it | `app` `ExpenseApp.kt` |
@@ -74,9 +74,10 @@ Rejected as well: `windowSplashScreenBehavior` "empty" — it exists from Androi
 classDiagram
   class MainActivity { <<changed>> removes Android's view }
   class LaunchSplash { <<changed>> +step LaunchStep +run() }
-  class SplashScreen { <<changed>> +progress }
+  class SplashScreen { <<changed>> +step }
+  class SplashTimeline { <<new>> +at(millis) }
   class SplashOverlay { <<new>> fades out, swallows touches }
-  class SplashMetrics { <<new>> +of(width, height, fontScale) }
+  class SplashMetrics { <<new>> +of(width, height, titleHeight, titleGap) }
   class ExpenseApp { <<changed>> }
   class ShellGate { <<existing>> }
   class SplashOrbit { <<new>> progress }
@@ -89,6 +90,7 @@ classDiagram
   ExpenseApp --> SplashOverlay
   SplashOverlay --> SplashScreen
   SplashScreen --> SplashMetrics
+  SplashScreen --> SplashTimeline
   SplashScreen --> SplashOrbit
 ```
 
@@ -120,7 +122,7 @@ classDiagram
 | Before | Trigger | Allowed while settling | After | Forbidden in between | Test |
 |---|---|---|---|---|---|
 | Background | cold start | drawing | finished | still mark in the screen centre, second splash | `LaunchSplashTest`, `SplashScreenTest` |
-| Finished | data arrives | splash fading over the first screen | first screen | blank frame, empty Home, Home before the lock | `SplashOverlayTest` |
+| Finished | data arrives | splash fading over the first screen | first screen | blank frame, empty Home, Home before the lock | `SplashScreenTest` |
 | — | warm start | first screen only | first screen | any part of the splash | `LaunchSplashTest` |
 | any | rotation, language or theme change | same screen | same screen | splash again | `LaunchSplashTest` |
 
@@ -149,7 +151,7 @@ Unchanged. The splash is not on the back stack. The PIN lock covers the shell as
 | `LaunchStep`, `LaunchSplash` | `ExpenseApp`, `SplashScreen`, `SystemSplashHandOver`, `LaunchSplashTest` | routing, no second splash after recreation | `LaunchSplashTest`, `IntroRecreationTest` |
 | `IntroBackdrop` (removed) | `SplashScreen` only | the six slides | slide baselines, which must not change |
 | launch themes and drawables | manifest, `LaunchThemeStore`, `LaunchThemeResourcesTest`, `LaunchMarkTest` | saved theme from the first frame | `LaunchThemeResourcesTest`; `LaunchMarkTest` goes with the drawing it tests |
-| `shellGate` use | `ExpenseApp` | nothing above the lock | gate tests, `SplashOverlayTest` |
+| `shellGate` use | `ExpenseApp` | nothing above the lock | gate tests, `SplashScreenTest` |
 
 ## Build plan
 
@@ -169,7 +171,7 @@ Unchanged. The splash is not on the back stack. The PIN lock covers the shell as
 | C46, C47, C49, C51 | unit (steps, timeline) | `app/src/test/.../splash/LaunchSplashTest`, `SplashScreenTest` |
 | C48 | Roborazzi | `SplashScreenshotTest` |
 | C52 | Roborazzi, baselines unchanged | `OnboardingScreenshotTest` |
-| C50 | Compose | `SplashOverlayTest` |
+| C50 | Compose | `SplashScreenTest` |
 
 **Cannot test in-session:** Android's own first moment and the real launch time: on a phone, light and dark, cold and warm.
 

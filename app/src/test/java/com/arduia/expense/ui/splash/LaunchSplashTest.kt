@@ -12,99 +12,61 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** US-ONB-5 Scenarios 1, 4 and 5 (REQ-ONB-1 R39–R41; C34–C38): the steps of a launch, each in-between one. */
+/** US-ONB-5 Scenarios 1, 4 and 5 (REQ-ONB-1 R40, R50–R52; C38, C46, C47): each step of a launch. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LaunchSplashTest {
-    private fun TestScope.settle() {
+    private fun TestScope.pass(millis: Long) {
+        advanceTimeBy(millis)
         Snapshot.sendApplyNotifications()
         runCurrent()
     }
 
-    private fun TestScope.pass(millis: Long) {
-        advanceTimeBy(millis)
-        settle()
-    }
-
     @Test
-    fun c34_coldStart_drawn_moved_named_done() =
+    fun c46_coldStart_background_showing_done() =
         runTest {
             val launch = LaunchSplash.launched(isWarm = false)
             val seen = mutableListOf(launch.step)
             launch { launch.run() }
-            settle()
-            launch.onSystemFound()
-            settle()
-            // The rest of Android's drawing may take longer than the wait for a missing one.
-            pass(LaunchSplash.SYSTEM_EXIT_WAIT_MILLIS + 200)
+            pass(100)
             assertEquals(LaunchStep.System, launch.step)
-            assertTrue(launch.onSystemExit(canMove = true))
+            launch.onSystemGone()
+            pass(1)
             seen += launch.step
-            pass(280)
-            launch.onMarkArrived()
-            seen += launch.step
-            settle()
-            pass(LaunchSplash.NAMED_MILLIS - 1)
-            assertEquals(LaunchStep.Named, launch.step)
+            pass(SplashTimeline.END_MILLIS - 2L)
+            assertEquals(LaunchStep.Showing, launch.step)
             pass(2)
             seen += launch.step
             assertEquals(LaunchStep.entries.toList(), seen)
         }
 
     @Test
-    fun c35_nothingMayMove_goesStraightToTheName() =
-        runTest {
-            val launch = LaunchSplash.launched(isWarm = false)
-            launch.onSystemFound()
-            assertFalse(launch.onSystemExit(canMove = false))
-            assertEquals(LaunchStep.Named, launch.step)
-        }
-
-    @Test
-    fun c38_androidShowsNoSplash_theNameFollowsByItself() =
+    fun c38_androidShowsNoSplash_theAppsFollowsByItself() =
         runTest {
             val launch = LaunchSplash.launched(isWarm = false)
             launch { launch.run() }
-            settle()
             pass(LaunchSplash.SYSTEM_EXIT_WAIT_MILLIS + 1)
-            assertEquals(LaunchStep.Named, launch.step)
-            pass(LaunchSplash.NAMED_MILLIS + 1)
+            assertEquals(LaunchStep.Showing, launch.step)
+            launch.onSystemGone()
+            pass(SplashTimeline.END_MILLIS + 1L)
             assertEquals(LaunchStep.Done, launch.step)
         }
 
+    // R40: with the data ready, the whole launch ends within 1.5 s, the fade included.
     @Test
-    fun aLateSplash_isOnlyTakenAway() =
-        runTest {
-            val launch = LaunchSplash.launched(isWarm = false)
-            launch { launch.run() }
-            settle()
-            pass(LaunchSplash.SYSTEM_EXIT_WAIT_MILLIS + 1)
-            launch.onSystemFound()
-            assertFalse(launch.onSystemExit(canMove = true))
-            assertEquals(LaunchStep.Named, launch.step)
-            pass(LaunchSplash.NAMED_MILLIS + 1)
-            assertEquals(LaunchStep.Done, launch.step)
-        }
-
-    @Test
-    fun c37_warmStart_leavesTheNameOut() =
-        runTest {
-            val launch = LaunchSplash.launched(isWarm = true)
-            launch.onSystemFound()
-            launch.onSystemExit(canMove = true)
-            launch.onMarkArrived()
-            assertEquals(LaunchStep.Done, launch.step)
-        }
-
-    @Test
-    fun c39_aRebuiltScreen_holdsNothingBack() {
-        assertEquals(LaunchStep.Done, LaunchSplash.recreated().step)
+    fun theLongestLaunch_staysWithinItsLimit() {
+        val fade = 200
+        assertTrue(LaunchSplash.SYSTEM_EXIT_WAIT_MILLIS + SplashTimeline.END_MILLIS + fade <= 1_500)
     }
 
     @Test
-    fun remainingDrawing_isWaitedFor_butNeverLongerThanItIs() {
-        assertEquals(400L, remainingMillis(startMillis = 1_000, durationMillis = 600, nowMillis = 1_200))
-        assertEquals(0L, remainingMillis(startMillis = 1_000, durationMillis = 600, nowMillis = 9_000))
-        assertEquals(600L, remainingMillis(startMillis = 5_000, durationMillis = 600, nowMillis = 1_000))
-        assertEquals(0L, remainingMillis(startMillis = 0, durationMillis = 0, nowMillis = 9_000))
-    }
+    fun c47_warmOrRebuilt_holdsNothingBack_andStaysThatWay() =
+        runTest {
+            listOf(LaunchSplash.launched(isWarm = true), LaunchSplash.recreated()).forEach { launch ->
+                assertEquals(LaunchStep.Done, launch.step)
+                assertFalse(launch.isAnimated)
+                launch.onSystemGone()
+                launch.run()
+                assertEquals(LaunchStep.Done, launch.step)
+            }
+        }
 }

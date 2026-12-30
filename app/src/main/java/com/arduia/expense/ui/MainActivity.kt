@@ -34,9 +34,7 @@ import com.arduia.expense.storage.repository.peekLanguageTag
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.splash.LaunchSplash
 import com.arduia.expense.ui.splash.handOverTo
-import com.arduia.expense.ui.theme.ProDefaultMotion
 import com.arduia.expense.ui.theme.ProExpenseTheme
-import com.arduia.expense.ui.theme.isReduceMotionOn
 import org.koin.compose.koinInject
 import java.util.Locale
 
@@ -61,7 +59,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         // A screen that is only built anew has no launch window, and one asked for would flash.
         val launch = if (isRecreation) LaunchSplash.recreated() else LaunchSplash.launched(isWarm = wasShown)
-        if (!isRecreation) systemSplash.handOverTo(launch, ProDefaultMotion) { isReduceMotionOn(this) }
+        if (!isRecreation) systemSplash.handOverTo(launch)
         wasShown = true
         pendingDestination = NotificationIntents.launchDestination(intent, isRecreation = isRecreation)
         (application as ExpenseApplication).ensureStarted()
@@ -95,7 +93,7 @@ class MainActivity : FragmentActivity() {
     }
 
     private companion object {
-        /** The app's name was shown since the process started, so the next launch goes on without it. */
+        /** The splash was shown since the process started, so the next launch goes on without it. */
         var wasShown = false
     }
 }

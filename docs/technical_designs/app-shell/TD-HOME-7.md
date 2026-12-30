@@ -1,7 +1,7 @@
 # TD-HOME-7 — The first expense: popup on the first Home and the first-save toast
 
 > **Service:** `app` (Home, shell), `shared` design · **Requirements:** REQ-HOME-6 (R1–R10, C1–C20) · **Screens:** 03, 04, 28
-> **Status:** 📝 Proposed
+> **Status:** ✅ Implemented
 
 ## Scope
 
@@ -18,7 +18,7 @@ None: no database, preference, file, export or import, network, push or Android 
 | R1–R3, R9 | `FirstExpenseInvite`: armed when setup ends without Google Drive; shown by a pure rule | `app` `ui/home` |
 | R1, R10 | `ProInviteDialog` on the shell shared with `ProAlertDialog` | `shared` `ui/design` |
 | R4, R5 | the same call as "Log your first expense" | `ExpenseApp.kt` |
-| R6–R8 | `isFirstSave` rule; `ProToastData.celebrates` | `app` `ui/home`, `shared` toast |
+| R6–R8 | `FirstSave` rule; `ProToastData.celebrates` | `app` `ui/home`, `shared` toast |
 
 ## New dependencies
 
@@ -49,9 +49,9 @@ No new dependency.
 
 ## Chosen design
 
-- **`FirstExpenseInvite`** (state holder, `rememberSaveable`): `arm()` at the end of setup when the state is not `SignedIn`; `end()` on close, outside tap, back or the button. `isShown(gate, tab, isStackEmpty, isFirstDay, isOtherDialogOpen)` is a pure function. When the entries turn out not to be empty it ends itself.
+- **`FirstExpenseInvite`** (state holder, `rememberSaveable`): `onSetUp(google)` at the end of setup arms it when the state is not `SignedIn`; `end()` on close, outside tap, back or the button. `isShown(place)` is a pure function of gate, tab, screen on top, `isFirstDay` and other dialogs. The popup comes 280 ms after Home, so Home is seen first. When the entries turn out not to be empty, or someone opens the keypad before the popup came, it ends itself.
 - **Keypad:** the button ends the popup and calls `onLogFirstExpense`, so category and keypad are those of the existing button.
-- **First save:** `wasFirstDay` is taken when the keypad opens or a draft is restored and entries are read. At the save it is a first one when `wasFirstDay` and there is no loan and at most one entry. Unread entries never count as first.
+- **First save:** `FirstSave` notes whether the notebook is empty when the keypad opens or a draft is restored. At the save it is a first one when it was, and there is no loan and at most one entry. Unread entries never count as first.
 - **Toast:** `savedToast(..., isFirst)` picks "First expense saved" or "First income saved" and sets `celebrates = true`. `ToastIcon` then draws a solid `toastDone` disc with a 4 dp ring at 24 % (dark 20 %) and draws the tick once in 280 ms. Bar, size, place and time do not change.
 - **Dialog:** `ProDialogShell` (internal: dimming, card, movement, back, scrolling) is used by `ProAlertDialog` (same look, same signature) and `ProInviteDialog(visible, title, body, action, onAction, onDismiss, picture)`. The close icon stays outside the scrolling part.
 - **iOS, schema, contracts:** no change; Android UI only.
@@ -74,8 +74,9 @@ Thai and Burmese need a native speaker's check. Chinese, Russian and German get 
 ```mermaid
 classDiagram
   class ExpenseApp { <<changed>> }
-  class FirstExpenseInvite { <<new>> +arm() +end() +isShown() }
+  class FirstExpenseInvite { <<new>> +onSetUp() +onChange() +end() +isShown() }
   class HomeModel { <<existing>> +isFirstDay }
+  class FirstSave { <<new>> +onChange() +isFirst() }
   class ProDialogShell { <<new, extracted>> }
   class ProAlertDialog { <<changed inside>> }
   class ProInviteDialog { <<new>> }
@@ -83,6 +84,7 @@ classDiagram
   class ProToastData { <<changed>> +celebrates }
   ExpenseApp --> FirstExpenseInvite
   ExpenseApp --> HomeModel
+  ExpenseApp --> FirstSave
   ExpenseApp --> ProInviteDialog
   ExpenseApp --> HomeToasts
   HomeToasts --> ProToastData
@@ -115,7 +117,7 @@ classDiagram
 
 | Before | Trigger | Allowed while settling | After | Forbidden in between | Test |
 |---|---|---|---|---|---|
-| Profile Setup | Start tracking | Home loading | Home with popup | popup before entries are read, popup over the lock | `FirstExpenseInviteTest` |
+| Profile Setup | Start tracking | Home loading, Home | Home with popup | popup before entries are read, popup over the lock | `FirstExpenseInviteTest`, `FirstExpenseDialogTest` |
 | Profile Setup | Start tracking, signed in to Google | Home loading | Home | a flash of the popup | `FirstExpenseInviteTest` |
 | Popup | button | popup fading | keypad | popup over the keypad | `FirstExpenseFlowTest` |
 | Popup | close, outside, back | popup fading | first-day Home | leaving the app | `FirstExpenseFlowTest` |
@@ -172,8 +174,10 @@ Root rule tab → Home → exit is unchanged; the popup takes back before it.
 | Case | Type | Location |
 |---|---|---|
 | C1–C4, C6–C8, C20 | unit | `FirstExpenseInviteTest` |
-| C5, C9–C11, C18 | Compose | `FirstExpenseFlowTest` |
-| C12–C17 | unit | `FirstSaveTest`, `HomeToastsTest` |
+| C1, C3, C5, C6, C8, C9, C11, C13 | Compose, whole app | `FirstExpenseFlowTest` |
+| R1 order, C18 | Compose, frame by frame | `FirstExpenseDialogTest` |
+| R6 tick drawn once, reduce-motion | Compose, frame by frame | `CelebratingTickTest` |
+| C12, C13, C15, C16 | unit | `FirstSaveTest`, `HomeToastsTest` |
 | C19 | Roborazzi, touch targets | `FirstExpenseScreenshotTest` |
 
 **Cannot test in-session:** a real Google sign-in during setup (C2, C3 use a fake state): on a phone with an account.

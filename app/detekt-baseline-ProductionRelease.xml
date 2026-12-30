@@ -29,6 +29,10 @@
     <ID>FunctionNaming:CustomizeHomeScreen.kt$@Preview( name = "Customize Home, reset question", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun CustomizeHomeResetPreview()</ID>
     <ID>FunctionNaming:ExpenseApp.kt$@Composable fun ExpenseApp( features: FeatureUiRegistry = FeatureUiRegistry(), modifier: Modifier = Modifier, getOnboardingStatus: GetOnboardingStatusUseCase = koinInject(), completeOnboarding: CompleteOnboardingUseCase = koinInject(), financeRecordRepository: FinanceRecordRepository = koinInject(), categoryRepository: CategoryRepository = koinInject(), planRepository: PlanRepository = koinInject(), loanRepository: LoanRepository = koinInject(), sharedCostRepository: SharedCostRepository = koinInject(), observePeople: ObservePeopleUseCase = koinInject(), pinAuthRepository: PinAuthRepository = koinInject(), themeRepository: ThemeRepository = koinInject(), localeRepository: LocaleRepository = koinInject(), currencyRepository: CurrencyRepository = koinInject(), budgetRepository: BudgetRepository = koinInject(), repeatRules: RepeatRuleRepository = koinInject(), defaultCategoryRepository: DefaultCategoryRepository = koinInject(), googleProfile: GoogleProfile = koinInject(), onThemeModeChanged: (com.arduia.expense.data.ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, pendingDestination: NotificationDestination? = null, onDestinationHandled: () -&gt; Unit = {}, /** Everything was removed: the app begins again, with nothing of before in memory. */ onStartedOver: () -&gt; Unit = {}, launch: LaunchSplash = remember { LaunchSplash.launched(isWarm = false) }, )</ID>
     <ID>FunctionNaming:ExpenseApp.kt$@Composable private fun ShellBox( calendarStart: CalendarStart, modifier: Modifier, content: @Composable BoxScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:FirstExpenseInvite.kt$@Composable fun FirstExpenseDialog( isShown: Boolean, onTry: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:FirstExpenseInvite.kt$@Composable private fun FirstExpensePicture()</ID>
+    <ID>FunctionNaming:FirstExpenseInvite.kt$@Composable private fun PictureBadge( categoryId: String, size: Dp, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:FirstExpenseInvite.kt$@Preview( widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun FirstExpenseDialogPreview()</ID>
     <ID>FunctionNaming:HomeBillsSection.kt$@Composable internal fun HomeBillsSection( items: List&lt;HomeDueItem&gt;, group: ProSwipeGroupState, actions: HomeRowActions, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomeBillsSection.kt$@Composable private fun HomeBillRow( item: HomeDueItem, showDivider: Boolean, onLog: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:HomeBillsSection.kt$@Composable private fun ShowAllBills( count: Int, onClick: () -&gt; Unit, )</ID>
@@ -211,8 +215,13 @@
     <ID>FunctionNaming:ShellNavDisplay.kt$@Composable private fun PreviewRouteContent(route: ShellRoute)</ID>
     <ID>FunctionNaming:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayPushedPreview()</ID>
     <ID>FunctionNaming:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayRootPreview()</ID>
-    <ID>FunctionNaming:SplashScreen.kt$@Composable fun SplashScreen( modifier: Modifier = Modifier, step: LaunchStep = LaunchStep.Named, onMarkPlaced: (Rect) -&gt; Unit = {}, )</ID>
-    <ID>FunctionNaming:SplashScreen.kt$@Preview( name = "Splash — dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenDarkPreview()</ID>
+    <ID>FunctionNaming:SplashOrbit.kt$@Composable internal fun SplashOrbit( timeline: () -&gt; SplashTimeline, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SplashOrbit.kt$@Preview(name = "Splash ring — half drawn", widthDp = 320, heightDp = 320, showBackground = true) @Composable private fun SplashOrbitPreview()</ID>
+    <ID>FunctionNaming:SplashOverlay.kt$@Composable fun SplashOverlay( launch: LaunchSplash, isCovering: Boolean, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SplashOverlay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun SplashOverlayPreview()</ID>
+    <ID>FunctionNaming:SplashScreen.kt$@Composable fun SplashScreen( modifier: Modifier = Modifier, step: LaunchStep = LaunchStep.Done, )</ID>
+    <ID>FunctionNaming:SplashScreen.kt$@Composable internal fun SplashContent( timeline: () -&gt; SplashTimeline, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SplashScreen.kt$@Preview( name = "Splash — ring half drawn, dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenDrawingPreview()</ID>
     <ID>FunctionNaming:SplashScreen.kt$@Preview( name = "Splash", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenPreview()</ID>
     <ID>FunctionNaming:UiCatalogContent.kt$@Composable private fun ReportsCatalogPage(state: ReportsUiState)</ID>
     <ID>FunctionNaming:UiCatalogScreen.kt$@Composable fun UiCatalogScreen(modifier: Modifier = Modifier)</ID>
@@ -348,6 +357,8 @@
     <ID>MagicNumber:MoreBudgetScreen.kt$5</ID>
     <ID>MagicNumber:MoreComponents.kt$0.5f</ID>
     <ID>MagicNumber:MoreTaxScreen.kt$800</ID>
+    <ID>MagicNumber:SplashOrbit.kt$220f</ID>
+    <ID>MagicNumber:SplashScreen.kt$220f</ID>
     <ID>MagicNumber:UiCatalogContent.kt$5</ID>
     <ID>MatchingDeclarationName:HomeQuickAccess.kt$ShortcutLook</ID>
     <ID>MatchingDeclarationName:HomeReads.kt$ReadState&lt;out T&gt;</ID>
@@ -377,6 +388,7 @@
     <ID>UnusedPrivateMember:CustomizeHomeScreen.kt$@Preview( name = "Customize Home", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun CustomizeHomePreview()</ID>
     <ID>UnusedPrivateMember:CustomizeHomeScreen.kt$@Preview( name = "Customize Home, changed", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun CustomizeHomeChangedPreview()</ID>
     <ID>UnusedPrivateMember:CustomizeHomeScreen.kt$@Preview( name = "Customize Home, reset question", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun CustomizeHomeResetPreview()</ID>
+    <ID>UnusedPrivateMember:FirstExpenseInvite.kt$@Preview( widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun FirstExpenseDialogPreview()</ID>
     <ID>UnusedPrivateMember:HomeBillsSection.kt$@Preview(name = "Bills, text 200%", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, fontScale = 2f) @Composable private fun HomeBillsSectionLargePreview()</ID>
     <ID>UnusedPrivateMember:HomeBillsSection.kt$@Preview(name = "Bills, two due and four due", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun HomeBillsSectionPreview()</ID>
     <ID>UnusedPrivateMember:HomeDeleteRecordDialog.kt$@Preview( name = "Delete dialog — repeating entry", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun HomeDeleteRecordDialogPreview()</ID>
@@ -447,7 +459,9 @@
     <ID>UnusedPrivateMember:QuickAccessScreen.kt$@Preview( name = "Quick access, one left", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun QuickAccessScreenOnePreview()</ID>
     <ID>UnusedPrivateMember:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayPushedPreview()</ID>
     <ID>UnusedPrivateMember:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayRootPreview()</ID>
-    <ID>UnusedPrivateMember:SplashScreen.kt$@Preview( name = "Splash — dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenDarkPreview()</ID>
+    <ID>UnusedPrivateMember:SplashOrbit.kt$@Preview(name = "Splash ring — half drawn", widthDp = 320, heightDp = 320, showBackground = true) @Composable private fun SplashOrbitPreview()</ID>
+    <ID>UnusedPrivateMember:SplashOverlay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun SplashOverlayPreview()</ID>
+    <ID>UnusedPrivateMember:SplashScreen.kt$@Preview( name = "Splash — ring half drawn, dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenDrawingPreview()</ID>
     <ID>UnusedPrivateMember:SplashScreen.kt$@Preview( name = "Splash", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenPreview()</ID>
     <ID>UnusedPrivateMember:UiCatalogScreen.kt$@Preview( name = "UI catalog — index", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun UiCatalogIndexPreview()</ID>
     <ID>UnusedPrivateMember:UiCatalogScreen.kt$@Preview( name = "UI catalog — return bar", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun CatalogReturnBarPreview()</ID>

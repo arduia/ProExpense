@@ -9,7 +9,7 @@
 > **Amendment A6 (✅ Implemented — asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
 > **Amendment A8 (✅ Implemented — requester: "let's use connect the dots"):** the system splash draws the mark by connecting its dots, at the same size as the app's own splash (R46, R47); it replaces the drawing of R38
 > **Amendment A7 (✅ Implemented — option A):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
-> **Amendment A9 (✅ Approved — requester: "approved", 2026-12-30):** one calm splash with an orbit ring (R48–R54); it replaces the tagline and the two plain dots of R32, the "stay in place" of R33, the drawing and hand-over of R38, R39, R46 and R47, and the warm start of R40
+> **Amendment A9 (✅ Implemented — requester: "approved", 2026-12-30):** one calm splash with an orbit ring (R48–R54); it replaces the tagline and the two plain dots of R32, the "stay in place" of R33, the drawing and hand-over of R38, R39, R46 and R47, and the warm start of R40
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
@@ -120,7 +120,7 @@ The list is a card on the Welcome slide, in place of the one-line statement (A7-
 | ID | Requirement |
 |---|---|
 | R48 | **(A9)** The splash shall show the plain circle of R32 with the brand mark in it (96 dp, as in R47), a thin ring around the circle with one bright dot at its top right, and "Pro Expense" below. No tagline and no other text; the two plain dots are gone. Ring and dot are decoration. |
-| R49 | **(A9)** Circle, ring and name shall be centred on the screen as one group, moved up by 32 dp. On a short window the shift gets smaller before anything is cut off or shrinks. |
+| R49 | **(A9)** Circle, ring and name shall be centred on the screen as one group, moved up a little (28 dp, where the approved picture has it). On a short window the shift gets smaller before anything is cut off or shrinks. |
 | R50 | **(A9)** Android's own splash shall show only the background colour of R33, without a mark. The user never sees a still logo first, nor the mark drawn dot by dot. |
 | R51 | **(A9)** On a cold start the mark fades in while it moves up from the centre of the screen into its place, and circle and name fade in with it; the ring then draws itself once, clockwise from the top right, led by the dot. After that the first screen fades in. With the data ready this ends within the 1.5 s of R40; a slow start keeps the finished splash. |
 | R52 | **(A9)** When the app is still in memory, its screen shall appear directly, without the splash animation. |

@@ -27,24 +27,28 @@ import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
-/** "Expense saved · $12.40 · Food": the amount as entered, in its own currency (REQ-UI-5 R4). */
+/**
+ * "Expense saved · $12.40 · Food": the amount as entered, in its own currency (REQ-UI-5 R4). The first entry
+ * of a notebook says so, with a small green mark (REQ-HOME-6 R6).
+ */
 internal fun savedToast(
     context: Context,
     saved: LoggedExpenseHandoff,
     categoryNames: Map<String, String>,
+    isFirst: Boolean = false,
 ): ProToastData =
     ProToastData(
         kind = ProToastKind.Done,
         text =
             context.getString(
-                if (saved.type == RecordType.INCOME) {
-                    R.string.toast_income_saved_home
-                } else {
-                    R.string.toast_expense_saved_home
+                when (saved.type) {
+                    RecordType.INCOME -> if (isFirst) R.string.first_income_saved else R.string.toast_income_saved_home
+                    else -> if (isFirst) R.string.first_expense_saved else R.string.toast_expense_saved_home
                 },
             ),
         amount = enteredAmount(saved.rawAmount, saved.currencyCode),
         detail = resolveCategoryLabel(saved.categoryId, categoryNames),
+        celebrates = isFirst,
     )
 
 /** "12.4" is shown as "$12.40", like the entry's own row; a whole amount has no fraction. */
