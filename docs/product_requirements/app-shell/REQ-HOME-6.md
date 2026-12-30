@@ -7,14 +7,14 @@
 ## Summary
 
 A new user shall be invited to save a first expense while the app is fresh. Once Home opens after profile setup, a
-popup asks what they last spent on; the answer opens the keypad with that category chosen. It can be dismissed with one
-tap and does not come back. The first save is confirmed once, in place of the usual toast.
+popup invites them to record their last expense; **Try it now** opens the keypad. It can be dismissed with one tap and
+does not come back. The first save is confirmed once, in place of the usual toast.
 
 ## Scope
 
 **In scope**
 - The popup on the first Home after profile setup, for a profile made on this phone without Google Drive.
-- Opening Add Expense with a category chosen.
+- Opening Add Expense from the popup.
 - The one-time confirmation after the first save.
 
 **Out of scope**
@@ -34,16 +34,16 @@ tap and does not come back. The first save is confirmed once, in place of the us
 
 | ID | Requirement |
 |----|-------------|
-| R1 | When profile setup is finished without Google Drive and there is no entry and no loan, Home shall open and then show a popup: "What did you last spend on?", "A coffee counts. Pick one and type the amount.", the categories Food, Transport, Shopping and Bills, **Something else** and **Not now**. |
+| R1 | When profile setup is finished without Google Drive and there is no entry and no loan, Home shall open and then show a centred popup: three category symbols, "Want to record your last expense?", "A coffee, lunch or a bus ride. Give it a try, it takes about five seconds.", the button **Try it now**, and a close icon in the top right corner. |
 | R2 | The popup shall not show when the user signed in to Google Drive during setup, whether or not something was found there, nor when entries or loans are already on the phone. |
-| R3 | The popup shall show once per finished setup. Not now, a tap outside it, system back, any choice in it, or closing the app ends it for good. That it was shown is not stored. |
-| R4 | A category shall close the popup and open the amount step with the keypad ready and that category chosen; it can still be changed there. **Something else** opens it with the default category. |
+| R3 | The popup shall show once per finished setup. The close icon, a tap outside it, system back, **Try it now**, or closing the app ends it for good. That it was shown is not stored. |
+| R4 | **Try it now** shall close the popup and open the amount step with the keypad ready and the default category chosen, as **Log your first expense** does. |
 | R5 | Closing the amount step or the popup shall lead to today's first-day Home. Nothing is saved, nothing is asked, and **Log your first expense** stays there. |
 | R6 | When an expense or income is saved while Home was in its first day, Home shall show a confirmation card at the top: "Your first expense is in" (income: "Your first entry is in") and "Saved on this phone. Tap Add for the next one." It replaces the toast for that save; both never show together. This holds for every way to the first entry, not only the popup. |
 | R7 | The confirmation shall go away when it is closed, when a second entry is saved, when the entry is deleted, or when the app is closed. It never returns for the same entry, and is not stored. |
 | R8 | Entries that arrive by restore, import or sync shall show no confirmation. |
 | R9 | The popup shall never show before the entries are read, over the PIN lock, or together with another sheet or dialog. It survives a rotation and a theme change. |
-| R10 | Each category and button shall be at least 48dp high with its name read aloud; the popup is announced with its question. At 200 % font scale, on a 320dp wide phone, in landscape, and in Thai and Burmese nothing is cut off: the categories may wrap to two rows and the popup scrolls. |
+| R10 | The close icon and the button shall be at least 48dp with their names read aloud; the symbols are decoration; the popup is announced with its question. At 200 % font scale, on a 320dp wide phone, in landscape, and in Thai and Burmese nothing is cut off: the text wraps, the popup scrolls, and the close icon stays in reach. |
 
 ## Cases
 
@@ -53,13 +53,13 @@ tap and does not come back. The first save is confirmed once, in place of the us
 | C2 | Signed in to Google Drive during setup, records or profile found | Home, no popup | R2 |
 | C3 | Signed in to Google Drive during setup, nothing found | Home, no popup | R2 |
 | C4 | Setup finished on a phone that already has entries or a loan | Home, no popup | R2 |
-| C5 | Not now, tap outside, or system back | First-day Home; the app stays open | R3, R5 |
+| C5 | Close icon, tap outside, or system back | First-day Home; the app stays open | R3, R5 |
 | C6 | Dismiss, go to another tab and back, or reopen the app | No popup | R3 |
 | C7 | The app is closed while the popup is open | No popup at the next start | R3 |
 | C8 | An existing user updates the app or opens an empty Home | No popup | R1, R3 |
-| C9 | Tap Shopping, type 12.50, Save | Saved in Shopping; Home shows the confirmation, $12.50 and the entry; no toast | R4, R6 |
-| C10 | Tap Something else | Keypad with the default category | R4 |
-| C11 | Tap Food, then close or press back | First-day Home, no popup | R4, R5 |
+| C9 | **Try it now**, type 12.50, Save | Saved in the default category; Home shows the confirmation, $12.50 and the entry; no toast | R4, R6 |
+| C10 | **Try it now**, choose Shopping, Save | Saved in Shopping | R4 |
+| C11 | **Try it now**, then close or press back | First-day Home, no popup | R4, R5 |
 | C12 | Dismiss, then **Log your first expense** and save | The confirmation | R6 |
 | C13 | Save a second entry with the confirmation open | The confirmation goes; the usual toast shows | R7 |
 | C14 | Close the confirmation, or delete the entry | It goes and does not return | R7 |
@@ -67,17 +67,17 @@ tap and does not come back. The first save is confirmed once, in place of the us
 | C16 | Income saved first | "Your first entry is in" | R6 |
 | C17 | Saving fails | The amount step stays with its message; no confirmation | R6 |
 | C18 | Rotate the phone with the popup open | The popup stays open | R9 |
-| C19 | 200 % font, 320dp, landscape, Thai, Burmese | All names readable, all buttons reachable | R10 |
+| C19 | 200 % font, 320dp, landscape, Thai, Burmese | All text readable, close icon and button reachable | R10 |
 | C20 | "Clear everything" and a new setup | The popup shows again, as for a new user | R1, R3 |
 
 ## Non-functional constraints
 
 - Offline; no network call; nothing new is stored or sent.
-- From the popup to a saved expense: a category, the amount, Save.
+- From the popup to a saved expense: Try it now, the amount, Save.
 
 ## Required verification
 
-- Unit tests for when the popup shows and ends (R1–R3, R9), the category carried over (R4) and the confirmation (R6–R8).
+- Unit tests for when the popup shows and ends (R1–R3, R9), the keypad it opens (R4) and the confirmation (R6–R8).
 - State matrix: setup → Home → popup → amount → saved, and each way out, with every state in between (C1, C5, C11).
 - Roborazzi baselines of the popup and the confirmation, light and dark, 200 % font, 320dp, landscape, Thai, Burmese.
 - Navigation: back closes the popup before it leaves the app; nothing shows above the PIN lock.
@@ -96,13 +96,13 @@ tap and does not come back. The first save is confirmed once, in place of the us
 | Assumption | Source |
 |------------|--------|
 | The popup is for a profile made on this phone, not through Google Drive | the request |
-| Anyone who signed in to Google Drive during setup counts as "via Drive" | the request, read strictly; Q2 |
-| Four categories, in the app's standard order | `ExpenseCategories.kt` (`food`, `transport`, `shopping`, `bills`) |
+| Anyone who signed in to Google Drive during setup counts as "via Drive" | the request, read strictly; Q1 |
+| Centred popup with a close icon and an inviting text | the requester's choice of option B |
+| No "Not now" button: the close icon takes its place | the request; one way out is enough to see |
 | Asked once, never again | philosophy, belief 1 |
 
 ## Open questions
 
 | Question | Proposed default |
 |----------|------------------|
-| Q1 A sheet with the four categories, or a centred dialog with **Log it now**? | The sheet: answering it is already the first step of the entry |
-| Q2 Show it to someone who signed in to Google Drive but had nothing saved there? | No |
+| Q1 Show it to someone who signed in to Google Drive but had nothing saved there? | No |
