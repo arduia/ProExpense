@@ -9,14 +9,14 @@
 > **Amendment A6 (✅ Implemented — asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
 > **Amendment A8 (✅ Implemented — requester: "let's use connect the dots"):** the system splash draws the mark by connecting its dots, at the same size as the app's own splash (R46, R47); it replaces the drawing of R38
 > **Amendment A7 (✅ Implemented — option A):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
-> **Amendment A9 (📝 Proposed):** the splash shows what the notebook is for (R48–R51); decided after [REQ-HOME-6](../app-shell/REQ-HOME-6.md)
+> **Amendment A9 (✅ Approved — requester: "approved", 2026-12-30):** one calm splash with an orbit ring (R48–R54); it replaces the tagline and the two plain dots of R32, the "stay in place" of R33, the drawing and hand-over of R38, R39, R46 and R47, and the warm start of R40
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
 
 First launch shows a calm brand splash, a short skippable intro (two slides) and a single profile step
-that sets the name and home currency together. The splash is brand-forward (navy, icon mark, wordmark
-and tagline "Your private money notebook") and non-interactive.
+that sets the name and home currency together. The splash shows the
+brand mark in a circle with an orbit ring and the name (A9), and is non-interactive.
 
 ## Scope
 
@@ -115,16 +115,17 @@ The list is a card on the Welcome slide, in place of the one-line statement (A7-
 | R46 | **(A8)** Android's splash shall draw the brand mark by its corners: four dots appear one after another, clockwise from the top left, then lines join them, 0.6 s in all. The last picture is the still mark, same size and place. |
 | R47 | **(A8)** The mark on the app's splash shall be as big as the one Android draws (96 dp), so it moves without resizing. Only where the circle has no room for it (short windows, large text) may it be smaller, and then it shrinks during the move. |
 
-### Amendment A9 — what the notebook is for
+### Amendment A9 — one calm splash with an orbit ring
 
 | ID | Requirement |
 |---|---|
-| R48 | **(A9)** On the app's splash four category symbols (Food, Transport, Shopping, Bills) shall stand on the circle, one beyond each corner of the mark, joined to it by a dotted line. They take the place of the two plain dots of R32. Symbols only: no amount and no text. |
-| R49 | **(A9)** They shall appear with the name and tagline, after the mark has arrived; they add no time to the launch (R40) and are left out when the app was still in memory. With reduce-motion on they are there at once. |
-| R50 | **(A9)** Mark, circle, name and tagline keep their place and size (R33, R47). Android's own splash is unchanged (R46). |
-| R51 | **(A9)** The symbols are decoration: a screen reader reads the name and tagline only. |
-
-Option B, if chosen instead: no circle; the mark stays where Android draws it, the name below it and the tagline with a lock at the bottom edge.
+| R48 | **(A9)** The splash shall show the plain circle of R32 with the brand mark in it (96 dp, as in R47), a thin ring around the circle with one bright dot at its top right, and "Pro Expense" below. No tagline and no other text; the two plain dots are gone. Ring and dot are decoration. |
+| R49 | **(A9)** Circle, ring and name shall be centred on the screen as one group, moved up by 32 dp. On a short window the shift gets smaller before anything is cut off or shrinks. |
+| R50 | **(A9)** Android's own splash shall show only the background colour of R33, without a mark. The user never sees a still logo first, nor the mark drawn dot by dot. |
+| R51 | **(A9)** On a cold start the mark fades in while it moves up from the centre of the screen into its place, and circle and name fade in with it; the ring then draws itself once, clockwise from the top right, led by the dot. After that the first screen fades in. With the data ready this ends within the 1.5 s of R40; a slow start keeps the finished splash. |
+| R52 | **(A9)** When the app is still in memory, its screen shall appear directly, without the splash animation. |
+| R53 | **(A9)** With reduce-motion on, the finished splash is shown at once and the first screen follows without a fade. |
+| R54 | **(A9)** The pictures of the intro slides shall have the same circle, ring and dot. While the first screen fades in, the splash takes no taps, and nothing but the lock screen is drawn when a PIN is set. |
 
 ## Cases
 
@@ -175,9 +176,15 @@ Option B, if chosen instead: no circle; the mark stays where Android draws it, t
 | C43 | **(A7)** Change theme or language while the list is shown | The same slide with the list in the new theme or language | R42, R19 |
 | C44 | **(A8)** Open the app on Android 12 or later | Dots, then lines, then the finished mark, without a jump at the end | R46 |
 | C45 | **(A8)** Compare both splashes on a usual phone, a 360×640 one and in landscape | Same size on the usual phone; on the others the mark stays inside the circle | R47 |
-| C46 | **(A9)** Cold start, light and dark | The mark arrives, then symbols, name and tagline together; the first screen follows as early as before | R48, R49 |
-| C47 | **(A9)** First launch: splash to Welcome | Circle and text stay in place; only the content of the circle changes | R50 |
-| C48 | **(A9)** 360×640 phone, landscape, 200 % font | Symbols stay whole, inside the screen and off the mark | R48 |
+| C46 | **(A9)** Cold start, light and dark | Plain background, the mark moves up into the circle, the ring draws itself once and stops at the top right, then the first screen fades in | R48, R50, R51 |
+| C47 | **(A9)** Leave the app and open it again at once | The screen directly, no splash animation | R52 |
+| C48 | **(A9)** 360×640 phone, landscape, 200 % font | Circle, ring, dot and name whole and inside the screen | R48, R49 |
+| C49 | **(A9)** Reduce-motion on | The finished splash at once, then the first screen | R53 |
+| C50 | **(A9)** Cold start with a PIN | The lock screen fades in; Home is never seen, and a tap during the fade changes nothing behind it | R54 |
+| C51 | **(A9)** Data takes longer than the animation | The finished splash stays, without a loading sign, then the first screen | R51 |
+| C52 | **(A9)** First launch, go through the slides | The ring is the same on all of them and touches no picture, title or control | R54 |
+
+C34, C35, C37, C44 and C45 are replaced by C46–C49.
 
 C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the theme is not in the popup.
 
@@ -195,11 +202,11 @@ C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the them
 
 - **(A7)** Compose tests for C40, C41 and C43; baselines of the slide with the list in light and dark, 200 % font, 320 dp, landscape, Thai and Burmese; a wording test that the six names match R42 in each language.
 - **(A8)** The drawable played frame by frame and its last frame compared with the still mark (C44); the size rule per window (C45). The launch itself needs a phone.
-- **(A9)** Baselines of the splash in light and dark, compact, landscape and 200 % font; a test that the launch steps and their times are unchanged (C46). The launch itself needs a phone.
+- **(A9)** Unit tests for the launch steps (cold, warm, slow data, reduce-motion) and the ring position over time (C46, C47, C49, C51); a test that the splash takes no taps while it fades and that Home is not composed before unlock (C50); baselines of the splash half drawn and finished and of every slide, light and dark, compact, landscape and 200 % font. Android's own first moment needs a phone.
 
 ## Open questions
 
-- **A9-Q1 Splash look.** Proposed: option A, the four category symbols.
+- **A9-Q1 Splash look.** Decided: plain circle with the orbit ring, no tagline.
 
 - **A7-Q1 Where the list stands.** Decided: A, a card on Welcome.
 - **A7-Q2 Which features are listed.** Decided: the six names of R42.

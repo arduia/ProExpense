@@ -19,3 +19,4 @@
 | [TD-MORE-5](TD-MORE-5.md) | Clear data: checked backup, Start over, deleting the Drive copy, clearing Drive too | REQ-MORE-5 | ✅ Implemented · A1 ✅ Approved |
 | [TD-MORE-4](TD-MORE-4.md) | One rule for where the week and the month start | REQ-MORE-4 | ✅ Implemented |
 | [TD-MORE-6](TD-MORE-6.md) | More settings in six groups | REQ-MORE-1 G1 | ✅ Approved |
+| [TD-HOME-7](TD-HOME-7.md) | The first expense: popup on the first Home and the first-save toast | REQ-HOME-6 | 📝 Proposed |
