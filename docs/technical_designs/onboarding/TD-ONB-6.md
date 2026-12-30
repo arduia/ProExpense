@@ -1,11 +1,11 @@
 # TD-ONB-6 — One calm splash with an orbit ring
 
-> **Service:** `app` (launch), `shared` design · **Requirements:** REQ-ONB-1 A9 (R48–R54, C46–C52) · **Screens:** 01, 02
+> **Service:** `app` (launch) · **Requirements:** REQ-ONB-1 A9 (R48–R54, C46–C52) · **Screens:** 01
 > **Status:** 📝 Proposed · replaces the drawing and hand-over of [TD-ONB-4](TD-ONB-4.md)
 
 ## Scope
 
-The splash (look, animation, change to the first screen) and the ring behind the six intro pictures. Not covered: slide order, texts and controls; Profile Setup; where the app goes after the splash.
+The splash: look, animation and change to the first screen. Not covered: the intro slides and Profile Setup, which stay exactly as they are; where the app goes after the splash.
 
 ## External interactions
 
@@ -18,7 +18,8 @@ The splash (look, animation, change to the first screen) and the ring behind the
 
 | Requirement | Solution | Where |
 |---|---|---|
-| R48, R54 | `drawIlloBackdrop` draws circle, ring and dot from one `progress` value | `shared` `OnboardingIllustrationDrawing.kt` |
+| R48 | `SplashOrbit` draws circle, ring and dot from one `progress` value | `app` `ui/splash` |
+| R54 | the intro keeps `drawIlloBackdrop`, untouched | — |
 | R49 | `SplashMetrics`: group centred, up by 32 dp, shift limited by the free space | `app` `ui/splash` |
 | R50 | transparent icon in both launch themes | `app` resources |
 | R51, R53 | one timeline drives mark, circle, name and ring | `app` `SplashScreen.kt` |
@@ -62,7 +63,7 @@ Rejected as well: `windowSplashScreenBehavior` "empty" — it exists from Androi
 - **Timeline** (from `ProMotion` where a value exists): 0–280 ms mark up from the screen centre, circle scale 0.75 → 1, name; mark alpha within 160 ms; 60–620 ms ring, clockwise from the top right. Values are read while drawing, so nothing is composed again per frame.
 - **First screen:** `shellGate` no longer returns `Splash` once the data is known and the step is `Done`; `SplashOverlay` keeps the finished splash above and fades it in 200 ms. It swallows touches until it is gone. The gate still decides alone what is composed, so with a PIN only the lock screen exists below.
 - **Reduce-motion:** finished splash, no fade.
-- **Shared drawing:** `drawIlloBackdrop(colors, ringProgress = 1f)`: circle r 100, ring r 113 with 1.5 stroke in `primarySoft` at 38 % (dark 32 %), dot r 6, in the 214-unit picture space. New named tokens for the ring alphas. The ring reaches 6 units past the picture's edge, which the 64 dp above and the gap below leave room for.
+- **Drawing:** `SplashOrbit(progress)`, in `ui/splash` because only the splash uses it: circle r 100, ring r 113 with 1.5 stroke in `primarySoft` at 38 % (dark 32 %), dot r 6, in the 214-unit picture space. The ring opacities get named theme tokens. `drawIlloBackdrop` is not changed; `IntroBackdrop`, used by the splash only, is removed.
 - **String removed:** `splash_tagline` in every language. `IntroHeroLayout` stays as it is; the splash has its own small layout.
 - **iOS:** Android UI only; no `commonMain` change.
 - **Security:** no content below the lock; no data read earlier than today.
@@ -78,7 +79,7 @@ classDiagram
   class SplashMetrics { <<new>> +of(width, height, fontScale) }
   class ExpenseApp { <<changed>> }
   class ShellGate { <<existing>> }
-  class IlloBackdrop { <<changed>> ringProgress }
+  class SplashOrbit { <<new>> progress }
   class SystemSplashHandOver { <<changed>> only removes }
   MainActivity --> SystemSplashHandOver
   SystemSplashHandOver --> LaunchSplash
@@ -88,8 +89,7 @@ classDiagram
   ExpenseApp --> SplashOverlay
   SplashOverlay --> SplashScreen
   SplashScreen --> SplashMetrics
-  SplashScreen --> IlloBackdrop
-  OnboardingScreen --> IlloBackdrop
+  SplashScreen --> SplashOrbit
 ```
 
 ### Database schema
@@ -132,7 +132,7 @@ Unchanged. The splash is not on the back stack. The PIN lock covers the shell as
 
 | UI role | Reuse / new | Component | Screens |
 |---|---|---|---|
-| Circle, ring, dot | changed | `drawIlloBackdrop` / `IntroBackdrop` | splash, six slides |
+| Circle, ring, dot | new, not shared | `SplashOrbit` | splash only |
 
 ## Engineering report
 
@@ -147,7 +147,7 @@ Unchanged. The splash is not on the back stack. The PIN lock covers the shell as
 | Changed | Callers found | Must not regress | Protected by |
 |---|---|---|---|
 | `LaunchStep`, `LaunchSplash` | `ExpenseApp`, `SplashScreen`, `SystemSplashHandOver`, `LaunchSplashTest` | routing, no second splash after recreation | `LaunchSplashTest`, `IntroRecreationTest` |
-| `drawIlloBackdrop` | `OnboardingIllustrations` (six slides, `IntroBackdrop`) | pictures not covered | slide baselines, recorded again |
+| `IntroBackdrop` (removed) | `SplashScreen` only | the six slides | slide baselines, which must not change |
 | launch themes and drawables | manifest, `LaunchThemeStore`, `LaunchThemeResourcesTest`, `LaunchMarkTest` | saved theme from the first frame | `LaunchThemeResourcesTest`; `LaunchMarkTest` goes with the drawing it tests |
 | `shellGate` use | `ExpenseApp` | nothing above the lock | gate tests, `SplashOverlayTest` |
 
@@ -156,18 +156,19 @@ Unchanged. The splash is not on the back stack. The PIN lock covers the shell as
 | # | Step | Files | Verified by |
 |---|---|---|---|
 | 1 | launch steps and tests | `LaunchSplash.kt` | unit tests |
-| 2 | ring drawing, tokens | `shared` design and theme | slide baselines |
+| 2 | ring drawing, opacity tokens | `SplashOrbit.kt`, theme | splash baselines, unchanged slide baselines |
 | 3 | splash layout and timeline | `SplashScreen.kt`, `SplashMetrics.kt` | baselines, Compose tests |
 | 4 | launch window, deletions | resources, `SystemSplashHandOver.kt`, `MainActivity.kt` | resource test |
 | 5 | overlay and fade | `ExpenseApp.kt`, `SplashOverlay.kt` | Compose tests |
-| 6 | specs 01 and 02, US-ONB-5, US-ONB-1 | docs | design compare |
+| 6 | spec 01, US-ONB-5 | docs | design compare |
 
 ## Test plan
 
 | Case | Type | Location |
 |---|---|---|
 | C46, C47, C49, C51 | unit (steps, timeline) | `app/src/test/.../splash/LaunchSplashTest`, `SplashScreenTest` |
-| C48, C52 | Roborazzi | `SplashScreenshotTest`, `OnboardingScreenshotTest` |
+| C48 | Roborazzi | `SplashScreenshotTest` |
+| C52 | Roborazzi, baselines unchanged | `OnboardingScreenshotTest` |
 | C50 | Compose | `SplashOverlayTest` |
 
 **Cannot test in-session:** Android's own first moment and the real launch time: on a phone, light and dark, cold and warm.
@@ -185,6 +186,4 @@ Unchanged. The splash is not on the back stack. The PIN lock covers the shell as
 
 ## Open questions
 
-| Question | Proposed default |
-|---|---|
-| Ring on Welcome only, or on all six slides | all six: swiping stays calm, and it is one drawing |
+None. Decided by the requester: the intro is not changed.

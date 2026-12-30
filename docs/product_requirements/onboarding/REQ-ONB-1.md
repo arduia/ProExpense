@@ -125,7 +125,7 @@ The list is a card on the Welcome slide, in place of the one-line statement (A7-
 | R51 | **(A9)** On a cold start the mark fades in while it moves up from the centre of the screen into its place, and circle and name fade in with it; the ring then draws itself once, clockwise from the top right, led by the dot. After that the first screen fades in. With the data ready this ends within the 1.5 s of R40; a slow start keeps the finished splash. |
 | R52 | **(A9)** When the app is still in memory, its screen shall appear directly, without the splash animation. |
 | R53 | **(A9)** With reduce-motion on, the finished splash is shown at once and the first screen follows without a fade. |
-| R54 | **(A9)** The pictures of the intro slides shall have the same circle, ring and dot. While the first screen fades in, the splash takes no taps, and nothing but the lock screen is drawn when a PIN is set. |
+| R54 | **(A9)** The intro slides and Profile Setup stay as they are, with their circle and two plain dots; the ring is on the splash only. While the first screen fades in, the splash takes no taps, and nothing but the lock screen is drawn when a PIN is set. |
 
 ## Cases
 
@@ -182,7 +182,7 @@ The list is a card on the Welcome slide, in place of the one-line statement (A7-
 | C49 | **(A9)** Reduce-motion on | The finished splash at once, then the first screen | R53 |
 | C50 | **(A9)** Cold start with a PIN | The lock screen fades in; Home is never seen, and a tap during the fade changes nothing behind it | R54 |
 | C51 | **(A9)** Data takes longer than the animation | The finished splash stays, without a loading sign, then the first screen | R51 |
-| C52 | **(A9)** First launch, go through the slides | The ring is the same on all of them and touches no picture, title or control | R54 |
+| C52 | **(A9)** First launch, go through the intro | Every slide looks exactly as before; no ring | R54 |
 
 C34, C35, C37, C44 and C45 are replaced by C46–C49.
 
@@ -202,7 +202,7 @@ C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the them
 
 - **(A7)** Compose tests for C40, C41 and C43; baselines of the slide with the list in light and dark, 200 % font, 320 dp, landscape, Thai and Burmese; a wording test that the six names match R42 in each language.
 - **(A8)** The drawable played frame by frame and its last frame compared with the still mark (C44); the size rule per window (C45). The launch itself needs a phone.
-- **(A9)** Unit tests for the launch steps (cold, warm, slow data, reduce-motion) and the ring position over time (C46, C47, C49, C51); a test that the splash takes no taps while it fades and that Home is not composed before unlock (C50); baselines of the splash half drawn and finished and of every slide, light and dark, compact, landscape and 200 % font. Android's own first moment needs a phone.
+- **(A9)** Unit tests for the launch steps (cold, warm, slow data, reduce-motion) and the ring position over time (C46, C47, C49, C51); a test that the splash takes no taps while it fades and that Home is not composed before unlock (C50); baselines of the splash half drawn and finished, light and dark, compact, landscape and 200 % font; the baselines of the intro slides do not change (C52). Android's own first moment needs a phone.
 
 ## Open questions
 
