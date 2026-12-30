@@ -9,7 +9,7 @@
 > **Amendment A6 (✅ Implemented — asked for with the stage 1 approval):** Android's own splash draws the brand mark and hands over to the splash of A5 (R38–R41)
 > **Amendment A8 (✅ Implemented — requester: "let's use connect the dots"):** the system splash draws the mark by connecting its dots, at the same size as the app's own splash (R46, R47); it replaces the drawing of R38
 > **Amendment A7 (✅ Implemented — option A):** the intro lists the core features that are lifetime free (R42–R45); it extends R28
-> **Amendment A11 (📝 Proposed, 2026-12-30):** a flat blue splash with a large white logo over the name (R56–R60); it replaces the look of R48 and R49, the background of R33 and R50 on the splash, and the direct opening of R52
+> **Amendment A11 (📝 Proposed, 2026-12-30):** a flat blue splash with a large white logo over the name (R56–R60); it replaces the look of R48 and R49, the background of R33 and R50 on the splash, and the fade of R53–R55
 > **Amendment A10 (✅ Implemented — requester: "we will remove animation and will keep first splash screen. new design.", 2026-12-30):** the splash of A9 is a still picture (R55); it replaces the movement of R51 and the first half of R53.
 >
 > **Amendment A9 (✅ Implemented — requester: "approved", 2026-12-30):** one calm splash with an orbit ring (R48–R54); it replaces the tagline and the two plain dots of R32, the "stay in place" of R33, the drawing and hand-over of R38, R39, R46 and R47, and the warm start of R40
@@ -135,10 +135,10 @@ The list is a card on the Welcome slide, in place of the one-line statement (A7-
 
 | ID | Requirement |
 |----|-------------|
-| R56 | **(A11)** The splash shall show the brand mark (92 dp, white) and under it "Pro Expense" (white), both on one flat colour: `#0277BD` in the light theme, `#0D4368` in the dark theme. No circle, ring, dot, tagline, gradient or movement. |
+| R56 | **(A11)** The splash shall show the brand mark (92 dp, white) and under it "Pro Expense" (white), both on one flat colour: `#0277BD` in the light theme, `#0D4368` in the dark theme. No circle, ring, dot, tagline or gradient. Nothing is animated: when the splash ends, the first screen is there at once, without a fade. |
 | R57 | **(A11)** Mark and name shall stand as one group in the exact middle of the screen. In a short window or with large text the mark gets smaller (never under 48 dp); the name is never cut. |
 | R58 | **(A11)** Android's own first window shall have the same colour as the splash and no mark, so the colour does not change between the two. |
-| R59 | **(A11)** When the app is still in memory, the logo is not shown again; if Android shows its coloured window, it fades into the screen in 200 ms. A screen that is only built anew (rotation, language) shows none of the splash colour. |
+| R59 | **(A11)** When the app is still in memory, the logo is not shown again; if Android shows its coloured window, the screen follows it directly. A screen that is only built anew (rotation, language) shows none of the splash colour. |
 | R60 | **(A11)** While the splash covers the screen, the icons of the status and navigation bars shall be white; afterwards they are as they were before. |
 
 ## Cases
@@ -199,9 +199,9 @@ The list is a card on the Welcome slide, in place of the one-line statement (A7-
 | C52 | **(A9)** First launch, go through the intro | Every slide looks exactly as before; no ring | R54 |
 | C53 | **(A10)** Cold start, light and dark | Plain background, the finished splash at once, about 0.6 s later the first screen fades in; nothing on the splash moves | R48, R50, R55 |
 | C54 | **(A10)** Data takes longer than 0.6 s | The same picture stays, without a loading sign, then the first screen | R55 |
-| C55 | **(A11)** Cold start, light and dark | One blue from the first moment, then logo and name at once, about 0.6 s later the first screen fades in | R56, R58 |
+| C55 | **(A11)** Cold start, light and dark | One blue from the first moment, then logo and name at once, about 0.6 s later the first screen at once; nothing moves or fades | R56, R58 |
 | C56 | **(A11)** 360×640 phone, landscape, 200 % font | Logo and name whole, in the middle | R57 |
-| C57 | **(A11)** Leave the app and open it again at once | No logo; at most the blue, which fades into the screen | R59 |
+| C57 | **(A11)** Leave the app and open it again at once | No logo; at most the blue, then the screen directly | R59 |
 | C58 | **(A11)** Rotate the phone or change the language | The same screen, no blue in between | R59 |
 | C59 | **(A11)** Look at the status bar during and after the splash | White icons on the blue, then the usual ones | R60 |
 
@@ -225,7 +225,7 @@ C3, C8, C9–C12, C14, C16–C18 and C20 are read with A4: no Skip, and the them
 - **(A8)** The drawable played frame by frame and its last frame compared with the still mark (C44); the size rule per window (C45). The launch itself needs a phone.
 - **(A9)** Unit tests for the launch steps (cold, warm, slow data, reduce-motion) and the ring position over time (C46, C47, C49, C51); a test that the splash takes no taps while it fades and that Home is not composed before unlock (C50); baselines of the splash half drawn and finished, light and dark, compact, landscape and 200 % font; the baselines of the intro slides do not change (C52). Android's own first moment needs a phone.
 - **(A10)** A test that compares the splash frame by frame and finds no change until the first screen comes (C53, C54); the baselines of the finished splash do not change.
-- **(A11)** Unit tests for the size rule (C56) and the launch kinds (C57, C58); a test that the launch window has the colour of the splash (C55); Compose tests for the fade and the bar icons (C57, C59); baselines in light, dark, compact, landscape and 200 % font. Android's first moment and the bar icons are checked on a phone.
+- **(A11)** Unit tests for the size rule (C56) and the launch kinds (C57, C58); a test that the launch window has the colour of the splash (C55); Compose tests that no frame is half splash and half screen, and for the bar icons (C55, C57, C59); baselines in light, dark, compact, landscape and 200 % font. Android's first moment and the bar icons are checked on a phone.
 
 ## Open questions
 
