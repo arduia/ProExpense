@@ -9,8 +9,8 @@ enum class HomeSection { QuickAccess, Bills, Week, Today }
 /** Quick access shortcuts, in the standard order. Names are stored, so Loans is still [Debt]. */
 enum class HomeShortcut {
     Reports,
-    Debt,
     Split,
+    Debt,
     Friends,
     RecordLoan,
     Categories,
@@ -60,7 +60,20 @@ data class HomeLayout(
 
     companion object {
         const val MAX_SHORTCUTS = 4
+
+        /** Week stands above Today (REQ-UI-6 R2). */
+        private const val WEEK_FIRST_VERSION = 2
+
+        /** Split stands before Loans (REQ-UI-7 R7). Each order has its own limit, so one never moves the other. */
+        private const val SPLIT_FIRST_VERSION = 3
+
+        /** Saved with every layout, so a later change of the standard knows which one was in use. */
+        const val ORDER_VERSION = SPLIT_FIRST_VERSION
+
         val standardShortcuts =
+            listOf(HomeShortcut.Reports, HomeShortcut.Split, HomeShortcut.Debt, HomeShortcut.Friends)
+
+        private val oldStandardShortcuts =
             listOf(HomeShortcut.Reports, HomeShortcut.Debt, HomeShortcut.Split, HomeShortcut.Friends)
 
         private val oldStandardOrder =
@@ -75,16 +88,18 @@ data class HomeLayout(
          * Reads stored names. Unknown and repeated names are dropped, a section in neither list goes to its
          * standard place, and no usable shortcut means the standard four. Null means never saved.
          *
-         * [isOldOrder] marks an order saved while Today stood above Week. Every change used to save the whole
-         * order, so one that is still the old standard was not chosen and moves to the new one (REQ-UI-6 R5).
+         * Every change saves the whole layout, so an order that is still the standard of its [savedVersion] was
+         * not chosen and moves to the new one: sections by REQ-UI-6 R5, shortcuts by REQ-UI-7 R8.
          */
         fun fromNames(
             order: List<String>?,
             hidden: List<String>?,
             shortcuts: List<String>?,
             mainCard: String?,
-            isOldOrder: Boolean = false,
+            savedVersion: Int = ORDER_VERSION,
         ): HomeLayout {
+            val isOldOrder = savedVersion < WEEK_FIRST_VERSION
+            val isOldShortcutOrder = savedVersion < SPLIT_FIRST_VERSION
             val off = hidden.orEmpty().toSet()
             val shown =
                 order
@@ -104,6 +119,7 @@ data class HomeLayout(
                         .mapNotNull { HomeShortcut.fromName(it.trim()) }
                         .distinct()
                         .take(MAX_SHORTCUTS)
+                        .let { if (isOldShortcutOrder && it == oldStandardShortcuts) standardShortcuts else it }
                         .ifEmpty { standardShortcuts },
                 mainCard =
                     HomeMainCardChoice.entries.firstOrNull { it.name == mainCard } ?: HomeMainCardChoice.MyMonth,

@@ -1,7 +1,7 @@
 # TD-UI-7 — Two-shade service icons and the new shortcut order
 
 > **Service:** `app`, `core:domain`, `shared`, `feature:sharedcost`, `feature:loan`, `feature:reports` · **Requirements:** REQ-UI-7 · **Screens:** 03, 10, 13, 27, Quick access, Friends, entry lists
-> **Status:** 📝 Proposed · **Review:** full
+> **Status:** ✅ Implemented · **Review:** full
 
 ## Scope
 
@@ -20,12 +20,12 @@ All of REQ-UI-7. Not covered: icons of expense categories, plans, headers and bu
 | Requirement | Solution | Where |
 |-------------|----------|-------|
 | R1, R3 | `ProDuoGlyph`: two path strings and a tone; `ProDuoIcon` draws them with the two theme colours of the tone | `shared` |
-| R1 dark, R5 | `ProServiceColors` in `ProColors`, one pair per tone, light and dark; contrast test | `shared` theme |
+| R1 dark, R5 | `ProDuoColors` in `ProColors`, one pair per tone, light and dark; contrast test | `shared` theme |
 | R2 | The caller decides the badge; `ProDuoIcon` never draws one | `shared`, `app` |
-| R4 | `ProShortcutPill` becomes `ProShortcutTile`; the fit check measures the name alone, because the icon is no longer beside it | `shared` |
-| R6 | `rowKindBadgeOverride` returns a `ProBadgeLook`: one-shade or two-shade icon and the badge colour | `shared` |
+| R4 | `ProShortcutPills` becomes `ProShortcutTiles`; the fit check measures the name alone, because the icon is no longer beside it | `shared` |
+| R6 | `rowKindBadgeOverride` returns a `ProGlyph`, one-shade or two-shade, and the badge colours | `shared` |
 | R7, R10 | `HomeShortcut` and `standardShortcuts` in the new order | `core:domain` |
-| R8, R9 | `HomeLayout.fromNames` takes `isOldShortcutOrder` beside `isOldOrder`; the store derives each from its own version limit | `core:domain`, `app` |
+| R8, R9 | `HomeLayout.fromNames` takes the saved version in place of `isOldOrder`; each order has its own version limit | `core:domain`, `app` |
 
 ## New dependencies
 
@@ -77,16 +77,16 @@ None. `PathParser` is in Compose UI and already used by `ProCloudStatusIcon`.
 | Criterion | A — a small icon type accepted by the shared components | B — new two-shade copies of the components |
 |---|---|---|
 | Architecture fit | one row, one badge, one tile | the same role drawn twice |
-| Blast radius | callers that pass a glyph wrap it | none |
+| Blast radius | callers pass either icon as before | none |
 | Size | M | M, and grows |
 
 **Recommended:** A. **Rejected:** B, breaks the shared-component rule.
 
 ## Chosen design
 
-- **Contracts:** `ProBadgeIcon` is a sealed type, `OneShade(glyph, color)` or `TwoShade(glyph, tone)`. `ProSelectRowModel.glyph` becomes `icon: ProBadgeIcon`. `ProShortcut.glyph`, `MoreFeatureRowUi.icon` and `MoreSettingRowUi.icon` become `ProDuoGlyph`. `ProMessageState` takes an optional `ProDuoGlyph`.
+- **Contracts:** `ProGlyph` is a sealed interface of both icon lists, `ProIconGlyph` (one shade) and `ProDuoGlyph` (two). `ProSelectRowModel.glyph` and `ProMessageState` take a `ProGlyph`. `ProShortcut.glyph`, `MoreFeatureRowUi.icon` and `MoreSettingRowUi.icon` become `ProDuoGlyph`.
 - **Data:** no new stored value besides version 3.
-- **Logic:** the order rule is in `core:domain`; the store only passes the two flags.
+- **Logic:** the order rule is in `core:domain`; the store only passes the saved version.
 - **Platform and iOS:** `HomeLayout` stays in `commonMain`; the icons are in `androidMain` like all of `ui/design`.
 - **Errors:** unknown or damaged names keep today's handling. A saved Plans shortcut becomes Friends first and is compared after that.
 - **Security and privacy:** nothing changes.
@@ -110,28 +110,30 @@ classDiagram
     service colours
     splitTint
   }
-  class ProBadgeIcon {
+  class ProGlyph {
     <<sealed>>
   }
   class HomeLayout {
-    fromNames(isOldOrder, isOldShortcutOrder)
+    fromNames(savedVersion)
   }
   ProDuoGlyph --> ProDuoTone
   ProDuoIcon --> ProDuoGlyph
   ProDuoIcon --> ProColors
-  ProBadgeIcon --> ProDuoGlyph : two shades
-  ProBadgeIcon --> ProIconGlyph : one shade
-  LogCategoryBadge --> ProBadgeIcon
+  ProGlyph <|.. ProDuoGlyph : two shades
+  ProGlyph <|.. ProIconGlyph : one shade
+  LogCategoryBadge --> ProGlyph
   ProSelectRow --> LogCategoryBadge
   TransactionRow --> LogCategoryBadge
   ProShortcutTile --> ProDuoIcon
-  MoreToolGrid --> ProDuoIcon
+  MoreToolGrid --> ProToolBadge
+  SharedCostHistoryRow --> ProToolBadge
+  ProToolBadge --> ProDuoIcon
   SettingRowIcon --> ProDuoIcon
   HomeLayoutStore --> HomeLayout
   HomeHost --> HomeLayoutStore
 ```
 
-New: `ProDuoGlyph`, `ProDuoTone`, `ProDuoIcon`, `ProBadgeIcon`. Changed: `ProShortcutTile` (was `ProShortcutPill`), `ProColors`, `LogCategoryBadge`, `ProSelectRow`, `MoreToolGrid`, `SettingRowIcon`, `HomeLayout`, `HomeLayoutStore`. Removed: `MoreFeatureRow`.
+New: `ProDuoGlyph`, `ProDuoTone`, `ProDuoIcon`, `ProGlyph`, `ProToolBadge`. Changed: `ProShortcutTile` (was `ProShortcutPill`), `ProColors`, `LogCategoryBadge`, `ProSelectRow`, `MoreToolGrid`, `SettingRowIcon`, `HomeLayout`, `HomeLayoutStore`. Removed: `MoreFeatureRow`.
 
 ### Database schema
 
@@ -163,9 +165,9 @@ No schema change: the Home layout is a setting on this phone.
 
 | Screen | Before | Trigger | Allowed while settling | After | Forbidden | Test |
 |--------|--------|---------|------------------------|-------|-----------|------|
-| Home | app closed, old standard saved | first start after the update | none | new order | the old order in any frame | `HomeLayoutStoreTest`, first-frame test on Home |
+| Home | app closed, old standard saved | first start after the update | none | new order | the old order in any frame | `HomeLayoutStoreTest`, `ServiceIconsTest` (first frames) |
 | Quick access | Reports, Split, Loans, Friends | Loans moved before Split, app restarted | the dragged order | the user's order | a return to the standard | `HomeLayoutStoreTest` |
-| Customize Home | any | Reset, confirmed | the old order until confirmed | the standard | an empty shortcut row | existing Reset test, extended |
+| Customize Home | any | Reset, confirmed | the old order until confirmed | the standard | an empty shortcut row | `CustomizeHomeTest` |
 | Home | dot on Loans | Loans opened | dot | no dot | — | existing `LoanDotTest` |
 
 The layout is read in one step before the first frame, so there is no loading value.
@@ -180,8 +182,8 @@ No screen, route or `BackHandler` changes. Root rule and PIN lock as today.
 |---------|-----------------------|-----------|---------|
 | Two-shade icon | new; no component draws two colours | `ProDuoIcon` | all below |
 | Shortcut | changed | `ProShortcutTiles` | Home |
-| Selectable row | reuse, takes `ProBadgeIcon` | `ProSelectRow` | Quick access, Customize Home |
-| Round badge | reuse, takes `ProBadgeIcon` | `LogCategoryBadge` | lists, Reports, Quick access |
+| Selectable row | reuse, takes `ProGlyph` | `ProSelectRow` | Quick access, Customize Home |
+| Round badge | reuse, takes `ProGlyph` | `LogCategoryBadge` | lists, Reports, Quick access |
 | Rounded badge | extract, drawn twice today | `ProToolBadge` | More, Shared costs |
 | Message | reuse | `ProMessageState` | Friends |
 
@@ -192,7 +194,7 @@ No screen, route or `BackHandler` changes. Root rule and PIN lock as today.
 | Database schema | no change | — |
 | Code relationships | screens name a glyph; the glyph knows its tone; the theme knows the colours | a new service is one glyph and one pair of colours |
 | Data storage | one version number, a limit for each part | the next change raises it to 4 and adds its own limit |
-| APIs and contracts | `fromNames` gets one optional flag | existing calls stay valid |
+| APIs and contracts | `fromNames` takes the saved version | existing calls stay valid |
 | Integration | features use the shared components only | path text can move to common code for iOS |
 
 ## Engineering trade-offs
@@ -233,12 +235,12 @@ Searches: `ProShortcut`, `ProSelectRowModel`, `LogCategoryBadge(`, `rowKindBadge
 | Requirement / case | Test type | Location |
 |--------------------|-----------|----------|
 | R7–R10, C8–C14 | unit | `HomeLayoutTest`, `HomeLayoutStoreTest` |
-| R5, C4: every pair on tile and badge, both themes | unit | `shared` theme tests, beside `ToastContrastTest` |
+| R5, C4: every pair on tile and badge, both themes | unit | `shared` theme tests, `DuoContrastTest` |
 | R4: 28dp icon, equal tile height, two per row | bounds | `HomeSharedRolesTest` |
-| R1, C15: same glyph and tone in Home, Quick access, More, Shared costs | unit and bounds | `app` |
-| R6, C16 | unit, screenshots | `shared`, lists and Reports |
+| R1, C15: same glyph and tone in Home, Quick access, More, Shared costs, Friends | unit and Compose | `ServiceIconsTest` |
+| R6, C16 | unit, screenshots | `ServiceIconsTest`, `ServiceIconsScreenshotTest` |
 | R4, C6, C7 | existing interaction tests | `LoanDotTest`, `HomeNavigationTest` |
-| First frame after the update | Compose frames | `app` Home tests |
+| First frame after the update | Compose frames | `ServiceIconsTest` |
 | C1–C5 | Roborazzi, light, dark, 200% text | `app` |
 
 **Cannot test in-session:** how close the two shades look on a real screen outdoors. Manual check proposed.

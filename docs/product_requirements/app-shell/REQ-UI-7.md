@@ -1,7 +1,7 @@
 # REQ-UI-7 — Two-shade service icons in every place; new standard shortcut order
 
 > **Service:** `app` (Home, More), `feature:sharedcost`, `feature:loan`, `shared`, `core:domain` · **Screens:** 03 Home, Quick access, 10 Shared costs, 13 More, Friends (empty state), split entries in lists · **Priority:** 🟡 Should
-> **Status:** ✅ Approved (2026-12-30)
+> **Status:** ✅ Implemented
 
 ## Summary
 

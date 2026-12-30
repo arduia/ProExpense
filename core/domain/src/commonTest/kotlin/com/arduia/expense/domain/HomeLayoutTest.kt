@@ -3,7 +3,7 @@ package com.arduia.expense.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// REQ-HOME-4 R16, R20–R24; REQ-UI-6 R2–R6.
+// REQ-HOME-4 R16, R20–R24; REQ-UI-6 R2–R6; REQ-UI-7 R7–R10.
 class HomeLayoutTest {
     private val standard = HomeLayout()
 
@@ -12,8 +12,8 @@ class HomeLayoutTest {
         hidden: List<String>? = null,
         shortcuts: List<String>? = null,
         mainCard: String? = null,
-        isOldOrder: Boolean = false,
-    ) = HomeLayout.fromNames(order, hidden, shortcuts, mainCard, isOldOrder)
+        savedVersion: Int = HomeLayout.ORDER_VERSION,
+    ) = HomeLayout.fromNames(order, hidden, shortcuts, mainCard, savedVersion)
 
     @Test
     fun `never saved means the standard Home`() {
@@ -34,24 +34,24 @@ class HomeLayoutTest {
 
     @Test
     fun `UI-6 R5 an untouched old order becomes the new one`() {
-        assertEquals(standard.sections, saved(order = oldOrder, isOldOrder = true).sections)
+        assertEquals(standard.sections, saved(order = oldOrder, savedVersion = 1).sections)
     }
 
     @Test
     fun `UI-6 R5 an untouched old order with hidden sections keeps them hidden`() {
-        val layout = saved(order = oldOrder - "Bills", hidden = listOf("Bills"), isOldOrder = true)
+        val layout = saved(order = oldOrder - "Bills", hidden = listOf("Bills"), savedVersion = 1)
         assertEquals(standard.sections - HomeSection.Bills, layout.sections)
     }
 
     @Test
     fun `UI-6 R5 an order the user arranged is kept`() {
         val arranged = listOf("Today", "QuickAccess", "Bills", "Week")
-        assertEquals(arranged, saved(order = arranged, isOldOrder = true).sections.map { it.name })
+        assertEquals(arranged, saved(order = arranged, savedVersion = 1).sections.map { it.name })
     }
 
     @Test
     fun `UI-6 R5 Today put back above Week after the update stays there`() {
-        assertEquals(oldOrder - "Capture", saved(order = oldOrder, isOldOrder = false).sections.map { it.name })
+        assertEquals(oldOrder - "Capture", saved(order = oldOrder, savedVersion = 2).sections.map { it.name })
     }
 
     @Test
@@ -128,8 +128,48 @@ class HomeLayoutTest {
         )
         assertEquals(
             HomeLayout.standardShortcuts,
-            saved(shortcuts = listOf("Reports", "Debt", "Split", "Events")).shortcuts,
+            saved(shortcuts = listOf("Reports", "Debt", "Split", "Events"), savedVersion = 2).shortcuts,
         )
+    }
+
+    private val oldShortcuts = listOf("Reports", "Debt", "Split", "Friends")
+
+    @Test
+    fun `UI-7 R7 the standard shortcuts are Reports Split Loans Friends`() {
+        assertEquals(
+            listOf(HomeShortcut.Reports, HomeShortcut.Split, HomeShortcut.Debt, HomeShortcut.Friends),
+            standard.shortcuts,
+        )
+        assertEquals(standard.shortcuts, HomeShortcut.entries.take(HomeLayout.MAX_SHORTCUTS))
+    }
+
+    @Test
+    fun `UI-7 C8 untouched old shortcuts become the new standard`() {
+        assertEquals(standard.shortcuts, saved(shortcuts = oldShortcuts, savedVersion = 2).shortcuts)
+    }
+
+    @Test
+    fun `UI-7 C9 C10 shortcuts the user arranged or removed are kept`() {
+        listOf(
+            listOf("Debt", "Reports", "Split", "Friends"),
+            listOf("Reports", "Debt", "Split"),
+            listOf("Reports", "Debt", "Split", "Categories"),
+        ).forEach { names ->
+            assertEquals(names, saved(shortcuts = names, savedVersion = 2).shortcuts.map { it.name })
+        }
+    }
+
+    @Test
+    fun `UI-7 C11 Loans put back before Split after the update stays there`() {
+        assertEquals(oldShortcuts, saved(shortcuts = oldShortcuts).shortcuts.map { it.name })
+    }
+
+    @Test
+    fun `UI-7 C12 the shortcut update leaves the sections alone`() {
+        val sections = oldOrder - "Capture"
+        val layout = saved(order = sections, shortcuts = oldShortcuts, savedVersion = 2)
+        assertEquals(sections, layout.sections.map { it.name })
+        assertEquals(standard.shortcuts, layout.shortcuts)
     }
 
     @Test

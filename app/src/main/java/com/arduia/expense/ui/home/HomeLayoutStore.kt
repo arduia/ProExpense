@@ -16,14 +16,14 @@ class HomeLayoutStore(
             hidden = names(KEY_SECTION_HIDDEN),
             shortcuts = names(KEY_SHORTCUTS) ?: legacyShortcuts(),
             mainCard = prefs.getString(KEY_MAIN_CARD, null),
-            isOldOrder = prefs.getInt(KEY_ORDER_VERSION, 0) < ORDER_VERSION,
+            savedVersion = prefs.getInt(KEY_ORDER_VERSION, 0),
         )
 
     fun save(layout: HomeLayout) {
         prefs
             .edit()
             .putString(KEY_SECTION_ORDER, layout.sections.joinToString(SEPARATOR) { it.name })
-            .putInt(KEY_ORDER_VERSION, ORDER_VERSION)
+            .putInt(KEY_ORDER_VERSION, HomeLayout.ORDER_VERSION)
             .putString(KEY_SECTION_HIDDEN, layout.hiddenSections.joinToString(SEPARATOR) { it.name })
             .putString(KEY_SHORTCUTS, layout.shortcuts.joinToString(SEPARATOR) { it.name })
             .putString(KEY_MAIN_CARD, layout.mainCard.name)
@@ -59,8 +59,5 @@ class HomeLayoutStore(
         const val KEY_MAIN_CARD = "main_card"
         const val KEY_SEEN_LATE_LOANS = "seen_late_loans"
         const val SEPARATOR = ","
-
-        /** Two since Week stands above Today (REQ-UI-6 R2). */
-        const val ORDER_VERSION = 2
     }
 }
