@@ -42,7 +42,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 ## Acceptance Criteria
 
-### Scenario 1 — Splash is brief and non-interactive (REQ-ONB-1 R48, R50, R51, C46)
+### Scenario 1 — Splash is brief and non-interactive (REQ-ONB-1 R48, R50, R55, C53)
 
 **Given**
 
@@ -54,7 +54,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **Then**
 
-* On the plain background the mark moves up into its circle while the name fades in, and the ring around it draws itself once, led by its dot; no still logo comes first. After about 0.6 s the first screen fades in, with nothing to tap.
+* After the plain background the finished splash is there at once: mark, circle, ring and name, a still picture. After about 0.6 s the first screen fades in, with nothing to tap.
 
 ### Scenario 2 — Routing after splash
 
@@ -98,7 +98,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 * The background is the app's own from the launch window to the first screen, without a second mark or a blank frame; when the app was still in memory, its screen shows directly, with no part of the splash.
 
-### Scenario 5 — The splash waits for the data (R51, C51)
+### Scenario 5 — The splash waits for the data (R55, C54)
 
 **Given**
 
@@ -106,11 +106,11 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **When**
 
-* The ring is closed.
+* The splash has been shown for 0.6 s.
 
 **Then**
 
-* The finished splash stays, without a loading sign, until the data is ready.
+* The same picture stays, without a loading sign, until the data is ready.
 
 ### Scenario 6 — The launch follows the saved theme (R41, C7, C36)
 
@@ -152,7 +152,7 @@ unfinished Add-Expense draft takes priority over all of it so nothing is silentl
 
 **Then**
 
-* Taps during the fade do nothing; with a PIN only the lock screen is there; with reduce-motion on, the finished splash shows at once and there is no fade.
+* Taps during the fade do nothing; with a PIN only the lock screen is there; with reduce-motion on, there is no fade.
 
 ---
 

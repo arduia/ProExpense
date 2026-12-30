@@ -23,7 +23,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-ONB-1 R48, R49 (C46, C48): the splash finished and half drawn, light, dark and in small windows. */
+/** REQ-ONB-1 R48, R49 (C48, C53): the splash, light, dark and in small windows. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -57,19 +57,11 @@ class SplashScreenshotTest {
         composeTestRule.onRoot().captureRoboImageWithTolerance()
     }
 
-    private val halfDrawn = { SplashTimeline.at(170f) }
-
     @Test
     fun splash() = capture { SplashScreen() }
 
     @Test
     fun splashDark() = capture(darkTheme = true) { SplashScreen() }
-
-    @Test
-    fun splash_drawing() = capture { SplashContent(halfDrawn) }
-
-    @Test
-    fun splash_drawing_dark() = capture(darkTheme = true) { SplashContent(halfDrawn) }
 
     @Test
     @Config(qualifiers = "w360dp-h640dp")

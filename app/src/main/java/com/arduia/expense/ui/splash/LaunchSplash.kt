@@ -9,12 +9,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** What the launch shows, in order (REQ-ONB-1 R50–R52). */
+/** The launch, in order (REQ-ONB-1 R50, R52, R55). */
 enum class LaunchStep {
-    /** Android's own splash, which is only the background. */
+    /** Android's own splash, which is only the background, lies over the app's. */
     System,
 
-    /** The mark moves up, circle and name appear, the ring draws itself. */
+    /** The app's splash is seen, a still picture. */
     Showing,
 
     /** The splash holds nothing back any more; it only stays while data is missing. */
@@ -25,9 +25,9 @@ enum class LaunchStep {
 @Stable
 class LaunchSplash private constructor(
     /** False when the app was still in memory or is only built anew: then its screen comes directly (R52). */
-    val isAnimated: Boolean,
+    val showsSplash: Boolean,
 ) {
-    var step by mutableStateOf(if (isAnimated) LaunchStep.System else LaunchStep.Done)
+    var step by mutableStateOf(if (showsSplash) LaunchStep.System else LaunchStep.Done)
         private set
 
     private var isSystemGone by mutableStateOf(false)
@@ -42,18 +42,21 @@ class LaunchSplash private constructor(
         if (step != LaunchStep.System) return
         withTimeoutOrNull(SYSTEM_EXIT_WAIT_MILLIS) { snapshotFlow { isSystemGone }.first { it } }
         step = LaunchStep.Showing
-        delay(SplashTimeline.END_MILLIS.toLong())
+        delay(SHOWN_MILLIS)
         step = LaunchStep.Done
     }
 
     companion object {
+        /** Long enough to be seen as a picture and not as a flash. */
+        const val SHOWN_MILLIS = 600L
+
         /** Android hands over right after the app's first frame, so this only ends a wait for nothing. */
         const val SYSTEM_EXIT_WAIT_MILLIS = 400L
 
         /** [isWarm]: the app was still in memory, so its name was shown a moment ago. */
-        fun launched(isWarm: Boolean) = LaunchSplash(isAnimated = !isWarm)
+        fun launched(isWarm: Boolean) = LaunchSplash(showsSplash = !isWarm)
 
         /** The screen is only built anew, for a language change or a rotation. */
-        fun recreated() = LaunchSplash(isAnimated = false)
+        fun recreated() = LaunchSplash(showsSplash = false)
     }
 }

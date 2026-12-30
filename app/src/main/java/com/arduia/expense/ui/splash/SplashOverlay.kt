@@ -19,8 +19,8 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 
 /**
- * The splash above the first screen (REQ-ONB-1 R51–R54). While [isCovering] nothing is ready below; then it
- * fades out and takes every tap until it is gone. A launch without animation shows only the background.
+ * The splash above the first screen (REQ-ONB-1 R52–R55). While [isCovering] nothing is ready below; then it
+ * fades out and takes every tap until it is gone. A launch without a splash shows only the background.
  */
 @Composable
 fun SplashOverlay(
@@ -29,7 +29,7 @@ fun SplashOverlay(
     modifier: Modifier = Modifier,
 ) {
     val motion = ProExpenseTheme.motion
-    val fades = launch.isAnimated && !rememberProReduceMotion()
+    val fades = launch.showsSplash && !rememberProReduceMotion()
     val cover = remember { Animatable(if (isCovering) 1f else 0f) }
     LaunchedEffect(isCovering) {
         when {
@@ -47,8 +47,8 @@ fun SplashOverlay(
             // Taps stop here: a sibling below is only asked when nothing above it listens.
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
     ) {
-        if (launch.isAnimated) {
-            SplashScreen(step = launch.step)
+        if (launch.showsSplash) {
+            SplashScreen()
         } else {
             Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper))
         }

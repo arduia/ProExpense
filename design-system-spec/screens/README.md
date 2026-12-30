@@ -35,7 +35,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 
 | # | Screen | Flow | States |
 |---|---|---|---|
-| 01 | [Splash](01-splash.md) | First launch | 3 |
+| 01 | [Splash](01-splash.md) | First launch | 2 |
 | 02 | [Onboarding](02-onboarding.md) | First launch | 5 |
 | 02·P | [Profile Setup](02P-profile-setup.md) | First launch · between Onboarding & Home | 22 |
 | 03 | [Home](03-home.md) | Central hub | 4 |

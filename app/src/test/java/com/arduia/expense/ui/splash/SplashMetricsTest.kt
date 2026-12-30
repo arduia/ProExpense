@@ -5,28 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** REQ-ONB-1 R48, R49, R51 (C46, C48): the parts of the splash over time, and its place in every window. */
-class SplashTimelineTest {
-    private val end = SplashTimeline.END_MILLIS.toFloat()
-
-    @Test
-    fun c46_itStartsEmpty_andEndsFinished() {
-        val start = SplashTimeline.at(0f)
-        assertEquals(listOf(0f, 0f, 0f, 0f), listOf(start.rise, start.markAlpha, start.aroundAlpha, start.ring))
-        assertEquals(SplashTimeline(1f, 1f, 1f, 1f, 1f), SplashTimeline.at(end))
-    }
-
-    @Test
-    fun c46_theMarkArrivesFirst_thenTheRingCloses_andNothingGoesBack() {
-        val arrived = SplashTimeline.at(280f)
-        assertEquals(1f, arrived.rise, 0f)
-        assertTrue(arrived.ring > 0f && arrived.ring < 1f)
-        val moments = (0..SplashTimeline.END_MILLIS step 10).map { SplashTimeline.at(it.toFloat()) }
-        moments.zipWithNext { before, after ->
-            assertTrue(after.rise >= before.rise && after.ring >= before.ring && after.markAlpha >= before.markAlpha)
-        }
-    }
-
+/** REQ-ONB-1 R48, R49 (C48): the place of the splash in every window. */
+class SplashMetricsTest {
     private fun metrics(
         width: Int,
         height: Int,

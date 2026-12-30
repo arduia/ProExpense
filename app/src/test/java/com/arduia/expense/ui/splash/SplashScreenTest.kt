@@ -27,6 +27,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.ProLightColors
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -37,7 +38,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** US-ONB-5 Scenarios 1, 4 and 5 (REQ-ONB-1 R50–R54; C46, C47, C49–C51): what is seen, frame by frame. */
+/** US-ONB-5 Scenarios 1, 4 and 5 (REQ-ONB-1 R50, R52–R55; C47, C49, C50, C53, C54): what is seen, frame by frame. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -104,23 +105,24 @@ class SplashScreenTest {
         assertTrue("$seen", (seen.toSet() - next.toArgb() - ProLightColors.paper.toArgb()).isEmpty())
     }
 
+    // Android's plain window lies over the app until it is gone, so what follows it is this picture.
     @Test
-    fun c46_beforeAndroidIsGone_onlyTheBackgroundIsSeen() {
-        show(LaunchSplash.launched(isWarm = false))
-        assertTrue(isOnlyBackground())
-    }
-
-    @Test
-    fun c46_c51_theFinishedSplashStays_whileDataIsMissing() {
+    fun c53_c54_theSplashIsFinishedFromItsFirstFrame_andNothingMoves_whileDataIsMissing() {
         val launch = LaunchSplash.launched(isWarm = false)
         show(launch)
+        val first = picture()
+        assertFalse(isOnlyBackground())
         launch.onSystemGone()
+        repeat(10) {
+            rule.mainClock.advanceTimeByFrame()
+            rule.waitForIdle()
+            assertTrue("frame $it", first.sameAs(picture()))
+        }
         rule.runOnUiThread { runBlocking { launch.run() } }
-        rule.waitForIdle()
         rule.mainClock.advanceTimeBy(2_000)
+        assertEquals(LaunchStep.Done, launch.step)
         rule.onNodeWithText("Pro Expense").assertExists()
-        assertTrue(!isOnlyBackground())
-        assertEquals(ProLightColors.paper.toArgb(), corner())
+        assertTrue(first.sameAs(picture()))
     }
 
     @Test
@@ -155,7 +157,7 @@ class SplashScreenTest {
     }
 
     @Test
-    fun c49_reduceMotion_showsTheFinishedSplashAtOnce_andNoFade() {
+    fun c49_reduceMotion_changesScreenWithoutAFade() {
         Settings.Global.putFloat(rule.activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
         show(LaunchSplash.launched(isWarm = false))
         assertTrue(!isOnlyBackground())

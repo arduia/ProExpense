@@ -12,7 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** US-ONB-5 Scenarios 1, 4 and 5 (REQ-ONB-1 R40, R50–R52; C38, C46, C47): each step of a launch. */
+/** US-ONB-5 Scenarios 1, 4 and 5 (REQ-ONB-1 R40, R50, R52, R55; C38, C47, C53): each step of a launch. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LaunchSplashTest {
     private fun TestScope.pass(millis: Long) {
@@ -22,7 +22,7 @@ class LaunchSplashTest {
     }
 
     @Test
-    fun c46_coldStart_background_showing_done() =
+    fun c53_coldStart_background_showing_done() =
         runTest {
             val launch = LaunchSplash.launched(isWarm = false)
             val seen = mutableListOf(launch.step)
@@ -32,7 +32,7 @@ class LaunchSplashTest {
             launch.onSystemGone()
             pass(1)
             seen += launch.step
-            pass(SplashTimeline.END_MILLIS - 2L)
+            pass(LaunchSplash.SHOWN_MILLIS - 2)
             assertEquals(LaunchStep.Showing, launch.step)
             pass(2)
             seen += launch.step
@@ -47,7 +47,7 @@ class LaunchSplashTest {
             pass(LaunchSplash.SYSTEM_EXIT_WAIT_MILLIS + 1)
             assertEquals(LaunchStep.Showing, launch.step)
             launch.onSystemGone()
-            pass(SplashTimeline.END_MILLIS + 1L)
+            pass(LaunchSplash.SHOWN_MILLIS + 1)
             assertEquals(LaunchStep.Done, launch.step)
         }
 
@@ -55,7 +55,7 @@ class LaunchSplashTest {
     @Test
     fun theLongestLaunch_staysWithinItsLimit() {
         val fade = 200
-        assertTrue(LaunchSplash.SYSTEM_EXIT_WAIT_MILLIS + SplashTimeline.END_MILLIS + fade <= 1_500)
+        assertTrue(LaunchSplash.SYSTEM_EXIT_WAIT_MILLIS + LaunchSplash.SHOWN_MILLIS + fade <= 1_500)
     }
 
     @Test
@@ -63,7 +63,7 @@ class LaunchSplashTest {
         runTest {
             listOf(LaunchSplash.launched(isWarm = true), LaunchSplash.recreated()).forEach { launch ->
                 assertEquals(LaunchStep.Done, launch.step)
-                assertFalse(launch.isAnimated)
+                assertFalse(launch.showsSplash)
                 launch.onSystemGone()
                 launch.run()
                 assertEquals(LaunchStep.Done, launch.step)

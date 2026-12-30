@@ -1,19 +1,18 @@
 # 01 · Splash
 
 **Flow:** Launch  
-**Purpose:** One movement from the app icon to the first screen. Routes to the right destination, then gets out of the way.
+**Purpose:** One still picture between the app icon and the first screen. Routes to the right destination, then gets out of the way.
 
 ---
 
 ## States
 
-Requirement: REQ-ONB-1 A9 (R48–R54). Technical design: TD-ONB-6.
+Requirement: REQ-ONB-1 A9, A10 (R48–R55). Technical design: TD-ONB-6.
 
 | State | Shows when | Light | Dark | Implementation |
 |---|---|---|---|---|
 | 1 · Background | Android's launch window, before the app draws | — | — | — one plain colour, drawn by Android; `LaunchThemeResourcesTest` proves it carries no mark |
-| 2 · Drawing | cold start, for 620 ms (here at 170 ms) | ![](../screenshots/screens/splash-drawing-light.png) | ![](../screenshots/screens/splash-drawing-dark.png) | `SplashScreenshotTest.splash_drawing` `SplashScreenshotTest.splash_drawing_dark` |
-| 3 · Finished | the drawing ended, or reduce-motion is on | ![](../screenshots/screens/splash-complete-light.png) | ![](../screenshots/screens/splash-complete-dark.png) | `SplashScreenshotTest.splash` `SplashScreenshotTest.splashDark` |
+| 2 · Splash | cold start, for 600 ms, or longer while data is missing | ![](../screenshots/screens/splash-complete-light.png) | ![](../screenshots/screens/splash-complete-dark.png) | `SplashScreenshotTest.splash` `SplashScreenshotTest.splashDark` |
 
 | Element | Form |
 |---|---|
@@ -24,7 +23,7 @@ Requirement: REQ-ONB-1 A9 (R48–R54). Technical design: TD-ONB-6.
 | Text | "Pro Expense" in `onboardingSlideTitle`, 24dp under the picture; no tagline |
 | Place | circle, ring and name are one group in the middle of the screen, moved up a little (28dp) |
 
-Motion: the mark moves up from the middle of the screen into its place in 280 ms while circle and name fade in; from 60 ms to 620 ms the ring draws itself once, clockwise from the top right, led by the dot. Then the first screen shows as the splash fades out in 200 ms. Reduce-motion: the finished splash, no fade. No control, loading text or progress.
+Motion: none on the splash itself. The first screen shows as the splash fades out in 200 ms. Reduce-motion: no fade. No control, loading text or progress.
 
 The ring is on the splash only. The intro slides and Profile Setup keep their circle and two plain dots.
 
@@ -44,14 +43,14 @@ In a short window the group first gives up its way up, then the picture shrinks 
 
 ### ① Mark: when the splash is left out
 
-- **Concern:** state · **Requirement:** R50–R52 (C46, C47, C51)
-- **What happens:** When the app is opened fresh → no still logo first, the mark comes in moving. When the app was still in memory, or the screen is turned or its language changes → its screen directly, no part of the splash. When the data takes longer than the drawing → the finished splash stays, without a loading sign.
+- **Concern:** state · **Requirement:** R50, R52, R55 (C47, C53, C54)
+- **What happens:** When the app is opened fresh → the plain background, then the finished picture at once. When the app was still in memory, or the screen is turned or its language changes → its screen directly, no part of the splash. When the data takes longer than 0.6 s → the same picture stays, without a loading sign.
 - **Not shown in the design because:** it depends on how the app was opened.
 
 ### ② Ring: the change to the first screen
 
-- **Concern:** state · privacy · **Requirement:** R51, R53, R54 (C49, C50)
-- **What happens:** When the ring is closed and the data is ready → the first screen shows through the fading splash. When a PIN is set → that screen is the lock, never the content. When someone taps during the fade → nothing happens. When the saved theme differs from the phone's → the saved one is used from the first frame on Android 12 and later (R41).
+- **Concern:** state · privacy · **Requirement:** R53–R55 (C49, C50)
+- **What happens:** When 0.6 s have passed and the data is ready → the first screen shows through the fading splash. When a PIN is set → that screen is the lock, never the content. When someone taps during the fade → nothing happens. When the saved theme differs from the phone's → the saved one is used from the first frame on Android 12 and later (R41).
 - **Not shown in the design because:** it happens over time.
 
 ## Behavior & interactions

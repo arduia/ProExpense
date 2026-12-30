@@ -215,13 +215,12 @@
     <ID>FunctionNaming:ShellNavDisplay.kt$@Composable private fun PreviewRouteContent(route: ShellRoute)</ID>
     <ID>FunctionNaming:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayPushedPreview()</ID>
     <ID>FunctionNaming:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayRootPreview()</ID>
-    <ID>FunctionNaming:SplashOrbit.kt$@Composable internal fun SplashOrbit( timeline: () -&gt; SplashTimeline, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:SplashOrbit.kt$@Preview(name = "Splash ring — half drawn", widthDp = 320, heightDp = 320, showBackground = true) @Composable private fun SplashOrbitPreview()</ID>
+    <ID>FunctionNaming:SplashOrbit.kt$@Composable internal fun SplashOrbit(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:SplashOrbit.kt$@Preview(name = "Splash ring", widthDp = 320, heightDp = 320, showBackground = true) @Composable private fun SplashOrbitPreview()</ID>
     <ID>FunctionNaming:SplashOverlay.kt$@Composable fun SplashOverlay( launch: LaunchSplash, isCovering: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:SplashOverlay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun SplashOverlayPreview()</ID>
-    <ID>FunctionNaming:SplashScreen.kt$@Composable fun SplashScreen( modifier: Modifier = Modifier, step: LaunchStep = LaunchStep.Done, )</ID>
-    <ID>FunctionNaming:SplashScreen.kt$@Composable internal fun SplashContent( timeline: () -&gt; SplashTimeline, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:SplashScreen.kt$@Preview( name = "Splash — ring half drawn, dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenDrawingPreview()</ID>
+    <ID>FunctionNaming:SplashScreen.kt$@Composable fun SplashScreen(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:SplashScreen.kt$@Preview( name = "Splash — dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenDarkPreview()</ID>
     <ID>FunctionNaming:SplashScreen.kt$@Preview( name = "Splash", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenPreview()</ID>
     <ID>FunctionNaming:UiCatalogContent.kt$@Composable private fun ReportsCatalogPage(state: ReportsUiState)</ID>
     <ID>FunctionNaming:UiCatalogScreen.kt$@Composable fun UiCatalogScreen(modifier: Modifier = Modifier)</ID>
@@ -357,8 +356,6 @@
     <ID>MagicNumber:MoreBudgetScreen.kt$5</ID>
     <ID>MagicNumber:MoreComponents.kt$0.5f</ID>
     <ID>MagicNumber:MoreTaxScreen.kt$800</ID>
-    <ID>MagicNumber:SplashOrbit.kt$220f</ID>
-    <ID>MagicNumber:SplashScreen.kt$220f</ID>
     <ID>MagicNumber:UiCatalogContent.kt$5</ID>
     <ID>MatchingDeclarationName:HomeQuickAccess.kt$ShortcutLook</ID>
     <ID>MatchingDeclarationName:HomeReads.kt$ReadState&lt;out T&gt;</ID>
@@ -460,9 +457,9 @@
     <ID>UnusedPrivateMember:QuickAccessScreen.kt$@Preview( name = "Quick access, one left", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun QuickAccessScreenOnePreview()</ID>
     <ID>UnusedPrivateMember:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayPushedPreview()</ID>
     <ID>UnusedPrivateMember:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayRootPreview()</ID>
-    <ID>UnusedPrivateMember:SplashOrbit.kt$@Preview(name = "Splash ring — half drawn", widthDp = 320, heightDp = 320, showBackground = true) @Composable private fun SplashOrbitPreview()</ID>
+    <ID>UnusedPrivateMember:SplashOrbit.kt$@Preview(name = "Splash ring", widthDp = 320, heightDp = 320, showBackground = true) @Composable private fun SplashOrbitPreview()</ID>
     <ID>UnusedPrivateMember:SplashOverlay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun SplashOverlayPreview()</ID>
-    <ID>UnusedPrivateMember:SplashScreen.kt$@Preview( name = "Splash — ring half drawn, dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenDrawingPreview()</ID>
+    <ID>UnusedPrivateMember:SplashScreen.kt$@Preview( name = "Splash — dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenDarkPreview()</ID>
     <ID>UnusedPrivateMember:SplashScreen.kt$@Preview( name = "Splash", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenPreview()</ID>
     <ID>UnusedPrivateMember:UiCatalogScreen.kt$@Preview( name = "UI catalog — index", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun UiCatalogIndexPreview()</ID>
     <ID>UnusedPrivateMember:UiCatalogScreen.kt$@Preview( name = "UI catalog — return bar", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun CatalogReturnBarPreview()</ID>

@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import androidx.core.splashscreen.R as SplashR
 
-/** US-ONB-5 Scenarios 4 and 6 (REQ-ONB-1 R33, R41, R50; C28, C36, C46): what Android itself draws. */
+/** US-ONB-5 Scenarios 4 and 6 (REQ-ONB-1 R33, R41, R50; C28, C36, C53): what Android itself draws. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = Application::class)
 class LaunchThemeResourcesTest {
@@ -54,7 +54,7 @@ class LaunchThemeResourcesTest {
         assertEquals(ProDarkColors.paper.toArgb(), ground(R.style.Theme_Splash))
     }
 
-    // C46: no still mark before the app's own splash, on any version.
+    // C53: no still mark before the app's own splash, on any version.
     @Test
     fun r50_androidShowsNoMark_andTheAppsThemeFollows() = assertNothingIsDrawn()
 
