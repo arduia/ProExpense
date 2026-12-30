@@ -20,6 +20,6 @@
 | [REQ-UI-4](REQ-UI-4.md) | One quick date range picker | 🟡 Should | ✅ Implemented (option A) |
 | [REQ-UI-5](REQ-UI-5.md) | One clear toast message | 🟡 Should | ✅ Implemented |
 | [REQ-UI-6](REQ-UI-6.md) | Everyday refinements: Home order, split icon, Loans button, budget editing, report loading | 🟡 Should | ✅ Implemented |
-| [REQ-UI-7](REQ-UI-7.md) | Bigger two-colour service icons; new standard shortcut order | 🟡 Should | 📝 Proposed |
+| [REQ-UI-7](REQ-UI-7.md) | Home: bigger two-colour service icons; new standard shortcut order | 🟡 Should | 📝 Proposed |
 | [REQ-HOME-5](REQ-HOME-5.md) | Week chart: the week at a glance, by day and category | 🟡 Should | ✅ Implemented |
 | [REQ-HOME-6](REQ-HOME-6.md) | The first expense | 🔴 Must | ✅ Implemented |
