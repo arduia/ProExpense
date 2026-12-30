@@ -5,6 +5,7 @@
 
 > **Amended by REQ-HOME-5:** the week section follows the new week chart rules (R19).
 > **Amended by REQ-UI-6:** This week stands before Today (R16); the main card opens on My month and Automatic is removed (R20); Reset restores these (R24).
+> **Amended by REQ-UI-7:** shortcuts are tiles with a two-shade icon above the name (R23); the standard shortcuts are Reports, Split, Loans, Friends, which Reset restores (R24).
 
 > **Changed (2026-12):** the Add by voice or photo section (R18, and its place in R16, R21, C17, C18) was removed
 > with voice entry and receipt scan. Home has four sections.

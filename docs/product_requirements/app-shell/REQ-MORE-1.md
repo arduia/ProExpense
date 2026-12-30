@@ -5,6 +5,7 @@
 > **Builds on:** US-MORE-1…4, REQ-NOTIF-1/2 (Notifications toggle), US-AUTH-1/6 (PIN), US-SYNC-1…7, US-IE-1/2
 > **Amendment G1 (✅ Implemented — option A, stage 1):** settings are separated into named groups (R15–R18); it replaces the order in R1
 > **Amended by REQ-UI-6:** a saved monthly budget is changed in two steps (Q4).
+> **Amended by REQ-UI-7:** tools and settings rows have two-shade icons; settings icons have no background.
 
 ## Summary
 

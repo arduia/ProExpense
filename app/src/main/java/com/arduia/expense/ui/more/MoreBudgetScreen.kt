@@ -44,6 +44,7 @@ import com.arduia.expense.ui.design.NumericKeypad
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProCard
+import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
@@ -264,7 +265,7 @@ private fun MonthStartRow(month: BudgetMonth) {
     val row =
         MoreSettingRowUi(
             id = MONTH_START_ROW_ID,
-            icon = ProIconGlyph.Calendar,
+            icon = ProDuoGlyph.Calendar,
             label = stringResource(R.string.month_starts_on),
             group = MoreSettingGroup.General,
             value = stringResource(SharedR.string.day_of_month, calendarStart.monthDay),

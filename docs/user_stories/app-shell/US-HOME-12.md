@@ -62,7 +62,7 @@ Home works with no setup. The link at its end, or holding a shortcut, opens Cust
 
 **Given** a changed Home
 **When** I tap **Reset to the standard Home** and confirm
-**Then** the standard order, sections, shortcuts and My month are back, with This week above Today; entries are untouched
+**Then** the standard order, sections, shortcuts and My month are back, with This week above Today and the shortcuts Reports, Split, Loans, Friends (REQ-UI-7 C13); entries are untouched
 
 ### Scenario 6 — Without dragging
 

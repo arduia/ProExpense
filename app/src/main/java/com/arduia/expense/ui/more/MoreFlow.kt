@@ -64,6 +64,7 @@ import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
@@ -443,7 +444,7 @@ fun MoreFlow(
                                     setting,
                                     MoreSettingRowUi(
                                         id = REMINDERS_BLOCKED_ROW_ID,
-                                        icon = ProIconGlyph.Bell,
+                                        icon = ProDuoGlyph.Bell,
                                         label = remindersBlockedLabel,
                                         group = MoreSettingGroup.Alerts,
                                         value = remindersBlockedAction,
@@ -457,7 +458,7 @@ fun MoreFlow(
                                     setting,
                                     MoreSettingRowUi(
                                         id = "biometric",
-                                        icon = ProIconGlyph.Fingerprint,
+                                        icon = ProDuoGlyph.Fingerprint,
                                         label = "Biometric unlock",
                                         group = MoreSettingGroup.Security,
                                         kind = MoreSettingKind.Toggle,
@@ -470,7 +471,7 @@ fun MoreFlow(
                                     // explicit "Lock now" below does.
                                     MoreSettingRowUi(
                                         id = "stayUnlocked",
-                                        icon = ProIconGlyph.Clock,
+                                        icon = ProDuoGlyph.Clock,
                                         label = "Stay unlocked while switching apps",
                                         group = MoreSettingGroup.Security,
                                         kind = MoreSettingKind.Toggle,
@@ -478,7 +479,7 @@ fun MoreFlow(
                                     ),
                                     MoreSettingRowUi(
                                         id = "lockNow",
-                                        icon = ProIconGlyph.Lock,
+                                        icon = ProDuoGlyph.Lock,
                                         label = "Lock now",
                                         group = MoreSettingGroup.Security,
                                         kind = MoreSettingKind.Nav,

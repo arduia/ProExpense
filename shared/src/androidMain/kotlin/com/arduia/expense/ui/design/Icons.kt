@@ -13,7 +13,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 
 enum class ProIconGlyph(
     @DrawableRes val resId: Int,
-) {
+) : ProGlyph {
     Home(R.drawable.ic_home),
     Budget(R.drawable.ic_budget),
     Journal(R.drawable.ic_journal),

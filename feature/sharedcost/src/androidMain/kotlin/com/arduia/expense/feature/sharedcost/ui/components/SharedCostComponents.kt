@@ -50,8 +50,10 @@ import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.ProAvatar
+import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProToolBadge
 import com.arduia.expense.ui.design.proCircularRippleClickable
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proIconClickable
@@ -367,21 +369,7 @@ fun SharedCostHistoryRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(dimens.quickAccessIconSize)
-                    .clip(ProExpenseTheme.shapes.tile)
-                    .background(colors.primaryTint),
-            contentAlignment = Alignment.Center,
-        ) {
-            ProIcon(
-                glyph = ProIconGlyph.FeatSplit,
-                contentDescription = null,
-                tint = colors.primary,
-                size = dimens.iconInline,
-            )
-        }
+        ProToolBadge(ProDuoGlyph.Split)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,

@@ -1,5 +1,7 @@
 # 10 · Shared Costs
 
+> **Amendment (REQ-UI-7):** every row has the teal Split icon. See [39 · Service icons](39-service-icons.md); images below that differ were drawn before it.
+
 **Flow:** Bill splitting  
 **Purpose:** Instant bill splitter — total + people + optional names → per-person share. No group setup.
 

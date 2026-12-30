@@ -37,7 +37,7 @@ import com.arduia.expense.feature.sync.ui.cloudSyncRow
 import com.arduia.expense.feature.sync.ui.driveDeclinedToast
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
-import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
@@ -189,7 +189,7 @@ class GoogleDriveScreenshotTest {
                     val row =
                         MoreSettingRowUi(
                             "sync",
-                            ProIconGlyph.Cloud,
+                            ProDuoGlyph.Cloud,
                             cloud.label,
                             MoreSettingGroup.YourData,
                             cloud.value,

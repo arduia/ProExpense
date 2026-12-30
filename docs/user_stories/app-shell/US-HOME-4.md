@@ -1,6 +1,8 @@
 # User Story
 
 > **Updated by REQ-HOME-4 (2026-12):** shortcuts are pills the user picks and orders; the picker sheet became the Quick access screen. REQ-HOME-3 is replaced where it differs.
+>
+> **Updated by REQ-UI-7 (2026-12):** a shortcut is a tile with a two-shade icon above its name; the standard order is Reports, Split, Loans, Friends.
 
 > **ID:** US-HOME-4 · **Service:** `app` (Home) · **Screen:** 03 Home
 > **Priority:** 🟡 Should · **Status:** ✅ Implemented · **Persona:** any user
@@ -71,6 +73,24 @@ bottom navigation and raised `Add` button, keep every top-level destination with
 **Given** I had Plans among my shortcuts in an earlier version
 **When** I update the app
 **Then** Friends is in the same place and opens my friends; back returns to Home
+
+### Scenario 6 — The standard shortcuts (REQ-UI-7 C1, C14)
+
+**Given** I never chose my shortcuts, or a very old version saved them without an order
+**When** I open Home
+**Then** they stand in the order Reports, Split, Loans, Friends
+
+### Scenario 7 — The new order after an update (REQ-UI-7 C8–C12)
+
+**Given** my shortcuts are still Reports, Loans, Split, Friends from an earlier version
+**When** I update the app
+**Then** they become Reports, Split, Loans, Friends at the first look; any other choice or order stays, my sections do not move, and Loans put before Split later stays there
+
+### Scenario 8 — One look per service (REQ-UI-7 C1–C5, C15, C16)
+
+**Given** a service is shown on Home, in Quick access, in More, in Shared costs, in Friends or as a split entry
+**When** I look for it, in light or dark theme
+**Then** it has the same icon in the same two shades, always with its name
 
 ---
 

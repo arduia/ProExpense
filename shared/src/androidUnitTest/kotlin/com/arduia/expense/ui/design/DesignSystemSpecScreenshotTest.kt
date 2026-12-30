@@ -83,7 +83,9 @@ class DesignSystemSpecScreenshotTest {
 
     @Test fun card_labels() = captureSpec { SpecCardLabelsCapture() }
 
-    @Test fun shortcut_pills() = captureSpec { SpecShortcutPillsCapture() }
+    @Test fun shortcut_tiles() = captureSpec { SpecShortcutTilesCapture() }
+
+    @Test fun duo_icons() = captureSpec { SpecDuoIconsCapture() }
 
     @Test fun select_row() = captureSpec { SpecSelectRowCapture() }
 

@@ -41,21 +41,21 @@ private const val WRAPPED_COLUMNS = 2
 
 fun shortcutPillTag(id: String): String = "shortcut-$id"
 
-/** One shortcut of [ProShortcutPills]; a non-null [attention] draws the dot and is read out instead of [label]. */
+/** One shortcut of [ProShortcutTiles]; a non-null [attention] draws the dot and is read out instead of [label]. */
 @Immutable
 data class ProShortcut(
     val id: String,
     val label: String,
-    val glyph: ProIconGlyph,
+    val glyph: ProDuoGlyph,
     val attention: String? = null,
 )
 
 /**
- * Up to four shortcuts side by side with the icon left of the name. When one name does not fit its
- * share of the width, all of them go two per row, so a name is never cut.
+ * Up to four shortcuts side by side, the icon above the name. When one name does not fit its share
+ * of the width, all of them go two per row, so a name is never cut.
  */
 @Composable
-fun ProShortcutPills(
+fun ProShortcutTiles(
     shortcuts: List<ProShortcut>,
     onClick: (String) -> Unit,
     onLongClick: () -> Unit,
@@ -70,7 +70,7 @@ fun ProShortcutPills(
         val columns =
             remember(shortcuts, maxWidth, style, density) {
                 val share = (maxWidth - dimens.space8 * (shortcuts.size - 1)) / shortcuts.size.coerceAtLeast(1)
-                val room = share - dimens.space8 * 2 - dimens.iconInline - dimens.space4
+                val room = share - dimens.space4 * 2
                 val fits =
                     shortcuts.all {
                         with(density) {
@@ -89,7 +89,7 @@ fun ProShortcutPills(
                     horizontalArrangement = Arrangement.spacedBy(dimens.space8),
                 ) {
                     row.forEach { shortcut ->
-                        ProShortcutPill(
+                        ProShortcutTile(
                             shortcut = shortcut,
                             onClick = { onClick(shortcut.id) },
                             onLongClick = onLongClick,
@@ -105,7 +105,7 @@ fun ProShortcutPills(
 }
 
 @Composable
-private fun ProShortcutPill(
+private fun ProShortcutTile(
     shortcut: ProShortcut,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
@@ -114,10 +114,10 @@ private fun ProShortcutPill(
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val shape = ProExpenseTheme.shapes.chip
+    val shape = ProExpenseTheme.shapes.card
     val interactionSource = remember { MutableInteractionSource() }
     Box(modifier = modifier) {
-        Row(
+        Column(
             modifier =
                 Modifier
                     .testTag(shortcutPillTag(shortcut.id))
@@ -136,11 +136,11 @@ private fun ProShortcutPill(
                         onClick = onClick,
                     ).then(shortcut.attention?.let { Modifier.semantics { contentDescription = it } } ?: Modifier)
                     .heightIn(min = dimens.space44)
-                    .padding(horizontal = dimens.space8, vertical = dimens.space6),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(dimens.space4, Alignment.CenterHorizontally),
+                    .padding(horizontal = dimens.space4, vertical = dimens.space10),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(dimens.space6, Alignment.CenterVertically),
         ) {
-            ProIcon(shortcut.glyph, contentDescription = null, tint = colors.onSurfaceVariant, size = dimens.iconInline)
+            ProDuoIcon(shortcut.glyph)
             Text(
                 text = shortcut.label,
                 style = ProExpenseTheme.typography.captionMedium,
@@ -151,34 +151,34 @@ private fun ProShortcutPill(
             )
         }
         if (shortcut.attention != null) {
-            ProAttentionDot(Modifier.align(Alignment.TopEnd).padding(end = dimens.space2))
+            ProAttentionDot(Modifier.align(Alignment.TopEnd).padding(dimens.space8))
         }
     }
 }
 
 @Composable
-internal fun ShortcutPillsSample() {
+internal fun ShortcutTilesSample() {
     val standard =
         listOf(
-            ProShortcut("reports", "Reports", ProIconGlyph.FeatReports),
-            ProShortcut("loan", "Loans", ProIconGlyph.FeatLoan, attention = "Loans, one is late"),
-            ProShortcut("split", "Split", ProIconGlyph.FeatSplit),
-            ProShortcut("friends", "Friends", ProIconGlyph.People),
+            ProShortcut("reports", "Reports", ProDuoGlyph.Reports),
+            ProShortcut("split", "Split", ProDuoGlyph.Split),
+            ProShortcut("loan", "Loans", ProDuoGlyph.Loans, attention = "Loans, one is late"),
+            ProShortcut("friends", "Friends", ProDuoGlyph.Friends),
         )
     val long =
         listOf(
-            ProShortcut("loan", "Record a loan", ProIconGlyph.Plus),
-            ProShortcut("search", "Search Journal", ProIconGlyph.Search),
-            ProShortcut("split", "Split", ProIconGlyph.FeatSplit),
+            ProShortcut("loan", "Record a loan", ProDuoGlyph.RecordLoan),
+            ProShortcut("search", "Search Journal", ProDuoGlyph.SearchJournal),
+            ProShortcut("categories", "Categories", ProDuoGlyph.Categories),
         )
     Column(verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space16)) {
-        ProShortcutPills(standard, onClick = {}, onLongClick = {}, onLongClickLabel = "Customize Home")
-        ProShortcutPills(long, onClick = {}, onLongClick = {}, onLongClickLabel = "Customize Home")
+        ProShortcutTiles(standard, onClick = {}, onLongClick = {}, onLongClickLabel = "Customize Home")
+        ProShortcutTiles(long, onClick = {}, onLongClick = {}, onLongClickLabel = "Customize Home")
     }
 }
 
-@Preview(name = "Shortcut pills", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Preview(name = "Shortcut tiles", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
 @Composable
-private fun ProShortcutPillsPreview() {
-    ProExpenseTheme { ShortcutPillsSample() }
+private fun ProShortcutTilesPreview() {
+    ProExpenseTheme { ShortcutTilesSample() }
 }

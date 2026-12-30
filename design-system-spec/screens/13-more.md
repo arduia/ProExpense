@@ -1,5 +1,7 @@
 # 13 · More / Settings
 
+> **Amendment (REQ-UI-7):** tools and settings have two-shade icons; settings icons have no background. See [39 · Service icons](39-service-icons.md); images below that differ were drawn before it.
+
 **Flow:** Hub  
 **Purpose:** Combined hub for secondary features + app configuration. All data is local, no account.
 
