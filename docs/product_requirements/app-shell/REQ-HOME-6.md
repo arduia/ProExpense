@@ -8,14 +8,14 @@
 
 A new user shall be invited to save a first expense while the app is fresh. Once Home opens after profile setup, a
 popup invites them to record their last expense; **Try last expense** opens the keypad. It can be dismissed with one tap and
-does not come back. The first save is confirmed once with a small green toast.
+does not come back. The first save is confirmed once with a small green mark in the usual toast.
 
 ## Scope
 
 **In scope**
 - The popup on the first Home after profile setup, for a profile made on this phone without Google Drive.
 - Opening Add Expense from the popup.
-- The green toast after the first save.
+- The first-save toast after the first save.
 
 **Out of scope**
 - Home behind the popup: the first day stays as it is, with **Log your first expense**.
@@ -39,9 +39,9 @@ does not come back. The first save is confirmed once with a small green toast.
 | R3 | The popup shall show once per finished setup. The close icon, a tap outside it, system back, **Try last expense**, or closing the app ends it for good. That it was shown is not stored. |
 | R4 | **Try last expense** shall close the popup and open the amount step with the keypad ready and the default category chosen, as **Log your first expense** does. |
 | R5 | Closing the amount step or the popup shall lead to today's first-day Home. Nothing is saved, nothing is asked, and **Log your first expense** stays there. |
-| R6 | When an expense or income is saved while Home was in its first day, the toast for that save shall be green and say "Nice start! Your first expense is in" (income: "Nice start! Your first entry is in"). Its tick draws itself on a white disc and a few small dots appear beside the text, once; with reduce-motion on they are there at once. The dots are decoration and give way when the text needs the room. It takes the place of "Expense saved" and keeps the size, place, time on screen and dismissal of every toast (REQ-UI-5). This holds for every way to the first entry, not only the popup. |
-| R7 | Every later save shall show the usual toast. The green toast does not return for the same entry, and nothing about it is stored. When all entries are deleted, the next save counts as a first one again. |
-| R8 | Entries that arrive by restore, import or sync shall not show the green toast. |
+| R6 | When an expense or income is saved while Home was in its first day, the usual toast shall say "First expense saved" (income: "First income saved") with the amount and category, and carry a small green mark: its tick stands on a solid green disc with a soft green ring, and draws itself once (at once with reduce-motion on). The bar, its size, place, time on screen and dismissal stay those of every toast (REQ-UI-5). This holds for every way to the first entry, not only the popup. |
+| R7 | Every later save shall show the usual toast. The first-save toast does not return for the same entry, and nothing about it is stored. When all entries are deleted, the next save counts as a first one again. |
+| R8 | Entries that arrive by restore, import or sync shall not show the first-save toast. |
 | R9 | The popup shall never show before the entries are read, over the PIN lock, or together with another sheet or dialog. It survives a rotation and a theme change. |
 | R10 | The close icon and the button shall be at least 48dp with their names read aloud; the symbols are decoration; the popup is announced with its title. At 200 % font scale, on a 320dp wide phone, in landscape, and in Thai and Burmese nothing is cut off: the text wraps, the popup scrolls, and the close icon stays in reach. |
 
@@ -57,15 +57,15 @@ does not come back. The first save is confirmed once with a small green toast.
 | C6 | Dismiss, go to another tab and back, or reopen the app | No popup | R3 |
 | C7 | The app is closed while the popup is open | No popup at the next start | R3 |
 | C8 | An existing user updates the app or opens an empty Home | No popup | R1, R3 |
-| C9 | **Try last expense**, type 12.50, Save | Saved in the default category; Home shows $12.50, the entry and the green toast | R4, R6 |
+| C9 | **Try last expense**, type 12.50, Save | Saved in the default category; Home shows $12.50, the entry and the first-save toast | R4, R6 |
 | C10 | **Try last expense**, choose Shopping, Save | Saved in Shopping | R4 |
 | C11 | **Try last expense**, then close or press back | First-day Home, no popup | R4, R5 |
-| C12 | Dismiss, then **Log your first expense** and save | The green toast | R6 |
-| C13 | Save a second entry while the green toast is showing | The usual toast takes its place | R7 |
+| C12 | Dismiss, then **Log your first expense** and save | The first-save toast | R6 |
+| C13 | Save a second entry while the first-save toast is showing | The usual toast takes its place | R7 |
 | C14 | Wait, swipe the toast away, or delete the entry | It goes and does not return for that entry | R7 |
-| C15 | Restore a backup on the first day | Restored entries, no green toast | R8 |
-| C16 | Income saved first | Green toast "Nice start! Your first entry is in" | R6 |
-| C17 | Saving fails | The amount step stays with its message; no green toast | R6 |
+| C15 | Restore a backup on the first day | Restored entries, no first-save toast | R8 |
+| C16 | Income saved first | "First income saved" with the amount, category and green mark | R6 |
+| C17 | Saving fails | The amount step stays with its message; no first-save toast | R6 |
 | C18 | Rotate the phone with the popup open | The popup stays open | R9 |
 | C19 | 200 % font, 320dp, landscape, Thai, Burmese | All text readable, close icon and button reachable | R10 |
 | C20 | "Clear everything" and a new setup | The popup shows again, as for a new user | R1, R3 |
@@ -79,7 +79,7 @@ does not come back. The first save is confirmed once with a small green toast.
 
 - Unit tests for when the popup shows and ends (R1–R3, R9), the keypad it opens (R4) and the first-save toast (R6–R8).
 - State matrix: setup → Home → popup → amount → saved, and each way out, with every state in between (C1, C5, C11).
-- Roborazzi baselines of the popup and the green toast, light and dark, 200 % font, 320dp, landscape, Thai, Burmese.
+- Roborazzi baselines of the popup and the first-save toast, light and dark, 200 % font, 320dp, landscape, Thai, Burmese.
 - Navigation: back closes the popup before it leaves the app; nothing shows above the PIN lock.
 - `compose-product-auditor` pass; touch targets with no new exception.
 - Wording test for the new texts in English, Thai and Burmese; native-speaker review flagged.
@@ -87,7 +87,7 @@ does not come back. The first save is confirmed once with a small green toast.
 
 ## Impact
 
-- **Screens:** 03 (popup, toast), 04 (opening only) · **Modules:** `app`, `shared` (a green look for the toast) · **Other requirements:** US-HOME-3, US-HOME-5 S12, REQ-HOME-4 C17
+- **Screens:** 03 (popup, toast), 04 (opening only) · **Modules:** `app`, `shared` (the green mark in the toast) · **Other requirements:** US-HOME-3, US-HOME-5 S12, REQ-HOME-4 C17
 - **Design:** needed · approved option: *(filled on approval)*
 - **Stage 3 (technical design):** needed: UI change on two flows.
 
