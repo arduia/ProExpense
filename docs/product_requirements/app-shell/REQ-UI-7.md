@@ -5,7 +5,7 @@
 
 ## Summary
 
-On Home, Reports, Split, Loans and Friends each get a bigger icon in two colours, so a person finds
+On Home, Reports, Split, Loans and Friends each get a bigger icon in two shades of its own colour, so a person finds
 the service by a glance. The main colours are deep and calm, to feel trustworthy. The colour is in the
 icon itself; nothing coloured stands behind it. Home's standard shortcuts become Reports, Split,
 Loans, Friends.
@@ -31,10 +31,10 @@ Loans, Friends.
 
 | ID | Requirement |
 |----|-------------|
-| R1 | On Home, each service shall have its own **pair of colours**, a main and a second colour, drawn together in one icon, from the approved option in "Colour options". Dark theme has a matching pair for each. |
+| R1 | On Home, each service shall have **two shades of one colour**, a dark main and a lighter second shade, drawn together in one icon, as in "Colours". Dark theme has a matching pair for each. |
 | R2 | The colours shall be in the lines of the icon only, with **no coloured background** behind it: the icon stands straight on the white (dark theme: surface) tile. |
 | R3 | On Home, Record a loan shall have the Loans colours. Categories and Search Journal, which are not one of the four services, shall have two greys, `#424242` + `#858585` in light theme. |
-| R4 | A shortcut on Home shall be a tile with a 32dp icon above its name. Four stand in one row. When a name does not fit a quarter of the width, all go two per row; a name is never cut. Holding a tile still opens Customize Home, and the attention dot still shows. |
+| R4 | A shortcut on Home shall be a tile with a 28dp icon above its name. Four stand in one row. When a name does not fit a quarter of the width, all go two per row; a name is never cut. Holding a tile still opens Customize Home, and the attention dot still shows. |
 | R5 | The name shall always stand with its icon; colour is never the only sign. The main colour shall have a contrast of at least 4.5:1 on the tile and the second colour at least 3:1, in both themes. |
 | R6 | No screen other than Home shall change its look. |
 | R7 | The standard shortcuts shall be **Reports, Split, Loans, Friends**, in this order. |
@@ -42,20 +42,20 @@ Loans, Friends.
 | R9 | The update of R8 shall not change the order of Home's sections, hidden sections or what the main card opens on. |
 | R10 | Reset to the standard Home shall restore R7. |
 
-### Colour options (light theme, main + second)
+### Colours (light theme)
 
-| Option | Reports | Split | Loans | Friends |
-|--------|---------|-------|-------|---------|
-| **A** Own pair for each | `#01579B` + `#0397E0` | `#00695C` + `#0288D1` | `#303F9F` + `#8E5CD9` | `#6A3A8C` + `#C2528F` |
-| **B** Navy in every icon, one service colour *(recommended)* | `#0B3C6F` + `#0397E0` | `#0B3C6F` + `#00937F` | `#0B3C6F` + `#8E5CD9` | `#0B3C6F` + `#C2528F` |
-| **C** Two shades of one colour | `#01579B` + `#0397E0` | `#00695C` + `#1C9C88` | `#303F9F` + `#7584D6` | `#6A3A8C` + `#AE72C9` |
-| **D** Deep colour, one warm accent | `#01579B` + `#DB6B1D` | `#00695C` + `#DB6B1D` | `#303F9F` + `#DB6B1D` | `#6A3A8C` + `#DB6B1D` |
+| Service | Main | Second |
+|---------|------|--------|
+| Reports | `#01579B` | `#0397E0` |
+| Split | `#00695C` | `#1C9C88` |
+| Loans | `#303F9F` | `#7584D6` |
+| Friends | `#6A3A8C` | `#AE72C9` |
 
 ## Cases
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
-| C1 | New install, Home | Reports, Split, Loans, Friends; 32dp two-colour icons above the names, nothing coloured behind them | R1, R2, R4, R7 |
+| C1 | New install, Home | Reports, Split, Loans, Friends; 28dp two-colour icons above the names, nothing coloured behind them | R1, R2, R4, R7 |
 | C2 | Record a loan, Categories and Search Journal chosen for Home | Loans colours for the first, greys for the others | R3 |
 | C3 | Quick access, More, Shared costs and entry lists | Icons and badges look as before this change | R6 |
 | C4 | Dark theme, Home | The dark pair for each service; contrast as in R5 | R1, R5 |
@@ -92,7 +92,7 @@ No new or changed text.
 
 - **Screens:** 03 · **Modules:** `core:domain`, `shared`, `app`
 - **Other requirements:** on approval, amends REQ-HOME-4 (shortcut pills become tiles; R23, R24) and REQ-UI-6 (R6)
-- **Design:** needed — dark theme and the remaining states · approved option: —
+- **Design:** needed — dark theme and the remaining states · chosen by the requester: two shades of one colour (option C of four), icon 28dp
 - **Stage 3 (technical design):** needed — `HomeLayout` and its saved values are shared, and two-colour icons are new to the design system
 
 ## Assumptions & sources
@@ -108,5 +108,4 @@ No new or changed text.
 
 | Question | Proposed default |
 |----------|------------------|
-| Which colour option? | B: one shared navy, one colour per service |
 | Should people who already use the app get the new order? | Yes, once, unless they arranged the shortcuts themselves (R8) |
