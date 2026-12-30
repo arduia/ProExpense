@@ -72,6 +72,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 36 | [Cloud sync status](36-cloud-sync-status.md) | Home, More | 25 |
 | 37 | [Clear data](37-clear-data.md) | More | 68 |
 | 38 | [Backup](38-backup.md) | More | 43 |
+| 39 | [Service icons](39-service-icons.md) | Home, More | 8 |
 
 _17 screens · 60 states & edge cases total._
 

@@ -1,5 +1,7 @@
 # 27 · Home for each kind of user (REQ-HOME-4)
 
+> **Amendment (REQ-UI-7):** a shortcut is a tile with a two-shade icon above its name, and the standard order is Reports, Split, Loans, Friends. See [39 · Service icons](39-service-icons.md); images below that differ were drawn before it.
+
 > **Voice and photo removed (2026-12):** the app no longer has this section on Home or on Customize Home. The mockups
 > still show it; every other element holds.
 
@@ -58,7 +60,7 @@
 | First expense popup | `ProInviteDialog`: the card of every dialog (16dp corners, 24dp margin), three category badges 50, 70 and 50dp, title `sheetTitle`, text `body`, `ProButton` Lg over the full width, close icon 48dp at the top right |
 | Card button | `ProButton` with plus |
 | Section title and count | `ProSectionHeader`, `ProSectionHeaderCount` (muted, never link-coloured) |
-| Shortcut | new `ProShortcutPill`: icon left of the label, 44dp high, `surface`, 1dp `line`; four in a row, or two per row when any label does not fit |
+| Shortcut | `ProShortcutTile`: 28dp two-shade icon above the label, `surface`, 1dp `line`; four in a row, or two per row when any label does not fit |
 | Bills | `HomeRow` in `HomeBillsSection`, `ProSwipeActionsRow` |
 | Voice and photo | two `HomeRow`s in one `ProCard`, or one Turn on row |
 | Today | `TransactionRow` in one card |
@@ -81,7 +83,7 @@
 
 ## Tokens
 
-Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderHandleWidth`. New: `attentionDot` 9dp. Shortcut pills use `space44`.
+Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderHandleWidth`. New: `attentionDot` 9dp. Shortcut tiles use `space44`.
 
 ## Scrolling and stress
 
