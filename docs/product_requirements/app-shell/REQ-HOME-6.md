@@ -39,7 +39,7 @@ does not come back. The first save is confirmed once with a small green toast.
 | R3 | The popup shall show once per finished setup. The close icon, a tap outside it, system back, **Try last expense**, or closing the app ends it for good. That it was shown is not stored. |
 | R4 | **Try last expense** shall close the popup and open the amount step with the keypad ready and the default category chosen, as **Log your first expense** does. |
 | R5 | Closing the amount step or the popup shall lead to today's first-day Home. Nothing is saved, nothing is asked, and **Log your first expense** stays there. |
-| R6 | When an expense or income is saved while Home was in its first day, the toast for that save shall be green and say "Your first expense is in" (income: "Your first entry is in") with the amount. It takes the place of "Expense saved" and keeps the size, place, time on screen and dismissal of every toast (REQ-UI-5). This holds for every way to the first entry, not only the popup. |
+| R6 | When an expense or income is saved while Home was in its first day, the toast for that save shall be green and say "Nice start! Your first expense is in" (income: "Nice start! Your first entry is in"). Its tick draws itself on a white disc and a few small dots appear beside the text, once; with reduce-motion on they are there at once. The dots are decoration and give way when the text needs the room. It takes the place of "Expense saved" and keeps the size, place, time on screen and dismissal of every toast (REQ-UI-5). This holds for every way to the first entry, not only the popup. |
 | R7 | Every later save shall show the usual toast. The green toast does not return for the same entry, and nothing about it is stored. When all entries are deleted, the next save counts as a first one again. |
 | R8 | Entries that arrive by restore, import or sync shall not show the green toast. |
 | R9 | The popup shall never show before the entries are read, over the PIN lock, or together with another sheet or dialog. It survives a rotation and a theme change. |
@@ -64,7 +64,7 @@ does not come back. The first save is confirmed once with a small green toast.
 | C13 | Save a second entry while the green toast is showing | The usual toast takes its place | R7 |
 | C14 | Wait, swipe the toast away, or delete the entry | It goes and does not return for that entry | R7 |
 | C15 | Restore a backup on the first day | Restored entries, no green toast | R8 |
-| C16 | Income saved first | Green toast "Your first entry is in" with the amount | R6 |
+| C16 | Income saved first | Green toast "Nice start! Your first entry is in" | R6 |
 | C17 | Saving fails | The amount step stays with its message; no green toast | R6 |
 | C18 | Rotate the phone with the popup open | The popup stays open | R9 |
 | C19 | 200 % font, 320dp, landscape, Thai, Burmese | All text readable, close icon and button reachable | R10 |
