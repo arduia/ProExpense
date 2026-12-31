@@ -76,6 +76,20 @@ through the Details step.
 * I slide back to Home.
 * A toast on Home confirms it and names what was saved: "Expense saved · $12.40 · Food" (income: "Income saved"), REQ-UI-5 R4.
 
+### Scenario 3 — The entry outlives the app
+
+**Given**
+
+* I saved an entry.
+
+**When**
+
+* The app is closed completely and opened again.
+
+**Then**
+
+* The entry is still in the Journal with its amount.
+
 ---
 
 ## Functional Requirements
