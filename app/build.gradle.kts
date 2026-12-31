@@ -154,11 +154,11 @@ dependencies {
     testImplementation(libs.firebase.messaging)
 
     // Real-device/emulator instrumented tests — distinct from the Robolectric JVM tests above.
-    // Exercised by Firebase Test Lab in CI (scripts/run-firebase-test-lab.sh); no adb/emulator is
-    // available to run these locally in every environment.
+    // Run by scripts/run-phone-tests.sh on ApkSim, an emulator or a phone; see docs/phone_tests.md.
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.espresso.core)
+    androidTestImplementation(libs.espresso.intents)
     androidTestImplementation(composeBom)
     androidTestImplementation(libs.compose.ui.test.junit4)
 }

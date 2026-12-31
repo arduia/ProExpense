@@ -1,0 +1,59 @@
+name: Phone tests
+
+# The real app with its encrypted database, restarted between the steps: docs/phone_tests.md.
+on:
+  push:
+    branches:
+      - refactor/v2-migration
+  pull_request:
+    branches:
+      - refactor/v2-migration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apksim:
+    name: phone tests on ApkSim (not required)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # ApkSim is experimental: a failure is shown on this job but does not fail the workflow.
+    continue-on-error: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache Android SDK
+        uses: actions/cache@v4
+        with:
+          path: android-sdk
+          key: android-sdk-phone-${{ runner.os }}-${{ hashFiles('scripts/setup-android-toolchain.sh', 'gradle/libs.versions.toml') }}
+
+      - name: Cache Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android toolchain and download dependencies
+        run: bash scripts/setup-android-toolchain.sh
+
+      - name: Run the phone tests
+        run: bash scripts/run-phone-tests.sh
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-tests
+          path: build/phone-tests/
+          if-no-files-found: ignore

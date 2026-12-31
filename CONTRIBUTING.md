@@ -52,6 +52,8 @@ its rules in `commonMain` without `java.*` or `android.*` imports, and puts plat
 - Use fakes at the repository boundary instead of mocking storage internals.
 - When a user action changes a screen's data, test every state in between as well as the result. An empty
   or error state may appear only once the new data has settled.
+- What only the real app can prove (the encrypted database, data after a restart) goes in `app/src/androidTest`:
+  `bash scripts/run-phone-tests.sh` runs it without an emulator, see `docs/phone_tests.md`.
 - Tag Compose tests that launch an activity with `ScreenshotTests` or `ComposeUiTests`.
 
 ## User interface

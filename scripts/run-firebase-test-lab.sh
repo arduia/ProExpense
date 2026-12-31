@@ -70,6 +70,8 @@ GCLOUD_ARGS=(
   --test "$TEST_APK"
   --device "$DEVICE_MATRIX"
   --timeout "$TIMEOUT"
+  # Those need a restart between their methods, which only scripts/run-phone-tests.sh gives them.
+  --test-targets "notAnnotation com.arduia.expense.RunsInSteps"
   --project "$PROJECT_ID"
   --no-record-video
   --no-performance-metrics
