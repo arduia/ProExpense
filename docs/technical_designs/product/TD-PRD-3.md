@@ -446,7 +446,7 @@ A split saved with the filled-in name "Person 2" lists that person, but no frien
 
 ## Amendment 4 — A friend's photo is cropped by hand (REQ-PRD-3 R23–R26)
 
-> **Status:** 📝 Proposed · **Cases:** C26–C32 · **Screens:** 18 Friends (New friend, Edit info, picture sheet, crop page), 10 New split
+> **Status:** ✅ Implemented · **Cases:** C26–C32 · **Screens:** 18 Friends (New friend, Edit info, picture sheet, crop page), 10 New split
 
 ### Scope
 
@@ -505,13 +505,15 @@ Nothing outside the app changes. Checked: `friend_photo` still holds one square 
 - **`feature:loan` `androidMain`** — `FriendFormSession` gains a `CoroutineScope`, `crop: StateFlow<PictureCropUi?>`, `pictureOpen: StateFlow<Boolean>`, and `photoPicked(read)`, `cropChanged`, `useCrop`, `closeCrop`, `pickAvatar`, `removePicture`, `clear()`. `useCrop` stores the part in the form **before** the crop page closes. A refusal reopens the sheet with its message. `controllerFor` takes a key, so the session serves New friend or Edit info. `readPickedPhoto` is removed.
 - **One host** — `FriendPictureHost(session)` draws the sheet and then the crop page, last in the tree, for both forms. The sheet becomes `ProPicturePickerSheet`, so Remove picture is not hidden on a small phone.
 - **Keyboard** — New friend focuses the name only when neither the sheet nor the crop page is open; otherwise the keyboard would cover the crop page after the PIN.
-- **`app`** — `peopleForms = rememberFriendFormSession()` and `peopleState = rememberSaveableStateHolder()` above the gate. The People route and each Person route use a `SaveableStateProvider`. When a route leaves the stack its state is removed and the session cleared.
-- **A form never returns stale** — the session is cleared when Edit info or New friend is opened, not when it closes, so a closing sheet keeps its content.
+- **`app`** — `FriendPages` (`ui/people/FriendPages.kt`), remembered above the gate, holds the form session and a `SaveableStateHolder`. The People route and each Person route are drawn in `FriendPages.Keep(route)`. When a route leaves the stack its state is removed and the session cleared.
+- **A form never returns stale** — the session is cleared when Edit info or New friend is opened, not when it closes, so a closing sheet keeps its content. Closing only drops a photo still on its way (`leave()`), so nothing opens over the page underneath.
+- **First frame after the PIN** — Edit info is drawn from the held form (`held(key)`, `friend`) before the friends are read again, so the list never shows in between.
 - **Security** — photo, preview and typed text stay in memory. All of it is drawn inside the unlocked shell, so nothing shows above the lock.
 
 ```mermaid
 classDiagram
-  class ExpenseApp { peopleForms, peopleState }
+  class ExpenseApp
+  class FriendPages { session, Keep(route) }
   class FriendFormSession { crop, pictureOpen, photoPicked(), useCrop(), clear() }
   class FriendFormController { photoOpened(), photoReady(), photoRefused() }
   class FriendPictureHost
@@ -519,7 +521,8 @@ classDiagram
   class ProPicturePicker { photoFriendId }
   class PickedPhoto { preview, cut() }
   class FriendRepository { <<interface>> }
-  ExpenseApp --> FriendFormSession : holds above the lock
+  ExpenseApp --> FriendPages : holds above the lock
+  FriendPages --> FriendFormSession
   ExpenseApp --> PeopleOverlay : session
   PeopleOverlay --> FriendPictureHost
   NewFriendFormHost --> FriendPictureHost
@@ -531,7 +534,7 @@ classDiagram
   FriendFormController --> FriendRepository
 ```
 
-Changed: all but `PickedPhoto` and `FriendRepository`. New: `FriendPictureHost`, `PictureCropWording`.
+Changed: all but `PickedPhoto` and `FriendRepository`. New: `FriendPictureHost`, `FriendPages`, `PictureCropWording`.
 
 **No schema change:** the stored photo has the same size, format and table.
 
