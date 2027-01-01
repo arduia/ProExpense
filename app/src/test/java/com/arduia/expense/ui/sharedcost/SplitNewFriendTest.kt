@@ -96,6 +96,17 @@ class SplitNewFriendTest : WholeAppTest() {
         rule.waitForIdle()
     }
 
+    private fun waitForPictureSheet(isOpen: Boolean) =
+        rule.waitUntil(WAIT_MILLIS) {
+            rule.onAllNodesWithTag("picker-photo-tile").fetchSemanticsNodes().isNotEmpty() == isOpen
+        }
+
+    private fun openPicture(name: String) {
+        rule.onNodeWithContentDescription("Change picture for $name").performClick()
+        waitForPictureSheet(isOpen = true)
+        rule.waitForIdle()
+    }
+
     @Test
     fun aNewFriendIsSavedWithPictureAndContact_andTicked() {
         openChooseFriends()
@@ -104,9 +115,9 @@ class SplitNewFriendTest : WholeAppTest() {
         // Typing goes on after the name that came along.
         nameField.performTextInput("a")
         nameField.assert(hasText("Mira"))
-        rule.onNodeWithContentDescription("Change picture for Mira").performClick()
+        openPicture("Mira")
         rule.onNodeWithContentDescription("Avatar 4").performClick()
-        rule.waitForIdle()
+        waitForPictureSheet(isOpen = false)
         rule.onNodeWithTag("friend-more-details").performScrollTo().performClick()
         rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithTag("friend-phone").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("friend-phone").performScrollTo().performTextReplacement("+95 9 123")
@@ -147,7 +158,7 @@ class SplitNewFriendTest : WholeAppTest() {
         openChooseFriends(pin)
         rule.onNode(hasText("Ben") and inList).performClick()
         openForm("Mir")
-        rule.onNodeWithContentDescription("Change picture for Mir").performClick()
+        openPicture("Mir")
         rule.onNode(choosePhoto).performClick()
         rule.waitForIdle()
         val picked = Uri.parse("content://test/photo")
@@ -165,8 +176,12 @@ class SplitNewFriendTest : WholeAppTest() {
 
         rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithTag("friend-name").fetchSemanticsNodes().isNotEmpty() }
         nameField.assert(hasText("Mir"))
-        if (rule.onAllNodes(choosePhoto).fetchSemanticsNodes().isNotEmpty()) back()
-        rule.waitForIdle()
+        // REQ-PRD-3 C28, C31: the photo waits on the crop page, over the same form.
+        rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithTag("picture-crop").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Crop picture").assertIsDisplayed()
+        rule.onNodeWithTag("picture-crop-use").performClick()
+        rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithTag("picture-crop").fetchSemanticsNodes().isEmpty() }
+        rule.onNode(choosePhoto).assertDoesNotExist()
         rule.onNodeWithTag("friend-save").performScrollTo().performClick()
         waitFor("Added to your friends")
         assertEquals(true, friends().single { it.name == "Mir" }.hasPhoto)
@@ -189,10 +204,10 @@ class SplitNewFriendTest : WholeAppTest() {
     fun back_closesOneSheetAtATime() {
         openChooseFriends()
         openForm("Mir")
-        rule.onNodeWithContentDescription("Change picture for Mir").performClick()
+        openPicture("Mir")
         rule.onNodeWithContentDescription("Avatar 4").assertIsDisplayed()
         back()
-        rule.onNodeWithContentDescription("Avatar 4").assertDoesNotExist()
+        waitForPictureSheet(isOpen = false)
         nameField.assertExists()
         back()
         nameField.assertDoesNotExist()

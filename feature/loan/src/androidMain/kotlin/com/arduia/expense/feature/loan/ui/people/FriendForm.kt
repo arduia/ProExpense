@@ -55,6 +55,7 @@ import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProPicturePicker
+import com.arduia.expense.ui.design.ProPicturePickerSheet
 import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.theme.ProArtboard
@@ -283,9 +284,10 @@ fun NewFriendSheet(
     form: FriendFormUi,
     actions: FriendFormActions,
     onClose: () -> Unit,
+    startsTyping: Boolean = true,
 ) {
     ProBottomSheetHost(visible = visible, title = stringResource(R.string.friends_new_title), onClose = onClose) {
-        NewFriendContent(form, actions)
+        NewFriendContent(form, actions, startsTyping)
     }
 }
 
@@ -293,9 +295,11 @@ fun NewFriendSheet(
 fun NewFriendContent(
     form: FriendFormUi,
     actions: FriendFormActions,
+    startsTyping: Boolean = true,
 ) {
     val dimens = ProExpenseTheme.dimensions
-    val focus = rememberAutoFocusRequester()
+    // Decided as the sheet opens: closing the picture sheet later must not bring the keyboard up.
+    val focus = if (remember { startsTyping }) rememberAutoFocusRequester() else null
     Column(
         modifier = Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(dimens.space16),
@@ -420,28 +424,26 @@ fun FriendEditScreen(
 @Composable
 fun FriendPictureSheet(
     visible: Boolean,
-    initial: String,
-    selectedAvatar: Int?,
-    photo: ImageBitmap?,
+    form: FriendFormUi,
     refused: Boolean,
     onPickPhoto: () -> Unit,
     onPickAvatar: (Int) -> Unit,
     onRemove: () -> Unit,
     onClose: () -> Unit,
 ) {
-    ProBottomSheetHost(visible = visible, title = stringResource(R.string.friends_picture_title), onClose = onClose) {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            ProPicturePicker(
-                initial = initial,
-                selectedAvatar = selectedAvatar,
-                photo = photo,
-                hasPicture = selectedAvatar != null || photo != null,
-                refused = refused,
-                onPickPhoto = onPickPhoto,
-                onPickAvatar = onPickAvatar,
-                onRemove = onRemove,
-            )
-        }
+    val savedPhotoOf = form.friendId.takeIf { form.hasStoredPhoto && form.photo == null && form.avatarIndex == null }
+    ProPicturePickerSheet(visible, stringResource(R.string.friends_picture_title), onClose) {
+        ProPicturePicker(
+            initial = form.initial,
+            selectedAvatar = form.avatarIndex,
+            photo = form.photo,
+            hasPicture = form.avatarIndex != null || form.photo != null || form.hasStoredPhoto,
+            refused = refused,
+            onPickPhoto = onPickPhoto,
+            onPickAvatar = onPickAvatar,
+            onRemove = onRemove,
+            photoFriendId = savedPhotoOf,
+        )
     }
 }
 

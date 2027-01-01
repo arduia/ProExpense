@@ -93,10 +93,12 @@
     <string name="google_opening">กำลังเปิด Google…</string>
     <string name="profile_name_edit">แก้ไขชื่อของคุณ</string>
     <string name="picture_crop_title">ครอบตัดรูปของคุณ</string>
+    <string name="picture_crop_friend_title">ครอบตัดรูป</string>
     <string name="picture_crop_hint">ลากกรอบสี่เหลี่ยมเพื่อเลื่อน ลากที่มุมเพื่อปรับขนาด</string>
     <string name="picture_crop_use">ใช้รูปนี้</string>
     <string name="picture_crop_busy">กำลังเตรียมรูป…</string>
     <string name="picture_crop_spoken">รูปถ่ายของคุณ พร้อมกรอบสี่เหลี่ยมรอบส่วนที่จะใช้</string>
+    <string name="picture_crop_friend_spoken">รูปถ่าย พร้อมกรอบสี่เหลี่ยมรอบส่วนที่จะใช้</string>
     <string name="picture_crop_spoken_state">กรอบมีขนาด %1$d%% ของขนาดใหญ่สุด ห่างจากซ้าย %2$d%% และจากด้านบน %3$d%%</string>
     <string name="picture_crop_left">เลื่อนไปทางซ้าย</string>
     <string name="picture_crop_right">เลื่อนไปทางขวา</string>

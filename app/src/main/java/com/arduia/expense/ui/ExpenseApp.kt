@@ -145,6 +145,7 @@ import com.arduia.expense.ui.notifications.NotificationsScreen
 import com.arduia.expense.ui.notifications.applyNotificationRoute
 import com.arduia.expense.ui.onboarding.saveIntroLanguage
 import com.arduia.expense.ui.onboarding.saveIntroTheme
+import com.arduia.expense.ui.people.rememberFriendPages
 import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.HomeUiState
 import com.arduia.expense.ui.reports.ReportHandoverToast
@@ -286,7 +287,14 @@ fun ExpenseApp(
     val splitFriendForm = features.people.rememberFriendFormSession()
     val splitState = rememberSaveableStateHolder()
     val isSplitOpen = ShellRoute.SharedCosts in shellStack
-    LaunchedEffect(isSplitOpen) { if (!isSplitOpen) splitState.removeState(SPLIT_STATE) }
+    LaunchedEffect(isSplitOpen) {
+        if (!isSplitOpen) {
+            splitState.removeState(SPLIT_STATE)
+            splitFriendForm.clear()
+        }
+    }
+    // And for Edit info and New friend in Friends, with the page under them (REQ-PRD-3 R25).
+    val friendPages = rememberFriendPages(features.people, shellStack)
     // Leaving More drops the edits, as back does — a tapped notification can switch tabs with the page open.
     // Cloud sync also lies over Home, with the way to delete its copy.
     val isCloudOverHome = ShellRoute.CloudSync in shellStack
@@ -1305,29 +1313,32 @@ fun ExpenseApp(
                                     },
                             )
                         ShellRoute.People ->
-                            features.people.PeopleOverlay(
-                                onDismiss = {
-                                    shellStack.close(ShellRoute.People)
-                                    peopleInitialKey = null
-                                },
-                                onSplitBill = {
-                                    shellStack.close(ShellRoute.People)
-                                    peopleInitialKey = null
-                                    sharedCostStartAtNewSplit = true
-                                    shellStack.open(ShellRoute.SharedCosts)
-                                },
-                                onRecordLoan = {
-                                    shellStack.close(ShellRoute.People)
-                                    peopleInitialKey = null
-                                    shellStack.open(ShellRoute.Loan)
-                                },
-                                homeCurrencySymbol = homeSymbol,
-                                homeCurrencyCode = homeCurrencyCode,
-                                initialPersonKey = peopleInitialKey,
-                                eventNames = eventNames,
-                                plansOf = friendPlanRows,
-                                onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
-                            )
+                            friendPages.Keep(route) {
+                                features.people.PeopleOverlay(
+                                    onDismiss = {
+                                        shellStack.close(ShellRoute.People)
+                                        peopleInitialKey = null
+                                    },
+                                    onSplitBill = {
+                                        shellStack.close(ShellRoute.People)
+                                        peopleInitialKey = null
+                                        sharedCostStartAtNewSplit = true
+                                        shellStack.open(ShellRoute.SharedCosts)
+                                    },
+                                    onRecordLoan = {
+                                        shellStack.close(ShellRoute.People)
+                                        peopleInitialKey = null
+                                        shellStack.open(ShellRoute.Loan)
+                                    },
+                                    session = friendPages.session,
+                                    homeCurrencySymbol = homeSymbol,
+                                    homeCurrencyCode = homeCurrencyCode,
+                                    initialPersonKey = peopleInitialKey,
+                                    eventNames = eventNames,
+                                    plansOf = friendPlanRows,
+                                    onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
+                                )
+                            }
                         ShellRoute.PinSetup ->
                             features.auth.PinSetupFlow(
                                 onDismiss = {
@@ -1431,17 +1442,20 @@ fun ExpenseApp(
                             }
                         }
                         is ShellRoute.Person ->
-                            features.people.PeopleOverlay(
-                                onDismiss = { shellStack.close(route) },
-                                onSplitBill = { shellStack.open(ShellRoute.SharedCosts) },
-                                onRecordLoan = { shellStack.open(ShellRoute.Loan) },
-                                homeCurrencySymbol = homeSymbol,
-                                homeCurrencyCode = homeCurrencyCode,
-                                initialPersonKey = route.personKey,
-                                eventNames = eventNames,
-                                plansOf = friendPlanRows,
-                                onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
-                            )
+                            friendPages.Keep(route) {
+                                features.people.PeopleOverlay(
+                                    onDismiss = { shellStack.close(route) },
+                                    onSplitBill = { shellStack.open(ShellRoute.SharedCosts) },
+                                    onRecordLoan = { shellStack.open(ShellRoute.Loan) },
+                                    session = friendPages.session,
+                                    homeCurrencySymbol = homeSymbol,
+                                    homeCurrencyCode = homeCurrencyCode,
+                                    initialPersonKey = route.personKey,
+                                    eventNames = eventNames,
+                                    plansOf = friendPlanRows,
+                                    onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
+                                )
+                            }
                     }
                 }
             }

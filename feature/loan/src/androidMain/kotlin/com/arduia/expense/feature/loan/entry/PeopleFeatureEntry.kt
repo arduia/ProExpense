@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.LedgerItem
@@ -35,7 +34,6 @@ import com.arduia.expense.feature.loan.AnswerSamePersonUseCase
 import com.arduia.expense.feature.loan.FriendFilter
 import com.arduia.expense.feature.loan.FriendFilterChoice
 import com.arduia.expense.feature.loan.FriendFilterStore
-import com.arduia.expense.feature.loan.FriendFormController
 import com.arduia.expense.feature.loan.FriendFormOutcome
 import com.arduia.expense.feature.loan.ObservePeopleUseCase
 import com.arduia.expense.feature.loan.PeopleData
@@ -89,6 +87,8 @@ interface PeopleFeatureEntry {
         onDismiss: () -> Unit,
         onSplitBill: () -> Unit,
         onRecordLoan: () -> Unit,
+        // Keeps the open form; remembered above the PIN lock, as is this page's own saved state (REQ-PRD-3 R25).
+        session: FriendFormSession,
         modifier: Modifier = Modifier,
         homeCurrencySymbol: String = "$",
         homeCurrencyCode: String = "USD",
@@ -99,11 +99,14 @@ interface PeopleFeatureEntry {
         onOpenPlan: (planId: String) -> Unit = {},
     )
 
-    /** Keeps an open New friend form; remember it above the PIN lock where the form must outlive the lock. */
+    /** Keeps an open friend form; remember it above the PIN lock where the form must outlive the lock. */
     @Composable
     fun rememberFriendFormSession(): FriendFormSession
 
-    /** The New friend sheet with its picture picker, for any screen; a new [opening] starts it afresh. */
+    /**
+     * The New friend sheet with its picture sheet and crop page, for any screen; a new [opening] starts it
+     * afresh. Place it last: the sheet and the crop page also serve an Edit info [session] holds.
+     */
     @Composable
     fun NewFriendForm(
         session: FriendFormSession,
@@ -134,6 +137,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         onDismiss: () -> Unit,
         onSplitBill: () -> Unit,
         onRecordLoan: () -> Unit,
+        session: FriendFormSession,
         modifier: Modifier,
         homeCurrencySymbol: String,
         homeCurrencyCode: String,
@@ -147,13 +151,11 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val observe: ObservePeopleUseCase = koinInject()
         val recordSettlement: RecordSettlementUseCase = koinInject()
         val answerSame: AnswerSamePersonUseCase = koinInject()
-        val friendRepo: FriendRepository = koinInject()
         val dataOrNull by remember(observe) { observe() }.collectAsState(initial = null)
         var addSession by rememberSaveable { mutableStateOf(0) }
         var addOpen by rememberSaveable { mutableStateOf(false) }
         var editing by rememberSaveable { mutableStateOf(false) }
         var infoOpen by rememberSaveable { mutableStateOf(false) }
-        var editPictureOpen by rememberSaveable { mutableStateOf(false) }
         var deleteAsk by rememberSaveable { mutableStateOf(false) }
         var highlightKey by rememberSaveable { mutableStateOf<String?>(null) }
         var toast by remember { mutableStateOf<ProToastData?>(null) }
@@ -199,12 +201,27 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             if (editing) return@LaunchedEffect
             if (data != null && selected != null && detailBalance == null && selectedFriend == null) selected = null
         }
+        val startEditing = {
+            session.clear()
+            editing = true
+        }
+        val endEditing = {
+            session.leave()
+            editing = false
+        }
         val editController =
-            remember(selected, editable != null, editing) {
-                if (!editing || editable == null) return@remember null
-                val saved = selectedFriend != null
-                val records = if (saved) 0 else detailBalance?.items?.size ?: 0
-                FriendFormController(friendRepo, editable, recordCount = records, saved = saved)
+            remember(session, selected, editable != null, editing) {
+                val key = "edit:$selected"
+                when {
+                    !editing -> null
+                    // After the PIN the form is there before the friends are read again.
+                    editable == null -> session.held(key).takeIf { data == null }
+                    else -> {
+                        val saved = selectedFriend != null
+                        val records = if (saved) 0 else detailBalance?.items?.size ?: 0
+                        session.edit(key, editable, records, saved)
+                    }
+                }
             }
         LaunchedEffect(data?.friends, editController) { data?.friends?.let { editController?.updateFriends(it) } }
 
@@ -249,7 +266,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             }
             PersonDetailScreen(
                 detail = detailUi,
-                onEdit = if (editable != null) ({ editing = true }) else null,
+                onEdit = if (editable != null) startEditing else null,
                 onInfo = if (editable != null) ({ infoOpen = true }) else null,
                 onSettleUp = {
                     paidOnMillis = null
@@ -268,7 +285,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 onCopy = onCopy,
                 onEdit = {
                     infoOpen = false
-                    editing = true
+                    startEditing()
                 },
                 onClose = { infoOpen = false },
             )
@@ -355,11 +372,12 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             )
         }
 
+        val editedFriend = session.friend.takeIf { editController != null }
         val editForm = editController?.state?.collectAsState()?.value
         val editUi =
             editForm
-                ?.toUi(context, editable, selectedFriend?.id)
-                ?.blockedByPlans(context, editable?.name.orEmpty(), personPlans)
+                ?.toUi(context, editedFriend, editedFriend?.id)
+                ?.blockedByPlans(context, editedFriend?.name.orEmpty(), personPlans)
         val editPhoto = remember(editForm?.newPhoto) { editForm?.newPhoto?.toBitmap() }
 
         if (editing && editController != null && editUi != null) {
@@ -372,7 +390,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                         onEmail = editController::setEmail,
                         onNote = editController::setNote,
                         onExpand = editController::expand,
-                        onPicture = { editPictureOpen = true },
+                        onPicture = session::openPicture,
                         onSave = {
                             scope.launch {
                                 savingKey = PersonKey.of(editUi.name)
@@ -384,19 +402,19 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                                         snapshotFlow { dataOrNull }.first { it?.shows(key, hadRecords) == true }
                                     }
                                     selected = key
-                                    editing = false
+                                    endEditing()
                                 }
                                 savingKey = null
                             }
                         },
                         onDelete = { deleteAsk = true },
                     ),
-                onBack = { editing = false },
+                onBack = endEditing,
                 modifier = modifier,
             )
         }
         NewFriendForm(
-            session = rememberFriendFormSession(),
+            session = session,
             visible = addOpen,
             opening = addSession,
             onSaved = { friend ->
@@ -418,13 +436,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             },
             onClose = { addOpen = false },
         )
-        FriendPicturePicker(
-            visible = editPictureOpen,
-            controller = editController,
-            onPickPhoto = rememberFriendPhotoPicker { editController },
-            onClose = { editPictureOpen = false },
-        )
-        val friendName = selectedFriend?.name.orEmpty()
+        val friendName = (selectedFriend ?: editedFriend)?.name.orEmpty()
         ProAlertDialog(
             visible = deleteAsk,
             icon = ProIconGlyph.Trash,
@@ -437,7 +449,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 deleteAsk = false
                 scope.launch {
                     if (editController?.delete() is FriendFormOutcome.Saved) {
-                        editing = false
+                        endEditing()
                         selected = null
                     }
                 }
