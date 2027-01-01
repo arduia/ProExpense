@@ -100,4 +100,7 @@
     <plurals name="shared_you_and_friends">
         <item quantity="other">คุณและเพื่อน %1$d คน</item>
     </plurals>
+    <!-- People of a split (REQ-SHC-3) -->
+    <string name="shared_name_is_friend">%1$s จากเพื่อนของคุณ ถ้าเป็นคนอื่น ให้เติมชื่อ เช่น %1$s K.</string>
+    <string name="shared_name_taken">%1$s อยู่ในการหารนี้แล้ว ให้เติมชื่อ เช่น %1$s K.</string>
 </resources>

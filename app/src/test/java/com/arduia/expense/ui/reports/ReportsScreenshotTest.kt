@@ -117,6 +117,20 @@ class ReportsScreenshotTest {
     @Config(qualifiers = TALL)
     fun people_dark() = capture(tab(ReportTab.People), dark = true)
 
+    private val fromSplits = ReportSample.state(tab = ReportTab.People, sources = ReportSample.withPeopleFromSplits)
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun people_from_splits() = capture(fromSplits)
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun people_from_splits_dark() = capture(fromSplits, dark = true)
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun people_from_splits_font200() = capture(fromSplits, fontScale = 2f)
+
     @Test
     @Config(qualifiers = TALL)
     fun plans() = capture(tab(ReportTab.Plans))

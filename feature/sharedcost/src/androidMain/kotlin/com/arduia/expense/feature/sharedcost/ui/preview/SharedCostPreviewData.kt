@@ -10,6 +10,10 @@ data class SharedCostParticipantUi(
     val friend: FriendOption? = null,
     /** False while the person still has a "Person N" name. */
     val named: Boolean = true,
+    /** A friend, or somebody who can be added; null shows neither icon (REQ-SHC-3 R2). */
+    val isFriend: Boolean? = null,
+    /** Their share of a saved split. */
+    val shareId: String? = null,
 )
 
 data class SharedCostUiState(
@@ -24,6 +28,9 @@ data class SharedCostUiState(
     val payerIndex: Int = 0,
     val settledIndices: Set<Int> = emptySet(),
     val eventId: String? = null,
+    val recordedAtEpochMillis: Long? = null,
+    /** While one person is being added nobody else can be. */
+    val canAddFriend: Boolean = true,
 )
 
 /** Who paid the bill and who has paid back — the People ledger's inputs (R12). */
@@ -31,6 +38,7 @@ data class SplitPeopleUi(
     val payerIndex: Int = 0,
     val settledIndices: Set<Int> = emptySet(),
     val eventId: String? = null,
+    val friendIndices: Set<Int> = emptySet(),
 )
 
 /** An open event a split can be logged to (REQ-PRD-2 R7); [meta] is "dates · spent". */
@@ -64,13 +72,17 @@ val previewSplitFriends =
 fun previewSplitPeople(
     names: List<String>,
     shares: List<String>,
+    saved: Boolean = false,
 ): List<SharedCostParticipantUi> =
     names.mapIndexed { index, name ->
+        val friend = previewSplitFriends.firstOrNull { it.name == name }
+        val named = !name.startsWith("Person ")
         SharedCostParticipantUi(
             name = name,
             shareLabel = SharedCostSplitLogic.formatShareRaw(shares[index]),
-            friend = previewSplitFriends.firstOrNull { it.name == name },
-            named = !name.startsWith("Person "),
+            friend = friend,
+            named = named,
+            isFriend = (friend != null).takeIf { index > 0 && (named || saved) },
         )
     }
 
@@ -80,17 +92,29 @@ fun previewSplitState(
     mode: SharedSplitMode = SharedSplitMode.Equal,
     shares: List<String> = SharedCostSplitLogic.evenShareRaws(names.size, rawTotal),
     note: String = "Dinner at Nobu",
+    saved: Boolean = false,
 ): SharedCostUiState =
     SharedCostUiState(
         rawTotal = rawTotal,
         note = note,
         peopleCount = names.size,
         mode = mode,
-        participants = previewSplitPeople(names, shares),
+        participants = previewSplitPeople(names, shares, saved),
         shareRaws = shares,
     )
 
 val previewSplitUnnamed = previewSplitState(names = SharedCostSplitLogic.defaultNames(4))
+
+/** Ben is a friend, Mira is not, Person 4 has no name yet. */
+val previewSplitMixed = previewSplitState(names = listOf("You", "Ben", "Mira", "Person 4"))
+
+val previewSplitMixedSaved = previewSplitState(names = listOf("You", "Ben", "Mira", "Person 4"), saved = true)
+
+val previewSplitLongest =
+    previewSplitState(
+        rawTotal = "999999999.99",
+        names = listOf("You", "Ben", "Wolfeschlegelsteinhausenbergerdorff", "Person 4"),
+    )
 
 val previewSplitCustom =
     previewSplitState(mode = SharedSplitMode.Custom, shares = listOf("45", "25", "25", "25"))

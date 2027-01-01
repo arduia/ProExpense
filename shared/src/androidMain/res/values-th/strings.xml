@@ -117,4 +117,7 @@
     <string name="pin_hide">ซ่อน PIN</string>
     <string name="password_show">แสดงรหัสผ่าน</string>
     <string name="password_hide">ซ่อนรหัสผ่าน</string>
+    <string name="friend_mark_cd">%1$s เป็นเพื่อนแล้ว</string>
+    <string name="friend_add_cd">เพิ่ม %1$s ในรายชื่อเพื่อน</string>
+    <string name="could_not_save">บันทึกไม่ได้ ลองอีกครั้งนะ</string>
 </resources>

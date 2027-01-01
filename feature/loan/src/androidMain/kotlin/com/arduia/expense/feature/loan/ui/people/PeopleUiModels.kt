@@ -22,22 +22,53 @@ data class PersonRowUi(
     val lateBadge: String? = null,
 )
 
+/** Somebody who is only on one bill, in the group under the friends and on the From splits page. */
+@Immutable
+data class FromSplitRowUi(
+    val shareId: String,
+    val splitId: String,
+    val name: String,
+    val initial: String,
+    val billTitle: String,
+    val amountText: String,
+    /** "owes you $30" on the page, where the amount has no colour of its own. */
+    val owesText: String,
+    val tone: PersonTone,
+    val isFriend: Boolean = false,
+)
+
+@Immutable
+data class FromSplitBillUi(
+    val splitId: String,
+    /** "Dinner at Nobu · Dec 30" */
+    val label: String,
+    val rows: List<FromSplitRowUi>,
+)
+
 @Immutable
 data class PeopleUiState(
     val isLoading: Boolean = false,
     val filter: FriendFilter = FriendFilter.ALL,
-    /** Whether there is any friend at all, under any filter. */
+    /** Whether there is a friend or an open share from a split, under any filter. */
     val hasFriends: Boolean = false,
     val showTotals: Boolean = false,
     val owedToYouLabel: String = "",
     val youOweLabel: String = "",
     val rows: List<PersonRowUi> = emptyList(),
+    /** At most three; the page behind "See all" has the rest. */
+    val fromSplits: List<FromSplitRowUi> = emptyList(),
+    /** How many people the search found, and how many the filter holds, in both lists. */
+    val found: Int = rows.size + fromSplits.size,
     val totalInFilter: Int = 0,
     val query: String = "",
     val showSearch: Boolean = false,
     val pendingPair: Pair<String, String>? = null,
     val highlightKey: String? = null,
-)
+    /** False while one is being added, so a second tap cannot add another. */
+    val canAdd: Boolean = true,
+) {
+    val isEmpty: Boolean get() = rows.isEmpty() && fromSplits.isEmpty()
+}
 
 @Immutable
 data class PeopleActions(
@@ -49,6 +80,9 @@ data class PeopleActions(
     val onReviewPair: () -> Unit = {},
     val onBack: () -> Unit = {},
     val onAddFriend: () -> Unit = {},
+    val onOpenBill: (splitId: String) -> Unit = {},
+    val onAddFromSplit: (FromSplitRowUi) -> Unit = {},
+    val onSeeAllFromSplits: () -> Unit = {},
 )
 
 @Immutable

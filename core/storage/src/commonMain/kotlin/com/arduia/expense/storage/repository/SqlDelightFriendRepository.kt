@@ -60,15 +60,7 @@ class SqlDelightFriendRepository(
     ): Result<FriendSaveResult> =
         withContext(dispatcher) {
             catchingResult {
-                database.transactionWithResult {
-                    val errors = validate(null, draft)
-                    if (errors != null) return@transactionWithResult errors
-                    // Somebody already named in a loan or a split becomes the friend, with everything they are in.
-                    val id = q.findByKey(PersonKey.of(draft.name)).executeAsOneOrNull()?.id ?: newId()
-                    database.writeFriend(id, draft)
-                    if (photo != null) q.upsertPhoto(id, photo)
-                    FriendSaveResult.Saved(q.selectFriend(id).executeAsOne().toDomain())
-                }
+                database.transactionWithResult { database.createFriend(draft, photo, newId) }
             }
         }
 
@@ -81,7 +73,7 @@ class SqlDelightFriendRepository(
             catchingResult {
                 database.transactionWithResult {
                     val old = q.selectFriend(id).executeAsOneOrNull() ?: error("Friend $id not found")
-                    val errors = validate(id, draft)
+                    val errors = database.friendErrors(id, draft)
                     if (errors != null) return@transactionWithResult errors
                     val name = draft.name.trim()
                     val key = PersonKey.of(name)
@@ -158,22 +150,38 @@ class SqlDelightFriendRepository(
             }
         }
 
-    private fun validate(
-        id: String?,
-        draft: FriendDraft,
-    ): FriendSaveResult.Invalid? {
-        val others = q.selectAllFriends().executeAsList().map { it.toDomain() }
-        val errors = FriendRules.validate(id, draft.name, draft.phone, draft.email, draft.note, others)
-        return if (errors.isEmpty()) null else FriendSaveResult.Invalid(errors)
-    }
-
     private fun countRecords(key: String): Int {
         val ids = q.selectIdsByKey(key).executeAsList()
         return q.countUses(ids).executeAsOne().toInt()
     }
 }
 
-/** Everybody named in an entry becomes a friend. Call it inside a transaction. */
+/**
+ * Somebody already named in a loan or a plan becomes the friend, with everything they are in.
+ * Call it inside a transaction.
+ */
+internal fun ProExpenseDatabase.createFriend(
+    draft: FriendDraft,
+    photo: ByteArray?,
+    newId: () -> String,
+): FriendSaveResult {
+    friendErrors(null, draft)?.let { return it }
+    val id = personQueries.findByKey(PersonKey.of(draft.name)).executeAsOneOrNull()?.id ?: newId()
+    writeFriend(id, draft)
+    if (photo != null) personQueries.upsertPhoto(id, photo)
+    return FriendSaveResult.Saved(personQueries.selectFriend(id).executeAsOne().toDomain())
+}
+
+private fun ProExpenseDatabase.friendErrors(
+    id: String?,
+    draft: FriendDraft,
+): FriendSaveResult.Invalid? {
+    val others = personQueries.selectAllFriends().executeAsList().map { it.toDomain() }
+    val errors = FriendRules.validate(id, draft.name, draft.phone, draft.email, draft.note, others)
+    return if (errors.isEmpty()) null else FriendSaveResult.Invalid(errors)
+}
+
+/** Everybody named in a loan becomes a friend, and nobody without a name stays one. Call it inside a transaction. */
 internal fun ProExpenseDatabase.linkPeople(): Int {
     People(this).joinSameNames()
     val known =
@@ -184,6 +192,7 @@ internal fun ProExpenseDatabase.linkPeople(): Int {
             .toMutableSet()
     val new = personQueries.selectUnsavedPeople().executeAsList().filter { known.add(it.name_key) }
     new.forEach { personQueries.markFriend(it.id) }
+    tidySplitPeople()
     return new.size
 }
 

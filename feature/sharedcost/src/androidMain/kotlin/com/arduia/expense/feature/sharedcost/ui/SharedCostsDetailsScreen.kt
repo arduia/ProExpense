@@ -34,6 +34,9 @@ import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitCustom
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitCustomOff
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitFriends
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitLongest
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitMixed
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitMixedSaved
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitState
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitUnnamed
 import com.arduia.expense.ui.design.AmountDisplay
@@ -51,7 +54,7 @@ import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
-/** What the user can do on the details step. The view-only page uses only [onBack] and [onMore]. */
+/** What the user can do on the details step. The view-only page uses only [onBack], [onMore] and [onAddToFriends]. */
 data class SplitDetailsActions(
     val onBack: () -> Unit = {},
     val onMore: () -> Unit = {},
@@ -62,6 +65,7 @@ data class SplitDetailsActions(
     val onChooseFriends: () -> Unit = {},
     val onAddFriend: (FriendOption) -> Unit = {},
     val onEditPerson: (Int) -> Unit = {},
+    val onAddToFriends: (Int) -> Unit = {},
     val onPayerChange: (Int) -> Unit = {},
     val onSettledToggle: (Int) -> Unit = {},
     val onPickEvent: () -> Unit = {},
@@ -232,6 +236,7 @@ private fun SharesCard(
         header = sharesHeader(state, readOnly, showFriends, currencySymbol),
         people = state.participants,
         onPersonClick = if (readOnly) null else actions.onEditPerson,
+        onAddToFriends = actions.onAddToFriends.takeIf { state.canAddFriend },
         onChooseFriends = if (readOnly || showFriends) null else actions.onChooseFriends,
         friendRow =
             if (showFriends) {
@@ -372,7 +377,23 @@ private fun SharedCostsDetailsMaxPreview() {
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
 )
 @Composable
-private fun SharedCostsDetailsSavedPreview() = DetailsPreview(previewSplitState(), readOnly = true)
+private fun SharedCostsDetailsSavedPreview() = DetailsPreview(previewSplitMixedSaved, readOnly = true)
+
+@Preview(
+    name = "Split details — a friend, somebody else, nobody yet",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun SharedCostsDetailsMixedPreview() = DetailsPreview(previewSplitMixed)
+
+@Preview(
+    name = "Split details — long name and amounts",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun SharedCostsDetailsLongestPreview() = DetailsPreview(previewSplitLongest)
 
 @Preview(
     name = "Saved split — custom",

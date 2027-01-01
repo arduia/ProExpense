@@ -9,6 +9,7 @@ import com.arduia.expense.domain.ParticipantId
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.SplitStrategy
+import com.arduia.expense.storage.repository.ME_ID
 import com.arduia.expense.storage.db.Split_row as SplitRow
 
 /** The rows of one split, in the order of its people; a person's share is their participant ID. */
@@ -23,7 +24,7 @@ internal fun List<SplitRow>.toSharedCost(): SharedCost {
         id = SharedCostId(split.id),
         title = split.title,
         total = Money(Amount(split.total_cents), currency),
-        participants = map { Participant(ParticipantId(it.share_id), it.person_name) },
+        participants = map { Participant(ParticipantId(it.share_id), it.person_name, it.person_id, it.is_friend) },
         splitStrategy = if (split.is_equal == 1L) SplitStrategy.EqualSplit else SplitStrategy.CustomSplit(shares),
         recordedAtEpochMillis = split.recorded_at,
         isArchived = split.is_archived == 1L,
@@ -46,6 +47,8 @@ internal fun Set<ParticipantId>.toIdArrayJson(): String {
     return quoted.joinToString(",", "[", "]")
 }
 
+private const val FRIEND_FLAG = "\"friend\":true"
+
 internal fun parseParticipantsJson(json: String): List<Participant> {
     if (json.isEmpty() || json == "[]") return emptyList()
 
@@ -66,6 +69,8 @@ internal fun parseParticipantsJson(json: String): List<Participant> {
                 Participant(
                     id = ParticipantId(id),
                     name = name,
+                    personId = extractJsonString(objectStr, "person"),
+                    isFriend = FRIEND_FLAG in objectStr,
                 ),
             )
         }
@@ -159,7 +164,15 @@ internal fun List<Participant>.toParticipantsJson(): String {
     if (isEmpty()) return "[]"
     return "[" +
         joinToString(",") { participant ->
-            """{"id":"${participant.id.value}","name":"${escapeJsonString(participant.name)}"}"""
+            // A friend is found by name on another phone; only somebody who is not one needs to be told apart.
+            val person =
+                participant.personId
+                    ?.takeIf {
+                        !participant.isFriend && it != ME_ID
+                    }?.let { ""","person":"${escapeJsonString(it)}"""" }
+                    .orEmpty()
+            val friend = if (participant.isFriend) ",$FRIEND_FLAG" else ""
+            """{"id":"${participant.id.value}","name":"${escapeJsonString(participant.name)}"$person$friend}"""
         } + "]"
 }
 

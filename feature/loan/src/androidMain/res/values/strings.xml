@@ -223,4 +223,30 @@
     <string name="loan_none_lent">Nothing is owed to you</string>
     <string name="loan_none_owe">You owe nothing</string>
     <string name="loan_none_line">Money you lend or borrow will show here</string>
+    <!-- People of a split (REQ-SHC-3) -->
+    <string name="friends_bills_title">Which bills are this %1$s’s?</string>
+    <plurals name="friends_bills_body">
+        <item quantity="one">%1$s is on %2$d bill. Untick it if it belongs to someone else with the same name.</item>
+        <item quantity="other">%1$s is on %2$d bills. Untick any that belong to someone else with the same name.</item>
+    </plurals>
+    <string name="friends_bills_this">This bill · %1$s</string>
+    <string name="friends_bills_done">Done</string>
+    <string name="friends_same_title">Is this your friend %1$s?</string>
+    <string name="friends_same_body">You already have a friend called %1$s. If it’s the same %1$s, this bill is added to their balance.</string>
+    <string name="friends_same_yes">Yes, same %1$s</string>
+    <string name="friends_same_no">No, someone else</string>
+    <string name="friends_use">Use %1$s</string>
+    <string name="friends_already_on_bill">%1$s is already in this split.</string>
+    <string name="friends_bill_joined_toast">Bill added to %1$s’s balance</string>
+    <string name="from_splits_title">From splits</string>
+    <string name="from_splits_see_all">See all, by bill</string>
+    <string name="from_splits_paid_back">Paid back</string>
+    <string name="from_splits_paid">Paid</string>
+    <string name="from_splits_paid_back_cd">%1$s paid back %2$s</string>
+    <string name="from_splits_paid_cd">I paid %1$s %2$s</string>
+    <string name="from_splits_paid_back_toast">%1$s paid back %2$s</string>
+    <string name="from_splits_paid_toast">You paid %1$s %2$s</string>
+    <string name="from_splits_undo">Undo</string>
+    <string name="from_splits_empty_title">All settled</string>
+    <string name="from_splits_empty_body">People from your splits show here while something is open.</string>
 </resources>

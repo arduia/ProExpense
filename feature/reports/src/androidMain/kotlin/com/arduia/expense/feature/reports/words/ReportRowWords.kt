@@ -49,6 +49,9 @@ sealed interface ReportTarget {
 
     data object People : ReportTarget
 
+    /** Everybody from splits who is not a friend, by bill. */
+    data object FromSplits : ReportTarget
+
     data object Budget : ReportTarget
 }
 
@@ -199,10 +202,24 @@ private fun ReportWords.peopleRows(report: Report): List<ReportRow> {
     return part.people.map(::personRow) + otherCurrencies + shared
 }
 
+/** "Ken owes you"; those from splits are not named one by one. */
+internal fun ReportWords.whoOwes(
+    person: OpenPerson,
+    name: String,
+): String {
+    val isOwedToYou = person.netCents > 0
+    return when {
+        person.isFromSplits && isOwedToYou -> text(R.string.reports_from_splits_owe_you)
+        person.isFromSplits -> text(R.string.reports_you_owe_from_splits)
+        isOwedToYou -> text(R.string.reports_person_owes_you, name)
+        else -> text(R.string.reports_you_owe_person, name)
+    }
+}
+
 private fun ReportWords.personRow(person: OpenPerson): ReportRow =
     ReportRow(
-        title = text(if (person.netCents > 0) R.string.reports_person_owes_you else R.string.reports_you_owe_person, person.name),
-        target = ReportTarget.Person(person.personKey),
+        title = whoOwes(person, person.name),
+        target = if (person.isFromSplits) ReportTarget.FromSplits else ReportTarget.Person(person.personKey),
         amount = money(abs(person.netCents), person.currency),
         detail = text(R.string.reports_since, dates.day(person.since)),
     )

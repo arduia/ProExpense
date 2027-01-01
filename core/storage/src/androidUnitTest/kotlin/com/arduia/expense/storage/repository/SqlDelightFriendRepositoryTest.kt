@@ -53,7 +53,7 @@ class SqlDelightFriendRepositoryTest {
         id: String,
         vararg names: String,
     ) = db.transaction {
-        val people = names.mapIndexed { i, name -> Participant(ParticipantId("p$i"), name) }
+        val people = names.mapIndexed { i, name -> Participant(ParticipantId("p$i"), name, isFriend = i > 0) }
         db.writeSplit(SharedCost(SharedCostId(id), "Dinner", usd(3000), people, SplitStrategy.EqualSplit, 3))
     }
 
@@ -206,7 +206,7 @@ class SqlDelightFriendRepositoryTest {
         runBlocking {
             loan("d1", "aiko", 1)
             loan("d2", "Aiko  ", 5)
-            split("c1", "You", "Ben", "Aiko")
+            loan("d3", "Ben", 2)
             assertEquals(2, ok(repo.linkAll()))
             val names = ok(repo.getAll()).map { it.name }.sorted()
             assertEquals(listOf("Aiko", "Ben"), names)

@@ -1,0 +1,29 @@
+-- Version 10 to 11 (REQ-SHC-3): a split says who each share belongs to, and whether that person is a friend.
+DROP VIEW split_row;
+
+CREATE VIEW split_row AS
+SELECT
+    s.id, s.title, s.total_cents, s.currency_code, s.is_equal, s.is_archived, s.record_as_transaction, s.recorded_at,
+    s.changed_at, t.id AS plan_id, h.id AS share_id, h.position, h.share_cents, h.is_payer, h.is_paid,
+    COALESCE(NULLIF(p.name, ''), '?') AS person_name, h.person_id,
+    p.is_friend = 1 OR EXISTS (SELECT 1 FROM person f WHERE f.id = p.merged_into AND f.is_friend = 1) AS is_friend
+FROM split s
+JOIN split_share h ON h.split_id = s.id AND h.deleted_at IS NULL AND h.changed_at > 0
+JOIN person p ON p.id = h.person_id
+LEFT JOIN plan t ON t.id = s.plan_id AND t.deleted_at IS NULL AND t.changed_at <> -2
+WHERE s.deleted_at IS NULL AND s.changed_at > 0;
+
+-- Until now everybody named in a loan or a split became a friend at the next start. Done here for the last time, so
+-- that nobody who would be in Friends is missing.
+UPDATE person SET is_friend = 1
+WHERE is_friend = 0 AND id <> 'me' AND name_key <> '' AND deleted_at IS NULL AND changed_at > 0
+AND NOT EXISTS (SELECT 1 FROM person f WHERE f.id = person.merged_into AND f.is_friend = 1)
+AND (
+    EXISTS (SELECT 1 FROM loan WHERE loan.person_id = person.id AND loan.deleted_at IS NULL AND loan.changed_at > 0)
+    OR EXISTS (SELECT 1 FROM split_share JOIN split ON split.id = split_share.split_id
+        WHERE split_share.person_id = person.id AND split_share.position > 0
+        AND split_share.deleted_at IS NULL AND split_share.changed_at > 0 AND split.deleted_at IS NULL AND split.changed_at > 0)
+);
+
+-- The next sync looks at the whole copy in Drive and raises its version, which an earlier app then stops at.
+UPDATE sync_clock SET drive_token = NULL;

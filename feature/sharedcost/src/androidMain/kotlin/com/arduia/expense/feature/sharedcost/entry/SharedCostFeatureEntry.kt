@@ -78,16 +78,6 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
         val friends by
             remember(friendRepository) { friendRepository.observeAll().map<List<Friend>, List<Friend>?> { it } }
                 .collectAsState(initial = null)
-        val nameTemplate = stringResource(R.string.shared_default_person_name)
-
-        suspend fun linkFriends(names: List<String>) {
-            val placeholders = names.indices.map { String.format(Locale.ROOT, nameTemplate, it + 1) }.toSet()
-            names
-                .drop(1)
-                .map { it.trim() }
-                .filter { it.isNotEmpty() && it !in placeholders }
-                .forEach { friendRepository.ensure(it) }
-        }
         val createSharedCost: CreateSharedCostUseCase = koinInject()
         val updateSharedCost: UpdateSharedCostUseCase = koinInject()
         val deleteSharedCost: DeleteSharedCostUseCase = koinInject()
@@ -133,7 +123,6 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
             sharedCostDetails = sharedCostDetails,
             onSaveSplit = { title, rawTotal, mode, names, customShareRaws, recordAsTransaction, people ->
                 scope.launch {
-                    linkFriends(names)
                     createSharedCost(
                         SaveSharedCostInput(
                             title,
@@ -145,6 +134,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
                             payerIndex = people.payerIndex,
                             settledIndices = people.settledIndices,
                             eventId = people.eventId,
+                            friendIndices = people.friendIndices,
                         ),
                         currencyCode = homeCurrencyCode,
                     )
@@ -153,7 +143,6 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
             onUpdateSplit = onUpdateSplit@{ id, title, rawTotal, mode, names, shareRaws, recordAsTransaction, people ->
                 val existing = sharedCosts.find { it.id.value == id } ?: return@onUpdateSplit
                 scope.launch {
-                    linkFriends(names)
                     updateSharedCost(
                         existing,
                         SaveSharedCostInput(
@@ -166,6 +155,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
                             payerIndex = people.payerIndex,
                             settledIndices = people.settledIndices,
                             eventId = people.eventId,
+                            friendIndices = people.friendIndices,
                         ),
                         currencyCode = homeCurrencyCode,
                     )
@@ -185,6 +175,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
             savedToastMessage = stringResource(R.string.shared_split_saved_toast),
             modifier = modifier,
             homeCurrencySymbol = homeCurrencySymbol,
+            homeCurrencyCode = homeCurrencyCode,
             initialViewingId = initialViewingId,
             deepLinkBackLabel = deepLinkBackLabel,
             onDeepLinkBack = onDeepLinkBack,
@@ -238,6 +229,8 @@ private fun SharedCost.toUiState(currencySymbol: String): SharedCostUiState {
                     name = participant.name,
                     shareLabel =
                         AmountInput.formatMoney(shares[participant.id]?.amount?.valueInCents ?: 0L, currencySymbol),
+                    isFriend = participant.isFriend,
+                    shareId = participant.id.value,
                 )
             },
         shareRaws =
@@ -254,5 +247,6 @@ private fun SharedCost.toUiState(currencySymbol: String): SharedCostUiState {
                 .map { it.index }
                 .toSet(),
         eventId = eventId?.value,
+        recordedAtEpochMillis = recordedAtEpochMillis,
     )
 }

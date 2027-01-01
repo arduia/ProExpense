@@ -4,6 +4,9 @@ import androidx.compose.runtime.Stable
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.PhotoResult
+import com.arduia.expense.feature.loan.AddFriendController
+import com.arduia.expense.feature.loan.AddFriendResult
+import com.arduia.expense.feature.loan.CreateFriend
 import com.arduia.expense.feature.loan.FriendFormController
 import com.arduia.expense.feature.loan.photo.PickedPhoto
 import com.arduia.expense.shared.CropSquare
@@ -15,6 +18,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+internal class AddFriendAnswer(
+    val opening: Int,
+    val result: AddFriendResult,
+)
 
 /**
  * What is typed and picked in the open friend form, New friend or Edit info, with the photo being cropped.
@@ -46,13 +54,48 @@ class FriendFormSession(
     /** Opens the system photo picker; its answer comes back through [photoPicked]. */
     var launchPhotoPicker: () -> Unit = {}
 
+    private var adding: AddFriendController? = null
+
+    private val answered = MutableStateFlow<AddFriendAnswer?>(null)
+
+    /** How the last add ended; kept until it is read, so one that ends under the PIN lock is not lost. */
+    internal val addResult: StateFlow<AddFriendAnswer?> = answered.asStateFlow()
+
+    /** The questions of one opening, as they were left. */
+    internal fun adding(
+        opening: Int,
+        create: () -> AddFriendController,
+    ): AddFriendController {
+        adding?.takeIf { it.request.opening == opening }?.let { return it }
+        return create().also {
+            adding = it
+            answer(it) { start() }
+        }
+    }
+
+    internal fun answer(
+        from: AddFriendController,
+        ask: suspend AddFriendController.() -> AddFriendResult?,
+    ) {
+        scope.launch {
+            from.ask()?.let { answered.value = AddFriendAnswer(from.request.opening, it) }
+        }
+    }
+
+    internal fun answerRead() {
+        answered.value = null
+    }
+
     /** The form opened as [key], as it was left; null when it is not the one held. */
     fun held(key: String): FriendFormController? = controller?.takeIf { this.key == key }
 
     fun newFriend(
         key: String,
         initialName: String = "",
-    ): FriendFormController = held(key) ?: start(key, null, FriendFormController(repository, initialName = initialName))
+        create: CreateFriend = repository::create,
+    ): FriendFormController =
+        held(key)
+            ?: start(key, null, FriendFormController(repository, initialName = initialName, create = create))
 
     /** With [saved] false the friend is only known from a record (R22). */
     fun edit(

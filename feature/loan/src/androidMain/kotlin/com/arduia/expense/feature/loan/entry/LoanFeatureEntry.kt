@@ -129,6 +129,7 @@ internal class LoanFeatureEntryImpl : LoanFeatureEntry {
                     val keys =
                         d.ledger
                             .people()
+                            .filter { it.isFriend }
                             .map { it.personKey }
                             .distinct()
                     SimilarName.closeTo(typed, keys, d.answeredPairKeys)?.let { key ->

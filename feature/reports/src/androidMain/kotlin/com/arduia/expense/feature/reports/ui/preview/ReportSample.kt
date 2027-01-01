@@ -191,6 +191,17 @@ object ReportSample {
         )
     }
 
+    /** Somebody from a split owes the user, and the user owes somebody else from one (REQ-SHC-3 R19). */
+    val withPeopleFromSplits: ReportSources by lazy {
+        val cinema = openBill("cinema", 6, 24, "Lena").let { it.copy(payerId = it.participants[1].id) }
+        sources.copy(
+            people =
+                sources.people.copy(
+                    sharedCosts = listOf(openBill("lunch", 2, 120, "Mira", "Tom", "Sue"), cinema),
+                ),
+        )
+    }
+
     fun page(
         period: ReportPeriod,
         sources: ReportSources = this.sources,
@@ -327,6 +338,20 @@ object ReportSample {
                 settledParticipantIds = people.drop(1).map { it.id }.toSet(),
             )
         }
+
+    private fun openBill(
+        id: String,
+        day: Int,
+        dollars: Long,
+        vararg people: String,
+    ) = SharedCost(
+        id = SharedCostId(id),
+        title = id,
+        total = usd(dollars * CENTS),
+        participants = (listOf("You") + people).map { Participant(ParticipantId("$id-$it"), it) },
+        splitStrategy = SplitStrategy.EqualSplit,
+        recordedAtEpochMillis = noon(LocalDate(2026, 5, day)),
+    )
 
     private fun plan(
         id: String,

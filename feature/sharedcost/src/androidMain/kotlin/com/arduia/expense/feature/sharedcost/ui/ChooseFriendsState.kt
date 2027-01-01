@@ -8,8 +8,10 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.arduia.expense.domain.BillShare
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.PersonKey
+import com.arduia.expense.ui.design.ProToastData
 
 /** What the split asks of the New friend form, which the app supplies from the Friends screens. */
 class NewFriendRequest(
@@ -19,6 +21,11 @@ class NewFriendRequest(
     val name: String,
     val onSaved: (Friend) -> Unit,
     val onClose: () -> Unit,
+    /** The person's part, when it was opened from the add icon of somebody in the split (REQ-SHC-3). */
+    val bill: BillShare? = null,
+    val friendKeysOnBill: Set<String> = emptySet(),
+    val otherKeysOnBill: Set<String> = emptySet(),
+    val onMessage: (ProToastData) -> Unit = {},
 )
 
 /** The ticks of one opening of Choose friends; nothing reaches the split before Done. */

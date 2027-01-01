@@ -12,6 +12,8 @@ data class LedgerItem(
     val atEpochMillis: Long,
     val eventId: EventId?,
     val dueAtEpochMillis: Long? = null,
+    /** The share that is paid when this item is: the debtor's, so the user's own when somebody else paid the bill. */
+    val shareId: String? = null,
 ) {
     val isOpen: Boolean get() = openAmount.amount.valueInCents > 0
 }
@@ -21,6 +23,8 @@ data class PersonBalance(
     val displayName: String,
     val currency: CurrencyCode,
     val items: List<LedgerItem>,
+    /** False for somebody who is only on one split; [personKey] is then that share's, not a name (REQ-SHC-3 R7). */
+    val isFriend: Boolean = true,
 ) {
     val openItems: List<LedgerItem> get() = items.filter { it.isOpen }.sortedBy { it.atEpochMillis }
     val settledItems: List<LedgerItem> get() = items.filter { !it.isOpen }.sortedByDescending { it.atEpochMillis }
@@ -61,12 +65,14 @@ private class Raw(
     val name: String,
     val item: LedgerItem,
     val closed: Boolean,
+    val isFriend: Boolean = true,
 )
 
 /**
  * One view of every split and loan per person (REQ-PRD-1 R11–R13, R20). Pure: callers pass the
  * stored splits, loans, settlements and "same person" answers; nothing here touches storage.
- * Splits/loans of one person in different currencies stay separate balances.
+ * Splits/loans of one person in different currencies stay separate balances. Somebody in a split who is not a
+ * friend is a person of their own per split: payments and answers, which go by name, never reach them (REQ-SHC-3 R7).
  */
 class PersonLedger private constructor(
     private val balances: List<PersonBalance>,
@@ -146,10 +152,12 @@ class PersonLedger private constructor(
             val result = mutableListOf<PersonBalance>()
             raws.groupBy { it.key to it.item.money.currency }.forEach { (group, rows) ->
                 val (key, currency) = group
-                val mine = settlements.filter { canon(it.personKey) == key && it.money.currency == currency }
+                val isFriend = rows.first().isFriend
+                val mine =
+                    settlements.filter { isFriend && canon(it.personKey) == key && it.money.currency == currency }
                 val items = allocate(rows.map { it.item to it.closed }, mine)
                 val name = rows.maxByOrNull { it.item.atEpochMillis }!!.name
-                result += PersonBalance(key, name, currency, items)
+                result += PersonBalance(key, name, currency, items, isFriend)
             }
             return PersonLedger(result.sortedWith(compareBy({ it.displayName.lowercase() }, { it.currency.code })))
         }
@@ -194,6 +202,9 @@ class PersonLedger private constructor(
             return items
         }
 
+        /** The [PersonBalance.personKey] of somebody who is not a friend. */
+        fun billPersonKey(shareId: String) = "share:$shareId"
+
         private fun splitItems(
             split: SharedCost,
             canon: (String) -> String,
@@ -219,12 +230,14 @@ class PersonLedger private constructor(
                         share,
                         split.recordedAtEpochMillis,
                         split.eventId,
+                        shareId = debtor.id.value,
                     )
                 Raw(
-                    canon(who.name),
+                    if (who.isFriend) canon(who.name) else billPersonKey(who.id.value),
                     who.name.trim(),
                     item,
                     split.isArchived || debtor.id in split.settledParticipantIds,
+                    who.isFriend,
                 )
             }
         }

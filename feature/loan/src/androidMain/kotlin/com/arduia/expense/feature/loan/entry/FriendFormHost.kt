@@ -11,14 +11,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.FriendError
+import com.arduia.expense.domain.FriendField
+import com.arduia.expense.feature.loan.CreateFriend
 import com.arduia.expense.feature.loan.FriendFormController
 import com.arduia.expense.feature.loan.FriendFormOutcome
 import com.arduia.expense.feature.loan.FriendFormSnapshot
@@ -55,6 +59,15 @@ internal fun rememberFriendFormSessionImpl(): FriendFormSession {
     return session
 }
 
+/** How New friend saves when it was opened from a person of a split; the plain form has none of it (REQ-SHC-3 R10). */
+internal class NewFriendLink(
+    val create: CreateFriend,
+    /** The friend a typed name belongs to, where they can be used instead. */
+    val offered: (typed: String, friends: List<Friend>) -> Friend?,
+    val isOnBill: (typed: String) -> Boolean,
+    val onUse: (Friend) -> Unit,
+)
+
 /** The New friend sheet, then the picture sheet and the crop page of whichever form [session] holds. */
 @Composable
 internal fun NewFriendFormHost(
@@ -64,6 +77,8 @@ internal fun NewFriendFormHost(
     initialName: String,
     onSaved: (Friend) -> Unit,
     onClose: () -> Unit,
+    onFailed: () -> Unit = {},
+    link: NewFriendLink? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -73,21 +88,34 @@ internal fun NewFriendFormHost(
     val controller =
         remember(session, key, visible) {
             if (visible) {
-                session.newFriend(key, initialName)
+                session.newFriend(key, initialName, link?.create ?: repository::create)
             } else {
                 session.held(key) ?: FriendFormController(repository)
             }
         }
-    LaunchedEffect(controller) { repository.observeAll().collect(controller::updateFriends) }
+    var friends by remember { mutableStateOf(emptyList<Friend>()) }
+    LaunchedEffect(controller) {
+        repository.observeAll().collect {
+            friends = it
+            controller.updateFriends(it)
+        }
+    }
     val form by controller.state.collectAsState()
+    val offered = link?.offered?.invoke(form.name, friends)?.takeIf { !form.saving }
     val photo = remember(form.newPhoto) { form.newPhoto?.toBitmap() }
     val pictureOpen by session.pictureOpen.collectAsState()
     val crop by session.crop.collectAsState()
     NewFriendSheet(
         visible = visible,
-        form = form.toUi(context, null, null).copy(photo = photo),
+        form = form.toUi(context, null, null).copy(photo = photo).offering(context, offered, link),
         actions =
             FriendFormActions(
+                onUseFriend = {
+                    if (offered != null) {
+                        session.leave()
+                        link.onUse(offered)
+                    }
+                },
                 onName = controller::setName,
                 onPhone = controller::setPhone,
                 onEmail = controller::setEmail,
@@ -101,6 +129,7 @@ internal fun NewFriendFormHost(
                             session.leave()
                             onSaved(outcome.friend)
                         }
+                        if (outcome == FriendFormOutcome.Failed) onFailed()
                     }
                 },
             ),
@@ -113,6 +142,20 @@ internal fun NewFriendFormHost(
     )
     FriendPictureHost(session)
 }
+
+private fun FriendFormUi.offering(
+    context: Context,
+    friend: Friend?,
+    link: NewFriendLink?,
+): FriendFormUi =
+    when {
+        link?.isOnBill?.invoke(name) == true -> {
+            val said = context.getString(R.string.friends_already_on_bill, friend?.name ?: name.trim())
+            copy(errors = errors + (FriendField.NAME to said), canSave = false)
+        }
+        friend == null -> this
+        else -> copy(useFriendLabel = context.getString(R.string.friends_use, friend.name))
+    }
 
 /** The picture sheet and, above it, the crop page; drawn last, so back reaches them first. */
 @Composable

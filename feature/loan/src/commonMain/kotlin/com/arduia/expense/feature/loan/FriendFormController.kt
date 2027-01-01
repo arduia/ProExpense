@@ -46,7 +46,13 @@ sealed interface FriendFormOutcome {
     ) : FriendFormOutcome
 
     data object Blocked : FriendFormOutcome
+
+    /** Nothing was stored; the form keeps what was typed. */
+    data object Failed : FriendFormOutcome
 }
+
+/** Stores a new friend; a form opened from a split also makes the person of that split the friend. */
+typealias CreateFriend = suspend (FriendDraft, ByteArray?) -> Result<FriendSaveResult>
 
 /**
  * Holds the form state of one friend being created ([editing] null) or edited. Save is disabled while a
@@ -59,6 +65,7 @@ class FriendFormController(
     recordCount: Int = 0,
     initialName: String = "",
     saved: Boolean = true,
+    private val create: CreateFriend = repository::create,
 ) {
     private var friends: List<Friend> = emptyList()
     private var storedId: String? = editing?.id?.takeIf { saved }
@@ -141,7 +148,7 @@ class FriendFormController(
         val draft = FriendDraft(s.name, s.avatarIndex, s.phone, s.email, s.note)
         val result =
             if (editing == null) {
-                repository.create(draft, s.newPhoto)
+                create(draft, s.newPhoto)
             } else {
                 val photo =
                     when {
@@ -162,7 +169,7 @@ class FriendFormController(
                 _state.update { it.copy(errors = stored.errors) }
                 null
             }
-            null -> null
+            null -> FriendFormOutcome.Failed
         }
     }
 

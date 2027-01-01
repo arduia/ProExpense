@@ -139,6 +139,8 @@ data class OpenPerson(
     /** Positive when they owe the user. */
     val netCents: Long,
     val since: LocalDate,
+    /** Everybody from splits who is not a friend, in one line per currency and direction (REQ-SHC-3 R19). */
+    val isFromSplits: Boolean = false,
 )
 
 enum class PersonMarkKind { Lent, Borrowed, Shared }

@@ -100,4 +100,7 @@
     <plurals name="shared_you_and_friends">
         <item quantity="other">သင်နှင့် သူငယ်ချင်း %1$d ဦး</item>
     </plurals>
+    <!-- People of a split (REQ-SHC-3) -->
+    <string name="shared_name_is_friend">သင့်သူငယ်ချင်း %1$s ဖြစ်ပါသည်။ တခြားသူဆိုလျှင် %1$s K. ကဲ့သို့ နာမည် ထပ်ဖြည့်ပါ။</string>
+    <string name="shared_name_taken">%1$s သည် ဤခွဲဝေမှုတွင် ပါပြီးသားပါ။ %1$s K. ကဲ့သို့ နာမည် ထပ်ဖြည့်ပါ။</string>
 </resources>

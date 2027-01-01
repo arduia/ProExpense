@@ -132,6 +132,7 @@ fun PeopleScreen(
                     onClick = { actions.onPersonClick(row) },
                 )
             }
+            fromSplitsGroup(state, actions)
         }
     }
 }
@@ -145,8 +146,8 @@ private fun PeopleUiState.sections(): List<PeopleSectionKind> =
         if (showTotals) add(PeopleSectionKind.Totals)
         if (hasFriends) add(PeopleSectionKind.Filter)
         if (showSearch) add(PeopleSectionKind.Search)
-        if (showSearch && query.isNotBlank() && rows.isNotEmpty()) add(PeopleSectionKind.Count)
-        if (rows.isEmpty()) add(PeopleSectionKind.Message)
+        if (showSearch && query.isNotBlank() && !isEmpty) add(PeopleSectionKind.Count)
+        if (isEmpty) add(PeopleSectionKind.Message)
     }
 
 @Composable
@@ -185,7 +186,7 @@ private fun PeopleSection(
             )
         PeopleSectionKind.Count ->
             Text(
-                text = stringResource(R.string.people_search_count, state.rows.size, state.totalInFilter),
+                text = stringResource(R.string.people_search_count, state.found, state.totalInFilter),
                 style = ProExpenseTheme.typography.caption,
                 color = ProExpenseTheme.colors.onSurfaceMuted,
                 modifier = inset,
@@ -303,7 +304,7 @@ private fun FriendListRow(
 }
 
 /** The outline of one card around all rows: each row draws its own part, and its clip hides the rest. */
-private fun Modifier.cardOutline(
+internal fun Modifier.cardOutline(
     color: Color,
     radius: Dp,
     isFirst: Boolean,
@@ -379,6 +380,16 @@ private fun TotalAmount(
 }
 
 @Composable
+internal fun PersonTone.color(): Color {
+    val colors = ProExpenseTheme.colors
+    return when (this) {
+        PersonTone.OwesYou -> colors.success
+        PersonTone.YouOwe -> colors.danger
+        PersonTone.Neutral -> colors.onSurfaceMuted
+    }
+}
+
+@Composable
 internal fun PersonRow(
     row: PersonRowUi,
     onClick: () -> Unit,
@@ -389,12 +400,7 @@ internal fun PersonRow(
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val accent =
-        when (row.tone) {
-            PersonTone.OwesYou -> colors.success
-            PersonTone.YouOwe -> colors.danger
-            PersonTone.Neutral -> colors.onSurfaceMuted
-        }
+    val accent = row.tone.color()
     Column(modifier = modifier.fillMaxWidth()) {
         if (showDivider) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
         Row(
@@ -468,11 +474,13 @@ private fun PersonRowName(row: PersonRowUi) {
 
 /** The amount stands at the end, centred on the row; it moves under the name instead of squeezing it mid-word. */
 @Composable
-private fun PersonRowText(
+internal fun PersonRowText(
     name: @Composable () -> Unit,
     amount: (@Composable () -> Unit)?,
     subtitle: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
+    // A button reads best after all the words.
+    amountGoesLast: Boolean = false,
 ) {
     val dimens = ProExpenseTheme.dimensions
     Layout(
@@ -492,7 +500,13 @@ private fun PersonRowText(
         val namePlaceable = names.first().measure(loose.copy(maxWidth = if (beside) room else width))
         val subtitlePlaceable =
             subtitles.firstOrNull()?.measure(loose.copy(maxWidth = if (centred) room else width))
-        val lines = listOfNotNull(namePlaceable, amountPlaceable.takeIf { !beside }, subtitlePlaceable)
+        val below = amountPlaceable.takeIf { !beside }
+        val lines =
+            if (amountGoesLast) {
+                listOfNotNull(namePlaceable, subtitlePlaceable, below)
+            } else {
+                listOfNotNull(namePlaceable, below, subtitlePlaceable)
+            }
         val textHeight = lines.sumOf { it.height } + lineGap * (lines.size - 1)
         val height = maxOf(textHeight, amountPlaceable?.height ?: 0)
         layout(width, height) {
@@ -568,6 +582,18 @@ private fun PeoplePendingPreview() = PeopleStatePreview(previewPeopleList.copy(p
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun PeopleLoadingPreview() = PeopleStatePreview(PeopleUiState(isLoading = true))
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun PeopleFromSplitsPreview() = PeopleStatePreview(previewPeopleFromSplits)
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun PeopleOnlyFromSplitsPreview() = PeopleStatePreview(previewPeopleOnlyFromSplits)
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun PeopleFromSplitsYouOwePreview() = PeopleStatePreview(previewPeopleFromSplitsYouOwe)
 
 @Composable
 private fun PeopleStatePreview(state: PeopleUiState) {

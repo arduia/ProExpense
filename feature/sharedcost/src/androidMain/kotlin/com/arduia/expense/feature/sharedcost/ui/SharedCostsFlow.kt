@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.feature.sharedcost.R
@@ -59,6 +60,8 @@ private enum class SharedCostStep {
     Details,
 }
 
+private const val NOBODY = -1
+
 @Composable
 fun SharedCostsFlow(
     onDismiss: () -> Unit,
@@ -97,6 +100,7 @@ fun SharedCostsFlow(
     savedToastMessage: String? = null,
     onSaved: () -> Unit = {},
     homeCurrencySymbol: String = "$",
+    homeCurrencyCode: String = "USD",
     // Deep-open a specific split's view-only details on first composition, once its detail has
     // loaded — set by Recents/Journal when a Split-kind row is tapped, bypassing History.
     initialViewingId: String? = null,
@@ -168,15 +172,22 @@ fun SharedCostsFlow(
     // Starts anywhere, so a form left over from an earlier split is never mistaken for this one's.
     var newFriendOpening by rememberSaveable { mutableIntStateOf(Random.nextInt()) }
     var newFriendName by rememberSaveable { mutableStateOf("") }
+    // Who in the split is being added to the friends; the icons wait until it has ended.
+    var addingIndex by rememberSaveable { mutableIntStateOf(NOBODY) }
     val defaultSplitTitle = stringResource(R.string.shared_split_default_title)
 
     val currentStep = SharedCostStep.valueOf(step)
     val viewingArchived = viewingId?.let { sharedCostDetails[it]?.isArchived } == true
     val isDeepLinkOrigin = onDeepLinkBack != null && viewingId == initialViewingId
     val context = LocalContext.current
-    val friendsByKey = remember(friends) { friends.orEmpty().associateBy { it.key } }
+    val friendsByKey = remember<Map<String, Friend>?>(friends) { friends?.associateBy { it.key } }
+    // A saved split shows what is stored, so a friend added here or a bill that joined one is seen at once.
+    val stored = viewingId?.takeIf { detailsReadOnly }?.let { sharedCostDetails[it] }?.toDraft(defaults)
+    val shown = stored?.takeIf { it.friendCount >= draft.friendCount } ?: draft
     val details =
-        draft.toUiState(homeCurrencySymbol, defaults) { name -> friendsByKey[PersonKey.of(name)]?.toOption() }
+        shown
+            .toUiState(homeCurrencySymbol, defaults, friendsByKey, isSaved = detailsReadOnly)
+            .copy(canAddFriend = addingIndex == NOBODY)
     val names = details.participants.map { it.name }
 
     fun leaveArchivedSplit() {
@@ -204,12 +215,12 @@ fun SharedCostsFlow(
     // it slides away. Opening another split sets both.
     fun leaveDetails() {
         val id = viewingId
-        val stored = id?.let { sharedCostDetails[it] }
+        val split = id?.let { sharedCostDetails[it] }
         when {
             id == null && startedPrefilled -> onDismiss()
             id == null -> openTotal(changing = false)
-            !detailsReadOnly && stored != null -> {
-                draft = stored.toDraft(defaults)
+            !detailsReadOnly && split != null -> {
+                draft = split.toDraft(defaults)
                 detailsReadOnly = true
             }
             isDeepLinkOrigin -> onDeepLinkBack?.invoke()
@@ -238,7 +249,13 @@ fun SharedCostsFlow(
         if (step != SharedCostStep.Details.name) return
         if (!SharedCostSplitLogic.canSave(draft.rawTotal)) return
         val title = draft.note.trim().ifEmpty { defaultSplitTitle }
-        val people = SplitPeopleUi(draft.payerIndex, draft.settledIndices, draft.eventId)
+        val people =
+            SplitPeopleUi(
+                draft.payerIndex,
+                draft.settledIndices,
+                draft.eventId,
+                draft.friendIndices(names, defaults, friendsByKey),
+            )
         val id = viewingId
         // `names` never holds a blank: a cleared name is already "Person N" again (US-SHC-1).
         if (id != null) {
@@ -400,6 +417,14 @@ fun SharedCostsFlow(
                                     editingIndex = it
                                     editSheetVisible = true
                                 },
+                                onAddToFriends = {
+                                    if (addingIndex == NOBODY) {
+                                        // The message about the person before would lie over the answers of this one.
+                                        toast = null
+                                        newFriendOpening++
+                                        addingIndex = it
+                                    }
+                                },
                                 onPayerChange = { draft = draft.withPayer(it) },
                                 onSettledToggle = { draft = draft.withSettledToggled(it) },
                                 onPickEvent = { showEventPicker = true },
@@ -440,16 +465,45 @@ fun SharedCostsFlow(
                 )
             }
         }
+        val adding = addingIndex.takeIf { it in names.indices }
         newFriendForm(
             NewFriendRequest(
-                visible = newFriendVisible,
+                visible = newFriendVisible || adding != null,
                 opening = newFriendOpening,
-                name = newFriendName,
+                name = adding?.let { names[it] } ?: newFriendName,
                 onSaved = { friend ->
-                    choosing.addSaved(friend)
+                    if (adding != null) {
+                        draft = draft.withFriend(adding, friend, defaults)
+                    } else {
+                        choosing.addSaved(friend)
+                    }
+                    addingIndex = NOBODY
                     newFriendVisible = false
                 },
-                onClose = { newFriendVisible = false },
+                onClose = {
+                    addingIndex = NOBODY
+                    newFriendVisible = false
+                },
+                bill =
+                    adding?.let {
+                        shown.billShare(
+                            index = it,
+                            name = names[it],
+                            title = shown.note.trim().ifEmpty { defaultSplitTitle },
+                            currency = CurrencyCode(homeCurrencyCode),
+                            atEpochMillis =
+                                viewingId?.let { id -> sharedCostDetails[id]?.recordedAtEpochMillis }
+                                    ?: System.currentTimeMillis(),
+                        )
+                    },
+                friendKeysOnBill =
+                    shown.friendIndices(names, defaults, friendsByKey).map { PersonKey.of(names[it]) }.toSet(),
+                otherKeysOnBill =
+                    names.indices
+                        .filter { it > 0 && it != adding }
+                        .map { PersonKey.of(names[it]) }
+                        .toSet(),
+                onMessage = { toast = it },
             ),
         )
 
@@ -482,6 +536,7 @@ fun SharedCostsFlow(
                 },
                 onDone = { editSheetVisible = false },
                 onNext = { editingIndex = index + 1 },
+                isNameTaken = { SharedCostFriendSlots.isTaken(names, index, it) },
                 homeCurrencySymbol = homeCurrencySymbol,
                 friendOffers = { typed ->
                     SharedCostFriendSlots
@@ -532,6 +587,7 @@ fun SharedCostsFlow(
                 SharedCostActionsSheetContent(
                     onEdit = {
                         showActionsSheet = false
+                        draft = shown
                         detailsReadOnly = false
                     },
                     onArchive = {

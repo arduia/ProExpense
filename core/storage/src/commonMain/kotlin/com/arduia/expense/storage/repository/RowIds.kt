@@ -42,5 +42,8 @@ internal object RowIds {
     /** Somebody known only by name before version 7. */
     fun personNamed(key: String) = of("person", key)
 
+    /** Somebody without a name, once they are a person of their own on each split (REQ-SHC-3 R17). */
+    fun personOfShare(shareId: String) = of("person_of_share", shareId)
+
     private fun of(vararg parts: String): String = ContentId.of(*parts)
 }

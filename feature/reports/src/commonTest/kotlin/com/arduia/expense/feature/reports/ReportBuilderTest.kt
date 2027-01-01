@@ -170,6 +170,25 @@ class ReportBuilderTest {
         assertEquals(listOf(PersonMarkKind.Borrowed, PersonMarkKind.Lent, PersonMarkKind.Lent), marks.map { it.kind })
     }
 
+    // REQ-SHC-3 C24: five open shares are two lines, and "Open today" counts them all.
+    @Test
+    fun peopleOfSplitsWhoAreNotFriends_areOneLineEachWay() {
+        val theirs = sharedBill("2026-05-20", "Cinema", 24, "Lena").let { it.copy(payerId = it.participants[1].id) }
+        val people =
+            ReportPeopleSources(
+                loans = listOf(loan("2026-05-04", "Mia", 50)),
+                sharedCosts =
+                    listOf(sharedBill("2026-05-16", "Dinner", 120, "Ana", "Bo", "Cy"), sharedBill("2026-05-09", "Taxi", 36, "Ana"), theirs),
+            )
+        val part = reportOf(ReportSources(mayRecords, people), may).people
+
+        assertEquals(listOf("Mia", "", ""), part.people.map { it.name })
+        assertEquals(listOf(5_000L, 10_800, -1_200), part.people.map { it.netCents })
+        assertEquals(listOf(false, true, true), part.people.map { it.isFromSplits })
+        assertEquals(day("2026-05-09"), part.people[1].since)
+        assertEquals(listOf(OpenTotal("USD", 15_800, 1_200)), part.open)
+    }
+
     @Test
     fun aRepaidLoanIsNoLongerOpen() {
         val paid = Settlement("s", "mia", usd(5_000), SettlementDirection.THEY_PAID_ME, millis("2026-05-10"))

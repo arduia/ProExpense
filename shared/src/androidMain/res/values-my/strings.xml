@@ -117,4 +117,7 @@
     <string name="pin_hide">PIN ကို ဝှက်ရန်</string>
     <string name="password_show">စကားဝှက် ပြရန်</string>
     <string name="password_hide">စကားဝှက် ဖျောက်ရန်</string>
+    <string name="friend_mark_cd">%1$s က သူငယ်ချင်းပါ</string>
+    <string name="friend_add_cd">%1$s ကို သူငယ်ချင်းစာရင်းထဲ ထည့်ရန်</string>
+    <string name="could_not_save">သိမ်းလို့မရသေးပါ။ ထပ်ကြိုးစားကြည့်ပါ။</string>
 </resources>
