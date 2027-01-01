@@ -145,6 +145,25 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 
 ---
 
+## REQ-PRD-3 — A friend's photo is cropped by hand (draft)
+
+> Same pages and components as Your profile. Mockups are drawn in light and dark on the canvas "Pro Expense — Profile (REQ-MORE-3)", Friends rows. Images, the `Implementation` column and annotations follow once the mockups are approved. Where this section conflicts with the friend states above, this section wins.
+
+| State | Condition | Requirement / case |
+|-------|-----------|--------------------|
+| Edit info · photo opening | sheet closed while the photo opens: ring on the picture, **Save changes** off | R23 |
+| Crop picture · just opened | a photo was picked: the largest square, centred | R23, C28 |
+| Crop picture · moved | square dragged or resized | R23, C26 |
+| Crop picture · preparing | **Use this picture** tapped: ring and "Preparing…", square and back do nothing | R23 |
+| Edit info, New friend · part chosen | the part in the square is the picture; stored with Save | R23, C26, C28, C32 |
+| Picture · saved photo | the tile shows the photo, ringed as chosen; **Remove picture** below | R24, C30 |
+| Picture · refused | "Couldn't use that photo. Try another."; the picture is unchanged | R23, C29 |
+| Edit info · picture removed | the initial; **Save changes** on | R24, C30 |
+
+- Back: crop page → picture sheet → form. On-screen and system back agree.
+- After the PIN the same form, sheet or crop page is there, with the keyboard closed while the sheet or crop page is open (R25).
+- Components: `ProPictureCropHost`, `ProPicturePickerSheet`, `ProPicturePicker`, `ProAvatarEditSlot` (all existing).
+
 ## REQ-PLN-5 — Connected plans (approved)
 
 > Option A, one page with the next action pinned. Approved. Images are in `design-system-spec/screenshots/screens/`, light and dark. Where this section conflicts with the states above, this section wins.
