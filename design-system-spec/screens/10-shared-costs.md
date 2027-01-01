@@ -1,5 +1,7 @@
 # 10 · Shared Costs
 
+> **Amendment (REQ-SHC-3):** people of a split who are not friends. See [40 · People of a split](40-people-of-a-split.md); images below that differ were drawn before it.
+
 > **Amendment (REQ-UI-7):** every row has the teal Split icon. See [39 · Service icons](39-service-icons.md); images below that differ were drawn before it.
 
 **Flow:** Bill splitting  

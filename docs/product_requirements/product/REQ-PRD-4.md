@@ -31,7 +31,7 @@ be a separate filter the user chooses.
 
 | ID | Requirement |
 |----|-------------|
-| R1 | The Friends list shall show every friend under **All**, the choice until the user picks another: open balances, settled, and no splits or loans yet. The Open / Settled toggle is removed. |
+| R1 | The Friends list shall show every friend under **All**, the choice until the user picks another: open balances, settled, and no splits or loans yet. The Open / Settled toggle is removed. *(Amended, REQ-SHC-3 R13: the group **From splits** follows the friends.)* |
 | R2 | Order in every filter: friends with an open item, oldest open item first; then settled friends by name; then friends with no splits or loans, by name. |
 | R3 | A friend shall appear once. Only a friend with open balances in more than one currency has one row per open currency, as today. A currency that is settled adds no row while another is open. |
 | R4 | A filter, separate from the list, shall offer **All**, **Owes you**, **You owe** and **Settled**; one is chosen at a time and the list follows at once. |

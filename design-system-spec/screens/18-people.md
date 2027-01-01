@@ -1,5 +1,7 @@
 # 18 · People and Person detail (draft — REQ-PRD-1)
 
+> **Amendment (REQ-SHC-3):** people of a split who are not friends. See [40 · People of a split](40-people-of-a-split.md); images below that differ were drawn before it.
+
 > **Amendment (REQ-UI-7):** the messages of the list have the Friends icon. See [39 · Service icons](39-service-icons.md); images below that differ were drawn before it.
 
 > **Changed (2026-12, REQ-HOME-4):** the Friends card is no longer on Home. A late loan is a badge beside the name on this screen, with no card above the list; see [`27-home-for-each-person.md`](27-home-for-each-person.md).

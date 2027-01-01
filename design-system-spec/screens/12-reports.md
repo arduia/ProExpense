@@ -1,5 +1,7 @@
 # 12 · Reports
 
+> **Amendment (REQ-SHC-3):** people of a split who are not friends. See [40 · People of a split](40-people-of-a-split.md); images below that differ were drawn before it.
+
 > From REQ-REP-2; technical design TD-REP-1.
 
 **Purpose:** see what a period cost, what is left, who owes whom and what plans cost, on one page.
