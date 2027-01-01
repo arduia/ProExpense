@@ -55,7 +55,7 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 
 **Given** the picture picker is open
 **When** I choose a photo or one of 24 avatars
-**Then** the photo is centre-cropped to at most 512 px and kept as a JPEG; a file that cannot be used is refused and nothing changes; every screen draws the same picture, or the initial while it loads.
+**Then** the part of the photo I chose (Scenario 11) is kept as a JPEG of at most 512 px; a file that cannot be used is refused and nothing changes; every screen draws the same picture, or the initial while it loads.
 
 ### Scenario 6 — Pick a friend while logging (R7)
 
@@ -87,6 +87,24 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 **When** I open Person 2 in Friends
 **Then** Edit and Info are there as for everyone else; saving a name, picture or contact info makes them a friend and the split shows the new name; leaving without saving stores nobody.
 
+### Scenario 11 — Crop a friend's photo (R23, R26)
+
+**Given** New friend, from Friends or from a split, or Edit info is open
+**When** I choose a photo, move and resize the square on **Crop picture**, and tap **Use this picture**
+**Then** exactly that part is the picture in the form and is stored with Save; back returns to the picture sheet with the picture unchanged; leaving without Save keeps the old picture; a photo that cannot be used is said in the sheet.
+
+### Scenario 12 — See and remove a saved photo (R24)
+
+**Given** a friend with a saved photo
+**When** I open the picture sheet from Edit info
+**Then** the photo is in the tile, marked as chosen, and **Remove picture** is offered; after Save the initial shows everywhere and the photo is gone.
+
+### Scenario 13 — The PIN keeps the form (R25)
+
+**Given** a PIN is set and I am choosing or cropping a photo in New friend or Edit info
+**When** the app locks and I enter the PIN
+**Then** the same form is there with the typed text, the photo and the square; nothing of it shows while the app is locked.
+
 ---
 
 ## Functional Requirements
@@ -98,6 +116,7 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 - [x] R10 photo processing, R11 one shared avatar, R12 dial and mail hand-off
 - [x] R17–R20 detail shows money only, Info sheet, Share hidden
 - [x] R22 Edit and Info for everyone listed, saved as a friend only on save
+- [x] R23 crop page for a friend's photo, R24 saved photo in the picture sheet, R25 form kept through the PIN, R26 neutral wording
 - [x] R13 export/import, R14 sync without photos
 - [ ] R8 same-person answer links to a friend — the existing prompt and stored answer are kept; see decision D4 in the pipeline log
 
@@ -113,4 +132,7 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 | 6 | `FriendMatcherTest`, `PeopleUseCasesTest` |
 | 9 | `FriendDetailInfoTest`, `FriendsScreenshotTest` |
 | 10 | `FriendFromSplitTest`, `FriendFormControllerTest` |
+| 11 | `FriendPhotoFlowTest`, `FriendPhotoSessionTest`, `SplitNewFriendTest`, `PhotoCuttingTest`, `FriendsWordingTest`, `FriendsScreenshotTest` |
+| 12 | `FriendPhotoFlowTest`, `FriendPhotoSessionTest`, `FriendsScreenshotTest` |
+| 13 | `FriendPhotoFlowTest`, `SplitNewFriendTest` |
 | 8 | `FriendSyncAndExportTest`, `SyncEngineTest`, `ExportImportZipRoundTripTest` |

@@ -145,6 +145,42 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 
 ---
 
+## REQ-PRD-3 — A friend's photo is cropped by hand (implemented)
+
+> Same pages and components as Your profile. Mockups are on the canvas "Pro Expense — Profile (REQ-MORE-3)", Friends rows. Where this section conflicts with the friend states above, this section wins.
+
+## States
+
+| State | Condition | Mockup | Implementation | Requirement / case |
+|---|---|---|---|---|
+| Edit info · photo opening | the photo is being opened: ring on the picture, **Save changes** off | [light](../screenshots/screens/18-friend-edit-opening-light.png) · [dark](../screenshots/screens/18-friend-edit-opening-dark.png) | `FriendsScreenshotTest.friend_edit_photo_opening` `FriendsScreenshotTest.friend_edit_photo_opening_dark` | R23 |
+| Crop picture · just opened | a photo was picked: the largest square, centred | [light](../screenshots/screens/18-friend-crop-open-light.png) · [dark](../screenshots/screens/18-friend-crop-open-dark.png) | `FriendsScreenshotTest.friend_crop_open` `FriendsScreenshotTest.friend_crop_open_dark` | R23, C28 |
+| Crop picture · moved | square dragged or resized | [light](../screenshots/screens/18-friend-crop-moved-light.png) · [dark](../screenshots/screens/18-friend-crop-moved-dark.png) | `FriendsScreenshotTest.friend_crop_moved` `FriendsScreenshotTest.friend_crop_moved_dark` | R23, C26 |
+| Crop picture · preparing | **Use this picture** tapped: ring and "Preparing…" | [light](../screenshots/screens/18-friend-crop-busy-light.png) · [dark](../screenshots/screens/18-friend-crop-busy-dark.png) | `FriendsScreenshotTest.friend_crop_busy` `FriendsScreenshotTest.friend_crop_busy_dark` | R23 |
+| Edit info · part chosen | the part in the square is the picture; stored with Save | [light](../screenshots/screens/18-friend-edit-used-light.png) · [dark](../screenshots/screens/18-friend-edit-used-dark.png) | `FriendsScreenshotTest.friend_edit_part_chosen` `FriendsScreenshotTest.friend_edit_part_chosen_dark` | R23, C26, C32 |
+| New friend · part chosen | the same, in the sheet | [light](../screenshots/screens/18-friend-new-used-light.png) · [dark](../screenshots/screens/18-friend-new-used-dark.png) | `FriendsScreenshotTest.friend_new_part_chosen` `FriendsScreenshotTest.friend_new_part_chosen_dark` | R23, C28 |
+| Picture · saved photo | the tile shows the photo, ringed as chosen; **Remove picture** below | [light](../screenshots/screens/18-friend-sheet-photo-light.png) · [dark](../screenshots/screens/18-friend-sheet-photo-dark.png) | `FriendsScreenshotTest.friend_picture_saved_photo` `FriendsScreenshotTest.friend_picture_saved_photo_dark` | R24, C30 |
+| Picture · refused | "Couldn’t use that photo. Try another."; the picture is unchanged | [light](../screenshots/screens/18-friend-sheet-refused-light.png) · [dark](../screenshots/screens/18-friend-sheet-refused-dark.png) | `FriendsScreenshotTest.friend_picture_refused` `FriendsScreenshotTest.friend_picture_refused_dark` | R23, C29 |
+| Edit info · picture removed | the initial; **Save changes** on | [light](../screenshots/screens/18-friend-edit-removed-light.png) · [dark](../screenshots/screens/18-friend-edit-removed-dark.png) | `FriendsScreenshotTest.friend_edit_picture_removed` `FriendsScreenshotTest.friend_edit_picture_removed_dark` | R24, C30 |
+| Crop picture · small phone | 360 × 640: the photo shrinks, the button stays | [compact](../screenshots/screens/18-friend-crop-compact.png) | `FriendsScreenshotTest.friend_crop_compact` | R23 |
+| Crop picture · text at 200 % | the photo gives way; nothing is cut | [font200](../screenshots/screens/18-friend-crop-font200.png) | `FriendsScreenshotTest.friend_crop_font200` | R23 |
+| Crop picture · short window | 844 × 390: photo, hint and button all in view | [landscape](../screenshots/screens/18-friend-crop-landscape.png) | `FriendsScreenshotTest.friend_crop_landscape` | R23 |
+| Crop picture · wide photo | the square is as tall as the photo | [wide](../screenshots/screens/18-friend-crop-wide.png) | `FriendsScreenshotTest.friend_crop_wide` | R23 |
+| Picture · small phone | the sheet grows, so **Remove picture** is in view | [compact](../screenshots/screens/18-friend-sheet-photo-compact.png) | `FriendsScreenshotTest.friend_picture_saved_photo_compact` | R24 |
+
+- Back: crop page → picture sheet → form. On-screen and system back agree.
+- Components: `ProPictureCropHost`, `ProPicturePickerSheet`, `ProPicturePicker`, `ProAvatarEditSlot` (all existing).
+
+### Annotations — a friend's photo
+
+Markers: [crop page](../screenshots/screens/18-friend-crop-annotated.png) · [picture sheet](../screenshots/screens/18-friend-sheet-photo-annotated.png)
+
+1. **Back** (behaviour, C27): when back is tapped on the crop page → the picture sheet, with the picture unchanged, even if the sheet had been closed while the photo opened. While the part is prepared back does nothing.
+2. **The square** (state, privacy, C31): when the app locks on the crop page → only the lock shows; after the PIN the same form, photo and square are there, with the keyboard closed. When Android has closed the app meanwhile → the form starts from what is saved.
+3. **Use this picture** (rule, C26, C32): when tapped → the part becomes the picture in the form only; it is stored with Save. Leaving the form without Save keeps the old picture.
+4. **Choose a photo** (edge case, C29): when a newer choice (avatar, Remove picture, another photo) is made while a photo opens → the newer choice stays; when the form is closed meanwhile → nothing opens. When the photo cannot be read or cut → the sheet comes back with the reason.
+5. **Remove picture** (rule, C30): when tapped → the initial shows in the form; the stored photo goes only with Save.
+
 ## REQ-PLN-5 — Connected plans (approved)
 
 > Option A, one page with the next action pinned. Approved. Images are in `design-system-spec/screenshots/screens/`, light and dark. Where this section conflicts with the states above, this section wins.

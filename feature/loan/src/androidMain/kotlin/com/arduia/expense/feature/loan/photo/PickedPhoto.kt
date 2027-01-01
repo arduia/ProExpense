@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import com.arduia.expense.domain.PhotoProcessor
 import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.domain.PhotoSizing
 import com.arduia.expense.shared.CropSquare
@@ -14,16 +13,7 @@ import java.io.ByteArrayOutputStream
 
 private const val BUFFER_BYTES = 64 * 1024
 
-/** The picked photo as a small square JPEG, under the limits every picture follows (REQ-PRD-3 R10, REQ-MORE-3 R7). */
-suspend fun PhotoProcessor.readPickedPhoto(
-    context: Context,
-    uri: Uri,
-): PhotoResult =
-    withContext(Dispatchers.IO) { readCapped(context, uri) }
-        ?.let { squareJpeg(it) }
-        ?: PhotoResult.Refused
-
-/** A photo as it was picked, with the part to keep still to be chosen (REQ-MORE-3 R7). */
+/** A photo as it was picked, with the part to keep still to be chosen (REQ-MORE-3 R7, REQ-PRD-3 R23). */
 class PickedPhoto(
     val preview: ImageBitmap,
     val cut: suspend (CropSquare) -> PhotoResult,

@@ -364,4 +364,4 @@ Early option A code kept outside the branch is reused where it fits, after revie
 | Crop page | back | — | picture sheet, old picture | the photo as the picture |
 | Name locked | pencil | — | field open, cursor at the end | an empty field |
 
-Proven by `CropFrameTest`, `PhotoCuttingTest`, `PictureCropGestureTest`, `ProfileEditorTest`, `MoreProfileFlowTest` and `MoreProfileScreenshotTest`. Friends keep the automatic middle crop.
+Proven by `CropFrameTest`, `PhotoCuttingTest`, `PictureCropGestureTest`, `ProfileEditorTest`, `MoreProfileFlowTest` and `MoreProfileScreenshotTest`. Friends use the same crop page since REQ-PRD-3 R23 (TD-PRD-3, Amendment 4).

@@ -2,6 +2,7 @@
 
 > **Service:** product-wide, across `feature:loan`, `feature:sharedcost`, `feature:importexport`, `feature:sync`, `core:domain`, `core:data`, `core:storage`, `shared`, `app` · **Screens:** Friends list (was People), Friend detail (was Person detail), Add / Edit friend (new), Picture picker (new), Record a loan and New split (person field), Home card, More row · **Priority:** 🟠 Should
 > **Status:** ✅ Approved (stage 1, option B) · extends [REQ-PRD-1](REQ-PRD-1.md) R11–R20 and [REQ-PRD-2](REQ-PRD-2.md) R5; numbering below is new (`R1…`), cross-references are `PRD-1 R<n>`.
+> **Amendment:** ✅ Implemented — choosing a friend's photo works like Your profile (R23–R26, cases C26–C32).
 
 ## Summary
 
@@ -62,6 +63,10 @@ an edit action and the friend's info are added to them.
 | R20 | The share-summary button is removed from Friend detail's header. The share-summary code and its sheet stay in the app, unreachable from the UI, so it can return later without rework. |
 | R21 | Every new or changed string in this requirement (en, th, my) shall mean the same calm thing in each language and follow AGENTS.md "User-facing wording"; the wording table is reviewed with the design. |
 | R22 | Everyone listed in Friends shall have **Edit** and **Info** on their page, also someone a split lists without a typed name ("Person 2"). Nothing is saved about them until **Save changes** in Edit info; then they become a friend, and a new name follows to their splits as in R5. |
+| R23 | A photo chosen for a friend, in New friend or Edit info, also from a split, shall open **Crop picture**: the same page, gestures, limits and screen-reader actions as in Your profile (REQ-MORE-3 R7). **Use this picture** takes exactly the part in the square and returns to the form; it is stored with **Save**. Back returns to the picture sheet with the picture unchanged. This replaces the centre crop of R10; its size, quality and refusal rules stay. |
+| R24 | When a friend has a saved photo, the picture sheet shall show it in the photo tile, marked as chosen, and offer **Remove picture**. Removing takes effect on save, as for an avatar. |
+| R25 | When the app locks while a photo is chosen or cropped, the same form, with the typed text, the photo and the square, shall be there after the PIN, in New friend and in Edit info. Nothing of it shows while the app is locked (R15), and a half-done photo is not written to disk. |
+| R26 | The crop page shall speak of the picture, not of "your picture", when it is a friend's: **Crop picture**. In Your profile and profile setup it stays **Crop your picture**. |
 
 ## Cases
 
@@ -90,6 +95,13 @@ an edit action and the friend's info are added to them.
 | C23 | Open Ken's detail (no info), tap Info | "Nothing added yet"; Add contact info opens Edit info | R18 |
 | C24 | Info → Edit info → back | Sheet and Edit close, Friend detail shows again with the same balance | R19 |
 | C25 | Save a split with "Person 2", open them in Friends | Edit and Info show; Info says "Nothing added yet". Edit to "Mir" and save: the page, the list and the split say Mir; leaving Edit without saving stores nobody | R22 |
+| C26 | Edit Aiko, choose a tall photo, move and shrink the square to the face, Use this picture, Save changes | Exactly that part is Aiko's picture everywhere, also for a photo taken sideways | R23, R11 |
+| C27 | Back on the crop page, on-screen or system | The picture sheet is there again; the picture is unchanged | R23 |
+| C28 | New friend from Friends and from a split: choose a photo | The crop page opens over the form; the typed name is kept | R23 |
+| C29 | Choose a photo that cannot be read, or whose part cannot be cut | The sheet says "Couldn't use that photo. Try another."; the picture is unchanged | R23, R10 |
+| C30 | Edit a friend with a saved photo, open the picture sheet | The photo shows in the tile; Remove picture, Save: the initial shows everywhere and the photo is gone | R24 |
+| C31 | PIN on; choose a photo in Edit info or New friend, unlock | The same form with the typed text, and the crop page with the photo | R25 |
+| C32 | Use a cropped photo, then leave the form without saving | The friend keeps the old picture | R23 |
 | C18 | PIN on, app locked; a loan reminder fires | No name, picture or info in the notification | R15 |
 | C19 | 200% font, 360×640 | Form and picker scroll; Save reachable | R16 |
 
@@ -106,6 +118,7 @@ an edit action and the friend's info are added to them.
 - Roborazzi per designed state, light and dark: Friends list (pictures, `+`), Friend detail (money only), Contact info sheet (with and without info), Add friend (empty, filled, errors), Edit friend (with Delete, without Delete), picture picker, person-field suggestions, split participant rows.
 - State matrix (UI): Add/Edit (idle → saving → saved; forbidden: list without the new friend after Save returns), person field (typing → suggestions; forbidden: "Add as a friend" row flashing before suggestions load), list after the move (forbidden: empty state before friends load); each transition tested with its intermediate states.
 - `compose-product-auditor` planning and post-implementation passes; canvas render-and-compare; `verifyIosCompat`; `verifyAll`.
+- Amendment R23–R26: tests for C26–C32; crop rules reuse `CropFrameTest` and `PhotoCuttingTest`; state matrix of form, sheet and crop page with every in-between state (forbidden: the new photo as the picture before Use, a flash of the initial or the old picture after Use, the form without its text after the PIN); Roborazzi per designed state, light and dark; nothing above the PIN lock.
 - Device check: system photo picker with a large photo, dialer and mail hand-off, no permission prompt.
 
 ## Impact

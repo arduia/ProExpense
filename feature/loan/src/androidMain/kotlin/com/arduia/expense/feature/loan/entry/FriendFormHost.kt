@@ -8,42 +8,54 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.FriendError
-import com.arduia.expense.domain.PhotoProcessor
-import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.feature.loan.FriendFormController
 import com.arduia.expense.feature.loan.FriendFormOutcome
 import com.arduia.expense.feature.loan.FriendFormSnapshot
 import com.arduia.expense.feature.loan.R
 import com.arduia.expense.feature.loan.photo.AndroidPhotoProcessor
-import com.arduia.expense.feature.loan.photo.readPickedPhoto
+import com.arduia.expense.feature.loan.photo.openPickedPhoto
 import com.arduia.expense.feature.loan.ui.people.FriendFormActions
 import com.arduia.expense.feature.loan.ui.people.FriendFormUi
 import com.arduia.expense.feature.loan.ui.people.FriendPictureSheet
 import com.arduia.expense.feature.loan.ui.people.NewFriendSheet
+import com.arduia.expense.ui.design.CloseKeyboardOnOpen
+import com.arduia.expense.ui.design.PictureCropActions
+import com.arduia.expense.ui.design.PictureCropWording
+import com.arduia.expense.ui.design.ProPictureCropHost
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 @Composable
 internal fun rememberFriendFormSessionImpl(): FriendFormSession {
     val repository: FriendRepository = koinInject()
-    val session = remember(repository) { FriendFormSession(repository) }
-    session.launchPhotoPicker = rememberFriendPhotoPicker { session.controller }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current.applicationContext
+    val processor = remember { AndroidPhotoProcessor() }
+    val session = remember(repository, scope) { FriendFormSession(repository, scope) }
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+            if (uri != null) session.photoPicked { processor.openPickedPhoto(context, uri) }
+        }
+    SideEffect {
+        session.launchPhotoPicker = {
+            launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+    }
     return session
 }
 
+/** The New friend sheet, then the picture sheet and the crop page of whichever form [session] holds. */
 @Composable
 internal fun NewFriendFormHost(
     session: FriendFormSession,
@@ -56,11 +68,21 @@ internal fun NewFriendFormHost(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val repository: FriendRepository = koinInject()
-    val controller = remember(session, opening) { session.controllerFor(opening, initialName) }
+    val key = "new:$opening"
+    // While it is closed the session may hold another form; this one is then only an empty, hidden sheet.
+    val controller =
+        remember(session, key, visible) {
+            if (visible) {
+                session.newFriend(key, initialName)
+            } else {
+                session.held(key) ?: FriendFormController(repository)
+            }
+        }
     LaunchedEffect(controller) { repository.observeAll().collect(controller::updateFriends) }
     val form by controller.state.collectAsState()
     val photo = remember(form.newPhoto) { form.newPhoto?.toBitmap() }
-    var pictureOpen by rememberSaveable(opening) { mutableStateOf(false) }
+    val pictureOpen by session.pictureOpen.collectAsState()
+    val crop by session.crop.collectAsState()
     NewFriendSheet(
         visible = visible,
         form = form.toUi(context, null, null).copy(photo = photo),
@@ -71,78 +93,54 @@ internal fun NewFriendFormHost(
                 onEmail = controller::setEmail,
                 onNote = controller::setNote,
                 onExpand = controller::expand,
-                onPicture = { pictureOpen = true },
+                onPicture = session::openPicture,
                 onSave = {
                     scope.launch {
                         val outcome = controller.save()
-                        if (outcome is FriendFormOutcome.Saved) onSaved(outcome.friend)
+                        if (outcome is FriendFormOutcome.Saved) {
+                            session.leave()
+                            onSaved(outcome.friend)
+                        }
                     }
                 },
             ),
-        onClose = onClose,
+        onClose = {
+            session.leave()
+            onClose()
+        },
+        // After the PIN the keyboard must not come up over the sheet or the crop page.
+        startsTyping = !pictureOpen && crop == null,
     )
-    FriendPicturePicker(
-        visible = visible && pictureOpen,
-        controller = controller,
-        onPickPhoto = session.launchPhotoPicker,
-        onClose = { pictureOpen = false },
-    )
+    FriendPictureHost(session)
 }
 
-/** Opens the system photo picker; the chosen photo goes to the [controller] current when the answer arrives. */
+/** The picture sheet and, above it, the crop page; drawn last, so back reaches them first. */
 @Composable
-internal fun rememberFriendPhotoPicker(controller: () -> FriendFormController?): () -> Unit {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val processor: PhotoProcessor = remember { AndroidPhotoProcessor() }
-    val launcher =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-            val target = controller()
-            if (uri != null && target != null) {
-                target.beginPhoto()
-                scope.launch {
-                    when (val result = processor.readPickedPhoto(context, uri)) {
-                        is PhotoResult.Ready -> target.photoReady(result.jpeg)
-                        PhotoResult.Refused -> target.photoRefused()
-                    }
-                }
-            }
-        }
-    return { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-}
-
-/** The picture sheet of a friend form. */
-@Composable
-internal fun FriendPicturePicker(
-    visible: Boolean,
-    controller: FriendFormController?,
-    onPickPhoto: () -> Unit,
-    onClose: () -> Unit,
-) {
-    val form = controller?.state?.collectAsState()?.value
-    val photo = remember(form?.newPhoto) { form?.newPhoto?.toBitmap() }
+internal fun FriendPictureHost(session: FriendFormSession) {
+    val controller = session.controller
+    val form = controller?.state?.collectAsState()?.value ?: FriendFormSnapshot()
+    val isOpen by session.pictureOpen.collectAsState()
+    val crop by session.crop.collectAsState()
+    val photo = remember(form.newPhoto) { form.newPhoto?.toBitmap() }
+    CloseKeyboardOnOpen(isOpen || crop != null)
     FriendPictureSheet(
-        visible = visible && controller != null,
-        initial =
-            form
-                ?.name
-                ?.trim()
-                ?.firstOrNull()
-                ?.uppercase()
-                .orEmpty(),
-        selectedAvatar = form?.avatarIndex,
-        photo = photo,
-        refused = form?.photoRefused == true,
-        onPickPhoto = onPickPhoto,
-        onPickAvatar = {
-            controller?.chooseAvatar(it)
-            onClose()
-        },
-        onRemove = {
-            controller?.removePicture()
-            onClose()
-        },
-        onClose = onClose,
+        visible = isOpen && controller != null,
+        form = form.toUi(LocalContext.current, null, session.friend?.id).copy(photo = photo),
+        refused = form.photoRefused,
+        onPickPhoto = { session.launchPhotoPicker() },
+        onPickAvatar = session::pickAvatar,
+        onRemove = session::removePicture,
+        onClose = session::closePicture,
+    )
+    ProPictureCropHost(
+        crop = crop,
+        actions =
+            PictureCropActions(
+                onSquare = session::cropChanged,
+                onUse = session::useCrop,
+                onBack = session::closeCrop,
+            ),
+        wording = PictureCropWording.Friend,
     )
 }
 

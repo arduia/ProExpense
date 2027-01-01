@@ -443,3 +443,165 @@ PIN lock: the detail, the sheet and the dialog live inside the existing Friends 
 ## Amendment 3 — Edit and Info for everyone listed (REQ-PRD-3 R22)
 
 A split saved with the filled-in name "Person 2" lists that person, but no friend is stored, so Edit and Info were hidden until the next app start linked them. `PeopleData.unsavedFriend(key)` now gives the page a friend that is not stored yet, and `FriendFormController(saved = false)` calls `ensure` and then `update` on Save changes. Storing "Person 2" together with the split was not chosen: naming that person in the split later would leave an unused "Person 2" in Friends.
+
+## Amendment 4 — A friend's photo is cropped by hand (REQ-PRD-3 R23–R26)
+
+> **Status:** ✅ Implemented · **Cases:** C26–C32 · **Screens:** 18 Friends (New friend, Edit info, picture sheet, crop page), 10 New split
+
+### Scope
+
+Friends use the crop page of Your profile, see and remove a saved photo in the picture sheet, and keep an open form through the PIN lock. Not covered: cropping a saved photo again (the original is not kept), restoring a form after Android has closed the app.
+
+### External interactions
+
+Nothing outside the app changes. Checked: `friend_photo` still holds one square JPEG of at most 512 px, written by the same `PhotoChange`; no preference, file, backup field, network call, push message, permission or library is added. The system photo picker is already used.
+
+### Solution per requirement
+
+| Requirement | To build | General solution | Built with | Where |
+|---|---|---|---|---|
+| R23 | Crop page for friends | the page of Your profile over the form; the chosen square is cut from the original bytes | `ProPictureCropHost` (existing), `openPickedPhoto` (existing) | `FriendFormSession`, `FriendFormHost` |
+| R23 | Late or overtaken photo | one photo job per form, cancelled by an avatar, Remove, or a new opening | Coroutines (existing) | `FriendFormSession` |
+| R24 | Saved photo in the sheet | the tile loads it by friend id, `hasPicture` comes from the form state | `LocalFriendPhotoLoader` (existing) | `ProPicturePicker`, `FriendPictureSheet` |
+| R25 | Form survives the PIN | form sessions and the friend pages' saved state are held above the lock | `rememberSaveableStateHolder` (built in) | `ExpenseApp`, `PeopleOverlay` |
+| R26 | Neutral title and spoken text | a wording parameter, Your profile's as the default | own code | `PictureCrop.kt`, strings en/th/my |
+
+### Current state
+
+- `rememberFriendPhotoPicker` calls `readPickedPhoto`, which cuts the middle at once. `readPickedPhoto` has no other caller.
+- `FriendPicturePicker` hands the sheet only `newPhoto`; `hasPicture` ignores a stored photo.
+- `FriendFormController.chooseAvatar` does not stop a photo still being read, so the photo can replace the avatar chosen later.
+- `PeopleOverlay` creates its session and edit controller inside the shell. `ShellGate.PinLock` removes the shell, and with it the form, the open friend and the picker's answer. The split's form is already held above the lock (`splitFriendForm`, `splitState`).
+
+### Options
+
+**T1 — who holds the photo being cropped**
+
+| Criterion | A — the friend form's session | B — one shared cropper, also used by `ProfileEditor` |
+|---|---|---|
+| Architecture fit | session already lives above the lock | cleaner once, but the profile's crop is part of one atomic state |
+| iOS | Android UI only | same |
+| Blast radius | `feature:loan` | profile, first-launch setup and friends |
+| Risk | about 40 similar lines | regressions in finished, tested flows |
+| Testability | plain class | plain class, and the profile tests rewritten |
+| Size | S | M |
+
+**Recommended:** A. Page, crop rules and cutting stay shared; only the small state holder is separate.
+
+**T2 — keeping the form through the lock**
+
+| Criterion | A — hold the session and the page state above the lock | B — `rememberSaveable` inside the page | C — do not lock while picking |
+|---|---|---|---|
+| Fit | same as New split | the lock discards it too | changes the auth rule |
+| Privacy | memory only | contact details in saved state | weakens the lock |
+| Size | S–M | S | M |
+
+**Recommended:** A. **Rejected:** B does not survive the shell leaving composition; C bends security for a picture.
+
+### Chosen design
+
+- **`shared`** — `PictureCropWording(title, spoken)` with `Own` (default) and `Friend`; `ProPictureCropHost/Screen(wording = …)`. `ProPicturePicker(photoFriendId: String? = null)`: with an id and no new photo, the tile is marked chosen and draws `ProAvatar(photoFriendId)`.
+- **`feature:loan` `commonMain`** — `FriendFormController.photoOpened()` ends `processing` without a picture. `chooseAvatar` and `removePicture` also end `processing`.
+- **`feature:loan` `androidMain`** — `FriendFormSession` gains a `CoroutineScope`, `crop: StateFlow<PictureCropUi?>`, `pictureOpen: StateFlow<Boolean>`, and `photoPicked(read)`, `cropChanged`, `useCrop`, `closeCrop`, `pickAvatar`, `removePicture`, `clear()`. `useCrop` stores the part in the form **before** the crop page closes. A refusal reopens the sheet with its message. `controllerFor` takes a key, so the session serves New friend or Edit info. `readPickedPhoto` is removed.
+- **One host** — `FriendPictureHost(session)` draws the sheet and then the crop page, last in the tree, for both forms. The sheet becomes `ProPicturePickerSheet`, so Remove picture is not hidden on a small phone.
+- **Keyboard** — New friend focuses the name only when neither the sheet nor the crop page is open; otherwise the keyboard would cover the crop page after the PIN.
+- **`app`** — `FriendPages` (`ui/people/FriendPages.kt`), remembered above the gate, holds the form session and a `SaveableStateHolder`. The People route and each Person route are drawn in `FriendPages.Keep(route)`. When a route leaves the stack its state is removed and the session cleared.
+- **A form never returns stale** — the session is cleared when Edit info or New friend is opened, not when it closes, so a closing sheet keeps its content. Closing only drops a photo still on its way (`leave()`), so nothing opens over the page underneath.
+- **First frame after the PIN** — Edit info is drawn from the held form (`held(key)`, `friend`) before the friends are read again, so the list never shows in between.
+- **Security** — photo, preview and typed text stay in memory. All of it is drawn inside the unlocked shell, so nothing shows above the lock.
+
+```mermaid
+classDiagram
+  class ExpenseApp
+  class FriendPages { session, Keep(route) }
+  class FriendFormSession { crop, pictureOpen, photoPicked(), useCrop(), clear() }
+  class FriendFormController { photoOpened(), photoReady(), photoRefused() }
+  class FriendPictureHost
+  class ProPictureCropHost { wording }
+  class ProPicturePicker { photoFriendId }
+  class PickedPhoto { preview, cut() }
+  class FriendRepository { <<interface>> }
+  ExpenseApp --> FriendPages : holds above the lock
+  FriendPages --> FriendFormSession
+  ExpenseApp --> PeopleOverlay : session
+  PeopleOverlay --> FriendPictureHost
+  NewFriendFormHost --> FriendPictureHost
+  FriendPictureHost --> ProPicturePicker
+  FriendPictureHost --> ProPictureCropHost
+  FriendPictureHost --> FriendFormSession
+  FriendFormSession --> FriendFormController
+  FriendFormSession --> PickedPhoto
+  FriendFormController --> FriendRepository
+```
+
+Changed: all but `PickedPhoto` and `FriendRepository`. New: `FriendPictureHost`, `FriendPages`, `PictureCropWording`.
+
+**No schema change:** the stored photo has the same size, format and table.
+
+### State matrix
+
+| Screen | State | Condition |
+|---|---|---|
+| Form | resting | `!processing`, no crop |
+| Form | photo opening | `processing`: ring on the picture, Save off |
+| Form | new part / removed | `newPhoto != null` / `photoRemoved` and no avatar |
+| Sheet | saved photo chosen | stored photo, not removed, no new photo, no avatar |
+| Sheet | refused | `photoRefused` |
+| Crop | open / preparing | `crop != null` / `crop.busy` |
+
+| Before | Trigger | While settling | After | Never | Test |
+|---|---|---|---|---|---|
+| sheet | photo picked | sheet, ring behind | crop page | new photo as the picture | `FriendPhotoSessionTest` |
+| crop | Use this picture | Preparing… | form with the part | initial, old picture, empty form | `FriendPhotoSessionTest`, `FriendPhotoFlowTest` |
+| crop | back | – | sheet, picture unchanged | form without the sheet | `FriendPhotoFlowTest` |
+| opening | photo unreadable | ring | sheet with the message | crop page | `FriendPhotoSessionTest` |
+| opening | avatar chosen | – | the avatar | the late photo | `FriendPhotoSessionTest` |
+| any of these | PIN lock, unlock | lock only | same form, sheet or crop | Friends list, empty form, anything above the lock | `FriendPhotoFlowTest` |
+| sheet, saved photo | sheet opens | tile marked, initial while it loads | the photo | camera tile | `FriendPhotoFlowTest` |
+
+### Navigation
+
+| Surface | Entered from | Back, on-screen and system | Handler |
+|---|---|---|---|
+| Crop picture | a picked photo | picture sheet; ignored while preparing | header of the crop page, composed last |
+| Picture sheet | camera on the form | form | sheet host |
+| Edit info | friend page, Contact info | friend page | header |
+| New friend | Friends, New split | Friends or Choose friends | sheet host |
+
+Root rule unchanged: tab → Home → exit. The PIN lock covers all of it.
+
+### Impact
+
+| Changed | Callers found | Must not regress | Protected by |
+|---|---|---|---|
+| `ProPictureCropHost/Screen` | `MoreProfileScreen`, `ProfileSetupScreen`, `PictureCropGestureTest` | wording and look of the profile | default wording, existing baselines |
+| `ProPicturePicker` | profile, profile setup, friends | the profile's sheet | default `null`, existing baselines |
+| `FriendFormSession` | `ExpenseApp` (split), `PeopleOverlay` | New friend from a split | `SplitNewFriendTest` |
+| `PeopleOverlay` | two routes in `ExpenseApp` | list, filter, rename while saving | `FriendsInteractionTest`, whole-app tests |
+
+After the PIN the friend page that was open is there again, where the Friends list was shown before. This is part of keeping the form.
+
+### Build plan
+
+1. Controller and session with tests. 2. `shared` wording and tile, strings. 3. `FriendPictureHost`, both forms. 4. `ExpenseApp`. 5. Previews, baselines, gestures and flow tests. 6. Stories, spec, TD-MORE-3 line on the middle crop. 7. `verifyAll`.
+
+### Test plan
+
+| Case | Test |
+|---|---|
+| C26 | `PhotoCuttingTest` (turned photo), `FriendPhotoFlowTest` (saved bytes are the chosen part) |
+| C27, C28, C32 | `FriendPhotoFlowTest`, `SplitNewFriendTest` |
+| C29 | `FriendPhotoSessionTest`, `FriendFormControllerTest` |
+| C30 | `FriendFormControllerTest`, `FriendPhotoFlowTest` |
+| C31 | `FriendPhotoFlowTest`, `SplitNewFriendTest` |
+| R26 | wording test for the friend's title, spoken text and languages |
+| every designed state | `FriendsScreenshotTest`, light and dark |
+
+**Cannot test in-session:** a real photo from a phone's gallery with a PIN set, and a native reading of the Thai and Burmese title.
+
+### Open questions
+
+| Question | Proposed default |
+|---|---|
+| Android closes the app while a photo is being chosen | The form is lost, as today; typed contact details are not written to saved state |
+| Merge the crop state of profile and friends later | Not now |

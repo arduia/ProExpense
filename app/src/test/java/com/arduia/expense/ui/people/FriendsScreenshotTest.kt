@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -21,7 +22,10 @@ import com.arduia.expense.feature.loan.ui.LoanFriendFieldState
 import com.arduia.expense.feature.loan.ui.people.ContactInfoSheet
 import com.arduia.expense.feature.loan.ui.people.FriendEditScreen
 import com.arduia.expense.feature.loan.ui.people.FriendFormActions
+import com.arduia.expense.feature.loan.ui.people.FriendFormUi
+import com.arduia.expense.feature.loan.ui.people.FriendPictureSheet
 import com.arduia.expense.feature.loan.ui.people.NewFriendContent
+import com.arduia.expense.feature.loan.ui.people.NewFriendSheet
 import com.arduia.expense.feature.loan.ui.people.PeopleActions
 import com.arduia.expense.feature.loan.ui.people.PeopleScreen
 import com.arduia.expense.feature.loan.ui.people.PersonDetailScreen
@@ -32,13 +36,21 @@ import com.arduia.expense.feature.loan.ui.people.previewPeopleListPictures
 import com.arduia.expense.feature.loan.ui.people.previewPersonDetail
 import com.arduia.expense.feature.loan.ui.people.previewPersonDetailInfo
 import com.arduia.expense.feature.loan.ui.preview.previewLoanAddLent
+import com.arduia.expense.shared.CropSquare
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.FriendOption
+import com.arduia.expense.ui.design.FriendPhotoLoader
+import com.arduia.expense.ui.design.PictureCropActions
+import com.arduia.expense.ui.design.PictureCropUi
+import com.arduia.expense.ui.design.PictureCropWording
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProPictureCropScreen
 import com.arduia.expense.ui.design.ProPicturePicker
+import com.arduia.expense.ui.design.ProProvideFriendPhotos
+import com.arduia.expense.ui.design.sampleCropPhoto
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -221,6 +233,137 @@ class FriendsScreenshotTest {
             }
         }
 
+    // REQ-PRD-3 R23–R26: a friend's photo is cropped by hand.
+    private val aiko =
+        FriendFormUi(
+            name = "Aiko",
+            phone = "+66 81 234 5678",
+            expanded = true,
+            canSave = true,
+            friendId = "f2",
+            hasStoredPhoto = true,
+            canDelete = true,
+        )
+    private val stored = sampleCropPhoto(SIDE, SIDE)
+    private val part = CropSquare(0.2f, 0.42f, 0.59f)
+    private val opening = aiko.copy(processing = true, canSave = false)
+    private val preparing = PictureCropUi(sampleCropPhoto(), part, busy = true)
+
+    @Composable
+    private fun EditInfo(form: FriendFormUi) =
+        ProProvideFriendPhotos(remember { FriendPhotoLoader { stored } }) {
+            FriendEditScreen(form, FriendFormActions.None, onBack = {})
+        }
+
+    @Composable
+    private fun PictureSheet(
+        form: FriendFormUi,
+        refused: Boolean = false,
+    ) = ProProvideFriendPhotos(remember { FriendPhotoLoader { stored } }) {
+        FriendEditScreen(form, FriendFormActions.None, onBack = {})
+        FriendPictureSheet(true, form, refused, {}, {}, {}, {})
+    }
+
+    @Composable
+    private fun Crop(crop: PictureCropUi) {
+        ProPictureCropScreen(crop, PictureCropActions(), wording = PictureCropWording.Friend)
+    }
+
+    /** The ring turns for ever, so the clock is held at one frame. */
+    private fun captureBusy(
+        darkTheme: Boolean,
+        content: @Composable () -> Unit,
+    ) {
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.setContent { ProExpenseTheme(darkTheme = darkTheme) { content() } }
+        composeTestRule.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        composeTestRule.onRoot().captureRoboImageWithTolerance()
+    }
+
+    @Test
+    fun friend_edit_saved_photo() = capture { EditInfo(aiko.copy(canSave = false)) }
+
+    @Test
+    fun friend_edit_saved_photo_dark() = capture(darkTheme = true) { EditInfo(aiko.copy(canSave = false)) }
+
+    @Test
+    fun friend_edit_photo_opening() = captureBusy(false) { EditInfo(opening) }
+
+    @Test
+    fun friend_crop_busy() = captureBusy(false) { Crop(preparing) }
+
+    @Test
+    fun friend_edit_photo_opening_dark() = captureBusy(true) { EditInfo(opening) }
+
+    @Test
+    fun friend_crop_busy_dark() = captureBusy(true) { Crop(preparing) }
+
+    @Test
+    fun friend_edit_part_chosen() = capture { EditInfo(aiko.copy(photo = stored)) }
+
+    @Test
+    fun friend_edit_part_chosen_dark() = capture(darkTheme = true) { EditInfo(aiko.copy(photo = stored)) }
+
+    @Test
+    fun friend_edit_picture_removed() = capture { EditInfo(aiko.copy(hasStoredPhoto = false)) }
+
+    @Test
+    fun friend_edit_picture_removed_dark() = capture(darkTheme = true) { EditInfo(aiko.copy(hasStoredPhoto = false)) }
+
+    @Test
+    fun friend_new_part_chosen() =
+        capture {
+            NewFriendSheet(true, FriendFormUi(name = "Mir", photo = stored, canSave = true), FriendFormActions.None, {})
+        }
+
+    @Test
+    fun friend_new_part_chosen_dark() =
+        capture(darkTheme = true) {
+            NewFriendSheet(true, FriendFormUi(name = "Mir", photo = stored, canSave = true), FriendFormActions.None, {})
+        }
+
+    @Test
+    fun friend_picture_saved_photo() = capture { PictureSheet(aiko) }
+
+    @Test
+    fun friend_picture_saved_photo_dark() = capture(darkTheme = true) { PictureSheet(aiko) }
+
+    @Test
+    fun friend_picture_refused() = capture { PictureSheet(aiko, refused = true) }
+
+    @Test
+    fun friend_picture_refused_dark() = capture(darkTheme = true) { PictureSheet(aiko, refused = true) }
+
+    @Test
+    fun friend_crop_open() = capture { Crop(PictureCropUi(sampleCropPhoto())) }
+
+    @Test
+    fun friend_crop_open_dark() = capture(darkTheme = true) { Crop(PictureCropUi(sampleCropPhoto())) }
+
+    @Test
+    fun friend_crop_moved() = capture { Crop(PictureCropUi(sampleCropPhoto(), part)) }
+
+    @Test
+    fun friend_crop_moved_dark() = capture(darkTheme = true) { Crop(PictureCropUi(sampleCropPhoto(), part)) }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun friend_picture_saved_photo_compact() = capture { PictureSheet(aiko) }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun friend_crop_compact() = capture { Crop(PictureCropUi(sampleCropPhoto())) }
+
+    @Test
+    fun friend_crop_font200() = capture(fontScale = 2f) { Crop(PictureCropUi(sampleCropPhoto())) }
+
+    @Test
+    @Config(qualifiers = "w844dp-h390dp")
+    fun friend_crop_landscape() = capture { Crop(PictureCropUi(sampleCropPhoto())) }
+
+    @Test
+    fun friend_crop_wide() = capture { Crop(PictureCropUi(sampleCropPhoto(width = 520, height = 292))) }
+
     private fun loanForm(
         person: String,
         field: LoanFriendFieldState,
@@ -246,4 +389,9 @@ class FriendsScreenshotTest {
 
     @Test
     fun loan_person_selected() = loanForm("Aiko", LoanFriendFieldState(emptyList(), null, ai, false, {}, {}, {}))
+
+    private companion object {
+        const val SIDE = 256
+        const val SETTLE_MILLIS = 600L
+    }
 }

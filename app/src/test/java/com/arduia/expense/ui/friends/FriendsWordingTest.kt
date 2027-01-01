@@ -84,4 +84,20 @@ class FriendsWordingTest {
             keys.forEach { assertTrue("values$locale missing $it", have[it].orEmpty().isNotBlank()) }
         }
     }
+
+    // REQ-PRD-3 R26: a friend's picture is never called the user's own.
+    @Test
+    fun croppingAFriendsPicture_neverSaysYour() {
+        mapOf(
+            "" to Regex("\\byour?\\b", RegexOption.IGNORE_CASE),
+            "-th" to Regex("ของคุณ"),
+            "-my" to Regex("သင့်"),
+        ).forEach { (locale, own) ->
+            val strings = values("shared", locale)
+            listOf("picture_crop_friend_title", "picture_crop_friend_spoken").forEach { key ->
+                val text = strings[key].orEmpty()
+                assertTrue("values$locale $key: $text", text.isNotBlank() && !own.containsMatchIn(text))
+            }
+        }
+    }
 }

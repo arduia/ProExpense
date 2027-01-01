@@ -1,5 +1,6 @@
 package com.arduia.expense.ui.design
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -99,11 +100,21 @@ class PictureCropActions(
     val onBack: () -> Unit = {},
 )
 
-/** Slides the crop page over the profile while there is a photo to crop; place it last, so back reaches it first. */
+/** Whose picture the page speaks of. */
+enum class PictureCropWording(
+    @StringRes internal val title: Int,
+    @StringRes internal val spoken: Int,
+) {
+    Own(R.string.picture_crop_title, R.string.picture_crop_spoken),
+    Friend(R.string.picture_crop_friend_title, R.string.picture_crop_friend_spoken),
+}
+
+/** Slides the crop page over a form while there is a photo to crop; place it last, so back reaches it first. */
 @Composable
 fun ProPictureCropHost(
     crop: PictureCropUi?,
     actions: PictureCropActions,
+    wording: PictureCropWording = PictureCropWording.Own,
 ) {
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
@@ -114,16 +125,17 @@ fun ProPictureCropHost(
         enter = motion.forwardScreenEnter(reduceMotion, rtl),
         exit = motion.backwardScreenExit(reduceMotion, rtl),
     ) {
-        shown?.let { ProPictureCropScreen(it, actions) }
+        shown?.let { ProPictureCropScreen(it, actions, wording = wording) }
     }
 }
 
-/** Chooses the part of a photo to use as the user's picture (REQ-MORE-3 R7, REQ-ONB-2 R3a). */
+/** Chooses the part of a photo to use as a picture (REQ-MORE-3 R7, REQ-ONB-2 R3a, REQ-PRD-3 R23). */
 @Composable
 fun ProPictureCropScreen(
     crop: PictureCropUi,
     actions: PictureCropActions,
     modifier: Modifier = Modifier,
+    wording: PictureCropWording = PictureCropWording.Own,
 ) {
     val photo = crop.photo
     val busy = crop.busy
@@ -140,7 +152,7 @@ fun ProPictureCropScreen(
                 .navigationBarsPadding()
                 .testTag("picture-crop"),
     ) {
-        ProFlatHeader(title = stringResource(R.string.picture_crop_title), onBack = { if (!busy) actions.onBack() })
+        ProFlatHeader(title = stringResource(wording.title), onBack = { if (!busy) actions.onBack() })
         Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             BoxWithConstraints(
                 modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
@@ -151,6 +163,7 @@ fun ProPictureCropScreen(
                 CropArea(
                     photo = photo,
                     square = crop.square,
+                    spoken = stringResource(wording.spoken),
                     enabled = !busy,
                     onSquare = actions.onSquare,
                     sideRoom = dimens.screenPadding,
@@ -199,6 +212,7 @@ private fun UseButton(
 private fun CropArea(
     photo: ImageBitmap,
     square: CropSquare,
+    spoken: String,
     enabled: Boolean,
     onSquare: (CropSquare) -> Unit,
     sideRoom: Dp,
@@ -212,7 +226,7 @@ private fun CropArea(
         modifier
             // The corners sit where a swipe from the edge would go back.
             .systemGestureExclusion()
-            .cropSemantics(frame, square, enabled, onSquare)
+            .cropSemantics(frame, square, spoken, enabled, onSquare)
             .testTag("picture-crop-area")
             .pointerInput(frame, enabled) {
                 if (!enabled) return@pointerInput
@@ -301,10 +315,10 @@ private fun Rect.inset(border: Float) = Size(width - border, height - border)
 private fun Modifier.cropSemantics(
     frame: CropFrame,
     square: CropSquare,
+    spoken: String,
     enabled: Boolean,
     onSquare: (CropSquare) -> Unit,
 ): Modifier {
-    val spoken = stringResource(R.string.picture_crop_spoken)
     val state =
         stringResource(
             R.string.picture_crop_spoken_state,
@@ -400,3 +414,19 @@ private fun CropMovedPreview() = CropPreviewHost(CropSquare(0.2f, 0.42f, 0.59f),
 )
 @Composable
 private fun CropBusyPreview() = CropPreviewHost(CropSquare(0.2f, 0.42f, 0.59f), busy = true)
+
+@Preview(
+    name = "Crop — a friend's picture",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun CropFriendPreview() {
+    ProExpenseTheme {
+        ProPictureCropScreen(
+            crop = PictureCropUi(sampleCropPhoto()),
+            actions = PictureCropActions(),
+            wording = PictureCropWording.Friend,
+        )
+    }
+}

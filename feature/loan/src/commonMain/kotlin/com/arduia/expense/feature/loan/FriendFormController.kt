@@ -101,15 +101,31 @@ class FriendFormController(
     fun expand() = change { copy(expanded = true) }
 
     fun chooseAvatar(index: Int) =
-        change { copy(avatarIndex = index, newPhoto = null, photoRemoved = hasStoredPhoto, photoRefused = false) }
+        change {
+            copy(
+                avatarIndex = index,
+                newPhoto = null,
+                photoRemoved = hasStoredPhoto,
+                processing = false,
+                photoRefused = false,
+            )
+        }
 
-    fun removePicture() = change { copy(avatarIndex = null, newPhoto = null, photoRemoved = true, photoRefused = false) }
+    fun removePicture() =
+        change {
+            copy(avatarIndex = null, newPhoto = null, photoRemoved = true, processing = false, photoRefused = false)
+        }
 
     fun beginPhoto() = change { copy(processing = true, photoRefused = false) }
+
+    /** The photo is open and its part still to be chosen; the picture is the one it was (R23). */
+    fun photoOpened() = change { copy(processing = false) }
 
     fun photoReady(jpeg: ByteArray) = change { copy(processing = false, newPhoto = jpeg, avatarIndex = null, photoRemoved = false) }
 
     fun photoRefused() = change { copy(processing = false, photoRefused = true) }
+
+    fun refusalSeen() = change { copy(photoRefused = false) }
 
     /** Stores the friend; null when the form is invalid (errors are then in [state]). */
     suspend fun save(): FriendFormOutcome? {

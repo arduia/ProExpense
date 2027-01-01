@@ -146,6 +146,35 @@ class FriendFormControllerTest {
         assertEquals(2, c.state.value.avatarIndex)
     }
 
+    // REQ-PRD-3 R23: an open photo is not the picture yet, and Save waits only while it opens.
+    @Test fun `an opened photo changes nothing until its part is ready`() {
+        val c = FriendFormController(repo, Friend("k", "Ken", avatarIndex = 2))
+        c.beginPhoto()
+        c.photoOpened()
+        assertFalse(c.state.value.processing)
+        assertEquals(2, c.state.value.avatarIndex)
+        assertNull(c.state.value.newPhoto)
+        assertFalse(c.state.value.canSave)
+    }
+
+    // REQ-PRD-3 R23: a newer choice ends the wait for a photo.
+    @Test fun `an avatar or no picture chosen while a photo opens ends the wait`() {
+        listOf<FriendFormController.() -> Unit>({ chooseAvatar(3) }, { removePicture() }).forEach { choose ->
+            val c = FriendFormController(repo)
+            c.beginPhoto()
+            c.choose()
+            assertFalse(c.state.value.processing)
+        }
+    }
+
+    @Test fun `a refusal is forgotten once seen`() {
+        val c = FriendFormController(repo)
+        c.beginPhoto()
+        c.photoRefused()
+        c.refusalSeen()
+        assertFalse(c.state.value.photoRefused)
+    }
+
     @Test fun `edit save is disabled until something changed and sends Keep for the photo`() =
         runTest {
             val ken = Friend("k", "Ken", hasPhoto = true)

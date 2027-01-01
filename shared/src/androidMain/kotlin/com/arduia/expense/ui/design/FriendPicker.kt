@@ -39,7 +39,8 @@ private const val AVATAR_COLUMNS = 6
 
 /**
  * The picture picker's content (REQ-PRD-3 R10): a Photo tile that opens the system photo picker,
- * 24 avatars and Remove picture. State in, events out; the host is a [ProBottomSheetHost].
+ * 24 avatars and Remove picture. [photoFriendId] names the friend whose saved photo is the picture now, so the
+ * tile shows it as chosen (R24). State in, events out; the host is a [ProBottomSheetHost].
  */
 @Composable
 fun ProPicturePicker(
@@ -52,7 +53,9 @@ fun ProPicturePicker(
     onPickAvatar: (Int) -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
+    photoFriendId: String? = null,
 ) {
+    val isPhotoChosen = photo != null || photoFriendId != null
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
@@ -64,16 +67,23 @@ fun ProPicturePicker(
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
                     .clip(ProExpenseTheme.shapes.tileSmall)
-                    .border(if (photo != null) ring else BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.tileSmall)
+                    .border(if (isPhotoChosen) ring else BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.tileSmall)
                     .clickable(onClick = onPickPhoto)
-                    .semantics { role = Role.Button }
-                    .testTag("picker-photo-tile")
+                    .semantics {
+                        role = Role.Button
+                        selected = isPhotoChosen
+                    }.testTag("picker-photo-tile")
                     .padding(dimens.space12),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimens.space12),
         ) {
-            if (photo != null) {
-                ProAvatar(initial = initial, size = ProAvatarSize.Row, photo = photo)
+            if (isPhotoChosen) {
+                ProAvatar(
+                    initial = initial,
+                    size = ProAvatarSize.Row,
+                    photo = photo,
+                    photoFriendId = photoFriendId.takeIf { photo == null },
+                )
             } else {
                 Box(Modifier.size(dimens.avatarRow).clip(CircleShape).background(colors.primaryTint), contentAlignment = Alignment.Center) {
                     ProIcon(ProIconGlyph.Camera, null, tint = colors.onPrimaryTint)
@@ -88,7 +98,7 @@ fun ProPicturePicker(
         (0 until FRIEND_AVATAR_TILES).chunked(AVATAR_COLUMNS).forEach { rowIndexes ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 rowIndexes.forEach { i ->
-                    val isSelected = selectedAvatar == i && photo == null
+                    val isSelected = selectedAvatar == i && !isPhotoChosen
                     val label = stringResource(R.string.friend_picker_avatar_cd, i + 1)
                     Box(
                         modifier =
@@ -126,7 +136,7 @@ fun ProPicturePicker(
     }
 }
 
-/** The picker in its sheet, shared by Your profile and the profile step. */
+/** The picker in its sheet, shared by Your profile, the profile step and friends. */
 @Composable
 fun ProPicturePickerSheet(
     visible: Boolean,
@@ -154,5 +164,25 @@ private fun ProPicturePickerPreview() {
             onPickAvatar = {},
             onRemove = {},
         )
+    }
+}
+
+@Preview(name = "Picture — a friend's saved photo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Composable
+private fun ProPicturePickerSavedPhotoPreview() {
+    ProExpenseTheme {
+        ProProvideFriendPhotos(FriendPhotoLoader { sampleCropPhoto() }) {
+            ProPicturePicker(
+                initial = "A",
+                selectedAvatar = null,
+                photo = null,
+                hasPicture = true,
+                refused = false,
+                onPickPhoto = {},
+                onPickAvatar = {},
+                onRemove = {},
+                photoFriendId = "f2",
+            )
+        }
     }
 }
