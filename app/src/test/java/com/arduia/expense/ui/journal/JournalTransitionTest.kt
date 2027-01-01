@@ -219,7 +219,10 @@ class JournalTransitionTest {
         }
         // The range ended in an earlier month, so its last week is shown next, not today's.
         isGone("Nothing in these dates")
-        isShown("This week")
+        // In the first days of a month that week can still be this one, which has no way back to offer.
+        val rangeEnd = journalToday.minus(journalToday.dayOfMonth, DateTimeUnit.DAY)
+        val weekShown = JournalWeek.weekStart(rangeEnd, journal.calendarStart.firstDayOfWeek)
+        if (JournalWeek.isCurrentWeek(weekShown, journalToday)) isGone("This week") else isShown("This week")
     }
 
     @Test
