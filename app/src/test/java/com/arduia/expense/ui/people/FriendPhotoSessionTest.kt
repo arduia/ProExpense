@@ -2,6 +2,7 @@ package com.arduia.expense.ui.people
 
 import androidx.compose.ui.graphics.ImageBitmap
 import com.arduia.expense.data.FriendRepository
+import com.arduia.expense.domain.FRIEND_AVATAR_COUNT
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.feature.loan.FriendFormSnapshot
@@ -205,5 +206,21 @@ class FriendPhotoSessionTest {
             session.clear()
             assertNull(session.controller)
             session.photoPicked { error("no form to put it in") }
+        }
+
+    // REQ-PRD-3 R27, C33: one avatar for the whole time the form is open, also when friends arrive later.
+    @Test
+    fun aNewFriendKeepsTheAvatarTheFormOpenedWith() =
+        runTest(UnconfinedTestDispatcher()) {
+            val all = (0 until FRIEND_AVATAR_COUNT).map { Friend("f$it", "F$it", avatarIndex = it) }
+            val session = FriendFormSession(mockk<FriendRepository>(), this)
+            session.friendsChanged(all - all[9])
+            session.newFriend("new:1")
+            assertEquals(9, session.form.avatarIndex)
+            session.friendsChanged(all - all[4])
+            session.newFriend("new:1")
+            assertEquals(9, session.form.avatarIndex)
+            session.newFriend("new:2")
+            assertEquals(4, session.form.avatarIndex)
         }
 }

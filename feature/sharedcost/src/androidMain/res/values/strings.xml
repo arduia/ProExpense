@@ -109,6 +109,10 @@
         <item quantity="one">You and %1$d friend</item>
         <item quantity="other">You and %1$d friends</item>
     </plurals>
+    <plurals name="shared_you_and_others">
+        <item quantity="one">You and %1$d other</item>
+        <item quantity="other">You and %1$d others</item>
+    </plurals>
     <!-- People of a split (REQ-SHC-3) -->
     <string name="shared_name_is_friend">%1$s from your friends. Someone else? Add to the name, such as %1$s K.</string>
     <string name="shared_name_taken">%1$s is already in this split. Add to the name, such as %1$s K.</string>

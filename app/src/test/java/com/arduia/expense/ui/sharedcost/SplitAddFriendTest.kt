@@ -96,7 +96,7 @@ class SplitAddFriendTest : WholeAppTest() {
         }
         rule.waitForIdle()
         if (count("Edit Ben") == 0 && count(BEN) == 0) {
-            rule.onNodeWithText("Shared split").performClick()
+            rule.onNodeWithText("4 people", substring = true).performClick()
         }
         waitForIcon(ADD_MIRA)
     }

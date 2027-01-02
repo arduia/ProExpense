@@ -160,6 +160,9 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 | Crop picture · moved | square dragged or resized | [light](../screenshots/screens/18-friend-crop-moved-light.png) · [dark](../screenshots/screens/18-friend-crop-moved-dark.png) | `FriendsScreenshotTest.friend_crop_moved` `FriendsScreenshotTest.friend_crop_moved_dark` | R23, C26 |
 | Crop picture · preparing | **Use this picture** tapped: ring and "Preparing…" | [light](../screenshots/screens/18-friend-crop-busy-light.png) · [dark](../screenshots/screens/18-friend-crop-busy-dark.png) | `FriendsScreenshotTest.friend_crop_busy` `FriendsScreenshotTest.friend_crop_busy_dark` | R23 |
 | Edit info · part chosen | the part in the square is the picture; stored with Save | [light](../screenshots/screens/18-friend-edit-used-light.png) · [dark](../screenshots/screens/18-friend-edit-used-dark.png) | `FriendsScreenshotTest.friend_edit_part_chosen` `FriendsScreenshotTest.friend_edit_part_chosen_dark` | R23, C26, C32 |
+| New friend · opens | no picture chosen: an avatar nobody has | [light](../screenshots/screens/18-friend-new-opens-light.png) · [dark](../screenshots/screens/18-friend-new-opens-dark.png) | `FriendsScreenshotTest.friend_new_opens` `FriendsScreenshotTest.friend_new_opens_dark` | R27, C33 |
+| New friend · name typed | the same avatar | [light](../screenshots/screens/18-friend-new-typed-light.png) · [dark](../screenshots/screens/18-friend-new-typed-dark.png) | `FriendsScreenshotTest.friend_new_typed` `FriendsScreenshotTest.friend_new_typed_dark` | R27, C33 |
+| New friend · picture removed | Remove picture was tapped: the initial | [light](../screenshots/screens/18-friend-new-removed-light.png) · [dark](../screenshots/screens/18-friend-new-removed-dark.png) | `FriendsScreenshotTest.friend_new_removed` `FriendsScreenshotTest.friend_new_removed_dark` | R27 |
 | New friend · part chosen | the same, in the sheet | [light](../screenshots/screens/18-friend-new-used-light.png) · [dark](../screenshots/screens/18-friend-new-used-dark.png) | `FriendsScreenshotTest.friend_new_part_chosen` `FriendsScreenshotTest.friend_new_part_chosen_dark` | R23, C28 |
 | Picture · saved photo | the tile shows the photo, ringed as chosen; **Remove picture** below | [light](../screenshots/screens/18-friend-sheet-photo-light.png) · [dark](../screenshots/screens/18-friend-sheet-photo-dark.png) | `FriendsScreenshotTest.friend_picture_saved_photo` `FriendsScreenshotTest.friend_picture_saved_photo_dark` | R24, C30 |
 | Picture · refused | "Couldn’t use that photo. Try another."; the picture is unchanged | [light](../screenshots/screens/18-friend-sheet-refused-light.png) · [dark](../screenshots/screens/18-friend-sheet-refused-dark.png) | `FriendsScreenshotTest.friend_picture_refused` `FriendsScreenshotTest.friend_picture_refused_dark` | R23, C29 |
@@ -182,6 +185,12 @@ Markers: [crop page](../screenshots/screens/18-friend-crop-annotated.png) · [pi
 3. **Use this picture** (rule, C26, C32): when tapped → the part becomes the picture in the form only; it is stored with Save. Leaving the form without Save keeps the old picture.
 4. **Choose a photo** (edge case, C29): when a newer choice (avatar, Remove picture, another photo) is made while a photo opens → the newer choice stays; when the form is closed meanwhile → nothing opens. When the photo cannot be read or cut → the sheet comes back with the reason.
 5. **Remove picture** (rule, C30): when tapped → the initial shows in the form; the stored photo goes only with Save.
+
+### A new friend starts with an avatar (R27)
+
+![](../screenshots/screens/18-friend-new-annotated.png)
+
+1. **Picture** — When New friend opens → one of the avatars no friend has (any of them once all 24 are in use). It stays the same while the form is open: typing, friends changing elsewhere, the PIN lock. When another avatar or a photo is chosen → that one. When **Remove picture** is tapped → the initial, also after saving. A friend added without the form (one tap in a split, a new name in a loan) gets one the same way. Friends from before keep what they have.
 
 ## REQ-PLN-5 — Connected plans (approved)
 

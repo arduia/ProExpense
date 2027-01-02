@@ -3,11 +3,13 @@ package com.arduia.expense.feature.loan.entry
 import androidx.compose.runtime.Stable
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.FriendAvatars
 import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.feature.loan.AddFriendController
 import com.arduia.expense.feature.loan.AddFriendResult
 import com.arduia.expense.feature.loan.CreateFriend
 import com.arduia.expense.feature.loan.FriendFormController
+import com.arduia.expense.feature.loan.FriendFormSnapshot
 import com.arduia.expense.feature.loan.photo.PickedPhoto
 import com.arduia.expense.shared.CropSquare
 import com.arduia.expense.ui.design.PictureCropUi
@@ -34,6 +36,7 @@ class FriendFormSession(
     private val repository: FriendRepository,
     private val scope: CoroutineScope,
 ) {
+    private var known = emptyList<Friend>()
     private var key: String? = null
     private var photoJob: Job? = null
     private var picked: PickedPhoto? = null
@@ -86,6 +89,10 @@ class FriendFormSession(
         answered.value = null
     }
 
+    fun friendsChanged(friends: List<Friend>) {
+        known = friends
+    }
+
     /** The form opened as [key], as it was left; null when it is not the one held. */
     fun held(key: String): FriendFormController? = controller?.takeIf { this.key == key }
 
@@ -95,7 +102,16 @@ class FriendFormSession(
         create: CreateFriend = repository::create,
     ): FriendFormController =
         held(key)
-            ?: start(key, null, FriendFormController(repository, initialName = initialName, create = create))
+            ?: start(
+                key,
+                null,
+                FriendFormController(
+                    repository,
+                    // Picked before the form opens, so that the picture never changes while it is looked at.
+                    blank = FriendFormSnapshot(name = initialName, avatarIndex = FriendAvatars.pick(known)),
+                    create = create,
+                ),
+            )
 
     /** With [saved] false the friend is only known from a record (R22). */
     fun edit(

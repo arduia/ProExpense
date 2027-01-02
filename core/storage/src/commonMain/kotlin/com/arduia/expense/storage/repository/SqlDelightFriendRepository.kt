@@ -11,6 +11,7 @@ import com.arduia.expense.data.PhotoChange
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.FRIEND_AVATAR_COUNT
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.FriendAvatars
 import com.arduia.expense.domain.FriendRules
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.storage.catchingResult
@@ -140,10 +141,10 @@ class SqlDelightFriendRepository(
                     val key = PersonKey.of(name)
                     val known = q.findByKey(key).executeAsOneOrNull()
                     val id = known?.id ?: newId()
-                    if (known == null) {
-                        database.writeFriend(id, FriendDraft(name = name.trim().take(FriendRules.NAME_MAX)))
-                    } else if (known.is_friend == 0L) {
-                        q.markFriend(id)
+                    if (known == null || known.is_friend == 0L) {
+                        val spelling = known?.name ?: name.trim().take(FriendRules.NAME_MAX)
+                        val friends = q.selectAllFriends().executeAsList().map { it.toDomain() }
+                        database.writeFriend(id, FriendDraft(spelling, avatarIndex = FriendAvatars.pick(friends)))
                     }
                     q.selectFriend(id).executeAsOne().toDomain()
                 }

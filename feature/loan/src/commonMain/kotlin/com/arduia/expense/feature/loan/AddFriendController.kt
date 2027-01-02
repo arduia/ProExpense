@@ -8,6 +8,7 @@ import com.arduia.expense.domain.AddFriendCheck
 import com.arduia.expense.domain.AddFriendStep
 import com.arduia.expense.domain.BillShare
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.FriendAvatars
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.SharedCost
 import kotlinx.coroutines.flow.Flow
@@ -204,7 +205,8 @@ class AddFriendController(
     fun close(): AddFriendResult? = (_state.value as? AddFriendState.Bills)?.saved?.let { added(it, emptyList()) }
 
     private suspend fun save(alsoShareIds: List<String>): AddFriendResult? {
-        val saved = people.addFriend(FriendDraft(request.name.trim()), null, shareId, alsoShareIds)
+        val draft = FriendDraft(request.name.trim(), avatarIndex = FriendAvatars.pick(friends.first()))
+        val saved = people.addFriend(draft, null, shareId, alsoShareIds)
         return when (val result = (saved as? Result.Success)?.data) {
             is FriendSaveResult.Saved -> added(result.friend, alsoShareIds)
             // Such as a name longer than a friend's may be.

@@ -6,19 +6,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SplitStrategy
+import com.arduia.expense.domain.UnnamedPerson
 import com.arduia.expense.feature.sharedcost.ArchiveSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.CreateSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.DeleteSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.SaveSharedCostInput
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
+import com.arduia.expense.feature.sharedcost.SplitListTitle
 import com.arduia.expense.feature.sharedcost.SplitMode
 import com.arduia.expense.feature.sharedcost.UnarchiveSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.UpdateSharedCostUseCase
@@ -28,8 +32,10 @@ import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
+import com.arduia.expense.feature.sharedcost.ui.toOption
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.PlatformDateFormatter
+import com.arduia.expense.ui.design.ProAvatarFace
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -93,20 +99,22 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
             sharedCostRepository
                 .observeAllIncludingArchived()
                 .collectAsState(initial = preloadedSharedCosts.ifEmpty { null })
-        val isLoading = sharedCostsOrNull == null
+        // The rows show who is in a split, so they wait for the friends too.
+        val isLoading = sharedCostsOrNull == null || friends == null
         val sharedCosts = sharedCostsOrNull.orEmpty()
 
         // One stream feeds both lists, so archive/restore moves a split between them in a single
         // emission — it is never in neither list and "empty" never flashes (TD-SHC-1, D1).
         val (archivedCosts, activeCosts) = sharedCosts.partition { it.isArchived }
+        val friendsByKey = friends.orEmpty().associateBy { it.key }
         val history =
             activeCosts
                 .sortedByDescending { it.recordedAtEpochMillis }
-                .map { it.toHistoryItemUi(homeCurrencySymbol, variesLabel) }
+                .map { it.toHistoryItemUi(homeCurrencySymbol, variesLabel, friendsByKey) }
         val archivedHistory =
             archivedCosts
                 .sortedByDescending { it.recordedAtEpochMillis }
-                .map { it.toHistoryItemUi(homeCurrencySymbol, variesLabel) }
+                .map { it.toHistoryItemUi(homeCurrencySymbol, variesLabel, friendsByKey) }
         val sharedCostDetails = sharedCosts.associate { it.id.value to it.toUiState(homeCurrencySymbol) }
 
         SharedCostsFlow(
@@ -192,9 +200,21 @@ private fun SharedSplitMode.toSplitMode(): SplitMode =
         SharedSplitMode.Custom -> SplitMode.CUSTOM
     }
 
+private fun Participant.toFace(friends: Map<String, Friend>): ProAvatarFace {
+    val friend = if (isFriend) friends[PersonKey.of(name)]?.toOption() else null
+    return when {
+        friend != null ->
+            ProAvatarFace(friend.name, friend.initial, friend.avatarIndex, friend.id.takeIf { friend.hasPhoto })
+        UnnamedPerson.matches(name) -> ProAvatarFace(name, name.filter(Char::isDigit), muted = true)
+        else -> ProAvatarFace(name, name.trim().take(1).uppercase())
+    }
+}
+
+@Composable
 private fun SharedCost.toHistoryItemUi(
     currencySymbol: String,
     variesLabel: String,
+    friends: Map<String, Friend>,
 ): SharedCostHistoryItemUi {
     val shares = shares()
     val perPersonLabel =
@@ -206,13 +226,24 @@ private fun SharedCost.toHistoryItemUi(
                 )
             is SplitStrategy.CustomSplit -> variesLabel
         }
+    val others = participants.drop(1)
+    val called = SplitListTitle.of(title, others.map { it.name })
     return SharedCostHistoryItemUi(
         id = id.value,
-        title = title,
+        title =
+            when (called) {
+                is SplitListTitle.Named -> called.text
+                is SplitListTitle.People -> called.names.joinToString()
+                is SplitListTitle.Others ->
+                    pluralStringResource(R.plurals.shared_you_and_others, called.count, called.count)
+            },
         peopleCount = participants.size,
         perPersonLabel = perPersonLabel,
         dateLabel = PlatformDateFormatter.shortDateLabel(recordedAtEpochMillis),
         totalLabel = AmountInput.formatMoney(total.amount.valueInCents, currencySymbol),
+        more = (called as? SplitListTitle.People)?.more ?: 0,
+        isNamed = called is SplitListTitle.Named,
+        faces = others.map { it.toFace(friends) },
     )
 }
 

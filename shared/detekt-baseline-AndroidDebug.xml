@@ -35,6 +35,11 @@
     <ID>FunctionNaming:Avatar.kt$@Composable fun ProProvideFriendPhotos( loader: FriendPhotoLoader, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:AvatarIllustration.kt$@Composable internal fun AvatarIllustration( index: Int, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:AvatarIllustration.kt$@Preview(widthDp = 360, heightDp = 260) @Composable private fun AvatarIllustrationGalleryPreview()</ID>
+    <ID>FunctionNaming:AvatarStack.kt$@Composable fun ProAvatarStack( faces: List&lt;ProAvatarFace&gt;, modifier: Modifier = Modifier, ring: Color = ProExpenseTheme.colors.surface, )</ID>
+    <ID>FunctionNaming:AvatarStack.kt$@Composable private fun AvatarStackPreviews()</ID>
+    <ID>FunctionNaming:AvatarStack.kt$@Composable private fun Ringed( ring: Color, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AvatarStack.kt$@Preview @Composable private fun AvatarStackDarkPreview()</ID>
+    <ID>FunctionNaming:AvatarStack.kt$@Preview @Composable private fun AvatarStackPreview()</ID>
     <ID>FunctionNaming:BottomSheet.kt$@Composable fun ProBottomSheetHost( visible: Boolean, title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, headerAction: (@Composable () -&gt; Unit)? = null, containerColor: Color = ProExpenseTheme.colors.surface, // Zero for a sheet whose own footer reaches the bottom edge. bottomPadding: Dp = ProExpenseTheme.dimensions.space24, sheetContent: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:BottomSheet.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ProBottomSheet( title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, // Sits left of the close control, e.g. a "Clear" text action. headerAction: (@Composable () -&gt; Unit)? = null, // Real available height of the window this sheet is hosted in. Defaults to the design-artboard // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost // always overrides this with a BoxWithConstraints-measured value, since the artboard constant // is a fixed reference size (Pixel 9 Pro) that doesn't match real device screens: on a shorter // device the fraction-of-artboard cap can exceed what's actually on screen, and combined with // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end // up pushed above the visible screen instead of shrinking to fit. maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight, containerColor: Color = ProExpenseTheme.colors.surface, // Zero for a sheet whose own footer reaches the bottom edge. bottomPadding: Dp = ProExpenseTheme.dimensions.space24, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ButtonRow.kt$@Composable fun ProButtonRow( modifier: Modifier = Modifier, spacing: Dp = ProExpenseTheme.dimensions.space8, isStacked: Boolean = false, content: @Composable () -&gt; Unit, )</ID>
@@ -685,6 +690,7 @@
     <ID>MagicNumber:AvatarIllustration.kt$8f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$9</ID>
     <ID>MagicNumber:AvatarIllustration.kt$9f</ID>
+    <ID>MagicNumber:AvatarStack.kt$3</ID>
     <ID>MagicNumber:Buttons.kt$1.4f</ID>
     <ID>MagicNumber:CardSurfaces.kt$0.15f</ID>
     <ID>MagicNumber:CardSurfaces.kt$0.16f</ID>
@@ -1098,6 +1104,7 @@
     <ID>MagicNumber:WeekChart.kt$0.75f</ID>
     <ID>MagicNumber:WeekChart.kt$6</ID>
     <ID>MatchingDeclarationName:AlertBanner.kt$ProAlertTone</ID>
+    <ID>MatchingDeclarationName:AvatarStack.kt$ProAvatarFace</ID>
     <ID>MatchingDeclarationName:CurrencyPickerContent.kt$CurrencyOption</ID>
     <ID>MatchingDeclarationName:FriendField.kt$FriendOption</ID>
     <ID>MatchingDeclarationName:HomeBottomNav.kt$HomeNavTab</ID>
@@ -1157,6 +1164,8 @@
     <ID>UnusedPrivateMember:AlertDialog.kt$@Preview( name = "ProAlertDialog — warning", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogWarningPreview()</ID>
     <ID>UnusedPrivateMember:AnchoredCard.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun AnchoredCardContentPreview()</ID>
     <ID>UnusedPrivateMember:AvatarIllustration.kt$@Preview(widthDp = 360, heightDp = 260) @Composable private fun AvatarIllustrationGalleryPreview()</ID>
+    <ID>UnusedPrivateMember:AvatarStack.kt$@Preview @Composable private fun AvatarStackDarkPreview()</ID>
+    <ID>UnusedPrivateMember:AvatarStack.kt$@Preview @Composable private fun AvatarStackPreview()</ID>
     <ID>UnusedPrivateMember:ButtonRow.kt$@Preview(name = "ProButtonRow — 200% text, stacked", widthDp = 360) @Composable private fun ProButtonRowStackedPreview()</ID>
     <ID>UnusedPrivateMember:ButtonRow.kt$@Preview(name = "ProButtonRow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProButtonRowPreview()</ID>
     <ID>UnusedPrivateMember:CardLabels.kt$@Preview(name = "Card labels", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProCardLabelsPreview()</ID>

@@ -1,7 +1,7 @@
 # REQ-SHC-4 — Shared Costs list: see who is in each split
 
 > **Service:** `feature:sharedcost` · **Screens:** 10 Shared costs (Recent splits, Archived) · **Priority:** 🟡 Should
-> **Status:** ✅ Approved
+> **Status:** ✅ Implemented
 
 ## Summary
 
@@ -12,6 +12,7 @@ called by its people instead of "Shared split". The user sees at a glance what a
 
 **In scope**
 - Rows of Recent splits and of Archived.
+- What a swipe on a row does.
 
 **Out of scope**
 - The split's own screen, Journal, Home, Reports and the From splits page: they keep the title they show today.
@@ -22,6 +23,7 @@ called by its people instead of "Shared split". The user sees at a glance what a
 - A row shows the split icon, the title, "4 people · $60 each · May 24" and the total (`SharedCostHistoryRow`).
 - A split saved without a name is stored with the title "Shared split" in the language of that moment (`SharedCostsFlow`).
 - Nothing in the list tells who is in a split.
+- Swiping a row of Recent splits to the left asks whether to delete the split.
 
 ## Requirements
 
@@ -36,6 +38,7 @@ called by its people instead of "Shared split". The user sees at a glance what a
 | R7 | A split counts as unnamed when its stored title is the default title in any language of the app, so splits saved earlier, or in another language, are covered. Stored data does not change. |
 | R8 | A changed name or picture of a friend shall show in the list at once. |
 | R9 | A screen reader shall read the title, the names of the people, the amounts and the date as one row. The pictures alone are silent. |
+| R10 | Swiping a row of Recent splits to the left shall archive the split at once, without a question. The message "Archived “…”" with **Undo** shows, as after Archive in the More menu. Deleting is in the split's More menu only. Rows of Archived have no swipe. |
 
 ## Cases
 
@@ -54,6 +57,10 @@ called by its people instead of "Shared split". The user sees at a glance what a
 | C11 | Archived list | The same rows | R1 |
 | C12 | 200% font, 360×640, Thai and Burmese | Nothing is cut or covered | R1, R5 |
 | C13 | Screen reader on C2 | "Ben, Dee, Mia", the amounts and the date; the names once | R9 |
+| C14 | Swipe "Dinner at Nobu" to the left | It is in Archived; no question; the message with Undo shows | R10 |
+| C15 | Undo after the swipe | The split is back at its place, and the row looks as before | R10 |
+| C16 | Drag slowly and let go before half of the row | Nothing happens | R10 |
+| C17 | Swipe the only split | "No splits yet" shows after the row has left; Undo brings it back | R10 |
 
 ## Non-functional constraints
 
@@ -80,6 +87,7 @@ called by its people instead of "Shared split". The user sees at a glance what a
 | The user's own picture is left out | They are in every split; group chats leave the reader out too |
 | An unnamed split is called by its people | requester: group chats without a name |
 | Same picture as on the split's own screen | REQ-PRD-3 R11 |
+| Swipe archives at once | requester, after the designs were approved; Undo covers a swipe by accident |
 | The stored title is not changed | No migration, backup or sync change for a display rule |
 
 ## Open questions

@@ -47,6 +47,7 @@ internal fun rememberFriendFormSessionImpl(): FriendFormSession {
     val context = LocalContext.current.applicationContext
     val processor = remember { AndroidPhotoProcessor() }
     val session = remember(repository, scope) { FriendFormSession(repository, scope) }
+    LaunchedEffect(session) { repository.observeAll().collect(session::friendsChanged) }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
             if (uri != null) session.photoPicked { processor.openPickedPhoto(context, uri) }

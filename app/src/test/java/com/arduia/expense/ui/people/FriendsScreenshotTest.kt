@@ -310,6 +310,29 @@ class FriendsScreenshotTest {
     @Test
     fun friend_edit_picture_removed_dark() = capture(darkTheme = true) { EditInfo(aiko.copy(hasStoredPhoto = false)) }
 
+    private val typedFriend = FriendFormUi(name = "Mira", avatarIndex = 14, canSave = true)
+
+    @Composable
+    private fun NewFriend(state: FriendFormUi) = NewFriendSheet(true, state, FriendFormActions.None, {})
+
+    @Test
+    fun friend_new_opens() = capture(darkTheme = false) { NewFriend(FriendFormUi(avatarIndex = 14)) }
+
+    @Test
+    fun friend_new_opens_dark() = capture(darkTheme = true) { NewFriend(FriendFormUi(avatarIndex = 14)) }
+
+    @Test
+    fun friend_new_typed() = capture(darkTheme = false) { NewFriend(typedFriend) }
+
+    @Test
+    fun friend_new_typed_dark() = capture(darkTheme = true) { NewFriend(typedFriend) }
+
+    @Test
+    fun friend_new_removed() = capture(darkTheme = false) { NewFriend(typedFriend.copy(avatarIndex = null)) }
+
+    @Test
+    fun friend_new_removed_dark() = capture(darkTheme = true) { NewFriend(typedFriend.copy(avatarIndex = null)) }
+
     @Test
     fun friend_new_part_chosen() =
         capture {

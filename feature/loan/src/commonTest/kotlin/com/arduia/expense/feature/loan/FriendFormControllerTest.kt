@@ -229,4 +229,25 @@ class FriendFormControllerTest {
         assertEquals(FriendRules.NAME_MAX + 1, c.state.value.name.length)
         assertEquals(FriendError.NAME_TOO_LONG, c.state.value.errors[FriendField.NAME])
     }
+
+    // REQ-PRD-3 R27, C33: the avatar the form opens with is the one that is saved.
+    @Test fun `a new friend starts with its avatar and keeps it while it is filled in`() =
+        runTest {
+            val c = FriendFormController(repo, blank = FriendFormSnapshot(avatarIndex = 7))
+            assertEquals(7, c.state.value.avatarIndex)
+            c.setName("Aiko")
+            c.updateFriends(listOf(Friend("1", "Ben", avatarIndex = 7)))
+            assertEquals(7, c.state.value.avatarIndex)
+            c.save()
+            assertEquals(7, repo.created!!.first.avatarIndex)
+        }
+
+    @Test fun `a removed picture stays removed`() =
+        runTest {
+            val c = FriendFormController(repo, blank = FriendFormSnapshot(avatarIndex = 7))
+            c.setName("Aiko")
+            c.removePicture()
+            c.save()
+            assertNull(repo.created!!.first.avatarIndex)
+        }
 }

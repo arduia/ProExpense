@@ -35,10 +35,13 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -50,10 +53,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
+import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProAvatarSize
+import com.arduia.expense.ui.design.ProAvatarStack
 import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
@@ -402,11 +407,10 @@ fun SharedCostEditTotalButton(
     }
 }
 
+/** A split in Recent splits and Archived: what it is called, its figures and who is in it (REQ-SHC-4). */
 @Composable
 fun SharedCostHistoryRow(
-    title: String,
-    meta: String,
-    total: String,
+    item: SharedCostHistoryItemUi,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -414,6 +418,7 @@ fun SharedCostHistoryRow(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val shape = ProExpenseTheme.shapes.card
+    val names = item.faces.joinToString { it.name }
 
     Row(
         modifier =
@@ -425,32 +430,66 @@ fun SharedCostHistoryRow(
                 .background(colors.surface)
                 .proClickable(onClick = onClick, shape = shape)
                 .padding(dimens.cardPadding),
-        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
         ProToolBadge(ProDuoGlyph.Split)
         Column(modifier = Modifier.weight(1f)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
+                Box(modifier = Modifier.weight(1f)) {
+                    HistoryRowTitle(item, spoken = if (item.isNamed || item.more == 0) item.title else names)
+                }
+                Text(text = item.totalLabel, style = typography.listAmount, color = colors.onSurface)
+            }
+            // Under the amount as well, so a long amount never squeezes it.
             Text(
-                text = title,
-                style = typography.bodySemiBold,
-                color = colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = meta,
+                text =
+                    stringResource(
+                        R.string.shared_history_meta,
+                        item.peopleCount,
+                        item.perPersonLabel,
+                        item.dateLabel,
+                    ),
                 style = typography.caption,
                 color = colors.onSurfaceMuted,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = dimens.space2),
             )
+            if (item.faces.isNotEmpty()) {
+                // The names are said once: here only when the title is not made of them.
+                Box(
+                    Modifier
+                        .padding(top = dimens.space8)
+                        .semantics { if (item.isNamed) contentDescription = names },
+                ) {
+                    ProAvatarStack(item.faces)
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun HistoryRowTitle(
+    item: SharedCostHistoryItemUi,
+    spoken: String,
+) {
+    val style = ProExpenseTheme.typography.bodySemiBold
+    val color = ProExpenseTheme.colors.onSurface
+    if (item.more == 0) {
+        Text(item.title, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        return
+    }
+    Row(Modifier.clearAndSetSemantics { text = AnnotatedString(spoken) }) {
+        // Long names give way, never the count.
         Text(
-            text = total,
-            style = typography.listAmount,
-            color = colors.onSurface,
+            text = item.title,
+            style = style,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
+        Text(text = " +${item.more}", style = style, color = color, maxLines = 1)
     }
 }
 

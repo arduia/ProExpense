@@ -57,13 +57,14 @@ typealias CreateFriend = suspend (FriendDraft, ByteArray?) -> Result<FriendSaveR
 /**
  * Holds the form state of one friend being created ([editing] null) or edited. Save is disabled while a
  * photo is processed or the save runs, so no half-done state is ever stored (REQ-PRD-3 R3, R10).
+ * A new friend starts with [blank]: a name typed before, and an avatar (R27).
  * With [saved] false, [editing] is only known from a record ("Person 2"); saving makes them a friend first (R22).
  */
 class FriendFormController(
     private val repository: FriendRepository,
     private val editing: Friend? = null,
     recordCount: Int = 0,
-    initialName: String = "",
+    blank: FriendFormSnapshot = FriendFormSnapshot(),
     saved: Boolean = true,
     private val create: CreateFriend = repository::create,
 ) {
@@ -82,9 +83,7 @@ class FriendFormController(
             )
         }
     private val _state =
-        MutableStateFlow(
-            (original ?: FriendFormSnapshot(name = initialName)).copy(recordCount = recordCount),
-        )
+        MutableStateFlow((original ?: blank).copy(recordCount = recordCount))
     val state: StateFlow<FriendFormSnapshot> = _state.asStateFlow()
 
     init {

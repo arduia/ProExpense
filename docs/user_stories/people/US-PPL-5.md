@@ -105,6 +105,12 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 **When** the app locks and I enter the PIN
 **Then** the same form is there with the typed text, the photo and the square; nothing of it shows while the app is locked.
 
+### Scenario 14 — A new friend has a picture from the start (R27)
+
+**Given** I add a friend: with New friend, with one tap in a split, or as a new name in a loan
+**When** I choose no picture
+**Then** the friend gets an avatar no other friend has (any once all 24 are in use); in the form it is there when the form opens, stays the same until I change it, and **Remove picture** leaves the initial. Friends from before keep what they have.
+
 ---
 
 ## Functional Requirements
@@ -117,6 +123,7 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 - [x] R17–R20 detail shows money only, Info sheet, Share hidden
 - [x] R22 Edit and Info for everyone listed, saved as a friend only on save
 - [x] R23 crop page for a friend's photo, R24 saved photo in the picture sheet, R25 form kept through the PIN, R26 neutral wording
+- [x] R27 a new friend starts with an avatar nobody has (`FriendAvatarsTest`, `FriendFormControllerTest`, `FriendPhotoSessionTest`, `AddFriendControllerTest`, `SqlDelightFriendRepositoryTest`)
 - [x] R13 export/import, R14 sync without photos
 - [ ] R8 same-person answer links to a friend — the existing prompt and stored answer are kept; see decision D4 in the pipeline log
 

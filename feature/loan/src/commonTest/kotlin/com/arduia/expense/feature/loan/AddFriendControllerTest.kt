@@ -6,6 +6,7 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.data.SplitPeopleRepository
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.FRIEND_AVATAR_COUNT
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.FriendError
 import com.arduia.expense.domain.FriendField
@@ -31,6 +32,7 @@ import kotlin.test.assertTrue
 private class FakeSplitPeople : SplitPeopleRepository {
     val added = mutableListOf<Triple<String, String?, List<String>>>()
     val joined = mutableListOf<Pair<String, String>>()
+    var avatar: Int? = null
     var fails = false
     var invalid = false
     var alreadyThere = false
@@ -46,6 +48,7 @@ private class FakeSplitPeople : SplitPeopleRepository {
         if (fails) return Result.Error("full")
         if (invalid) return Result.Success(FriendSaveResult.Invalid(mapOf(FriendField.NAME to FriendError.NAME_TOO_LONG)))
         added += Triple(draft.name, shareId, alsoShareIds)
+        avatar = draft.avatarIndex
         return Result.Success(FriendSaveResult.Saved(Friend("new", draft.name)))
     }
 
@@ -109,6 +112,15 @@ class AddFriendControllerTest {
             assertEquals("Mira", result.friend().name)
             assertEquals(listOf(Triple("Mira", "s-dinner", emptyList<String>())), people.added.toList())
             assertEquals(listOf<AddFriendState>(AddFriendState.Working), seen)
+        }
+
+    // REQ-PRD-3 R27, C34
+    @Test
+    fun aFriendAddedWithOneTapGetsAnAvatarNobodyHas() =
+        runTest {
+            val friends = (0 until FRIEND_AVATAR_COUNT).filter { it != 5 }.map { Friend("f$it", "Friend $it", avatarIndex = it) }
+            controller(split("dinner", "Mira"), friends = friends).start()
+            assertEquals(5, people.avatar)
         }
 
     @Test

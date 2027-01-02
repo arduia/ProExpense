@@ -229,6 +229,20 @@ fun SharedCostsFlow(
         }
     }
 
+    fun archive(split: SharedCostHistoryItemUi) {
+        onArchiveSplit(split.id)
+        toast =
+            ProToastData(
+                kind = ProToastKind.Archived,
+                text = context.getString(R.string.shared_archived_toast, split.fullTitle),
+                action =
+                    ProToastAction(context.getString(R.string.shared_undo)) {
+                        onUnarchiveSplit(split.id)
+                        toast = null
+                    },
+            )
+    }
+
     fun goBack() {
         when (currentStep) {
             SharedCostStep.Loading -> onDeepLinkBack?.invoke() ?: onDismiss()
@@ -342,7 +356,7 @@ fun SharedCostsFlow(
                         },
                         onItemClick = { item -> sharedCostDetails[item.id]?.let { viewSplit(item.id, it) } },
                         onBack = onDismiss,
-                        onDeleteRequested = { deleteTarget = it },
+                        onArchiveRequested = ::archive,
                         onOpenArchived = { step = SharedCostStep.Archived.name },
                     )
                 }
@@ -567,7 +581,7 @@ fun SharedCostsFlow(
                     onRestore = {
                         showActionsSheet = false
                         viewingId?.let { id ->
-                            val title = archivedHistory.find { it.id == id }?.title.orEmpty()
+                            val title = archivedHistory.find { it.id == id }?.fullTitle.orEmpty()
                             onUnarchiveSplit(id)
                             toast =
                                 ProToastData(
@@ -620,7 +634,7 @@ fun SharedCostsFlow(
                     append(
                         stringResource(
                             if (deleteIsArchived) R.string.shared_delete_forever_body else R.string.shared_delete_body,
-                            deleteTarget?.title.orEmpty(),
+                            deleteTarget?.fullTitle.orEmpty(),
                         ),
                     )
                 },
@@ -651,22 +665,12 @@ fun SharedCostsFlow(
             title = stringResource(R.string.shared_archive_title),
             body =
                 buildAnnotatedString {
-                    append(stringResource(R.string.shared_archive_body, archiveTarget?.title.orEmpty()))
+                    append(stringResource(R.string.shared_archive_body, archiveTarget?.fullTitle.orEmpty()))
                 },
             confirmLabel = stringResource(R.string.shared_archive_confirm),
             onConfirm = {
                 archiveTarget?.let { target ->
-                    onArchiveSplit(target.id)
-                    toast =
-                        ProToastData(
-                            kind = ProToastKind.Archived,
-                            text = context.getString(R.string.shared_archived_toast, target.title),
-                            action =
-                                ProToastAction(context.getString(R.string.shared_undo)) {
-                                    onUnarchiveSplit(target.id)
-                                    toast = null
-                                },
-                        )
+                    archive(target)
                     if (viewingId == target.id) {
                         if (isDeepLinkOrigin) {
                             onDeepLinkBack?.invoke()

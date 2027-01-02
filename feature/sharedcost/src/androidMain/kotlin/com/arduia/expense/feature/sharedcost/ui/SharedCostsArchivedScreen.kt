@@ -1,20 +1,20 @@
 package com.arduia.expense.feature.sharedcost.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.ui.components.SharedCostHistoryRow
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
@@ -37,64 +37,57 @@ fun SharedCostsArchivedScreen(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
 
-    Column(
+    LazyColumn(
         modifier =
             modifier
                 .fillMaxSize()
                 .background(colors.paper)
                 .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState()),
+                .navigationBarsPadding(),
+        contentPadding = PaddingValues(bottom = dimens.space18),
     ) {
-        ProFlatHeader(
-            title = stringResource(R.string.shared_archived_heading),
-            eyebrow = stringResource(R.string.shared_bill_splitter),
-            onBack = onBack,
-            systemBack = false,
-            backContentDescription = stringResource(R.string.shared_costs_heading),
-        )
-
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(bottom = dimens.space18),
-        ) {
-            // Same rule as History: nothing (not "Nothing archived") until the first list has arrived.
-            if (!isLoading) {
-                if (items.isEmpty()) {
+        item(key = "header") {
+            ProFlatHeader(
+                title = stringResource(R.string.shared_archived_heading),
+                eyebrow = stringResource(R.string.shared_bill_splitter),
+                onBack = onBack,
+                systemBack = false,
+                backContentDescription = stringResource(R.string.shared_costs_heading),
+            )
+        }
+        when {
+            // Nothing is claimed about the splits until they have arrived.
+            isLoading -> Unit
+            items.isEmpty() ->
+                item(key = "empty") {
                     EmptyStateContent(
                         title = stringResource(R.string.shared_archived_empty_title),
                         subtitle = stringResource(R.string.shared_archived_empty_body),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
+                                .padding(horizontal = dimens.screenPadding)
                                 .padding(top = dimens.space32),
                     )
-                } else {
+                }
+            else -> {
+                item(key = "note") {
                     Text(
                         text = stringResource(R.string.shared_archived_note),
                         style = typography.caption,
                         color = colors.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = dimens.space10),
+                        modifier = Modifier.padding(horizontal = dimens.screenPadding, vertical = dimens.space10),
                     )
-                    Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
-                        items.forEach { item ->
-                            SharedCostHistoryRow(
-                                title = item.title,
-                                meta =
-                                    stringResource(
-                                        R.string.shared_history_meta,
-                                        item.peopleCount,
-                                        item.perPersonLabel,
-                                        item.dateLabel,
-                                    ),
-                                total = item.totalLabel,
-                                onClick = { onItemClick(item) },
-                            )
-                        }
-                    }
+                }
+                itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
+                    SharedCostHistoryRow(
+                        item = item,
+                        onClick = { onItemClick(item) },
+                        modifier =
+                            Modifier
+                                .padding(horizontal = dimens.screenPadding)
+                                .padding(top = if (index == 0) 0.dp else dimens.space8),
+                    )
                 }
             }
         }
