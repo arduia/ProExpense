@@ -160,7 +160,7 @@ class AddFriendControllerTest {
             val no = controller(split("dinner", "Mira"), friends = listOf(mira))
             no.start()
             no.someoneElse()
-            assertEquals(AddFriendState.Form(), no.state.value)
+            assertEquals(AddFriendState.Form("Mira"), no.state.value)
         }
 
     @Test
@@ -168,7 +168,7 @@ class AddFriendControllerTest {
         runTest {
             val c = controller(split("dinner", "Person 2"))
             assertNull(c.start())
-            assertEquals(AddFriendState.Form(), c.state.value)
+            assertEquals(AddFriendState.Form("Person 2"), c.state.value)
             c.create(FriendDraft("Tom"), null)
             assertEquals("s-dinner", people.added.single().second)
             assertEquals("Tom", c.formSaved(Friend("new", "Tom")).friend().name)

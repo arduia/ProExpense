@@ -22,7 +22,7 @@ For what it shows, this page comes before the older images of [10 · Shared cost
 | Saved split, just added | the add icon was tapped | ![](../screenshots/screens/split-people-saved-light.png) | ![](../screenshots/screens/split-people-saved-dark.png) | — the same row as Details, just added; SplitAddFriendTest follows the icon from one to the other |
 | Which bills? | the name is on other bills and nobody of that name is a friend | ![](../screenshots/screens/split-people-bills-light.png) | ![](../screenshots/screens/split-people-bills-dark.png) | `FromSplitsScreenshotTest.which_bills` · `FromSplitsScreenshotTest.which_bills_dark` |
 | Same friend? | a friend has the name | ![](../screenshots/screens/split-people-same-friend-light.png) | ![](../screenshots/screens/split-people-same-friend-dark.png) | `FromSplitsScreenshotTest.same_friend` · `FromSplitsScreenshotTest.same_friend_dark` |
-| New friend, no name yet | somebody without a name, or "No, someone else" | ![](../screenshots/screens/split-people-no-name-light.png) | ![](../screenshots/screens/split-people-no-name-dark.png) | — the existing New friend form, empty; proven by SplitAddFriendTest |
+| New friend, no name yet | somebody without a name; after "No, someone else" the same with their name. The picture is a random avatar, see [18](18-people.md) | ![](../screenshots/screens/split-people-no-name-light.png) | ![](../screenshots/screens/split-people-no-name-dark.png) | `FromSplitsScreenshotTest.new_friend_unnamed` · `FromSplitsScreenshotTest.new_friend_unnamed_dark` |
 | New friend, a friend's name | the typed name is a friend's | ![](../screenshots/screens/split-people-name-taken-light.png) | ![](../screenshots/screens/split-people-name-taken-dark.png) | `FromSplitsScreenshotTest.new_friend_name_taken` · `FromSplitsScreenshotTest.new_friend_name_taken_dark` |
 | Friends and the group | friends, and somebody open who is not a friend | ![](../screenshots/screens/split-people-friends-light.png) | ![](../screenshots/screens/split-people-friends-dark.png) | `FromSplitsScreenshotTest.friends_from_splits` · `FromSplitsScreenshotTest.friends_from_splits_dark` |
 | Only the group | no friends yet | ![](../screenshots/screens/split-people-friends-only-splits-light.png) | ![](../screenshots/screens/split-people-friends-only-splits-dark.png) | `FromSplitsScreenshotTest.friends_only_from_splits` · `FromSplitsScreenshotTest.friends_only_from_splits_dark` |
@@ -92,7 +92,7 @@ The image is the Friends list; the page and both questions are checked in the sa
 ### ③ Somebody without a name
 
 - **Requirement:** R2, R4, C3, C27
-- **What happens:** When the split is not saved yet → no icon. When it is saved → the add icon opens New friend with an empty name, and the saved name replaces "Person 4" on the bill. When "Person 4" is typed there → Save friend stays off.
+- **What happens:** When the split is not saved yet → no icon. When it is saved → the add icon opens New friend with "Person 4" selected, so the first letter replaces it, and the saved name replaces "Person 4" on the bill. While it says "Person 4" → Save friend stays off and "Enter a name." shows.
 - **Test:** `SplitAddFriendTest.somebodyWithoutAName_isNamedWhenAddedOnTheSavedSplit`
 
 ### ④ From splits group

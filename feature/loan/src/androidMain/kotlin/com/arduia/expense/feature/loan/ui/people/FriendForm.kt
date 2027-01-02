@@ -85,6 +85,10 @@ data class FriendFormUi(
     val deleteBlockedTitle: String? = null,
     /** The typed name is a friend's, who can be used instead (REQ-SHC-3 R10). */
     val useFriendLabel: String? = null,
+    /** The name came from a bill and is untouched: all of it is selected, so the first letter replaces it. */
+    val isNameSelected: Boolean = false,
+    /** Why a name such as "Person 4" cannot be saved. */
+    val nameHint: String? = null,
 ) {
     val initial: String get() =
         name
@@ -123,15 +127,18 @@ private fun FriendTextField(
     singleLine: Boolean = true,
     focus: FocusRequester? = null,
     tag: String = "",
+    startsSelected: Boolean = false,
+    hint: String? = null,
     errorAction: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val shape = ProExpenseTheme.shapes.searchField
-    // A name carried over from another screen is typed on from its end, not from its start.
-    var typed by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
-    val field = if (typed.text == value) typed else TextFieldValue(value, TextRange(value.length))
+    // A name carried over from another screen is typed on from its end, or replaced; never typed on from its start.
+    val carriedOver = TextFieldValue(value, TextRange(if (startsSelected) 0 else value.length, value.length))
+    var typed by remember { mutableStateOf(carriedOver) }
+    val field = if (typed.text == value) typed else carriedOver
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimens.space4)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, style = typography.eyebrow, color = colors.muted)
@@ -183,6 +190,8 @@ private fun FriendTextField(
                 )
                 errorAction?.invoke()
             }
+        } else if (hint != null) {
+            Text(hint, style = typography.caption, color = colors.muted, modifier = Modifier.testTag("$tag-hint"))
         }
     }
 }
@@ -238,6 +247,8 @@ private fun FriendFields(
         counterMax = FriendRules.NAME_MAX,
         focus = nameFocus,
         tag = "friend-name",
+        startsSelected = form.isNameSelected,
+        hint = form.nameHint,
         errorAction =
             form.useFriendLabel?.let { label ->
                 {
@@ -490,6 +501,9 @@ val previewFriendTaken =
         useFriendLabel = "Use Aiko",
     )
 
+val previewFriendUnnamed =
+    FriendFormUi(name = "Person 4", avatarIndex = 14, isNameSelected = true, nameHint = "Enter a name.")
+
 @Composable
 private fun SheetOverPaper(content: @Composable () -> Unit) {
     ProExpenseTheme {
@@ -526,6 +540,13 @@ private fun NewFriendErrorsPreview() = SheetOverPaper { NewFriendContent(preview
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun NewFriendTakenPreview() = SheetOverPaper { NewFriendContent(previewFriendTaken, FriendFormActions.None) }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun NewFriendUnnamedPreview() =
+    SheetOverPaper {
+        NewFriendContent(previewFriendUnnamed, FriendFormActions.None)
+    }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable

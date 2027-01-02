@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -22,6 +23,7 @@ import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.FriendError
 import com.arduia.expense.domain.FriendField
+import com.arduia.expense.domain.UnnamedPerson
 import com.arduia.expense.feature.loan.CreateFriend
 import com.arduia.expense.feature.loan.FriendFormController
 import com.arduia.expense.feature.loan.FriendFormOutcome
@@ -78,6 +80,7 @@ internal fun NewFriendFormHost(
     initialName: String,
     onSaved: (Friend) -> Unit,
     onClose: () -> Unit,
+    selectsName: Boolean = false,
     onFailed: () -> Unit = {},
     link: NewFriendLink? = null,
 ) {
@@ -101,14 +104,19 @@ internal fun NewFriendFormHost(
             controller.updateFriends(it)
         }
     }
-    val form by controller.state.collectAsState()
+    // Keyed, or the form before would show for a frame, with its empty name.
+    val form by key(controller) { controller.state.collectAsState() }
     val offered = link?.offered?.invoke(form.name, friends)?.takeIf { !form.saving }
     val photo = remember(form.newPhoto) { form.newPhoto?.toBitmap() }
     val pictureOpen by session.pictureOpen.collectAsState()
     val crop by session.crop.collectAsState()
     NewFriendSheet(
         visible = visible,
-        form = form.toUi(context, null, null).copy(photo = photo).offering(context, offered, link),
+        form =
+            form
+                .toUi(context, null, null)
+                .copy(photo = photo, isNameSelected = selectsName && form.name == initialName)
+                .offering(context, offered, link),
         actions =
             FriendFormActions(
                 onUseFriend = {
@@ -216,6 +224,7 @@ internal fun FriendFormSnapshot.toUi(
         processing = processing,
         saving = saving,
         canSave = canSave,
+        nameHint = if (UnnamedPerson.matches(name)) context.getString(R.string.friends_error_name_empty) else null,
         errors = errors.mapValues { (_, error) -> message(error) },
         deleteBlockedText =
             if (friend != null &&

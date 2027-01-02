@@ -41,7 +41,7 @@
 
 **When** I tap the add icon and type "Tom"
 
-**Then** Tom is a friend and the bill says Tom; "Person 4" typed there cannot be saved.
+**Then** the form showed "Person 4" with all of it selected, so "Tom" replaces it; Tom is a friend and the bill says Tom. "Person 4" itself cannot be saved, and "Enter a name." says so.
 
 ### Scenario 4 — A friend's name (R5, C4)
 
@@ -73,7 +73,7 @@
 
 **When** I tap the add icon
 
-**Then** I am asked whether it is my friend: yes joins the bill, no asks for another name. Typing a friend's name in New friend offers **Use Aiko**; somebody on the bill already is refused.
+**Then** I am asked whether it is my friend: yes joins the bill, no opens New friend with "Mira" selected, to be changed (C29). Typing a friend's name in New friend offers **Use Aiko**; somebody on the bill already is refused.
 
 ### Scenario 8 — A friend added in Friends (R11, C12)
 

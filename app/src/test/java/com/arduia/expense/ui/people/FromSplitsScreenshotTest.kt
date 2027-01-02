@@ -22,6 +22,7 @@ import com.arduia.expense.feature.loan.ui.people.PeopleUiState
 import com.arduia.expense.feature.loan.ui.people.SameFriendSheet
 import com.arduia.expense.feature.loan.ui.people.WhichBillsSheet
 import com.arduia.expense.feature.loan.ui.people.previewFriendTaken
+import com.arduia.expense.feature.loan.ui.people.previewFriendUnnamed
 import com.arduia.expense.feature.loan.ui.people.previewFromSplitBills
 import com.arduia.expense.feature.loan.ui.people.previewFromSplitBillsLongest
 import com.arduia.expense.feature.loan.ui.people.previewPeopleFromSplits
@@ -131,6 +132,16 @@ class FromSplitsScreenshotTest {
 
     @Test
     fun same_friend_dark() = capture(dark = true) { Behind { Same() } }
+
+    @Test
+    fun new_friend_unnamed() =
+        capture {
+            Behind { NewFriendSheet(true, previewFriendUnnamed, FriendFormActions.None, {}) }
+        }
+
+    @Test
+    fun new_friend_unnamed_dark() =
+        capture(dark = true) { Behind { NewFriendSheet(true, previewFriendUnnamed, FriendFormActions.None, {}) } }
 
     @Test
     fun new_friend_name_taken() =

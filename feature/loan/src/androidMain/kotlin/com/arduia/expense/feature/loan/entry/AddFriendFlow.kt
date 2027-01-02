@@ -82,6 +82,8 @@ internal fun AddFriendFlowHost(
         visible = form != null,
         opening = lastShown(request?.opening) ?: 0,
         initialName = form?.initialName.orEmpty(),
+        // What was typed in Friends is typed on; a name from a bill is to be replaced.
+        selectsName = request?.bill != null,
         onSaved = { friend -> controller?.let { session.answer(it) { formSaved(friend) } } },
         onClose = close,
         onFailed = onFormFailed,

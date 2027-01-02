@@ -1,8 +1,11 @@
 package com.arduia.expense.ui.sharedcost
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -13,7 +16,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextRange
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SplitPeopleRepository
 import com.arduia.expense.domain.HomeShortcut
@@ -37,7 +42,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-SHC-3 C1–C3, C10, C11, C25–C27 on the whole app: who in a split is a friend, and adding somebody. */
+/** REQ-SHC-3 C1–C3, C10, C11, C25–C27, C29 on the whole app: who in a split is a friend, and adding somebody. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp")
@@ -46,6 +51,16 @@ class SplitAddFriendTest : WholeAppTest() {
     private fun friends() = runBlocking { (storage.friendRepository.getAll() as Result.Success).data.map { it.name } }
 
     private fun splits() = runBlocking { (storage.sharedCostRepository.getAll() as Result.Success).data }
+
+    private fun assertNameSelected(name: String) {
+        val field =
+            rule
+                .onNodeWithTag("friend-name")
+                .assertTextEquals(name)
+                .assertIsFocused()
+                .fetchSemanticsNode()
+        assertEquals(TextRange(0, name.length), field.config[SemanticsProperties.TextSelectionRange])
+    }
 
     private fun count(description: String): Int {
         val found = rule.onAllNodesWithContentDescription(description)
@@ -163,9 +178,14 @@ class SplitAddFriendTest : WholeAppTest() {
         openSaved()
         rule.onNodeWithContentDescription("Add Person 4 to friends").performClick()
         waitFor("Save friend")
-        rule.onNodeWithTag("friend-name").performTextReplacement("Person 4")
+        rule.waitForIdle()
+        assertNameSelected("Person 4")
+        rule.onNodeWithText("Enter a name.").assertIsDisplayed()
         rule.onNodeWithTag("friend-save").assertIsNotEnabled()
-        rule.onNodeWithTag("friend-name").performTextReplacement("Tom")
+        // Typed as on a keyboard: it takes the place of what is selected.
+        rule.onNodeWithTag("friend-name").performTextInput("Tom")
+        rule.onNodeWithTag("friend-name").assertTextEquals("Tom")
+        rule.onNodeWithText("Enter a name.").assertDoesNotExist()
         rule.onNodeWithTag("friend-save").assertIsEnabled().performClick()
         waitForIcon("Tom is a friend")
         rule.onNodeWithText("Person 4").assertDoesNotExist()
@@ -220,6 +240,45 @@ class SplitAddFriendTest : WholeAppTest() {
         waitForIcon(MIRA)
         assertEquals(listOf("Mira"), friends())
         assertTrue(splits().single().participants[1].isFriend)
+    }
+
+    // C29: the name is there from the first frame, never an empty field first.
+    @Test
+    fun someoneElse_opensTheFormWithTheNameSelected() {
+        open {
+            bill("Lunch", 60, listOf("Mira"))
+            friendRepository.ensure("Mira")
+        }
+        waitForHome()
+        rule.onNodeWithTag(shortcutPillTag(HomeShortcut.Friends.name)).performClick()
+        waitFor("Lunch")
+        rule.waitForIdle()
+        rule.onNodeWithText("Lunch").performClick()
+        waitForIcon(ADD_MIRA)
+        rule.onNodeWithContentDescription(ADD_MIRA).performClick()
+        rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithTag("friend-same-yes").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle()
+
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("No, someone else").performClick()
+        var shown = 0
+        repeat(40) {
+            rule.mainClock.advanceTimeByFrame()
+            val field = rule.onAllNodesWithTag("friend-name").fetchSemanticsNodes().singleOrNull()
+            if (field != null) {
+                shown++
+                assertEquals("Mira", field.config[SemanticsProperties.EditableText].text)
+            }
+        }
+        assertTrue(shown > 0)
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertNameSelected("Mira")
+        rule.onNodeWithTag("friend-save").assertIsNotEnabled()
+        rule.onNodeWithTag("friend-name").performTextInput("Mira K.")
+        rule.onNodeWithTag("friend-save").assertIsEnabled().performClick()
+        waitForIcon("Mira K. is a friend")
+        assertEquals(listOf("Mira", "Mira K."), friends().sorted())
     }
 
     private companion object {

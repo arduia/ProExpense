@@ -30,12 +30,12 @@ Saving a split makes every typed name a friend (`SharedCostFeatureEntry.linkFrie
 | R1 | Saving or editing a split shall not create a friend. A friend is created only by the add icon, Choose friends, the New friend form or a loan. |
 | R2 | The details step, the saved split and From splits shall show one icon per person other than "You": the friend icon as a status, or the add icon as an action. The icon is small and stands right after the name, never beside the amount; the friend icon is grey. On the details step a person without a name has no icon. |
 | R3 | The add icon shall save a named person at once, also when the split is not saved later, change to the friend icon in place and show "<name> added to your friends". There is no undo. |
-| R4 | For a person without a name, the add icon shall open New friend with an empty name. The saved name replaces "Person N" on that bill. A name of the form "Person N" counts as no name: Save friend stays off. |
+| R4 | For a person without a name, the add icon shall open New friend with that "Person N" in the name field, all of it selected, so the user sees who is being named and the first letter replaces it. The saved name replaces "Person N" on that bill. A name of the form "Person N" counts as no name: Save friend stays off and "Enter a name." shows. |
 | R5 | A typed name equal to a friend's shall make the person that friend and show "Ben from your friends. Someone else? Add to the name, such as Ben K.". |
 | R6 | A name shall be on a split once. A repeated name shows "Mira is already in this split. Add to the name, such as Mira K." and disables Done and Next; closing the sheet keeps the previous name. |
 | R7 | A person who is not a friend shall belong to one bill. Their balance is never added to that of another person, whatever the name. |
 | R8 | When a person is added and the name is on other bills without a friend, the app shall ask which bills are theirs, all ticked. Only ticked bills are joined. |
-| R9 | When a person is added and a friend has that name, the app shall ask whether it is that friend: yes joins this bill, no asks for another name. |
+| R9 | When a person is added and a friend has that name, the app shall ask whether it is that friend: yes joins this bill, no opens New friend with the name selected, to be changed. |
 | R10 | When New friend, opened from a bill, gets a friend's name, it shall offer **Use <name>**. Joining a friend who is already on that bill is refused with "<name> is already in this split." |
 | R11 | After a friend is added with `+` in Friends, R8 shall apply to bills with that name; unticking all is allowed. |
 | R12 | "Same friend as…?" shall compare friends only. |
@@ -65,7 +65,7 @@ Saving a split makes every typed name a friend (`SharedCostFeatureEntry.linkFrie
 |----|-----------|------------------|--------|
 | C1 | $120 with Ben (friend), Mira, Person 4; Save | Friend icon for Ben, add icon for Mira, none for Person 4 until saved; Friends unchanged; From splits lists Mira and Person 4, $30 each | R1, R2, R13 |
 | C2 | Tap the add icon for Mira on the details step, then leave without saving | Mira is a friend; no split | R3 |
-| C3 | Tap the add icon for Person 4 on the saved split, type "Tom" | Friend Tom; the bill says Tom | R4 |
+| C3 | Tap the add icon for Person 4 on the saved split, type "Tom" | "Person 4" is shown and selected, "Tom" replaces it. Friend Tom; the bill says Tom | R4 |
 | C4 | Type "ben " with a friend Ben | That friend, with the message of R5 | R5 |
 | C5 | Mira typed for persons 3 and 4 | Error; Done and Next off; closing keeps "Person 4" | R6 |
 | C6 | Mira on two bills, $30 and $18, nobody saved | Two rows, never $48 | R7 |
@@ -89,8 +89,9 @@ Saving a split makes every typed name a friend (`SharedCostFeatureEntry.linkFrie
 | C24 | Reports with five open shares of people who are not friends, one of them owed by the user | Two lines, one each way; "Open today" as before | R19 |
 | C25 | Saving the friend fails | The add icon stays; "Couldn't save. Try again." | R20 |
 | C26 | The add icon is tapped twice quickly | One friend, one message | R3 |
-| C27 | "Person 4" typed in New friend | Save friend stays off | R4 |
+| C27 | "Person 4" typed in New friend | Save friend stays off; "Enter a name." | R4 |
 | C28 | A "Person 2" kept as a friend (C19); a new split with an unnamed Person 2 | Two people; never joined | R5, R7 |
+| C29 | A friend Mira, the add icon for another Mira → "No, someone else" | New friend with "Mira" selected, from the first moment; it can be saved once it is changed | R9 |
 
 ## Non-functional constraints
 

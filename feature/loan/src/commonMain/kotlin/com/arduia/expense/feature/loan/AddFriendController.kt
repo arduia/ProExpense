@@ -56,7 +56,7 @@ sealed interface AddFriendState {
         val isSaving: Boolean = false,
     ) : AddFriendState
 
-    /** New friend; [initialName] is empty unless the name itself has to be corrected. */
+    /** New friend; [initialName] is what the person is called so far, "Person 4" too, to be corrected. */
     data class Form(
         val initialName: String = "",
     ) : AddFriendState
@@ -103,7 +103,7 @@ class AddFriendController(
             AddFriendCheck.check(request.name, shareId, request.friendKeysOnBill, friends.first(), splits.first())
         return when (step) {
             AddFriendStep.SaveNow -> save(emptyList())
-            AddFriendStep.AskName -> ask(AddFriendState.Form())
+            AddFriendStep.AskName -> askForm()
             is AddFriendStep.AskSameFriend -> ask(AddFriendState.SameFriend(step.friend))
             is AddFriendStep.AlreadyOnBill -> AddFriendResult.AlreadyOnBill(step.friend.name)
             is AddFriendStep.AskBills -> {
@@ -158,7 +158,7 @@ class AddFriendController(
     /** "No, someone else": they need a name of their own. */
     fun someoneElse() {
         val asked = _state.value as? AddFriendState.SameFriend
-        if (asked != null && !asked.isSaving) _state.value = AddFriendState.Form()
+        if (asked != null && !asked.isSaving) askForm()
     }
 
     /** The friend a typed name belongs to, offered only where there is a bill to add to them. */
@@ -210,7 +210,7 @@ class AddFriendController(
         return when (val result = (saved as? Result.Success)?.data) {
             is FriendSaveResult.Saved -> added(result.friend, alsoShareIds)
             // Such as a name longer than a friend's may be.
-            is FriendSaveResult.Invalid -> ask(AddFriendState.Form(request.name.trim()))
+            is FriendSaveResult.Invalid -> askForm()
             null -> AddFriendResult.Failed
         }
     }
@@ -219,6 +219,8 @@ class AddFriendController(
         friend: Friend,
         others: List<String>,
     ) = AddFriendResult.Added(friend, (listOfNotNull(shareId) + others).toSet(), isNew = true)
+
+    private fun askForm() = ask(AddFriendState.Form(request.name.trim()))
 
     private fun ask(state: AddFriendState): AddFriendResult? {
         _state.value = state
