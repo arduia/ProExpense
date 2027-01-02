@@ -2,17 +2,30 @@ package com.arduia.expense.feature.sharedcost.ui
 
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
+import com.arduia.expense.domain.Amount
+import com.arduia.expense.domain.BillShare
+import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PersonKey
+import com.arduia.expense.domain.UnnamedPerson
 import com.arduia.expense.feature.sharedcost.SharedCostFriendSlots
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
-import com.arduia.expense.ui.design.FriendOption
 
 /** The words a person without a name gets, in the user's language. */
 internal data class DefaultNames(
     val template: String,
     val firstPerson: String,
+)
+
+/** What a saved split knows about the person at one place, for as long as the name there stays the same. */
+internal data class KnownPerson(
+    val nameKey: String,
+    val isFriend: Boolean,
+    val shareId: String? = null,
 )
 
 /** The split being made, edited or viewed. The total and count typed on the total step live beside it. */
@@ -29,11 +42,91 @@ internal data class SharedCostDraft(
     val payerIndex: Int = 0,
     val settledIndices: Set<Int> = emptySet(),
     val eventId: String? = null,
+    val known: Map<Int, KnownPerson> = emptyMap(),
 ) {
+    /** How many the split itself knows as friends. */
+    val friendCount: Int get() = known.values.count { it.isFriend }
+
+    private fun knownAt(
+        index: Int,
+        name: String,
+    ): KnownPerson? = known[index]?.takeIf { it.nameKey == PersonKey.of(name) }
+
+    /**
+     * Whether [name] at [index] is a friend (REQ-SHC-3 R5, R7): a saved split decides for itself, a typed name is
+     * the friend of that name, and "Person 2" is nobody. Null while the friends load.
+     */
+    private fun isFriend(
+        index: Int,
+        name: String,
+        template: String,
+        friends: Map<String, Friend>?,
+    ): Boolean? {
+        val stored = knownAt(index, name)?.isFriend
+        return when {
+            index == 0 -> false
+            stored != null -> stored
+            SharedCostFriendSlots.isUnnamed(name, index, template) || UnnamedPerson.matches(name) -> false
+            else -> friends?.containsKey(PersonKey.of(name))
+        }
+    }
+
+    fun friendIndices(
+        names: List<String>,
+        defaults: DefaultNames,
+        friends: Map<String, Friend>?,
+    ): Set<Int> = names.indices.filter { isFriend(it, names[it], defaults.template, friends) == true }.toSet()
+
+    fun shareIdAt(
+        index: Int,
+        name: String,
+    ): String? = knownAt(index, name)?.shareId
+
+    /** What is between the user and the person at [index], as it stands in this split. */
+    fun billShare(
+        index: Int,
+        name: String,
+        title: String,
+        currency: CurrencyCode,
+        atEpochMillis: Long,
+    ): BillShare {
+        val isPayer = payerIndex == index
+        val debtor = if (isPayer) 0 else index
+        val cents =
+            when {
+                !isPayer && payerIndex != 0 -> 0L
+                mode == SharedSplitMode.Equal -> SharedCostSplitLogic.shareCents(rawTotal, peopleCount, debtor)
+                else -> SharedCostSplitLogic.totalCents(customShareRaws.getOrElse(debtor) { "0" })
+            }
+        return BillShare(
+            shareId = shareIdAt(index, name),
+            title = title,
+            money = Money(Amount(cents), currency),
+            isOwedToYou = !isPayer,
+            atEpochMillis = atEpochMillis,
+            isOpen = cents > 0 && debtor !in settledIndices,
+        )
+    }
+
+    /** They were just saved as [friend]; the name can be a new one. */
+    fun withFriend(
+        index: Int,
+        friend: Friend,
+        defaults: DefaultNames,
+    ): SharedCostDraft {
+        val before = withPeople(defaults)
+        val shareId = before.shareIdAt(index, before.names.getOrElse(index) { "" })
+        return before
+            .withName(index, friend.name, defaults)
+            .copy(known = known + (index to KnownPerson(friend.key, isFriend = true, shareId = shareId)))
+    }
+
     fun toUiState(
         currencySymbol: String,
         defaults: DefaultNames,
-        friendNamed: (String) -> FriendOption?,
+        friends: Map<String, Friend>?,
+        // On a saved split somebody without a name can be added too.
+        isSaved: Boolean = false,
     ): SharedCostUiState {
         val participants =
             SharedCostSplitLogic
@@ -46,11 +139,14 @@ internal data class SharedCostDraft(
                     currencySymbol = currencySymbol,
                     nameTemplate = defaults.template,
                 ).mapIndexed { index, (name, share) ->
+                    val named = !SharedCostFriendSlots.isUnnamed(name, index, defaults.template)
+                    val isFriend = isFriend(index, name, defaults.template, friends)
                     SharedCostParticipantUi(
                         name = name,
                         shareLabel = share,
-                        friend = if (index == 0) null else friendNamed(name),
-                        named = !SharedCostFriendSlots.isUnnamed(name, index, defaults.template),
+                        friend = if (isFriend == true) friends?.get(PersonKey.of(name))?.toOption() else null,
+                        named = named,
+                        isFriend = isFriend.takeIf { index > 0 && (it == true || named || isSaved) },
                     )
                 }
         return SharedCostUiState(
@@ -179,6 +275,10 @@ internal val SharedCostDraftSaver: Saver<SharedCostDraft, Any> =
                 ArrayList(draft.names),
                 ArrayList(draft.customShareRaws),
                 ArrayList(draft.settledIndices),
+                ArrayList(draft.known.keys),
+                ArrayList(draft.known.values.map { it.nameKey }),
+                ArrayList(draft.known.values.map { it.isFriend }),
+                ArrayList(draft.known.values.map { it.shareId.orEmpty() }),
             )
         },
         restore = { saved ->
@@ -194,6 +294,16 @@ internal val SharedCostDraftSaver: Saver<SharedCostDraft, Any> =
                 names = saved[7] as List<String>,
                 customShareRaws = saved[8] as List<String>,
                 settledIndices = (saved[9] as List<Int>).toSet(),
+                known =
+                    (saved[10] as List<Int>)
+                        .mapIndexed { i, index ->
+                            index to
+                                KnownPerson(
+                                    nameKey = (saved[11] as List<String>)[i],
+                                    isFriend = (saved[12] as List<Boolean>)[i],
+                                    shareId = (saved[13] as List<String>)[i].ifEmpty { null },
+                                )
+                        }.toMap(),
             )
         },
     )
@@ -225,4 +335,12 @@ internal fun SharedCostUiState.toDraft(defaults: DefaultNames): SharedCostDraft 
         payerIndex = payerIndex,
         settledIndices = settledIndices,
         eventId = eventId,
+        known =
+            participants
+                .withIndex()
+                .drop(1)
+                .filter { (_, person) -> person.shareId != null }
+                .associate { (index, person) ->
+                    index to KnownPerson(PersonKey.of(person.name), person.isFriend == true, person.shareId)
+                },
     ).withPeople(defaults)

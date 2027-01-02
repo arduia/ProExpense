@@ -92,6 +92,7 @@ class SqlDelightSyncRowRepository(
                     driver.exec("UPDATE $table SET changed_by = ? WHERE $UNOWNED", me)
                 }
                 People(database).joinSameNames()
+                database.tidySplitPeople()
             }
         }
 

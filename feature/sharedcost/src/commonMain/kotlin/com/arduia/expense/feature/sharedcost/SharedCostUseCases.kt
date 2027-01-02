@@ -27,6 +27,8 @@ data class SaveSharedCostInput(
     // Indices of participants who have paid their share back (R12); the payer is never in it.
     val settledIndices: Set<Int> = emptySet(),
     val eventId: String? = null,
+    // Indices of participants who are friends; everybody else belongs to this split only (REQ-SHC-3 R1, R7).
+    val friendIndices: Set<Int> = emptySet(),
 )
 
 private class PeopleFields(
@@ -72,15 +74,21 @@ private fun buildSplitStrategy(
 
 // Edits keep the id at each position so the payer and settled people recorded against it stay valid.
 private fun buildParticipants(
-    names: List<String>,
+    input: SaveSharedCostInput,
     nowEpochMillis: Long,
     existing: List<Participant> = emptyList(),
 ): List<Participant> =
-    names.mapIndexed { index, name ->
-        val id =
-            existing.getOrNull(index)?.id
-                ?: ParticipantId(name.trim().lowercase() + "-" + index + "-" + nowEpochMillis)
-        Participant(id, name)
+    input.participantNames.mapIndexed { index, name ->
+        val before = existing.getOrNull(index)
+        val id = before?.id ?: ParticipantId(name.trim().lowercase() + "-" + index + "-" + nowEpochMillis)
+        val isFriend = index in input.friendIndices
+        // A friend is found by name; a friend's own record must not be renamed by another name typed here.
+        Participant(
+            id,
+            name,
+            personId = before?.personId?.takeIf { !isFriend && !before.isFriend },
+            isFriend = isFriend,
+        )
     }
 
 /** Validates and creates a new shared-cost split (design plan §SharedCostViewModel). */
@@ -95,7 +103,7 @@ class CreateSharedCostUseCase(
         val totalAmount = Amount.parseOrNull(input.rawTotal) ?: return false
         val total = Money(totalAmount, CurrencyCode(currencyCode))
         val now = nowEpochMillis()
-        val participants = buildParticipants(input.participantNames, now)
+        val participants = buildParticipants(input, now)
         val splitStrategy = buildSplitStrategy(input, participants, total)
         val people = peopleFields(input, participants)
         sharedCostRepository.create(
@@ -127,7 +135,7 @@ class UpdateSharedCostUseCase(
     ): Boolean {
         val totalAmount = Amount.parseOrNull(input.rawTotal) ?: return false
         val total = Money(totalAmount, CurrencyCode(currencyCode))
-        val participants = buildParticipants(input.participantNames, nowEpochMillis(), existing.participants)
+        val participants = buildParticipants(input, nowEpochMillis(), existing.participants)
         val splitStrategy = buildSplitStrategy(input, participants, total)
         val people = peopleFields(input, participants)
         sharedCostRepository.update(

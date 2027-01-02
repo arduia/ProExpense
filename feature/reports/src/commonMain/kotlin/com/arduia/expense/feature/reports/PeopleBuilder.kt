@@ -19,7 +19,7 @@ internal fun peoplePart(
             .filter { it.openItems.isNotEmpty() }
     return PeoplePart(
         open = openTotals(balances, inputs.sources.homeCurrency),
-        people = balances.map { it.toOpenPerson(inputs) }.sortedBy { it.since },
+        people = openPeople(balances, inputs).sortedBy { it.since },
         marks = personMarks(inputs, period, aliases),
         shared = sharedParts(inputs, period),
         everUsed = sources.loans.isNotEmpty() || sources.sharedCosts.isNotEmpty(),
@@ -41,6 +41,28 @@ private fun openTotals(
                 youOweCents = rows.sumOf { person -> if (person.isOwedToYou) 0L else person.net.cents },
             )
         }.sortedWith(compareBy({ it.currency != homeCurrency }, { it.currency }))
+
+private fun openPeople(
+    balances: List<PersonBalance>,
+    inputs: ReportInputs,
+): List<OpenPerson> {
+    val (friends, others) = balances.partition { it.isFriend }
+    val fromSplits =
+        others
+            .groupBy { it.currency.code to it.isOwedToYou }
+            .map { (side, rows) ->
+                val cents = rows.sumOf { it.net.cents }
+                OpenPerson(
+                    personKey = "",
+                    name = "",
+                    currency = side.first,
+                    netCents = if (side.second) cents else -cents,
+                    since = inputs.dayOf(rows.minOf { it.openItems.first().atEpochMillis }),
+                    isFromSplits = true,
+                )
+            }
+    return friends.map { it.toOpenPerson(inputs) } + fromSplits
+}
 
 private fun PersonBalance.toOpenPerson(inputs: ReportInputs) =
     OpenPerson(

@@ -35,7 +35,7 @@ internal fun SettlementDirection.toCode(): Long {
 internal fun settlementDirectionOf(code: Long): SettlementDirection =
     if (code == I_PAID_THEM_CODE) SettlementDirection.I_PAID_THEM else SettlementDirection.THEY_PAID_ME
 
-private fun SelectAllSettlements.toDomain() =
+internal fun SelectAllSettlements.toDomain() =
     Settlement(
         id = id,
         personKey = person_key,

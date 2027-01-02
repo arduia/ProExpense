@@ -27,7 +27,7 @@
     <string name="shared_delete_action">ลบ</string>
     <string name="shared_more_action">เพิ่มเติม</string>
     <string name="shared_delete_title">ลบการหารนี้หรือไม่?</string>
-    <string name="shared_delete_body">"%1$s" และรายจ่ายที่บันทึกไว้จะถูกลบ ไม่สามารถย้อนกลับได้</string>
+    <string name="shared_delete_body">“%1$s” และรายจ่ายที่บันทึกไว้จะถูกลบ ไม่สามารถย้อนกลับได้</string>
     <string name="shared_delete_confirm">ลบ</string>
     <string name="shared_delete_cancel">ยกเลิก</string>
     <string name="shared_default_person_you">คุณ</string>
@@ -50,7 +50,7 @@
     <string name="shared_actions_delete_subtitle">ลบการหารและรายจ่ายที่บันทึกไว้</string>
     <string name="shared_actions_cancel">ยกเลิก</string>
     <string name="shared_archive_title">เก็บการหารนี้เข้าคลังหรือไม่?</string>
-    <string name="shared_archive_body">"%1$s" จะถูกซ่อนจากประวัติการหารค่าใช้จ่ายของคุณ แต่ยังคงอยู่ในสมุดบันทึกและรายงาน</string>
+    <string name="shared_archive_body">“%1$s” จะถูกซ่อนจากประวัติการหารค่าใช้จ่ายของคุณ แต่ยังคงอยู่ในสมุดบันทึกและรายงาน</string>
     <string name="shared_archive_confirm">เก็บเข้าคลัง</string>
     <string name="shared_archive_cancel">ยกเลิก</string>
     <string name="shared_record_as_transaction_label">บันทึกเป็นรายจ่ายด้วย</string>
@@ -69,7 +69,7 @@
     <string name="shared_actions_delete_forever">ลบถาวร</string>
     <string name="shared_actions_delete_forever_subtitle">ลบการหารนี้และค่าใช้จ่ายที่บันทึกไว้</string>
     <string name="shared_delete_forever_title">ลบถาวรหรือไม่?</string>
-    <string name="shared_delete_forever_body">"%1$s" และค่าใช้จ่ายที่บันทึกไว้จะถูกลบ ไม่สามารถย้อนกลับได้</string>
+    <string name="shared_delete_forever_body">“%1$s” และค่าใช้จ่ายที่บันทึกไว้จะถูกลบ ไม่สามารถย้อนกลับได้</string>
     <string name="shared_delete_forever_confirm">ลบถาวร</string>
     <string name="shared_paid_by_label">ผู้จ่าย</string>
     <string name="shared_paid_back_label">จ่ายคืนแล้ว</string>
@@ -100,4 +100,10 @@
     <plurals name="shared_you_and_friends">
         <item quantity="other">คุณและเพื่อน %1$d คน</item>
     </plurals>
+    <plurals name="shared_you_and_others">
+        <item quantity="other">คุณและอีก %1$d คน</item>
+    </plurals>
+    <!-- People of a split (REQ-SHC-3) -->
+    <string name="shared_name_is_friend">%1$s จากเพื่อนของคุณ ถ้าเป็นคนอื่น ให้เติมชื่อ เช่น %1$s K.</string>
+    <string name="shared_name_taken">%1$s อยู่ในการหารนี้แล้ว ให้เติมชื่อ เช่น %1$s K.</string>
 </resources>

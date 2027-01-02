@@ -120,4 +120,7 @@
     <string name="pin_hide">Hide PIN</string>
     <string name="password_show">Show password</string>
     <string name="password_hide">Hide password</string>
+    <string name="friend_mark_cd">%1$s is a friend</string>
+    <string name="friend_add_cd">Add %1$s to friends</string>
+    <string name="could_not_save">Couldn’t save. Try again.</string>
 </resources>

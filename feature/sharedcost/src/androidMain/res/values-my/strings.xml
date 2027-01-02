@@ -50,7 +50,7 @@
     <string name="shared_actions_delete_subtitle">ခွဲဝေမှုနှင့် သိမ်းဆည်းထားသော အသုံးစရိတ်ကို ဖယ်ရှားမည်</string>
     <string name="shared_actions_cancel">မလုပ်တော့ပါ</string>
     <string name="shared_archive_title">ဒီခွဲဝေမှုကို သိမ်းဆည်းမလား?</string>
-    <string name="shared_archive_body">"%1$s" ကို သင့်ဝေမျှသောကုန်ကျစရိတ် မှတ်တမ်းမှ ဖျောက်ထားမည်။ မှတ်တမ်းနှင့် အစီရင်ခံစာများတွင် ဆက်လက်ပေါ်နေမည်။</string>
+    <string name="shared_archive_body">“%1$s” ကို သင့်ဝေမျှသောကုန်ကျစရိတ် မှတ်တမ်းမှ ဖျောက်ထားမည်။ မှတ်တမ်းနှင့် အစီရင်ခံစာများတွင် ဆက်လက်ပေါ်နေမည်။</string>
     <string name="shared_archive_confirm">သိမ်းဆည်းရန်</string>
     <string name="shared_archive_cancel">မလုပ်တော့ပါ</string>
     <string name="shared_record_as_transaction_label">အသုံးစရိတ်အဖြစ်လည်း မှတ်တမ်းတင်ပါ</string>
@@ -69,7 +69,7 @@
     <string name="shared_actions_delete_forever">အပြီးဖျက်ရန်</string>
     <string name="shared_actions_delete_forever_subtitle">ဤခွဲဝေမှုနှင့် သိမ်းထားသော အသုံးစရိတ်ကို ဖယ်ရှားမည်</string>
     <string name="shared_delete_forever_title">အပြီးဖျက်မလား?</string>
-    <string name="shared_delete_forever_body">"%1$s" နှင့် သိမ်းထားသော အသုံးစရိတ်ကို ဖယ်ရှားမည်။ ပြန်လည်မရနိုင်ပါ။</string>
+    <string name="shared_delete_forever_body">“%1$s” နှင့် သိမ်းထားသော အသုံးစရိတ်ကို ဖယ်ရှားမည်။ ပြန်လည်မရနိုင်ပါ။</string>
     <string name="shared_delete_forever_confirm">အပြီးဖျက်ရန်</string>
     <string name="shared_paid_by_label">ပေးချေသူ</string>
     <string name="shared_paid_back_label">ပြန်ပေးပြီး</string>
@@ -100,4 +100,10 @@
     <plurals name="shared_you_and_friends">
         <item quantity="other">သင်နှင့် သူငယ်ချင်း %1$d ဦး</item>
     </plurals>
+    <plurals name="shared_you_and_others">
+        <item quantity="other">သင်နှင့် အခြား %1$d ဦး</item>
+    </plurals>
+    <!-- People of a split (REQ-SHC-3) -->
+    <string name="shared_name_is_friend">သင့်သူငယ်ချင်း %1$s ဖြစ်ပါသည်။ တခြားသူဆိုလျှင် %1$s K. ကဲ့သို့ နာမည် ထပ်ဖြည့်ပါ။</string>
+    <string name="shared_name_taken">%1$s သည် ဤခွဲဝေမှုတွင် ပါပြီးသားပါ။ %1$s K. ကဲ့သို့ နာမည် ထပ်ဖြည့်ပါ။</string>
 </resources>

@@ -20,6 +20,16 @@ object SharedCostFriendSlots {
         index > 0 &&
             (name.isBlank() || name.trim() == SharedCostSplitLogic.defaultParticipantName(index + 1, nameTemplate))
 
+    /** Somebody else in the split has the name already (REQ-SHC-3 R6). */
+    fun isTaken(
+        names: List<String>,
+        index: Int,
+        typed: String,
+    ): Boolean {
+        val key = PersonKey.of(typed)
+        return key.isNotEmpty() && names.withIndex().any { (i, name) -> i != index && PersonKey.of(name) == key }
+    }
+
     fun canAdd(
         names: List<String>,
         nameTemplate: String = SharedCostSplitLogic.DEFAULT_NAME_TEMPLATE,

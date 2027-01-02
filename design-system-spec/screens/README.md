@@ -73,6 +73,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 37 | [Clear data](37-clear-data.md) | More | 68 |
 | 38 | [Backup](38-backup.md) | More | 43 |
 | 39 | [Service icons](39-service-icons.md) | Home, More | 8 |
+| 40 | [People of a split](40-people-of-a-split.md) | Shared costs, Friends, Reports | 19 |
 
 _17 screens · 60 states & edge cases total._
 

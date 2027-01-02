@@ -181,6 +181,11 @@ class ClearDataSession(
         mutableState.value = ClearDataState()
     }
 
+    /** More was left. Start over lies over the whole app, and its result stays until the user has seen it (R11). */
+    fun leave() {
+        if (!state.value.isStartingOver) close()
+    }
+
     fun toggle(kind: DataKind) =
         mutableState.update {
             it.copy(chosen = if (kind in it.chosen) it.chosen - kind else it.chosen + kind)

@@ -44,6 +44,14 @@
 
 **Then** their page opens; Back returns to the People tab
 
+### Scenario 4 — People from splits (REQ-SHC-3 R19, C24)
+
+**Given** people of splits who are not my friends owe me, and I owe one of them
+
+**When** I open the People tab
+
+**Then** they are two lines, "People from splits owe you" and "You owe people from splits", "Open today" counts them all, and both lines open From splits; Back returns to the People tab
+
 ---
 
 ## Functional Requirements

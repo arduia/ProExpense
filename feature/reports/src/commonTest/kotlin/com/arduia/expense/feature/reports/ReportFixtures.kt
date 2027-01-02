@@ -105,7 +105,7 @@ internal fun sharedBill(
     id = SharedCostId("s${nextId++}"),
     title = title,
     total = usd(dollars * 100),
-    participants = (listOf("You") + people).mapIndexed { i, name -> Participant(ParticipantId("p$i"), name) },
+    participants = (listOf("You") + people).mapIndexed { i, name -> Participant(ParticipantId("$day-$title-$i"), name) },
     splitStrategy = SplitStrategy.EqualSplit,
     recordedAtEpochMillis = millis(day),
 )

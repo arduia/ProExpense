@@ -67,7 +67,7 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 
 **Given** loans and splits made before this version
 **When** the app starts
-**Then** one friend exists per name, written as it was most recently spelled, the user's own seat is not a friend, and starting again creates nothing.
+**Then** one friend exists per name, written as it was most recently spelled, the user's own seat is not a friend, and starting again creates nothing. Since REQ-SHC-3 this is done once more for splits at that update; later starts make friends of loans only.
 
 ### Scenario 8 — Backup and sync (R13, R14)
 
@@ -81,11 +81,11 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 **When** I open their detail
 **Then** I see the balance and items only, with Edit and Info in the header and no Share button; Info opens a sheet with the three values (phone dials, email opens mail, hold copies) and Edit info; for a friend with no info the sheet says "Nothing added yet" and offers Add contact info.
 
-### Scenario 10 — Someone a split lists without a name (R22)
+### Scenario 10 — Someone a split lists without a name (R22, REQ-SHC-3 R4)
 
 **Given** a split saved with "Person 2"
-**When** I open Person 2 in Friends
-**Then** Edit and Info are there as for everyone else; saving a name, picture or contact info makes them a friend and the split shows the new name; leaving without saving stores nobody.
+**When** I open Friends
+**Then** Person 2 is under From splits with an add icon, not among my friends; the icon asks for a name, and the split shows the new one. A friend who is on a split can be renamed, and the split follows.
 
 ### Scenario 11 — Crop a friend's photo (R23, R26)
 
@@ -105,6 +105,12 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 **When** the app locks and I enter the PIN
 **Then** the same form is there with the typed text, the photo and the square; nothing of it shows while the app is locked.
 
+### Scenario 14 — A new friend has a picture from the start (R27)
+
+**Given** I add a friend: with New friend, with one tap in a split, or as a new name in a loan
+**When** I choose no picture
+**Then** the friend gets an avatar no other friend has (any once all 24 are in use); in the form it is there when the form opens, stays the same until I change it, and **Remove picture** leaves the initial. Friends from before keep what they have.
+
 ---
 
 ## Functional Requirements
@@ -117,6 +123,7 @@ REQ-PRD-3 R1–R16. Records still link to a friend by the name key; the Friends 
 - [x] R17–R20 detail shows money only, Info sheet, Share hidden
 - [x] R22 Edit and Info for everyone listed, saved as a friend only on save
 - [x] R23 crop page for a friend's photo, R24 saved photo in the picture sheet, R25 form kept through the PIN, R26 neutral wording
+- [x] R27 a new friend starts with an avatar nobody has (`FriendAvatarsTest`, `FriendFormControllerTest`, `FriendPhotoSessionTest`, `AddFriendControllerTest`, `SqlDelightFriendRepositoryTest`)
 - [x] R13 export/import, R14 sync without photos
 - [ ] R8 same-person answer links to a friend — the existing prompt and stored answer are kept; see decision D4 in the pipeline log
 

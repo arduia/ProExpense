@@ -1,7 +1,9 @@
 package com.arduia.expense.storage.repository
 
 import com.arduia.expense.domain.ContentId
+import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.PersonKey
+import com.arduia.expense.domain.UnnamedPerson
 import com.arduia.expense.storage.db.Person
 import com.arduia.expense.storage.db.PersonQueries
 import com.arduia.expense.storage.db.ProExpenseDatabase
@@ -11,6 +13,7 @@ internal const val ME_ID = "me"
 
 /**
  * Who a typed name is (REQ-SYNC-3 R22). Everything that names a person keeps their ID, so a rename is one change.
+ * Friends and people in loans, payments and plans are known by name; somebody who is only on a split is not.
  * Two rows may share a name when two phones added the same person; [joinSameNames] then makes them one.
  * Call inside a transaction.
  */
@@ -25,6 +28,35 @@ internal class People(
         if (row == null || row.changed_at < 0) q.insertMe()
         return ME_ID
     }
+
+    /**
+     * Who a participant is (REQ-SHC-3 R5, R7): the friend, or somebody on this split only. [current] is who the
+     * share belongs to now.
+     */
+    fun inSplit(
+        participant: Participant,
+        current: String?,
+    ): String {
+        val name = participant.name.trim()
+        if (participant.isFriend) return idOf(name).also { if (!isFriend(it)) q.markFriend(it) }
+        val own = participant.personId?.takeIf(::isNobodyElse)
+        val isLookedUp = own == null && !UnnamedPerson.matches(name)
+        val friend = if (isLookedUp) q.findByKey(PersonKey.of(name)).executeAsOneOrNull() else null
+        return if (friend != null) {
+            friend.id.also { if (!isFriend(it)) q.markFriend(it) }
+        } else {
+            val id = own ?: current?.takeIf(::isNobodyElse) ?: newId()
+            q.upsertPerson(id, name, PersonKey.of(name))
+            id
+        }
+    }
+
+    private fun isFriend(id: String): Boolean {
+        val row = q.selectPerson(id).executeAsOneOrNull() ?: return false
+        return row.is_friend == 1L || row.merged_into != null
+    }
+
+    private fun isNobodyElse(id: String) = id != ME_ID && !isFriend(id)
 
     /** The last spelling used wins, except for a friend: theirs is only changed in People. */
     fun idOf(name: String): String {
@@ -47,7 +79,7 @@ internal class People(
 
     fun joinSameNames() {
         q
-            .selectLivePeople()
+            .selectLinkedPeople()
             .executeAsList()
             .filter { it.id != ME_ID && it.name_key.isNotEmpty() }
             .groupBy { it.name_key }

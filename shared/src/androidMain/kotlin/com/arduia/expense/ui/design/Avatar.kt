@@ -75,6 +75,8 @@ fun ProAvatar(
     photoFriendId: String? = null,
     photoVersion: Long = 0L,
     photo: ImageBitmap? = null,
+    // Grey for somebody who is not a friend.
+    muted: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val diameter = avatarDiameter(size)
@@ -83,6 +85,8 @@ fun ProAvatar(
         value = photo ?: photoFriendId?.let { loader.load(it) }
     }
     val image = loaded
+    val badge = if (muted) colors.surfaceInset else colors.primaryTint
+    val letter = if (muted) colors.onSurfaceVariant else colors.onPrimaryTint
     val index = avatarIndex?.takeIf { it in 0 until AvatarIllustrationCount }
     Box(
         modifier = modifier.size(diameter).clip(CircleShape).clearAndSetSemantics { },
@@ -98,13 +102,16 @@ fun ProAvatar(
                 )
             index != null -> AvatarIllustration(index)
             else ->
-                Box(Modifier.fillMaxSize().background(colors.primaryTint), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.fillMaxSize().background(badge),
+                    contentAlignment = Alignment.Center,
+                ) {
                     val style =
                         when (size) {
                             ProAvatarSize.Small, ProAvatarSize.List -> ProExpenseTheme.typography.bodySemiBold
                             else -> ProExpenseTheme.typography.sheetTitle
                         }
-                    Text(text = initial, style = style, color = colors.onPrimaryTint)
+                    Text(text = initial, style = style, color = letter)
                 }
         }
     }

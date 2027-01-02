@@ -1,5 +1,6 @@
 package com.arduia.expense.ui.sharedcost
 
+import com.arduia.expense.feature.sharedcost.SplitListTitle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,5 +58,21 @@ class SplitWordingTest {
         val old = Regex("\\b(review|summary)\\b", RegexOption.IGNORE_CASE)
         val hits = strings("").filterValues(old::containsMatchIn)
         assertTrue("$hits", hits.isEmpty())
+    }
+
+    // REQ-SHC-4 R5: a split saved without a name is known by these texts, so a new wording must join them.
+    @Test
+    fun everyDefaultNameIsKnown() {
+        val titles = listOf("", "-th", "-my").map { strings(it).getValue("shared_split_default_title") }
+        assertEquals(SplitListTitle.DEFAULTS, titles.toSet())
+    }
+
+    @Test
+    fun peopleWithoutNamesAreCountedInEveryLanguage() {
+        listOf("", "-th", "-my").forEach { locale ->
+            val text = File(res, "values$locale/strings.xml").readText()
+            val plural = text.substringAfter("<plurals name=\"shared_you_and_others\">").substringBefore("</plurals>")
+            assertTrue(locale, Regex("quantity=\"other\">[^<]*%1\\\$d").containsMatchIn(plural))
+        }
     }
 }

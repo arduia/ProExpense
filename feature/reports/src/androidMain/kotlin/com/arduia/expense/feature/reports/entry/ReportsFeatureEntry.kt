@@ -32,6 +32,7 @@ class ReportsLinks(
     val onOpenEntry: (recordId: String) -> Unit = {},
     val onOpenPerson: (personKey: String) -> Unit = {},
     val onOpenPeople: () -> Unit = {},
+    val onOpenFromSplits: () -> Unit = {},
     val onOpenSharedBills: () -> Unit = {},
     val onOpenPlan: (planId: String) -> Unit = {},
     val onOpenBudget: () -> Unit = {},

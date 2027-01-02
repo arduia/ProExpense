@@ -177,15 +177,15 @@ class ReportDocumentWords(
     private fun loans(): ReportSection {
         val names =
             report.people.people
+                .filter { !it.isFromSplits }
                 .map { it.personKey }
                 .distinct()
         val lines =
             report.people.people.map { person ->
                 val hidden = text(R.string.reports_person_number, (names.indexOf(person.personKey) + 1).toString())
                 val name = if (options.hidesNames) hidden else person.name
-                val who = if (person.netCents > 0) R.string.reports_person_owes_you else R.string.reports_you_owe_person
                 val since = text(R.string.reports_since, dates.day(person.since)).asInside()
-                ReportTextLine("${text(who, name)}, $since", amount(abs(person.netCents), person.currency))
+                ReportTextLine("${words.whoOwes(person, name)}, $since", amount(abs(person.netCents), person.currency))
             }
         return ReportSection(text(R.string.reports_loans_on, today()), lines)
     }

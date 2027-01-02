@@ -46,19 +46,27 @@ sealed interface FriendFormOutcome {
     ) : FriendFormOutcome
 
     data object Blocked : FriendFormOutcome
+
+    /** Nothing was stored; the form keeps what was typed. */
+    data object Failed : FriendFormOutcome
 }
+
+/** Stores a new friend; a form opened from a split also makes the person of that split the friend. */
+typealias CreateFriend = suspend (FriendDraft, ByteArray?) -> Result<FriendSaveResult>
 
 /**
  * Holds the form state of one friend being created ([editing] null) or edited. Save is disabled while a
  * photo is processed or the save runs, so no half-done state is ever stored (REQ-PRD-3 R3, R10).
+ * A new friend starts with [blank]: a name typed before, and an avatar (R27).
  * With [saved] false, [editing] is only known from a record ("Person 2"); saving makes them a friend first (R22).
  */
 class FriendFormController(
     private val repository: FriendRepository,
     private val editing: Friend? = null,
     recordCount: Int = 0,
-    initialName: String = "",
+    blank: FriendFormSnapshot = FriendFormSnapshot(),
     saved: Boolean = true,
+    private val create: CreateFriend = repository::create,
 ) {
     private var friends: List<Friend> = emptyList()
     private var storedId: String? = editing?.id?.takeIf { saved }
@@ -75,9 +83,7 @@ class FriendFormController(
             )
         }
     private val _state =
-        MutableStateFlow(
-            (original ?: FriendFormSnapshot(name = initialName)).copy(recordCount = recordCount),
-        )
+        MutableStateFlow((original ?: blank).copy(recordCount = recordCount))
     val state: StateFlow<FriendFormSnapshot> = _state.asStateFlow()
 
     init {
@@ -141,7 +147,7 @@ class FriendFormController(
         val draft = FriendDraft(s.name, s.avatarIndex, s.phone, s.email, s.note)
         val result =
             if (editing == null) {
-                repository.create(draft, s.newPhoto)
+                create(draft, s.newPhoto)
             } else {
                 val photo =
                     when {
@@ -162,7 +168,7 @@ class FriendFormController(
                 _state.update { it.copy(errors = stored.errors) }
                 null
             }
-            null -> null
+            null -> FriendFormOutcome.Failed
         }
     }
 

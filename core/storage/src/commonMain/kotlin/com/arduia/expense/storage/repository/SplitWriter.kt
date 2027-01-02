@@ -23,14 +23,14 @@ internal fun ProExpenseDatabase.writeSplit(cost: SharedCost) {
         recorded_at = cost.recordedAtEpochMillis,
     )
     val shares = cost.splitStrategy.customShares()
-    val before = splitQueries.selectShareIds(splitId).executeAsList()
-    val seen = mutableMapOf<String, Int>()
+    val before = splitQueries.selectShares(splitId).executeAsList().associate { it.id to it.person_id }
+    val knownIds = cost.participants.mapNotNullTo(mutableSetOf()) { it.id.value.takeIf(before::containsKey) }
+    val ids = ShareIds(splitId, knownIds)
     val kept =
         cost.participants.mapIndexed { position, participant ->
-            val personId = if (position == 0) people.me() else people.idOf(participant.name)
-            val repeat = seen[personId] ?: 0
-            seen[personId] = repeat + 1
-            val id = RowIds.splitShare(splitId, personId, repeat)
+            val current = participant.id.value
+            val personId = if (position == 0) people.me() else people.inSplit(participant, before[current])
+            val id = ids.of(current, personId)
             splitQueries.upsertShare(
                 id = id,
                 split_id = splitId,
@@ -42,5 +42,37 @@ internal fun ProExpenseDatabase.writeSplit(cost: SharedCost) {
             )
             id
         }
-    (before - kept.toSet()).forEach(splitQueries::deleteShare)
+    (before.keys - kept.toSet()).forEach(splitQueries::deleteShare)
+    before.values.forEach(personQueries::deleteUnusedPerson)
+}
+
+internal fun ProExpenseDatabase.removeSplit(splitId: String) {
+    val people = splitQueries.selectShares(splitId).executeAsList().map { it.person_id }
+    splitQueries.deleteSharesOfSplit(splitId)
+    splitQueries.deleteSplit(splitId)
+    people.forEach(personQueries::deleteUnusedPerson)
+}
+
+/** A share keeps its ID when its person changes: another phone's edit then still meets the same row. */
+private class ShareIds(
+    private val splitId: String,
+    private val stored: Set<String>,
+) {
+    private val taken = mutableSetOf<String>()
+
+    fun of(
+        current: String,
+        personId: String,
+    ): String {
+        val id =
+            if (current in stored && current !in taken) {
+                current
+            } else {
+                generateSequence(0) { it + 1 }
+                    .map { RowIds.splitShare(splitId, personId, it) }
+                    .first { it !in taken && it !in stored }
+            }
+        taken += id
+        return id
+    }
 }

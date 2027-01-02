@@ -115,6 +115,8 @@
     <string name="reports_other_currencies">สกุลเงินอื่น</string>
     <string name="reports_person_owes_you">%1$s ค้างคุณ</string>
     <string name="reports_you_owe_person">คุณค้าง %1$s</string>
+    <string name="reports_from_splits_owe_you">คนจากการหารค้างคุณ</string>
+    <string name="reports_you_owe_from_splits">คุณค้างคนจากการหาร</string>
     <string name="reports_since">ตั้งแต่ %1$s</string>
     <string name="reports_your_part">ส่วนของคุณในบิลที่หารกัน</string>
     <string name="reports_part_of">จาก %1$s ใน%2$s</string>

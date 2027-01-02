@@ -123,6 +123,8 @@
     <string name="reports_other_currencies">Other currencies</string>
     <string name="reports_person_owes_you">%1$s owes you</string>
     <string name="reports_you_owe_person">You owe %1$s</string>
+    <string name="reports_from_splits_owe_you">People from splits owe you</string>
+    <string name="reports_you_owe_from_splits">You owe people from splits</string>
     <string name="reports_since">Since %1$s</string>
     <string name="reports_your_part">Your part of shared bills</string>
     <string name="reports_part_of">of %1$s in %2$s</string>

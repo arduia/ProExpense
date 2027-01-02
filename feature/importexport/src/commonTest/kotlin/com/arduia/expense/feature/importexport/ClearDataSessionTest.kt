@@ -246,6 +246,22 @@ class ClearDataSessionTest {
             assertEquals(listOf("signed out", "clear all", "stores"), data.log)
         }
 
+    // C11: the app finds out that it was set up only after the clearing has ended.
+    @Test
+    fun leavingMore_keepsTheResultOfStartOver_andEndsAnythingElse() =
+        test {
+            mark.isSet = true
+            session.finishInterrupted()
+            session.leave()
+            assertEquals(ClearStep.DONE, now.step)
+            assertTrue(now.isStartingOver)
+            session.close()
+
+            choose(DataKind.LOANS)
+            session.leave()
+            assertFalse(now.isOpen)
+        }
+
     @Test
     fun afterARestart_theStepAndTheSaveAreStillThere() =
         test {

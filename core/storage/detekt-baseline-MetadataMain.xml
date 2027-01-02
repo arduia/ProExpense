@@ -258,6 +258,7 @@
     <ID>ConstructorParameterNaming:SelectPeopleOfPlan.kt$SelectPeopleOfPlan$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:SelectPicture.kt$SelectPicture$public val avatar_index: Long?</ID>
     <ID>ConstructorParameterNaming:SelectSettings.kt$SelectSettings$public val value_: String?</ID>
+    <ID>ConstructorParameterNaming:SelectShares.kt$SelectShares$public val person_id: String</ID>
     <ID>ConstructorParameterNaming:SelectSplitNames.kt$SelectSplitNames$public val person_name: String</ID>
     <ID>ConstructorParameterNaming:SelectUnsavedPeople.kt$SelectUnsavedPeople$public val name_key: String</ID>
     <ID>ConstructorParameterNaming:Setting.kt$Setting$public val changed_at: Long</ID>
@@ -284,13 +285,15 @@
     <ID>ConstructorParameterNaming:Split.kt$Split$public val recorded_at: Long</ID>
     <ID>ConstructorParameterNaming:Split.kt$Split$public val sync_month: String?</ID>
     <ID>ConstructorParameterNaming:Split.kt$Split$public val total_cents: Long</ID>
-    <ID>ConstructorParameterNaming:SplitQueries.kt$SplitQueries.SelectShareIdsQuery$public val split_id: String</ID>
+    <ID>ConstructorParameterNaming:SplitQueries.kt$SplitQueries.SelectSharesQuery$public val split_id: String</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val changed_at: Long</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val currency_code: String</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_archived: Long</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_equal: Long</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_friend: Boolean</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_paid: Long</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_payer: Long</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val person_id: String</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val person_name: String</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val plan_id: String?</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val record_as_transaction: Long</ID>
@@ -459,7 +462,7 @@
     <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, plan_id: String, person_id: String, settlement_id: String?, cents: Long, created_at: Long, )</ID>
     <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, plan_id: String, title: String, priority: Long, expected_cents: Long?, bought: Long, record_id: String?, category_id: String?, position: Long, )</ID>
     <ID>LongParameterList:PlanSyncCsv.kt$PlanBundle$( val plan: Plan, val items: List&lt;PlanItem&gt;, val people: List&lt;PlanPerson&gt;, val fund: List&lt;FundEntry&gt;, val payments: List&lt;FundPayment&gt;, val categories: Map&lt;String, Long&gt;, /** Null when the file predates rates; the phone's own rates are then kept. */ val rates: List&lt;PlanRate&gt;? = emptyList(), /** False when the file predates descriptions; the phone's own text is then kept. */ val hasDescription: Boolean = true, )</ID>
-    <ID>LongParameterList:ProExpenseStorage.kt$ProExpenseStorage$( val database: ProExpenseDatabase, val appMetaStore: AppMetaLocalStore, private val dispatcher: CoroutineDispatcher, val financeRecordRepository: FinanceRecordRepository, val categoryRepository: CategoryRepository, val planRepository: PlanRepository, val planItemRepository: PlanItemRepository, val planGroupRepository: PlanGroupRepository, val loanRepository: LoanRepository, val budgetRepository: BudgetRepository, val lockoutRepository: LockoutRepository, val securityStateReader: SecurityStateReader, val currencySettingsRepository: CurrencySettingsRepository, val sharedCostRepository: SharedCostRepository, val importExportRepository: ImportExportRepository, val clearDataRepository: ClearDataRepository, val profileRepository: ProfileRepository, val localeRepository: LocaleRepository, val defaultCategoryRepository: DefaultCategoryRepository, val taxSettingsRepository: TaxSettingsRepository, val themeRepository: ThemeRepository, val calendarStartRepository: CalendarStartRepository, val syncAccountRepository: SyncAccountRepository, val repeatRuleRepository: RepeatRuleRepository, val settlementRepository: SettlementRepository, val personAliasRepository: PersonAliasRepository, val syncDataRepository: SyncDataRepository, val syncRowRepository: SyncRowRepository, val duplicateCheckRepository: DuplicateCheckRepository, val syncStatusRepository: SyncStatusRepository, val friendRepository: FriendRepository, val connectivityModeRepository: ConnectivityModeRepository, val recentSearchRepository: RecentSearchRepository, val startOverMark: StartOverMark, val keyValueData: PersonalDataStore, val lastBackupStore: LastBackupStore, )</ID>
+    <ID>LongParameterList:ProExpenseStorage.kt$ProExpenseStorage$( val database: ProExpenseDatabase, val appMetaStore: AppMetaLocalStore, private val dispatcher: CoroutineDispatcher, val financeRecordRepository: FinanceRecordRepository, val categoryRepository: CategoryRepository, val planRepository: PlanRepository, val planItemRepository: PlanItemRepository, val planGroupRepository: PlanGroupRepository, val loanRepository: LoanRepository, val budgetRepository: BudgetRepository, val lockoutRepository: LockoutRepository, val securityStateReader: SecurityStateReader, val currencySettingsRepository: CurrencySettingsRepository, val sharedCostRepository: SharedCostRepository, val importExportRepository: ImportExportRepository, val clearDataRepository: ClearDataRepository, val profileRepository: ProfileRepository, val localeRepository: LocaleRepository, val defaultCategoryRepository: DefaultCategoryRepository, val taxSettingsRepository: TaxSettingsRepository, val themeRepository: ThemeRepository, val calendarStartRepository: CalendarStartRepository, val syncAccountRepository: SyncAccountRepository, val repeatRuleRepository: RepeatRuleRepository, val settlementRepository: SettlementRepository, val personAliasRepository: PersonAliasRepository, val syncDataRepository: SyncDataRepository, val syncRowRepository: SyncRowRepository, val duplicateCheckRepository: DuplicateCheckRepository, val syncStatusRepository: SyncStatusRepository, val friendRepository: FriendRepository, val splitPeopleRepository: SplitPeopleRepository, val connectivityModeRepository: ConnectivityModeRepository, val recentSearchRepository: RecentSearchRepository, val startOverMark: StartOverMark, val keyValueData: PersonalDataStore, val lastBackupStore: LastBackupStore, )</ID>
     <ID>LongParameterList:ReadBackup.kt$RecordsHere$( val categories: Set&lt;String&gt;, val bills: Set&lt;String&gt;, val loans: Set&lt;String&gt;, val sharedCosts: Set&lt;String&gt;, val paybacks: Set&lt;String&gt;, val plans: Set&lt;String&gt;, val friendKeys: Set&lt;String&gt;, val expenses: Set&lt;String&gt;, val answeredPairs: Set&lt;Set&lt;String&gt;&gt;, )</ID>
     <ID>LongParameterList:RecordQueries.kt$RecordQueries$( id: String, type: Long, amount_cents: Long, currency_code: String, home_amount_cents: Long?, home_currency_code: String?, category_id: String, plan_id: String?, plan_only: Long, loan_id: String?, split_id: String?, wallet_id: Long?, tax_cents: Long?, tax_basis_points: Long?, recorded_at: Long, note: String?, )</ID>
     <ID>LongParameterList:RecordQueries.kt$RecordQueries$( kind: String?, anyCategory: Long, categoryIds: Collection&lt;String&gt;, currency: String?, fromMillis: Long?, toMillis: Long?, query: String?, searchCategoryIds: Collection&lt;String&gt;, searchSplitIds: Collection&lt;String?&gt;, amountQuery: String?, )</ID>
@@ -569,6 +572,7 @@
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_876_762_000</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_990_959_706</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$21_895_463</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$241_079_852</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$243_577_293</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$287_206_831</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$2_068_858_728</ID>
@@ -578,6 +582,8 @@
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$406_042_458</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$5</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$518_144_644</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$555_252_645</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$565_867_187</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$585_325_247</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$6</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$621_862_641</ID>
@@ -590,6 +596,7 @@
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$9</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$962_560_070</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$973_394_646</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$973_862_608</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$977_699_954</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries.FindByKeyQuery$1_286_919_712</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries.HadPhotoQuery$335_406_774</ID>
@@ -677,6 +684,7 @@
     <ID>MagicNumber:PlanSyncCsv.kt$PlanSyncCsv$5</ID>
     <ID>MagicNumber:PlanSyncCsv.kt$PlanSyncCsv$6</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$10</ID>
+    <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$11</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$3</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$4</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$5</ID>
@@ -826,12 +834,16 @@
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$101_574_388</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$101_823_023</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$11</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$113_473_157</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$12</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$13</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$14</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$15</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$16</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$17</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$1_317_493_640</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$1_582_868_894</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$1_677_501_646</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$3</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$4</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$435_244_237</ID>
@@ -847,7 +859,8 @@
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$878_749_756</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$9</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$970_789_224</ID>
-    <ID>MagicNumber:SplitQueries.kt$SplitQueries.SelectShareIdsQuery$38_429_169</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries.SelectShareQuery$901_784_391</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries.SelectSharesQuery$2_109_454_836</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries.SelectSplitByIdQuery$1_117_475_468</ID>
     <ID>MagicNumber:SqlDelightImportExportRepository.kt$10</ID>
     <ID>MagicNumber:SqlDelightImportExportRepository.kt$11</ID>
@@ -939,7 +952,6 @@
     <ID>MaxLineLength:PersonQueries.kt$PersonQueries$"SELECT person.id, person.name, person.name_key, person.is_friend, person.avatar_index, person.phone, person.email, person.note, person.merged_into, person.changed_at, person.changed_by, person.deleted_at, person.sync_month, person.extra FROM person WHERE person.deleted_at IS NULL AND person.changed_at &gt; 0 ORDER BY id"</ID>
     <ID>MaxLineLength:PersonQueries.kt$PersonQueries$"SELECT person_distinct.id, person_distinct.person_a, person_distinct.person_b, person_distinct.changed_at, person_distinct.changed_by, person_distinct.deleted_at, person_distinct.sync_month, person_distinct.extra FROM person_distinct WHERE person_distinct.deleted_at IS NULL AND person_distinct.changed_at &gt; 0 ORDER BY id"</ID>
     <ID>MaxLineLength:PersonQueries.kt$PersonQueries.SelectFriendQuery$"""SELECT friend_row.id, friend_row.name, friend_row.name_key, friend_row.avatar_index, friend_row.phone, friend_row.email, friend_row.note, friend_row.changed_at, friend_row.has_photo FROM friend_row WHERE id = ?"""</ID>
-    <ID>MaxLineLength:PersonQueries.kt$PersonQueries.SelectIdsByKeyQuery$"""SELECT id FROM person WHERE name_key = ? AND id &lt;&gt; 'me' AND person.deleted_at IS NULL AND person.changed_at &gt; 0 ORDER BY id"""</ID>
     <ID>MaxLineLength:PersonQueries.kt$PersonQueries.SelectPersonQuery$"""SELECT person.id, person.name, person.name_key, person.is_friend, person.avatar_index, person.phone, person.email, person.note, person.merged_into, person.changed_at, person.changed_by, person.deleted_at, person.sync_month, person.extra FROM person WHERE id = ?"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE plan SET changed_at = -2, name = '', name_key = '', start_date = NULL, end_date = NULL, limit_cents = NULL, trip_currency_code = NULL, description = NULL, extra = NULL, deleted_at = NULL"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE plan_item SET category_id = NULL WHERE category_id ${ if (category_id == null) "IS" else "=" } ? AND plan_item.deleted_at IS NULL AND plan_item.changed_at &gt; 0"""</ID>
@@ -976,9 +988,9 @@
     <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveForRecordQuery$"""SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.category_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.changed_at, repeat_rule.changed_by, repeat_rule.deleted_at, repeat_rule.sync_month, repeat_rule.extra FROM repeat_rule WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0 LIMIT 1"""</ID>
     <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveIdsForRecordQuery$"""SELECT id FROM repeat_rule WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0 ORDER BY id"""</ID>
     <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectByIdQuery$"""SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.category_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.changed_at, repeat_rule.changed_by, repeat_rule.deleted_at, repeat_rule.sync_month, repeat_rule.extra FROM repeat_rule WHERE id = ? AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0"""</ID>
-    <ID>MaxLineLength:SplitQueries.kt$SplitQueries$"SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name FROM split_row ORDER BY recorded_at DESC, id DESC, position, share_id"</ID>
-    <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectShareIdsQuery$"""SELECT id FROM split_share WHERE split_id = ? AND split_share.deleted_at IS NULL AND split_share.changed_at &gt; 0"""</ID>
-    <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectSplitByIdQuery$"""SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name FROM split_row WHERE id = ? ORDER BY position, share_id"""</ID>
+    <ID>MaxLineLength:SplitQueries.kt$SplitQueries$"SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name, split_row.person_id, split_row.is_friend FROM split_row ORDER BY recorded_at DESC, id DESC, position, share_id"</ID>
+    <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectShareQuery$"""SELECT split_share.id, split_share.split_id, split_share.person_id, split_share.position, split_share.share_cents, split_share.is_payer, split_share.is_paid, split_share.changed_at, split_share.changed_by, split_share.deleted_at, split_share.sync_month, split_share.extra FROM split_share WHERE id = ? AND split_share.deleted_at IS NULL AND split_share.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectSplitByIdQuery$"""SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name, split_row.person_id, split_row.is_friend FROM split_row WHERE id = ? ORDER BY position, share_id"""</ID>
     <ID>MaxLineLength:SqlDelightRecentSearchRepository.kt$SqlDelightRecentSearchRepository$override fun observe(): Flow&lt;List&lt;String&gt;&gt;</ID>
     <ID>MaxLineLength:SyncQueries.kt$SyncQueries$"""UPDATE sync_phone SET taken_over_by = (SELECT phone_id FROM sync_clock) WHERE taken_over_by ${ if (oldId == null) "IS" else "=" } ?"""</ID>
     <ID>MaxLineLength:SyncQueries.kt$SyncQueries$"SELECT file_id, owner, segment, part, checksum, sent_through, is_damaged FROM sync_file ORDER BY owner, segment, part"</ID>

@@ -29,6 +29,7 @@ data class PeopleData(
     val pendingPairs: List<Pair<String, String>>,
     val answeredPairKeys: Set<String> = emptySet(),
     val friends: List<Friend> = emptyList(),
+    val splits: List<SharedCost> = emptyList(),
 ) {
     fun friend(personKey: String): Friend? = friends.firstOrNull { it.key == personKey }
 
@@ -44,9 +45,9 @@ data class PeopleData(
         withRecords: Boolean,
     ): Boolean = friend(personKey) != null && (!withRecords || ledger.balancesFor(personKey).isNotEmpty())
 
-    /** Someone a split or loan names who has no saved friend yet, such as "Person 2" (REQ-PRD-3 R22). */
+    /** Someone a loan names who has no saved friend yet; people of a split get the add icon instead. */
     fun unsavedFriend(personKey: String): Friend? {
-        val name = ledger.balancesFor(personKey).firstOrNull()?.displayName
+        val name = ledger.balancesFor(personKey).firstOrNull { it.isFriend }?.displayName
         if (name == null || friend(personKey) != null) return null
         // After a "same person" answer the shown spelling can belong to the other name.
         return Friend(id = "", name = if (PersonKey.of(name) == personKey) name else personKey)
@@ -67,9 +68,14 @@ class ObservePeopleUseCase(
     operator fun invoke(): Flow<PeopleData> =
         combine(splits, loans, settlements, aliases, friends) { s, d, st, al, fr ->
             val ledger = PersonLedger.build(s, d, st, PersonAlias.canonicalMap(al))
-            val keys = ledger.people().map { it.personKey }.distinct()
+            val keys =
+                ledger
+                    .people()
+                    .filter { it.isFriend }
+                    .map { it.personKey }
+                    .distinct()
             val answered = al.map { PersonAlias.pairKey(it.keyA, it.keyB) }.toSet()
-            PeopleData(ledger, SimilarName.unansweredPairs(keys, answered), answered, fr)
+            PeopleData(ledger, SimilarName.unansweredPairs(keys, answered), answered, fr, s)
         }
 }
 
@@ -102,7 +108,7 @@ object PeopleModel {
         emptyCurrency: CurrencyCode,
     ): List<PeopleRow> {
         val friendOf = friends.associateBy { it.key }
-        val balancesOf = ledger.people().groupBy { it.personKey }
+        val balancesOf = ledger.people().filter { it.isFriend }.groupBy { it.personKey }
         val (open, settled) =
             balancesOf.values
                 .flatMap { mine ->

@@ -169,7 +169,7 @@ details step.
 
 * Friends not yet in the split show without typing, typing filters them, and a tap names the person. The last person has a single Done.
 
-### Scenario 10 — A new name becomes a friend (REQ-SHC-1 P22, P23)
+### Scenario 10 — A new name stays on the bill (REQ-SHC-1 P22, P23; REQ-SHC-3 R1)
 
 **Given**
 
@@ -181,7 +181,7 @@ details step.
 
 **Then**
 
-* The name is added to my friends once. A person who is a friend shows the friend's picture instead of the number. No “No friends yet” message shows while friends load.
+* Nobody is added to my friends; the add icon does that (US-SHC-7). A person who is a friend shows the friend's picture instead of the number. No “No friends yet” message shows while friends load.
 
 ### Scenario 11 — Add a new friend while choosing friends (REQ-SHC-1 P25)
 

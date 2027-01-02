@@ -159,7 +159,7 @@ class DriveBackupTest : DriveBackupHarness() {
             other.engine.sync()
 
             assertEquals(CloudSave.Saved, backup.saveNow())
-            assertEquals("{\"version\":4}", drive.text("format.json"))
+            assertEquals("{\"version\":5}", drive.text("format.json"))
             other.isOn = true
             assertIs<SyncOutcome.Done>(other.engine.sync())
             assertTrue("lunch" in other.rows.received)
@@ -195,7 +195,7 @@ class DriveBackupTest : DriveBackupHarness() {
             backup.deleteCopy()
             drive.deleteError = null
             assertEquals(CloudSave.Saved, backup.saveNow())
-            assertEquals("{\"version\":4}", drive.text("format.json"))
+            assertEquals("{\"version\":5}", drive.text("format.json"))
             assertEquals(1, drive.names.count { it.startsWith("key-") })
             assertTrue((drive.names.toSet() intersect (old - "key-1")).isEmpty())
         }

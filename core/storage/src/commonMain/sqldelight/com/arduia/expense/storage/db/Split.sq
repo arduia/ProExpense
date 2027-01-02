@@ -102,12 +102,14 @@ BEGIN
     WHERE id = new.id;
 END;
 
--- One row per share; a split and its people always arrive together.
+-- One row per share; a split and its people always arrive together. is_friend: also when joined with a friend;
+-- anybody else belongs to this split alone (REQ-SHC-3 R7).
 CREATE VIEW split_row AS
 SELECT
     s.id, s.title, s.total_cents, s.currency_code, s.is_equal, s.is_archived, s.record_as_transaction, s.recorded_at,
     s.changed_at, t.id AS plan_id, h.id AS share_id, h.position, h.share_cents, h.is_payer, h.is_paid,
-    COALESCE(NULLIF(p.name, ''), '?') AS person_name
+    COALESCE(NULLIF(p.name, ''), '?') AS person_name, h.person_id,
+    p.is_friend = 1 OR EXISTS (SELECT 1 FROM person f WHERE f.id = p.merged_into AND f.is_friend = 1) AS is_friend
 FROM split s
 JOIN split_share h ON h.split_id = s.id AND h.deleted_at IS NULL AND h.changed_at > 0
 JOIN person p ON p.id = h.person_id
@@ -149,8 +151,18 @@ deleteSharesOfSplit:
 UPDATE split_share SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), share_cents = NULL
 WHERE split_id = ? AND deleted_at IS NULL AND changed_at > 0;
 
-selectShareIds:
-SELECT id FROM split_share WHERE split_id = ? AND split_share.deleted_at IS NULL AND split_share.changed_at > 0;
+selectShares:
+SELECT id, person_id FROM split_share
+WHERE split_id = ? AND split_share.deleted_at IS NULL AND split_share.changed_at > 0;
+
+selectShare:
+SELECT * FROM split_share WHERE id = ? AND split_share.deleted_at IS NULL AND split_share.changed_at > 0;
+
+setSharePerson:
+UPDATE split_share SET person_id = ? WHERE id = ?;
+
+setSharePaid:
+UPDATE split_share SET is_paid = ? WHERE id = ?;
 
 selectEverySplit:
 SELECT * FROM split_row ORDER BY recorded_at DESC, id DESC, position, share_id;

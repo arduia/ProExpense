@@ -2,26 +2,33 @@ package com.arduia.expense.feature.sharedcost.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.ui.components.SharedCostHistoryRow
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
@@ -43,90 +50,50 @@ fun SharedCostsHistoryScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     isLoading: Boolean = false,
-    onDeleteRequested: (SharedCostHistoryItemUi) -> Unit = {},
+    onArchiveRequested: (SharedCostHistoryItemUi) -> Unit = {},
     onOpenArchived: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
 
-    Column(
+    LazyColumn(
         modifier =
             modifier
                 .fillMaxSize()
                 .background(colors.paper)
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .verticalScroll(rememberScrollState()),
+                .testTag("split-list"),
+        contentPadding = PaddingValues(bottom = dimens.space18),
     ) {
-        ProFlatHeader(
-            title = stringResource(R.string.shared_costs_heading),
-            eyebrow = stringResource(R.string.shared_bill_splitter),
-            onBack = onBack,
-            systemBack = false,
-            trailing = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(dimens.space8),
-                ) {
-                    ProHeaderIconButton(
-                        glyph = ProIconGlyph.Archive,
-                        onClick = onOpenArchived,
-                        contentDescription = stringResource(R.string.shared_archived_cd),
-                        framed = false,
-                    )
-                    ProHeaderAddButton(text = stringResource(R.string.shared_new_split), onClick = onNewSplit)
-                }
-            },
-        )
-
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(bottom = dimens.space18),
-        ) {
-            // Splits load asynchronously after first composition — without this check, the
-            // history would briefly show "No splits yet" before real data has had a chance to
-            // load.
-            if (!isLoading) {
-                if (items.isEmpty()) {
-                    EmptyStateContent(
-                        title = stringResource(R.string.shared_history_empty_title),
-                        subtitle = stringResource(R.string.shared_history_empty_body),
-                        actionLabel = stringResource(R.string.shared_history_empty_action),
-                        onActionClick = onNewSplit,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(top = dimens.space32),
-                    )
-                } else {
+        item(key = "header") { HistoryHeader(onBack, onOpenArchived, onNewSplit) }
+        when {
+            // Nothing is claimed about the splits until they have arrived.
+            isLoading -> Unit
+            items.isEmpty() ->
+                item(key = "empty") { NoSplitsYet(onNewSplit) }
+            else -> {
+                item(key = "heading") {
                     Text(
                         text = stringResource(R.string.shared_recent_splits),
                         style = typography.eyebrow,
                         color = colors.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = dimens.space10),
+                        modifier =
+                            Modifier
+                                .padding(horizontal = dimens.screenPadding)
+                                .padding(top = dimens.space18, bottom = dimens.space10),
                     )
-
-                    Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
-                        items.forEach { item ->
-                            SwipeToDeleteRow(onDelete = { onDeleteRequested(item) }) {
-                                SharedCostHistoryRow(
-                                    title = item.title,
-                                    meta =
-                                        stringResource(
-                                            R.string.shared_history_meta,
-                                            item.peopleCount,
-                                            item.perPersonLabel,
-                                            item.dateLabel,
-                                        ),
-                                    total = item.totalLabel,
-                                    onClick = { onItemClick(item) },
-                                )
-                            }
-                        }
+                }
+                itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
+                    SwipeToArchiveRow(
+                        onArchive = { onArchiveRequested(item) },
+                        modifier =
+                            Modifier
+                                .padding(horizontal = dimens.screenPadding)
+                                .padding(top = if (index == 0) 0.dp else dimens.space8),
+                    ) { action ->
+                        SharedCostHistoryRow(item = item, onClick = { onItemClick(item) }, modifier = action)
                     }
                 }
             }
@@ -134,25 +101,77 @@ fun SharedCostsHistoryScreen(
     }
 }
 
-/** Swipe-left reveals a delete affordance; releasing past the threshold requests confirmation
- *  (never dismisses the row outright — [SharedCostsFlow] gates the actual delete behind a dialog). */
+@Composable
+private fun HistoryHeader(
+    onBack: () -> Unit,
+    onOpenArchived: () -> Unit,
+    onNewSplit: () -> Unit,
+) {
+    ProFlatHeader(
+        title = stringResource(R.string.shared_costs_heading),
+        eyebrow = stringResource(R.string.shared_bill_splitter),
+        onBack = onBack,
+        systemBack = false,
+        trailing = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space8),
+            ) {
+                ProHeaderIconButton(
+                    glyph = ProIconGlyph.Archive,
+                    onClick = onOpenArchived,
+                    contentDescription = stringResource(R.string.shared_archived_cd),
+                    framed = false,
+                )
+                ProHeaderAddButton(text = stringResource(R.string.shared_new_split), onClick = onNewSplit)
+            }
+        },
+    )
+}
+
+@Composable
+private fun NoSplitsYet(onNewSplit: () -> Unit) {
+    val dimens = ProExpenseTheme.dimensions
+    EmptyStateContent(
+        title = stringResource(R.string.shared_history_empty_title),
+        subtitle = stringResource(R.string.shared_history_empty_body),
+        actionLabel = stringResource(R.string.shared_history_empty_action),
+        onActionClick = onNewSplit,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = dimens.screenPadding)
+                .padding(top = dimens.space32),
+    )
+}
+
+private const val ARCHIVE_AT = 0.5f
+
+/**
+ * Swiping a row to the left past half of it asks whether to archive the split (REQ-SHC-4 R10); the row springs
+ * back and stays until that is confirmed. [content] puts its modifier on the row itself: a
+ * screen reader finds the action only where it stops.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SwipeToDeleteRow(
-    onDelete: () -> Unit,
+private fun SwipeToArchiveRow(
+    onArchive: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
+    content: @Composable (Modifier) -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
+    val label = stringResource(R.string.shared_archive_confirm)
+    // The state keeps the first lambda it is given, and the split can change while its row stays.
+    val archive by rememberUpdatedState(onArchive)
     val dismissState =
         rememberSwipeToDismissBoxState(
             confirmValueChange = { value ->
-                if (value == SwipeToDismissBoxValue.EndToStart) {
-                    onDelete()
-                }
+                if (value == SwipeToDismissBoxValue.EndToStart) archive()
                 false
             },
+            // The default is so short that a stray drag would ask.
+            positionalThreshold = { width -> width * ARCHIVE_AT },
         )
 
     SwipeToDismissBox(
@@ -161,26 +180,38 @@ private fun SwipeToDeleteRow(
         enableDismissFromStartToEnd = false,
         enableDismissFromEndToStart = true,
         backgroundContent = {
+            // Not behind a resting card, where its colour shows along the round corners.
+            if (dismissState.dismissDirection == SwipeToDismissBoxValue.Settled) return@SwipeToDismissBox
             Row(
                 modifier =
                     Modifier
                         .fillMaxSize()
                         .clip(ProExpenseTheme.shapes.card)
-                        .background(colors.dangerFill)
+                        .background(colors.primary)
                         .padding(horizontal = dimens.space20),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.End,
             ) {
                 ProIcon(
-                    glyph = ProIconGlyph.Close,
-                    contentDescription = stringResource(R.string.shared_delete_action),
-                    tint = colors.onPrimaryWarm,
+                    glyph = ProIconGlyph.Archive,
+                    contentDescription = null,
+                    tint = colors.onPrimary,
                     size = dimens.iconInline,
                 )
             }
         },
     ) {
-        content()
+        content(
+            Modifier.semantics {
+                customActions =
+                    listOf(
+                        CustomAccessibilityAction(label) {
+                            archive()
+                            true
+                        },
+                    )
+            },
+        )
     }
 }
 
