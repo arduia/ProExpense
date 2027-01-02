@@ -33,11 +33,14 @@ import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonBalance
 import com.arduia.expense.domain.PersonKey
+import com.arduia.expense.feature.loan.AddFriendRequest
+import com.arduia.expense.feature.loan.AddFriendResult
 import com.arduia.expense.feature.loan.AnswerSamePersonUseCase
 import com.arduia.expense.feature.loan.FriendFilter
 import com.arduia.expense.feature.loan.FriendFilterChoice
 import com.arduia.expense.feature.loan.FriendFilterStore
 import com.arduia.expense.feature.loan.FriendFormOutcome
+import com.arduia.expense.feature.loan.FromSplits
 import com.arduia.expense.feature.loan.ObservePeopleUseCase
 import com.arduia.expense.feature.loan.PeopleData
 import com.arduia.expense.feature.loan.PeopleModel
@@ -54,6 +57,8 @@ import com.arduia.expense.feature.loan.ui.people.FriendConnectionActions
 import com.arduia.expense.feature.loan.ui.people.FriendEditScreen
 import com.arduia.expense.feature.loan.ui.people.FriendFormActions
 import com.arduia.expense.feature.loan.ui.people.FriendFormUi
+import com.arduia.expense.feature.loan.ui.people.FromSplitRowUi
+import com.arduia.expense.feature.loan.ui.people.FromSplitsActions
 import com.arduia.expense.feature.loan.ui.people.PeopleActions
 import com.arduia.expense.feature.loan.ui.people.PeopleScreen
 import com.arduia.expense.feature.loan.ui.people.PeopleUiState
@@ -85,8 +90,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
+import kotlin.random.Random
 
 private const val SEARCH_THRESHOLD = 10
+private const val FROM_SPLITS_SHOWN = 3
 
 interface PeopleFeatureEntry {
     /** People list and Person detail in one overlay; [initialPersonKey] opens a person directly (Home's sheets). */
@@ -106,6 +113,10 @@ interface PeopleFeatureEntry {
         plansOf: @Composable (personKey: String) -> List<PersonPlanUi>? = { emptyList() },
         onOpenPlan: (planId: String) -> Unit = {},
         connect: PeopleConnect = PeopleConnect(),
+        // The split a From splits row stands for.
+        onOpenBill: (splitId: String) -> Unit = {},
+        // Opens the From splits page directly; back then leaves the overlay (Reports).
+        startOnFromSplits: Boolean = false,
     )
 
     /** Keeps an open friend form; remember it above the PIN lock where the form must outlive the lock. */
@@ -113,17 +124,18 @@ interface PeopleFeatureEntry {
     fun rememberFriendFormSession(): FriendFormSession
 
     /**
-     * The New friend sheet with its picture sheet and crop page, for any screen; a new [opening] starts it
-     * afresh. Place it last: the sheet and the crop page also serve an Edit info [session] holds.
+     * Saves [request] as a friend, asking what has to be asked; null shows nothing. [onEnd] gets null when it was
+     * closed without an answer, [onFormFailed] a New friend that could not be stored and is still open. Place it
+     * last: its picture sheet and crop page also serve an Edit info [session] holds.
      */
     @Composable
-    fun NewFriendForm(
+    fun AddFriendFlow(
         session: FriendFormSession,
-        visible: Boolean,
-        opening: Int,
-        onSaved: (Friend) -> Unit,
-        onClose: () -> Unit,
-        initialName: String = "",
+        request: AddFriendRequest?,
+        onEnd: (AddFriendResult?) -> Unit,
+        onFormFailed: () -> Unit,
+        homeCurrencySymbol: String,
+        homeCurrencyCode: String,
     )
 }
 
@@ -132,14 +144,16 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
     override fun rememberFriendFormSession(): FriendFormSession = rememberFriendFormSessionImpl()
 
     @Composable
-    override fun NewFriendForm(
+    override fun AddFriendFlow(
         session: FriendFormSession,
-        visible: Boolean,
-        opening: Int,
-        onSaved: (Friend) -> Unit,
-        onClose: () -> Unit,
-        initialName: String,
-    ) = NewFriendFormHost(session, visible, opening, initialName, onSaved, onClose)
+        request: AddFriendRequest?,
+        onEnd: (AddFriendResult?) -> Unit,
+        onFormFailed: () -> Unit,
+        homeCurrencySymbol: String,
+        homeCurrencyCode: String,
+    ) = AddFriendFlowHost(session, request, onEnd, onFormFailed) { money ->
+        money(money, symbolFor(money.currency.code, homeCurrencySymbol, homeCurrencyCode))
+    }
 
     @Composable
     override fun PeopleOverlay(
@@ -155,6 +169,8 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         plansOf: @Composable (personKey: String) -> List<PersonPlanUi>?,
         onOpenPlan: (planId: String) -> Unit,
         connect: PeopleConnect,
+        onOpenBill: (splitId: String) -> Unit,
+        startOnFromSplits: Boolean,
     ) {
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
@@ -165,8 +181,10 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val friends: FriendRepository = koinInject()
         val connectionPages = rememberConnectionPages()
         val dataOrNull by remember(observe) { observe() }.collectAsState(initial = null)
-        var addSession by rememberSaveable { mutableStateOf(0) }
-        var addOpen by rememberSaveable { mutableStateOf(false) }
+        var adding by rememberSaveable(stateSaver = AddFriendRequestSaver) { mutableStateOf<AddFriendRequest?>(null) }
+        var fromSplitsOpen by rememberSaveable { mutableStateOf(startOnFromSplits) }
+        // Shares whose person became a friend here; they keep their place until the screen is left (REQ-SHC-3 R13).
+        var justAdded by rememberSaveable { mutableStateOf(emptyList<String>()) }
         var editing by rememberSaveable { mutableStateOf(false) }
         var infoOpen by rememberSaveable { mutableStateOf(false) }
         var deleteAsk by rememberSaveable { mutableStateOf(false) }
@@ -261,6 +279,18 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val onConnectionChange: (Result<Unit>) -> Unit = {
             if (it is Result.Error) {
                 toast = ProToastData(ProToastKind.Problem, context.getString(R.string.friend_change_failed))
+            }
+        }
+        val openBill: (String) -> Unit = {
+            justAdded = emptyList()
+            onOpenBill(it)
+        }
+        val addFromSplit: (FromSplitRowUi) -> Unit = { row ->
+            val share = data?.let(FromSplits::rows).orEmpty().firstOrNull { it.shareId == row.shareId }
+            if (adding == null && share != null) {
+                // The message about the person before would lie over the answers of this one.
+                toast = null
+                adding = share.toRequest(Random.nextInt())
             }
         }
         val personPlans = shownKey?.let { plansOf(it) }.orEmpty()
@@ -380,6 +410,20 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 },
                 onClose = { shareText = null },
             )
+        } else if (fromSplitsOpen) {
+            FromSplitsPage(
+                data = data,
+                justAdded = justAdded.toSet(),
+                canAdd = adding == null,
+                actions =
+                    FromSplitsActions(
+                        onBack = { if (startOnFromSplits) onDismiss() else fromSplitsOpen = false },
+                        onOpenBill = openBill,
+                        onAdd = addFromSplit,
+                    ),
+                onToast = { toast = it },
+                modifier = modifier,
+            ) { money(it, symbolFor(it.currency.code, homeCurrencySymbol, homeCurrencyCode)) }
         } else {
             val state =
                 peopleState(
@@ -391,7 +435,8 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                     homeCurrencyCode,
                     eventNames,
                     highlightKey,
-                )
+                    justAdded.toSet(),
+                ).copy(canAdd = adding == null)
             PeopleScreen(
                 state = state,
                 actions =
@@ -399,6 +444,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                         onFilter = filterChoice::choose,
                         onQueryChange = { query = it },
                         onPersonClick = {
+                            justAdded = emptyList()
                             selected = it.key
                             selectedCurrency = it.currencyCode
                         },
@@ -406,10 +452,10 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                         onRecordLoan = onRecordLoan,
                         onReviewPair = { reviewPair = true },
                         onBack = onDismiss,
-                        onAddFriend = {
-                            addSession++
-                            addOpen = true
-                        },
+                        onAddFriend = { if (adding == null) adding = AddFriendRequest(Random.nextInt()) },
+                        onOpenBill = openBill,
+                        onAddFromSplit = addFromSplit,
+                        onSeeAllFromSplits = { fromSplitsOpen = true },
                         onCode = { connect.onCode(null) },
                     ),
                 modifier = modifier,
@@ -494,28 +540,36 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 )
             }
         }
-        NewFriendForm(
+        AddFriendFlow(
             session = session,
-            visible = addOpen,
-            opening = addSession,
-            onSaved = { friend ->
-                filterChoice.showAllForNewFriend()
-                query = ""
-                highlightKey = friend.key
-                addOpen = false
-                toast =
-                    ProToastData(
-                        kind = ProToastKind.Done,
-                        text = context.getString(R.string.friends_added_toast, friend.name),
-                        action =
-                            ProToastAction(context.getString(R.string.friends_added_view)) {
-                                selected = friend.key
-                                selectedCurrency = null
-                                toast = null
-                            },
-                    )
+            request = adding,
+            onEnd = { result ->
+                val fromBill = adding?.bill != null
+                adding = null
+                if (result is AddFriendResult.Added && !fromBill) {
+                    val friend = result.friend
+                    filterChoice.showAllForNewFriend()
+                    query = ""
+                    highlightKey = friend.key
+                    toast =
+                        ProToastData(
+                            kind = ProToastKind.Done,
+                            text = context.getString(R.string.friends_added_toast, friend.name),
+                            action =
+                                ProToastAction(context.getString(R.string.friends_added_view)) {
+                                    selected = friend.key
+                                    selectedCurrency = null
+                                    toast = null
+                                },
+                        )
+                } else {
+                    if (result is AddFriendResult.Added && result.isNew) justAdded = justAdded + result.shareIds
+                    result?.toToast(context)?.let { toast = it }
+                }
             },
-            onClose = { addOpen = false },
+            onFormFailed = { toast = couldNotSave(context) },
+            homeCurrencySymbol = homeCurrencySymbol,
+            homeCurrencyCode = homeCurrencyCode,
         )
         val friendName = (selectedFriend ?: editedFriend)?.name.orEmpty()
         ProAlertDialog(
@@ -588,27 +642,35 @@ private fun peopleState(
     homeCode: String,
     eventNames: Map<String, String>,
     highlightKey: String? = null,
+    justAdded: Set<String> = emptySet(),
 ): PeopleUiState {
     if (data == null) return PeopleUiState(isLoading = true, filter = filter)
     val now = System.currentTimeMillis()
     val home = CurrencyCode(homeCode)
-    val all = PeopleModel.friends(data.ledger, data.friends, now, home)
+    val addedHere = FromSplits.newFriendsHere(data, justAdded)
+    val all = PeopleModel.friends(data.ledger, data.friends, now, home).filter { it.balance.personKey !in addedHere }
+    val allFromSplits = FromSplits.rows(data, justAdded)
     val inFilter = PeopleModel.matching(all, filter)
-    val showSearch = all.distinctBy { it.balance.personKey }.size > SEARCH_THRESHOLD
+    val fromSplitsInFilter = FromSplits.matching(allFromSplits, filter)
+    val showSearch = all.distinctBy { it.balance.personKey }.size + allFromSplits.size > SEARCH_THRESHOLD
     // Text typed while the field was offered must not narrow the list once it is gone.
     val appliedQuery = if (showSearch) query else ""
     val totals = data.ledger.totals(home)
+    val rows = PeopleModel.filterByName(inFilter, appliedQuery)
+    val fromSplits = FromSplits.matching(allFromSplits, filter, appliedQuery)
     return PeopleUiState(
         filter = filter,
-        hasFriends = all.isNotEmpty(),
-        showTotals = all.any { it.isOpen },
+        hasFriends = all.isNotEmpty() || allFromSplits.isNotEmpty(),
+        showTotals = allFromSplits.isNotEmpty() || all.any { it.isOpen },
         owedToYouLabel = money(totals.owedToYou, homeSymbol),
         youOweLabel = money(totals.youOwe, homeSymbol),
-        rows =
-            PeopleModel
-                .filterByName(inFilter, appliedQuery)
-                .map { it.toRowUi(context, homeSymbol, homeCode, eventNames, now).apartFrom(data, context.resources) },
-        totalInFilter = inFilter.size,
+        rows = rows.map { it.toRowUi(context, homeSymbol, homeCode, eventNames, now).apartFrom(data, context.resources) },
+        fromSplits =
+            fromSplits.take(FROM_SPLITS_SHOWN).map { row ->
+                row.toUi(context) { money(it, symbolFor(it.currency.code, homeSymbol, homeCode)) }
+            },
+        found = rows.size + fromSplits.size,
+        totalInFilter = inFilter.size + fromSplitsInFilter.size,
         query = appliedQuery,
         showSearch = showSearch,
         pendingPair = data.pendingPairs.firstOrNull()?.let { (a, b) -> displayName(data, a) to displayName(data, b) },

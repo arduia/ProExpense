@@ -236,4 +236,29 @@
     <string name="friend_stay">เชื่อมต่อต่อไป</string>
     <string name="friends_code_cd">รหัสของคุณ เพื่อเชื่อมต่อกับเพื่อน</string>
     <string name="friend_change_failed">บันทึกไม่ได้ ลองอีกครั้ง</string>
+    <!-- People of a split (REQ-SHC-3) -->
+    <string name="friends_bills_title">บิลไหนบ้างเป็นของ %1$s คนนี้</string>
+    <plurals name="friends_bills_body">
+        <item quantity="other">%1$s อยู่ใน %2$d บิล เอาเครื่องหมายออกจากบิลที่เป็นของคนอื่นที่ชื่อเหมือนกัน</item>
+    </plurals>
+    <string name="friends_bills_this">บิลนี้ · %1$s</string>
+    <string name="friends_bills_done">เสร็จสิ้น</string>
+    <string name="friends_same_title">นี่คือ %1$s เพื่อนของคุณใช่ไหม</string>
+    <string name="friends_same_body">คุณมีเพื่อนชื่อ %1$s อยู่แล้ว ถ้าเป็นคนเดียวกัน บิลนี้จะรวมในยอดของเพื่อนคนนั้น</string>
+    <string name="friends_same_yes">ใช่ %1$s คนเดียวกัน</string>
+    <string name="friends_same_no">ไม่ใช่ เป็นคนอื่น</string>
+    <string name="friends_use">ใช้ %1$s</string>
+    <string name="friends_already_on_bill">%1$s อยู่ในการหารนี้แล้ว</string>
+    <string name="friends_bill_joined_toast">เพิ่มบิลในยอดของ %1$s แล้ว</string>
+    <string name="from_splits_title">จากการหารบิล</string>
+    <string name="from_splits_see_all">ดูทั้งหมด แยกตามบิล</string>
+    <string name="from_splits_paid_back">คืนแล้ว</string>
+    <string name="from_splits_paid">จ่ายแล้ว</string>
+    <string name="from_splits_paid_back_cd">%1$s คืน %2$s แล้ว</string>
+    <string name="from_splits_paid_cd">ฉันจ่าย %1$s %2$s แล้ว</string>
+    <string name="from_splits_paid_back_toast">%1$s คืน %2$s แล้ว</string>
+    <string name="from_splits_paid_toast">คุณจ่าย %1$s %2$s แล้ว</string>
+    <string name="from_splits_undo">เลิกทำ</string>
+    <string name="from_splits_empty_title">เคลียร์ครบแล้ว</string>
+    <string name="from_splits_empty_body">คนจากบิลที่คุณหารจะแสดงที่นี่เมื่อยังมียอดค้าง</string>
 </resources>

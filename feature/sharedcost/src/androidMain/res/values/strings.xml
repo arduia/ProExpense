@@ -31,7 +31,7 @@
     <string name="shared_delete_action">Delete</string>
     <string name="shared_more_action">More</string>
     <string name="shared_delete_title">Delete this split?</string>
-    <string name="shared_delete_body">"%1$s" and its saved expense will be removed. This can\'t be undone.</string>
+    <string name="shared_delete_body">“%1$s” and its saved expense will be removed. This can\'t be undone.</string>
     <string name="shared_delete_confirm">Delete</string>
     <string name="shared_delete_cancel">Cancel</string>
     <string name="shared_history_empty_title">No splits yet</string>
@@ -58,7 +58,7 @@
     <string name="shared_actions_delete_subtitle">Removes the split and its saved expense</string>
     <string name="shared_actions_cancel">Cancel</string>
     <string name="shared_archive_title">Archive this split?</string>
-    <string name="shared_archive_body">"%1$s" will be hidden from your Shared Costs history. It stays in Journal and Reports.</string>
+    <string name="shared_archive_body">“%1$s” will be hidden from your Shared Costs history. It stays in Journal and Reports.</string>
     <string name="shared_archive_confirm">Archive</string>
     <string name="shared_archive_cancel">Cancel</string>
     <string name="shared_record_as_transaction_label">Also record as an expense</string>
@@ -77,7 +77,7 @@
     <string name="shared_actions_delete_forever">Delete forever</string>
     <string name="shared_actions_delete_forever_subtitle">Removes this split and its saved expense</string>
     <string name="shared_delete_forever_title">Delete forever?</string>
-    <string name="shared_delete_forever_body">"%1$s" and its saved expense will be removed. This can\'t be undone.</string>
+    <string name="shared_delete_forever_body">“%1$s” and its saved expense will be removed. This can\'t be undone.</string>
     <string name="shared_delete_forever_confirm">Delete forever</string>
     <string name="shared_paid_by_label">Paid by</string>
     <string name="shared_paid_back_label">Already paid back</string>
@@ -109,4 +109,11 @@
         <item quantity="one">You and %1$d friend</item>
         <item quantity="other">You and %1$d friends</item>
     </plurals>
+    <plurals name="shared_you_and_others">
+        <item quantity="one">You and %1$d other</item>
+        <item quantity="other">You and %1$d others</item>
+    </plurals>
+    <!-- People of a split (REQ-SHC-3) -->
+    <string name="shared_name_is_friend">%1$s from your friends. Someone else? Add to the name, such as %1$s K.</string>
+    <string name="shared_name_taken">%1$s is already in this split. Add to the name, such as %1$s K.</string>
 </resources>

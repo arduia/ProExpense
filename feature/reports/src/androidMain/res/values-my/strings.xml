@@ -115,6 +115,8 @@
     <string name="reports_other_currencies">အခြားငွေကြေးများ</string>
     <string name="reports_person_owes_you">%1$s က သင့်ကို ပေးရန်</string>
     <string name="reports_you_owe_person">%1$s ကို သင် ပေးရန်</string>
+    <string name="reports_from_splits_owe_you">ခွဲဝေမှုမှ လူများက သင့်ကို ပေးရန်</string>
+    <string name="reports_you_owe_from_splits">ခွဲဝေမှုမှ လူများကို သင် ပေးရန်</string>
     <string name="reports_since">%1$s မှစ၍</string>
     <string name="reports_your_part">မျှဝေဘေလ်များတွင် သင့်ဝေစု</string>
     <string name="reports_part_of">%2$s %1$s အနက်</string>

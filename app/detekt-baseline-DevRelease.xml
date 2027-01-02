@@ -298,6 +298,7 @@
     <ID>FunctionNaming:SplashScreen.kt$@Composable fun SplashScreen(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:SplashScreen.kt$@Preview( name = "Splash — dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenDarkPreview()</ID>
     <ID>FunctionNaming:SplashScreen.kt$@Preview( name = "Splash", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenPreview()</ID>
+    <ID>FunctionNaming:SplitNewFriendForm.kt$@Composable internal fun SplitNewFriendForm( people: PeopleFeatureEntry, session: FriendFormSession, request: NewFriendRequest, homeCurrency: CurrencyCode, homeSymbol: String, )</ID>
     <ID>FunctionNaming:UiCatalogContent.kt$@Composable private fun ReportsCatalogPage(state: ReportsUiState)</ID>
     <ID>FunctionNaming:UiCatalogScreen.kt$@Composable fun UiCatalogScreen(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:UiCatalogScreen.kt$@Composable private fun CatalogEntryRow( entry: UiCatalogEntry, onOpen: (String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>

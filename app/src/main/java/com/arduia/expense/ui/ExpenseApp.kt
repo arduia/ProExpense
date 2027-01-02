@@ -164,6 +164,7 @@ import com.arduia.expense.ui.notifications.NotificationsScreen
 import com.arduia.expense.ui.notifications.applyNotificationRoute
 import com.arduia.expense.ui.onboarding.saveIntroLanguage
 import com.arduia.expense.ui.onboarding.saveIntroTheme
+import com.arduia.expense.ui.people.SplitNewFriendForm
 import com.arduia.expense.ui.people.rememberFriendPages
 import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.HomeUiState
@@ -254,7 +255,10 @@ fun ExpenseApp(
     // Set by Home's Split shortcut so the Split flow opens straight on the New Split
     // amount input instead of its History list.
     var sharedCostStartAtNewSplit by rememberSaveable { mutableStateOf(false) }
+    // A bill opened from Friends goes back to Friends.
+    var sharedCostFromFriends by rememberSaveable { mutableStateOf(false) }
     var peopleInitialKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var peopleOnFromSplits by rememberSaveable { mutableStateOf(false) }
     // TD-UI-2: tabs are the root entry; every full-screen flow is a route pushed above them.
     val shellStack = rememberShellBackStack()
     var selectedTab by rememberSaveable { mutableStateOf(HomeNavTab.Home) }
@@ -332,7 +336,7 @@ fun ExpenseApp(
         if (onboardingComplete == true && selectedTab != HomeNavTab.More) {
             profileEditor.close()
             googleDriveOpen.value = false
-            clearSession.close()
+            clearSession.leave()
             backupSession.close()
             accountPages.close()
             if (!isCloudOverHome) copySession.close()
@@ -632,6 +636,16 @@ fun ExpenseApp(
         eventBalanceLines
             ?.mapValues { (_, lines) -> lines.map { (line, owed) -> EventBalanceUi("", line, owed) } }
             .orEmpty()
+    val openFriends: (personKey: String?, onFromSplits: Boolean) -> Unit = { personKey, onFromSplits ->
+        peopleInitialKey = personKey
+        peopleOnFromSplits = onFromSplits
+        shellStack.open(ShellRoute.People)
+    }
+    val openBillFromFriends: (splitId: String) -> Unit = {
+        sharedCostInitialViewingId = it
+        sharedCostFromFriends = true
+        shellStack.open(ShellRoute.SharedCosts)
+    }
     val openEntry: (HomeTransactionItem) -> Unit = { row ->
         when (row.rowKind) {
             ProRowKind.SPLIT ->
@@ -775,10 +789,7 @@ fun ExpenseApp(
                         sharedCostStartAtNewSplit = true
                         shellStack.open(ShellRoute.SharedCosts)
                     }
-                    HomeShortcut.Friends -> {
-                        peopleInitialKey = null
-                        shellStack.open(ShellRoute.People)
-                    }
+                    HomeShortcut.Friends -> openFriends(null, false)
                     HomeShortcut.RecordLoan -> recordLoan()
                     HomeShortcut.Categories -> shellStack.open(ShellRoute.Categories)
                     HomeShortcut.SearchJournal -> {
@@ -1171,10 +1182,7 @@ fun ExpenseApp(
                                                     onAddClick = { shellStack.open(ShellRoute.QuickLog) },
                                                     onLoanClick = openLoans,
                                                     onSharedClick = { shellStack.open(ShellRoute.SharedCosts) },
-                                                    onPeopleClick = {
-                                                        peopleInitialKey = null
-                                                        shellStack.open(ShellRoute.People)
-                                                    },
+                                                    onPeopleClick = { openFriends(null, false) },
                                                     onReportsClick = { shellStack.open(ShellRoute.Reports) },
                                                     onPinClick = { shellStack.open(ShellRoute.PinSetup) },
                                                     pinConfigured = pinConfigured,
@@ -1299,38 +1307,39 @@ fun ExpenseApp(
                                         shellStack.close(ShellRoute.SharedCosts)
                                         sharedCostInitialViewingId = null
                                         sharedCostDeepLinkOrigin = null
+                                        sharedCostFromFriends = false
                                         sharedCostStartAtNewSplit = false
                                     },
                                     homeCurrencySymbol = homeSymbol,
                                     homeCurrencyCode = homeCurrencyCode,
                                     initialViewingId = sharedCostInitialViewingId,
                                     deepLinkBackLabel =
-                                        when (sharedCostDeepLinkOrigin) {
+                                        when (sharedCostDeepLinkOrigin.takeIf { !sharedCostFromFriends }) {
                                             HomeNavTab.Journal ->
                                                 stringResource(SharedCostR.string.shared_back_journal)
                                             HomeNavTab.Home ->
                                                 stringResource(SharedCostR.string.shared_back_home)
-                                            else -> null
+                                            else ->
+                                                stringResource(com.arduia.expense.feature.loan.R.string.people_title)
+                                                    .takeIf { sharedCostFromFriends }
                                         },
                                     onDeepLinkBack =
-                                        sharedCostDeepLinkOrigin?.let {
-                                            {
-                                                shellStack.close(ShellRoute.SharedCosts)
-                                                sharedCostInitialViewingId = null
-                                                sharedCostDeepLinkOrigin = null
-                                            }
-                                        },
+                                        {
+                                            shellStack.close(ShellRoute.SharedCosts)
+                                            sharedCostInitialViewingId = null
+                                            sharedCostDeepLinkOrigin = null
+                                            sharedCostFromFriends = false
+                                        }.takeIf { sharedCostFromFriends || sharedCostDeepLinkOrigin != null },
                                     startAtNewSplit = sharedCostStartAtNewSplit,
                                     preloadedSharedCosts = sharedCosts,
                                     eventOptions = splitEventOptions,
                                     newFriendForm = { request ->
-                                        features.people.NewFriendForm(
+                                        SplitNewFriendForm(
+                                            people = features.people,
                                             session = splitFriendForm,
-                                            visible = request.visible,
-                                            opening = request.opening,
-                                            initialName = request.name,
-                                            onSaved = request.onSaved,
-                                            onClose = request.onClose,
+                                            request = request,
+                                            homeCurrency = CurrencyCode(homeCurrencyCode),
+                                            homeSymbol = homeSymbol,
                                         )
                                     },
                                 )
@@ -1385,10 +1394,12 @@ fun ExpenseApp(
                                     homeCurrencySymbol = homeSymbol,
                                     homeCurrencyCode = homeCurrencyCode,
                                     initialPersonKey = peopleInitialKey,
+                                    startOnFromSplits = peopleOnFromSplits,
                                     eventNames = eventNames,
                                     plansOf = friendPlanRows,
                                     onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
                                     connect = peopleConnect,
+                                    onOpenBill = openBillFromFriends,
                                 )
                             }
                         ShellRoute.PinSetup ->
@@ -1408,14 +1419,9 @@ fun ExpenseApp(
                                     ReportsLinks(
                                         onBack = { shellStack.close(ShellRoute.Reports) },
                                         onOpenEntry = { shellStack.open(ShellRoute.Record(it)) },
-                                        onOpenPerson = {
-                                            peopleInitialKey = it
-                                            shellStack.open(ShellRoute.People)
-                                        },
-                                        onOpenPeople = {
-                                            peopleInitialKey = null
-                                            shellStack.open(ShellRoute.People)
-                                        },
+                                        onOpenPerson = { openFriends(it, false) },
+                                        onOpenPeople = { openFriends(null, false) },
+                                        onOpenFromSplits = { openFriends(null, true) },
                                         onOpenSharedBills = { shellStack.open(ShellRoute.SharedCosts) },
                                         onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
                                         onOpenBudget = { shellStack.open(ShellRoute.HomeBudget) },
@@ -1518,6 +1524,7 @@ fun ExpenseApp(
                                     plansOf = friendPlanRows,
                                     onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
                                     connect = peopleConnect,
+                                    onOpenBill = openBillFromFriends,
                                 )
                             }
                     }

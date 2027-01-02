@@ -94,5 +94,5 @@ list Archive, and `design-system-spec/screens/10-shared-costs.md` says "no unarc
 
 | Question | Proposed default |
 |----------|------------------|
-| Swipe on a History row: archive or delete? | Swipe-left keeps delete; archive via the sheet only (no accidental hide) — Option A; Option B adds swipe-right archive |
+| Swipe on a History row: archive or delete? | Changed by REQ-SHC-4 R10: swipe-left asks, then archives, with Undo; delete is in the More menu only |
 | Auto-purge of old archived splits? | No — nothing deleted without the user |

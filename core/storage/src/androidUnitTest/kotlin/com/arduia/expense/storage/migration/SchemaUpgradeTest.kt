@@ -40,11 +40,11 @@ class SchemaUpgradeTest {
     @Test
     fun anUpdatedDatabaseHasTheSameTablesAsANewOne() {
         val new = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { inMemoryDatabase(it) }
-        for (version in 1..10) {
+        for (version in 1..11) {
             val updated = oldDatabase(version).also { it.update(version) }
             assertEquals(schemaOf(new), schemaOf(updated), "from version $version")
         }
-        assertEquals(11, ProExpenseDatabase.Schema.version)
+        assertEquals(12, ProExpenseDatabase.Schema.version)
     }
 
     @Test
@@ -119,7 +119,10 @@ class SchemaUpgradeTest {
             assertEquals(1, ok(SqlDelightRepeatRuleRepository(db, Unconfined).getAll()).size)
 
             val friends = SqlDelightFriendRepository(db, Unconfined)
-            assertEquals(listOf("f1"), ok(friends.getAll()).map { it.id })
+            // REQ-SHC-3 R15, C17: everybody who would be in Friends is there, and the next start adds nobody.
+            assertEquals(listOf("Aiko Tanaka", "Ben"), ok(friends.getAll()).map { it.name }.sorted())
+            assertTrue(dinner.participants.drop(1).all { it.isFriend })
+            assertEquals(0, ok(friends.linkAll()))
             assertContentEquals(byteArrayOf(1, 2), ok(friends.photo("f1")))
             // REQ-SYNC-3 C77: sent once after the update, and any later photo of another phone wins.
             assertEquals(

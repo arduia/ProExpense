@@ -154,9 +154,22 @@ SELECT * FROM person WHERE person.deleted_at IS NULL AND person.changed_at > 0 O
 selectPerson:
 SELECT * FROM person WHERE id = ?;
 
+-- Nobody who is only on a split: they share nothing but the name (REQ-SHC-3 R7).
+selectLinkedPeople:
+SELECT * FROM person WHERE person.deleted_at IS NULL AND person.changed_at > 0
+AND (person.is_friend = 1 OR person.merged_into IS NOT NULL OR NOT EXISTS (
+    SELECT 1 FROM split_share h
+    WHERE h.person_id = person.id AND h.position > 0 AND h.deleted_at IS NULL AND h.changed_at > 0
+))
+ORDER BY id;
+
 findByKey:
 SELECT * FROM person
 WHERE name_key = ? AND id <> 'me' AND person.deleted_at IS NULL AND person.changed_at > 0
+AND (person.is_friend = 1 OR person.merged_into IS NOT NULL OR NOT EXISTS (
+    SELECT 1 FROM split_share h
+    WHERE h.person_id = person.id AND h.position > 0 AND h.deleted_at IS NULL AND h.changed_at > 0
+))
 ORDER BY merged_into IS NOT NULL, is_friend DESC, id
 LIMIT 1;
 
@@ -194,13 +207,22 @@ UPDATE person SET name = ? WHERE id = ?;
 setKey:
 UPDATE person SET name_key = ? WHERE id = ?;
 
--- One name is one person (REQ-PRD-1 R11), so everybody called that is renamed.
+-- One name is one friend (REQ-PRD-1 R11), so everybody called that is renamed, but nobody who is only on a split.
 renameEverybody:
 UPDATE person SET name = :name, name_key = :key
-WHERE name_key = :oldKey AND id <> 'me' AND person.deleted_at IS NULL AND person.changed_at > 0;
+WHERE name_key = :oldKey AND id <> 'me' AND person.deleted_at IS NULL AND person.changed_at > 0
+AND (person.is_friend = 1 OR person.merged_into IS NOT NULL OR NOT EXISTS (
+    SELECT 1 FROM split_share h
+    WHERE h.person_id = person.id AND h.position > 0 AND h.deleted_at IS NULL AND h.changed_at > 0
+));
 
 selectIdsByKey:
-SELECT id FROM person WHERE name_key = ? AND id <> 'me' AND person.deleted_at IS NULL AND person.changed_at > 0 ORDER BY id;
+SELECT id FROM person WHERE name_key = ? AND id <> 'me' AND person.deleted_at IS NULL AND person.changed_at > 0
+AND (person.is_friend = 1 OR person.merged_into IS NOT NULL OR NOT EXISTS (
+    SELECT 1 FROM split_share h
+    WHERE h.person_id = person.id AND h.position > 0 AND h.deleted_at IS NULL AND h.changed_at > 0
+))
+ORDER BY id;
 
 -- An answer to "same person?" still points at this person.
 isJoined:
@@ -217,6 +239,23 @@ deletePerson:
 UPDATE person SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), name = '', name_key = '', is_friend = 0, avatar_index = NULL, phone = NULL, email = NULL, note = NULL, merged_into = NULL
 WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 
+-- Somebody who was only on a split goes with their last share in it.
+deleteUnusedPerson:
+UPDATE person SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), name = '', name_key = ''
+WHERE id = :id AND id <> 'me' AND is_friend = 0 AND merged_into IS NULL AND deleted_at IS NULL AND changed_at > 0
+AND NOT EXISTS (SELECT 1 FROM split_share h WHERE h.person_id = person.id AND h.deleted_at IS NULL AND h.changed_at > 0)
+AND NOT EXISTS (SELECT 1 FROM loan l WHERE l.person_id = person.id AND l.deleted_at IS NULL AND l.changed_at > 0)
+AND NOT EXISTS (SELECT 1 FROM settlement p WHERE p.person_id = person.id AND p.deleted_at IS NULL AND p.changed_at > 0)
+AND NOT EXISTS (SELECT 1 FROM plan_person m WHERE m.person_id = person.id AND m.deleted_at IS NULL AND m.changed_at > 0)
+AND NOT EXISTS (SELECT 1 FROM plan_fund_entry f WHERE f.person_id = person.id AND f.deleted_at IS NULL AND f.changed_at > 0)
+AND NOT EXISTS (SELECT 1 FROM person o WHERE o.merged_into = person.id AND o.deleted_at IS NULL AND o.changed_at > 0);
+
+-- A loan or a plan names one of them.
+isInLoanOrPlan:
+SELECT EXISTS(SELECT 1 FROM loan l WHERE l.person_id IN :ids AND l.deleted_at IS NULL AND l.changed_at > 0)
+    OR EXISTS(SELECT 1 FROM plan_person m WHERE m.person_id IN :ids AND m.deleted_at IS NULL AND m.changed_at > 0)
+    OR EXISTS(SELECT 1 FROM plan_fund_entry f WHERE f.person_id IN :ids AND f.deleted_at IS NULL AND f.changed_at > 0);
+
 countUses:
 SELECT
     (SELECT COUNT(*) FROM loan WHERE loan.person_id IN :ids AND loan.deleted_at IS NULL AND loan.changed_at > 0) +
@@ -226,15 +265,11 @@ SELECT
     (SELECT COUNT(*) FROM plan_person m JOIN plan p ON p.id = m.plan_id
         WHERE m.person_id IN :ids AND m.deleted_at IS NULL AND m.changed_at > 0 AND p.deleted_at IS NULL AND p.changed_at > 0) AS uses;
 
--- People named in a loan or a split who are not in People yet (REQ-PRD-3 R9).
+-- People named in a loan who are not in People yet (REQ-PRD-3 R9).
 selectUnsavedPeople:
 SELECT p.id, p.name, p.name_key FROM person p
-WHERE p.is_friend = 0 AND p.id <> 'me' AND p.name_key <> '' AND p.deleted_at IS NULL AND p.changed_at > 0 AND (
-    EXISTS (SELECT 1 FROM loan WHERE loan.person_id = p.id AND loan.deleted_at IS NULL AND loan.changed_at > 0)
-    OR EXISTS (SELECT 1 FROM split_share JOIN split ON split.id = split_share.split_id
-        WHERE split_share.person_id = p.id AND split_share.position > 0
-        AND split_share.deleted_at IS NULL AND split_share.changed_at > 0 AND split.deleted_at IS NULL AND split.changed_at > 0)
-)
+WHERE p.is_friend = 0 AND p.id <> 'me' AND p.name_key <> '' AND p.deleted_at IS NULL AND p.changed_at > 0
+AND EXISTS (SELECT 1 FROM loan WHERE loan.person_id = p.id AND loan.deleted_at IS NULL AND loan.changed_at > 0)
 ORDER BY p.id;
 
 -- A row another one points at before it is here: hidden, never sent, replaced by any real version.
@@ -279,6 +314,27 @@ WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 deleteAllDistinct:
 UPDATE person_distinct SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), extra = NULL
 WHERE person_distinct.deleted_at IS NULL AND person_distinct.changed_at > 0;
+
+-- Nobody who was only on a split is left once the splits are gone.
+wipeBillPeople:
+DELETE FROM person WHERE id <> 'me' AND is_friend = 0 AND merged_into IS NULL AND changed_at > 0
+AND id NOT IN (SELECT person_id FROM split_share)
+AND id NOT IN (SELECT person_id FROM loan)
+AND id NOT IN (SELECT person_id FROM settlement)
+AND id NOT IN (SELECT person_id FROM plan_person)
+AND id NOT IN (SELECT person_id FROM plan_fund_entry)
+AND id NOT IN (SELECT person_a FROM person_distinct)
+AND id NOT IN (SELECT person_b FROM person_distinct)
+AND id NOT IN (SELECT id FROM photo)
+AND id NOT IN (SELECT merged_into FROM person WHERE merged_into IS NOT NULL);
+
+deleteBillPeople:
+UPDATE person SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), name = '', name_key = '', extra = NULL
+WHERE id <> 'me' AND is_friend = 0 AND merged_into IS NULL AND deleted_at IS NULL AND changed_at > 0
+AND NOT EXISTS (SELECT 1 FROM split_share h WHERE h.person_id = person.id AND h.deleted_at IS NULL AND h.changed_at > 0)
+AND NOT EXISTS (SELECT 1 FROM loan l WHERE l.person_id = person.id AND l.deleted_at IS NULL AND l.changed_at > 0)
+AND NOT EXISTS (SELECT 1 FROM plan_person m WHERE m.person_id = person.id AND m.deleted_at IS NULL AND m.changed_at > 0)
+AND NOT EXISTS (SELECT 1 FROM plan_fund_entry f WHERE f.person_id = person.id AND f.deleted_at IS NULL AND f.changed_at > 0);
 
 wipeDistinct:
 DELETE FROM person_distinct;

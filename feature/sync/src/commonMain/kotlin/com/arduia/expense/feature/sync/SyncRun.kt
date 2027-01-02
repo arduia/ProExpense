@@ -84,23 +84,12 @@ internal class SyncRun(
         if (isUpdating) onPhase(SyncPhase.Running(updatePercent = 0))
         val imported = if (isUpdating) legacy.run(drive, folder.old) else null
         val received = read(folder, key)
-        phoneName
-            .get()
-            .trim()
-            .take(MAX_PHONE_NAME)
-            .takeIf { it.isNotEmpty() }
-            ?.let { rows.nameThisPhone(it) }
+        nameThisPhone()
         rows.settle()
+        // Before the first row: an app that does not know this version must not read one (REQ-SHC-3 R19).
+        if (version in FIRST_SEGMENTS until FORMAT_VERSION) writeFormat(folder)
         val changes = send(key) { if (isUpdating) onPhase(SyncPhase.Running(updatePercent = it)) }
-
-        if (version != FORMAT_VERSION) {
-            drive
-                .upload(
-                    FORMAT_FILE,
-                    folder.format?.id,
-                    FORMAT_JSON.encodeToByteArray(),
-                ).orStop()
-        }
+        if (version < FIRST_SEGMENTS) writeFormat(folder)
         folder.old.forEach { drive.delete(it.id).orStop() }
         rows.setDriveToken(folder.token)
         return SyncResult(
@@ -110,6 +99,15 @@ internal class SyncRun(
             damaged = rows.files().count { it.isDamaged },
             hasAccountNews = folder.hasAccountNews,
         )
+    }
+
+    private suspend fun nameThisPhone() {
+        val name = phoneName.get().trim().take(MAX_PHONE_NAME)
+        if (name.isNotEmpty()) rows.nameThisPhone(name)
+    }
+
+    private suspend fun writeFormat(folder: Folder) {
+        drive.upload(FORMAT_FILE, folder.format?.id, FORMAT_JSON.encodeToByteArray()).orStop()
     }
 
     private suspend fun look(): Folder {
@@ -306,14 +304,17 @@ internal class SyncRun(
 
     companion object {
         const val FORMAT_FILE = "format.json"
-        const val FORMAT_VERSION = 4
+        const val FORMAT_VERSION = 6
         const val PROFILE_FILE = "profile.enc"
         private const val FORMAT_JSON = "{\"version\":$FORMAT_VERSION}"
 
         /** A version earlier apps do not know: they stop and write nothing (REQ-MORE-5 R16). */
-        const val DELETED_JSON = "{\"version\":5,\"deleted\":true}"
+        const val DELETED_JSON = "{\"version\":7,\"deleted\":true}"
         private val DELETED_PATTERN = Regex("\"deleted\"\\s*:\\s*true")
         private const val NO_VERSION = 0
+
+        /** From here on a copy is in segments; an older one is only finished once everything is written anew. */
+        private const val FIRST_SEGMENTS = 4
         private const val NAME_BYTES = 16
         private const val PERCENT = 100
         private const val MAX_PHONE_NAME = 40

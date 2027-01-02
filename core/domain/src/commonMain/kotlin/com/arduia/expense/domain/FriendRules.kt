@@ -20,15 +20,7 @@ object FriendRules {
         others: List<Friend>,
     ): Map<FriendField, FriendError> {
         val errors = linkedMapOf<FriendField, FriendError>()
-        val trimmed = name.trim()
-        val key = PersonKey.of(name)
-        when {
-            trimmed.isEmpty() -> errors[FriendField.NAME] = FriendError.NAME_EMPTY
-            trimmed.length > NAME_MAX -> errors[FriendField.NAME] = FriendError.NAME_TOO_LONG
-            others.any { it.id != id && it.key == key } && others.none { it.id == id && PersonKey.isSeparate(it.key) } ->
-                errors[FriendField.NAME] =
-                    FriendError.NAME_TAKEN
-        }
+        nameError(id, name, others)?.let { errors[FriendField.NAME] = it }
         val p = phone?.trim().orEmpty()
         if (p.isNotEmpty() && (p.length > PHONE_MAX || !phoneChars.matches(p))) {
             errors[FriendField.PHONE] = FriendError.PHONE_INVALID
@@ -37,6 +29,24 @@ object FriendRules {
         if (e.isNotEmpty() && !isEmail(e)) errors[FriendField.EMAIL] = FriendError.EMAIL_INVALID
         if ((note?.trim()?.length ?: 0) > NOTE_MAX) errors[FriendField.NOTE] = FriendError.NOTE_TOO_LONG
         return errors
+    }
+
+    private fun nameError(
+        id: String?,
+        name: String,
+        others: List<Friend>,
+    ): FriendError? {
+        val trimmed = name.trim()
+        val key = PersonKey.of(name)
+        return when {
+            trimmed.isEmpty() -> FriendError.NAME_EMPTY
+            trimmed.length > NAME_MAX -> FriendError.NAME_TOO_LONG
+            // "Person 4" says nobody has a name yet; only a friend who is already called that may keep it.
+            UnnamedPerson.matches(name) && others.none { it.id == id && it.key == key } -> FriendError.NAME_EMPTY
+            others.any { it.id != id && it.key == key } && others.none { it.id == id && PersonKey.isSeparate(it.key) } ->
+                FriendError.NAME_TAKEN
+            else -> null
+        }
     }
 
     private fun isEmail(text: String): Boolean {

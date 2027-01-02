@@ -141,7 +141,7 @@ private fun RosterRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space8),
     ) {
-        SharedCostPersonBadge(number = index + 1, friend = person.friend, size = dimens.space26, active = active)
+        SharedCostPersonBadge(number = index + 1, person = person, size = dimens.space26, active = active)
         Text(
             text = person.name,
             style = if (active) typography.rowLabel else typography.rowLabel.copy(fontWeight = FontWeight.Medium),
@@ -181,6 +181,7 @@ fun SharedCostsEditPersonSheetContent(
     homeCurrencySymbol: String = "$",
     friendOffers: (typed: String) -> List<FriendOption> = { emptyList() },
     onPickFriend: (FriendOption) -> Unit = { onNameChange(it.name) },
+    isNameTaken: (typed: String) -> Boolean = { false },
 ) {
     val dimens = ProExpenseTheme.dimensions
     val focusManager = LocalFocusManager.current
@@ -194,6 +195,10 @@ fun SharedCostsEditPersonSheetContent(
     var name by remember(activeIndex) {
         mutableStateOf(person?.name.orEmpty().let { TextFieldValue(it, TextRange(it.length)) })
     }
+    // What a name that is taken falls back to, so closing the sheet keeps it (REQ-SHC-3 R6).
+    val nameBefore = remember(activeIndex) { person?.name.orEmpty() }
+    val taken = nameTyped && isNameTaken(name.text)
+    val shown = if (taken) people.withNameAt(activeIndex, name.text) else people
     // The first person is always the user, never a friend.
     val typedName =
         when {
@@ -222,7 +227,11 @@ fun SharedCostsEditPersonSheetContent(
         // The editor below takes the height it needs first and scrolls when even that is short.
         Column(Modifier.weight(1f)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                SharedCostPeopleRoster(people = people, activeIndex = activeIndex, onPick = onPickPerson)
+                SharedCostPeopleRoster(
+                    people = shown,
+                    activeIndex = activeIndex,
+                    onPick = onPickPerson,
+                )
             }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(top = dimens.space14)) {
                 if (offers.isNotEmpty()) {
@@ -236,12 +245,12 @@ fun SharedCostsEditPersonSheetContent(
                 }
                 PersonFields(
                     number = activeIndex + 1,
-                    person = person,
+                    person = shown.getOrNull(activeIndex),
                     name = name,
                     onNameChange = {
                         if (it.text != name.text) {
                             nameTyped = true
-                            onNameChange(it.text)
+                            onNameChange(if (isNameTaken(it.text)) nameBefore else it.text)
                         }
                         name = it
                     },
@@ -267,11 +276,15 @@ fun SharedCostsEditPersonSheetContent(
                             null
                         },
                     caption =
-                        if (mode == SharedSplitMode.Custom) {
-                            stringResource(R.string.shared_equal_share_would_be, equalShareLabel)
-                        } else {
-                            stringResource(R.string.shared_switch_to_custom_hint)
+                        when {
+                            taken -> stringResource(R.string.shared_name_taken, name.text.trim())
+                            nameTyped && person?.isFriend == true ->
+                                stringResource(R.string.shared_name_is_friend, person.name)
+                            mode == SharedSplitMode.Custom ->
+                                stringResource(R.string.shared_equal_share_would_be, equalShareLabel)
+                            else -> stringResource(R.string.shared_switch_to_custom_hint)
                         },
+                    hasError = taken,
                 )
                 if (showAmountKeypad) {
                     DigitKeypadGrid(
@@ -288,9 +301,20 @@ fun SharedCostsEditPersonSheetContent(
                 }
             }
         }
-        EditPersonButtons(isLast = activeIndex >= people.lastIndex, onDone = onDone, onNext = onNext)
+        EditPersonButtons(
+            isLast = activeIndex >= people.lastIndex,
+            enabled = !taken,
+            onDone = onDone,
+            onNext = onNext,
+        )
     }
 }
+
+// A name that is taken is nobody yet: the place keeps its number until the two can be told apart.
+private fun List<SharedCostParticipantUi>.withNameAt(
+    index: Int,
+    name: String,
+) = mapIndexed { i, person -> if (i == index) person.copy(name = name, named = false, friend = null) else person }
 
 @Composable
 private fun FriendsToPick(
@@ -323,6 +347,7 @@ private fun FriendsToPick(
 @Composable
 private fun EditPersonButtons(
     isLast: Boolean,
+    enabled: Boolean,
     onDone: () -> Unit,
     onNext: () -> Unit,
 ) {
@@ -330,6 +355,7 @@ private fun EditPersonButtons(
         ProButton(
             text = stringResource(R.string.shared_done),
             onClick = onDone,
+            enabled = enabled,
             variant = if (isLast) ProButtonVariant.Primary else ProButtonVariant.Secondary,
             size = ProButtonSize.Lg,
             fillMaxWidth = true,
@@ -338,6 +364,7 @@ private fun EditPersonButtons(
             ProButton(
                 text = stringResource(R.string.shared_next),
                 onClick = onNext,
+                enabled = enabled,
                 size = ProButtonSize.Lg,
                 fillMaxWidth = true,
             )
@@ -357,6 +384,7 @@ private fun PersonFields(
     amountActive: Boolean,
     onAmountClick: (() -> Unit)?,
     caption: String,
+    hasError: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -388,7 +416,14 @@ private fun PersonFields(
                     .clip(shape)
                     .background(colors.surface)
                     .border(
-                        BorderStroke(if (active) 1.4.dp else 1.dp, if (active) colors.primary else colors.line),
+                        BorderStroke(
+                            if (active || hasError) 1.4.dp else 1.dp,
+                            when {
+                                hasError -> colors.danger
+                                active -> colors.primary
+                                else -> colors.line
+                            },
+                        ),
                         shape,
                     ),
             verticalAlignment = Alignment.CenterVertically,
@@ -396,6 +431,7 @@ private fun PersonFields(
             NameField(
                 number = number,
                 person = person,
+                isPlaceholder = !hasError && person?.named == false && name.text == person.name,
                 name = name,
                 onNameChange = onNameChange,
                 onFocusChange = {
@@ -406,7 +442,12 @@ private fun PersonFields(
             )
             AmountValue(amount, onAmountClick)
         }
-        Text(text = caption, style = typography.caption, color = colors.onSurfaceMuted)
+        Text(
+            text = caption,
+            style = typography.caption,
+            color = if (hasError) colors.danger else colors.onSurfaceMuted,
+            modifier = Modifier.semantics { if (hasError) liveRegion = LiveRegionMode.Polite },
+        )
     }
 }
 
@@ -418,6 +459,7 @@ private fun NameField(
     name: TextFieldValue,
     onNameChange: (TextFieldValue) -> Unit,
     onFocusChange: (Boolean) -> Unit,
+    isPlaceholder: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
@@ -436,7 +478,7 @@ private fun NameField(
         onValueChange = onNameChange,
         textStyle =
             ProExpenseTheme.typography.body.copy(
-                color = if (person?.named == false) colors.onSurfaceMuted else colors.onSurface,
+                color = if (isPlaceholder) colors.onSurfaceMuted else colors.onSurface,
             ),
         cursorBrush = SolidColor(colors.primary),
         singleLine = true,
@@ -448,7 +490,7 @@ private fun NameField(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(dimens.space10),
             ) {
-                SharedCostPersonBadge(number = number, friend = person?.friend)
+                SharedCostPersonBadge(number = number, person = person)
                 Box(
                     Modifier.weight(1f).graphicsLayer {
                         transformOrigin = NAME_BOUNCE_ORIGIN
@@ -559,4 +601,41 @@ private fun SharedCostsEditPersonSameNamePreview() {
             SharedCostParticipantUi("Ken", "$30", tag = PersonKey.open("Ken")),
         )
     EditPersonPreview(listOf("You", "Ken"), 1, offers = offers, people = people)
+}
+
+@Composable
+private fun PersonFieldsPreview(
+    name: String,
+    caption: String,
+    hasError: Boolean,
+) {
+    ProExpenseTheme {
+        Box(Modifier.background(ProExpenseTheme.colors.paper).padding(ProExpenseTheme.dimensions.screenPadding)) {
+            PersonFields(
+                number = 4,
+                person = SharedCostParticipantUi(name, "$30", isFriend = !hasError),
+                name = TextFieldValue(name),
+                onNameChange = {},
+                nameFocus = remember { FocusRequester() },
+                onNameFocused = {},
+                amount = "$30",
+                amountActive = false,
+                onAmountClick = null,
+                caption = caption,
+                hasError = hasError,
+            )
+        }
+    }
+}
+
+@Preview(name = "Edit person — a friend's name was typed", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Composable
+private fun PersonFieldsFriendPreview() =
+    PersonFieldsPreview("Ben", stringResource(R.string.shared_name_is_friend, "Ben"), hasError = false)
+
+@Preview(name = "Edit person — the name is taken", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Composable
+private fun PersonFieldsTakenPreview() {
+    val caption = stringResource(R.string.shared_name_taken, "Mira")
+    PersonFieldsPreview("Mira", caption, hasError = true)
 }

@@ -1,106 +1,29 @@
--- Version 10 to 11: the account of this app's user, and the accounts behind friends. No existing row changes.
--- Who the user of this app is. Not synced: each phone has one current account, its cloud copy is a file per key.
-CREATE TABLE account (
-    id TEXT NOT NULL PRIMARY KEY,
-    account_name TEXT,
-    photo_visibility TEXT NOT NULL DEFAULT 'private',
-    email_visible INTEGER NOT NULL DEFAULT 0,
-    kept_from TEXT,
-    kept_amounts TEXT,
-    edited_at INTEGER NOT NULL DEFAULT 0,
-    saved_at INTEGER
-);
-
--- The public half of each key; the secret half is never in the database.
-CREATE TABLE account_key (
-    public_key TEXT NOT NULL PRIMARY KEY,
-    account_id TEXT NOT NULL REFERENCES account(id),
-    is_first INTEGER NOT NULL DEFAULT 0,
-    added_at INTEGER NOT NULL DEFAULT 0,
-    added_summary TEXT,
-    proof TEXT
-);
-
-CREATE INDEX account_key_account_idx ON account_key(account_id);
-
--- The account behind a friend; its ID is the person's. state: 0 waiting, 1 connected, 2 ended.
--- connected_by: 0 code, 1 file. Two phones may link one account to two people, so account_id is not unique here.
-CREATE TABLE friend_account (
-    id TEXT NOT NULL PRIMARY KEY REFERENCES person(id),
-    account_id TEXT NOT NULL DEFAULT '',
-    card TEXT,
-    card_address TEXT,
-    state INTEGER NOT NULL DEFAULT 0,
-    is_confirmed INTEGER NOT NULL DEFAULT 0,
-    knows_address INTEGER NOT NULL DEFAULT 0,
-    connected_at INTEGER NOT NULL DEFAULT 0,
-    connected_by INTEGER NOT NULL DEFAULT 0,
-    changed_at INTEGER NOT NULL DEFAULT 0,
-    changed_by TEXT NOT NULL DEFAULT '',
-    deleted_at INTEGER,
-    sync_month TEXT,
-    extra TEXT
-);
-
-CREATE INDEX friend_account_segment_idx ON friend_account(sync_month, changed_by);
-CREATE INDEX friend_account_account_idx ON friend_account(account_id);
-
-CREATE TRIGGER friend_account_stamp_insert AFTER INSERT ON friend_account
-WHEN new.changed_at = 0
-BEGIN
-    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
-    UPDATE friend_account SET
-        changed_at = (SELECT last FROM sync_clock),
-        changed_by = (SELECT phone_id FROM sync_clock)
-    WHERE id = new.id;
-END;
-
-CREATE TRIGGER friend_account_stamp_update AFTER UPDATE ON friend_account
-WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
-    new.account_id IS NOT old.account_id
-    OR new.card IS NOT old.card
-    OR new.card_address IS NOT old.card_address
-    OR new.state IS NOT old.state
-    OR new.is_confirmed IS NOT old.is_confirmed
-    OR new.knows_address IS NOT old.knows_address
-    OR new.connected_at IS NOT old.connected_at
-    OR new.connected_by IS NOT old.connected_by
-    OR new.deleted_at IS NOT old.deleted_at
-)
-BEGIN
-    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
-    UPDATE friend_account SET
-        changed_at = (SELECT last FROM sync_clock),
-        changed_by = (SELECT phone_id FROM sync_clock)
-    WHERE id = new.id;
-END;
-
-CREATE VIEW friend_account_row AS
-SELECT
-    a.id, a.account_id, a.card, a.card_address, a.state, a.is_confirmed, a.knows_address, a.connected_at,
-    a.connected_by, p.name AS person_name, p.name_key AS person_key
-FROM friend_account a
-JOIN person p ON p.id = a.id
-WHERE a.deleted_at IS NULL AND a.changed_at > 0 AND p.deleted_at IS NULL AND p.changed_at > 0;
-
--- With the key, which two friends of one name do not share.
-DROP VIEW loan_row;
-CREATE VIEW loan_row AS
-SELECT
-    l.id, COALESCE(NULLIF(p.name, ''), '?') AS person_name, p.name_key AS person_key, l.amount_cents, l.currency_code, l.direction, l.due_at,
-    l.is_settled, l.record_as_transaction, l.recorded_at, l.note, l.changed_at
-FROM loan l
-JOIN person p ON p.id = l.person_id
-WHERE l.deleted_at IS NULL AND l.changed_at > 0;
-
+-- Version 10 to 11 (REQ-SHC-3): a split says who each share belongs to, and whether that person is a friend.
 DROP VIEW split_row;
+
 CREATE VIEW split_row AS
 SELECT
     s.id, s.title, s.total_cents, s.currency_code, s.is_equal, s.is_archived, s.record_as_transaction, s.recorded_at,
     s.changed_at, t.id AS plan_id, h.id AS share_id, h.position, h.share_cents, h.is_payer, h.is_paid,
-    COALESCE(NULLIF(p.name, ''), '?') AS person_name, p.name_key AS person_key
+    COALESCE(NULLIF(p.name, ''), '?') AS person_name, h.person_id,
+    p.is_friend = 1 OR EXISTS (SELECT 1 FROM person f WHERE f.id = p.merged_into AND f.is_friend = 1) AS is_friend
 FROM split s
 JOIN split_share h ON h.split_id = s.id AND h.deleted_at IS NULL AND h.changed_at > 0
 JOIN person p ON p.id = h.person_id
 LEFT JOIN plan t ON t.id = s.plan_id AND t.deleted_at IS NULL AND t.changed_at <> -2
 WHERE s.deleted_at IS NULL AND s.changed_at > 0;
+
+-- Until now everybody named in a loan or a split became a friend at the next start. Done here for the last time, so
+-- that nobody who would be in Friends is missing.
+UPDATE person SET is_friend = 1
+WHERE is_friend = 0 AND id <> 'me' AND name_key <> '' AND deleted_at IS NULL AND changed_at > 0
+AND NOT EXISTS (SELECT 1 FROM person f WHERE f.id = person.merged_into AND f.is_friend = 1)
+AND (
+    EXISTS (SELECT 1 FROM loan WHERE loan.person_id = person.id AND loan.deleted_at IS NULL AND loan.changed_at > 0)
+    OR EXISTS (SELECT 1 FROM split_share JOIN split ON split.id = split_share.split_id
+        WHERE split_share.person_id = person.id AND split_share.position > 0
+        AND split_share.deleted_at IS NULL AND split_share.changed_at > 0 AND split.deleted_at IS NULL AND split.changed_at > 0)
+);
+
+-- The next sync looks at the whole copy in Drive and raises its version, which an earlier app then stops at.
+UPDATE sync_clock SET drive_token = NULL;

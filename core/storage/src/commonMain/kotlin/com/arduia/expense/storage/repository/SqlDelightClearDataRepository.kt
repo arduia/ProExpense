@@ -124,6 +124,7 @@ private fun ProExpenseDatabase.clear(kind: DataKind) {
             splitQueries.wipeShares()
             splitQueries.forgetSplits()
             clearPayments()
+            personQueries.wipeBillPeople()
         }
     }
 }
@@ -169,6 +170,7 @@ private fun ProExpenseDatabase.deleteAll(kind: DataKind) {
             settlementQueries.deleteAllSettlements()
             personQueries.deleteAllDistinct()
             personQueries.releaseAnswers()
+            personQueries.deleteBillPeople()
         }
     }
 }

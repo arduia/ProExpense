@@ -9,6 +9,7 @@
     <ID>MaxLineLength:FriendFormController.kt$FriendFormController$val shown = all.filter { (field, error) -&gt; s.submitted || error != FriendError.NAME_EMPTY || field != FriendField.NAME }</ID>
     <ID>ReturnCount:FriendFormController.kt$FriendFormController$suspend fun save(): FriendFormOutcome?</ID>
     <ID>ReturnCount:PeopleUseCases.kt$RecordSettlementUseCase$suspend operator fun invoke( balance: PersonBalance, rawAmount: String, atEpochMillis: Long = nowEpochMillis(), note: String? = null, ): SettleOutcome</ID>
+    <ID>TooManyFunctions:AddFriendController.kt$AddFriendController</ID>
     <ID>TooManyFunctions:FriendFormController.kt$FriendFormController</ID>
   </CurrentIssues>
 </SmellBaseline>

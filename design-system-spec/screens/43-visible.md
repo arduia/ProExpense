@@ -3,7 +3,7 @@
 **Flow:** Your account, the eye in the header · REQ-PRD-5  
 **Status:** implemented
 
-Not a page of its own: [Your account](40-account.md) shown as friends see it, and the sheets for the account details.
+Not a page of its own: [Your account](48-account.md) shown as friends see it, and the sheets for the account details.
 
 ---
 

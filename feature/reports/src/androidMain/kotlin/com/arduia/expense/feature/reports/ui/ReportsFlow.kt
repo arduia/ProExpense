@@ -162,6 +162,7 @@ private fun ReportsStateHolder.open(
         is ReportTarget.Plan -> links.onOpenPlan(target.id)
         ReportTarget.SharedBills -> links.onOpenSharedBills()
         ReportTarget.People -> links.onOpenPeople()
+        ReportTarget.FromSplits -> links.onOpenFromSplits()
         ReportTarget.Budget -> links.onOpenBudget()
     }
 }

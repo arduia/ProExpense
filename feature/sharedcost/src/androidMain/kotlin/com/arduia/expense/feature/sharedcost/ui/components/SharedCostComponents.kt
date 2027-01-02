@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -29,16 +30,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,12 +53,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
+import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.ProAvatar
+import com.arduia.expense.ui.design.ProAvatarSize
+import com.arduia.expense.ui.design.ProAvatarStack
 import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProPersonName
 import com.arduia.expense.ui.design.ProToolBadge
 import com.arduia.expense.ui.design.proCircularRippleClickable
 import com.arduia.expense.ui.design.proClickable
@@ -66,6 +76,9 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.centeredGlyph
 
 private val PersonRowHeight = 56.dp
+
+/** What is always left of a name beside a share. */
+private val NameRoom = 112.dp
 private val SharesAmountMaxWidth = 200.dp
 private val MinSharesAmountSize = 14.sp
 
@@ -220,20 +233,24 @@ private fun SharedCostStepperButton(
     }
 }
 
-/** A person's mark: the friend's picture, or their number in the split when they are not a saved friend. */
+/** A person's mark: the friend's picture, the first letter of a name, or the number of somebody without one. */
 @Composable
 internal fun SharedCostPersonBadge(
     number: Int,
-    friend: FriendOption?,
+    person: SharedCostParticipantUi?,
     modifier: Modifier = Modifier,
     size: Dp = ProExpenseTheme.dimensions.space32,
     active: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
+    val friend = person?.friend
+    val isLarge = size >= ProExpenseTheme.dimensions.cardIconTile
+    val style = ProExpenseTheme.typography.run { if (isLarge) sheetTitle else bodySemiBold }
     if (friend != null) {
         ProAvatar(
             initial = friend.initial,
             modifier = modifier.size(size),
+            size = if (isLarge) ProAvatarSize.Row else ProAvatarSize.List,
             avatarIndex = friend.avatarIndex,
             photoFriendId = friend.id.takeIf { friend.hasPhoto },
         )
@@ -248,25 +265,41 @@ internal fun SharedCostPersonBadge(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = number.toString(),
-            style = ProExpenseTheme.typography.bodySemiBold.centeredGlyph(),
+            text =
+                if (number > 1 && person?.named == true) {
+                    person.name
+                        .trim()
+                        .take(1)
+                        .uppercase()
+                } else {
+                    number.toString()
+                },
+            style = style.centeredGlyph(),
             color = if (active) colors.onPrimaryWarm else colors.onPrimaryTint,
             textAlign = TextAlign.Center,
         )
     }
 }
 
-/** One person and their share. With [onClick] the whole row is one button; the pencil only shows that. */
+/**
+ * One person and their share. With [onClick] the whole row is one button; the pencil only shows that.
+ * [amountBelow] puts the share under the name, for every row of a card alike.
+ */
 @Composable
 fun SharedCostParticipantRow(
     index: Int,
     person: SharedCostParticipantUi,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    onAddToFriends: (() -> Unit)? = null,
+    amountBelow: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
+    val amount = @Composable {
+        Text(text = person.shareLabel, style = typography.listAmount, color = colors.onSurface, maxLines = 1)
+    }
 
     Row(
         modifier =
@@ -278,26 +311,22 @@ fun SharedCostParticipantRow(
                     } else {
                         Modifier
                     },
-                ).heightIn(min = PersonRowHeight)
-                .padding(horizontal = dimens.cardPadding, vertical = dimens.space8),
+                ).padding(horizontal = dimens.cardPadding, vertical = dimens.space8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
-        SharedCostPersonBadge(number = index + 1, friend = person.friend)
-        Text(
-            text = person.name,
-            style = typography.bodyMedium,
-            color = if (person.named) colors.onSurface else colors.onSurfaceMuted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = person.shareLabel,
-            style = typography.listAmount,
-            color = colors.onSurface,
-            maxLines = 1,
-        )
+        SharedCostPersonBadge(number = index + 1, person = person, size = dimens.cardIconTile)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space2)) {
+            ProPersonName(
+                name = person.name,
+                isFriend = person.isFriend,
+                onAdd = { onAddToFriends?.invoke() },
+                canAdd = onAddToFriends != null,
+                color = if (person.named) colors.onSurface else colors.onSurfaceMuted,
+            )
+            if (amountBelow) amount()
+        }
+        if (!amountBelow) amount()
         if (onClick != null) {
             ProIcon(
                 glyph = ProIconGlyph.Edit,
@@ -305,6 +334,32 @@ fun SharedCostParticipantRow(
                 tint = colors.muted,
                 size = dimens.iconChipLeading,
             )
+        }
+    }
+}
+
+/** True when a share beside a name would leave too little of the name to read. */
+@Composable
+private fun amountsGoBelow(
+    people: List<SharedCostParticipantUi>,
+    cardWidth: Dp,
+    hasPencil: Boolean,
+): Boolean {
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember<Boolean>(people, cardWidth, hasPencil, density, typography) {
+        with(density) {
+            val widestAmount = people.maxOf { measurer.measure(it.shareLabel, typography.listAmount).size.width }.toDp()
+            val widestName =
+                people.maxOf { measurer.measure(it.name, typography.bodyMedium, maxLines = 1).size.width }.toDp()
+            val icon = if (people.any { it.isFriend != null }) dimens.iconFact + dimens.space6 else 0.dp
+            val pencil = if (hasPencil) dimens.iconChipLeading + dimens.space12 else 0.dp
+            val room =
+                cardWidth - dimens.cardPadding * 2 - dimens.cardIconTile - dimens.space12 * 2 -
+                    icon - pencil - widestAmount
+            room < minOf(widestName, NameRoom * fontScale)
         }
     }
 }
@@ -343,11 +398,10 @@ fun SharedCostEditTotalButton(
     }
 }
 
+/** A split in Recent splits and Archived: what it is called, its figures and who is in it (REQ-SHC-4). */
 @Composable
 fun SharedCostHistoryRow(
-    title: String,
-    meta: String,
-    total: String,
+    item: SharedCostHistoryItemUi,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -355,6 +409,7 @@ fun SharedCostHistoryRow(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val shape = ProExpenseTheme.shapes.card
+    val names = item.faces.joinToString { it.name }
 
     Row(
         modifier =
@@ -366,32 +421,66 @@ fun SharedCostHistoryRow(
                 .background(colors.surface)
                 .proClickable(onClick = onClick, shape = shape)
                 .padding(dimens.cardPadding),
-        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
         ProToolBadge(ProDuoGlyph.Split)
         Column(modifier = Modifier.weight(1f)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
+                Box(modifier = Modifier.weight(1f)) {
+                    HistoryRowTitle(item, spoken = if (item.isNamed || item.more == 0) item.title else names)
+                }
+                Text(text = item.totalLabel, style = typography.listAmount, color = colors.onSurface)
+            }
+            // Under the amount as well, so a long amount never squeezes it.
             Text(
-                text = title,
-                style = typography.bodySemiBold,
-                color = colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = meta,
+                text =
+                    stringResource(
+                        R.string.shared_history_meta,
+                        item.peopleCount,
+                        item.perPersonLabel,
+                        item.dateLabel,
+                    ),
                 style = typography.caption,
                 color = colors.onSurfaceMuted,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = dimens.space2),
             )
+            if (item.faces.isNotEmpty()) {
+                // The names are said once: here only when the title is not made of them.
+                Box(
+                    Modifier
+                        .padding(top = dimens.space8)
+                        .semantics { if (item.isNamed) contentDescription = names },
+                ) {
+                    ProAvatarStack(item.faces)
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun HistoryRowTitle(
+    item: SharedCostHistoryItemUi,
+    spoken: String,
+) {
+    val style = ProExpenseTheme.typography.bodySemiBold
+    val color = ProExpenseTheme.colors.onSurface
+    if (item.more == 0) {
+        Text(item.title, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        return
+    }
+    Row(Modifier.clearAndSetSemantics { text = AnnotatedString(spoken) }) {
+        // Long names give way, never the count.
         Text(
-            text = total,
-            style = typography.listAmount,
-            color = colors.onSurface,
+            text = item.title,
+            style = style,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
+        Text(text = " +${item.more}", style = style, color = color, maxLines = 1)
     }
 }
 
@@ -467,6 +556,7 @@ fun SharedCostSharesCard(
     people: List<SharedCostParticipantUi>,
     modifier: Modifier = Modifier,
     onPersonClick: ((Int) -> Unit)? = null,
+    onAddToFriends: ((Int) -> Unit)? = null,
     onChooseFriends: (() -> Unit)? = null,
     friendRow: (@Composable () -> Unit)? = null,
 ) {
@@ -474,7 +564,7 @@ fun SharedCostSharesCard(
     val dimens = ProExpenseTheme.dimensions
     val shape = ProExpenseTheme.shapes.card
 
-    Column(
+    BoxWithConstraints(
         modifier =
             modifier
                 .fillMaxWidth()
@@ -482,17 +572,22 @@ fun SharedCostSharesCard(
                 .border(BorderStroke(1.dp, colors.line), shape)
                 .background(colors.surface),
     ) {
-        SharesHeader(header, onChooseFriends)
-        if (friendRow != null) {
-            Box(Modifier.padding(horizontal = dimens.cardPadding).padding(bottom = dimens.space10)) { friendRow() }
-        }
-        people.forEachIndexed { index, person ->
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.line))
-            SharedCostParticipantRow(
-                index = index,
-                person = person,
-                onClick = onPersonClick?.let { callback -> { callback(index) } },
-            )
+        val amountBelow = amountsGoBelow(people, maxWidth, hasPencil = onPersonClick != null)
+        Column {
+            SharesHeader(header, onChooseFriends)
+            if (friendRow != null) {
+                Box(Modifier.padding(horizontal = dimens.cardPadding).padding(bottom = dimens.space10)) { friendRow() }
+            }
+            people.forEachIndexed { index, person ->
+                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+                SharedCostParticipantRow(
+                    index = index,
+                    person = person,
+                    onClick = onPersonClick?.let { callback -> { callback(index) } },
+                    onAddToFriends = onAddToFriends?.let { callback -> { callback(index) } },
+                    amountBelow = amountBelow,
+                )
+            }
         }
     }
 }

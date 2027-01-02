@@ -85,6 +85,23 @@ class FriendsWordingTest {
         }
     }
 
+    // REQ-SHC-3: the questions and the group are there in every language, and adding somebody has no Undo.
+    @Test
+    fun peopleOfSplits_haveWordsInEveryLanguage() {
+        val keys = Regex("^(from_splits_|friends_(bills|same|use|already|bill)_?)")
+        val english = values("feature/loan", "").filterKeys(keys::containsMatchIn)
+        assertTrue("found ${english.size}", english.size > 15)
+        listOf("-th", "-my").forEach { locale ->
+            val have = values("feature/loan", locale)
+            english.forEach { (key, text) ->
+                assertTrue("values$locale missing $key", have[key].orEmpty().isNotBlank())
+                listOf("%1\$s", "%2\$s").forEach {
+                    assertTrue("values$locale $key: $it", (it in text) == (it in have.getValue(key)))
+                }
+            }
+        }
+    }
+
     // REQ-PRD-3 R26: a friend's picture is never called the user's own.
     @Test
     fun croppingAFriendsPicture_neverSaysYour() {

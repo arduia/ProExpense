@@ -236,4 +236,29 @@
     <string name="friend_stay">ဆက်ချိတ်ဆက်ထားရန်</string>
     <string name="friends_code_cd">သူငယ်ချင်းနှင့် ချိတ်ဆက်ရန် သင့်ကုဒ်</string>
     <string name="friend_change_failed">သိမ်း၍ မရပါ။ ထပ်ကြိုးစားပါ။</string>
+    <!-- People of a split (REQ-SHC-3) -->
+    <string name="friends_bills_title">ဒီ %1$s ရဲ့ ဘီလ်တွေက ဘယ်ဟာတွေလဲ။</string>
+    <plurals name="friends_bills_body">
+        <item quantity="other">%1$s သည် ဘီလ် %2$d ခုတွင် ပါသည်။ နာမည်တူ တခြားသူ၏ ဘီလ်ကို အမှန်ခြစ် ဖြုတ်ပါ။</item>
+    </plurals>
+    <string name="friends_bills_this">ဒီဘီလ် · %1$s</string>
+    <string name="friends_bills_done">ပြီးပါပြီ</string>
+    <string name="friends_same_title">သင့်သူငယ်ချင်း %1$s လား။</string>
+    <string name="friends_same_body">%1$s အမည်ဖြင့် သူငယ်ချင်း ရှိပြီးသားပါ။ တစ်ယောက်တည်းဆိုလျှင် ဒီဘီလ်ကို သူ့လက်ကျန်ထဲ ထည့်ပါမည်။</string>
+    <string name="friends_same_yes">ဟုတ်ကဲ့၊ %1$s ပါပဲ</string>
+    <string name="friends_same_no">မဟုတ်ပါ၊ တခြားသူပါ</string>
+    <string name="friends_use">%1$s ကို သုံးရန်</string>
+    <string name="friends_already_on_bill">%1$s သည် ဤခွဲဝေမှုတွင် ပါပြီးသားပါ။</string>
+    <string name="friends_bill_joined_toast">ဘီလ်ကို %1$s ၏ လက်ကျန်ထဲ ထည့်ပြီး</string>
+    <string name="from_splits_title">ခွဲဝေမှုများမှ</string>
+    <string name="from_splits_see_all">ဘီလ်အလိုက် အားလုံးကြည့်ရန်</string>
+    <string name="from_splits_paid_back">ပြန်ပေးပြီး</string>
+    <string name="from_splits_paid">ပေးပြီး</string>
+    <string name="from_splits_paid_back_cd">%1$s က %2$s ပြန်ပေးပြီး</string>
+    <string name="from_splits_paid_cd">%1$s ကို %2$s ပေးပြီး</string>
+    <string name="from_splits_paid_back_toast">%1$s က %2$s ပြန်ပေးပြီး</string>
+    <string name="from_splits_paid_toast">%1$s ကို %2$s ပေးပြီးပါပြီ</string>
+    <string name="from_splits_undo">ပြန်ပြင်ရန်</string>
+    <string name="from_splits_empty_title">အားလုံး ရှင်းပြီး</string>
+    <string name="from_splits_empty_body">ခွဲထားသော ဘီလ်များတွင် မရှင်းရသေးသူများကို ဤနေရာတွင် ပြပါမည်။</string>
 </resources>

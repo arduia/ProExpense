@@ -54,7 +54,7 @@ fun SharedCostActionsSheetContent(
             onClick = onEdit,
         )
         SharedCostActionRow(
-            icon = ProIconGlyph.EyeOff,
+            icon = ProIconGlyph.Archive,
             iconTint = colors.onSurfaceVariant,
             iconBackground = colors.paperAlt,
             title = stringResource(R.string.shared_actions_archive),

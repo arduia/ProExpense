@@ -109,10 +109,7 @@ class SqlDelightSharedCostRepository(
     override suspend fun delete(id: SharedCostId): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                database.transaction {
-                    queries.deleteSharesOfSplit(id.value)
-                    queries.deleteSplit(id.value)
-                }
+                database.transaction { database.removeSplit(id.value) }
                 // Deletion is atomic across both the split and its linked FinanceRecord (US-SHC-5).
                 financeRecordRepository.delete(RecordId(id.value))
                 Unit

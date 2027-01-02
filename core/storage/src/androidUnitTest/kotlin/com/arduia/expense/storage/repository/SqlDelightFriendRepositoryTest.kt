@@ -24,6 +24,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -53,7 +54,7 @@ class SqlDelightFriendRepositoryTest {
         id: String,
         vararg names: String,
     ) = db.transaction {
-        val people = names.mapIndexed { i, name -> Participant(ParticipantId("p$i"), name) }
+        val people = names.mapIndexed { i, name -> Participant(ParticipantId("p$i"), name, isFriend = i > 0) }
         db.writeSplit(SharedCost(SharedCostId(id), "Dinner", usd(3000), people, SplitStrategy.EqualSplit, 3))
     }
 
@@ -206,7 +207,7 @@ class SqlDelightFriendRepositoryTest {
         runBlocking {
             loan("d1", "aiko", 1)
             loan("d2", "Aiko  ", 5)
-            split("c1", "You", "Ben", "Aiko")
+            loan("d3", "Ben", 2)
             assertEquals(2, ok(repo.linkAll()))
             val names = ok(repo.getAll()).map { it.name }.sorted()
             assertEquals(listOf("Aiko", "Ben"), names)
@@ -220,5 +221,20 @@ class SqlDelightFriendRepositoryTest {
             val b = ok(repo.ensure("mia"))
             assertEquals(a.id, b.id)
             assertEquals(1, ok(repo.getAll()).size)
+        }
+
+    // REQ-PRD-3 R27, C35: also somebody who was only on a loan; a friend keeps their picture.
+    @Test
+    fun ensureGivesANewFriendAnAvatarNobodyHas() =
+        runBlocking {
+            loan("d1", "Mia", 1)
+            val ben = ok(repo.ensure("Ben"))
+            val mia = ok(repo.ensure("Mia"))
+            val aiko = ok(repo.ensure("Aiko"))
+            val avatars = listOf(ben, mia, aiko).map { it.avatarIndex }
+            assertFalse(null in avatars)
+            assertEquals(3, avatars.toSet().size)
+            assertEquals(1, ok(repo.recordCount(mia.id)))
+            assertEquals(ben.avatarIndex, ok(repo.ensure("ben")).avatarIndex)
         }
 }

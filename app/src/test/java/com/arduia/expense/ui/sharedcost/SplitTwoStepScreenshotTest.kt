@@ -36,10 +36,15 @@ import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitCustom
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitCustomOff
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitFriends
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitLongest
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitMixed
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitMixedSaved
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitState
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitUnnamed
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
+import com.arduia.expense.ui.design.ProToastData
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -410,4 +415,79 @@ class SplitTwoStepScreenshotTest {
     @Test
     @Config(sdk = [33], qualifiers = "w360dp-h640dp")
     fun stress_edit_compact() = editFriends(dark = false)
+
+    // REQ-SHC-3: a friend, somebody who can be added, and somebody without a name.
+    @Test
+    fun details_who_is_a_friend() = details(previewSplitMixed)
+
+    @Test
+    fun details_who_is_a_friend_dark() = details(previewSplitMixed, dark = true)
+
+    @Test
+    fun saved_who_is_a_friend() = details(previewSplitMixedSaved, readOnly = true)
+
+    @Test
+    fun saved_who_is_a_friend_dark() = details(previewSplitMixedSaved, dark = true, readOnly = true)
+
+    @Test
+    fun details_longest() = details(previewSplitLongest)
+
+    @Test
+    fun details_longest_dark() = details(previewSplitLongest, dark = true)
+
+    private fun added(dark: Boolean) =
+        flow(dark) {
+            addFriend("Ben")
+            rename("Person 3", "Mira")
+            rule.onNodeWithContentDescription("Add Mira to friends").performScrollTo().performClick()
+            rule.runOnUiThread {
+                newFriend?.onMessage?.invoke(ProToastData(ProToastKind.Done, "Mira added to your friends"))
+                newFriend?.onSaved?.invoke(Friend("mira", "Mira"))
+            }
+        }
+
+    private fun rename(
+        from: String,
+        to: String,
+    ) {
+        editPerson(from)
+        rule.onNode(hasSetTextAction() and hasText(from)).performTextReplacement(to)
+        rule.onNodeWithText("Done").performClick()
+    }
+
+    @Test
+    fun details_friend_added() = added(dark = false)
+
+    @Test
+    fun details_friend_added_dark() = added(dark = true)
+
+    @Test
+    fun edit_friend_typed() = editFriends(dark = false, typed = "Carlos")
+
+    @Test
+    fun edit_friend_typed_dark() = editFriends(dark = true, typed = "Carlos")
+
+    @Test
+    fun edit_name_taken() = editFriends(dark = false, typed = "Ben")
+
+    @Test
+    fun edit_name_taken_dark() = editFriends(dark = true, typed = "Ben")
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w360dp-h640dp")
+    fun stress_friends_compact() = details(previewSplitMixed)
+
+    @Test
+    fun stress_friends_font130() = details(previewSplitMixed, fontScale = 1.3f)
+
+    @Test
+    fun stress_friends_font200() = details(previewSplitMixed, fontScale = 2f)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w844dp-h390dp")
+    fun stress_friends_landscape() = details(previewSplitMixedSaved, readOnly = true)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w360dp-h640dp")
+    fun stress_edit_taken_compact() = editFriends(dark = false, typed = "Ben")
 }

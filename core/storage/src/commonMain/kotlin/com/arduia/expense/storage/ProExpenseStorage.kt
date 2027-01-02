@@ -28,6 +28,7 @@ import com.arduia.expense.data.SecurityStateReader
 import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.SignOutMark
+import com.arduia.expense.data.SplitPeopleRepository
 import com.arduia.expense.data.StartOverMark
 import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncDataRepository
@@ -69,6 +70,7 @@ import com.arduia.expense.storage.repository.SqlDelightRecentSearchRepository
 import com.arduia.expense.storage.repository.SqlDelightRepeatRuleRepository
 import com.arduia.expense.storage.repository.SqlDelightSettlementRepository
 import com.arduia.expense.storage.repository.SqlDelightSharedCostRepository
+import com.arduia.expense.storage.repository.SqlDelightSplitPeopleRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncDataRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncRowRepository
 import com.arduia.expense.storage.repository.seedCategories
@@ -115,6 +117,7 @@ class ProExpenseStorage internal constructor(
     val duplicateCheckRepository: DuplicateCheckRepository,
     val syncStatusRepository: SyncStatusRepository,
     val friendRepository: FriendRepository,
+    val splitPeopleRepository: SplitPeopleRepository,
     val connectivityModeRepository: ConnectivityModeRepository,
     val recentSearchRepository: RecentSearchRepository,
     val startOverMark: StartOverMark,
@@ -255,6 +258,7 @@ class ProExpenseStorage internal constructor(
                 duplicateCheckRepository = SqlDelightDuplicateCheckRepository(database, dispatcher),
                 syncStatusRepository = syncStatusRepository,
                 friendRepository = friendRepository,
+                splitPeopleRepository = SqlDelightSplitPeopleRepository(database, dispatcher),
                 connectivityModeRepository = connectivityModeRepository,
                 recentSearchRepository = SqlDelightRecentSearchRepository(database.recentSearchQueries, dispatcher),
                 startOverMark = KeyValueStartOverMark(keyValueStore),

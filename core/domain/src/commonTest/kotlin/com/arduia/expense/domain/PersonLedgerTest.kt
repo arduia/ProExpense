@@ -10,8 +10,8 @@ import kotlin.test.assertTrue
 class PersonLedgerTest {
     private val usd = CurrencyCode("USD")
     private val me = Participant(ParticipantId("me"), "You")
-    private val aiko = Participant(ParticipantId("a"), "Aiko")
-    private val sam = Participant(ParticipantId("s"), "Sam")
+    private val aiko = Participant(ParticipantId("a"), "Aiko", isFriend = true)
+    private val sam = Participant(ParticipantId("s"), "Sam", isFriend = true)
 
     private fun usd(cents: Long) = Money(Amount(cents), usd)
 
@@ -287,5 +287,87 @@ class PersonLedgerTest {
         assertEquals("EUR", l.mainBalance("aiko", "EUR")?.currency?.code)
         assertEquals("USD", l.mainBalance("aiko", "JPY")?.currency?.code)
         assertNull(l.mainBalance("sam", null))
+    }
+
+    private fun person(
+        id: String,
+        name: String,
+    ) = Participant(ParticipantId(id), name)
+
+    // REQ-SHC-3 R7, C6: one name on two bills is two people until they are saved.
+    @Test
+    fun `people who are not friends keep one balance per split`() {
+        val l =
+            ledger(
+                splits =
+                    listOf(
+                        split("dinner", 6_000, listOf(person("s1", "Mira"))),
+                        split("taxi", 3_600, listOf(person("s2", "Mira")), at = 2_000),
+                    ),
+            )
+        assertEquals(listOf(3_000L, 1_800L), l.people().map { it.net.amount.valueInCents })
+        assertEquals(
+            2,
+            l
+                .people()
+                .map { it.personKey }
+                .toSet()
+                .size,
+        )
+        assertTrue(l.people().none { it.isFriend })
+        assertEquals(
+            4_800,
+            l
+                .totals(usd)
+                .owedToYou.amount.valueInCents,
+        )
+    }
+
+    // REQ-SHC-3 R7, C8: the friend Mira and the other Mira.
+    @Test
+    fun `loans payments and answers never reach somebody who is not a friend`() {
+        val l =
+            ledger(
+                splits =
+                    listOf(
+                        split("dinner", 6_000, listOf(person("s1", "Mira").copy(isFriend = true))),
+                        split("taxi", 3_600, listOf(person("s2", "Mira"))),
+                    ),
+                loans = listOf(loan("Mira", 500)),
+                settlements = listOf(Settlement("x", "mira", usd(99_900), SettlementDirection.THEY_PAID_ME, 9_000)),
+                aliases = mapOf("mira" to "mirah"),
+            )
+        assertEquals(
+            0,
+            l
+                .balance("mirah", usd)!!
+                .net.amount.valueInCents,
+        )
+        val other = l.people().single { !it.isFriend }
+        assertEquals(1_800, other.net.amount.valueInCents)
+    }
+
+    // REQ-SHC-3 R14, C16: what is marked as paid is the share of whoever owes.
+    @Test
+    fun `an item knows the share that settles it`() {
+        val lena = person("lena-share", "Lena")
+        val paidByMe = ledger(splits = listOf(split("a", 2_400, listOf(lena)))).people().single()
+        val paidByLena = ledger(splits = listOf(split("b", 2_400, listOf(lena), payer = lena.id))).people().single()
+        assertEquals("lena-share", paidByMe.items.single().shareId)
+        assertEquals("me", paidByLena.items.single().shareId)
+        assertTrue(!paidByLena.isOwedToYou)
+    }
+
+    @Test
+    fun `two people of one name in an event are two lines`() {
+        val l =
+            ledger(
+                splits =
+                    listOf(
+                        split("a", 6_000, listOf(person("s1", "Mira")), event = "trip"),
+                        split("b", 2_000, listOf(person("s2", "Mira")), event = "trip"),
+                    ),
+            )
+        assertEquals(listOf(3_000L, 1_000L), l.eventBalances(EventId("trip")).map { it.net.amount.valueInCents })
     }
 }

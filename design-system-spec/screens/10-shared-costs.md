@@ -1,5 +1,7 @@
 # 10 · Shared Costs
 
+> **Amendment (REQ-SHC-3):** people of a split who are not friends. See [40 · People of a split](40-people-of-a-split.md); images below that differ were drawn before it.
+
 > **Amendment (REQ-UI-7):** every row has the teal Split icon. See [39 · Service icons](39-service-icons.md); images below that differ were drawn before it.
 
 **Flow:** Bill splitting  
@@ -46,6 +48,9 @@
 | Stress · New friend form over Choose friends, 200% text: the form scrolls when it is taller than the screen | `SplitTwoStepScreenshotTest.stress_pick_new_friend_font200` | ![](../screenshots/screens/10-split-pick-new-friend-font200.png) | |
 | Stress · Edit person, 360×640: the people list scrolls; friends, name and buttons stay visible | `SplitTwoStepScreenshotTest.stress_edit_compact` | ![](../screenshots/screens/10-split-edit-compact.png) | |
 | History | `SharedCostsScreenshotTest.shared_history`, `SharedCostsScreenshotTest.shared_history_dark` | ![](../screenshots/screens/10-shared-history-light.png) | ![](../screenshots/screens/10-shared-history-dark.png) |
+| History · a row is swiped | `SharedCostsScreenshotTest.shared_history_swipe`, `SharedCostsScreenshotTest.shared_history_swipe_dark` | ![](../screenshots/screens/10-shared-swipe-light.png) | ![](../screenshots/screens/10-shared-swipe-dark.png) |
+| History · after a swipe: the question | `SharedCostsScreenshotTest.shared_history_swipe_asks`, `SharedCostsScreenshotTest.shared_history_swipe_asks_dark` | ![](../screenshots/screens/shared-archive-archive-confirm-light.png) | ![](../screenshots/screens/shared-archive-archive-confirm-dark.png) |
+| Archived | `SharedCostsScreenshotTest.shared_archived`, `SharedCostsScreenshotTest.shared_archived_dark` | ![](../screenshots/screens/10-shared-archived-light.png) | ![](../screenshots/screens/10-shared-archived-dark.png) |
 
 ## Behavior & interactions
 
@@ -53,13 +58,12 @@
 - Save stores the TOTAL as a linked expense record only when "Also record as an expense" is on; saved splits show in Journal.
 - Opened from a Split row in Journal or Home, Back returns there in one tap; from History, to History; from Archived, to Archived.
 - Home's "Split" tile opens on the total step; Back from there returns to Home.
-- History: tap to view full split; swipe-left to delete (confirm) — deleting a split also removes its linked Journal record atomically. Editing a split updates its linked record in place.
+- History: tap to view full split; swipe-left to archive, with a question and Undo (see [Who is in a split](#who-is-in-a-split-req-shc-4)). Delete is in the More sheet; it also removes the linked Journal record atomically. Editing a split updates its linked record in place.
 - **Viewing a saved split** (History → tap a row) shows the details screen, view only, with a
   top-bar **More** action opening an actions sheet: **Edit** (makes the same screen editable,
   saving applies in place), **Archive** (confirm dialog; hides the split from the
   active History list only — its linked Journal/Reports record is untouched; restored from the
-  Archived view, see "Archived splits" below), **Delete** (same confirm-then-remove-atomically behavior as the History
-  swipe gesture, now also reachable from the detail view).
+  Archived view, see "Archived splits" below), **Delete** (confirm; removes the split and its linked Journal record atomically).
 
 ## Component composition · M3 mapping
 
@@ -71,7 +75,7 @@
 | Per-person rows | Read-only share list + edit-icon button | `custom Row` |
 | Edit person sheet | Name + amount editor for one participant | `ProBottomSheetHost` |
 | People roster (in sheet) | Jump between participants | `custom Column` |
-| History list | Past splits | `LazyColumn + SwipeToDismiss` |
+| History list | Past splits; each row has a `ProAvatarStack` | `LazyColumn + SwipeToDismissBox` |
 | Button (primary) | Save split | `Button` |
 
 ## Tokens applied
@@ -364,7 +368,7 @@ Canvas: "Pro Expense - Finance Tracker" (Blue Banking); images are promoted into
 |---|---|---|
 | History · content / empty / loading | as today | Header trailing slot: **archive icon tile** (same 44dp tile as the back control, glyph `Archive`) then **New split**. No badge, no count. Empty copy unchanged. |
 | History · after archive | split archived | Toast "Archived “title”" with **Undo** (5 s) |
-| Archive confirm | More → Archive | existing dialog |
+| Archive confirm | More → Archive, or a swipe in History | `ProAlertDialog` with the archive icon of the More sheet; the image shows the text and the two choices |
 | Archived · content | `archived` not empty | `ProFlatHeader` (eyebrow BILL SPLITTER, title Archived), note "Archived splits stay in Journal and Reports.", rows = `SharedCostHistoryRow`, newest first |
 | Archived · empty | settled empty | `EmptyStateContent` "Nothing archived" — no action |
 | Archived · loading | stream not yet emitted | 3 skeleton rows |
@@ -400,8 +404,23 @@ Navigation edges: back with the More sheet or a dialog open closes that first; t
 5. **Archived row** — When tapped → opens the read-only summary; the row has no swipe or long-press action, so a stray drag changes nothing (R5, R6).
 6. **Restore** — When tapped → the split returns to History at its date; the user lands on Archived, or on History if it was the last archived split; toast "Restored “title”"; if saving fails nothing moves and no toast shows (R7, C7).
 7. **Delete forever** — When confirmed → the split and its saved expense are removed together and cannot be recovered; Cancel or back closes the dialog first; the confirm button is red *and* labelled, not colour alone (R8, C8).
-8. **Row text** — When a title is long or the amount is large → the title wraps to at most 2 lines then ellipsis, the meta line stays on one line, the amount never truncates up to 999,999,999.99 (REQ-SHC-1 R8).
+8. **Row text** — When a title is long or the amount is large → the title stays on one line and ends in "…", the line below takes up to 2 lines, the amount never truncates up to 999,999,999.99 (REQ-SHC-1 R8, REQ-SHC-4).
 9. **Archived split from Journal or Home** — When opened from a Journal/Home row → Back returns to that origin, not to Archived; its title shows on that row even though the split is archived (R12, C12).
+
+## Who is in a split (REQ-SHC-4)
+
+![](../screenshots/screens/10-shared-history-annotated.png)
+
+1. **Title** — When the split has a name → the name. When it has none → up to three people's names, then "+n" for everybody else; with no named person "You and n others". Long names end in "…", the "+n" always stays (R4–R7).
+2. **Faces** — When a person is a friend → their photo or avatar; when a photo cannot be loaded, or the person is not a friend → their initial in blue; when nobody named them → their number in grey. The user is not pictured. When a friend's picture or name changes → the rows follow. Faces have no tap of their own: the whole row opens the split (R1, R2).
+3. **More than five** — When more than five others take part → five faces and a grey "+n" that grows with its digits (R3).
+4. **Swipe left** — When let go past half of the row, or with a quick flick → the row springs back and "Archive this split?" asks, with the archive icon, as in the More sheet. When **Archive** is tapped → "Archived “title”" with **Undo** shows. When Cancel, beside it or back is used → nothing changes. When let go earlier → the row springs back. Undo brings it back to its place. A screen reader offers **Archive** as an action of the row (R10).
+
+Screen reader: title, figures and amount, then the names once — with the faces when the split has a name, as the title when it has none (R9).
+
+Loading: nothing but the header until splits **and** friends are there, so no row changes its faces after it is shown.
+
+Stress, each with a baseline in `SharedCostsScreenshotTest`: 360×640, 844×390, 130% and 200% text, Thai, Burmese, 20 people with $999,999,999.99 (`shared_history_longest`). The list scrolls. The letters in the faces stop growing at 130%, because the circles keep their size. At 200% a very long amount leaves little of the title; the names are still spoken and shown in the split.
 
 ## REQ-PRD-2 additions (built)
 

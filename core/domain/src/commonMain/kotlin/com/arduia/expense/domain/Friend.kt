@@ -1,5 +1,7 @@
 package com.arduia.expense.domain
 
+import kotlin.random.Random
+
 /** A saved friend: the person splits and loans are shared with (REQ-PRD-3). */
 data class Friend(
     val id: String,
@@ -40,3 +42,15 @@ sealed interface FriendPicture {
 }
 
 const val FRIEND_AVATAR_COUNT = 24
+
+/** The avatar a new friend starts with (REQ-PRD-3 R27): one nobody has, or any once all are in use. */
+object FriendAvatars {
+    fun pick(
+        friends: List<Friend>,
+        random: Random = Random.Default,
+    ): Int {
+        val used = friends.mapNotNull { it.avatarIndex }.toSet()
+        val all = 0 until FRIEND_AVATAR_COUNT
+        return all.filter { it !in used }.ifEmpty { all.toList() }.random(random)
+    }
+}

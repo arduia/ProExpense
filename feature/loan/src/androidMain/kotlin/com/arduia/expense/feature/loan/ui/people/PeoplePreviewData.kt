@@ -192,3 +192,74 @@ val previewConnection =
         openLoans = 1,
         together = "2 splits and 1 loan",
     )
+
+private fun previewFromSplit(
+    name: String,
+    billTitle: String,
+    amount: String,
+    tone: PersonTone = PersonTone.OwesYou,
+    isFriend: Boolean = false,
+) = FromSplitRowUi(
+    shareId = "$name|$billTitle",
+    splitId = billTitle,
+    name = name,
+    initial = name.substringAfter("Person ").take(1),
+    billTitle = billTitle,
+    amountText = amount,
+    owesText = if (tone == PersonTone.YouOwe) "you owe $amount" else "owes you $amount",
+    tone = tone,
+    isFriend = isFriend,
+)
+
+private val previewMira = previewFromSplit("Mira", "Dinner at Nobu", "$30")
+private val previewPerson4 = previewFromSplit("Person 4", "Dinner at Nobu", "$30")
+private val previewPerson2 = previewFromSplit("Person 2", "Taxi home", "$12")
+private val previewLena = previewFromSplit("Lena", "Concert tickets", "$12", PersonTone.YouOwe)
+
+val previewPeopleFromSplits =
+    previewPeopleList.copy(
+        owedToYouLabel = "$147",
+        youOweLabel = "$24.50",
+        rows = listOf(previewDewi, previewAiko, previewSam),
+        fromSplits = listOf(previewMira, previewPerson4, previewPerson2),
+    )
+
+/** Mira was just added: she stays where she is until the screen is left. */
+val previewPeopleFromSplitsAdded =
+    previewPeopleFromSplits.copy(fromSplits = listOf(previewMira.copy(isFriend = true), previewPerson4, previewPerson2))
+
+val previewPeopleOnlyFromSplits =
+    previewPeopleFromSplits.copy(owedToYouLabel = "$72", youOweLabel = "$0", rows = emptyList())
+
+val previewPeopleFromSplitsYouOwe =
+    previewPeopleFromSplits.under(FriendFilter.YOU_OWE, previewSam).copy(fromSplits = listOf(previewLena))
+
+val previewPeopleFromSplitsLongest =
+    previewPeopleFromSplits.copy(
+        rows = emptyList(),
+        fromSplits =
+            listOf(
+                previewFromSplit(
+                    "Wolfeschlegelsteinhausenbergerdorff",
+                    "Dinner with everybody from the office and their families",
+                    "$999,999,999.99",
+                ),
+                previewPerson4,
+            ),
+    )
+
+val previewFromSplitBills =
+    listOf(
+        FromSplitBillUi("1", "Dinner at Nobu · Dec 30", listOf(previewMira, previewPerson4)),
+        FromSplitBillUi("2", "Taxi home · Dec 28", listOf(previewPerson2)),
+        FromSplitBillUi("3", "Concert tickets · Dec 20", listOf(previewLena)),
+    )
+
+val previewFromSplitBillsLongest =
+    listOf(
+        FromSplitBillUi(
+            "1",
+            "Dinner with everybody from the office and their families · Dec 30",
+            previewPeopleFromSplitsLongest.fromSplits,
+        ),
+    )

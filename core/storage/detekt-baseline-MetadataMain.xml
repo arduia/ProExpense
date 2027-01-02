@@ -294,6 +294,7 @@
     <ID>ConstructorParameterNaming:SelectPeopleOfPlan.kt$SelectPeopleOfPlan$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:SelectPicture.kt$SelectPicture$public val avatar_index: Long?</ID>
     <ID>ConstructorParameterNaming:SelectSettings.kt$SelectSettings$public val value_: String?</ID>
+    <ID>ConstructorParameterNaming:SelectShares.kt$SelectShares$public val person_id: String</ID>
     <ID>ConstructorParameterNaming:SelectSplitNames.kt$SelectSplitNames$public val person_name: String</ID>
     <ID>ConstructorParameterNaming:SelectUnsavedPeople.kt$SelectUnsavedPeople$public val name_key: String</ID>
     <ID>ConstructorParameterNaming:Setting.kt$Setting$public val changed_at: Long</ID>
@@ -321,12 +322,15 @@
     <ID>ConstructorParameterNaming:Split.kt$Split$public val sync_month: String?</ID>
     <ID>ConstructorParameterNaming:Split.kt$Split$public val total_cents: Long</ID>
     <ID>ConstructorParameterNaming:SplitQueries.kt$SplitQueries.SelectShareIdsQuery$public val split_id: String</ID>
+    <ID>ConstructorParameterNaming:SplitQueries.kt$SplitQueries.SelectSharesQuery$public val split_id: String</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val changed_at: Long</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val currency_code: String</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_archived: Long</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_equal: Long</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_friend: Boolean</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_paid: Long</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val is_payer: Long</ID>
+    <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val person_id: String</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val person_key: String</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val person_name: String</ID>
     <ID>ConstructorParameterNaming:Split_row.kt$Split_row$public val plan_id: String?</ID>
@@ -515,6 +519,7 @@
     <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, plan_id: String, title: String, priority: Long, expected_cents: Long?, bought: Long, record_id: String?, category_id: String?, position: Long, )</ID>
     <ID>LongParameterList:PlanSyncCsv.kt$PlanBundle$( val plan: Plan, val items: List&lt;PlanItem&gt;, val people: List&lt;PlanPerson&gt;, val fund: List&lt;FundEntry&gt;, val payments: List&lt;FundPayment&gt;, val categories: Map&lt;String, Long&gt;, /** Null when the file predates rates; the phone's own rates are then kept. */ val rates: List&lt;PlanRate&gt;? = emptyList(), /** False when the file predates descriptions; the phone's own text is then kept. */ val hasDescription: Boolean = true, )</ID>
     <ID>LongParameterList:ProExpenseStorage.kt$ProExpenseStorage$( val database: ProExpenseDatabase, val appMetaStore: AppMetaLocalStore, private val dispatcher: CoroutineDispatcher, val financeRecordRepository: FinanceRecordRepository, val categoryRepository: CategoryRepository, val planRepository: PlanRepository, val planItemRepository: PlanItemRepository, val planGroupRepository: PlanGroupRepository, val loanRepository: LoanRepository, val budgetRepository: BudgetRepository, val lockoutRepository: LockoutRepository, val securityStateReader: SecurityStateReader, val currencySettingsRepository: CurrencySettingsRepository, val sharedCostRepository: SharedCostRepository, val importExportRepository: ImportExportRepository, val clearDataRepository: ClearDataRepository, val profileRepository: ProfileRepository, val localeRepository: LocaleRepository, val defaultCategoryRepository: DefaultCategoryRepository, val taxSettingsRepository: TaxSettingsRepository, val themeRepository: ThemeRepository, val calendarStartRepository: CalendarStartRepository, val syncAccountRepository: SyncAccountRepository, val repeatRuleRepository: RepeatRuleRepository, val settlementRepository: SettlementRepository, val personAliasRepository: PersonAliasRepository, val syncDataRepository: SyncDataRepository, val syncRowRepository: SyncRowRepository, val duplicateCheckRepository: DuplicateCheckRepository, val syncStatusRepository: SyncStatusRepository, val friendRepository: FriendRepository, val connectivityModeRepository: ConnectivityModeRepository, val recentSearchRepository: RecentSearchRepository, val startOverMark: StartOverMark, val signOutMark: SignOutMark, val keyValueData: PersonalDataStore, val lastBackupStore: LastBackupStore, )</ID>
+    <ID>LongParameterList:ProExpenseStorage.kt$ProExpenseStorage$( val database: ProExpenseDatabase, val appMetaStore: AppMetaLocalStore, private val dispatcher: CoroutineDispatcher, val financeRecordRepository: FinanceRecordRepository, val categoryRepository: CategoryRepository, val planRepository: PlanRepository, val planItemRepository: PlanItemRepository, val planGroupRepository: PlanGroupRepository, val loanRepository: LoanRepository, val budgetRepository: BudgetRepository, val lockoutRepository: LockoutRepository, val securityStateReader: SecurityStateReader, val currencySettingsRepository: CurrencySettingsRepository, val sharedCostRepository: SharedCostRepository, val importExportRepository: ImportExportRepository, val clearDataRepository: ClearDataRepository, val profileRepository: ProfileRepository, val localeRepository: LocaleRepository, val defaultCategoryRepository: DefaultCategoryRepository, val taxSettingsRepository: TaxSettingsRepository, val themeRepository: ThemeRepository, val calendarStartRepository: CalendarStartRepository, val syncAccountRepository: SyncAccountRepository, val repeatRuleRepository: RepeatRuleRepository, val settlementRepository: SettlementRepository, val personAliasRepository: PersonAliasRepository, val syncDataRepository: SyncDataRepository, val syncRowRepository: SyncRowRepository, val duplicateCheckRepository: DuplicateCheckRepository, val syncStatusRepository: SyncStatusRepository, val friendRepository: FriendRepository, val splitPeopleRepository: SplitPeopleRepository, val connectivityModeRepository: ConnectivityModeRepository, val recentSearchRepository: RecentSearchRepository, val startOverMark: StartOverMark, val keyValueData: PersonalDataStore, val lastBackupStore: LastBackupStore, )</ID>
     <ID>LongParameterList:ReadBackup.kt$RecordsHere$( val categories: Set&lt;String&gt;, val bills: Set&lt;String&gt;, val loans: Set&lt;String&gt;, val sharedCosts: Set&lt;String&gt;, val paybacks: Set&lt;String&gt;, val plans: Set&lt;String&gt;, val friendKeys: Set&lt;String&gt;, val expenses: Set&lt;String&gt;, val answeredPairs: Set&lt;Set&lt;String&gt;&gt;, )</ID>
     <ID>LongParameterList:RecordQueries.kt$RecordQueries$( id: String, type: Long, amount_cents: Long, currency_code: String, home_amount_cents: Long?, home_currency_code: String?, category_id: String, plan_id: String?, plan_only: Long, loan_id: String?, split_id: String?, wallet_id: Long?, tax_cents: Long?, tax_basis_points: Long?, recorded_at: Long, note: String?, )</ID>
     <ID>LongParameterList:RecordQueries.kt$RecordQueries$( kind: String?, anyCategory: Long, categoryIds: Collection&lt;String&gt;, currency: String?, fromMillis: Long?, toMillis: Long?, query: String?, searchCategoryIds: Collection&lt;String&gt;, searchSplitIds: Collection&lt;String?&gt;, amountQuery: String?, )</ID>
@@ -538,13 +543,13 @@
     <ID>MagicNumber:AccountQueries.kt$AccountQueries$1_743_367_537</ID>
     <ID>MagicNumber:AccountQueries.kt$AccountQueries$1_782_906_796</ID>
     <ID>MagicNumber:AccountQueries.kt$AccountQueries$2_134_707_589</ID>
-    <ID>MagicNumber:AccountQueries.kt$AccountQueries$3</ID>
     <ID>MagicNumber:AccountQueries.kt$AccountQueries$392_000_073</ID>
-    <ID>MagicNumber:AccountQueries.kt$AccountQueries$4</ID>
+    <ID>MagicNumber:AccountQueries.kt$AccountQueries$3</ID>
     <ID>MagicNumber:AccountQueries.kt$AccountQueries$49_850_346</ID>
+    <ID>MagicNumber:AccountQueries.kt$AccountQueries$4</ID>
     <ID>MagicNumber:AccountQueries.kt$AccountQueries$5</ID>
-    <ID>MagicNumber:AccountQueries.kt$AccountQueries$6</ID>
     <ID>MagicNumber:AccountQueries.kt$AccountQueries$660_409_622</ID>
+    <ID>MagicNumber:AccountQueries.kt$AccountQueries$6</ID>
     <ID>MagicNumber:AccountQueries.kt$AccountQueries$7</ID>
     <ID>MagicNumber:AccountQueries.kt$AccountQueries$925_296_158</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$10</ID>
@@ -567,17 +572,17 @@
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$26</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$27</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$28</ID>
-    <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$3</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$321_586_555</ID>
+    <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$3</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$4</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$5</ID>
-    <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$6</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$659_336_314</ID>
+    <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$6</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$7</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$8</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$9</ID>
-    <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$10</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$108_691_921</ID>
+    <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$10</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$11</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$1_117_951_567</ID>
     <ID>MagicNumber:CategoryQueries.kt$CategoryQueries$1_528_356_881</ID>
@@ -611,26 +616,29 @@
     <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries$5</ID>
     <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries$6</ID>
     <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries$7</ID>
-    <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries$8</ID>
     <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries$815_133_728</ID>
     <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries$822_687_081</ID>
     <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries$846_803_994</ID>
-    <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries$9</ID>
+    <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries$8</ID>
     <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries$971_636_074</ID>
+    <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries$9</ID>
     <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries.SelectByAccountQuery$288_997_513</ID>
     <ID>MagicNumber:FriendAccountQueries.kt$FriendAccountQueries.SelectByPersonQuery$1_360_057_991</ID>
+    <ID>MagicNumber:FriendCsv.kt$FriendCsv$3</ID>
+    <ID>MagicNumber:FriendCsv.kt$FriendCsv$4</ID>
+    <ID>MagicNumber:FriendCsv.kt$FriendCsv$5</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$10</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$11</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$1_176_566_508</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$1_485_052_123</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$1_587_802_706</ID>
-    <ID>MagicNumber:LoanQueries.kt$LoanQueries$3</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$333_387_945</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$3</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$4</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$5</ID>
-    <ID>MagicNumber:LoanQueries.kt$LoanQueries$6</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$636_151_192</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$653_544_471</ID>
+    <ID>MagicNumber:LoanQueries.kt$LoanQueries$6</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$7</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$8</ID>
     <ID>MagicNumber:LoanQueries.kt$LoanQueries$9</ID>
@@ -655,28 +663,32 @@
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_876_762_000</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$1_990_959_706</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$21_895_463</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$241_079_852</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$243_577_293</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$287_206_831</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$2_068_858_728</ID>
-    <ID>MagicNumber:PersonQueries.kt$PersonQueries$3</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$316_301_017</ID>
-    <ID>MagicNumber:PersonQueries.kt$PersonQueries$4</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$3</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$406_042_458</ID>
-    <ID>MagicNumber:PersonQueries.kt$PersonQueries$5</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$4</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$518_144_644</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$555_252_645</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$565_867_187</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$585_325_247</ID>
-    <ID>MagicNumber:PersonQueries.kt$PersonQueries$6</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$5</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$621_862_641</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$632_855_462</ID>
-    <ID>MagicNumber:PersonQueries.kt$PersonQueries$7</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$6</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$712_546_781</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$792_587_233</ID>
-    <ID>MagicNumber:PersonQueries.kt$PersonQueries$8</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$7</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$812_580_346</ID>
-    <ID>MagicNumber:PersonQueries.kt$PersonQueries$9</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$8</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$962_560_070</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$973_394_646</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$973_862_608</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries$977_699_954</ID>
+    <ID>MagicNumber:PersonQueries.kt$PersonQueries$9</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries.FindByKeyQuery$1_286_919_712</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries.HadPhotoQuery$335_406_774</ID>
     <ID>MagicNumber:PersonQueries.kt$PersonQueries.IsJoinedQuery$3</ID>
@@ -695,8 +707,8 @@
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$10</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$11</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$12</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$13</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$133_454_324</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$13</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$14</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$15</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$16</ID>
@@ -728,28 +740,28 @@
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_971_926_322</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$2_058_954_491</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$3</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$4</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$413_643_493</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$460_805_879</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$5</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$4</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$519_915_012</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$53_685_856</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$544_917_386</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$594_197_157</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$6</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$5</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$682_637_581</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$693_914_885</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$7</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$6</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$720_621_536</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$790_277_836</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$793_500_794</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$8</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$7</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$828_889_784</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$833_547_832</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$841_307_659</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$875_220_315</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$9</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$8</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$943_219_753</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$9</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectBudgetsOfPlanQuery$645_180_527</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectFundOfPlanQuery$1_165_378_820</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectItemsOfPlanQuery$293_338_847</ID>
@@ -781,8 +793,8 @@
     <ID>MagicNumber:RecentSearchQueries.kt$RecentSearchQueries$772_754_479</ID>
     <ID>MagicNumber:RecentSearchQueries.kt$RecentSearchQueries.SelectRecentQuery$325_751_084</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$10</ID>
-    <ID>MagicNumber:RecordQueries.kt$RecordQueries$11</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$113_804_863</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$11</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$12</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$13</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$14</ID>
@@ -807,14 +819,14 @@
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$3</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$4</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$5</ID>
-    <ID>MagicNumber:RecordQueries.kt$RecordQueries$6</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$646_970_243</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$658_952_844</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$6</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$7</ID>
-    <ID>MagicNumber:RecordQueries.kt$RecordQueries$8</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$896_193_328</ID>
-    <ID>MagicNumber:RecordQueries.kt$RecordQueries$9</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$8</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries$997_561_586</ID>
+    <ID>MagicNumber:RecordQueries.kt$RecordQueries$9</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries.ExistsByCategoryQuery$371_391_548</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries.IsPaidFromFundQuery$1_498_245_680</ID>
     <ID>MagicNumber:RecordQueries.kt$RecordQueries.SelectRecordByIdQuery$103_892_438</ID>
@@ -876,8 +888,8 @@
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$3</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$4</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$5</ID>
-    <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$6</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$605_426_078</ID>
+    <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$6</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$7</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$8</ID>
     <ID>MagicNumber:RepeatRuleQueries.kt$RepeatRuleQueries$9</ID>
@@ -903,39 +915,44 @@
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$2_055_536_072</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$3</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$4</ID>
-    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$5</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$529_628_704</ID>
+    <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$5</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$6</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$7</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$8</ID>
     <ID>MagicNumber:SettlementQueries.kt$SettlementQueries$9</ID>
-    <ID>MagicNumber:SplitQueries.kt$SplitQueries$10</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$101_574_388</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$101_823_023</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$10</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$113_473_157</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$11</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$12</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$13</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$14</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$15</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$16</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$17</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$1_317_493_640</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$1_582_868_894</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$1_677_501_646</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$3</ID>
-    <ID>MagicNumber:SplitQueries.kt$SplitQueries$4</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$435_244_237</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$435_492_872</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$455_835_223</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$4</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$5</ID>
-    <ID>MagicNumber:SplitQueries.kt$SplitQueries$6</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$630_778_573</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$638_486_258</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$6</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$7</ID>
-    <ID>MagicNumber:SplitQueries.kt$SplitQueries$8</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$871_042_071</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$878_749_756</ID>
-    <ID>MagicNumber:SplitQueries.kt$SplitQueries$9</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$8</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries$970_789_224</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries$9</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries.SelectShareIdsQuery$38_429_169</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries.SelectShareQuery$901_784_391</ID>
+    <ID>MagicNumber:SplitQueries.kt$SplitQueries.SelectSharesQuery$2_109_454_836</ID>
     <ID>MagicNumber:SplitQueries.kt$SplitQueries.SelectSplitByIdQuery$1_117_475_468</ID>
     <ID>MagicNumber:SqlDelightImportExportRepository.kt$10</ID>
     <ID>MagicNumber:SqlDelightImportExportRepository.kt$11</ID>
@@ -996,21 +1013,21 @@
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_070_718_281</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_082_738_070</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$2_089_491_255</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$3</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$321_274_990</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$331_424_664</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$379_473_520</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$4</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$3</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$40_984_772</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$437_109_732</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$451_191_270</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$48_744_599</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$5</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$4</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$552_996_688</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$5</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$6</ID>
-    <ID>MagicNumber:SyncQueries.kt$SyncQueries$7</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$715_771_566</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$719_844_274</ID>
+    <ID>MagicNumber:SyncQueries.kt$SyncQueries$7</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$82_761_350</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$846_649_248</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$898_285_586</ID>
@@ -1025,8 +1042,11 @@
     <ID>MaxLineLength:FriendAccountQueries.kt$FriendAccountQueries$"SELECT friend_account_row.id, friend_account_row.account_id, friend_account_row.card, friend_account_row.card_address, friend_account_row.state, friend_account_row.is_confirmed, friend_account_row.knows_address, friend_account_row.connected_at, friend_account_row.connected_by, friend_account_row.person_name, friend_account_row.person_key FROM friend_account_row ORDER BY id"</ID>
     <ID>MaxLineLength:FriendAccountQueries.kt$FriendAccountQueries.SelectByAccountQuery$"""SELECT friend_account_row.id, friend_account_row.account_id, friend_account_row.card, friend_account_row.card_address, friend_account_row.state, friend_account_row.is_confirmed, friend_account_row.knows_address, friend_account_row.connected_at, friend_account_row.connected_by, friend_account_row.person_name, friend_account_row.person_key FROM friend_account_row WHERE account_id = ? ORDER BY connected_at, id LIMIT 1"""</ID>
     <ID>MaxLineLength:FriendAccountQueries.kt$FriendAccountQueries.SelectByPersonQuery$"""SELECT friend_account_row.id, friend_account_row.account_id, friend_account_row.card, friend_account_row.card_address, friend_account_row.state, friend_account_row.is_confirmed, friend_account_row.knows_address, friend_account_row.connected_at, friend_account_row.connected_by, friend_account_row.person_name, friend_account_row.person_key FROM friend_account_row WHERE id = ?"""</ID>
+    <ID>MaxLineLength:FriendCsv.kt$FriendCsv$FriendRow(f[0], f[1], f[2].toIntOrNull(), f[3].ifEmpty { null }, f[4].ifEmpty { null }, f[5].ifEmpty { null })</ID>
     <ID>MaxLineLength:LoanQueries.kt$LoanQueries$"""UPDATE loan SET changed_at = -2, amount_cents = 0, due_at = NULL, note = NULL, extra = NULL, deleted_at = NULL"""</ID>
+    <ID>MaxLineLength:LoanQueries.kt$LoanQueries$"SELECT loan_row.id, loan_row.person_name, loan_row.amount_cents, loan_row.currency_code, loan_row.direction, loan_row.due_at, loan_row.is_settled, loan_row.record_as_transaction, loan_row.recorded_at, loan_row.note, loan_row.changed_at FROM loan_row ORDER BY person_name, id"</ID>
     <ID>MaxLineLength:LoanQueries.kt$LoanQueries$"SELECT loan_row.id, loan_row.person_name, loan_row.person_key, loan_row.amount_cents, loan_row.currency_code, loan_row.direction, loan_row.due_at, loan_row.is_settled, loan_row.record_as_transaction, loan_row.recorded_at, loan_row.note, loan_row.changed_at FROM loan_row ORDER BY person_name, id"</ID>
+    <ID>MaxLineLength:LoanQueries.kt$LoanQueries.SelectLoanByIdQuery$"""SELECT loan_row.id, loan_row.person_name, loan_row.amount_cents, loan_row.currency_code, loan_row.direction, loan_row.due_at, loan_row.is_settled, loan_row.record_as_transaction, loan_row.recorded_at, loan_row.note, loan_row.changed_at FROM loan_row WHERE id = ?"""</ID>
     <ID>MaxLineLength:LoanQueries.kt$LoanQueries.SelectLoanByIdQuery$"""SELECT loan_row.id, loan_row.person_name, loan_row.person_key, loan_row.amount_cents, loan_row.currency_code, loan_row.direction, loan_row.due_at, loan_row.is_settled, loan_row.record_as_transaction, loan_row.recorded_at, loan_row.note, loan_row.changed_at FROM loan_row WHERE id = ?"""</ID>
     <ID>MaxLineLength:PersonQueries.kt$PersonQueries$"""UPDATE person SET is_friend = 0, avatar_index = NULL, phone = NULL, email = NULL, note = NULL WHERE id = ?"""</ID>
     <ID>MaxLineLength:PersonQueries.kt$PersonQueries$"""UPDATE person SET merged_into = NULL WHERE merged_into IS NOT NULL AND person.deleted_at IS NULL AND person.changed_at &gt; 0"""</ID>
@@ -1071,8 +1091,11 @@
     <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveForRecordQuery$"""SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.category_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.changed_at, repeat_rule.changed_by, repeat_rule.deleted_at, repeat_rule.sync_month, repeat_rule.extra FROM repeat_rule WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0 LIMIT 1"""</ID>
     <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveIdsForRecordQuery$"""SELECT id FROM repeat_rule WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1 AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0 ORDER BY id"""</ID>
     <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries.SelectByIdQuery$"""SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.category_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.changed_at, repeat_rule.changed_by, repeat_rule.deleted_at, repeat_rule.sync_month, repeat_rule.extra FROM repeat_rule WHERE id = ? AND repeat_rule.deleted_at IS NULL AND repeat_rule.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:SplitQueries.kt$SplitQueries$"SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name, split_row.person_id, split_row.is_friend FROM split_row ORDER BY recorded_at DESC, id DESC, position, share_id"</ID>
     <ID>MaxLineLength:SplitQueries.kt$SplitQueries$"SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name, split_row.person_key FROM split_row ORDER BY recorded_at DESC, id DESC, position, share_id"</ID>
     <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectShareIdsQuery$"""SELECT id FROM split_share WHERE split_id = ? AND split_share.deleted_at IS NULL AND split_share.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectShareQuery$"""SELECT split_share.id, split_share.split_id, split_share.person_id, split_share.position, split_share.share_cents, split_share.is_payer, split_share.is_paid, split_share.changed_at, split_share.changed_by, split_share.deleted_at, split_share.sync_month, split_share.extra FROM split_share WHERE id = ? AND split_share.deleted_at IS NULL AND split_share.changed_at &gt; 0"""</ID>
+    <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectSplitByIdQuery$"""SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name, split_row.person_id, split_row.is_friend FROM split_row WHERE id = ? ORDER BY position, share_id"""</ID>
     <ID>MaxLineLength:SplitQueries.kt$SplitQueries.SelectSplitByIdQuery$"""SELECT split_row.id, split_row.title, split_row.total_cents, split_row.currency_code, split_row.is_equal, split_row.is_archived, split_row.record_as_transaction, split_row.recorded_at, split_row.changed_at, split_row.plan_id, split_row.share_id, split_row.position, split_row.share_cents, split_row.is_payer, split_row.is_paid, split_row.person_name, split_row.person_key FROM split_row WHERE id = ? ORDER BY position, share_id"""</ID>
     <ID>MaxLineLength:SqlDelightConnectRepository.kt$SqlDelightConnectRepository$val known = (listOf(card.accountId) + former).firstNotNullOfOrNull { links.selectByAccount(it).executeAsOneOrNull() }</ID>
     <ID>MaxLineLength:SqlDelightFriendRepository.kt$SqlDelightFriendRepository$if (link != null &amp;&amp; link.state != LINK_ENDED) return@transactionWithResult FriendDeleteResult.Connected</ID>

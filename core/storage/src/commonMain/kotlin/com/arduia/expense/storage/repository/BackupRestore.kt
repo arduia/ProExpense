@@ -3,6 +3,7 @@ package com.arduia.expense.storage.repository
 import com.arduia.expense.data.BackupComparison
 import com.arduia.expense.data.FriendDraft
 import com.arduia.expense.data.RestoreSummary
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanStatus
@@ -74,14 +75,17 @@ internal class BackupRestore(
         val builtIn = if (withSettings) all.categories.filterNot { it.isCustom } else emptyList()
         (new.categories + builtIn).distinctBy { it.id }.each(database::writeCategory)
         new.bills.each(database::writeRule)
+        // Friends and loans before shared costs, whose people are then known by name (REQ-SHC-3 R18).
+        new.friends.each { writeFriend(it, all.photos[it.id]) }
+        new.connections.each(database::writeFriendAccount)
         new.loans.each(database::writeLoan)
+        database.linkPeople()
+        nameFriendsOfOldBackup(new)
         new.sharedCosts.each(database::writeSplit)
         new.paybacks.each(database::writePayback)
         val names = PlanNames(database)
         new.plans.each { writePlan(it.copy(name = names.free(it.name))) }
         writePlanParts(new.planParts, beforeEach)
-        new.friends.each { writeFriend(it, all.photos[it.id]) }
-        new.connections.each(database::writeFriendAccount)
         // After loans and shared costs, whose own expense the user may have corrected.
         new.expenses.each(database::writeRecord)
         new.fundPayments.each { database.recordQueries.setPaidFromFund(it.recordId, it.planId.value) }
@@ -122,7 +126,25 @@ internal class BackupRestore(
         parts.rates.each(database::writePlanRate)
     }
 
-    /** Somebody a loan or a split already named becomes the friend. */
+    /**
+     * A backup from before REQ-SHC-3 does not say who in a split is a friend. Somebody it also names in a payback,
+     * an answer or a plan has to be one, or those would no longer meet the split.
+     */
+    private fun nameFriendsOfOldBackup(new: ReadBackup) {
+        val parts = new.planParts
+        val named =
+            new.paybacks.map { it.personKey } + new.answers.flatMap { listOf(it.keyA, it.keyB) } +
+                parts.people.map { it.personKey } + parts.fund.map { it.personKey }
+        val keys = named.mapTo(mutableSetOf()) { PersonKey.of(it) }
+        val people = People(database)
+        new.sharedCosts
+            .sortedBy { it.recordedAtEpochMillis }
+            .flatMap { it.participants.drop(1) }
+            .filter { it.personId == null && !it.isFriend && PersonKey.of(it.name) in keys }
+            .forEach { database.personQueries.markFriend(people.idOf(it.name)) }
+    }
+
+    /** Somebody already named in a loan or a plan becomes the friend. */
     private fun writeFriend(
         row: FriendRow,
         photo: ByteArray?,

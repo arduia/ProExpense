@@ -30,7 +30,8 @@ the More menu (with confirmation where something is hidden or removed).
 
 * Shared Costs history list.
 * Tap to view full split detail.
-* Swipe-left to delete (with confirm).
+* Swipe-left to archive, with the same question as in the More sheet, and Undo (REQ-SHC-4 R10).
+* Small pictures of the people on every row (REQ-SHC-4).
 * Edit a saved split from its More sheet (Scenario 2).
 
 **Archive (REQ-SHC-2)**
@@ -42,7 +43,7 @@ the More menu (with confirmation where something is hidden or removed).
 
 ## Acceptance Criteria
 
-### Scenario 1 — View and delete from history
+### Scenario 1 — View and archive from history
 
 **Given**
 
@@ -54,7 +55,7 @@ the More menu (with confirmation where something is hidden or removed).
 
 **Then**
 
-* I view the full split; when I swipe-left instead, I can delete it (with confirmation).
+* I view the full split; when I swipe-left instead, I am asked whether to archive it; only after I confirm it is archived, and I can undo it.
 
 ### Scenario 2 — Edit a saved split in place (REQ-SHC-1 P12)
 
@@ -145,7 +146,8 @@ the More menu (with confirmation where something is hidden or removed).
 ## Functional Requirements
 
 * [ ] Tapping a history row opens the full split detail (read-only).
-* [ ] Swipe-left exposes a delete action requiring confirmation.
+* [x] Swipe-left asks, then archives the split and offers Undo; deleting is in the More menu, with confirmation (REQ-SHC-4 R10).
+* [x] Every row shows who is in the split; a split without a name is called by its people (REQ-SHC-4 R1–R9).
 * [ ] No edit entry point exists for a saved split.
 * [x] Archive shows an Undo toast; Undo restores the split (REQ-SHC-2 R2–R3).
 * [x] An Archived list is reachable from a header icon, silent (no badge/count), read-only rows (R4–R5, R9).
@@ -183,7 +185,7 @@ the More menu (with confirmation where something is hidden or removed).
 * [ ] Acceptance criteria met
 * [ ] Code reviewed
 * [ ] Unit tests completed
-* [ ] Screenshot (Roborazzi) test for the swipe-to-delete state passes
+* [x] The swipe, Undo and every frame between them are tested (`SharedCostArchiveFlowTest`)
 * [ ] Documentation updated
 * [ ] Product Owner accepted
 

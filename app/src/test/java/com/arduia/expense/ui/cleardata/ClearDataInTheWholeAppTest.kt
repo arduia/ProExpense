@@ -37,6 +37,8 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.feature.auth.PIN_RECOVERY_MAX_ATTEMPTS
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.notifications.NotificationsController
+import com.arduia.expense.feature.onboarding.GetOnboardingStatusUseCase
+import com.arduia.expense.feature.onboarding.OnboardingStatus
 import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
@@ -51,6 +53,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -406,6 +409,34 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         assertFalse(storage.startOverMark.isSet)
     }
 
+    // C11, when finishing is quicker than reading whether the app was set up.
+    @Test
+    fun anInterruptedStartOver_finishedBeforeTheSetupIsRead_stillShowsItsResult() {
+        val isRead = CompletableDeferred<Unit>()
+        var isAnswered = false
+        val slowStatus =
+            mockk<GetOnboardingStatusUseCase> {
+                coEvery { this@mockk.invoke() } coAnswers {
+                    isRead.await()
+                    isAnswered = true
+                    OnboardingStatus(isComplete = true, displayName = "Maya")
+                }
+            }
+        storage.startOverMark.isSet = true
+        open(overrides = module { includes(fakes(), module { single { slowStatus } }) }) {
+            financeRecordRepository.upsert(testRecord("Groceries", 1_420))
+        }
+        waitFor("Everything is removed")
+
+        rule.runOnUiThread { isRead.complete(Unit) }
+        rule.waitUntil(WAIT_MILLIS) { isAnswered }
+        rule.mainClock.advanceTimeBy(SETTLING_MILLIS)
+        rule.waitForIdle()
+
+        rule.onNodeWithText("Everything is removed").assertExists()
+        rule.onNodeWithTag("home_list").assertDoesNotExist()
+    }
+
     @Test
     fun cloudSync_openedWhileSaving_leadsBackToSaving() {
         cloud.place.value = CloudPlace.SignedIn("maya@example.com", need = CloudNeed.ONLINE_MODE)
@@ -637,6 +668,7 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
     }
 
     private companion object {
+        const val SETTLING_MILLIS = 1_000L
         const val PIN_DIGITS = 6
         const val SAVED_AT = 1_798_540_920_000L
         const val TRACE = "left-behind"

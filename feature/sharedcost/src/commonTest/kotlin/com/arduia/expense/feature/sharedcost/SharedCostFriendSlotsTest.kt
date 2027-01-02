@@ -116,4 +116,16 @@ class SharedCostFriendSlotsTest {
         assertFalse(SharedCostFriendSlots.isUnnamed("Person 2", 1, "คนที่ %1\$d"))
         assertFalse(SharedCostFriendSlots.isUnnamed("Person 3", 1))
     }
+
+    // REQ-SHC-3 C5: letter case and spaces do not make another person; an empty field is nobody yet.
+    @Test
+    fun isTaken_looksAtEverybodyElse() {
+        val names = listOf("You", "Ben", "Mira", "Person 4")
+
+        assertTrue(SharedCostFriendSlots.isTaken(names, 3, " mira "))
+        assertTrue(SharedCostFriendSlots.isTaken(names, 3, "you"))
+        assertFalse(SharedCostFriendSlots.isTaken(names, 2, "Mira"))
+        assertFalse(SharedCostFriendSlots.isTaken(names, 3, "Mira K."))
+        assertFalse(SharedCostFriendSlots.isTaken(names, 3, "  "))
+    }
 }

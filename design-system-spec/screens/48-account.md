@@ -1,4 +1,4 @@
-# 40 · Your account
+# 48 · Your account
 
 **Flow:** More, picture in the corner · REQ-PRD-5  
 **Status:** implemented
@@ -9,16 +9,16 @@
 
 | State | Shows when | Requirement | Light | Dark | Implementation |
 |---|---|---|---|---|---|
-| Anonymous | Nobody has signed in on this phone | R1, R2 | ![Anonymous · light](../screenshots/screens/40-account-anonymous-light.png) | ![Anonymous · dark](../screenshots/screens/40-account-anonymous-dark.png) | `YourAccountScreenshotTest.anonymous` |
-| Signed in | The account and records are in Google Drive | R2, R4 | ![Signed in · light](../screenshots/screens/40-account-signed-in-light.png) | ![Signed in · dark](../screenshots/screens/40-account-signed-in-dark.png) | `YourAccountScreenshotTest.signed_in` |
-| No Drive access | Signed in, but Drive was not allowed | R4 | ![No Drive access · light](../screenshots/screens/40-account-no-access-light.png) | ![No Drive access · dark](../screenshots/screens/40-account-no-access-dark.png) | `YourAccountScreenshotTest.no_access` |
-| Drive PIN needed | A saved account was found and it has a Drive PIN | R4 | ![Drive PIN needed · light](../screenshots/screens/40-account-pin-light.png) | ![Drive PIN needed · dark](../screenshots/screens/40-account-pin-dark.png) | `YourAccountScreenshotTest.pin_needed` |
-| Looking for your account | Signed in, Drive has not answered yet | R32 | ![Looking for your account · light](../screenshots/screens/40-account-looking-light.png) | ![Looking for your account · dark](../screenshots/screens/40-account-looking-dark.png) | `YourAccountScreenshotTest.looking` |
-| No connection | Signed in and the phone is offline | R2 | ![No connection · light](../screenshots/screens/40-account-offline-light.png) | ![No connection · dark](../screenshots/screens/40-account-offline-dark.png) | `YourAccountScreenshotTest.offline` |
-| After adding | Records from this phone were added to the profile | R11 | ![After adding · light](../screenshots/screens/40-account-joined-light.png) | ![After adding · dark](../screenshots/screens/40-account-joined-dark.png) | `YourAccountScreenshotTest.after_adding` |
-| Name open | The name or its pencil was tapped; nothing differs yet, **Save** is off | REQ-MORE-3 R2, R4 | ![Name open · light](../screenshots/screens/40-account-name-open-light.png) | ![Name open · dark](../screenshots/screens/40-account-name-open-dark.png) | `YourAccountScreenshotTest.name_open` |
-| Name typed | The name differs from the saved one | REQ-MORE-3 R4 | ![Name typed · light](../screenshots/screens/40-account-name-typed-light.png) | ![Name typed · dark](../screenshots/screens/40-account-name-typed-dark.png) | `YourAccountScreenshotTest.name_typed` |
-| Name not saved | Saving the name failed | REQ-MORE-3 R5 | ![Name not saved · light](../screenshots/screens/40-account-name-failed-light.png) | ![Name not saved · dark](../screenshots/screens/40-account-name-failed-dark.png) | `YourAccountScreenshotTest.name_not_saved` |
+| Anonymous | Nobody has signed in on this phone | R1, R2 | ![Anonymous · light](../screenshots/screens/48-account-anonymous-light.png) | ![Anonymous · dark](../screenshots/screens/48-account-anonymous-dark.png) | `YourAccountScreenshotTest.anonymous` |
+| Signed in | The account and records are in Google Drive | R2, R4 | ![Signed in · light](../screenshots/screens/48-account-signed-in-light.png) | ![Signed in · dark](../screenshots/screens/48-account-signed-in-dark.png) | `YourAccountScreenshotTest.signed_in` |
+| No Drive access | Signed in, but Drive was not allowed | R4 | ![No Drive access · light](../screenshots/screens/48-account-no-access-light.png) | ![No Drive access · dark](../screenshots/screens/48-account-no-access-dark.png) | `YourAccountScreenshotTest.no_access` |
+| Drive PIN needed | A saved account was found and it has a Drive PIN | R4 | ![Drive PIN needed · light](../screenshots/screens/48-account-pin-light.png) | ![Drive PIN needed · dark](../screenshots/screens/48-account-pin-dark.png) | `YourAccountScreenshotTest.pin_needed` |
+| Looking for your account | Signed in, Drive has not answered yet | R32 | ![Looking for your account · light](../screenshots/screens/48-account-looking-light.png) | ![Looking for your account · dark](../screenshots/screens/48-account-looking-dark.png) | `YourAccountScreenshotTest.looking` |
+| No connection | Signed in and the phone is offline | R2 | ![No connection · light](../screenshots/screens/48-account-offline-light.png) | ![No connection · dark](../screenshots/screens/48-account-offline-dark.png) | `YourAccountScreenshotTest.offline` |
+| After adding | Records from this phone were added to the profile | R11 | ![After adding · light](../screenshots/screens/48-account-joined-light.png) | ![After adding · dark](../screenshots/screens/48-account-joined-dark.png) | `YourAccountScreenshotTest.after_adding` |
+| Name open | The name or its pencil was tapped; nothing differs yet, **Save** is off | REQ-MORE-3 R2, R4 | ![Name open · light](../screenshots/screens/48-account-name-open-light.png) | ![Name open · dark](../screenshots/screens/48-account-name-open-dark.png) | `YourAccountScreenshotTest.name_open` |
+| Name typed | The name differs from the saved one | REQ-MORE-3 R4 | ![Name typed · light](../screenshots/screens/48-account-name-typed-light.png) | ![Name typed · dark](../screenshots/screens/48-account-name-typed-dark.png) | `YourAccountScreenshotTest.name_typed` |
+| Name not saved | Saving the name failed | REQ-MORE-3 R5 | ![Name not saved · light](../screenshots/screens/48-account-name-failed-light.png) | ![Name not saved · dark](../screenshots/screens/48-account-name-failed-dark.png) | `YourAccountScreenshotTest.name_not_saved` |
 | Saving the name | **Save** was tapped | REQ-MORE-3 R4 |  |  | `MoreProfileScreenshotTest.profile_saving` |
 | Preparing a photo | A photo was chosen and is being read: ring on the picture | REQ-MORE-3 R7 |  |  | `MoreProfileScreenshotTest.profile_processing` |
 | Long name | 30 characters: the name wraps, the pencil stays beside it | REQ-MORE-3 R3 |  |  | `YourAccountScreenshotTest.name_long` |

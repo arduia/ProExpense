@@ -39,7 +39,7 @@ Splits and loans each told only half of the story. REQ-PRD-1 R11/R13/R14 gather 
 
 **Then**
 
-* One row shows the net of both; names that match ignoring capitals and spaces are one person (C11, C12).
+* One row shows the net of both; names that match ignoring capitals and spaces are one person (C11, C12). Somebody of a split who is not a friend is on a row of their own per bill (US-SHC-7).
 
 ### Scenario 2 — Home card
 
@@ -57,7 +57,7 @@ Splits and loans each told only half of the story. REQ-PRD-1 R11/R13/R14 gather 
 
 ### Scenario 3 — No friends yet (REQ-PRD-4 R9)
 
-**Given** I have no friends, splits or loans
+**Given** I have no friends and nobody from a split owes anything
 **When** I open Friends
 **Then** it says "No friends yet" with **Split a bill** and **Record a loan**, without filter or totals; never shown while data is still loading.
 

@@ -38,7 +38,7 @@ Above them, unchanged: the privacy line and Tools. Headings, cards and rows are 
 
 ### The corner of More and the picture (REQ-MORE-3, REQ-PRD-5)
 
-The picture in the corner opens [40 · Your account](40-account.md), where name and picture are changed. Behind the picture sheets the mockups show the earlier page.
+The picture in the corner opens [48 · Your account](48-account.md), where name and picture are changed. Behind the picture sheets the mockups show the earlier page.
 
 | State | Shows when | Requirement | Light | Dark | Implementation |
 |---|---|---|---|---|---|
@@ -655,7 +655,7 @@ Replaced by the annotations of [37 Clear data](37-clear-data.md) (REQ-MORE-5).
 
 ## Name and picture (REQ-MORE-3)
 
-> Changed on [Your account](40-account.md), which the corner of More opens. There is no page of its own for editing.
+> Changed on [Your account](48-account.md), which the corner of More opens. There is no page of its own for editing.
 
 - **Composition:** the picture sheet is `ProPicturePicker` in `ProBottomSheetHost`; it may grow to full height and scrolls.
 - **Crop your picture:** `ProPictureCropHost` over the page: `ProFlatHeader`, the photo with the square (white border, four round handles in white and `primary`, dimmed outside, dashed circle as the picture will look), hint `body`, `ProButton` Primary Lg pinned at the bottom. The photo shrinks before anything is cut.
