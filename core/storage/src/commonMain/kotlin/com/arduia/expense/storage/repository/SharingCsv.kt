@@ -68,7 +68,8 @@ internal object SharingCsv {
         personKey: String?,
     ): List<Any?> = listOf(it.id, personKey, it.title, it.my_line, it.content, it.number, it.seen_at)
 
-    private fun keys(it: Received_cost): List<Any?> = listOf(it.id, it.file_address, it.file_key, it.box_address, it.box_key)
+    private fun keys(it: Received_cost): List<Any?> =
+        listOf(it.id, it.file_address, it.file_key, it.box_address, it.box_key)
 
     private fun csv(
         columns: List<String>,
