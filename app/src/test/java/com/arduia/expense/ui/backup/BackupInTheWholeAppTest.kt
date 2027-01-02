@@ -139,8 +139,12 @@ class BackupInTheWholeAppTest : WholeAppTest() {
         waitFor("Restore")
     }
 
-    private fun tap(matcher: SemanticsMatcher) =
-        rule.onAllNodes(matcher and hasClickAction())[0].performSemanticsAction(SemanticsActions.OnClick)
+    // A control can come later than the words beside it, such as the button after the records are counted.
+    private fun tap(matcher: SemanticsMatcher) {
+        val target = matcher and hasClickAction()
+        rule.waitUntilAtLeastOneExists(target, WAIT_MILLIS)
+        rule.onAllNodes(target)[0].performSemanticsAction(SemanticsActions.OnClick)
+    }
 
     private fun enterPin() {
         waitFor("5")
