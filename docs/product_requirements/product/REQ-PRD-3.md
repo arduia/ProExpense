@@ -4,6 +4,8 @@
 > **Status:** ✅ Approved (stage 1, option B) · extends [REQ-PRD-1](REQ-PRD-1.md) R11–R20 and [REQ-PRD-2](REQ-PRD-2.md) R5; numbering below is new (`R1…`), cross-references are `PRD-1 R<n>`.
 > **Amendment:** ✅ Implemented — choosing a friend's photo works like Your profile (R23–R26, cases C26–C32).
 
+> **Amendment:** 📝 Proposed — a new friend starts with a random avatar (R27, cases C33–C38).
+
 ## Summary
 
 Today a "person" is only a name typed on a split or a loan; the app groups records by that text. This
@@ -67,6 +69,7 @@ an edit action and the friend's info are added to them.
 | R24 | When a friend has a saved photo, the picture sheet shall show it in the photo tile, marked as chosen, and offer **Remove picture**. Removing takes effect on save, as for an avatar. |
 | R25 | When the app locks while a photo is chosen or cropped, the same form, with the typed text, the photo and the square, shall be there after the PIN, in New friend and in Edit info. Nothing of it shows while the app is locked (R15), and a half-done photo is not written to disk. |
 | R26 | The crop page shall speak of the picture, not of "your picture", when it is a friend's: **Crop picture**. In Your profile and profile setup it stays **Crop your picture**. |
+| R27 | A new friend shall start with a **random avatar** instead of the initial. In **New friend** it is there when the sheet opens, and stays the same while the user types, opens the picture sheet, or returns after the PIN. It is one that no other friend uses while there is one; after that, any of the 24. Photo, another avatar and **Remove picture** (the initial) work as before. A friend added without the sheet (one tap on a split, saving a loan with a new name, a new name in a plan) gets a random avatar too. Friends who are saved already, and friends from a backup or Drive, keep their picture. |
 
 ## Cases
 
@@ -102,6 +105,12 @@ an edit action and the friend's info are added to them.
 | C30 | Edit a friend with a saved photo, open the picture sheet | The photo shows in the tile; Remove picture, Save: the initial shows everywhere and the photo is gone | R24 |
 | C31 | PIN on; choose a photo in Edit info or New friend, unlock | The same form with the typed text, and the crop page with the photo | R25 |
 | C32 | Use a cropped photo, then leave the form without saving | The friend keeps the old picture | R23 |
+| C33 | Open New friend | A random avatar shows, no blank circle first | R27 |
+| C34 | Type a name, clear it, lock and unlock the app | The same avatar | R27 |
+| C35 | Save without touching the picture | The friend has that avatar everywhere | R27 |
+| C36 | Remove picture, then save | The friend has the initial | R27 |
+| C37 | 23 avatars are in use; all 24 are in use | The free one; then any | R27 |
+| C38 | Add Mira with one tap on a split; an older friend without a picture | Mira has an avatar; the older friend keeps the initial | R27 |
 | C18 | PIN on, app locked; a loan reminder fires | No name, picture or info in the notification | R15 |
 | C19 | 200% font, 360×640 | Form and picker scroll; Save reachable | R16 |
 
