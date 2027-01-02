@@ -83,3 +83,6 @@ INSERT OR IGNORE INTO category(id, changed_at) VALUES (?, -1);
 
 wipeCategories:
 DELETE FROM category;
+
+isOwn:
+SELECT EXISTS(SELECT 1 FROM category WHERE id = ? AND is_custom = 1);

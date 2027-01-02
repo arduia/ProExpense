@@ -153,11 +153,13 @@ fun ProAvatarEditSlot(
     }
 }
 
-/** The camera corner of an editable picture; [onColor] is its white form for a coloured card. */
+/** The corner of an editable picture: a camera, or a pencil where more than the picture is edited; [onColor] is its
+ * white form for a coloured card. */
 @Composable
 fun ProAvatarBadge(
     modifier: Modifier = Modifier,
     onColor: Boolean = false,
+    glyph: ProIconGlyph = ProIconGlyph.Camera,
 ) {
     val colors = ProExpenseTheme.colors
     val size = ProExpenseTheme.dimensions.iconNav
@@ -172,6 +174,6 @@ fun ProAvatarBadge(
                 .border(2.dp, if (onColor) colors.primary else colors.surface, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        ProIcon(ProIconGlyph.Camera, null, tint = ink, size = size * 0.56f)
+        ProIcon(glyph, null, tint = ink, size = size * 0.56f)
     }
 }

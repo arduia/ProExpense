@@ -1,13 +1,17 @@
 package com.arduia.expense.storage.repository
 
+import com.arduia.expense.domain.ParticipantId
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SplitStrategy
 import com.arduia.expense.storage.db.ProExpenseDatabase
+import com.arduia.expense.storage.db.Split_row
 import com.arduia.expense.storage.mapping.customShares
+import com.arduia.expense.storage.mapping.toSharedCost
 
 /** Writes a split with one row per person; the first participant is the user. Call it inside a transaction. */
 internal fun ProExpenseDatabase.writeSplit(cost: SharedCost) {
     val splitId = cost.id.value
+    val paid = PaidShares(splitQueries.selectSplitById(splitId).executeAsList(), cost)
     val people = People(this)
     val planId = cost.eventId?.value?.takeIf { it.isNotBlank() }
     planId?.let(planQueries::expectPlan)
@@ -39,6 +43,7 @@ internal fun ProExpenseDatabase.writeSplit(cost: SharedCost) {
                 share_cents = shares[participant.id]?.amount?.valueInCents,
                 is_payer = if (participant.id == cost.payerId) 1L else 0L,
                 is_paid = if (participant.id in cost.settledParticipantIds) 1L else 0L,
+                paid_cents = paid.of(participant.id),
             )
             id
         }
@@ -51,6 +56,25 @@ internal fun ProExpenseDatabase.removeSplit(splitId: String) {
     splitQueries.deleteSharesOfSplit(splitId)
     splitQueries.deleteSplit(splitId)
     people.forEach(personQueries::deleteUnusedPerson)
+}
+
+/** Keeps what somebody paid when their share is changed afterwards, so that only the rest is open (REQ-PRD-6 R12). */
+private class PaidShares(
+    stored: List<Split_row>,
+    private val cost: SharedCost,
+) {
+    private val before = stored.takeIf { it.isNotEmpty() }?.toSharedCost()
+    private val shares = cost.shares()
+
+    fun of(id: ParticipantId): Long? {
+        val paid = if (id in cost.settledParticipantIds) cost.paidCents[id] ?: paidBefore(id) else null
+        return paid?.takeIf { it != shares[id]?.amount?.valueInCents }
+    }
+
+    private fun paidBefore(id: ParticipantId): Long? =
+        before
+            ?.takeIf { id in it.settledParticipantIds && it.total.currency == cost.total.currency }
+            ?.let { old -> old.paidCents[id] ?: old.shares()[id]?.amount?.valueInCents }
 }
 
 /** A share keeps its ID when its person changes: another phone's edit then still meets the same row. */

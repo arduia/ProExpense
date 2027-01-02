@@ -390,7 +390,9 @@ class FriendsScreenshotTest {
     private fun loanForm(
         person: String,
         field: LoanFriendFieldState,
-    ) = capture {
+        darkTheme: Boolean = false,
+        fontScale: Float = 1f,
+    ) = capture(darkTheme = darkTheme, fontScale = fontScale) {
         LoanFormScreen(
             form = previewLoanAddLent.copy(person = person),
             actions = LoanFormActions(),
@@ -412,6 +414,29 @@ class FriendsScreenshotTest {
 
     @Test
     fun loan_person_selected() = loanForm("Aiko", LoanFriendFieldState(emptyList(), null, ai, false, {}, {}, {}))
+
+    // REQ-PRD-5 R33: with two friends of one name the user says who is meant.
+    private val kens =
+        LoanFriendFieldState(
+            suggestions =
+                listOf(
+                    FriendOption("k1", "Ken", "K", 3, caption = "Connected Jan 5"),
+                    FriendOption("k2", "Ken", "K", caption = "Connected Jan 9"),
+                ),
+            sameName = "Two friends are called Ken. Choose one.",
+        )
+
+    @Test
+    fun loan_person_same_name() = loanForm("Ken", kens)
+
+    @Test
+    fun loan_person_same_name_dark() = loanForm("Ken", kens, darkTheme = true)
+
+    @Test
+    fun loan_person_same_name_font200() = loanForm("Ken", kens, fontScale = 2f)
+
+    @Test
+    fun loan_person_same_name_chosen() = loanForm("Ken", LoanFriendFieldState(selected = kens.suggestions.first()))
 
     private companion object {
         const val SIDE = 256

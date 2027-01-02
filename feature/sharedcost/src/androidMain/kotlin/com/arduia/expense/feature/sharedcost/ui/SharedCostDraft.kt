@@ -34,6 +34,7 @@ internal data class SharedCostDraft(
     val note: String = "",
     val peopleCount: Int = SharedCostSplitLogic.MIN_PEOPLE,
     val mode: SharedSplitMode = SharedSplitMode.Equal,
+    // Friends are held as their tag, so two of one name stay apart.
     // Empty until withPeople() fills it: a default here would freeze the names in English.
     val names: List<String> = emptyList(),
     val customShareRaws: List<String> = emptyList(),
@@ -117,7 +118,7 @@ internal data class SharedCostDraft(
         val before = withPeople(defaults)
         val shareId = before.shareIdAt(index, before.names.getOrElse(index) { "" })
         return before
-            .withName(index, friend.name, defaults)
+            .withName(index, friend.tag, defaults)
             .copy(known = known + (index to KnownPerson(friend.key, isFriend = true, shareId = shareId)))
     }
 
@@ -127,6 +128,8 @@ internal data class SharedCostDraft(
         friends: Map<String, Friend>?,
         // On a saved split somebody without a name can be added too.
         isSaved: Boolean = false,
+        // What tells friends of one name apart, by their key.
+        captions: Map<String, String?> = emptyMap(),
     ): SharedCostUiState {
         val participants =
             SharedCostSplitLogic
@@ -138,13 +141,19 @@ internal data class SharedCostDraft(
                     customShareRaws = customShareRaws,
                     currencySymbol = currencySymbol,
                     nameTemplate = defaults.template,
-                ).mapIndexed { index, (name, share) ->
-                    val named = !SharedCostFriendSlots.isUnnamed(name, index, defaults.template)
-                    val isFriend = isFriend(index, name, defaults.template, friends)
+                ).mapIndexed { index, (tag, share) ->
+                    val named = !SharedCostFriendSlots.isUnnamed(tag, index, defaults.template)
+                    val isFriend = isFriend(index, tag, defaults.template, friends)
                     SharedCostParticipantUi(
-                        name = name,
+                        name = PersonKey.nameIn(tag),
+                        tag = tag,
                         shareLabel = share,
-                        friend = if (isFriend == true) friends?.get(PersonKey.of(name))?.toOption() else null,
+                        friend =
+                            if (isFriend == true) {
+                                friends?.get(PersonKey.of(tag))?.let { it.toOption(captions[it.key]) }
+                            } else {
+                                null
+                            },
                         named = named,
                         isFriend = isFriend.takeIf { index > 0 && (it == true || named || isSaved) },
                     )
@@ -329,7 +338,7 @@ internal fun SharedCostUiState.toDraft(defaults: DefaultNames): SharedCostDraft 
         peopleCount = peopleCount,
         mode = mode,
         // The user has no stored name; every phone shows its own word for them.
-        names = listOf(defaults.firstPerson) + participants.drop(1).map { it.name },
+        names = listOf(defaults.firstPerson) + participants.drop(1).map { it.tag },
         customShareRaws = shareRaws.map { it.removeSuffix(".00") },
         recordAsTransaction = recordAsTransaction,
         payerIndex = payerIndex,
@@ -341,6 +350,6 @@ internal fun SharedCostUiState.toDraft(defaults: DefaultNames): SharedCostDraft 
                 .drop(1)
                 .filter { (_, person) -> person.shareId != null }
                 .associate { (index, person) ->
-                    index to KnownPerson(PersonKey.of(person.name), person.isFriend == true, person.shareId)
+                    index to KnownPerson(PersonKey.of(person.tag), person.isFriend == true, person.shareId)
                 },
     ).withPeople(defaults)

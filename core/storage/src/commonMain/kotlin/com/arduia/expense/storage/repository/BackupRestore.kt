@@ -18,7 +18,7 @@ internal class BackupRestore(
 ) {
     fun compare(files: Map<String, String>): BackupComparison {
         val reading = BackupReading(files)
-        val all = reading.backup
+        val all = reading.backup.apartFrom(accountsHere())
         val new = all.without(recordsHere()).contents
         return BackupComparison(new = new, alreadyHere = all.contents - new, unreadable = reading.unreadable)
     }
@@ -29,7 +29,7 @@ internal class BackupRestore(
         withSettings: Boolean,
         beforeEach: () -> Unit,
     ): RestoreSummary {
-        val all = BackupReading(files).backup
+        val all = BackupReading(files).backup.apartFrom(accountsHere())
         return if (withSettings && all.hasSettings && settings != null) {
             restoreWithSettings(all, settings, beforeEach)
         } else {
@@ -77,6 +77,7 @@ internal class BackupRestore(
         new.bills.each(database::writeRule)
         // Friends and loans before shared costs, whose people are then known by name (REQ-SHC-3 R18).
         new.friends.each { writeFriend(it, all.photos[it.id]) }
+        new.connections.each(database::writeFriendAccount)
         new.loans.each(database::writeLoan)
         database.linkPeople()
         nameFriendsOfOldBackup(new)
@@ -90,6 +91,7 @@ internal class BackupRestore(
         new.fundPayments.each { database.recordQueries.setPaidFromFund(it.recordId, it.planId.value) }
         new.answers.each(database::writeAnswer)
         database.linkPeople()
+        database.writeSharing(new.sharing)
         database.repairPlans()
         return RestoreSummary(new.contents, all.contents - new.contents, withSettings)
     }
@@ -149,10 +151,16 @@ internal class BackupRestore(
         photo: ByteArray?,
     ) {
         val people = database.personQueries
-        val id = people.findByKey(PersonKey.of(row.name)).executeAsOneOrNull()?.id ?: randomId()
-        database.writeFriend(id, FriendDraft(row.name, row.avatarIndex, row.phone, row.email, row.note))
+        val id = people.findByKey(row.key).executeAsOneOrNull()?.id ?: randomId()
+        database.writeFriend(id, FriendDraft(row.name, row.avatarIndex, row.phone, row.email, row.note), row.key)
         photo?.let { people.upsertPhoto(id, it) }
     }
+
+    private fun accountsHere(): Map<String, String> =
+        database.friendAccountQueries
+            .selectAll()
+            .executeAsList()
+            .associate { it.person_key to it.account_id }
 
     private fun recordsHere(): RecordsHere {
         val here = database.restoreQueries
@@ -170,6 +178,11 @@ internal class BackupRestore(
                     .mapTo(mutableSetOf()) { it.name_key },
             expenses = here.selectRecordIds().executeAsList().toSet(),
             answeredPairs = database.answers().mapTo(mutableSetOf()) { it.pair() },
+            received =
+                database.receivedCostQueries
+                    .selectAll()
+                    .executeAsList()
+                    .mapTo(mutableSetOf()) { it.id },
         )
     }
 }

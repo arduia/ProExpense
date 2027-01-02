@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.sync
 
-import com.arduia.expense.feature.sync.SegmentCipher.Companion.NONCE_BYTES
+import com.arduia.expense.data.SegmentCipher
+import com.arduia.expense.data.SegmentCipher.Companion.NONCE_BYTES
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

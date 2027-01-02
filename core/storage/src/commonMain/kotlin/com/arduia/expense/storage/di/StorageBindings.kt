@@ -44,6 +44,7 @@ val storageBindings =
         single { get<ProExpenseStorage>().splitPeopleRepository }
         single { get<ProExpenseStorage>().recentSearchRepository }
         single { get<ProExpenseStorage>().startOverMark }
+        single { get<ProExpenseStorage>().signOutMark }
         single { get<ProExpenseStorage>().lastBackupStore }
         single(named("key values")) { get<ProExpenseStorage>().keyValueData }
     }

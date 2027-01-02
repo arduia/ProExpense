@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import com.arduia.expense.data.ConnectRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SettlementSummary
 import com.arduia.expense.data.SharedCostInput
@@ -23,6 +24,7 @@ import com.arduia.expense.feature.sharedcost.UnarchiveSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.UpdateSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.entry.SharedCostFeatureUi
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeConnections
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.flow.Flow
@@ -115,6 +117,7 @@ class SharedCostsOverlayPreloadTest {
                 com.arduia.expense.testing
                     .NoFriendsRepository()
             }
+            single<ConnectRepository> { FakeConnections() }
             factory { CreateSharedCostUseCase(get()) { 0L } }
             factory { UpdateSharedCostUseCase(get()) { 0L } }
             factory { DeleteSharedCostUseCase(get()) }

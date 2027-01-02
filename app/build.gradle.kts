@@ -122,6 +122,8 @@ dependencies {
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.biometric)
     implementation(libs.material)
+    implementation(libs.play.services.code.scanner)
+    implementation(libs.qrcodegen)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation("io.insert-koin:koin-compose")

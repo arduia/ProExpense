@@ -51,12 +51,9 @@ class GoogleDriveWordingTest {
         }
     }
 
-    // R9: removing says what stays, for the phone and for Drive.
     @Test
-    fun removing_saysWhatStays() {
+    fun turnedOff_saysWhatStays() {
         val text = drive("")
-        val removal = text.getValue("drive_remove_body")
-        assertTrue("stays on this phone" in removal && "already in Drive stay there" in removal)
         assertTrue("stays there" in text.getValue("drive_nothing_sent"))
         assertTrue("Google could still open it" in text.getValue("drive_folder_note"))
     }

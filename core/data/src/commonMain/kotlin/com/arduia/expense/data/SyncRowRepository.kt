@@ -30,6 +30,12 @@ data class SegmentRows(
     val changes: Int,
 )
 
+/** What is only on this phone. [changes] also counts what was deleted here; [amounts] names what is there. */
+data class UnsentEntries(
+    val changes: Int = 0,
+    val amounts: DataAmounts = DataAmounts(),
+)
+
 /** The phone's rows as Drive sync reads and writes them (REQ-SYNC-3): every table alike, unknown ones included. */
 interface SyncRowRepository {
     /** Moves with every change made on this phone, never with one received (R13). */
@@ -76,6 +82,9 @@ interface SyncRowRepository {
     suspend fun hasSomethingToSend(): Boolean
 
     suspend fun read(segment: String): SegmentRows
+
+    /** The entries that no file in Drive has yet. */
+    suspend fun unsent(): UnsentEntries
 
     /** What the other phones of this copy are called. */
     suspend fun otherPhones(): List<String>

@@ -36,7 +36,9 @@ Above them, unchanged: the privacy line and Tools. Headings, cards and rows are 
 
 ## States
 
-### Your profile and the corner of More (REQ-MORE-3)
+### The corner of More and the picture (REQ-MORE-3, REQ-PRD-5)
+
+The picture in the corner opens [48 · Your account](48-account.md), where name and picture are changed. Behind the picture sheets the mockups show the earlier page.
 
 | State | Shows when | Requirement | Light | Dark | Implementation |
 |---|---|---|---|---|---|
@@ -44,30 +46,14 @@ Above them, unchanged: the privacy line and Tools. Headings, cards and rows are 
 | Corner · person icon | More hub: no name, no picture | R1, R8 | ![Corner · person icon · light](../screenshots/screens/more-profile-corner-noname-light.png) | ![Corner · person icon · dark](../screenshots/screens/more-profile-corner-noname-dark.png) | `MoreProfileScreenshotTest.corner_noname` |
 | Corner · avatar | More hub: an avatar is saved | R8 | ![Corner · avatar · light](../screenshots/screens/more-profile-corner-avatar-light.png) | ![Corner · avatar · dark](../screenshots/screens/more-profile-corner-avatar-dark.png) | `MoreProfileScreenshotTest.corner_avatar` |
 | Corner · photo | More hub: a photo is saved | R8 | ![Corner · photo · light](../screenshots/screens/more-profile-corner-photo-light.png) | ![Corner · photo · dark](../screenshots/screens/more-profile-corner-photo-dark.png) | `MoreProfileScreenshotTest.corner_photo` |
-| Saved | More hub, after a successful Save: toast "Profile saved" above the bottom bar | R4 | ![Saved · light](../screenshots/screens/more-profile-corner-saved-light.png) | ![Saved · dark](../screenshots/screens/more-profile-corner-saved-dark.png) | `MoreProfileScreenshotTest.corner_saved` |
-| Opened | nothing differs from what is saved; Save disabled | R2, R4 | ![Opened · light](../screenshots/screens/more-profile-default-light.png) | ![Opened · dark](../screenshots/screens/more-profile-default-dark.png) | `MoreProfileScreenshotTest.profile_default` |
-| Editing | name or picture differs; Save enabled, pinned above the keyboard | R4 | ![Editing · light](../screenshots/screens/more-profile-editing-light.png) | ![Editing · dark](../screenshots/screens/more-profile-editing-dark.png) | `MoreProfileScreenshotTest.profile_editing` |
-| No name | empty name: "Hi there", person icon, hint "Your name" | R3 | ![No name · light](../screenshots/screens/more-profile-empty-light.png) | ![No name · dark](../screenshots/screens/more-profile-empty-dark.png) | `MoreProfileScreenshotTest.profile_empty` |
-| Longest name | 30 characters: the greeting wraps | R3 | ![Longest name · light](../screenshots/screens/more-profile-long-light.png) | ![Longest name · dark](../screenshots/screens/more-profile-long-dark.png) | `MoreProfileScreenshotTest.profile_long` |
-| Preparing photo | a chosen photo is being processed: ring on the picture, Save disabled | R7 | ![Preparing photo · light](../screenshots/screens/more-profile-processing-light.png) | ![Preparing photo · dark](../screenshots/screens/more-profile-processing-dark.png) | `MoreProfileScreenshotTest.profile_processing` |
-| Saving | spinner in Save, inputs locked | R4 | ![Saving · light](../screenshots/screens/more-profile-saving-light.png) | ![Saving · dark](../screenshots/screens/more-profile-saving-dark.png) | `MoreProfileScreenshotTest.profile_saving` |
-| Save failed | message above Save, edits kept | R5 | ![Save failed · light](../screenshots/screens/more-profile-failed-light.png) | ![Save failed · dark](../screenshots/screens/more-profile-failed-dark.png) | `MoreProfileScreenshotTest.profile_failed` |
+| Saved | More hub, after a save: toast "Profile saved" above the bottom bar | R4 | ![Saved · light](../screenshots/screens/more-profile-corner-saved-light.png) | ![Saved · dark](../screenshots/screens/more-profile-corner-saved-dark.png) | `MoreProfileScreenshotTest.corner_saved` |
 | Picture sheet · avatar | the current avatar is ringed; "Remove picture" shown | R7 | ![Picture sheet · avatar · light](../screenshots/screens/more-profile-picture-avatar-light.png) | ![Picture sheet · avatar · dark](../screenshots/screens/more-profile-picture-avatar-dark.png) | `MoreProfileScreenshotTest.picture_avatar` |
 | Picture sheet · none | no picture: no "Remove picture" | R7 | ![Picture sheet · none · light](../screenshots/screens/more-profile-picture-none-light.png) | ![Picture sheet · none · dark](../screenshots/screens/more-profile-picture-none-dark.png) | `MoreProfileScreenshotTest.picture_none` |
 | Picture sheet · photo | the photo row is ringed and shows the photo | R7 | ![Picture sheet · photo · light](../screenshots/screens/more-profile-picture-photo-light.png) | ![Picture sheet · photo · dark](../screenshots/screens/more-profile-picture-photo-dark.png) | `MoreProfileScreenshotTest.picture_photo` |
 | Picture sheet · refused | the photo could not be read: message under "Choose a photo", picture unchanged | R7 | ![Picture sheet · refused · light](../screenshots/screens/more-profile-picture-refused-light.png) | ![Picture sheet · refused · dark](../screenshots/screens/more-profile-picture-refused-dark.png) | `MoreProfileScreenshotTest.picture_refused` |
-| Name open | signed in with Google and the pencil was tapped | R2 | ![Name open · light](../screenshots/screens/more-profile-name-open-light.png) | ![Name open · dark](../screenshots/screens/more-profile-name-open-dark.png) | `MoreProfileScreenshotTest.name_open` `MoreProfileScreenshotTest.name_open_dark` |
 | Crop · opened | a photo was chosen: the largest square, centred | R7 | ![Crop · opened · light](../screenshots/screens/picture-crop-open-light.png) | ![Crop · opened · dark](../screenshots/screens/picture-crop-open-dark.png) | `MoreProfileScreenshotTest.crop_open` `MoreProfileScreenshotTest.crop_open_dark` |
 | Crop · moved | the square was dragged and resized | R7 | ![Crop · moved · light](../screenshots/screens/picture-crop-moved-light.png) | ![Crop · moved · dark](../screenshots/screens/picture-crop-moved-dark.png) | `MoreProfileScreenshotTest.crop_moved` `MoreProfileScreenshotTest.crop_moved_dark` |
 | Crop · preparing | Use this picture was tapped | R7 | ![Crop · preparing · light](../screenshots/screens/picture-crop-busy-light.png) | ![Crop · preparing · dark](../screenshots/screens/picture-crop-busy-dark.png) | `MoreProfileScreenshotTest.crop_busy` `MoreProfileScreenshotTest.crop_busy_dark` |
-| Google · offer | no Google account on the phone | REQ-ONB-2 R14 | ![Google · offer · light](../screenshots/screens/more-profile-google-offer-light.png) | ![Google · offer · dark](../screenshots/screens/more-profile-google-offer-dark.png) | `MoreProfileScreenshotTest.google_offer` `MoreProfileScreenshotTest.google_offer_dark` |
-| Google · copy on | the profile copy is on; the name is locked; the whole card opens Google Drive | R2, REQ-SYNC-2 R1, R8 | ![Google · copy on · light](../screenshots/screens/more-profile-google-on-light.png) | ![Google · copy on · dark](../screenshots/screens/more-profile-google-on-dark.png) | `MoreProfileScreenshotTest.google_on` `MoreProfileScreenshotTest.google_on_dark` |
-| Google · updating | the copy is being checked or sent | REQ-SYNC-2 R8 | ![Google · updating · light](../screenshots/screens/more-profile-google-checking-light.png) | ![Google · updating · dark](../screenshots/screens/more-profile-google-checking-dark.png) | `MoreProfileScreenshotTest.google_checking` `MoreProfileScreenshotTest.google_checking_dark` |
-| Google · copy off | signed in, profile switch off | REQ-SYNC-2 R3 | ![Google · copy off · light](../screenshots/screens/more-profile-google-off-light.png) | ![Google · copy off · dark](../screenshots/screens/more-profile-google-off-dark.png) | `MoreProfileScreenshotTest.google_off` `MoreProfileScreenshotTest.google_off_dark` |
-| Google · no Drive access | Google asks for permission again | REQ-SYNC-2 R7 | ![Google · no Drive access · light](../screenshots/screens/more-profile-google-noaccess-light.png) | ![Google · no Drive access · dark](../screenshots/screens/more-profile-google-noaccess-dark.png) | `MoreProfileScreenshotTest.google_no_access` `MoreProfileScreenshotTest.google_no_access_dark` |
-| Google · Drive not reached | the last save could not be sent | REQ-SYNC-2 R8 | ![Google · Drive not reached · light](../screenshots/screens/more-profile-google-failed-light.png) | ![Google · Drive not reached · dark](../screenshots/screens/more-profile-google-failed-dark.png) | `MoreProfileScreenshotTest.google_failed` `MoreProfileScreenshotTest.google_failed_dark` |
-| Google · Drive refused | Drive is full or busy | REQ-SYNC-2 R8 | ![Google · Drive refused · light](../screenshots/screens/more-profile-google-refused-light.png) | ![Google · Drive refused · dark](../screenshots/screens/more-profile-google-refused-dark.png) | `MoreProfileScreenshotTest.google_refused` `MoreProfileScreenshotTest.google_refused_dark` |
-| Google · copy from a newer app | this version cannot read the copy | REQ-ONB-2 R23 | ![Google · copy from a newer app · light](../screenshots/screens/more-profile-google-newer-light.png) | ![Google · copy from a newer app · dark](../screenshots/screens/more-profile-google-newer-dark.png) | `MoreProfileScreenshotTest.google_newer` `MoreProfileScreenshotTest.google_newer_dark` |
 
 ### Start of the week and month (REQ-MORE-4)
 
@@ -183,7 +169,6 @@ One screen for the account, the profile copy and record sync. Opened from the Mo
 | Written by a newer app | another phone has a newer version | R8 | ![Written by a newer app · light](../screenshots/screens/more-drive-newer-light.png) | ![Written by a newer app · dark](../screenshots/screens/more-drive-newer-dark.png) | `GoogleDriveScreenshotTest.newer` `GoogleDriveScreenshotTest.newer_dark` |
 | Copy unreadable | the copy in Drive is damaged | R8 | ![Copy unreadable · light](../screenshots/screens/more-drive-unreadable-light.png) | ![Copy unreadable · dark](../screenshots/screens/more-drive-unreadable-dark.png) | `GoogleDriveScreenshotTest.unreadable` `GoogleDriveScreenshotTest.unreadable_dark` |
 | Offline mode | the app's offline switch is on | R16 | ![Offline mode · light](../screenshots/screens/more-drive-paused-light.png) | ![Offline mode · dark](../screenshots/screens/more-drive-paused-dark.png) | `GoogleDriveScreenshotTest.paused` `GoogleDriveScreenshotTest.paused_dark` |
-| Remove asks first | Remove Google account was tapped | R9 | ![Remove asks first · light](../screenshots/screens/more-drive-remove-light.png) | ![Remove asks first · dark](../screenshots/screens/more-drive-remove-dark.png) | `GoogleDriveScreenshotTest.remove` `GoogleDriveScreenshotTest.remove_dark` |
 | More row | every value the row can have; empty until read, no row without Google | R8, R12, R15 | ![More row · light](../screenshots/screens/more-drive-row-light.png) | ![More row · dark](../screenshots/screens/more-drive-row-dark.png) | `GoogleDriveScreenshotTest.row` `GoogleDriveScreenshotTest.row_dark` |
 
 Stress: [200% text, failed sign-in](../screenshots/screens/more-drive-start-problem-font200.png) · [landscape, failed sign-in](../screenshots/screens/more-drive-start-problem-landscape.png) · [200% text, access needed](../screenshots/screens/more-drive-access-font200.png) · [200% text, newer app](../screenshots/screens/more-drive-newer-font200.png) · [small phone](../screenshots/screens/more-drive-access-compact.png) · [tablet](../screenshots/screens/more-drive-access-expanded.png)
@@ -668,85 +653,61 @@ Replaced by the annotations of [37 Clear data](37-clear-data.md) (REQ-MORE-5).
 1. **Notifications blocked row** — When Reminders was switched on and the system refused or blocked the permission → the switch stays off and a "Notifications are blocked" row with **Open settings** appears; it opens the app's own notification settings and disappears on return once the permission is granted (R4).
 2. **Newer backup dialog (Import)** — When a backup's `format.json` names a newer version → nothing is imported; the dialog offers **Choose another file** and **Close**. A `format.json` with no readable version is refused as unreadable; a backup without the file imports as version 1 (R1; `ExportImportZipRoundTripTest`).
 
-## Your profile (REQ-MORE-3)
+## Name and picture (REQ-MORE-3)
 
-> Opened from the corner of More. Mockups: canvas "Pro Expense — Profile (REQ-MORE-3)".
+> Changed on [Your account](48-account.md), which the corner of More opens. There is no page of its own for editing.
 
-States, mockups and their tests: the first table under [States](#states).
-
-- **Composition:** `ProFlatHeader`; `ProAvatarEditSlot` (Hero 96) with `ProAvatarBadge`; greeting `sheetTitle`, currency line `caption`, both centred; eyebrow label with an `n/30` counter as in the friend form; `ProfileNameField`; helper `caption`; `ProButton` Primary Lg pinned at the bottom; `ProPicturePicker` in `ProBottomSheetHost`. No new token.
-- **Overflow:** picture and form scroll together; Save and its error line stay pinned. The picture sheet scrolls. The greeting wraps and is never cut: two lines at normal size, three at 200% font.
-- **Keyboard:** does not open by itself, because the page has two things to edit.
-- **Navigation:** on-screen back and system back → More at the same scroll position, edits dropped; an open sheet closes first. Not drawn while the app is locked; after unlocking, the page is still open with its edits.
-
-- **Name with Google:** grey field with a muted person icon and a 48 dp pencil button; the pencil turns it into the usual field in the same place. Google states drawn before this (updating, copy off, no Drive access, not reached, refused, newer app) show the open field; the locked one of "Google · copy on" applies to all of them.
+- **Composition:** the picture sheet is `ProPicturePicker` in `ProBottomSheetHost`; it may grow to full height and scrolls.
 - **Crop your picture:** `ProPictureCropHost` over the page: `ProFlatHeader`, the photo with the square (white border, four round handles in white and `primary`, dimmed outside, dashed circle as the picture will look), hint `body`, `ProButton` Primary Lg pinned at the bottom. The photo shrinks before anything is cut.
-- **Google Drive section (REQ-ONB-2):** under the name, `GoogleProfileCard` as on the profile step, then the email address where the card does not show it, and "Remove Google account". Hidden without Google services. Removing asks first and keeps name, picture and the copy in Drive.
-## Annotations — Your profile
 
-| Corner | Your profile | Picture sheet |
-|---|---|---|
-| ![Corner · annotated](../screenshots/screens/more-profile-corner-annotated.png) | ![Your profile · annotated](../screenshots/screens/more-profile-annotated.png) | ![Picture sheet · annotated](../screenshots/screens/more-profile-picture-annotated.png) |
+## Annotations — Name and picture
 
-### ① Corner picture — opens Your profile
+| Corner | Picture sheet |
+|---|---|
+| ![Corner · annotated](../screenshots/screens/more-profile-corner-annotated.png) | ![Picture sheet · annotated](../screenshots/screens/more-profile-picture-annotated.png) |
+
+### ① Corner picture — opens Your account
 
 - **Concern:** behaviour · state · **Requirement:** R1, R8 (C1, C10)
-- **What happens:** When tapped → Your profile opens; TalkBack reads "Open your profile, <name>". When a saved photo is still being read → the initial or the last picture stays, never a blank circle. When a stored photo cannot be read → the initial.
-- **Not shown in the design because:** happens after the tap and while loading.
+- **What happens:** When tapped → Your account opens; TalkBack reads "Open your account, <name>". When a saved photo is still being read → the initial or the last picture stays, never a blank circle. When a stored photo cannot be read → the initial.
 
 ### ② Back — what is dropped
 
 - **Concern:** behaviour · **Requirement:** R6 (C7, C12)
-- **What happens:** When back is pressed with the sheet open → only the sheet closes. When pressed with unsaved edits → More, edits dropped, no question asked. When pressed while saving → nothing until the save has finished.
-- **Not shown in the design because:** depends on what is open.
+- **What happens:** When back is pressed with the sheet open → only the sheet closes. When the name is open → the typed text is dropped and the saved name is there, no question asked. When pressed while saving → nothing until the save has finished.
 
-### ③ Picture — a photo being prepared, and the lock
+### ③ Picture — kept at once
 
-- **Concern:** state · edge case · **Requirement:** R7, R10 (C13)
-- **What happens:** When a photo is being prepared → the old picture stays under the ring and Save is off. When another choice is made meanwhile → the late photo is ignored. When the app locks while a photo is chosen → name, picture and the page are still there after unlocking. When Android ends the app meanwhile → the name and a chosen avatar are kept; a chosen photo must be chosen again.
-- **Not shown in the design because:** happens across the photo picker and app lifecycle.
+- **Concern:** state · edge case · **Requirement:** R4, R5, R7, R10 (C6, C8, C13)
+- **What happens:** When an avatar, the cropped photo or Remove picture is chosen → it is saved without another tap, and only the picture: a longer name saved earlier stays as it is. When that fails → the old picture is back, with a message. When another choice is made while a photo is prepared → the late photo is ignored. When the app locks while a photo is chosen → the page and the photo are still there after unlocking. When Android ends the app meanwhile → a chosen photo must be chosen again.
 
 ### ④ Name counter — the limit
 
 - **Concern:** rule · **Requirement:** R3, R4 (C3, C4, C5)
-- **What happens:** When a 31st character is typed or pasted → it is refused, never cut from the text. When only spaces at the ends differ → not a change. When emptied → allowed; Home and this page greet without a name. When a longer name was saved before → it can be shortened, or kept while changing only the picture.
-- **Not shown in the design because:** data-dependent.
+- **What happens:** When a 31st character is typed or pasted → it is refused, never cut from the text. When only spaces at the ends differ → not a change. When emptied → allowed; Home greets without a name and Your account says "No name yet".
 
-### ⑤ Error line — a failed save
+### ⑤ Save — the name
 
-- **Concern:** failure · **Requirement:** R5 (C6)
-- **What happens:** When saving fails → page and edits stay, neither name nor picture is changed anywhere, TalkBack reads the message; the next edit clears it.
-- **Not shown in the design because:** says nothing about what was stored.
+- **Concern:** behaviour · failure · **Requirement:** R4, R5 (C2, C6)
+- **What happens:** When saved → Your account, More and Home show the new name at once, never the old one first. When tapped twice → one save. When saving fails → the field stays open with the typed text, TalkBack reads the message, and the next edit clears it.
 
-### ⑥ Save — name and picture together
-
-- **Concern:** behaviour · state · **Requirement:** R4 (C2)
-- **What happens:** When saved → More and Home show the new name and picture at once, never the old ones first. When tapped twice → one save.
-- **Not shown in the design because:** happens between two screens.
-
-### ⑦ Choose a photo — what is kept of it
+### ⑥ Choose a photo — what is kept of it
 
 - **Concern:** privacy · rule · **Requirement:** R7, R9 (C14)
 - **What happens:** When a photo is chosen → a small square copy is kept in the encrypted database; the original is not touched and no photo permission is asked. The picture is not exported. It leaves the phone only in the encrypted profile copy, when the user turned that on (REQ-ONB-2). "Delete all data" removes it.
 - **Not shown in the design because:** storage.
 
-### ⑧ Refused photo
+### ⑦ Refused photo
 
 - **Concern:** failure · **Requirement:** R7 (C9)
 - **What happens:** When the file is not an image, is damaged or is over 25 MB → the message shows here and the picture stays as it was.
 - **Not shown in the design because:** the picture shows the message, not the causes.
 
-### ⑨ Crop — what a finger, a screen reader and the lock do
+### ⑧ Crop — what a finger, a screen reader and the lock do
 
 - **Concern:** behaviour · accessibility · state · **Requirement:** R6, R7 (C13, C15, C16)
 - **What happens:** When dragged past an edge → the square stops there. When a corner is pulled too far → it stops at the smallest size and the opposite corner stays. When a swipe starts on a corner at the edge of the screen → it resizes, it does not go back. With a screen reader → six actions move and resize it and its place is read out. When the app locks → the photo and the square are still there after unlocking. When the part cannot be cut → back to the sheet with the refusal message.
 - **Not shown in the design because:** happens under the finger.
-
-### ⑩ Locked name — when
-
-- **Concern:** rule · **Requirement:** R2 (C17)
-- **What happens:** When signed in with Google and there is a name → locked. When there is no name, or no Google account → open as before. When back is pressed → the change is dropped and the name is locked next time.
-- **Not shown in the design because:** depends on the account.
 
 ## Annotations — Google Drive
 
@@ -796,10 +757,10 @@ States, mockups and their tests: the first table under [States](#states).
 - **What happens:** When an automatic sync has no permission → it stops without opening a window; the row and More say access is needed. When records are turned off or the account is removed → automatic goes off and stays off until the user turns it on.
 - **Not shown in the design because:** background behaviour.
 
-### ⑧ Remove Google account
+### ⑧ Sign out
 
 - **Concern:** behaviour · privacy · **Requirement:** REQ-SYNC-2 R9 (C10)
-- **What happens:** When confirmed → a running or waiting sync stops, then the account, both choices and Google's hint are forgotten; the old address is never shown with both switches off. Profile, records and Drive files stay. When cancelled or back → nothing changes.
+- **What happens:** When tapped → the sheet of [Sign out](41-signout.md) opens: it checks that everything is saved, then asks whether the records leave this phone. When confirmed → a running or waiting sync stops, then the account, both choices and Google's hint are forgotten; the old address is never shown with both switches off. Drive files stay. When cancelled or back → nothing changes.
 - **Not shown in the design because:** what stays is not visible.
 
 ### ⑨ Bottom button — also the retry

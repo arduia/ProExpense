@@ -230,7 +230,7 @@ class BackupInTheWholeAppTest : WholeAppTest() {
         waitFor("2 records are back")
         assertEquals(2 to 1, amounts())
         tap(hasText("Done"))
-        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your profile, Maya"), WAIT_MILLIS)
+        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your account, Maya"), WAIT_MILLIS)
     }
 
     // C8, C13: closing the window saves nothing; the password is asked for before anything is said about the file.
@@ -273,9 +273,9 @@ class BackupInTheWholeAppTest : WholeAppTest() {
         tap(hasContentDescription("Back"))
         rule.waitUntilAtLeastOneExists(hasTestTag("restore-file"), WAIT_MILLIS)
         back()
-        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your profile, Maya"), WAIT_MILLIS)
+        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your account, Maya"), WAIT_MILLIS)
         back()
-        rule.waitUntilDoesNotExist(hasContentDescription("Open your profile, Maya"), WAIT_MILLIS)
+        rule.waitUntilDoesNotExist(hasContentDescription("Open your account, Maya"), WAIT_MILLIS)
     }
 
     // C9: the save window locks the app; the result waits behind the lock.
@@ -313,7 +313,7 @@ class BackupInTheWholeAppTest : WholeAppTest() {
         waitFor("records are back", isPart = true)
         assertEquals(2 to 1, amounts())
         tap(hasText("Done"))
-        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your profile, Maya"), WAIT_MILLIS)
+        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your account, Maya"), WAIT_MILLIS)
     }
 
     private fun waitFor(

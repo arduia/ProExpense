@@ -68,6 +68,20 @@ class SqlDelightClearDataRepository(
             }
         }
 
+    override suspend fun clearRecords(unchangedSince: Long?): Result<Boolean> =
+        withContext(dispatcher) {
+            catchingResult {
+                var mayClear = false
+                settings.updateWith(alongside = { if (mayClear) database.clearToNewPhone() }) { now ->
+                    val last = database.syncQueries.selectChangeToken().executeAsOne()
+                    mayClear = unchangedSince == null || unchangedSince == last
+                    val isOwn = database.categoryQueries.isOwn(now.defaultCategoryId.orEmpty()).executeAsOne()
+                    if (mayClear && isOwn) now.copy(defaultCategoryId = null) else now
+                }
+                mayClear
+            }
+        }
+
     override suspend fun clearAll(): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
@@ -86,7 +100,7 @@ private fun SelectAmounts.toAmounts() =
                 DataKind.REPEATING_BILLS to repeating_bills.toInt(),
                 DataKind.PLANS to plans.toInt(),
                 DataKind.LOANS to loans.toInt(),
-                DataKind.SHARED_COSTS to (splits + paybacks).toInt(),
+                DataKind.SHARED_COSTS to (splits + paybacks + received).toInt(),
             ),
         trips = trips.toInt(),
         groups = groups.toInt(),
@@ -99,23 +113,36 @@ private fun SelectAmounts.toAmounts() =
 
 private fun ProExpenseDatabase.clear(kind: DataKind) {
     when (kind) {
-        DataKind.EXPENSES -> clearRecords()
+        DataKind.EXPENSES -> clearExpenses()
         DataKind.REPEATING_BILLS -> repeatRuleQueries.wipeRules()
         DataKind.PLANS -> {
             clearInsidePlans()
+            wipeSharing(SharedKinds.PLAN)
             planQueries.forgetPlans()
         }
         DataKind.LOANS -> loanQueries.forgetLoans()
         DataKind.SHARED_COSTS -> {
             splitQueries.wipeShares()
             splitQueries.forgetSplits()
+            wipeSharing(SharedKinds.SPLIT)
+            receivedCostQueries.wipeReceived()
             clearPayments()
             personQueries.wipeBillPeople()
         }
     }
 }
 
-private fun ProExpenseDatabase.clearRecords() {
+private fun ProExpenseDatabase.wipeSharing(kind: Long) {
+    sharedWithFriendsQueries.wipeMembersOfKind(kind)
+    sharedWithFriendsQueries.wipeSharedOfKind(kind)
+}
+
+private fun ProExpenseDatabase.deleteSharing(kind: Long) {
+    sharedWithFriendsQueries.deleteMembersOfKind(kind)
+    sharedWithFriendsQueries.deleteSharedOfKind(kind)
+}
+
+private fun ProExpenseDatabase.clearExpenses() {
     recordQueries.wipeAnswers()
     recordQueries.forgetItemRecords()
     recordQueries.wipeRecords()
@@ -152,6 +179,8 @@ private fun ProExpenseDatabase.deleteAll(kind: DataKind) {
         DataKind.SHARED_COSTS -> {
             splitQueries.deleteAllShares()
             splitQueries.deleteAllSplits()
+            deleteSharing(SharedKinds.SPLIT)
+            receivedCostQueries.deleteAllReceived()
             planQueries.clearFundSettlements()
             settlementQueries.deleteAllSettlements()
             personQueries.deleteAllDistinct()
@@ -162,6 +191,7 @@ private fun ProExpenseDatabase.deleteAll(kind: DataKind) {
 }
 
 private fun ProExpenseDatabase.deletePlans() {
+    deleteSharing(SharedKinds.PLAN)
     planQueries.deleteAllPlanItems()
     planQueries.deleteAllPlanPeople()
     planQueries.deleteAllFundEntries()
@@ -171,19 +201,38 @@ private fun ProExpenseDatabase.deletePlans() {
 }
 
 /** Rows that point at others go before them. */
-private fun ProExpenseDatabase.clearEverything() {
-    clearRecords()
+private fun ProExpenseDatabase.clearEntries() {
+    clearExpenses()
     repeatRuleQueries.wipeRules()
     clearInsidePlans()
     loanQueries.wipeLoans()
     splitQueries.wipeShares()
     splitQueries.wipeSplits()
+    sharedWithFriendsQueries.wipeMembers()
+    sharedWithFriendsQueries.wipeShared()
+    receivedCostQueries.wipeReceived()
     planQueries.wipePlans()
     clearPayments()
     personQueries.wipePhotos()
+    friendAccountQueries.wipeLinks()
     personQueries.wipePeople()
     categoryQueries.wipeCategories()
+}
+
+/** The settings stay on the phone, but what is synced of them belongs to the profile in Drive. */
+private fun ProExpenseDatabase.clearToNewPhone() {
+    clearEntries()
+    settingQueries.wipeSettings()
+    leaveDrive()
+    syncQueries.wipePhones()
+    seedCategories()
+}
+
+private fun ProExpenseDatabase.clearEverything() {
+    clearEntries()
     profilePictureQueries.deletePicture()
+    accountQueries.wipeKeys()
+    accountQueries.wipeAccount()
     settingQueries.wipeSettings()
     syncQueries.wipeFiles()
     syncQueries.wipeUnknown()

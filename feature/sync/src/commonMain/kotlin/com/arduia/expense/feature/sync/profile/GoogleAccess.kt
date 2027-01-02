@@ -84,6 +84,18 @@ interface ProfileCipher {
     ): OpenedCopy
 }
 
+/** Whether the user has settled what happens to the records that were on this phone before the sign-in. */
+enum class SignInStep {
+    /** Also every account of an earlier version. */
+    SETTLED,
+
+    /** Drive was not read yet. */
+    NEW,
+
+    /** The question is open. Closing the app then leaves everything as before the sign-in. */
+    ASKED,
+}
+
 data class StoredGoogleAccount(
     val email: String,
     val id: String,
@@ -97,6 +109,7 @@ data class StoredGoogleAccount(
     val choices: ProfileChoices = ProfileChoices(),
     /** False while a record connection of an earlier version may still have to be taken over (REQ-SYNC-2 R14). */
     val converted: Boolean = true,
+    val step: SignInStep = SignInStep.SETTLED,
 )
 
 interface GoogleAccountStore {

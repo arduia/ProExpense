@@ -2,13 +2,14 @@ package com.arduia.expense.feature.sync.di
 
 import android.os.Build
 import com.arduia.expense.data.GoogleProfile
+import com.arduia.expense.data.JvmSegmentCipher
+import com.arduia.expense.data.SegmentCipher
 import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.feature.sync.AccountConversion
 import com.arduia.expense.feature.sync.AppMetaLegacyConnection
 import com.arduia.expense.feature.sync.AutoSyncControl
 import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.GoogleSetup
-import com.arduia.expense.feature.sync.JvmSegmentCipher
 import com.arduia.expense.feature.sync.KeystoreLocalKeyStore
 import com.arduia.expense.feature.sync.KtorDriveRemoteDataSource
 import com.arduia.expense.feature.sync.LocalKeyStore
@@ -16,7 +17,6 @@ import com.arduia.expense.feature.sync.PhoneName
 import com.arduia.expense.feature.sync.PinTryStore
 import com.arduia.expense.feature.sync.R
 import com.arduia.expense.feature.sync.RecordSettings
-import com.arduia.expense.feature.sync.SegmentCipher
 import com.arduia.expense.feature.sync.WorkManagerAutoSync
 import com.arduia.expense.feature.sync.profile.AesProfileCipher
 import com.arduia.expense.feature.sync.profile.DriveFolder
@@ -28,6 +28,7 @@ import com.arduia.expense.feature.sync.profile.KeystoreGoogleAccountStore
 import com.arduia.expense.feature.sync.profile.KtorGooglePhotoSource
 import com.arduia.expense.feature.sync.profile.LocalProfile
 import com.arduia.expense.feature.sync.profile.PlayGoogleAccess
+import com.arduia.expense.feature.sync.profile.ProfileCipher
 import com.arduia.expense.feature.sync.profile.ProfileCopy
 import com.arduia.expense.feature.sync.profile.onlineState
 import io.ktor.client.HttpClient
@@ -52,6 +53,7 @@ val syncPlatformModule =
         single<AutoSyncControl> { WorkManagerAutoSync(androidContext()) }
         single { HttpClient(OkHttp) }
         single<SegmentCipher> { JvmSegmentCipher() }
+        single<ProfileCipher> { AesProfileCipher() }
         single { PhoneName { Build.MODEL.orEmpty() } }
         single { KeystoreLocalKeyStore(androidContext()) } binds arrayOf(LocalKeyStore::class, PinTryStore::class)
         single<DriveFolder> {
@@ -91,9 +93,10 @@ val syncPlatformModule =
                     GoogleServices(
                         drive = get(),
                         photos = KtorGooglePhotoSource(processor = get()),
-                        cipher = AesProfileCipher(),
+                        cipher = get(),
                     ),
                 local = LocalProfile(get(), get()),
+                accountGate = get(),
             )
         } bind ProfileCopy::class
         single<GoogleProfile> {

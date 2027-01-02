@@ -1,6 +1,6 @@
 # Google sign-in: setup and phone check
 
-The card "Set up with Google Drive" and the Google section of Your profile appear only when the build has an OAuth client ID. Without one the app works as before and shows neither.
+The card "Set up with Google Drive" and the sign-in row of Your account appear only when the build has an OAuth client ID. Without one the app works as before and shows neither.
 
 ## Setup, once
 
@@ -45,9 +45,9 @@ Use a phone with Google Play services and a test account.
 | 6 | Two Google accounts on the phone, sign in with the second | Drive's window names the second account |
 | 7 | Start tracking, then install on a second phone and sign in | "Bringing your records back…", then "Your data is back" with name, picture, currency and records |
 | 8 | Change the name after more than one hour | Saved without a window |
-| 9 | Remove the app's access at myaccount.google.com, then change the name | "Drive access is needed" in Your profile; no window by itself |
+| 9 | Remove the app's access at myaccount.google.com, then change the name | "Drive access is needed" in Your account; no window by itself |
 | 10 | Flight mode, change the name, flight mode off | "Couldn’t reach Google Drive", then on again |
-| 11 | More → Google Drive → Remove Google account | Signed out in Your profile too; profile and expenses unchanged |
+| 11 | More → Your account → Sign out | "Everything is saved"; after signing out Your account says "Anonymous". The records are gone from the phone unless removing was turned off, and come back after signing in again |
 | 12 | Signed in with the profile only: More → Google Drive, turn Records on | No sign-in window; the first sync starts |
 | 13 | Signed out: More → Google Drive, Continue with both on | One sign-in and one Drive window; both start |
 | 14 | Sync now, and an automatic sync, more than one hour after signing in | Both work without a window |

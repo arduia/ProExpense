@@ -161,7 +161,7 @@ private fun MoreHubSettingRow(
     }
 }
 
-/** Opens Your profile (REQ-MORE-3 R1); the name is read out for TalkBack. */
+/** Opens Your account (REQ-MORE-3 R1); the name is read out for TalkBack. */
 @Composable
 private fun MoreAvatar(
     name: String,
@@ -170,9 +170,9 @@ private fun MoreAvatar(
 ) {
     val label =
         if (name.isBlank()) {
-            stringResource(R.string.more_profile_open)
+            stringResource(R.string.account_open)
         } else {
-            stringResource(R.string.more_profile_open_named, name)
+            stringResource(R.string.account_open_named, name)
         }
     Box(
         modifier = Modifier.semantics { contentDescription = label }.proIconClickable(onClick = onClick),

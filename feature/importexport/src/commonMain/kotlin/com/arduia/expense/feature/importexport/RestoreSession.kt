@@ -1,9 +1,12 @@
 package com.arduia.expense.feature.importexport
 
+import com.arduia.expense.data.AccountBackup
 import com.arduia.expense.data.BackupComparison
+import com.arduia.expense.data.BackupEntries
 import com.arduia.expense.data.ClearDataRepository
 import com.arduia.expense.data.CloudBackup
 import com.arduia.expense.data.CloudBackupFiles
+import com.arduia.expense.data.CloudPlace
 import com.arduia.expense.data.ImportExportRepository
 import com.arduia.expense.data.LastBackupStore
 import com.arduia.expense.data.RestoreSummary
@@ -59,7 +62,8 @@ class RestoreSession(
     private val reader: BackupReader,
     private val data: ClearDataRepository,
     private val last: LastBackupStore,
-    cloud: CloudBackup,
+    private val account: AccountBackup,
+    private val cloud: CloudBackup,
     cloudFiles: CloudBackupFiles,
 ) {
     private val mutableState = MutableStateFlow(RestoreState())
@@ -75,6 +79,9 @@ class RestoreSession(
         )
 
     private var files: Map<String, String> = emptyMap()
+
+    /** Set when the account in the backup becomes the one of this phone. */
+    private var savedAccount: String? = null
     private var work: Job? = null
 
     /** The cloud is asked only once someone wants to see what is there. */
@@ -143,7 +150,9 @@ class RestoreSession(
             goTo(RestoreStep.UNREADABLE)
             return
         }
-        files = opened
+        files = opened - BackupEntries.ACCOUNT
+        // A phone in use, or signed in, keeps the account it has.
+        savedAccount = opened[BackupEntries.ACCOUNT].takeIf { hasPassword && isEmptyPhone && !hasProfile() }
         mutableState.update {
             it.copy(
                 step = RestoreStep.REVIEW,
@@ -155,6 +164,8 @@ class RestoreSession(
             )
         }
     }
+
+    private suspend fun hasProfile() = cloud.place.first { it !is CloudPlace.Loading } is CloudPlace.SignedIn
 
     private fun goTo(step: RestoreStep) = mutableState.update { it.copy(step = step) }
 
@@ -174,6 +185,7 @@ class RestoreSession(
                     } catch (_: CancellationException) {
                         null
                     }
+                if (result is Result.Success) savedAccount?.let { account.adopt(it) }
                 mutableState.update {
                     when (result) {
                         is Result.Success -> it.copy(step = RestoreStep.RESTORED, summary = result.data)
@@ -194,6 +206,7 @@ class RestoreSession(
         if (state.value.step == RestoreStep.RESTORING) return
         work?.cancel()
         files = emptyMap()
+        savedAccount = null
         mutableState.value = RestoreState()
     }
 

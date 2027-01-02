@@ -96,6 +96,7 @@
     <ID>FunctionNaming:PlanPickers.kt$@Preview(name = "Friends on setup — searching", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun FriendsInlineSearchPreview()</ID>
     <ID>FunctionNaming:PlanPickers.kt$@Preview(name = "Friends on setup", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun FriendsInlinePreview()</ID>
     <ID>FunctionNaming:PlanPickers.kt$@Preview(name = "New friend — name already in People", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun NewFriendExistingPreview()</ID>
+    <ID>FunctionNaming:PlanPickers.kt$@Preview(name = "New friend — two friends of this name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun NewFriendSameNamePreview()</ID>
     <ID>FunctionNaming:PlanPickers.kt$@Preview(name = "New friend — typed from the search", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun NewFriendNamePreview()</ID>
     <ID>FunctionNaming:PlanSections.kt$@Composable internal fun PlanAboutSection( text: String, readOnly: Boolean, onEdit: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:PlanSections.kt$@Composable internal fun PlanBalancesSection( balances: List&lt;EventBalanceUi&gt;, onShare: () -&gt; Unit, )</ID>
@@ -206,9 +207,12 @@
     <ID>MaxLineLength:GroupHost.kt$GroupActions$/** Everything the Group parts of the plan screens ask of the caller; each runs a use case and the screen updates from state. */</ID>
     <ID>MaxLineLength:ItemCategories.kt$ItemCategories$fun nameOf(categoryId: String): String</ID>
     <ID>MaxLineLength:ItemConfirmDialog.kt$private</ID>
+    <ID>MaxLineLength:PlanPageBuilder.kt$PlanPageBuilder$private fun nameOf(key: String): String</ID>
     <ID>MaxLineLength:PlanPickers.kt$@Preview(name = "New friend — name already in People", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)</ID>
+    <ID>MaxLineLength:PlanPickers.kt$@Preview(name = "New friend — two friends of this name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)</ID>
     <ID>MaxLineLength:PlanPickers.kt$NewFriendNameContent(name = "Aye Aye", friends = previewFriendOptions, onNameChange = {}, onSave = { _, _ -&gt; })</ID>
     <ID>MaxLineLength:PlanPickers.kt$PlanCurrencyScreen(selectedCode = "THB", recentCodes = listOf("USD", "THB"), eyebrow = "New trip", onUse = {}, onBack = {})</ID>
+    <ID>MaxLineLength:PlanPickers.kt$ProFilterChip(label = listOfNotNull(f.name, caption).joinToString(" · "), active = true, onClick = { toggle(f) })</ID>
     <ID>MaxLineLength:PlanPickers.kt$Text(text = stringResource(R.string.group_friends_cap), style = typography.caption, color = colors.onSurfaceMuted)</ID>
     <ID>MaxLineLength:PlanPickers.kt$caption = stringResource(if (q.isEmpty()) R.string.group_new_friend_type else R.string.group_new_friend_caption)</ID>
     <ID>MaxLineLength:PlanPickers.kt$modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(top = dimens.space12, bottom = dimens.space18)</ID>
@@ -221,6 +225,7 @@
     <ID>TooManyFunctions:ItemConfirmDialog.kt$com.arduia.expense.feature.plan.ui.events.ItemConfirmDialog.kt</ID>
     <ID>TooManyFunctions:PlanDetailScreen.kt$com.arduia.expense.feature.plan.ui.detail.PlanDetailScreen.kt</ID>
     <ID>TooManyFunctions:PlanPageBuilder.kt$PlanPageBuilder$Page</ID>
+    <ID>TooManyFunctions:PlanPickers.kt$com.arduia.expense.feature.plan.ui.PlanPickers.kt</ID>
     <ID>TooManyFunctions:PlanSections.kt$com.arduia.expense.feature.plan.ui.detail.PlanSections.kt</ID>
     <ID>TooManyFunctions:PlanSetupScreen.kt$com.arduia.expense.feature.plan.ui.PlanSetupScreen.kt</ID>
     <ID>UnnecessarySafeCall:PlanSetupScreen.kt$onGroup?.invoke()</ID>
@@ -273,6 +278,7 @@
     <ID>UnusedPrivateMember:PlanPickers.kt$@Preview(name = "Friends on setup — searching", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun FriendsInlineSearchPreview()</ID>
     <ID>UnusedPrivateMember:PlanPickers.kt$@Preview(name = "Friends on setup", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun FriendsInlinePreview()</ID>
     <ID>UnusedPrivateMember:PlanPickers.kt$@Preview(name = "New friend — name already in People", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun NewFriendExistingPreview()</ID>
+    <ID>UnusedPrivateMember:PlanPickers.kt$@Preview(name = "New friend — two friends of this name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun NewFriendSameNamePreview()</ID>
     <ID>UnusedPrivateMember:PlanPickers.kt$@Preview(name = "New friend — typed from the search", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun NewFriendNamePreview()</ID>
     <ID>UnusedPrivateMember:PlanSections.kt$@Preview(name = "Plan sections", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun PlanSectionsPreview()</ID>
     <ID>UnusedPrivateMember:PlanSetupScreen.kt$@Preview( name = "Plan setup — New friend sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun PlanSetupNewFriendPreview()</ID>

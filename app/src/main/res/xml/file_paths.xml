@@ -4,4 +4,6 @@
     <cache-path name="backup" path="backup/" />
     <!-- REQ-REP-2 R21: finished reports, readable only by the app a file is sent to. -->
     <cache-path name="reports" path="reports/" />
+    <!-- REQ-PRD-5 R22: the user's own contact file, readable only by the app it is sent to. -->
+    <cache-path name="contact" path="contact/" />
 </paths>

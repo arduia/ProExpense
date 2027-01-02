@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sharedcost.ui.preview
 
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
 import com.arduia.expense.ui.design.FriendOption
@@ -15,7 +16,11 @@ data class SharedCostParticipantUi(
     val isFriend: Boolean? = null,
     /** Their share of a saved split. */
     val shareId: String? = null,
-)
+    /** The name with the key of the friend it belongs to. */
+    val tag: String = name,
+) {
+    val isOpen: Boolean get() = PersonKey.isOpen(tag)
+}
 
 data class SharedCostUiState(
     val rawTotal: String = "",

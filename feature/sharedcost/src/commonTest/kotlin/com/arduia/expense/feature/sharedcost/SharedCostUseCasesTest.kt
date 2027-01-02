@@ -9,6 +9,7 @@ import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.ParticipantId
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.SplitStrategy
@@ -106,6 +107,22 @@ private fun sampleInput(
 )
 
 class CreateSharedCostUseCaseTest {
+    // REQ-PRD-5 R25: two friends of one name stay two people in the split.
+    @Test
+    fun invoke_keepsTwoFriendsOfOneNameApart() =
+        runTest {
+            val repo = FakeSharedCostRepository()
+            val other = PersonKey.tagged("Ken", PersonKey.ofAccount("Ken", "abcd2345"))
+
+            CreateSharedCostUseCase(repo, nowEpochMillis = { 1L })(
+                sampleInput(participantNames = listOf("You", "Ken", other)).copy(friendIndices = setOf(1, 2)),
+            )
+
+            val people = repo.lastCreateInput!!.participants
+            assertEquals(listOf("You", "Ken", "Ken"), people.map { it.name })
+            assertEquals(listOf("ken", PersonKey.of(other)), people.drop(1).map { it.personKey })
+        }
+
     @Test
     fun invoke_createsEqualSplitWithParsedTotal() =
         runTest {

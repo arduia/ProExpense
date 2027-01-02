@@ -30,6 +30,9 @@ sealed interface FriendDeleteResult {
     data class HasRecords(
         val count: Int,
     ) : FriendDeleteResult
+
+    /** The connection has to be ended first. */
+    data object Connected : FriendDeleteResult
 }
 
 /** Saved friends and their pictures (REQ-PRD-3). Records keep linking by name; see TD-PRD-3 D2. */

@@ -60,7 +60,7 @@ Sync shall send and fetch only the parts that changed, lock them before they lea
 | R19 | Reset app shall remove the PIN, the records, the Google account and the stored key. Nothing shall sync until the user signs in again. *It clears the same as Start over ([REQ-MORE-5](../app-shell/REQ-MORE-5.md) R12, R19).* |
 | R20 | The first updated phone shall move the old Drive copy to the new form and delete the readable files only after all new files are stored. An interrupted change-over shall continue at the next sync. |
 | R21 | The database update shall keep every record, amount and link. If it fails, the old database shall remain usable for another try. |
-| R22 | Two live people with the same name shall be joined into one. "Different people" shall undo it and be remembered. |
+| R22 | Two live people with the same name shall be joined into one. "Different people" shall undo it and be remembered. *Changed by [REQ-PRD-5](../product/REQ-PRD-5.md) R25: friends connected with different accounts are never joined.* |
 | R23 | The user shall be able to turn on a 6-digit Drive PIN with an optional hint in More → Google Drive. It is off by default and separate from the app-lock PIN. |
 | R24 | The Drive PIN shall apply to the account: after it is turned on, every phone that starts syncing records shall ask for it. Phones that already sync shall carry on without asking and show that it is on after their next sync. |
 | R25 | On a new phone the profile shall come back without the Drive PIN. No record shall be shown or stored there before the right PIN is entered. The app stays usable; its own new records wait on the phone and are uploaded after the PIN. |

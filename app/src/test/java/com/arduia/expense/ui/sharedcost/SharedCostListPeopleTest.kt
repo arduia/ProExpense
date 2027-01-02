@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.arduia.expense.data.ConnectRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.SharedCostInput
 import com.arduia.expense.domain.Amount
@@ -20,6 +21,7 @@ import com.arduia.expense.domain.SplitStrategy
 import com.arduia.expense.feature.sharedcost.di.sharedCostModule
 import com.arduia.expense.feature.sharedcost.entry.SharedCostFeatureUi
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeConnections
 import com.arduia.expense.testing.WAIT_MILLIS
 import com.arduia.expense.testing.WholeAppTest
 import com.arduia.expense.ui.theme.ProArtboard
@@ -73,6 +75,7 @@ class SharedCostListPeopleTest : WholeAppTest() {
                     module {
                         single { storage.sharedCostRepository }
                         single { friendRepository }
+                        single<ConnectRepository> { FakeConnections() }
                     },
                 )
             }) {

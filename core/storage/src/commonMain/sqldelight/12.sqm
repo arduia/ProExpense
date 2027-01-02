@@ -1,0 +1,196 @@
+-- Version 12 to 13: what is shared with friends and received from them, and how much of a changed share was paid.
+-- No existing row changes.
+ALTER TABLE split_share ADD COLUMN paid_cents INTEGER;
+
+DROP TRIGGER split_share_stamp_update;
+CREATE TRIGGER split_share_stamp_update AFTER UPDATE ON split_share
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.split_id IS NOT old.split_id
+    OR new.person_id IS NOT old.person_id
+    OR new.position IS NOT old.position
+    OR new.share_cents IS NOT old.share_cents
+    OR new.is_payer IS NOT old.is_payer
+    OR new.is_paid IS NOT old.is_paid
+    OR new.paid_cents IS NOT old.paid_cents
+    OR new.deleted_at IS NOT old.deleted_at
+    OR new.sync_month IS NOT old.sync_month
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE split_share SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+DROP VIEW split_row;
+CREATE VIEW split_row AS
+SELECT
+    s.id, s.title, s.total_cents, s.currency_code, s.is_equal, s.is_archived, s.record_as_transaction, s.recorded_at,
+    s.changed_at, t.id AS plan_id, h.id AS share_id, h.position, h.share_cents, h.is_payer, h.is_paid, h.paid_cents,
+    COALESCE(NULLIF(p.name, ''), '?') AS person_name, p.name_key AS person_key, h.person_id,
+    p.is_friend = 1 OR EXISTS (SELECT 1 FROM person f WHERE f.id = p.merged_into AND f.is_friend = 1) AS is_friend
+FROM split s
+JOIN split_share h ON h.split_id = s.id AND h.deleted_at IS NULL AND h.changed_at > 0
+JOIN person p ON p.id = h.person_id
+LEFT JOIN plan t ON t.id = s.plan_id AND t.deleted_at IS NULL AND t.changed_at <> -2
+WHERE s.deleted_at IS NULL AND s.changed_at > 0;
+
+-- What the user shares; its ID is that of the split or plan. kind: 0 split, 1 plan, 2 the list and box for friends.
+-- state: 0 copy, 1 live, 2 paused, 3 stopped.
+CREATE TABLE shared_cost (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind INTEGER NOT NULL DEFAULT 0,
+    state INTEGER NOT NULL DEFAULT 0,
+    file_address TEXT,
+    file_key TEXT,
+    box_address TEXT,
+    box_key TEXT,
+    number INTEGER NOT NULL DEFAULT 0,
+    read_until INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX shared_cost_segment_idx ON shared_cost(sync_month, changed_by);
+
+CREATE TRIGGER shared_cost_stamp_insert AFTER INSERT ON shared_cost
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE shared_cost SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER shared_cost_stamp_update AFTER UPDATE ON shared_cost
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.kind IS NOT old.kind
+    OR new.state IS NOT old.state
+    OR new.file_address IS NOT old.file_address
+    OR new.file_key IS NOT old.file_key
+    OR new.box_address IS NOT old.box_address
+    OR new.box_key IS NOT old.box_key
+    OR new.number IS NOT old.number
+    OR new.read_until IS NOT old.read_until
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE shared_cost SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+-- A friend in something shared. paid_at, paid_cents: what the friend says; only the user settles it.
+CREATE TABLE shared_member (
+    id TEXT NOT NULL PRIMARY KEY,
+    shared_cost_id TEXT NOT NULL REFERENCES shared_cost(id),
+    person_id TEXT NOT NULL REFERENCES person(id),
+    line TEXT NOT NULL DEFAULT '',
+    joined_at INTEGER,
+    paid_at INTEGER,
+    paid_cents INTEGER,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX shared_member_segment_idx ON shared_member(sync_month, changed_by);
+CREATE INDEX shared_member_shared_cost_id_idx ON shared_member(shared_cost_id);
+CREATE INDEX shared_member_person_id_idx ON shared_member(person_id);
+
+CREATE TRIGGER shared_member_stamp_insert AFTER INSERT ON shared_member
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE shared_member SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER shared_member_stamp_update AFTER UPDATE ON shared_member
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.shared_cost_id IS NOT old.shared_cost_id
+    OR new.person_id IS NOT old.person_id
+    OR new.line IS NOT old.line
+    OR new.joined_at IS NOT old.joined_at
+    OR new.paid_at IS NOT old.paid_at
+    OR new.paid_cents IS NOT old.paid_cents
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE shared_member SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+-- What a friend shared, as it was last seen. content: the shared bytes; person_id: the friend, if connected.
+CREATE TABLE received_cost (
+    id TEXT NOT NULL PRIMARY KEY,
+    person_id TEXT REFERENCES person(id),
+    title TEXT NOT NULL DEFAULT '',
+    file_address TEXT,
+    file_key TEXT,
+    box_address TEXT,
+    box_key TEXT,
+    my_line INTEGER NOT NULL DEFAULT 0,
+    content TEXT NOT NULL DEFAULT '',
+    number INTEGER NOT NULL DEFAULT 0,
+    seen_at INTEGER,
+    waiting_message TEXT,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX received_cost_segment_idx ON received_cost(sync_month, changed_by);
+CREATE INDEX received_cost_person_id_idx ON received_cost(person_id);
+
+CREATE TRIGGER received_cost_stamp_insert AFTER INSERT ON received_cost
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE received_cost SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER received_cost_stamp_update AFTER UPDATE ON received_cost
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.person_id IS NOT old.person_id
+    OR new.title IS NOT old.title
+    OR new.file_address IS NOT old.file_address
+    OR new.file_key IS NOT old.file_key
+    OR new.box_address IS NOT old.box_address
+    OR new.box_key IS NOT old.box_key
+    OR new.my_line IS NOT old.my_line
+    OR new.content IS NOT old.content
+    OR new.number IS NOT old.number
+    OR new.seen_at IS NOT old.seen_at
+    OR new.waiting_message IS NOT old.waiting_message
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE received_cost SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+-- The next sync looks at the whole copy in Drive and raises its version, which an earlier app then stops at.
+UPDATE sync_clock SET drive_token = NULL;

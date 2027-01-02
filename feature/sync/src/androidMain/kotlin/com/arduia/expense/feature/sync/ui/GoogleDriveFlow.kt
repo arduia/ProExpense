@@ -1,8 +1,6 @@
 package com.arduia.expense.feature.sync.ui
 
 import android.content.Context
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -14,8 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.sync.DriveDeclined
 import com.arduia.expense.feature.sync.DrivePinController
 import com.arduia.expense.feature.sync.DrivePinDone
@@ -24,18 +20,13 @@ import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.R
 import com.arduia.expense.feature.sync.asksForPin
-import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
-import com.arduia.expense.ui.design.ProButtonVariant
-import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
-import com.arduia.expense.ui.theme.ProArtboard
-import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.koin.compose.koinInject
 
-/** "More → Cloud sync": the choice before sign-in, the removal question and the toast around the screen. */
+/** "More → Cloud sync": the choice before sign-in and the toast around the screen. */
 @Composable
 fun GoogleDriveFlow(
     onBack: () -> Unit,
@@ -46,6 +37,8 @@ fun GoogleDriveFlow(
     /** Asks for the app's own PIN first when there is one, then goes on. */
     confirm: (then: () -> Unit) -> Unit = { it() },
     onDeleteCopy: (isUnfinished: Boolean) -> Unit = {},
+    onSignOut: () -> Unit = {},
+    isSignOutOpen: Boolean = false,
 ) {
     val state by controller.state.collectAsState()
     val cloud by controller.cloudStatus.collectAsState()
@@ -53,7 +46,6 @@ fun GoogleDriveFlow(
     var toast by remember { mutableStateOf<ProToastData?>(null) }
     var keepProfile by rememberSaveable { mutableStateOf(true) }
     var keepRecords by rememberSaveable { mutableStateOf(true) }
-    var isRemoving by rememberSaveable { mutableStateOf(false) }
     var hasTried by rememberSaveable { mutableStateOf(false) }
     var isManagingPin by rememberSaveable { mutableStateOf(false) }
     var isChecking by rememberSaveable { mutableStateOf(false) }
@@ -63,8 +55,8 @@ fun GoogleDriveFlow(
     var isPinDue by rememberSaveable { mutableStateOf(false) }
     val isPinNeeded = state.asksForPin && (state as? GoogleDriveUiState.SignedIn)?.isAsking == false
     // Once after each time records are turned on here; later the PIN row offers it.
-    LaunchedEffect(isPinDue, isPinNeeded, isRemoving) {
-        if (isPinDue && isPinNeeded && !isRemoving) {
+    LaunchedEffect(isPinDue, isPinNeeded, isSignOutOpen) {
+        if (isPinDue && isPinNeeded && !isSignOutOpen) {
             isPinDue = false
             pin.startEntry()
         }
@@ -110,7 +102,10 @@ fun GoogleDriveFlow(
                         onAllowAccess = controller::allowAccess,
                         onAuto = controller::setAuto,
                         onWifiOnly = controller::setWifiOnly,
-                        onRemove = { isRemoving = true },
+                        onSignOut = {
+                            hasTried = false
+                            onSignOut()
+                        },
                         onPin = { if (lock?.hasPin == true) confirm { isManagingPin = true } else pin.startSetup() },
                         onEnterPin = pin::startEntry,
                         onCheck = { isChecking = true },
@@ -119,15 +114,6 @@ fun GoogleDriveFlow(
                             onDeleteCopy((state as? GoogleDriveUiState.SignedIn)?.isDeletionOpen == true)
                         },
                     ),
-            )
-            RemoveAccountDialog(
-                visible = isRemoving && isSignedIn,
-                onConfirm = {
-                    isRemoving = false
-                    hasTried = false
-                    controller.remove()
-                },
-                onDismiss = { isRemoving = false },
             )
             ManagePin(
                 isOpen = isManagingPin && lock?.hasPin == true,
@@ -197,37 +183,3 @@ fun driveDeclinedToast(
     context: Context,
     declined: DriveDeclined,
 ): ProToastData = ProToastData(ProToastKind.Note, context.getString(declined.message))
-
-@Composable
-fun RemoveAccountDialog(
-    visible: Boolean,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    ProAlertDialog(
-        visible = visible,
-        icon = ProIconGlyph.User,
-        iconTint = ProExpenseTheme.colors.danger,
-        iconBackground = ProExpenseTheme.colors.dangerTint,
-        title = stringResource(R.string.drive_remove_title),
-        body = AnnotatedString(stringResource(R.string.drive_remove_body)),
-        confirmLabel = stringResource(R.string.drive_remove_confirm),
-        onConfirm = onConfirm,
-        dismissLabel = stringResource(R.string.drive_remove_cancel),
-        onDismiss = onDismiss,
-        confirmVariant = ProButtonVariant.Danger,
-        dismissOnBack = true,
-    )
-}
-
-@Preview(
-    name = "Google Drive — remove question",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-)
-@Composable
-private fun RemoveAccountPreview() {
-    ProExpenseTheme {
-        Box(Modifier.fillMaxSize()) { RemoveAccountDialog(visible = true, onConfirm = {}, onDismiss = {}) }
-    }
-}

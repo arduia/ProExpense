@@ -1,6 +1,6 @@
 # User Story
 
-> **ID:** US-ONB-6 · **Service:** `feature:onboarding`, `feature:sync` · **Screen:** 02P Profile Setup · 13 More → Your profile
+> **ID:** US-ONB-6 · **Service:** `feature:onboarding`, `feature:sync` · **Screen:** 02P Profile Setup · 13 More → Your account
 > **Priority:** 🟡 Should · **Status:** ✅ Implemented · **Persona:** a new user, or one with a new phone
 
 ## Title
@@ -73,7 +73,7 @@ Everything stays optional: the app has no account of its own, and setup works wi
 
 ### Scenario 9 — Remove the account
 
-**Given** I am signed in, **When** I confirm "Remove Google account" on the Google Drive screen (More, or the card in Your profile), **Then** the account is forgotten and my profile, expenses and Drive file stay.
+**Given** I am signed in, **When** I sign out (Your account, or Cloud sync), **Then** the account is forgotten, my profile and the Drive file stay, and the records stay or go as I chose ([US-ACC-3](../account/US-ACC-3.md)).
 
 ### Scenario 10 — A copy I cannot use
 

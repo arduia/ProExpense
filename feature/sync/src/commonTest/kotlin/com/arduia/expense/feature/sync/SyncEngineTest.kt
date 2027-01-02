@@ -44,7 +44,7 @@ class SyncEngineTest {
 
             assertEquals("key-1", drive.uploads.first())
             assertEquals("format.json", drive.uploads.last())
-            assertEquals("{\"version\":5}", drive.text("format.json"))
+            assertEquals("{\"version\":7}", drive.text("format.json"))
             assertEquals(3, drive.uploads.size)
             assertEquals(Triple(1, 0, 42L), status.success)
         }
@@ -192,7 +192,7 @@ class SyncEngineTest {
     @Test
     fun aNewerFormat_stopsBeforeAnything() =
         runTest {
-            drive.put("format.json", "{\"version\":6}")
+            drive.put("format.json", "{\"version\":8}")
             drive.put("expenses.csv", "x")
 
             assertEquals(SyncOutcome.Failed(SyncFailureKind.NEWER_VERSION), engine.sync())
@@ -204,7 +204,7 @@ class SyncEngineTest {
     fun aFormatThatBecomesNewer_isSeenAtTheNextSync() =
         runTest {
             engine.sync()
-            drive.put("format.json", "{\"version\":6}")
+            drive.put("format.json", "{\"version\":8}")
 
             repeat(2) { assertEquals(SyncOutcome.Failed(SyncFailureKind.NEWER_VERSION), engine.sync()) }
         }
@@ -217,7 +217,7 @@ class SyncEngineTest {
             engine.sync()
 
             assertEquals("format.json", drive.uploads.first { !it.startsWith("key") })
-            assertEquals("{\"version\":5}", drive.text("format.json"))
+            assertEquals("{\"version\":7}", drive.text("format.json"))
         }
 
     @Test
@@ -254,7 +254,7 @@ class SyncEngineTest {
 
             assertEquals(mapOf("expenses.csv" to "x", "debts.csv" to "y"), old.merged)
             assertTrue(drive.names.none { it.endsWith(".csv") })
-            assertEquals("{\"version\":5}", drive.text("format.json"))
+            assertEquals("{\"version\":7}", drive.text("format.json"))
             assertTrue(SyncPhase.Running(updatePercent = 0) in phases)
             job.cancel()
         }

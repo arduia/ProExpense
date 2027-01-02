@@ -122,12 +122,14 @@ class SplitTwoStepScreenshotTest {
         dark: Boolean,
         fontScale: Float = 1f,
         friends: List<Friend> = splitFriends,
+        captions: Map<String, String> = emptyMap(),
         steps: () -> Unit,
     ) {
         show(dark, fontScale) {
             SharedCostsFlow(
                 onDismiss = {},
                 friends = friends,
+                sameNameCaptions = captions,
                 recentFriendKeys = recentSplitKeys,
                 newSplitPrefill = SplitPrefill("120", 4, "Dinner at Nobu"),
                 newFriendForm = {
@@ -194,6 +196,36 @@ class SplitTwoStepScreenshotTest {
         flow(dark) {
             listOf("Ben", "Carlos", "Dee").forEach(::addFriend)
             editPerson("Dee")
+        }
+
+    // REQ-PRD-5 R33: two friends called Ken are told apart by picture and day.
+    private fun twoKens(
+        dark: Boolean,
+        fontScale: Float = 1f,
+        steps: () -> Unit,
+    ) = flow(dark, fontScale, friends = listOf(splitFriends.first()) + splitKens, captions = splitKenCaptions, steps = steps)
+
+    private fun typeKen() {
+        editPerson("Person 2")
+        rule.onNode(hasSetTextAction() and hasText("Person 2")).performTextReplacement("Ken")
+    }
+
+    @Test
+    fun same_name_typed() = twoKens(dark = false) { typeKen() }
+
+    @Test
+    fun same_name_typed_dark() = twoKens(dark = true) { typeKen() }
+
+    @Test
+    fun same_name_typed_font200() = twoKens(dark = false, fontScale = 2f) { typeKen() }
+
+    @Test
+    fun same_name_both() =
+        twoKens(dark = false) {
+            rule.onNodeWithContentDescription("Choose friends").performScrollTo().performClick()
+            splitKenCaptions.values.forEach {
+                rule.onNode(hasText(it) and hasAnyAncestor(hasTestTag("friend-list"))).performClick()
+            }
         }
 
     private val twoPeople = previewSplitState(names = listOf("You", "Person 2"), note = "")

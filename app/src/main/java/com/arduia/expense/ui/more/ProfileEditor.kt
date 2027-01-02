@@ -55,10 +55,22 @@ data class ProfilePictureUi(
     val isEmpty: Boolean get() = avatarIndex == null && photo == null
 }
 
-/** What More and Your profile draw. A null [draftPicture] means the saved picture is unchanged. */
+/** What More says once after a save. */
+sealed interface ProfileNotice {
+    data class Saved(
+        val changes: ProfileChoices,
+    ) : ProfileNotice
+
+    data object PictureNotSaved : ProfileNotice
+}
+
+/** What More, Your account and the setup draw. A null [draftPicture] means the saved picture is unchanged. */
 @Immutable
 data class ProfileEditorState(
     val isOpen: Boolean = false,
+    /** Your account keeps a picture as soon as it is picked; the setup keeps everything at its end. */
+    val isAccount: Boolean = false,
+    val isNaming: Boolean = false,
     val pickerOpen: Boolean = false,
     val savedName: String = "",
     val savedPicture: ProfilePictureUi = ProfilePictureUi(),
@@ -70,15 +82,13 @@ data class ProfileEditorState(
     val crop: PictureCropUi? = null,
     val saving: Boolean = false,
     val saveFailed: Boolean = false,
-    val justSaved: Boolean = false,
+    val notice: ProfileNotice? = null,
     /** What the user typed or picked, so nothing from Google ever replaces it (REQ-ONB-2 R6). */
     val chosen: ProfileChoices = ProfileChoices(),
 ) {
     val picture: ProfilePictureUi get() = draftPicture ?: savedPicture
 
     private val nameChanged: Boolean get() = name.trim() != savedName.trim()
-
-    val changes: ProfileChoices get() = ProfileChoices(name = nameChanged, picture = draftPicture != null)
 
     /** With Google, a name that came with the account opens for typing only on purpose (REQ-MORE-3 R2). */
     fun isNameLocked(signedIn: Boolean): Boolean = signedIn && name.isNotBlank() && !chosen.name
@@ -91,7 +101,7 @@ data class ProfileEditorState(
 }
 
 /**
- * Your profile's draft and save (REQ-MORE-3). It lives above the PIN lock: the system photo picker sends
+ * The name and picture being changed, and keeping them (REQ-MORE-3). Above the PIN lock: the system photo picker sends
  * the app to the background, the lock replaces the shell, and the edits must still be there after (C13).
  */
 @Stable
@@ -119,10 +129,19 @@ class ProfileEditor(
         }
     }
 
-    fun open(savedName: String) {
+    fun open(
+        savedName: String,
+        isAccount: Boolean = false,
+    ) {
         dropPhoto()
         _state.update {
-            ProfileEditorState(isOpen = true, savedName = savedName, name = savedName, savedPicture = it.savedPicture)
+            ProfileEditorState(
+                isOpen = true,
+                isAccount = isAccount,
+                savedName = savedName,
+                name = savedName,
+                savedPicture = it.savedPicture,
+            )
         }
     }
 
@@ -130,8 +149,13 @@ class ProfileEditor(
     fun close() {
         if (_state.value.saving) return
         dropPhoto()
-        _state.update { it.copy(isOpen = false, pickerOpen = false, processing = false, crop = null) }
+        _state.update { it.copy(isOpen = false, isNaming = false, pickerOpen = false, processing = false, crop = null) }
     }
+
+    fun startNaming() = edit { it.copy(isNaming = true, name = it.savedName) }
+
+    /** Drops what was typed (R6). */
+    fun stopNaming() = edit { it.copy(isNaming = false, name = it.savedName) }
 
     /** The pencil: from here the name is the user's own. */
     fun unlockName() = edit { it.copy(chosen = it.chosen.copy(name = true)) }
@@ -201,6 +225,7 @@ class ProfileEditor(
                             chosen = it.chosen.copy(picture = true),
                         )
                     }
+                    keepPicture()
                 } else {
                     refusePhoto()
                 }
@@ -228,7 +253,7 @@ class ProfileEditor(
         }
     }
 
-    /** Your profile was empty and its name has just arrived from Google; typed text is left alone. */
+    /** The name was empty and has just arrived from Google; typed text is left alone. */
     fun nameFilled(name: String) =
         _state.update {
             val untouched = it.isOpen && it.savedName.isBlank() && it.name.isBlank()
@@ -238,32 +263,59 @@ class ProfileEditor(
     /** The picture to save after setup; null when there is none. */
     fun draftPicture(): ProfilePicture? = _state.value.draftPicture?.toDomain()
 
-    /** [onNameSaved] runs just before the page closes, so More and Home never show the old name (R4). */
-    fun save(onNameSaved: (String) -> Unit) {
+    /** [onNameSaved] runs just before the name closes, so More and Home never show the old one (R4). */
+    fun saveName(onNameSaved: (String) -> Unit) {
         val draft = _state.value
-        if (!draft.isOpen || !draft.canSave) return
+        if (!draft.isNaming || !draft.canSave) return
         val name = draft.name.trim()
-        val picture = draft.draftPicture
-        _state.update { it.copy(saving = true, saveFailed = false) }
-        scope.launch {
-            when (repository.saveProfile(name, picture?.toDomain())) {
-                is Result.Success -> {
-                    onNameSaved(name)
-                    dropPhoto()
-                    _state.value =
-                        ProfileEditorState(
-                            savedName = name,
-                            name = name,
-                            savedPicture = picture ?: _state.value.savedPicture,
-                            justSaved = true,
-                        )
-                }
-                is Result.Error -> _state.update { it.copy(saving = false, saveFailed = true) }
+        store(name, picture = null) { now, isSaved ->
+            if (isSaved) {
+                onNameSaved(name)
+                now.copy(
+                    isNaming = false,
+                    savedName = name,
+                    name = name,
+                    notice = ProfileNotice.Saved(ProfileChoices(name = true)),
+                )
+            } else {
+                now.copy(saveFailed = true)
             }
         }
     }
 
-    fun savedShown() = _state.update { it.copy(justSaved = false) }
+    /** On Your account a picked picture is kept at once; if that fails, the old one is shown again. */
+    private fun keepPicture() {
+        val draft = _state.value
+        val picture = draft.draftPicture
+        if (!draft.isAccount || picture == null) return
+        store(draft.savedName, picture.toDomain()) { now, isSaved ->
+            dropPhoto()
+            now.copy(
+                savedPicture = if (isSaved) picture else now.savedPicture,
+                draftPicture = null,
+                notice =
+                    if (isSaved) {
+                        ProfileNotice.Saved(ProfileChoices(picture = true))
+                    } else {
+                        ProfileNotice.PictureNotSaved
+                    },
+            )
+        }
+    }
+
+    private fun store(
+        name: String,
+        picture: ProfilePicture?,
+        settle: (ProfileEditorState, Boolean) -> ProfileEditorState,
+    ) {
+        _state.update { it.copy(saving = true, saveFailed = false) }
+        scope.launch {
+            val isSaved = repository.saveProfile(name, picture) is Result.Success
+            _state.value = settle(_state.value, isSaved).copy(saving = false)
+        }
+    }
+
+    fun noticeShown() = _state.update { it.copy(notice = null) }
 
     private fun choose(picture: ProfilePictureUi) {
         if (_state.value.saving) return
@@ -279,6 +331,7 @@ class ProfileEditor(
                 chosen = it.chosen.copy(picture = true),
             )
         }
+        keepPicture()
     }
 
     private fun edit(change: (ProfileEditorState) -> ProfileEditorState) =
@@ -311,6 +364,8 @@ class ProfileEditor(
     companion object {
         private const val KEEP = -2
         private const val REMOVE = -1
+        private const val SAVED_IS_ACCOUNT = 7
+        private const val SAVED_IS_NAMING = 8
 
         /** Everything but a chosen photo, which is too large for saved state (TD-MORE-3 D5). */
         fun saver(create: (ProfileEditorState) -> ProfileEditor): Saver<ProfileEditor, Any> =
@@ -325,7 +380,17 @@ class ProfileEditor(
                         }
                     // A chosen photo is lost here, so Google's may fill the gap again.
                     val pictureChosen = s.chosen.picture && draft?.photo == null
-                    listOf(s.isOpen, s.pickerOpen, s.savedName, s.name, picture, s.chosen.name, pictureChosen)
+                    listOf(
+                        s.isOpen,
+                        s.pickerOpen,
+                        s.savedName,
+                        s.name,
+                        picture,
+                        s.chosen.name,
+                        pictureChosen,
+                        s.isAccount,
+                        s.isNaming,
+                    )
                 },
                 restore = { saved ->
                     val picture = saved[4] as Int
@@ -342,6 +407,8 @@ class ProfileEditor(
                                     else -> ProfilePictureUi(avatarIndex = picture)
                                 },
                             chosen = ProfileChoices(name = saved[5] as Boolean, picture = saved[6] as Boolean),
+                            isAccount = saved.getOrNull(SAVED_IS_ACCOUNT) == true,
+                            isNaming = saved.getOrNull(SAVED_IS_NAMING) == true,
                         ),
                     )
                 },

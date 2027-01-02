@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:AndroidKeyVault.kt$AndroidKeyVault$override suspend fun secretKeys(): SecretKeys?</ID>
+    <ID>MaxLineLength:AndroidKeyVault.kt$AndroidKeyVault$override suspend fun sign(data: ByteArray): ByteArray?</ID>
+    <ID>MaxLineLength:AndroidKeyVault.kt$AndroidKeyVault$private fun write(held: Held): Boolean</ID>
+    <ID>MaxLineLength:P256.kt$P256$listOf(raw.copyOf(NUMBER_BYTES), raw.copyOfRange(NUMBER_BYTES, raw.size)).map { BigInteger(1, it).toByteArray() }</ID>
+    <ID>MaxLineLength:P256.kt$P256$private fun shortForm(point: ECPoint): ByteArray</ID>
+    <ID>ReturnCount:P256.kt$P256$fun publicKey(short: ByteArray): PublicKey?</ID>
+    <ID>TooManyFunctions:AndroidKeyVault.kt$AndroidKeyVault : KeyVault</ID>
+    <ID>TooManyFunctions:P256.kt$P256</ID>
+  </CurrentIssues>
+</SmellBaseline>

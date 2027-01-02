@@ -6,6 +6,7 @@ import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.storage.db.Loan_row as LoanRow
 
 internal fun LoanRow.toDomain(): Loan =
@@ -19,6 +20,7 @@ internal fun LoanRow.toDomain(): Loan =
         note = note,
         recordedAtEpochMillis = recorded_at,
         recordAsTransaction = record_as_transaction != 0L,
+        separateKey = person_key.takeIf(PersonKey::isSeparate),
     )
 
 /**

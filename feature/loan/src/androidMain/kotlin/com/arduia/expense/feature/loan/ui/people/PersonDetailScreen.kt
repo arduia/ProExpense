@@ -65,6 +65,8 @@ fun PersonDetailScreen(
     onInfo: (() -> Unit)? = null,
     plans: List<PersonPlanUi> = emptyList(),
     onOpenPlan: (planId: String) -> Unit = {},
+    connection: FriendConnectionUi? = null,
+    connectionActions: FriendConnectionActions = FriendConnectionActions(),
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -79,6 +81,7 @@ fun PersonDetailScreen(
     ) {
         ProFlatHeader(
             title = detail.name,
+            titleMaxLines = 1,
             eyebrow = stringResource(R.string.people_detail_eyebrow),
             onBack = onBack,
             trailing = {
@@ -133,6 +136,7 @@ fun PersonDetailScreen(
                     .padding(top = dimens.space16, bottom = dimens.space16),
             verticalArrangement = Arrangement.spacedBy(dimens.space16),
         ) {
+            connection?.let { FriendConnectionCard(it, connectionActions) }
             ProCard {
                 Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
                     Text(

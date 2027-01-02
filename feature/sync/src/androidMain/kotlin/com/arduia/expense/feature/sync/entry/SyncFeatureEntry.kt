@@ -12,10 +12,13 @@ interface SyncFeatureEntry {
     @Composable
     fun GoogleDrive(
         onBack: () -> Unit,
+        /** Signing out is asked about by the app: it may also remove records. */
+        onSignOut: () -> Unit,
         modifier: Modifier = Modifier,
         confirm: (then: () -> Unit) -> Unit = { it() },
         /** Its page belongs to the backup: a file is saved first. */
         onDeleteCopy: (isUnfinished: Boolean) -> Unit = {},
+        isSignOutOpen: Boolean = false,
     )
 
     /** Lets the Drive PIN page open over a screen outside Cloud sync: the first launch, Home and More. */
@@ -27,11 +30,20 @@ internal class SyncFeatureEntryImpl : SyncFeatureEntry {
     @Composable
     override fun GoogleDrive(
         onBack: () -> Unit,
+        onSignOut: () -> Unit,
         modifier: Modifier,
         confirm: (then: () -> Unit) -> Unit,
         onDeleteCopy: (isUnfinished: Boolean) -> Unit,
+        isSignOutOpen: Boolean,
     ) {
-        GoogleDriveFlow(onBack = onBack, modifier = modifier, confirm = confirm, onDeleteCopy = onDeleteCopy)
+        GoogleDriveFlow(
+            onBack = onBack,
+            modifier = modifier,
+            confirm = confirm,
+            onDeleteCopy = onDeleteCopy,
+            onSignOut = onSignOut,
+            isSignOutOpen = isSignOutOpen,
+        )
     }
 
     @Composable

@@ -3,6 +3,7 @@ package com.arduia.expense.feature.sync
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.arduia.expense.data.DataKind
+import com.arduia.expense.data.JvmSegmentCipher
 import com.arduia.expense.data.Result
 import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.repository.SqlDelightClearDataRepository

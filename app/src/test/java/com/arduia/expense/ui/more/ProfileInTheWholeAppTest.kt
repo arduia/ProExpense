@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
+import com.arduia.expense.data.AccountCloud
+import com.arduia.expense.data.AccountKept
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.data.Result
@@ -21,6 +23,7 @@ import com.arduia.expense.feature.sync.DriveItem
 import com.arduia.expense.feature.sync.DriveLine
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeAccountCloud
 import com.arduia.expense.testing.WAIT_MILLIS
 import com.arduia.expense.testing.WholeAppTest
 import com.arduia.expense.testing.fakeGoogleDrive
@@ -36,7 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-MORE-3 in the real shell: what ExpenseApp itself wires around Your profile. */
+/** REQ-MORE-3 in the real shell: what ExpenseApp itself wires around the name and picture on Your account. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -46,21 +49,20 @@ import org.robolectric.annotation.GraphicsMode
 )
 @Category(ComposeUiTests::class)
 class ProfileInTheWholeAppTest : WholeAppTest() {
-    private fun openProfileAndType(
-        name: String,
-        isLocked: Boolean = false,
-    ) {
+    private fun openAccount() {
         waitFor("More")
         tap(hasText("More"))
-        waitForLabel("Open your profile, Maya")
-        tap(hasContentDescription("Open your profile, Maya"))
-        waitFor("Hi, Maya")
-        if (isLocked) {
-            tap(hasContentDescription("Edit your name"))
-            rule.waitUntilAtLeastOneExists(hasSetTextAction(), WAIT_MILLIS)
-        }
+        waitForLabel("Open your account, Maya")
+        tap(hasContentDescription("Open your account, Maya"))
+        waitForLabel(EDIT)
+    }
+
+    private fun openProfileAndType(name: String) {
+        openAccount()
+        tap(hasContentDescription(EDIT))
+        rule.waitUntilAtLeastOneExists(hasSetTextAction(), WAIT_MILLIS)
         rule.onNode(hasSetTextAction()).performTextReplacement(name)
-        waitFor("Hi, $name")
+        waitFor(name)
     }
 
     private fun tap(matcher: SemanticsMatcher) =
@@ -99,6 +101,7 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
             module {
                 single { pin }
                 single { fakeGoogleDrive(shown) }
+                single<AccountCloud> { FakeAccountCloud().apply { kept.value = AccountKept.SAVED } }
             }
         open(overrides = fakes) { profileRepository.saveProfile("Maya", null) }
         unlock()
@@ -116,14 +119,15 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
     }
 
-    // C10 (REQ-SYNC-2 R1): the lock covers Google Drive; after the PIN it is there, and back finds the edits.
+    // C10 (REQ-SYNC-2 R1): the lock covers Cloud sync; after the PIN it is there, and back finds Your account.
     @Test
-    fun googleDriveOverTheProfile_isBehindTheLock_andBackStillLeadsToTheEdits() {
+    fun cloudSyncOverYourAccount_isBehindTheLock_andBackLeadsToYourAccount() {
         openWithGoogleDrive()
-        openProfileAndType("Lin", isLocked = true)
-        rule.onNodeWithTag("google-card").performSemanticsAction(SemanticsActions.OnClick)
+        openAccount()
+        rule.waitUntilAtLeastOneExists(hasTestTag("account-kept") and hasClickAction(), WAIT_MILLIS)
+        rule.onNodeWithTag("account-kept").performSemanticsAction(SemanticsActions.OnClick)
         leaveAndUnlockOnDrive()
-        waitFor("Hi, Lin")
+        waitForLabel(EDIT)
     }
 
     @Test
@@ -134,7 +138,7 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
         waitFor("Cloud sync")
         tap(hasText("Cloud sync"))
         leaveAndUnlockOnDrive()
-        waitForLabel("Open your profile, Maya")
+        waitForLabel("Open your account, Maya")
         rule.onNodeWithTag("profile-save").assertDoesNotExist()
     }
 
@@ -151,7 +155,7 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
         waitForHome()
 
         tap(hasText("More"))
-        waitForLabel("Open your profile, Maya")
+        waitForLabel("Open your account, Maya")
         rule.onNodeWithTag("drive-profile").assertDoesNotExist()
     }
 
@@ -165,9 +169,11 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
         leaveAndReturn()
         unlock()
 
-        waitFor("Hi, Lin")
+        waitFor("Lin")
         tap(hasText("Save"))
-        waitForLabel("Open your profile, Lin")
+        waitForLabel(EDIT)
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        waitForLabel("Open your account, Lin")
         tap(hasText("Home"))
         waitForHome()
         waitFor("Hi, Lin")
@@ -183,11 +189,12 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
         waitForHome()
 
         tap(hasText("More"))
-        waitForLabel("Open your profile, Maya")
+        waitForLabel("Open your account, Maya")
         rule.onNodeWithTag("profile-save").assertDoesNotExist()
     }
 
     private companion object {
         const val PIN_DIGITS = 6
+        const val EDIT = "Edit your name"
     }
 }

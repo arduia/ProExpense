@@ -7,9 +7,12 @@ import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.Result
+import com.arduia.expense.data.SyncFailureKind
 import com.arduia.expense.domain.ProfilePicture
+import com.arduia.expense.feature.sync.AccountGate
 import com.arduia.expense.feature.sync.DriveConnection
 import com.arduia.expense.feature.sync.DriveConnectionState
+import com.arduia.expense.feature.sync.SyncStopped
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -104,6 +107,7 @@ class GoogleProfileController(
     private val connection: DriveConnection,
     private val google: GoogleServices,
     private val local: LocalProfile,
+    private val accountGate: AccountGate = AccountGate.Open,
 ) : ProfileCopy {
     private val status = MutableStateFlow<ProfileCopyStatus?>(null)
     override val copyStatus: StateFlow<ProfileCopyStatus?> = status.asStateFlow()
@@ -275,7 +279,7 @@ class GoogleProfileController(
             if (account == null || !(account.copyOn || isTurningOn)) return@withLock
             // What is shown stays until there is a result, also while the account changes underneath.
             status.value = copyStatusOf(account, status.value)
-            val result = if (connection.online.value) copyExchange.update() else ProfileCopyStatus.OFFLINE
+            val result = if (connection.online.value) exchange() else ProfileCopyStatus.OFFLINE
             if (isTurningOn) {
                 val isAllowed = result != ProfileCopyStatus.NEEDS_PERMISSION
                 connection.update { it.copy(copyOn = isAllowed, pending = it.pending || !it.copyOn) }
@@ -283,6 +287,20 @@ class GoogleProfileController(
             status.value = result
         }
     }
+
+    /** Nothing is read or written before it is clear whose records are on this phone. */
+    private suspend fun exchange(): ProfileCopyStatus =
+        try {
+            if (accountGate.mayGoOn()) copyExchange.update() else ProfileCopyStatus.CHECKING
+        } catch (e: SyncStopped) {
+            when (e.kind) {
+                SyncFailureKind.OFFLINE -> ProfileCopyStatus.OFFLINE
+                SyncFailureKind.ACCESS_NEEDED -> ProfileCopyStatus.NEEDS_PERMISSION
+                SyncFailureKind.PIN_NEEDED -> ProfileCopyStatus.PIN_NEEDED
+                SyncFailureKind.NEWER_VERSION -> ProfileCopyStatus.NEWER_VERSION
+                else -> ProfileCopyStatus.FAILED
+            }
+        }
 
     private fun currentStatus(): ProfileCopyStatus? = connection.account?.let { copyStatusOf(it, status.value) }
 

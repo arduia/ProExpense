@@ -33,6 +33,7 @@ private fun Friend_row.toDomain() =
         email = email,
         note = note,
         updatedAtEpochMillis = changed_at,
+        separateKey = name_key.takeIf(PersonKey::isSeparate),
     )
 
 class SqlDelightFriendRepository(
@@ -77,8 +78,8 @@ class SqlDelightFriendRepository(
                     val errors = database.friendErrors(id, draft)
                     if (errors != null) return@transactionWithResult errors
                     val name = draft.name.trim()
-                    val key = PersonKey.of(name)
-                    database.writeFriend(id, draft.copy(name = name))
+                    val key = PersonKey.renamed(old.name_key, name)
+                    database.writeFriend(id, draft.copy(name = name), key)
                     when (photo) {
                         PhotoChange.Keep -> Unit
                         PhotoChange.Remove -> q.deletePhoto(id)
@@ -103,6 +104,10 @@ class SqlDelightFriendRepository(
                             ?: return@transactionWithResult FriendDeleteResult.Deleted
                     val count = countRecords(friend.name_key)
                     if (!FriendRules.canDelete(count)) return@transactionWithResult FriendDeleteResult.HasRecords(count)
+                    val links = database.friendAccountQueries
+                    val link = links.selectByPerson(id).executeAsOneOrNull()
+                    if (link != null && link.state != LINK_ENDED) return@transactionWithResult FriendDeleteResult.Connected
+                    link?.let { links.deleteLink(it.id) }
                     // Someone answered as "the same person" as another stays known by name for that answer.
                     q.selectIdsByKey(friend.name_key).executeAsList().forEach {
                         q.deletePhoto(it)
@@ -200,17 +205,20 @@ internal fun ProExpenseDatabase.linkPeople(): Int {
 internal fun ProExpenseDatabase.writeFriend(
     id: String,
     draft: FriendDraft,
+    key: String = PersonKey.of(draft.name),
 ) {
     val name = draft.name.trim()
     personQueries.upsertFriend(
         id = id,
         name = name,
-        name_key = PersonKey.of(name),
+        name_key = key,
         avatar_index = draft.avatarIndex?.takeIf { it in 0 until FRIEND_AVATAR_COUNT }?.toLong(),
         phone = draft.phone.cleaned(),
         email = draft.email.cleaned(),
         note = draft.note.cleaned(),
     )
 }
+
+internal const val LINK_ENDED = 2L
 
 private fun String?.cleaned(): String? = this?.trim()?.takeIf { it.isNotEmpty() }

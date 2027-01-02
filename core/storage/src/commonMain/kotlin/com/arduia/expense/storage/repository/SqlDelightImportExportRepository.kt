@@ -106,6 +106,9 @@ class SqlDelightImportExportRepository(
                     repeatRules?.let { put(BackupEntries.REPEATING_BILLS, RepeatRuleCsv.toCsv(it)) }
                     exportPlans()?.let { putAll(it) }
                     friendRepository?.let { putAll(exportFriends(it)) }
+                    val connections = database.friendAccountQueries.selectAll().executeAsList()
+                    if (connections.isNotEmpty()) put(BackupEntries.FRIEND_ACCOUNTS, FriendAccountCsv.toCsv(connections))
+                    putAll(SharingCsv.files(database))
                     settings?.let { put(BackupEntries.SETTINGS, SettingsCsv.toCsv(it.read().toBackup())) }
                     profile?.let {
                         val name = unwrap(it.getDisplayName())

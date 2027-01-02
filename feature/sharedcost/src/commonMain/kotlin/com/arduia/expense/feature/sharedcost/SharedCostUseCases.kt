@@ -8,6 +8,7 @@ import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.ParticipantId
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.SplitStrategy
@@ -19,6 +20,7 @@ data class SaveSharedCostInput(
     val title: String,
     val rawTotal: String,
     val mode: SplitMode,
+    // A friend who shares their name with another one is given as their tag.
     val participantNames: List<String>,
     val customShareRaws: List<String>,
     val recordAsTransaction: Boolean = false,
@@ -78,7 +80,8 @@ private fun buildParticipants(
     nowEpochMillis: Long,
     existing: List<Participant> = emptyList(),
 ): List<Participant> =
-    input.participantNames.mapIndexed { index, name ->
+    input.participantNames.mapIndexed { index, tag ->
+        val name = PersonKey.nameIn(tag)
         val before = existing.getOrNull(index)
         val id = before?.id ?: ParticipantId(name.trim().lowercase() + "-" + index + "-" + nowEpochMillis)
         val isFriend = index in input.friendIndices
@@ -88,6 +91,7 @@ private fun buildParticipants(
             name,
             personId = before?.personId?.takeIf { !isFriend && !before.isFriend },
             isFriend = isFriend,
+            separateKey = PersonKey.separateIn(tag).takeIf { isFriend },
         )
     }
 

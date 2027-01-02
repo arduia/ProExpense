@@ -1,0 +1,167 @@
+-- What the user shares; its ID is that of the split or plan. kind: 0 split, 1 plan, 2 the list and box for friends.
+-- state: 0 copy, 1 live, 2 paused, 3 stopped.
+CREATE TABLE shared_cost (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind INTEGER NOT NULL DEFAULT 0,
+    state INTEGER NOT NULL DEFAULT 0,
+    file_address TEXT,
+    file_key TEXT,
+    box_address TEXT,
+    box_key TEXT,
+    number INTEGER NOT NULL DEFAULT 0,
+    read_until INTEGER NOT NULL DEFAULT 0,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX shared_cost_segment_idx ON shared_cost(sync_month, changed_by);
+
+CREATE TRIGGER shared_cost_stamp_insert AFTER INSERT ON shared_cost
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE shared_cost SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER shared_cost_stamp_update AFTER UPDATE ON shared_cost
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.kind IS NOT old.kind
+    OR new.state IS NOT old.state
+    OR new.file_address IS NOT old.file_address
+    OR new.file_key IS NOT old.file_key
+    OR new.box_address IS NOT old.box_address
+    OR new.box_key IS NOT old.box_key
+    OR new.number IS NOT old.number
+    OR new.read_until IS NOT old.read_until
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE shared_cost SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+-- A friend in something shared. paid_at, paid_cents: what the friend says; only the user settles it.
+CREATE TABLE shared_member (
+    id TEXT NOT NULL PRIMARY KEY,
+    shared_cost_id TEXT NOT NULL REFERENCES shared_cost(id),
+    person_id TEXT NOT NULL REFERENCES person(id),
+    line TEXT NOT NULL DEFAULT '',
+    joined_at INTEGER,
+    paid_at INTEGER,
+    paid_cents INTEGER,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX shared_member_segment_idx ON shared_member(sync_month, changed_by);
+CREATE INDEX shared_member_shared_cost_id_idx ON shared_member(shared_cost_id);
+CREATE INDEX shared_member_person_id_idx ON shared_member(person_id);
+
+CREATE TRIGGER shared_member_stamp_insert AFTER INSERT ON shared_member
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE shared_member SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER shared_member_stamp_update AFTER UPDATE ON shared_member
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.shared_cost_id IS NOT old.shared_cost_id
+    OR new.person_id IS NOT old.person_id
+    OR new.line IS NOT old.line
+    OR new.joined_at IS NOT old.joined_at
+    OR new.paid_at IS NOT old.paid_at
+    OR new.paid_cents IS NOT old.paid_cents
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE shared_member SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+selectShared:
+SELECT * FROM shared_cost WHERE id = ? AND shared_cost.deleted_at IS NULL AND shared_cost.changed_at > 0;
+
+selectAllShared:
+SELECT * FROM shared_cost WHERE shared_cost.deleted_at IS NULL AND shared_cost.changed_at > 0 ORDER BY id;
+
+upsertShared:
+INSERT INTO shared_cost(id, kind, state, file_address, file_key, box_address, box_key, number, read_until)
+VALUES (:id, :kind, :state, :file_address, :file_key, :box_address, :box_key, :number, :read_until)
+ON CONFLICT(id) DO UPDATE SET
+    kind = excluded.kind,
+    state = excluded.state,
+    file_address = excluded.file_address,
+    file_key = excluded.file_key,
+    box_address = excluded.box_address,
+    box_key = excluded.box_key,
+    number = excluded.number,
+    read_until = excluded.read_until,
+    deleted_at = NULL;
+
+deleteShared:
+UPDATE shared_cost SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), file_address = NULL, file_key = NULL, box_address = NULL, box_key = NULL
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+deleteSharedOfKind:
+UPDATE shared_cost SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), file_address = NULL, file_key = NULL, box_address = NULL, box_key = NULL
+WHERE kind = ? AND deleted_at IS NULL AND changed_at > 0;
+
+selectMembers:
+SELECT * FROM shared_member WHERE shared_cost_id = ? AND shared_member.deleted_at IS NULL AND shared_member.changed_at > 0
+ORDER BY id;
+
+selectAllMembers:
+SELECT m.*, p.name_key AS person_key FROM shared_member m JOIN person p ON p.id = m.person_id
+WHERE m.deleted_at IS NULL AND m.changed_at > 0 ORDER BY m.id;
+
+upsertMember:
+INSERT INTO shared_member(id, shared_cost_id, person_id, line, joined_at, paid_at, paid_cents)
+VALUES (:id, :shared_cost_id, :person_id, :line, :joined_at, :paid_at, :paid_cents)
+ON CONFLICT(id) DO UPDATE SET
+    shared_cost_id = excluded.shared_cost_id,
+    person_id = excluded.person_id,
+    line = excluded.line,
+    joined_at = excluded.joined_at,
+    paid_at = excluded.paid_at,
+    paid_cents = excluded.paid_cents,
+    deleted_at = NULL;
+
+deleteMembersOf:
+UPDATE shared_member SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)
+WHERE shared_cost_id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+deleteMembersOfKind:
+UPDATE shared_member SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)
+WHERE shared_member.deleted_at IS NULL AND shared_member.changed_at > 0
+AND shared_cost_id IN (SELECT shared_cost.id FROM shared_cost WHERE shared_cost.kind = ?);
+
+wipeMembersOfKind:
+DELETE FROM shared_member WHERE shared_cost_id IN (SELECT shared_cost.id FROM shared_cost WHERE shared_cost.kind = ?);
+
+wipeSharedOfKind:
+DELETE FROM shared_cost WHERE kind = ?;
+
+wipeMembers:
+DELETE FROM shared_member;
+
+wipeShared:
+DELETE FROM shared_cost;

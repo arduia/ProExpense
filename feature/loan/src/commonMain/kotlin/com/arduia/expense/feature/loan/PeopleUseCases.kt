@@ -7,6 +7,7 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.FriendLink
 import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.Money
@@ -21,6 +22,7 @@ import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SimilarName
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlin.random.Random
 
 /** The ledger plus the name pairs still waiting for a "same person?" answer (REQ-PRD-1 R11, R19). */
@@ -29,8 +31,12 @@ data class PeopleData(
     val pendingPairs: List<Pair<String, String>>,
     val answeredPairKeys: Set<String> = emptySet(),
     val friends: List<Friend> = emptyList(),
+    /** The accounts behind the friends, also those of ended connections. */
+    val links: List<FriendLink> = emptyList(),
     val splits: List<SharedCost> = emptyList(),
 ) {
+    fun link(friendId: String?): FriendLink? = links.firstOrNull { it.friendId == friendId }
+
     fun friend(personKey: String): Friend? = friends.firstOrNull { it.key == personKey }
 
     /** True while somebody of this name is a friend or has records. */
@@ -50,7 +56,8 @@ data class PeopleData(
         val name = ledger.balancesFor(personKey).firstOrNull { it.isFriend }?.displayName
         if (name == null || friend(personKey) != null) return null
         // After a "same person" answer the shown spelling can belong to the other name.
-        return Friend(id = "", name = if (PersonKey.of(name) == personKey) name else personKey)
+        val isTheirs = PersonKey.of(name, personKey) == personKey
+        return Friend(id = "", name = if (isTheirs) name else personKey, separateKey = personKey)
     }
 }
 
@@ -64,9 +71,10 @@ class ObservePeopleUseCase(
     private val settlements: Flow<List<Settlement>>,
     private val aliases: Flow<List<PersonAlias>>,
     private val friends: Flow<List<Friend>>,
+    private val links: Flow<List<FriendLink>> = flowOf(emptyList()),
 ) {
     operator fun invoke(): Flow<PeopleData> =
-        combine(splits, loans, settlements, aliases, friends) { s, d, st, al, fr ->
+        combine(splits, loans, settlements, aliases, combine(friends, links, ::Pair)) { s, d, st, al, (fr, li) ->
             val ledger = PersonLedger.build(s, d, st, PersonAlias.canonicalMap(al))
             val keys =
                 ledger
@@ -75,8 +83,45 @@ class ObservePeopleUseCase(
                     .map { it.personKey }
                     .distinct()
             val answered = al.map { PersonAlias.pairKey(it.keyA, it.keyB) }.toSet()
-            PeopleData(ledger, SimilarName.unansweredPairs(keys, answered), answered, fr, s)
+            val pairs = SimilarName.unansweredPairs(keys, answered).filterNot { (a, b) -> areDifferentPeople(a, b, li) }
+            PeopleData(ledger, pairs, answered, fr, li, s)
         }
+
+    /** Two accounts are two people, and a second friend of one name was added as somebody else (REQ-PRD-5 R25). */
+    private fun areDifferentPeople(
+        keyA: String,
+        keyB: String,
+        links: List<FriendLink>,
+    ): Boolean {
+        val accountA = links.firstOrNull { it.personKey == keyA }?.accountId
+        val accountB = links.firstOrNull { it.personKey == keyB }?.accountId
+        val isSameName = PersonKey.nameIn(keyA) == PersonKey.nameIn(keyB)
+        return isSameName || (accountA != null && accountB != null && accountA != accountB)
+    }
+}
+
+/** What the user and one friend have shared so far, in every currency. */
+data class SharedSoFar(
+    val splits: Int = 0,
+    val loans: Int = 0,
+    val openSplits: Int = 0,
+    val openLoans: Int = 0,
+    val lastSplitAtEpochMillis: Long? = null,
+) {
+    val isNothing: Boolean get() = splits + loans == 0
+    val isSettled: Boolean get() = !isNothing && openSplits + openLoans == 0
+}
+
+fun PeopleData.sharedWith(personKey: String): SharedSoFar {
+    val (splits, loans) =
+        ledger.balancesFor(personKey).flatMap { it.items }.partition { it.source == LedgerSource.SPLIT }
+    return SharedSoFar(
+        splits = splits.size,
+        loans = loans.size,
+        openSplits = splits.count { it.isOpen },
+        openLoans = loans.count { it.isOpen },
+        lastSplitAtEpochMillis = splits.maxOfOrNull { it.atEpochMillis },
+    )
 }
 
 data class PeopleRow(

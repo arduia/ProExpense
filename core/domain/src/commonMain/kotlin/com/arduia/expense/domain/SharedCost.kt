@@ -17,6 +17,8 @@ data class SharedCost(
     // Participants who have paid their share back to the payer (R12).
     val settledParticipantIds: Set<ParticipantId> = emptySet(),
     val eventId: EventId? = null,
+    /** What a settled person paid, once their share has changed since; without an entry all of it is paid. */
+    val paidCents: Map<ParticipantId, Long> = emptyMap(),
 ) {
     init {
         require(title.isNotBlank()) { "SharedCost title must not be blank" }
@@ -31,4 +33,19 @@ data class SharedCost(
     }
 
     fun shares(): Map<ParticipantId, Money> = SplitStrategy.resolve(splitStrategy, participants, total)
+
+    /** What [id] still has to pay; only the rest when their share rose after it was settled (REQ-PRD-6 R12). */
+    fun openShare(id: ParticipantId): Money {
+        val share = shares()[id] ?: Money.zero(total.currency)
+        return when {
+            isArchived -> Money.zero(total.currency)
+            id !in settledParticipantIds -> share
+            else -> Money(Amount((share.amount.valueInCents - paidOf(id, share)).coerceAtLeast(0)), total.currency)
+        }
+    }
+
+    private fun paidOf(
+        id: ParticipantId,
+        share: Money,
+    ): Long = paidCents[id] ?: share.amount.valueInCents
 }

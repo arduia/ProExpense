@@ -81,7 +81,7 @@ class SqlDelightLoanRepository(
                 queries
                     .selectAllLoans()
                     .executeAsList()
-                    .filter { PersonKey.of(it.person_name) == key }
+                    .filter { it.person_key == key }
                     .map { it.toDomain() }
             }
         }
@@ -123,7 +123,7 @@ class SqlDelightLoanRepository(
 internal fun ProExpenseDatabase.writeLoan(loan: Loan) {
     loanQueries.upsertLoan(
         id = loan.id.value,
-        person_id = People(this).idOf(loan.personName),
+        person_id = People(this).idOf(loan.personName, loan.personKey),
         amount_cents = loan.money.amount.valueInCents,
         currency_code = loan.money.currency.code,
         direction = loan.direction.toCode(),

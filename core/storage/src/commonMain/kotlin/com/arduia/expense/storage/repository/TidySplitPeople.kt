@@ -3,7 +3,6 @@ package com.arduia.expense.storage.repository
 import com.arduia.expense.domain.LedgerItem
 import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.PersonAlias
-import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.domain.Settlement
 import com.arduia.expense.domain.SharedCost
@@ -94,7 +93,7 @@ private fun SharedCost.without(
     paid: Set<String>,
 ): SharedCost =
     copy(
-        participants = participants.map { if (PersonKey.of(it.name) == key) it.copy(isFriend = false) else it },
+        participants = participants.map { if (it.personKey == key) it.copy(isFriend = false) else it },
         settledParticipantIds =
             settledParticipantIds + participants.map { it.id }.filter { it.value in paid },
     )

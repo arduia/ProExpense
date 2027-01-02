@@ -7,13 +7,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.arduia.expense.feature.loan.ui.people.FriendEditScreen
 import com.arduia.expense.feature.loan.ui.people.FriendFormActions
 import com.arduia.expense.feature.loan.ui.people.FriendFormUi
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.account.AccountActions
+import com.arduia.expense.ui.account.YourAccountScreen
+import com.arduia.expense.ui.account.previewProfile
+import com.arduia.expense.ui.preview.previewAccountSignedIn
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
@@ -25,7 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** TD-MORE-3: the parts Your profile shares with Edit friend are the same size in the same place. */
+/** TD-MORE-3: the parts Your account shares with Edit friend are the same size in the same place. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -38,26 +41,24 @@ class ProfileSharedPartsTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun back_picture_andSave_matchEditFriend() {
+    fun back_andPicture_matchEditFriend() {
         var friend by mutableStateOf(false)
         rule.setContent {
             ProExpenseTheme {
                 if (friend) {
                     FriendEditScreen(FriendFormUi(name = "Maya", canSave = true), FriendFormActions.None, onBack = {})
                 } else {
-                    MoreProfileScreen(previewProfileOpened, "USD", ProfileActions.None)
+                    YourAccountScreen(previewAccountSignedIn, AccountActions(), profile = previewProfile)
                 }
             }
         }
         val back = rule.onNodeWithContentDescription("Back").getBoundsInRoot()
         val picture = rule.onNodeWithContentDescription("Change your picture").getBoundsInRoot()
-        val save = rule.onNodeWithTag("profile-save").getBoundsInRoot()
 
         friend = true
         rule.waitForIdle()
 
         assertEquals(back, rule.onNodeWithContentDescription("Back").getBoundsInRoot())
-        assertEquals(save, rule.onNodeWithTag("friend-save").getBoundsInRoot())
         val friendPicture = rule.onNodeWithContentDescription("Change picture for Maya").getBoundsInRoot()
         assertEquals(picture.width, friendPicture.width)
         assertEquals(picture.height, friendPicture.height)

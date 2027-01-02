@@ -14,6 +14,7 @@ import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
@@ -116,6 +117,34 @@ private class FakeLoanRepository(
         Result.Success(records.values.filter { it.personName == personName })
 
     override fun observeAll() = MutableStateFlow(records.values.toList()).asStateFlow()
+}
+
+// REQ-PRD-5 R25: a loan belongs to the chosen one of two friends called Ken.
+class LoanOfSameNameTest {
+    private val other = PersonKey.tagged("Ken", PersonKey.ofAccount("Ken", "abcd2345"))
+
+    @Test
+    fun aNewLoanKeepsTheChosenFriendAndShowsOnlyTheName() =
+        runTest {
+            val repo = FakeLoanRepository()
+
+            CreateLoanUseCase(repo, nowEpochMillis = { 1_000L })(other, "20", LoanDirection.OWED_TO_ME)
+
+            assertEquals("Ken", repo.lastUpsert?.personName)
+            assertEquals(PersonKey.of(other), repo.lastUpsert?.personKey)
+            assertEquals("ken-1000", repo.lastUpsert?.id?.value)
+        }
+
+    @Test
+    fun editingCanMoveTheLoanToTheOtherKen() =
+        runTest {
+            val repo = FakeLoanRepository()
+            CreateLoanUseCase(repo, nowEpochMillis = { 1_000L })(other, "20", LoanDirection.OWED_TO_ME)
+
+            UpdateLoanUseCase(repo)(repo.lastUpsert!!, "Ken", "20", null)
+
+            assertEquals("ken", repo.lastUpsert?.personKey)
+        }
 }
 
 class CreateLoanUseCaseTest {

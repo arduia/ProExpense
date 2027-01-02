@@ -101,6 +101,29 @@ class DriveClearingTest : DriveBackupHarness() {
             assertEquals(listOf("lunch"), rows.segments.getValue("2026-12"))
         }
 
+    // REQ-PRD-5: the account goes with everything else, and with it the key it was locked with.
+    @Test
+    fun clearing_deletesTheAccountToo() =
+        test {
+            val clearing = clearing()
+            clearing.prepare()
+            drive.put("account-1", "sealed")
+            drive.put("account-2", "sealed")
+            assertEquals(CloudDeletion.DONE, clearing.clearEverything())
+            assertEquals(listOf("format.json"), drive.names)
+        }
+
+    // REQ-PRD-5: an account with its key is not a copy of the records.
+    @Test
+    fun recordsOff_andOnlyTheAccount_isNoCopy() =
+        test {
+            val clearing = clearing(account.copy(recordsOn = false))
+            drive.put("key-1", "key")
+            drive.put("account-1", "sealed")
+            assertEquals(CloudCheck.NotPossible(CloudNeed.RECORDS), clearing.prepare())
+            assertFalse(connection.recordsOn())
+        }
+
     // R28, C28
     @Test
     fun interruptedAnywhere_isNotFinished_andGoesOnFromThere() =

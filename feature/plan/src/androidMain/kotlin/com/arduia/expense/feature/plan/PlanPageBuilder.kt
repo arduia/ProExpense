@@ -3,6 +3,7 @@ package com.arduia.expense.feature.plan
 import android.content.res.Resources
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.ItemPriority
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.byCurrency
@@ -71,7 +72,7 @@ internal class PlanPageBuilder(
         vararg args: Any,
     ): String = resources.getString(id, *args)
 
-    private fun nameOf(key: String): String = if (key == ME_KEY) text(R.string.group_you) else friendNames[key] ?: key
+    private fun nameOf(key: String): String = if (key == ME_KEY) text(R.string.group_you) else friendNames[key] ?: PersonKey.nameIn(key)
 
     private fun categoryName(id: String): String = categoryNames[id] ?: expenseCategoryLabel(id)
 

@@ -2,11 +2,19 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>LongParameterList:SignOut.kt$SignOutParts$( val accounts: AccountRepository, val cloud: AccountCloud, val backup: CloudBackup, val records: CloudRecords, val rows: SyncRowRepository, val data: ClearDataRepository, /** Unfinished entries and notices, which name records too. */ val stores: List&lt;PersonalDataStore&gt;, )</ID>
     <ID>MagicNumber:CalendarStartRepository.kt$WeekStart.SATURDAY$6</ID>
     <ID>MagicNumber:CalendarStartRepository.kt$WeekStart.SUNDAY$7</ID>
+    <ID>MaxLineLength:ClearDataRepository.kt$ClearDataRepository$*</ID>
+    <ID>MemberNameEqualsClassName:SignOut.kt$SignOut$fun signOut( remove: Boolean, anyway: Boolean = false, )</ID>
+    <ID>ReturnCount:ContactCard.kt$CardText$fun decode(text: String): ByteArray?</ID>
+    <ID>ReturnCount:ContactCard.kt$ContactCardFormat$fun open(bytes: ByteArray): OpenedCard</ID>
+    <ID>ReturnCount:SignOut.kt$SignOut$private suspend fun prove(maySave: Boolean): SignOutState</ID>
     <ID>TooManyFunctions:FinanceRecordRepository.kt$FinanceRecordRepository</ID>
     <ID>TooManyFunctions:FriendRepository.kt$FriendRepository</ID>
+    <ID>TooManyFunctions:KeyVault.kt$KeyVault</ID>
     <ID>TooManyFunctions:PlanRepositories.kt$PlanRepository</ID>
+    <ID>TooManyFunctions:SignOut.kt$SignOut</ID>
     <ID>TooManyFunctions:SyncRowRepository.kt$SyncRowRepository</ID>
   </CurrentIssues>
 </SmellBaseline>

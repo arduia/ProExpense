@@ -6,6 +6,7 @@
     <ID>CyclomaticComplexMethod:AvatarIllustration.kt$private fun DrawScope.drawPerson(look: AvatarLook)</ID>
     <ID>CyclomaticComplexMethod:Buttons.kt$@Composable fun ProButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, variant: ProButtonVariant = ProButtonVariant.Primary, size: ProButtonSize = ProButtonSize.Md, enabled: Boolean = true, fillMaxWidth: Boolean = false, // Shows a spinner in place of the label and blocks clicks — for actions with a suspend call // (PIN setup hashing, saves) where an unchanged button otherwise reads as a frozen screen. loading: Boolean = false, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, // More than one only where the label states a value that must not be cut, e.g. a date range. maxLines: Int = 1, )</ID>
     <ID>CyclomaticComplexMethod:EventBudgetSummaryCard.kt$@Composable fun EventBudgetSummaryCard( state: EventBudgetSummaryState, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:LabeledField.kt$@Composable fun ProCaptionedField( /** Null under a title that says the same; then [description] names the field. */ label: String?, value: String, onValueChange: (String) -&gt; Unit, caption: String, modifier: Modifier = Modifier, error: String? = null, enabled: Boolean = true, focus: FocusRequester? = null, onDone: (() -&gt; Unit)? = null, placeholder: String = "", description: String = label.orEmpty(), isCaptionAtEnd: Boolean = false, )</ID>
     <ID>CyclomaticComplexMethod:SwipeActionsRow.kt$@Composable fun ProSwipeActionsRow( key: Any, group: ProSwipeGroupState, modifier: Modifier = Modifier, startActions: List&lt;ProSwipeAction&gt; = emptyList(), endActions: List&lt;ProSwipeAction&gt; = emptyList(), content: @Composable () -&gt; Unit, )</ID>
     <ID>ForEachOnRange:AvatarIllustration.kt$(0 until AvatarIllustrationCount).chunked(6)</ID>
     <ID>ForEachOnRange:FriendPicker.kt$(0 until FRIEND_AVATAR_TILES).chunked(AVATAR_COLUMNS)</ID>
@@ -29,8 +30,10 @@
     <ID>FunctionNaming:AnchoredCard.kt$@Composable fun ProAnchoredCard( onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, anchorHeight: Dp = ProExpenseTheme.dimensions.touchTargetMin, /** Null spans the screen, up to 420dp. */ width: Dp? = null, shape: Shape = ProExpenseTheme.shapes.card, contentPadding: Dp = ProExpenseTheme.dimensions.space12, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
     <ID>FunctionNaming:AnchoredCard.kt$@Composable fun ProCardSectionLabel( text: String, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:AnchoredCard.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun AnchoredCardContentPreview()</ID>
+    <ID>FunctionNaming:Avatar.kt$@Composable fun ProAvatar( initial: String, modifier: Modifier = Modifier, size: ProAvatarSize = ProAvatarSize.List, avatarIndex: Int? = null, photoFriendId: String? = null, photoVersion: Long = 0L, photo: ImageBitmap? = null, )</ID>
     <ID>FunctionNaming:Avatar.kt$@Composable fun ProAvatar( initial: String, modifier: Modifier = Modifier, size: ProAvatarSize = ProAvatarSize.List, avatarIndex: Int? = null, photoFriendId: String? = null, photoVersion: Long = 0L, photo: ImageBitmap? = null, // Grey for somebody who is not a friend. muted: Boolean = false, )</ID>
     <ID>FunctionNaming:Avatar.kt$@Composable fun ProAvatarBadge( modifier: Modifier = Modifier, onColor: Boolean = false, )</ID>
+    <ID>FunctionNaming:Avatar.kt$@Composable fun ProAvatarBadge( modifier: Modifier = Modifier, onColor: Boolean = false, glyph: ProIconGlyph = ProIconGlyph.Camera, )</ID>
     <ID>FunctionNaming:Avatar.kt$@Composable fun ProAvatarEditSlot( contentDescription: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, size: ProAvatarSize = ProAvatarSize.Slot, busy: Boolean = false, busyColor: Color = ProExpenseTheme.colors.primary, enabled: Boolean = true, avatar: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:Avatar.kt$@Composable fun ProProvideFriendPhotos( loader: FriendPhotoLoader, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:AvatarIllustration.kt$@Composable internal fun AvatarIllustration( index: Int, modifier: Modifier = Modifier, )</ID>
@@ -206,6 +209,7 @@
     <ID>FunctionNaming:Fields.kt$@Composable fun PasswordField( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, isError: Boolean = false, imeAction: ImeAction = ImeAction.Done, keyboardActions: KeyboardActions = KeyboardActions.Default, )</ID>
     <ID>FunctionNaming:Fields.kt$@Composable fun ProFilterChip( label: String, active: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:Fields.kt$@Composable fun ProfileNameField( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, locked: Boolean = false, /** Null while the name may not be opened, so there is no pencil. */ onUnlock: (() -&gt; Unit)? = {}, )</ID>
+    <ID>FunctionNaming:Fields.kt$@Composable fun ProfileNameField( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, locked: Boolean = false, /** Null while the name may not be opened, so there is no pencil. */ onUnlock: (() -&gt; Unit)? = {}, /** Shown because the user asked to edit: ready to type, with the cursor at the end. */ startsEditing: Boolean = false, onDone: (() -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:Fields.kt$@Composable fun SearchField( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, active: Boolean = false, /** Runs on the keyboard's search key; the keyboard then closes. */ onSearch: (() -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:Fields.kt$@Composable fun SearchFieldShell( query: String, onClear: () -&gt; Unit, modifier: Modifier = Modifier, placeholder: String = "Search notes, amount, category…", onClick: () -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:Fields.kt$@Composable private fun LockedName( value: String, placeholder: String, onEdit: (() -&gt; Unit)?, modifier: Modifier, )</ID>
@@ -220,7 +224,9 @@
     <ID>FunctionNaming:FilterControls.kt$@Composable fun ProFilterChoice( label: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:FilterControls.kt$@Preview(name = "Filter button and choices", showBackground = true) @Composable private fun FilterControlsPreview()</ID>
     <ID>FunctionNaming:FlatHeader.kt$@Composable fun ProFlatHeader( title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, eyebrow: String? = null, // Screen-reader-only by default (icon-only per the canvas). Callers that route "back" to a // context-specific destination (a deep-linked Journal/Home entry point) can override this to // announce that destination — see SharedCostsDetailsScreen — since the icon alone can't. backContentDescription: String? = null, trailing: (@Composable () -&gt; Unit)? = null, systemBack: Boolean = true, // False while something runs that must not be left: the tile is faded, and system back does nothing either. backEnabled: Boolean = true, // False where there is nothing to go back to until what runs has ended; its own button stops it. hasBack: Boolean = true, // Horizontal padding of a parent that still wraps the header: the header bleeds back out // through it so its edge lands on the header inset, not inset twice. 0 when edge to edge. outerInset: Dp = 0.dp, // The margin of the page below, for a page that needs its width (Reports' calendar). inset: Dp = ProExpenseTheme.dimensions.headerPadding, // Picture or mark between the back tile and the title (Friend detail's avatar). titleLeading: (@Composable () -&gt; Unit)? = null, // Centred between two tiles, for a page whose own hero is centred too. centerTitle: Boolean = false, content: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>FunctionNaming:FlatHeader.kt$@Composable fun ProFlatHeader( title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, eyebrow: String? = null, // Screen-reader-only by default (icon-only per the canvas). Callers that route "back" to a // context-specific destination (a deep-linked Journal/Home entry point) can override this to // announce that destination — see SharedCostsDetailsScreen — since the icon alone can't. backContentDescription: String? = null, trailing: (@Composable () -&gt; Unit)? = null, systemBack: Boolean = true, // False while something runs that must not be left: the tile is faded, and system back does nothing either. backEnabled: Boolean = true, // False where there is nothing to go back to until what runs has ended; its own button stops it. hasBack: Boolean = true, // Horizontal padding of a parent that still wraps the header: the header bleeds back out // through it so its edge lands on the header inset, not inset twice. 0 when edge to edge. outerInset: Dp = 0.dp, // The margin of the page below, for a page that needs its width (Reports' calendar). inset: Dp = ProExpenseTheme.dimensions.headerPadding, // Picture or mark between the back tile and the title (Friend detail's avatar). titleLeading: (@Composable () -&gt; Unit)? = null, // Centred between two tiles, for a page whose own hero is centred too. centerTitle: Boolean = false, titleMaxLines: Int = TITLE_MAX_LINES, content: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:FlatHeader.kt$@Composable fun ProHeaderIconButton( glyph: ProIconGlyph, onClick: () -&gt; Unit, contentDescription: String, modifier: Modifier = Modifier, framed: Boolean = true, )</ID>
+    <ID>FunctionNaming:FlatHeader.kt$@Composable fun ProHeaderIconToggle( glyph: ProIconGlyph, isOn: Boolean, onChange: (Boolean) -&gt; Unit, contentDescription: String, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:FlatHeader.kt$@Composable fun ProHeaderMenuButton( onClick: () -&gt; Unit, contentDescription: String, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:FlatHeader.kt$@Preview( name = "ProFlatHeader — RTL", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProFlatHeaderRtlPreview()</ID>
     <ID>FunctionNaming:FlatHeader.kt$@Preview( name = "ProFlatHeader — archive icon button", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProFlatHeaderIconButtonPreview()</ID>
@@ -228,11 +234,14 @@
     <ID>FunctionNaming:FlatHeader.kt$@Preview( name = "ProFlatHeader — long title, trailing pill", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProFlatHeaderLongTitlePreview()</ID>
     <ID>FunctionNaming:FlatHeader.kt$@Preview( name = "ProFlatHeader — menu button", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProFlatHeaderMenuPreview()</ID>
     <ID>FunctionNaming:FlatHeader.kt$@Preview( name = "ProFlatHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProFlatHeaderPreview()</ID>
+    <ID>FunctionNaming:FlatHeader.kt$@Preview(name = "ProHeaderIconToggle", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProHeaderIconTogglePreview()</ID>
     <ID>FunctionNaming:Focus.kt$@Composable fun CloseKeyboardOnOpen(visible: Boolean)</ID>
     <ID>FunctionNaming:FriendAvatarRow.kt$@Composable fun ProFriendAvatarRow( friends: List&lt;FriendOption&gt;, onPick: (FriendOption) -&gt; Unit, modifier: Modifier = Modifier, action: FriendRowAction? = null, edgeInset: Dp = 0.dp, )</ID>
+    <ID>FunctionNaming:FriendAvatarRow.kt$@Composable private fun FriendRowItem( label: String, labelColor: Color, onClick: () -&gt; Unit, modifier: Modifier = Modifier, caption: String? = null, picture: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:FriendAvatarRow.kt$@Composable private fun FriendRowItem( label: String, labelColor: Color, onClick: () -&gt; Unit, modifier: Modifier = Modifier, picture: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:FriendAvatarRow.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProFriendAvatarRowPreview()</ID>
     <ID>FunctionNaming:FriendField.kt$@Composable fun ProFriendField( text: String, onTextChange: (String) -&gt; Unit, placeholder: String, suggestions: List&lt;FriendOption&gt;, addNewName: String?, onPick: (FriendOption) -&gt; Unit, onAddNew: () -&gt; Unit, modifier: Modifier = Modifier, selected: FriendOption? = null, selectedIsNew: Boolean = false, onClear: () -&gt; Unit = {}, focusRequester: FocusRequester? = null, )</ID>
+    <ID>FunctionNaming:FriendField.kt$@Composable fun ProFriendField( text: String, onTextChange: (String) -&gt; Unit, placeholder: String, suggestions: List&lt;FriendOption&gt;, addNewName: String?, onPick: (FriendOption) -&gt; Unit, onAddNew: () -&gt; Unit, modifier: Modifier = Modifier, selected: FriendOption? = null, selectedIsNew: Boolean = false, onClear: () -&gt; Unit = {}, focusRequester: FocusRequester? = null, helper: String? = null, )</ID>
     <ID>FunctionNaming:FriendField.kt$@Composable fun ProFriendSuggestionRow( option: FriendOption, onClick: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:FriendPicker.kt$@Composable fun ProPicturePicker( initial: String, selectedAvatar: Int?, photo: ImageBitmap?, hasPicture: Boolean, refused: Boolean, onPickPhoto: () -&gt; Unit, onPickAvatar: (Int) -&gt; Unit, onRemove: () -&gt; Unit, modifier: Modifier = Modifier, photoFriendId: String? = null, )</ID>
     <ID>FunctionNaming:FriendPicker.kt$@Composable fun ProPicturePickerSheet( visible: Boolean, title: String, onClose: () -&gt; Unit, picker: @Composable () -&gt; Unit, )</ID>
@@ -269,6 +278,7 @@
     <ID>FunctionNaming:InviteDialog.kt$@Composable fun ProInviteDialog( visible: Boolean, title: String, body: String, action: String, onAction: () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, dismissOnTapBeside: Boolean = true, picture: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:InviteDialog.kt$@Composable private fun InviteText( title: String, body: String, )</ID>
     <ID>FunctionNaming:InviteDialog.kt$@Preview( widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProInviteDialogPreview()</ID>
+    <ID>FunctionNaming:LabeledField.kt$@Composable fun ProCaptionedField( /** Null under a title that says the same; then [description] names the field. */ label: String?, value: String, onValueChange: (String) -&gt; Unit, caption: String, modifier: Modifier = Modifier, error: String? = null, enabled: Boolean = true, focus: FocusRequester? = null, onDone: (() -&gt; Unit)? = null, placeholder: String = "", description: String = label.orEmpty(), isCaptionAtEnd: Boolean = false, )</ID>
     <ID>FunctionNaming:LabeledField.kt$@Composable fun ProCaptionedField( label: String, value: String, onValueChange: (String) -&gt; Unit, caption: String, modifier: Modifier = Modifier, error: String? = null, enabled: Boolean = true, focus: FocusRequester? = null, onDone: (() -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:LabeledField.kt$@Composable fun ProLabeledField( label: String, value: String, onValueChange: (String) -&gt; Unit, modifier: Modifier = Modifier, focus: FocusRequester? = null, isPassword: Boolean = false, imeAction: ImeAction = ImeAction.Done, onDone: (() -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:LabeledField.kt$@Composable fun ProLabeledField( label: String, value: TextFieldValue, onValueChange: (TextFieldValue) -&gt; Unit, modifier: Modifier = Modifier, focus: FocusRequester? = null, isPassword: Boolean = false, imeAction: ImeAction = ImeAction.Done, onDone: (() -&gt; Unit)? = null, )</ID>
@@ -382,9 +392,18 @@
     <ID>FunctionNaming:ProfileIdentityCard.kt$@Composable fun ProfileCardPicture( contentDescription: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, avatarIndex: Int? = null, photo: ImageBitmap? = null, busy: Boolean = false, /** False while the picture may not be changed; the camera goes too. */ enabled: Boolean = true, )</ID>
     <ID>FunctionNaming:ProfileIdentityCard.kt$@Composable fun ProfileIdentityCard( greeting: String, trackingLabel: String, modifier: Modifier = Modifier, picture: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ProfileIdentityCard.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileIdentityCardPreview()</ID>
+    <ID>FunctionNaming:QrCard.kt$@Composable fun ProQrCard( /** Null while it is being made; the card keeps its size. */ squares: ProQrSquares?, description: String, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:QrCard.kt$@Preview(name = "QR card", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProQrCardPreview()</ID>
+    <ID>FunctionNaming:QuestionSheet.kt$@Composable fun ProQuestionSheet( title: String, line: String?, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:QuestionSheet.kt$@Composable fun ProQuestionSheetHost( visible: Boolean, onClose: () -&gt; Unit, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:QuestionSheet.kt$@Composable fun ProSheetButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, variant: ProButtonVariant = ProButtonVariant.Primary, enabled: Boolean = true, )</ID>
+    <ID>FunctionNaming:QuestionSheet.kt$@Composable fun ProSheetButtons(content: @Composable ColumnScope.() -&gt; Unit)</ID>
+    <ID>FunctionNaming:QuestionSheet.kt$@Preview(name = "Question sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProQuestionSheetPreview()</ID>
     <ID>FunctionNaming:RadioMark.kt$@Composable fun ProRadioMark( selected: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:RadioMark.kt$@Preview(showBackground = true) @Composable private fun ProRadioMarkPreview()</ID>
     <ID>FunctionNaming:Reorderable.kt$@Composable fun ProDragHandle(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:ScrollPage.kt$@Composable fun ProScrollPage( title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, eyebrow: String? = null, trailing: (@Composable () -&gt; Unit)? = null, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ScrollPage.kt$@Preview(name = "Scroll page", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProScrollPagePreview()</ID>
     <ID>FunctionNaming:SectionCard.kt$@Composable fun ProSectionCard( title: String, modifier: Modifier = Modifier, trailing: (@Composable () -&gt; Unit)? = null, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SectionCard.kt$@Preview(name = "Section card", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SectionCardPreview()</ID>
     <ID>FunctionNaming:SectionHeader.kt$@Composable fun ProSectionHeaderCount(text: String)</ID>
@@ -408,6 +427,12 @@
     <ID>FunctionNaming:ShortcutTile.kt$@Preview(name = "Shortcut tiles", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProShortcutTilesPreview()</ID>
     <ID>FunctionNaming:StatePill.kt$@Composable fun ProStatePill( label: String, positive: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:StatePill.kt$@Preview(showBackground = true) @Composable private fun ProStatePillPreview()</ID>
+    <ID>FunctionNaming:StatusRow.kt$@Composable fun ProRowSection( label: String?, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:StatusRow.kt$@Composable fun ProStatusRow( title: String, line: String?, modifier: Modifier = Modifier, tile: ProRowTile? = null, action: ProRowAction? = null, onClick: (() -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>FunctionNaming:StatusRow.kt$@Composable private fun RowAction( action: ProRowAction, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:StatusRow.kt$@Composable private fun StatusRowsSample()</ID>
+    <ID>FunctionNaming:StatusRow.kt$@Preview(name = "Status rows", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun StatusRowsPreview()</ID>
+    <ID>FunctionNaming:StatusRow.kt$@Preview(name = "Status rows, large text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, fontScale = 2f) @Composable private fun StatusRowsLargePreview()</ID>
     <ID>FunctionNaming:SwipeActionsRow.kt$@Composable fun ProSwipeActionsRow( key: Any, group: ProSwipeGroupState, modifier: Modifier = Modifier, startActions: List&lt;ProSwipeAction&gt; = emptyList(), endActions: List&lt;ProSwipeAction&gt; = emptyList(), content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SwipeActionsRow.kt$@Composable private fun SwipeActionCell( action: ProSwipeAction, onClick: () -&gt; Unit, modifier: Modifier, )</ID>
     <ID>FunctionNaming:SwipeActionsRow.kt$@Composable private fun SwipeActionStrip( actions: List&lt;ProSwipeAction&gt;, width: Dp, onAction: (ProSwipeAction) -&gt; Unit, modifier: Modifier, alignment: Alignment, )</ID>
@@ -417,6 +442,7 @@
     <ID>FunctionNaming:SwipeActionsRow.kt$@Preview(name = "Swipe row — start revealed", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SwipeRowStartPreview()</ID>
     <ID>FunctionNaming:SwitchItems.kt$@Composable fun ProActionItem( title: String, subtitle: String, glyph: ProIconGlyph, modifier: Modifier = Modifier, onClick: (() -&gt; Unit)? = null, trailing: @Composable () -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:SwitchItems.kt$@Composable fun ProDriveChoiceCard( profile: Boolean, records: Boolean, onProfile: (Boolean) -&gt; Unit, onRecords: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, profileState: @Composable () -&gt; Unit = {}, recordsState: @Composable () -&gt; Unit = {}, /** One more row under the two. */ below: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>FunctionNaming:SwitchItems.kt$@Composable fun ProGlyphTile( glyph: ProIconGlyph, tone: ProGlyphTone = ProGlyphTone.Info, )</ID>
     <ID>FunctionNaming:SwitchItems.kt$@Composable fun ProGlyphTile(glyph: ProIconGlyph)</ID>
     <ID>FunctionNaming:SwitchItems.kt$@Composable fun ProItemDivider()</ID>
     <ID>FunctionNaming:SwitchItems.kt$@Composable fun ProSwitchItem( title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, glyph: ProIconGlyph? = null, state: @Composable () -&gt; Unit = {}, leading: (@Composable () -&gt; Unit)? = glyph?.let { { ProGlyphTile(it) } }, /** False where turning it on is not possible, so it looks like that. */ isAvailable: Boolean = true, )</ID>
@@ -487,9 +513,12 @@
     <ID>LongMethod:EventBudgetSummaryCard.kt$@Composable fun EventBudgetSummaryCard( state: EventBudgetSummaryState, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:Fields.kt$@Composable fun SearchField( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, active: Boolean = false, /** Runs on the keyboard's search key; the keyboard then closes. */ onSearch: (() -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:FlatHeader.kt$@Composable fun ProFlatHeader( title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, eyebrow: String? = null, // Screen-reader-only by default (icon-only per the canvas). Callers that route "back" to a // context-specific destination (a deep-linked Journal/Home entry point) can override this to // announce that destination — see SharedCostsDetailsScreen — since the icon alone can't. backContentDescription: String? = null, trailing: (@Composable () -&gt; Unit)? = null, systemBack: Boolean = true, // False while something runs that must not be left: the tile is faded, and system back does nothing either. backEnabled: Boolean = true, // False where there is nothing to go back to until what runs has ended; its own button stops it. hasBack: Boolean = true, // Horizontal padding of a parent that still wraps the header: the header bleeds back out // through it so its edge lands on the header inset, not inset twice. 0 when edge to edge. outerInset: Dp = 0.dp, // The margin of the page below, for a page that needs its width (Reports' calendar). inset: Dp = ProExpenseTheme.dimensions.headerPadding, // Picture or mark between the back tile and the title (Friend detail's avatar). titleLeading: (@Composable () -&gt; Unit)? = null, // Centred between two tiles, for a page whose own hero is centred too. centerTitle: Boolean = false, content: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongMethod:FlatHeader.kt$@Composable fun ProFlatHeader( title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, eyebrow: String? = null, // Screen-reader-only by default (icon-only per the canvas). Callers that route "back" to a // context-specific destination (a deep-linked Journal/Home entry point) can override this to // announce that destination — see SharedCostsDetailsScreen — since the icon alone can't. backContentDescription: String? = null, trailing: (@Composable () -&gt; Unit)? = null, systemBack: Boolean = true, // False while something runs that must not be left: the tile is faded, and system back does nothing either. backEnabled: Boolean = true, // False where there is nothing to go back to until what runs has ended; its own button stops it. hasBack: Boolean = true, // Horizontal padding of a parent that still wraps the header: the header bleeds back out // through it so its edge lands on the header inset, not inset twice. 0 when edge to edge. outerInset: Dp = 0.dp, // The margin of the page below, for a page that needs its width (Reports' calendar). inset: Dp = ProExpenseTheme.dimensions.headerPadding, // Picture or mark between the back tile and the title (Friend detail's avatar). titleLeading: (@Composable () -&gt; Unit)? = null, // Centred between two tiles, for a page whose own hero is centred too. centerTitle: Boolean = false, titleMaxLines: Int = TITLE_MAX_LINES, content: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:FriendField.kt$@Composable fun ProFriendField( text: String, onTextChange: (String) -&gt; Unit, placeholder: String, suggestions: List&lt;FriendOption&gt;, addNewName: String?, onPick: (FriendOption) -&gt; Unit, onAddNew: () -&gt; Unit, modifier: Modifier = Modifier, selected: FriendOption? = null, selectedIsNew: Boolean = false, onClear: () -&gt; Unit = {}, focusRequester: FocusRequester? = null, )</ID>
+    <ID>LongMethod:FriendField.kt$@Composable fun ProFriendField( text: String, onTextChange: (String) -&gt; Unit, placeholder: String, suggestions: List&lt;FriendOption&gt;, addNewName: String?, onPick: (FriendOption) -&gt; Unit, onAddNew: () -&gt; Unit, modifier: Modifier = Modifier, selected: FriendOption? = null, selectedIsNew: Boolean = false, onClear: () -&gt; Unit = {}, focusRequester: FocusRequester? = null, helper: String? = null, )</ID>
     <ID>LongMethod:FriendPicker.kt$@Composable fun ProPicturePicker( initial: String, selectedAvatar: Int?, photo: ImageBitmap?, hasPicture: Boolean, refused: Boolean, onPickPhoto: () -&gt; Unit, onPickAvatar: (Int) -&gt; Unit, onRemove: () -&gt; Unit, modifier: Modifier = Modifier, photoFriendId: String? = null, )</ID>
     <ID>LongMethod:HomeBottomNav.kt$@Composable fun HomeBottomNav( selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:LabeledField.kt$@Composable fun ProCaptionedField( /** Null under a title that says the same; then [description] names the field. */ label: String?, value: String, onValueChange: (String) -&gt; Unit, caption: String, modifier: Modifier = Modifier, error: String? = null, enabled: Boolean = true, focus: FocusRequester? = null, onDone: (() -&gt; Unit)? = null, placeholder: String = "", description: String = label.orEmpty(), isCaptionAtEnd: Boolean = false, )</ID>
     <ID>LongMethod:ListRows.kt$@Composable fun MoreHubRow( title: String, subtitle: String?, onClick: () -&gt; Unit, modifier: Modifier = Modifier, icon: ProIconGlyph? = null, iconTint: Color = ProExpenseTheme.colors.primary, iconBackground: Color = ProExpenseTheme.colors.primarySoft, )</ID>
     <ID>LongMethod:Lists.kt$@Composable fun TransactionRow( categoryId: String, note: String, meta: String, amount: String, modifier: Modifier = Modifier, isIncome: Boolean = false, tag: String? = null, showDivider: Boolean = true, fresh: Boolean = false, rowKind: ProRowKind = if (isIncome) ProRowKind.INCOME else ProRowKind.EXPENSE, emphasizeOwedAsIncome: Boolean = false, /** Spending that belongs to a plan: the badge takes the plans' orange. */ planLinked: Boolean = false, /** Where a search matched in a given text; null outside search. */ matchesIn: ((String) -&gt; List&lt;IntRange&gt;)? = null, /** An arrow at the end, where tapping leaves for another screen. */ leadsOn: Boolean = false, onClick: (() -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:PinKeypad.kt$@Composable fun PinDots( filledCount: Int, modifier: Modifier = Modifier, state: PinKeypadState = PinKeypadState.Default, digitsText: String? = null, )</ID>
@@ -502,6 +531,7 @@
     <ID>LongParameterList:AmountDisplay.kt$( amountText: String, modifier: Modifier = Modifier, currencySymbol: String = "$", currencyCode: String = "USD", isZero: Boolean = amountText.toDoubleOrNull()?.let { it &lt;= 0.0 } ?: true, showZeroValidation: Boolean = false, zeroHelperMessage: String = "Amount must be greater than $0", eyebrowText: String? = null, // Renders next to the eyebrow label, right-aligned on the same row — e.g. a "USD ▾" currency // selector — instead of a separate row above/below, saving a full row of vertical space. eyebrowTrailing: (@Composable () -&gt; Unit)? = null, // Sits at the far end of the eyebrow line, or on a line of its own when there is no room for both. eyebrowEnd: (@Composable () -&gt; Unit)? = null, usePrimaryAmount: Boolean = false, // When present, the amount text no longer force-fills the available width — the row hugs // the digits instead, so this sits immediately after the amount rather than pinned to the // far edge of a full-width row. The auto-shrink-to-fit safety net still holds: the loose // incoming max-width constraint from ancestors still bounds/clips very long totals. trailing: (@Composable () -&gt; Unit)? = null, // When present, tapping the amount itself acts exactly like tapping [trailing]'s edit // affordance — lets callers make the whole confirmed total re-editable, not just its icon. onAmountClick: (() -&gt; Unit)? = null, // The largest size the digits take; a screen that only repeats a confirmed total uses a smaller rung. amountStyle: TextStyle = ProExpenseTheme.typography.displayAmount, )</ID>
     <ID>LongParameterList:AnchoredCard.kt$( onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, anchorHeight: Dp = ProExpenseTheme.dimensions.touchTargetMin, /** Null spans the screen, up to 420dp. */ width: Dp? = null, shape: Shape = ProExpenseTheme.shapes.card, contentPadding: Dp = ProExpenseTheme.dimensions.space12, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
     <ID>LongParameterList:Avatar.kt$( contentDescription: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, size: ProAvatarSize = ProAvatarSize.Slot, busy: Boolean = false, busyColor: Color = ProExpenseTheme.colors.primary, enabled: Boolean = true, avatar: @Composable () -&gt; Unit, )</ID>
+    <ID>LongParameterList:Avatar.kt$( initial: String, modifier: Modifier = Modifier, size: ProAvatarSize = ProAvatarSize.List, avatarIndex: Int? = null, photoFriendId: String? = null, photoVersion: Long = 0L, photo: ImageBitmap? = null, )</ID>
     <ID>LongParameterList:Avatar.kt$( initial: String, modifier: Modifier = Modifier, size: ProAvatarSize = ProAvatarSize.List, avatarIndex: Int? = null, photoFriendId: String? = null, photoVersion: Long = 0L, photo: ImageBitmap? = null, // Grey for somebody who is not a friend. muted: Boolean = false, )</ID>
     <ID>LongParameterList:BottomSheet.kt$( title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, // Sits left of the close control, e.g. a "Clear" text action. headerAction: (@Composable () -&gt; Unit)? = null, // Real available height of the window this sheet is hosted in. Defaults to the design-artboard // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost // always overrides this with a BoxWithConstraints-measured value, since the artboard constant // is a fixed reference size (Pixel 9 Pro) that doesn't match real device screens: on a shorter // device the fraction-of-artboard cap can exceed what's actually on screen, and combined with // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end // up pushed above the visible screen instead of shrinking to fit. maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight, containerColor: Color = ProExpenseTheme.colors.surface, // Zero for a sheet whose own footer reaches the bottom edge. bottomPadding: Dp = ProExpenseTheme.dimensions.space24, content: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:BottomSheet.kt$( visible: Boolean, title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, headerAction: (@Composable () -&gt; Unit)? = null, containerColor: Color = ProExpenseTheme.colors.surface, // Zero for a sheet whose own footer reaches the bottom edge. bottomPadding: Dp = ProExpenseTheme.dimensions.space24, sheetContent: @Composable () -&gt; Unit, )</ID>
@@ -526,9 +556,13 @@
     <ID>LongParameterList:Fields.kt$( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, active: Boolean = false, /** Runs on the keyboard's search key; the keyboard then closes. */ onSearch: (() -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:Fields.kt$( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, isError: Boolean = false, imeAction: ImeAction = ImeAction.Done, keyboardActions: KeyboardActions = KeyboardActions.Default, )</ID>
     <ID>LongParameterList:Fields.kt$( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, locked: Boolean = false, /** Null while the name may not be opened, so there is no pencil. */ onUnlock: (() -&gt; Unit)? = {}, )</ID>
+    <ID>LongParameterList:Fields.kt$( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, locked: Boolean = false, /** Null while the name may not be opened, so there is no pencil. */ onUnlock: (() -&gt; Unit)? = {}, /** Shown because the user asked to edit: ready to type, with the cursor at the end. */ startsEditing: Boolean = false, onDone: (() -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:FigureSheet.kt$( body: String, figure: ProSheetFigure, onRawChange: (String) -&gt; Unit, secondary: ProSheetAction, primary: ProSheetAction, modifier: Modifier = Modifier, choice: (@Composable () -&gt; Unit)? = null, option: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:FlatHeader.kt$( title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, eyebrow: String? = null, // Screen-reader-only by default (icon-only per the canvas). Callers that route "back" to a // context-specific destination (a deep-linked Journal/Home entry point) can override this to // announce that destination — see SharedCostsDetailsScreen — since the icon alone can't. backContentDescription: String? = null, trailing: (@Composable () -&gt; Unit)? = null, systemBack: Boolean = true, // False while something runs that must not be left: the tile is faded, and system back does nothing either. backEnabled: Boolean = true, // False where there is nothing to go back to until what runs has ended; its own button stops it. hasBack: Boolean = true, // Horizontal padding of a parent that still wraps the header: the header bleeds back out // through it so its edge lands on the header inset, not inset twice. 0 when edge to edge. outerInset: Dp = 0.dp, // The margin of the page below, for a page that needs its width (Reports' calendar). inset: Dp = ProExpenseTheme.dimensions.headerPadding, // Picture or mark between the back tile and the title (Friend detail's avatar). titleLeading: (@Composable () -&gt; Unit)? = null, // Centred between two tiles, for a page whose own hero is centred too. centerTitle: Boolean = false, content: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:FlatHeader.kt$( title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, eyebrow: String? = null, // Screen-reader-only by default (icon-only per the canvas). Callers that route "back" to a // context-specific destination (a deep-linked Journal/Home entry point) can override this to // announce that destination — see SharedCostsDetailsScreen — since the icon alone can't. backContentDescription: String? = null, trailing: (@Composable () -&gt; Unit)? = null, systemBack: Boolean = true, // False while something runs that must not be left: the tile is faded, and system back does nothing either. backEnabled: Boolean = true, // False where there is nothing to go back to until what runs has ended; its own button stops it. hasBack: Boolean = true, // Horizontal padding of a parent that still wraps the header: the header bleeds back out // through it so its edge lands on the header inset, not inset twice. 0 when edge to edge. outerInset: Dp = 0.dp, // The margin of the page below, for a page that needs its width (Reports' calendar). inset: Dp = ProExpenseTheme.dimensions.headerPadding, // Picture or mark between the back tile and the title (Friend detail's avatar). titleLeading: (@Composable () -&gt; Unit)? = null, // Centred between two tiles, for a page whose own hero is centred too. centerTitle: Boolean = false, titleMaxLines: Int = TITLE_MAX_LINES, content: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:FriendAvatarRow.kt$( label: String, labelColor: Color, onClick: () -&gt; Unit, modifier: Modifier = Modifier, caption: String? = null, picture: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:FriendField.kt$( text: String, onTextChange: (String) -&gt; Unit, placeholder: String, suggestions: List&lt;FriendOption&gt;, addNewName: String?, onPick: (FriendOption) -&gt; Unit, onAddNew: () -&gt; Unit, modifier: Modifier = Modifier, selected: FriendOption? = null, selectedIsNew: Boolean = false, onClear: () -&gt; Unit = {}, focusRequester: FocusRequester? = null, )</ID>
+    <ID>LongParameterList:FriendField.kt$( text: String, onTextChange: (String) -&gt; Unit, placeholder: String, suggestions: List&lt;FriendOption&gt;, addNewName: String?, onPick: (FriendOption) -&gt; Unit, onAddNew: () -&gt; Unit, modifier: Modifier = Modifier, selected: FriendOption? = null, selectedIsNew: Boolean = false, onClear: () -&gt; Unit = {}, focusRequester: FocusRequester? = null, helper: String? = null, )</ID>
     <ID>LongParameterList:FriendPicker.kt$( initial: String, selectedAvatar: Int?, photo: ImageBitmap?, hasPicture: Boolean, refused: Boolean, onPickPhoto: () -&gt; Unit, onPickAvatar: (Int) -&gt; Unit, onRemove: () -&gt; Unit, modifier: Modifier = Modifier, photoFriendId: String? = null, )</ID>
     <ID>LongParameterList:Interaction.kt$( onClick: () -&gt; Unit, shape: Shape, interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }, enabled: Boolean = true, role: Role? = null, scaleOnPress: Boolean = true, )</ID>
     <ID>LongParameterList:Interaction.kt$( selected: Boolean, onClick: () -&gt; Unit, onLongClick: () -&gt; Unit, onLongClickLabel: String?, interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }, enabled: Boolean = true, role: Role = Role.Tab, )</ID>
@@ -537,6 +571,7 @@
     <ID>LongParameterList:Interaction.kt$( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, style: TextStyle = ProExpenseTheme.typography.navAction, color: Color = ProExpenseTheme.colors.onSurface, enabled: Boolean = true, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:IntroHeroLayout.kt$( metrics: IntroHeroMetrics, title: String, body: String, modifier: Modifier = Modifier, below: @Composable ColumnScope.() -&gt; Unit = {}, picture: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:InviteDialog.kt$( visible: Boolean, title: String, body: String, action: String, onAction: () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, dismissOnTapBeside: Boolean = true, picture: @Composable () -&gt; Unit, )</ID>
+    <ID>LongParameterList:LabeledField.kt$( /** Null under a title that says the same; then [description] names the field. */ label: String?, value: String, onValueChange: (String) -&gt; Unit, caption: String, modifier: Modifier = Modifier, error: String? = null, enabled: Boolean = true, focus: FocusRequester? = null, onDone: (() -&gt; Unit)? = null, placeholder: String = "", description: String = label.orEmpty(), isCaptionAtEnd: Boolean = false, )</ID>
     <ID>LongParameterList:LabeledField.kt$( label: String, value: String, onValueChange: (String) -&gt; Unit, caption: String, modifier: Modifier = Modifier, error: String? = null, enabled: Boolean = true, focus: FocusRequester? = null, onDone: (() -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:LabeledField.kt$( label: String, value: String, onValueChange: (String) -&gt; Unit, modifier: Modifier = Modifier, focus: FocusRequester? = null, isPassword: Boolean = false, imeAction: ImeAction = ImeAction.Done, onDone: (() -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:LabeledField.kt$( label: String, value: TextFieldValue, onValueChange: (TextFieldValue) -&gt; Unit, modifier: Modifier = Modifier, focus: FocusRequester? = null, isPassword: Boolean = false, imeAction: ImeAction = ImeAction.Done, onDone: (() -&gt; Unit)? = null, )</ID>
@@ -564,9 +599,11 @@
     <ID>LongParameterList:ProLoadingOverlay.kt$( visible: Boolean, title: String, detail: String?, cancelLabel: String, onCancel: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:ProfileIdentityCard.kt$( contentDescription: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, avatarIndex: Int? = null, photo: ImageBitmap? = null, busy: Boolean = false, /** False while the picture may not be changed; the camera goes too. */ enabled: Boolean = true, )</ID>
     <ID>LongParameterList:Reorderable.kt$( state: ReorderState, index: Int, count: Int, onMove: (from: Int, to: Int) -&gt; Unit, onFinished: (committed: Boolean) -&gt; Unit, longPress: Boolean = false, )</ID>
+    <ID>LongParameterList:ScrollPage.kt$( title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, eyebrow: String? = null, trailing: (@Composable () -&gt; Unit)? = null, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
     <ID>LongParameterList:SegmentedToggle.kt$( options: List&lt;String&gt;, selectedIndex: Int, onSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier, usePrimarySelection: Boolean = false, /** A choice that is there but not possible now stays in place, pale and inert. */ isEnabled: (Int) -&gt; Boolean = { true }, )</ID>
     <ID>LongParameterList:SelectRow.kt$( model: ProSelectRowModel, onToggle: () -&gt; Unit, modifier: Modifier = Modifier, showDivider: Boolean = true, order: ProSelectRowOrder? = null, onAction: () -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:SelectableCard.kt$( title: String, caption: String?, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, titleColor: Color = ProExpenseTheme.colors.onSurface, leading: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:StatusRow.kt$( title: String, line: String?, modifier: Modifier = Modifier, tile: ProRowTile? = null, action: ProRowAction? = null, onClick: (() -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:SwipeActionsRow.kt$( key: Any, group: ProSwipeGroupState, modifier: Modifier = Modifier, startActions: List&lt;ProSwipeAction&gt; = emptyList(), endActions: List&lt;ProSwipeAction&gt; = emptyList(), content: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:SwitchItems.kt$( profile: Boolean, records: Boolean, onProfile: (Boolean) -&gt; Unit, onRecords: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, profileState: @Composable () -&gt; Unit = {}, recordsState: @Composable () -&gt; Unit = {}, /** One more row under the two. */ below: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:SwitchItems.kt$( title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, glyph: ProIconGlyph? = null, state: @Composable () -&gt; Unit = {}, leading: (@Composable () -&gt; Unit)? = glyph?.let { { ProGlyphTile(it) } }, /** False where turning it on is not possible, so it looks like that. */ isAvailable: Boolean = true, )</ID>
@@ -620,21 +657,21 @@
     <ID>MagicNumber:AvatarIllustration.kt$0xFFFFE0D0</ID>
     <ID>MagicNumber:AvatarIllustration.kt$1.6f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$1.8f</ID>
-    <ID>MagicNumber:AvatarIllustration.kt$10</ID>
     <ID>MagicNumber:AvatarIllustration.kt$100f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$10</ID>
     <ID>MagicNumber:AvatarIllustration.kt$10f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$11</ID>
     <ID>MagicNumber:AvatarIllustration.kt$12</ID>
-    <ID>MagicNumber:AvatarIllustration.kt$13</ID>
     <ID>MagicNumber:AvatarIllustration.kt$130f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$13</ID>
     <ID>MagicNumber:AvatarIllustration.kt$14</ID>
     <ID>MagicNumber:AvatarIllustration.kt$14f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$15</ID>
     <ID>MagicNumber:AvatarIllustration.kt$16</ID>
     <ID>MagicNumber:AvatarIllustration.kt$16f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$17</ID>
-    <ID>MagicNumber:AvatarIllustration.kt$18</ID>
     <ID>MagicNumber:AvatarIllustration.kt$180f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$18</ID>
     <ID>MagicNumber:AvatarIllustration.kt$19</ID>
     <ID>MagicNumber:AvatarIllustration.kt$19f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$2.2f</ID>
@@ -649,7 +686,6 @@
     <ID>MagicNumber:AvatarIllustration.kt$26f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$28f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$29f</ID>
-    <ID>MagicNumber:AvatarIllustration.kt$3</ID>
     <ID>MagicNumber:AvatarIllustration.kt$3.4f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$30f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$31f</ID>
@@ -658,8 +694,8 @@
     <ID>MagicNumber:AvatarIllustration.kt$34f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$36f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$38f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$3</ID>
     <ID>MagicNumber:AvatarIllustration.kt$3f</ID>
-    <ID>MagicNumber:AvatarIllustration.kt$4</ID>
     <ID>MagicNumber:AvatarIllustration.kt$40f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$41f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$42f</ID>
@@ -667,26 +703,27 @@
     <ID>MagicNumber:AvatarIllustration.kt$44f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$47f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$49f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$4</ID>
     <ID>MagicNumber:AvatarIllustration.kt$4f</ID>
-    <ID>MagicNumber:AvatarIllustration.kt$5</ID>
     <ID>MagicNumber:AvatarIllustration.kt$50f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$51f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$54f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$56f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$57f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$58f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$5</ID>
     <ID>MagicNumber:AvatarIllustration.kt$5f</ID>
-    <ID>MagicNumber:AvatarIllustration.kt$6</ID>
     <ID>MagicNumber:AvatarIllustration.kt$60f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$62f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$66f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$67f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$68f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$69f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$6</ID>
     <ID>MagicNumber:AvatarIllustration.kt$6f</ID>
-    <ID>MagicNumber:AvatarIllustration.kt$7</ID>
     <ID>MagicNumber:AvatarIllustration.kt$72f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$74f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$7</ID>
     <ID>MagicNumber:AvatarIllustration.kt$7f</ID>
     <ID>MagicNumber:AvatarIllustration.kt$8</ID>
     <ID>MagicNumber:AvatarIllustration.kt$8f</ID>
@@ -859,8 +896,8 @@
     <ID>MagicNumber:DateRangePickerSheet.kt$21</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$25</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$28</ID>
-    <ID>MagicNumber:DateRangePickerSheet.kt$3</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$31</ID>
+    <ID>MagicNumber:DateRangePickerSheet.kt$3</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$5</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$6</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$7</ID>
@@ -1013,13 +1050,13 @@
     <ID>MagicNumber:OnboardingIllustrations.kt$66f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$68f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$69f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$7</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$7.5f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$7.6f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$70f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$74f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$75f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$78f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$7</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$7f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$8.5f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$84f</ID>
@@ -1040,16 +1077,16 @@
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$19</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$21</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$22</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$24</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$240</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$24</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$25</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$26</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$28</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$29</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$3</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$4</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$5</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$520</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$5</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$6</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$7</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$IntroSamples$8</ID>
@@ -1087,6 +1124,8 @@
     <ID>MagicNumber:PlatformDigest.android.kt$4</ID>
     <ID>MagicNumber:ProBar.kt$0.43f</ID>
     <ID>MagicNumber:ProBar.kt$0.4f</ID>
+    <ID>MagicNumber:QrCard.kt$21</ID>
+    <ID>MagicNumber:QrCard.kt$3</ID>
     <ID>MagicNumber:TagPickerContent.kt$0.45f</ID>
     <ID>MagicNumber:Type.kt$1.1f</ID>
     <ID>MagicNumber:Type.kt$1.2f</ID>
@@ -1118,10 +1157,12 @@
     <ID>MatchingDeclarationName:PinKeypad.kt$PinKeypadState</ID>
     <ID>MatchingDeclarationName:PinScreen.kt$ProPinEntry</ID>
     <ID>MatchingDeclarationName:ProCloudStatusIcon.kt$ProCloudSign</ID>
+    <ID>MatchingDeclarationName:QrCard.kt$ProQrSquares</ID>
     <ID>MatchingDeclarationName:Shape.kt$ProShapes</ID>
     <ID>MatchingDeclarationName:TaxChip.kt$ProTaxChipState</ID>
     <ID>MatchingDeclarationName:TrackControls.kt$ProTrackOption</ID>
     <ID>MaxLineLength:AvatarIllustration.kt$private val Shirts = longArrayOf(0xFF0277BD, 0xFF2E7D32, 0xFFC2185B, 0xFF6A1B9A, 0xFFEF6C00, 0xFF00838F, 0xFF5D4037, 0xFF3949AB)</ID>
+    <ID>MaxLineLength:Buttons.kt$containerColor = if (variant == ProButtonVariant.SecondaryAccent) colors.surface else Color.Transparent</ID>
     <ID>MaxLineLength:Category.kt$ProRowKind.LOAN_LENT -&gt; ProIconGlyph.FeatLoan to CategoryColorPair(accent = colors.success, tint = colors.successTint)</ID>
     <ID>MaxLineLength:Category.kt$ProRowKind.LOAN_OWED -&gt; ProIconGlyph.FeatLoan to CategoryColorPair(accent = colors.danger, tint = colors.dangerTint)</ID>
     <ID>MaxLineLength:Color.kt$ProColors$/** Base hue for card/floating-surface drop shadows — blue-tinted (navy) in light, neutral black in dark. Alpha applied at the call site (see [proElevation]). */</ID>
@@ -1136,12 +1177,14 @@
     <ID>MaxLineLength:DesignSystemPreview.kt$@Preview(name = "Design system — sheets", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 360, showBackground = true)</ID>
     <ID>MaxLineLength:EventBudgetCard.kt$EventBudgetHeaderTrailing(state = state, isWarning = isWarning, isDanger = isDanger, spentColor = spentColor)</ID>
     <ID>MaxLineLength:EventBudgetCard.kt$style = if (isDanger) typography.bodySemiBold.copy(fontSize = typography.caption.fontSize) else typography.caption</ID>
+    <ID>MaxLineLength:FriendAvatarRow.kt$.</ID>
     <ID>MaxLineLength:FriendAvatarRow.kt$ProIcon(glyph = action.glyph, contentDescription = null, tint = colors.primaryText, size = dimens.iconInline)</ID>
     <ID>MaxLineLength:FriendPicker.kt$.</ID>
     <ID>MaxLineLength:FriendPicker.kt$Box</ID>
     <ID>MaxLineLength:NavMotion.kt$fun ProMotion.reducedEnter(): EnterTransition</ID>
     <ID>MaxLineLength:NavMotion.kt$fun ProMotion.reducedExit(): ExitTransition</ID>
     <ID>MaxLineLength:SelectableCard.kt$ProSelectableCard("Min Thu", "Recent", selected = true, onClick = {}, leading = { ProAvatar(initial = "M") })</ID>
+    <ID>MaxLineLength:StatusRow.kt$ProStatusRow("Kept", "Saved just now", tile = ProRowTile(ProIconGlyph.Check, ProGlyphTone.Good), onClick = {})</ID>
     <ID>ReturnCount:PlatformDateFormatter.android.kt$PlatformDateFormatter$override fun dayLabel( epochMillis: Long, nowEpochMillis: Long, ): String</ID>
     <ID>TooManyFunctions:AlertBanner.kt$com.arduia.expense.ui.design.AlertBanner.kt</ID>
     <ID>TooManyFunctions:DateRangePickerSheet.kt$com.arduia.expense.ui.design.DateRangePickerSheet.kt</ID>
@@ -1149,6 +1192,7 @@
     <ID>TooManyFunctions:DesignSystemPreview.kt$com.arduia.expense.ui.design.DesignSystemPreview.kt</ID>
     <ID>TooManyFunctions:DesignSystemSpecCaptures.kt$com.arduia.expense.ui.design.DesignSystemSpecCaptures.kt</ID>
     <ID>TooManyFunctions:EventBudgetCard.kt$com.arduia.expense.ui.design.EventBudgetCard.kt</ID>
+    <ID>TooManyFunctions:FlatHeader.kt$com.arduia.expense.ui.design.FlatHeader.kt</ID>
     <ID>TooManyFunctions:Interaction.kt$com.arduia.expense.ui.design.Interaction.kt</ID>
     <ID>TooManyFunctions:NavMotion.kt$com.arduia.expense.ui.theme.NavMotion.kt</ID>
     <ID>TooManyFunctions:OnboardingIllustrations.kt$com.arduia.expense.ui.design.OnboardingIllustrations.kt</ID>
@@ -1207,6 +1251,7 @@
     <ID>UnusedPrivateMember:FlatHeader.kt$@Preview( name = "ProFlatHeader — long title, trailing pill", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProFlatHeaderLongTitlePreview()</ID>
     <ID>UnusedPrivateMember:FlatHeader.kt$@Preview( name = "ProFlatHeader — menu button", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProFlatHeaderMenuPreview()</ID>
     <ID>UnusedPrivateMember:FlatHeader.kt$@Preview( name = "ProFlatHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProFlatHeaderPreview()</ID>
+    <ID>UnusedPrivateMember:FlatHeader.kt$@Preview(name = "ProHeaderIconToggle", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProHeaderIconTogglePreview()</ID>
     <ID>UnusedPrivateMember:FriendAvatarRow.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProFriendAvatarRowPreview()</ID>
     <ID>UnusedPrivateMember:FriendPicker.kt$@Preview(name = "Picture — a friend's saved photo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProPicturePickerSavedPhotoPreview()</ID>
     <ID>UnusedPrivateMember:FriendPicker.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProPicturePickerPreview()</ID>
@@ -1263,7 +1308,10 @@
     <ID>UnusedPrivateMember:ProTopicTabs.kt$@Preview(name = "Topic tabs", widthDp = 328, showBackground = true) @Composable private fun ProTopicTabsPreview()</ID>
     <ID>UnusedPrivateMember:ProfileCurrencyRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileCurrencyRowPreview()</ID>
     <ID>UnusedPrivateMember:ProfileIdentityCard.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileIdentityCardPreview()</ID>
+    <ID>UnusedPrivateMember:QrCard.kt$@Preview(name = "QR card", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProQrCardPreview()</ID>
+    <ID>UnusedPrivateMember:QuestionSheet.kt$@Preview(name = "Question sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProQuestionSheetPreview()</ID>
     <ID>UnusedPrivateMember:RadioMark.kt$@Preview(showBackground = true) @Composable private fun ProRadioMarkPreview()</ID>
+    <ID>UnusedPrivateMember:ScrollPage.kt$@Preview(name = "Scroll page", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProScrollPagePreview()</ID>
     <ID>UnusedPrivateMember:SectionCard.kt$@Preview(name = "Section card", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SectionCardPreview()</ID>
     <ID>UnusedPrivateMember:SectionHeader.kt$@Preview(name = "ProSectionHeader — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSectionHeaderLargeTextPreview()</ID>
     <ID>UnusedPrivateMember:SectionHeader.kt$@Preview(name = "ProSectionHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSectionHeaderPreview()</ID>
@@ -1273,6 +1321,8 @@
     <ID>UnusedPrivateMember:SelectableCard.kt$@Preview(name = "Selectable card — selected and not", widthDp = 360, showBackground = true) @Composable private fun ProSelectableCardPreview()</ID>
     <ID>UnusedPrivateMember:ShortcutTile.kt$@Preview(name = "Shortcut tiles", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProShortcutTilesPreview()</ID>
     <ID>UnusedPrivateMember:StatePill.kt$@Preview(showBackground = true) @Composable private fun ProStatePillPreview()</ID>
+    <ID>UnusedPrivateMember:StatusRow.kt$@Preview(name = "Status rows", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun StatusRowsPreview()</ID>
+    <ID>UnusedPrivateMember:StatusRow.kt$@Preview(name = "Status rows, large text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, fontScale = 2f) @Composable private fun StatusRowsLargePreview()</ID>
     <ID>UnusedPrivateMember:SwipeActionsRow.kt$@Preview(name = "Swipe row — closed", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SwipeRowClosedPreview()</ID>
     <ID>UnusedPrivateMember:SwipeActionsRow.kt$@Preview(name = "Swipe row — end revealed", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SwipeRowEndPreview()</ID>
     <ID>UnusedPrivateMember:SwipeActionsRow.kt$@Preview(name = "Swipe row — start revealed", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SwipeRowStartPreview()</ID>

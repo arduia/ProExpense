@@ -2,6 +2,7 @@ package com.arduia.expense.feature.sync
 
 import com.arduia.expense.data.MergeReport
 import com.arduia.expense.data.Result
+import com.arduia.expense.data.SegmentCipher
 import com.arduia.expense.data.SegmentRows
 import com.arduia.expense.data.SyncDataRepository
 import com.arduia.expense.data.SyncFailureKind
@@ -9,6 +10,7 @@ import com.arduia.expense.data.SyncFile
 import com.arduia.expense.data.SyncRowRepository
 import com.arduia.expense.data.SyncStatus
 import com.arduia.expense.data.SyncStatusRepository
+import com.arduia.expense.data.UnsentEntries
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -278,6 +280,8 @@ internal class FakeRows(
     override suspend fun read(segment: String) =
         segments[segment].orEmpty().let { SegmentRows(it.toList(), through = 1, changes = it.size) }
 
+    override suspend fun unsent() = UnsentEntries(segmentsToSend().sumOf { segments[it].orEmpty().size })
+
     var others = listOf<String>()
 
     override suspend fun otherPhones() = others
@@ -372,7 +376,8 @@ internal fun fakeParts(
     cipher: SegmentCipher = FakeCipher(),
     accountId: String? = "1001",
     phoneName: String = "Pixel 9",
-) = SyncParts(rows, SyncKeyStore(local, cipher) { accountId }, cipher, LegacyDriveImport(old)) { phoneName }
+    onForgotten: suspend () -> Unit = {},
+) = SyncParts(rows, SyncKeyStore(local, cipher, onForgotten) { accountId }, cipher, LegacyDriveImport(old)) { phoneName }
 
 internal class FakeStatus : SyncStatusRepository {
     private val flow = MutableStateFlow(SyncStatus())

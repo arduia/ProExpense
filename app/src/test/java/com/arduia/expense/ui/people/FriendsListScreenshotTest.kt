@@ -153,6 +153,39 @@ class FriendsListScreenshotTest {
     @Test
     fun list_searchEmpty_all() = capture(previewPeopleSearchEmptyInAll)
 
+    // REQ-PRD-5 R25: two friends called Ken are told apart by picture and day.
+    private val twoKens =
+        previewPeopleList.copy(
+            rows =
+                listOf(
+                    previewPeopleList.rows[0].copy(
+                        name = "Ken",
+                        key = "ken",
+                        initial = "K",
+                        avatarIndex = 3,
+                        lateBadge = null,
+                        subtitle = "Connected Jan 5 · 1 split",
+                    ),
+                    previewPeopleList.rows[0].copy(
+                        name = "Ken",
+                        key = "ken2",
+                        initial = "K",
+                        avatarIndex = null,
+                        lateBadge = null,
+                        subtitle = "Connected Jan 9 · 1 loan",
+                    ),
+                ) + previewPeopleList.rows.drop(1).filter { it.key != "ken" },
+        )
+
+    @Test
+    fun list_same_name() = capture(twoKens)
+
+    @Test
+    fun list_same_name_dark() = capture(twoKens, dark = true)
+
+    @Test
+    fun list_same_name_font200() = capture(twoKens, fontScale = 2f)
+
     @Test
     fun list_question() = capture(previewPeopleList.copy(pendingPair = "dewi" to "dewi a."))
 

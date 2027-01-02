@@ -26,6 +26,8 @@ data class LoanRecordUi(
      * actually the due-date/"No due date" summary shown in the list row). */
     val recordedAtEpochMillis: Long = 0L,
     val recordAsTransaction: Boolean = false,
+    /** The name with the key of the friend it belongs to. */
+    val person: String = name,
 ) {
     val initial: String =
         name

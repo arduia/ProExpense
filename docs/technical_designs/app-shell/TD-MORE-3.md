@@ -365,3 +365,16 @@ Early option A code kept outside the branch is reused where it fits, after revie
 | Name locked | pencil | — | field open, cursor at the end | an empty field |
 
 Proven by `CropFrameTest`, `PhotoCuttingTest`, `PictureCropGestureTest`, `ProfileEditorTest`, `MoreProfileFlowTest` and `MoreProfileScreenshotTest`. Friends use the same crop page since REQ-PRD-3 R23 (TD-PRD-3, Amendment 4).
+
+## Third review: part of Your account
+
+The page "Your profile" is gone; where the sections above name `MoreProfileScreen` or `MoreStep.Profile`, this holds instead.
+
+| Part | How |
+|------|-----|
+| One page | `YourAccountScreen` takes the editor's state; `AccountHero` draws picture, name and the open name. `AccountPages.isOpen` alone says whether the page is open |
+| Name | `ProfileEditor.startNaming`, `stopNaming`, `saveName`. `ProfileNameField(startsEditing, onDone)` opens with the keyboard up; the lock while signed in stays for the first start only |
+| Picture | with `isAccount` every choice is stored at once by `keepPicture`; the first start still keeps its draft until the end |
+| Confirmation | `ProfileNotice` says once what was saved, or that the picture was not; it also carries what changed to the profile copy |
+| Friends' view | `AccountPageUi.isFriendsView`, switched by `ProHeaderIconToggle`; saved with the page, above the PIN lock |
+| Back | the header and `ProScrollPage`'s back handler share one order; sheets and crop page are placed after it, so they answer first |

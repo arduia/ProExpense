@@ -180,6 +180,7 @@ class FriendFormController(
                 _state.update { it.copy(deleted = true) }
                 FriendFormOutcome.Saved(editing)
             }
+            FriendDeleteResult.Connected -> FriendFormOutcome.Blocked
             is FriendDeleteResult.HasRecords -> {
                 _state.update { it.copy(recordCount = result.count) }
                 FriendFormOutcome.Blocked

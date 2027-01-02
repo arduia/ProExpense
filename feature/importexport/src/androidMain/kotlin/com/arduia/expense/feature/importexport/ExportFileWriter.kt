@@ -50,7 +50,7 @@ object ExportFileWriter {
         zipOf(zipFile, key).use { zip ->
             // First, because the reader needs it for everything after it.
             lock?.let { zip.add(BackupLock.ENTRY, it, password = null) }
-            val entries = mapOf(ImportZipReader.FORMAT_ENTRY to ImportZipReader.formatJson(isLocked)) + files
+            val entries = mapOf(ImportZipReader.FORMAT_ENTRY to ImportZipReader.formatJson(isLocked, files)) + files
             entries.forEach { (name, content) -> zip.add(name, content, key) }
         }
         return zipFile

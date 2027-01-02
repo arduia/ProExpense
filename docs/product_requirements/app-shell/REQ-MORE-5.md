@@ -41,12 +41,12 @@ The app shall let the user clear all or some data on the phone, and delete the c
 | R9 | With nothing recorded, the save step is skipped and only Start over is offered. |
 | R10 | The app PIN shall be asked when one is set, before the last step. |
 | R11 | The selection shall be cleared completely or not at all. An interrupted Start over is finished at the next start, before anything else is shown; its result stays until the user goes on. |
-| R12 | Start over shall remove all entries, friends, own categories, profile, settings, PIN, Google account and keys, notification choice, drafts, search history, temporary files and reminders still in the notification list from the phone, and open the app as on first launch. The monthly budget goes for every home currency that was used, not only the present one. |
+| R12 | Start over shall remove all entries, friends, own categories, profile, settings, PIN, Google account and keys, notification choice, drafts, search history, temporary files and reminders still in the notification list from the phone, and open the app as on first launch. The monthly budget goes for every home currency that was used, not only the present one. The account key goes too, and a new anonymous account starts ([REQ-PRD-5](../product/REQ-PRD-5.md) R1). |
 | R13 | The result shall always be shown: what was removed and where the backup is, or that nothing was removed. |
 | R14 | Clearing the phone shall turn records sync off and leave the Drive copy unchanged. |
 | R15 | Deleting the Drive copy shall be a separate action. It needs a saved file, the PIN and a last step, and leaves the entries on every phone. |
 | R16 | After R15, other phones shall stop syncing at their next connection and tell the user. Phones with an earlier app version shall not write the copy again. |
-| R17 | A ZIP shall also hold settings (budget, home currency, tax, default category, start of week and month) and the profile (name, picture). Import asks whether to bring these back. |
+| R17 | A ZIP shall also hold settings (budget, home currency, tax, default category, start of week and month) and the profile (name, picture). Import asks whether to bring these back. With a password it also holds the account ([REQ-PRD-5](../product/REQ-PRD-5.md) R5). |
 | R18 | Import shall bring back every kind of data in a ZIP, also when it holds no expenses. |
 | R19 | Reset app shall remove the same data as Start over, without offering a file, and say whether a Drive copy exists. |
 | R21 | When saving to Drive is not possible yet (signed out, records off, permission or Drive PIN needed, app update needed, Online mode off, no connection), the card shall say why and offer the one action that solves it. Saving with records off turns them on and first adds an existing Drive copy to this phone; the amounts shown are updated. |

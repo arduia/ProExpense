@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,7 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextReplacement
+import com.arduia.expense.data.AccountKept
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.feature.sync.DriveItem
@@ -25,6 +24,7 @@ import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.LockInfo
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeAccountCloud
 import com.arduia.expense.testing.FakeGoogleProfile
 import com.arduia.expense.testing.WAIT_MILLIS
 import com.arduia.expense.testing.fakeGoogleDrive
@@ -63,12 +63,14 @@ class MoreFlowBackTest {
     private val profileOnly = GoogleDriveUiState.SignedIn("maya@example.com", on, off)
     private val drive = MutableStateFlow<GoogleDriveUiState>(profileOnly)
 
+    private val kept = FakeAccountCloud()
+
     private var pinOpened = 0
 
     private fun show(appPin: String? = null): GoogleDriveController {
         repo.name = "Maya"
         val controller = fakeGoogleDrive(drive)
-        val fakes = moreFlowTestModule(repo, google, drive = controller, appPin = appPin)
+        val fakes = moreFlowTestModule(repo, google, drive = controller, appPin = appPin, accountCloud = kept)
         rule.setContent {
             KoinApplication(application = { modules(fakes) }) {
                 ProExpenseTheme {
@@ -100,7 +102,7 @@ class MoreFlowBackTest {
         rule.waitForIdle()
     }
 
-    private fun assertOnMore() = rule.onNodeWithContentDescription("Open your profile, Maya").assertExists()
+    private fun assertOnMore() = rule.onNodeWithContentDescription("Open your account, Maya").assertExists()
 
     // C10 (R1): from the row, both backs lead to More.
     @Test
@@ -116,25 +118,49 @@ class MoreFlowBackTest {
         }
     }
 
-    // C10 (R9): from Your profile, both backs lead to Your profile with the unsaved name, then to More.
+    private fun tapLabel(label: String) {
+        rule.onNodeWithContentDescription(label).performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+    }
+
+    // C10 (R9): from Your account, both backs lead to Your account, then to More.
     @Test
-    fun fromYourProfile_backKeepsTheEdits() {
+    fun fromYourAccount_backLeadsToYourAccount() {
+        kept.kept.value = AccountKept.SAVED
         show()
-        rule.onNodeWithContentDescription("Open your profile, Maya").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onNodeWithContentDescription("Edit your name").performClick()
-        rule.waitForIdle()
-        rule.onNode(hasSetTextAction()).performTextReplacement("Lin")
+        tapLabel("Open your account, Maya")
         listOf(::systemBack, ::headerBack).forEach { back ->
-            rule.onNodeWithTag("google-card").performScrollTo().performClick()
+            rule.onNodeWithTag("account-kept").performSemanticsAction(SemanticsActions.OnClick)
             rule.waitForIdle()
             rule.onNodeWithTag("drive-profile").assertIsDisplayed()
             back()
-            rule.onNodeWithText("Hi, Lin").assertExists()
+            rule.onNodeWithText("Your account").assertIsDisplayed()
         }
         systemBack()
         assertOnMore()
         rule.onNodeWithTag("drive-profile").assertDoesNotExist()
+    }
+
+    // REQ-PRD-5 R17: the eye shows the same page as friends see it; back returns to the own view, then to More.
+    @Test
+    fun theFriendsView_isTheSamePage_andBackLeavesItFirst() {
+        show()
+        tapLabel("Open your account, Maya")
+        listOf(::systemBack, ::headerBack).forEach { back ->
+            tapLabel("What friends see")
+            rule.onNodeWithTag("friends-view").assertIsDisplayed()
+            rule.onNodeWithTag("account-kept").assertDoesNotExist()
+            rule.onNodeWithTag("account-name-edit").assertDoesNotExist()
+            back()
+            rule.onNodeWithTag("account-kept").assertIsDisplayed()
+        }
+        tapLabel("What friends see")
+        tapLabel("What friends see")
+        rule.onNodeWithTag("account-kept").assertIsDisplayed()
+        headerBack()
+        assertOnMore()
+        tapLabel("Open your account, Maya")
+        rule.onNodeWithTag("account-kept").assertIsDisplayed()
         assertEquals(0, repo.saves)
     }
 

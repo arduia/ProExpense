@@ -130,7 +130,7 @@ class PersonLedger private constructor(
             settlements: List<Settlement>,
             aliases: Map<String, String> = emptyMap(),
         ): PersonLedger {
-            fun canon(name: String): String = PersonKey.of(name).let { aliases[it] ?: it }
+            fun canon(key: String): String = aliases[key] ?: key
 
             val raws = mutableListOf<Raw>()
             splits.forEach { raws += splitItems(it, ::canon) }
@@ -147,7 +147,7 @@ class PersonLedger private constructor(
                         null,
                         d.dueEpochMillis,
                     )
-                raws += Raw(canon(d.personName), d.personName.trim(), item, d.isSettled)
+                raws += Raw(canon(d.personKey), d.personName.trim(), item, d.isSettled)
             }
             val result = mutableListOf<PersonBalance>()
             raws.groupBy { it.key to it.item.money.currency }.forEach { (group, rows) ->
@@ -227,17 +227,17 @@ class PersonLedger private constructor(
                         split.title,
                         direction,
                         share,
-                        share,
+                        split.openShare(debtor.id),
                         split.recordedAtEpochMillis,
                         split.eventId,
                         shareId = debtor.id.value,
                     )
                 Raw(
-                    if (who.isFriend) canon(who.name) else billPersonKey(who.id.value),
+                    if (who.isFriend) canon(who.personKey) else billPersonKey(who.id.value),
                     who.name.trim(),
                     item,
-                    split.isArchived || debtor.id in split.settledParticipantIds,
-                    who.isFriend,
+                    closed = split.isArchived,
+                    isFriend = who.isFriend,
                 )
             }
         }

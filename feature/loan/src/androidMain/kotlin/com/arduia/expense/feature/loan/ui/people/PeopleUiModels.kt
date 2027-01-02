@@ -80,6 +80,7 @@ data class PeopleActions(
     val onReviewPair: () -> Unit = {},
     val onBack: () -> Unit = {},
     val onAddFriend: () -> Unit = {},
+    val onCode: () -> Unit = {},
     val onOpenBill: (splitId: String) -> Unit = {},
     val onAddFromSplit: (FromSplitRowUi) -> Unit = {},
     val onSeeAllFromSplits: () -> Unit = {},

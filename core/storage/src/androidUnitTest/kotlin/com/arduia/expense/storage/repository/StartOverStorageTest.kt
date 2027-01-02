@@ -45,6 +45,12 @@ class StartOverStorageTest {
             "INSERT INTO sync_unknown(table_name, id, changed_at, changed_by, body) VALUES ('t', 'i', 1, 'b', 'x')",
             "INSERT INTO sync_phone(id, name) VALUES ('p', 'Pixel 7')",
             "INSERT INTO duplicate_answer(id, record_a, record_b) VALUES ('q', 'lunch', 'on-trip')",
+            "INSERT INTO account(id) VALUES ('mine')",
+            "INSERT INTO account_key(public_key, account_id) VALUES ('k', 'mine')",
+            "INSERT INTO friend_account(id, account_id) SELECT min(id), 'theirs' FROM person WHERE is_friend = 1",
+            "INSERT INTO shared_cost(id) VALUES ('dinner')",
+            "INSERT INTO shared_member(id, shared_cost_id, person_id) VALUES ('m', 'dinner', 'me')",
+            "INSERT INTO received_cost(id) VALUES ('from-ken')",
         ).forEach { phone.driver.execute(null, it, 0) }
     }
 

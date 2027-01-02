@@ -9,7 +9,11 @@ data class Participant(
     val name: String,
     val personId: String? = null,
     val isFriend: Boolean = false,
+    /** Only for a friend who shares their name with another one. */
+    val separateKey: String? = null,
 ) {
+    val personKey: String get() = PersonKey.of(name, separateKey)
+
     init {
         require(name.isNotBlank()) { "Participant name must not be blank" }
     }

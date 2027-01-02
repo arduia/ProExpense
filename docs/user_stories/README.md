@@ -48,7 +48,8 @@ grounded in the screen behaviors and edge cases so they are testable.
 | [plan](plan/user-stories.md) | PLN-1…3 | 22 Plans hub · 23 Event · 24 Trip · 25 Group | Plans (Events, Trips, Group costs) |
 | [loan](loan/user-stories.md) | LOAN-1…4 | 09 Loans | Loans |
 | [sharedcost](sharedcost/user-stories.md) | SHC-1…6 | 10 Shared Costs | Shared Costs |
-| [people](people/user-stories.md) | PPL-1…4 | 18 People | Money with people |
+| [people](people/user-stories.md) | PPL-1…8 | 18 People | Money with people |
+| [account](account/user-stories.md) | ACC-1…4 | 40 Your account · 41 Sign out · 42 Add to your profile · 43 What friends see | Pro Expense Account |
 | [reminders](reminders/user-stories.md) | REM-1…3 | 13 More · 03 Home | Reminders |
 | [categories](categories/user-stories.md) | CAT-1…3 | 11 Category List | Category Management |
 | [reports](reports/user-stories.md) | REP-1…9 | 12 Reports · 30 Choose dates · 31 Download report · 32 Entries | Record History → Summary |
@@ -70,7 +71,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 | plan | PLN-1…3 | — | 3 |
 | loan | LOAN-1…4 | — | 4 |
 | sharedcost | SHC-1…6 | 6 | — |
-| people | PPL-1…4 | 4 | — |
+| people | PPL-1…8 | 4 | — |
 | reminders | REM-1…3 | 3 | — |
 | categories | CAT-1…3 | 3 | — |
 | reports | REP-1…9 | 9 | — |

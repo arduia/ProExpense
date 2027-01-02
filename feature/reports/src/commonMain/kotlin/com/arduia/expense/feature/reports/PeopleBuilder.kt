@@ -3,7 +3,6 @@ package com.arduia.expense.feature.reports
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonAlias
 import com.arduia.expense.domain.PersonBalance
-import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PersonLedger
 
 internal fun peoplePart(
@@ -81,7 +80,7 @@ private fun personMarks(
     val sources = inputs.sources.people
     val loans =
         sources.loans.map {
-            val key = PersonKey.of(it.personName)
+            val key = it.personKey
             PersonMark(
                 day = inputs.dayOf(it.recordedAtEpochMillis),
                 kind = it.direction.mark(),

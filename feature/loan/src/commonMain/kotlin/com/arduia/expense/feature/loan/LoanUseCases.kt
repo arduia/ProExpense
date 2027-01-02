@@ -9,9 +9,10 @@ import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.RecordLink
 
-/** Validates and creates a new loan record (design plan §LoanViewModel). */
+/** Validates and creates a new loan record (design plan §LoanViewModel). The person may be a friend's tag. */
 class CreateLoanUseCase(
     private val loanRepository: LoanRepository,
     private val nowEpochMillis: () -> Long,
@@ -29,8 +30,9 @@ class CreateLoanUseCase(
         val now = nowEpochMillis()
         val loan =
             Loan(
-                id = LoanId(newLoanId(personName, now)),
-                personName = personName,
+                id = LoanId(newLoanId(PersonKey.nameIn(personName), now)),
+                personName = PersonKey.nameIn(personName),
+                separateKey = PersonKey.separateIn(personName),
                 money = Money(amount, CurrencyCode(currencyCode)),
                 direction = direction,
                 dueEpochMillis = dueEpochMillis,
@@ -63,7 +65,8 @@ class UpdateLoanUseCase(
         val amount = Amount.parseOrNull(rawAmount)?.takeIf { it.valueInCents > 0 } ?: return false
         loanRepository.upsert(
             existing.copy(
-                personName = personName,
+                personName = PersonKey.nameIn(personName),
+                separateKey = PersonKey.separateIn(personName),
                 money = existing.money.copy(amount = amount),
                 dueEpochMillis = dueEpochMillis,
                 note = note?.ifBlank { null },

@@ -42,6 +42,9 @@ sealed interface SyncOutcome {
 
     /** Records are off, the app is offline, or another sync is running; also a sync that was stopped. */
     data object Skipped : SyncOutcome
+
+    /** The user has not said yet what happens to the records that were here before the sign-in. */
+    data object Unanswered : SyncOutcome
 }
 
 /** With WorkManager's growing waits from half a minute to about two hours; then the next change or start sends it. */
@@ -70,6 +73,7 @@ class SyncEngine(
     private val status: SyncStatusRepository,
     private val records: RecordsSwitch,
     private val connectivity: ConnectivityModeRepository,
+    private val account: AccountGate = AccountGate.Open,
     private val now: () -> Long,
 ) {
     private val lock = Mutex()
@@ -134,7 +138,7 @@ class SyncEngine(
         when (outcome) {
             is SyncOutcome.Done -> status.recordSuccess(outcome.sent, outcome.received, now(), outcome.damaged)
             is SyncOutcome.Failed -> status.recordFailure(outcome.kind, now())
-            SyncOutcome.Skipped -> Unit
+            SyncOutcome.Skipped, SyncOutcome.Unanswered -> Unit
         }
     }
 
@@ -147,8 +151,13 @@ class SyncEngine(
 
     private suspend fun run(remote: DriveRemoteDataSource): SyncOutcome =
         try {
-            val result = SyncRun(remote, parts) { mutablePhase.value = it }.run()
-            SyncOutcome.Done(result.sent, result.received, result.damaged)
+            if (account.mayGoOn(remote)) {
+                val result = SyncRun(remote, parts) { mutablePhase.value = it }.run()
+                account.keep(remote, result.hasAccountNews)
+                SyncOutcome.Done(result.sent, result.received, result.damaged)
+            } else {
+                SyncOutcome.Unanswered
+            }
         } catch (e: SyncStopped) {
             if (e.kind == SyncFailureKind.COPY_DELETED) leaveDeletedCopy()
             SyncOutcome.Failed(e.kind)

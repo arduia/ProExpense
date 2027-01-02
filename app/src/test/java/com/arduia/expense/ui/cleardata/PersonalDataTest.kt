@@ -17,6 +17,7 @@ internal val PERSONAL_PLACES =
         "proexpense_google_profile",
         "proexpense_drive_key",
         "proexpense_sync_secure_store",
+        "proexpense_account_key",
     )
 
 /**
@@ -68,8 +69,8 @@ class PersonalDataTest {
     fun everyFolderWithFiles_isEmptied() {
         val call = Regex("""\b(cacheDir|filesDir|getDatabasePath|externalCacheDir|getExternalFilesDir|openFileOutput)\b""")
         val found = sources.filterValues(call::containsMatchIn).keys
-        // The first two are emptied as "files"; the database is emptied by the storage, with its older copies.
-        assertEquals(setOf("ExportFileWriter.kt", "ReportFolder.kt", "DatabaseDriverFactory.android.kt"), found)
+        // The first three are emptied as "files"; the database is emptied by the storage, with its older copies.
+        assertEquals(setOf("ExportFileWriter.kt", "ReportFolder.kt", "ContactFiles.kt", "DatabaseDriverFactory.android.kt"), found)
     }
 
     // The storage's own keys: one that is added and not listed would survive.

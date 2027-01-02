@@ -2,6 +2,8 @@ package com.arduia.expense.storage.repository
 
 import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.PersonalDataStore
+import com.arduia.expense.data.SignOutMark
+import com.arduia.expense.data.SignOutStep
 import com.arduia.expense.data.StartOverMark
 import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.storage.LOCK_DURING_UPDATE
@@ -41,5 +43,41 @@ class KeyValueStartOverMark(
 
     private companion object {
         const val KEY = "start_over_running"
+    }
+}
+
+class KeyValueSignOutMark(
+    private val store: PlatformKeyValueStore,
+) : SignOutMark {
+    override var step: SignOutStep?
+        get() = store.getString(KEY)?.let(::parse)
+        set(value) = if (value == null) store.remove(KEY) else store.putString(KEY, render(value))
+
+    private fun render(step: SignOutStep): String =
+        listOf(
+            step.isRemoving,
+            step.wasRecordsOn,
+            step.checkedAt ?: "",
+            step.keptFrom.orEmpty(),
+            step.keptAmounts.orEmpty(),
+        ).joinToString(SEPARATOR)
+
+    private fun parse(text: String): SignOutStep? {
+        val parts = text.split(SEPARATOR)
+        if (parts.size != PARTS) return null
+        val (isRemoving, wasRecordsOn, checkedAt, keptFrom, keptAmounts) = parts
+        return SignOutStep(
+            isRemoving = isRemoving.toBoolean(),
+            wasRecordsOn = wasRecordsOn.toBoolean(),
+            checkedAt = checkedAt.toLongOrNull(),
+            keptFrom = keptFrom.ifEmpty { null },
+            keptAmounts = keptAmounts.ifEmpty { null },
+        )
+    }
+
+    private companion object {
+        const val KEY = "sign_out_running"
+        const val SEPARATOR = "|"
+        const val PARTS = 5
     }
 }

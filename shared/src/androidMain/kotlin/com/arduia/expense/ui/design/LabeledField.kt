@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -129,7 +130,8 @@ fun ProLabeledField(
 /** One line of text with its label above and a line below it, which turns into the [error]. */
 @Composable
 fun ProCaptionedField(
-    label: String,
+    /** Null under a title that says the same; then [description] names the field. */
+    label: String?,
     value: String,
     onValueChange: (String) -> Unit,
     caption: String,
@@ -138,6 +140,9 @@ fun ProCaptionedField(
     enabled: Boolean = true,
     focus: FocusRequester? = null,
     onDone: (() -> Unit)? = null,
+    placeholder: String = "",
+    description: String = label.orEmpty(),
+    isCaptionAtEnd: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -145,7 +150,7 @@ fun ProCaptionedField(
     val shape = ProExpenseTheme.shapes.searchField
     var isFocused by remember { mutableStateOf(false) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
-        Text(label, style = typography.captionSemiBold, color = colors.onSurface)
+        label?.let { Text(it, style = typography.captionSemiBold, color = colors.onSurface) }
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
@@ -155,7 +160,7 @@ fun ProCaptionedField(
                     .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
                     .onFocusChanged { isFocused = it.isFocused }
                     .semantics {
-                        contentDescription = label
+                        contentDescription = description
                         error?.let { error(it) }
                     },
             enabled = enabled,
@@ -185,14 +190,20 @@ fun ProCaptionedField(
                                     },
                                 shape = shape,
                             ).padding(horizontal = dimens.space14, vertical = dimens.space12),
-                ) { inner() }
+                ) {
+                    if (value.isEmpty() && placeholder.isNotEmpty()) {
+                        Text(placeholder, style = typography.body, color = colors.muted)
+                    }
+                    inner()
+                }
             },
         )
         Text(
             text = error ?: caption,
             style = if (error == null) typography.caption else typography.captionSemiBold,
             color = if (error == null) colors.onSurfaceMuted else colors.danger,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            textAlign = if (isCaptionAtEnd && error == null) TextAlign.End else TextAlign.Start,
+            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
 }

@@ -5,7 +5,6 @@ import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Participant
-import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.UnnamedPerson
@@ -36,7 +35,7 @@ data class FromSplitRow(
                 split.participants
                     .drop(1)
                     .filter { it.id.value != shareId }
-                    .map { PersonKey.of(it.name) }
+                    .map { it.personKey }
                     .toSet(),
         )
 }
@@ -51,7 +50,7 @@ fun SharedCost.friendKeys(): Set<String> =
     participants
         .drop(1)
         .filter { it.isFriend }
-        .map { PersonKey.of(it.name) }
+        .map { it.personKey }
         .toSet()
 
 object FromSplits {
@@ -74,7 +73,7 @@ object FromSplits {
                     val item = itemOf[PersonLedger.billPersonKey(person.id.value)]
                     when {
                         item != null -> split.rowOf(person, item)
-                        person.id.value in justAdded && PersonKey.of(person.name) in stillHere ->
+                        person.id.value in justAdded && person.personKey in stillHere ->
                             split.addedRowOf(person)
                         else -> null
                     }
@@ -95,7 +94,7 @@ object FromSplits {
             data.splits
                 .flatMap { split ->
                     split.participants.filter { it.isFriend && it.id.value in justAdded }.map { split to it }
-                }.groupBy({ (_, person) -> PersonKey.of(person.name) }, { (split, _) -> split.id.value })
+                }.groupBy({ (_, person) -> person.personKey }, { (split, _) -> split.id.value })
         return addedOn
             .filter { (key, splitIds) ->
                 val items = data.ledger.balancesFor(key).flatMap { it.items }

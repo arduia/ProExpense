@@ -1,5 +1,7 @@
 package com.arduia.expense.ui.more
 
+import com.arduia.expense.data.AccountCloud
+import com.arduia.expense.data.AccountRepository
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.CalendarStartRepository
 import com.arduia.expense.data.DefaultCategoryRepository
@@ -20,6 +22,8 @@ import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.feature.sync.GoogleDriveController
+import com.arduia.expense.testing.FakeAccountCloud
+import com.arduia.expense.testing.FakeAccounts
 import com.arduia.expense.testing.FakeCalendarStartRepository
 import com.arduia.expense.testing.FakeDrivePin
 import com.arduia.expense.testing.FakeDuplicates
@@ -36,7 +40,11 @@ internal fun moreFlowTestModule(
     drive: GoogleDriveController = fakeGoogleDrive(),
     tax: TaxSettingsRepository = FakeTaxSettingsRepository(),
     appPin: String? = null,
+    accounts: AccountRepository = FakeAccounts(),
+    accountCloud: AccountCloud = FakeAccountCloud(),
 ) = module {
+    single<AccountRepository> { accounts }
+    single<AccountCloud> { accountCloud }
     single<ProfileRepository> { profile }
     single<CurrencyRepository> { FakeCurrencyRepository() }
     single { SaveHomeCurrencyUseCase(get()) }

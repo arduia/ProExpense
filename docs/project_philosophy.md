@@ -12,7 +12,9 @@
 
 > To support tracking and recording of personal finances in the easiest and most effortless way possible.
 
-**Mission in one line:** Build a personal finance notebook that anyone can open, log in seconds, and trust — without banks, accounts, or the internet.
+**Mission in one line:** Build a personal finance notebook that anyone can open, log in seconds, and trust — without banks, registration, or the internet.
+
+**Product aim:** more expenses logged, more friends connected, more memories kept. So adding, connecting and coming back are easy; removing is always possible, honest and out of the way. Simplicity, privacy and trust stay above this aim.
 
 **Android today:** The existing **Pro Expense** app is the first implementation vehicle on `refactor/v2-migration`. The long-term product is a **cross-platform Finance Tracker** (KMP shared logic, Compose on Android, SwiftUI on iOS).
 
@@ -66,7 +68,9 @@ These beliefs guide every product and engineering decision. When in doubt, retur
   server-side identity as a result. The same optional sign-in can fill in the profile at setup and keep
   an encrypted copy of the profile only, no expenses (REQ-ONB-2).
 - PIN auth is **local only** (Keystore / Keychain); it protects the device, not a remote identity.
-- **No server, own storage** (product core 3, REQ-PRD-1): there is no Pro Expense server or account.
+- **No server, own storage** (product core 3, REQ-PRD-1): there is no Pro Expense server,
+  registration or password. Every user has an account of their own that works anonymously; a Google sign-in
+  may be used to recognise friends and never unlocks the app (REQ-PRD-5).
   Any AI or recognition runs on the phone — no cloud AI or cloud speech, ever (product core 4).
 - The records in the Drive copy are encrypted on the phone before they are sent. Without a Drive PIN the key
   lies in the same private folder, so Google could still open them; an optional 6-digit Drive PIN protects

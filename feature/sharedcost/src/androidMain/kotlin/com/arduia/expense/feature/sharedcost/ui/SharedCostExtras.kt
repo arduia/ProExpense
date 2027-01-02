@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.sharedcost.R
+import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitState
 import com.arduia.expense.ui.design.ProIcon
@@ -96,10 +97,16 @@ private fun PeopleChoice(
             modifier = Modifier.padding(top = dimens.space8),
         ) {
             state.participants.forEachIndexed { index, person ->
-                if (isShown(index)) PeopleChip(person.name, isSelected(index), onClick = { onClick(index) })
+                if (isShown(index)) PeopleChip(state.chipLabel(person), isSelected(index), onClick = { onClick(index) })
             }
         }
     }
+}
+
+/** Two people of one name in a split carry what tells them apart. */
+private fun SharedCostUiState.chipLabel(person: SharedCostParticipantUi): String {
+    val isShared = participants.count { it.name.equals(person.name, ignoreCase = true) } > 1
+    return listOfNotNull(person.name, person.friend?.caption?.takeIf { isShared }).joinToString(" · ")
 }
 
 @Composable

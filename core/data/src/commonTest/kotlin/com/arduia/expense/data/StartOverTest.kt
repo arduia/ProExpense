@@ -53,6 +53,8 @@ class StartOverTest {
                 inCloudToo: Boolean,
             ) = Result.Success(Unit)
 
+            override suspend fun clearRecords(unchangedSince: Long?) = Result.Success(true)
+
             override suspend fun clearAll(): Result<Unit> {
                 hold?.await()
                 log += "data"

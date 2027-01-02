@@ -40,11 +40,11 @@ class SchemaUpgradeTest {
     @Test
     fun anUpdatedDatabaseHasTheSameTablesAsANewOne() {
         val new = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { inMemoryDatabase(it) }
-        for (version in 1..10) {
+        for (version in 1..12) {
             val updated = oldDatabase(version).also { it.update(version) }
             assertEquals(schemaOf(new), schemaOf(updated), "from version $version")
         }
-        assertEquals(11, ProExpenseDatabase.Schema.version)
+        assertEquals(13, ProExpenseDatabase.Schema.version)
     }
 
     @Test
@@ -223,7 +223,7 @@ class SchemaUpgradeTest {
                 .replace("\"", "")
                 .replace(Regex("\\s+"), " ")
                 .trim()
-        if (name !in setOf("app_meta")) return oneLine
+        if (name !in setOf("app_meta", "split_share")) return oneLine
         return oneLine
             .substringAfter("(")
             .substringBeforeLast(")")

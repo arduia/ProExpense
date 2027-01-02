@@ -83,6 +83,10 @@ data class FriendFormUi(
     val canDelete: Boolean = false,
     // In a plan: a card says why the info stays, in place of Delete (REQ-PLN-5 R19).
     val deleteBlockedTitle: String? = null,
+    /** The name before this edit, above the title. */
+    val savedName: String? = null,
+    /** Set while the friend is connected; they cannot be deleted then. */
+    val connection: FriendConnectionUi? = null,
     /** The typed name is a friend's, who can be used instead (REQ-SHC-3 R10). */
     val useFriendLabel: String? = null,
     /** The name came from a bill and is untouched: all of it is selected, so the first letter replaces it. */
@@ -107,6 +111,7 @@ class FriendFormActions(
     val onPicture: () -> Unit,
     val onSave: () -> Unit,
     val onDelete: () -> Unit = {},
+    val onConnection: () -> Unit = {},
     val onUseFriend: () -> Unit = {},
 ) {
     companion object {
@@ -398,7 +403,7 @@ fun FriendEditScreen(
                 .navigationBarsPadding()
                 .imePadding(),
     ) {
-        ProFlatHeader(title = stringResource(R.string.friends_edit_title), onBack = onBack)
+        ProFlatHeader(title = stringResource(R.string.friends_edit_title), onBack = onBack, eyebrow = form.savedName)
         Column(
             modifier =
                 Modifier
@@ -412,6 +417,7 @@ fun FriendEditScreen(
             FriendPictureSlot(form, ProAvatarSize.Hero, actions.onPicture)
             FriendFields(form, actions, showAllFields = true, nameFocus = null)
             when {
+                form.connection != null -> ConnectionInEdit(form.connection, actions.onConnection)
                 form.deleteBlockedTitle != null ->
                     DeleteBlockedCard(
                         form.deleteBlockedTitle,

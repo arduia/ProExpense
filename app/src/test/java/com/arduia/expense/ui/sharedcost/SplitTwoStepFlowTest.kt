@@ -9,14 +9,18 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import com.arduia.expense.domain.Friend
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsFlow
 import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
@@ -73,9 +77,12 @@ class SplitTwoStepFlowTest {
     private fun Flow(
         prefill: SplitPrefill? = null,
         startAtNewSplit: Boolean = false,
+        friends: List<Friend> = emptyList(),
     ) {
         ProExpenseTheme {
             SharedCostsFlow(
+                friends = friends,
+                sameNameCaptions = splitKenCaptions.takeIf { friends.isNotEmpty() }.orEmpty(),
                 onDismiss = { dismissed++ },
                 history = history,
                 sharedCostDetails = mapOf("1" to stored),
@@ -255,6 +262,25 @@ class SplitTwoStepFlowTest {
         rule.mainClock.autoAdvance = true
         rule.waitForIdle()
         assertEquals(1, saved.size)
+    }
+
+    // REQ-PRD-5 R33: the split is not saved for "some Ken"; the app asks which one.
+    @Test
+    fun aNameOfTwoFriends_isAskedAbout_beforeSaving() {
+        rule.setContent { Flow(prefill = SplitPrefill("90", 2, "Taxi"), friends = splitKens) }
+        rule.onNodeWithContentDescription("Edit Person 2").performScrollTo().performClick()
+        rule.onNode(hasSetTextAction() and hasText("Person 2")).performTextReplacement("Ken")
+        rule.onNodeWithText("Done").performClick()
+        rule.waitForIdle()
+        save()
+        rule.waitForIdle()
+        assertEquals(0, saved.size)
+        rule.onNodeWithText("Two friends are called Ken. Choose one.").assertExists()
+        rule.onAllNodesWithText("Connected Jan 9").onLast().performClick()
+        rule.onNodeWithText("Done").performClick()
+        rule.waitForIdle()
+        save()
+        assertEquals(listOf(splitKens[1].tag), saved.single().names.drop(1))
     }
 
     // T8 / PC16, US-SHC-3 Scenario 3.

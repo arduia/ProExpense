@@ -43,7 +43,8 @@ object FriendRules {
             trimmed.length > NAME_MAX -> FriendError.NAME_TOO_LONG
             // "Person 4" says nobody has a name yet; only a friend who is already called that may keep it.
             UnnamedPerson.matches(name) && others.none { it.id == id && it.key == key } -> FriendError.NAME_EMPTY
-            others.any { it.id != id && it.key == key } -> FriendError.NAME_TAKEN
+            others.any { it.id != id && it.key == key } && others.none { it.id == id && PersonKey.isSeparate(it.key) } ->
+                FriendError.NAME_TAKEN
             else -> null
         }
     }

@@ -2,6 +2,7 @@ package com.arduia.expense.feature.importexport
 
 import com.arduia.expense.data.BackupComparison
 import com.arduia.expense.data.BackupContents
+import com.arduia.expense.data.BackupEntries
 import com.arduia.expense.data.ImportExportRepository
 import com.arduia.expense.data.RestoreSummary
 import com.arduia.expense.data.Result
@@ -39,6 +40,26 @@ internal class FakeImportExportRepository(
 }
 
 class ExportGroupedDataUseCaseTest {
+    // C19, C20, C38: the secret key leaves the phone only behind a password
+    @Test
+    fun theAccountIsOnlyInABackupWithAPassword() =
+        runTest {
+            val export = ExportGroupedDataUseCase(FakeImportExportRepository(Result.Success(emptyMap())), FakeAccountBackup("secret"))
+            assertEquals(Result.Success(emptyMap<String, String>()), export())
+            assertEquals(Result.Success(emptyMap<String, String>()), export(" "))
+            assertEquals(Result.Success(mapOf(BackupEntries.ACCOUNT to "secret")), export("1234"))
+        }
+
+    // REQ-PRD-6 C29: so do the addresses and keys of what is shared
+    @Test
+    fun theKeysOfWhatIsSharedAreOnlyInABackupWithAPassword() =
+        runTest {
+            val files = BackupEntries.ONLY_LOCKED.associateWith { "id" } + (BackupEntries.RECEIVED_COSTS to "id")
+            val export = ExportGroupedDataUseCase(FakeImportExportRepository(Result.Success(files)))
+            assertEquals(Result.Success(mapOf(BackupEntries.RECEIVED_COSTS to "id")), export())
+            assertEquals(Result.Success(files), export("1234"))
+        }
+
     @Test
     fun invoke_delegatesToRepository() =
         runTest {

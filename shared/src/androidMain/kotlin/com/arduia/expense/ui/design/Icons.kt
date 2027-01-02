@@ -97,6 +97,11 @@ enum class ProIconGlyph(
     Tag(R.drawable.ic_tag),
     Percent(R.drawable.ic_percent),
     Copy(R.drawable.ic_copy),
+    Exclaim(R.drawable.ic_exclaim),
+    Qr(R.drawable.ic_qr),
+    File(R.drawable.ic_file),
+    Heart(R.drawable.ic_heart),
+    Link(R.drawable.ic_link),
 }
 
 private val categoryIconByCatalogueId: Map<String, ProIconGlyph> =

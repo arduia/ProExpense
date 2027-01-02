@@ -99,6 +99,9 @@ import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitCustomOff
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitFriends
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitState
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitUnnamed
+import com.arduia.expense.ui.account.AccountActions
+import com.arduia.expense.ui.account.YourAccountScreen
+import com.arduia.expense.ui.account.previewProfile
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
@@ -117,9 +120,7 @@ import com.arduia.expense.ui.home.previewHomeLoading
 import com.arduia.expense.ui.home.previewHomeNoBudget
 import com.arduia.expense.ui.home.previewHomeTrip
 import com.arduia.expense.ui.more.MoreHubScreen
-import com.arduia.expense.ui.more.MoreProfileScreen
-import com.arduia.expense.ui.more.ProfileActions
-import com.arduia.expense.ui.more.previewProfileOpened
+import com.arduia.expense.ui.preview.previewAccountSignedIn
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.splash.SplashScreen
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -679,12 +680,8 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                             onAddClick = {},
                         )
                     },
-                    UiCatalogEntry("more_profile", "Your profile") {
-                        MoreProfileScreen(
-                            state = previewProfileOpened,
-                            currencyCode = "USD",
-                            actions = ProfileActions.None,
-                        )
+                    UiCatalogEntry("more_profile", "Your account") {
+                        YourAccountScreen(previewAccountSignedIn, AccountActions(), profile = previewProfile)
                     },
                     UiCatalogEntry("more_currency", "Currency") {
                         MoreCurrencyScreen(

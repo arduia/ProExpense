@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
@@ -56,6 +57,13 @@ import com.arduia.expense.feature.onboarding.ui.rememberGoogleProfileUi
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.ui.cloudSyncRow
 import com.arduia.expense.ui.FeatureUiRegistry
+import com.arduia.expense.ui.account.AccountActions
+import com.arduia.expense.ui.account.AccountPages
+import com.arduia.expense.ui.account.ProfileActions
+import com.arduia.expense.ui.account.YourAccountScreen
+import com.arduia.expense.ui.account.rememberAccountPageActions
+import com.arduia.expense.ui.account.rememberAccountPages
+import com.arduia.expense.ui.account.rememberAccountUi
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.design.HomeNavTab
@@ -91,9 +99,18 @@ import com.arduia.expense.shared.R as SharedR
 
 private const val REMINDERS_BLOCKED_ROW_ID = "remindersBlocked"
 
+/** The account's pages, and signing out, which the shell holds. */
+@Immutable
+data class AccountInMore(
+    val pages: AccountPages,
+    val onSignOut: () -> Unit = {},
+    val isSignOutOpen: Boolean = false,
+    val onCode: () -> Unit = {},
+)
+
 internal enum class MoreStep {
     Hub,
-    Profile,
+    Account,
     Currency,
     Backup,
     Clear,
@@ -143,6 +160,7 @@ fun MoreFlow(
     taxCategories: TaxCategories = TaxCategories(),
     onEnterDrivePin: () -> Unit = {},
     dataFlows: DataFlowsInMore = DataFlowsInMore(),
+    account: AccountInMore = AccountInMore(rememberAccountPages()),
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -165,7 +183,7 @@ fun MoreFlow(
     val drive by driveController.state.collectAsState()
     val cloudStatus by driveController.cloudStatus.collectAsState()
     val googleProfile: GoogleProfile = koinInject()
-    val google = rememberGoogleProfileUi(googleProfile)
+    val google = rememberGoogleProfileUi(googleProfile, onEnterDrivePin)
     val notificationsController: NotificationsController = koinInject()
     val remindersController: RemindersController = koinInject()
     val themeLightLabel = stringResource(R.string.theme_light)
@@ -175,7 +193,6 @@ fun MoreFlow(
     // Saveable: the More tab leaves composition while a pushed screen covers it (TD-UI-2 D2).
     var step by rememberSaveable(stateSaver = MoreStepSaver) { mutableStateOf(MoreStep.Hub) }
     val profile by profileEditor.state.collectAsState()
-    // The editor alone says whether Your profile is open: it outlives the PIN lock, this step does not.
     // Google Drive lies over where it was opened from, so back finds the unsaved edits (REQ-SYNC-2 R9).
     var isDriveOpen by googleDriveOpen
     val shownStep =
@@ -184,11 +201,11 @@ fun MoreFlow(
             isDriveOpen -> MoreStep.Sync
             dataFlows.isOpen -> MoreStep.Clear
             dataFlows.isBackupOpen -> MoreStep.Backup
-            profile.isOpen -> MoreStep.Profile
+            account.pages.isOpen -> MoreStep.Account
             else -> step
         }
     BackHandler(enabled = shownStep != MoreStep.Hub) { step = MoreStep.Hub }
-    // R6: back from Your profile finds More where it was left.
+    // R6: back from Your account finds More where it was left.
     val hubScroll = rememberScrollState()
     var selectedCurrency by remember { mutableStateOf("USD") }
     var displayName by remember { mutableStateOf(initialDisplayName.orEmpty()) }
@@ -227,6 +244,8 @@ fun MoreFlow(
         toast = ProToastData(ProToastKind.Note, context.getString(textRes))
     }
     val cloudRow = cloudSyncRow(drive, cloudStatus)
+    // Read here, so that the page opens with what is known already.
+    val accountUi = rememberAccountUi(displayName, profile.savedPicture, drive)
     // Mirrors the stored choice synchronously: setEnabled persists in a coroutine that can land after ON_RESUME.
     var notificationsStored by remember { mutableStateOf(notificationsController.isEnabled()) }
 
@@ -494,29 +513,32 @@ fun MoreFlow(
 
     val profileActions =
         ProfileActions(
+            onEditName = profileEditor::startNaming,
             onName = profileEditor::setName,
+            onCancelName = profileEditor::stopNaming,
             onPicture = profileEditor::openPicker,
             onPickPhoto = { profileEditor.launchPhotoPicker() },
             onPickAvatar = profileEditor::pickAvatar,
             onRemovePicture = profileEditor::removePicture,
             onClosePicker = profileEditor::closePicker,
-            onSave = {
-                val changes = profile.changes
-                profileEditor.save { name ->
+            onSaveName = {
+                profileEditor.saveName { name ->
                     displayName = name
                     onDisplayNameChanged(name)
-                    googleProfile.profileSaved(changes)
                 }
             },
-            onBack = profileEditor::close,
-            onEditName = profileEditor::unlockName,
             crop = profileEditor.cropActions(),
         )
-    LaunchedEffect(profile.justSaved) {
-        if (profile.justSaved) {
-            toast = ProToastData(ProToastKind.Done, context.getString(R.string.more_profile_saved))
-            profileEditor.savedShown()
+    LaunchedEffect(profile.notice) {
+        when (val notice = profile.notice) {
+            is ProfileNotice.Saved -> {
+                googleProfile.profileSaved(notice.changes)
+                toast = ProToastData(ProToastKind.Done, context.getString(R.string.more_profile_saved))
+            }
+            ProfileNotice.PictureNotSaved -> showNote(R.string.more_profile_save_failed)
+            null -> return@LaunchedEffect
         }
+        profileEditor.noticeShown()
     }
 
     Box(
@@ -543,7 +565,10 @@ fun MoreFlow(
                         state = hubState,
                         onEnterDrivePin = onEnterDrivePin,
                         profilePicture = profile.savedPicture,
-                        onProfileClick = { profileEditor.open(displayName) },
+                        onProfileClick = {
+                            profileEditor.open(displayName, isAccount = true)
+                            account.pages.open()
+                        },
                         scrollState = hubScroll,
                         onFeatureClick = { id ->
                             when (id) {
@@ -627,14 +652,27 @@ fun MoreFlow(
                         onTabSelected = onTabSelected,
                         onAddClick = onAddClick,
                     )
-                MoreStep.Profile ->
-                    MoreProfileScreen(
-                        state = profile,
-                        currencyCode = selectedCurrency,
-                        actions = profileActions,
+                MoreStep.Account ->
+                    YourAccountScreen(
+                        state = accountUi,
                         google = google,
-                        drive = drive,
-                        onOpenDrive = { isDriveOpen = true },
+                        profile = profile,
+                        page = account.pages.page,
+                        actions =
+                            AccountActions(
+                                onCode = account.onCode,
+                                onBack = {
+                                    account.pages.close()
+                                    profileEditor.close()
+                                },
+                                onBackup = dataFlows.onOpenBackup,
+                                onCloudSync = { isDriveOpen = true },
+                                onAllow = driveController::allowAccess,
+                                onEnterPin = onEnterDrivePin,
+                                onSignOut = account.onSignOut,
+                                profile = profileActions,
+                                page = rememberAccountPageActions(accountUi.account, account.pages),
+                            ),
                     )
                 MoreStep.Currency ->
                     features.currency.SettingsFlow(
@@ -670,6 +708,8 @@ fun MoreFlow(
                         onBack = { isDriveOpen = false },
                         confirm = { then -> if (pinEnabled) afterAppPin = then else then() },
                         onDeleteCopy = dataFlows.onOpenCopy,
+                        onSignOut = account.onSignOut,
+                        isSignOutOpen = account.isSignOutOpen,
                     )
                 MoreStep.Categories ->
                     features.categories.CategoryListFlow(

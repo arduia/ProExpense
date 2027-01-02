@@ -203,7 +203,7 @@ private fun DrivePinQuestion(
         body = AnnotatedString(stringResource(body)),
         confirmLabel = stringResource(confirm),
         onConfirm = onConfirm,
-        dismissLabel = stringResource(R.string.drive_remove_cancel),
+        dismissLabel = stringResource(R.string.drive_cancel),
         onDismiss = { if (answer != PinSaving.SAVING) onDismiss() },
         confirmVariant = ProButtonVariant.Danger,
         busy = answer == PinSaving.SAVING,

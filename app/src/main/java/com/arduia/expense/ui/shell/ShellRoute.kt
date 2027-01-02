@@ -56,11 +56,23 @@ sealed class ShellRoute(
     /** Opened by holding the cloud on Home; in More it is a page of that tab (REQ-SYNC-4 R13). */
     data object CloudSync : ShellRoute("cloud-sync")
 
+    /** The user's own code, and the ways to get a friend's (REQ-PRD-5 R21). */
+    data object YourCode : ShellRoute("your-code")
+
+    /** Whose code or file it is; what was read is not kept with the route. */
+    data object Connect : ShellRoute("connect")
+
+    /** The friend still needs the user's profile. */
+    data class AlmostConnected(
+        val friendId: String,
+    ) : ShellRoute(ALMOST_PREFIX + friendId)
+
     companion object {
         private const val EDIT_PREFIX = "edit:"
         private const val PLAN_PREFIX = "plan:"
         private const val RECORD_PREFIX = "record:"
         private const val PERSON_PREFIX = "person:"
+        private const val ALMOST_PREFIX = "almost:"
 
         private val withIds: List<Pair<String, (String) -> ShellRoute>> =
             listOf(
@@ -68,6 +80,7 @@ sealed class ShellRoute(
                 PLAN_PREFIX to ::Plan,
                 RECORD_PREFIX to ::Record,
                 PERSON_PREFIX to ::Person,
+                ALMOST_PREFIX to ::AlmostConnected,
             )
 
         private val fixed: List<ShellRoute> by lazy {
@@ -85,6 +98,8 @@ sealed class ShellRoute(
                 CustomizeHome,
                 QuickAccess,
                 CloudSync,
+                YourCode,
+                Connect,
             )
         }
 

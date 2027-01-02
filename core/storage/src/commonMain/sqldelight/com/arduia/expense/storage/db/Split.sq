@@ -1,5 +1,6 @@
 -- One row per person in split_share. position 0 is the user ('me'). share_cents: null in an equal split.
 -- is_payer: who fronted the money (nobody marked = the user, REQ-PRD-1 R12); is_paid: paid their share back.
+-- paid_cents: how much of it was paid, once the share has changed since; null = all of it.
 -- record_as_transaction: when 1 the split also has an expense with the same id.
 CREATE TABLE split (
     id TEXT NOT NULL PRIMARY KEY,
@@ -66,7 +67,8 @@ CREATE TABLE split_share (
     changed_by TEXT NOT NULL DEFAULT '',
     deleted_at INTEGER,
     sync_month TEXT,
-    extra TEXT
+    extra TEXT,
+    paid_cents INTEGER
 );
 
 CREATE INDEX split_share_segment_idx ON split_share(sync_month, changed_by);
@@ -91,6 +93,7 @@ WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
     OR new.share_cents IS NOT old.share_cents
     OR new.is_payer IS NOT old.is_payer
     OR new.is_paid IS NOT old.is_paid
+    OR new.paid_cents IS NOT old.paid_cents
     OR new.deleted_at IS NOT old.deleted_at
     OR new.sync_month IS NOT old.sync_month
 )
@@ -107,8 +110,8 @@ END;
 CREATE VIEW split_row AS
 SELECT
     s.id, s.title, s.total_cents, s.currency_code, s.is_equal, s.is_archived, s.record_as_transaction, s.recorded_at,
-    s.changed_at, t.id AS plan_id, h.id AS share_id, h.position, h.share_cents, h.is_payer, h.is_paid,
-    COALESCE(NULLIF(p.name, ''), '?') AS person_name, h.person_id,
+    s.changed_at, t.id AS plan_id, h.id AS share_id, h.position, h.share_cents, h.is_payer, h.is_paid, h.paid_cents,
+    COALESCE(NULLIF(p.name, ''), '?') AS person_name, p.name_key AS person_key, h.person_id,
     p.is_friend = 1 OR EXISTS (SELECT 1 FROM person f WHERE f.id = p.merged_into AND f.is_friend = 1) AS is_friend
 FROM split s
 JOIN split_share h ON h.split_id = s.id AND h.deleted_at IS NULL AND h.changed_at > 0
@@ -131,8 +134,8 @@ ON CONFLICT(id) DO UPDATE SET
     deleted_at = NULL;
 
 upsertShare:
-INSERT INTO split_share(id, split_id, person_id, position, share_cents, is_payer, is_paid, sync_month)
-VALUES (:id, :split_id, :person_id, :position, :share_cents, :is_payer, :is_paid, (SELECT split.sync_month FROM split WHERE split.id = :split_id))
+INSERT INTO split_share(id, split_id, person_id, position, share_cents, is_payer, is_paid, paid_cents, sync_month)
+VALUES (:id, :split_id, :person_id, :position, :share_cents, :is_payer, :is_paid, :paid_cents, (SELECT split.sync_month FROM split WHERE split.id = :split_id))
 ON CONFLICT(id) DO UPDATE SET
     split_id = excluded.split_id,
     person_id = excluded.person_id,
@@ -140,15 +143,16 @@ ON CONFLICT(id) DO UPDATE SET
     share_cents = excluded.share_cents,
     is_payer = excluded.is_payer,
     is_paid = excluded.is_paid,
+    paid_cents = excluded.paid_cents,
     sync_month = excluded.sync_month,
     deleted_at = NULL;
 
 deleteShare:
-UPDATE split_share SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), share_cents = NULL
+UPDATE split_share SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), share_cents = NULL, paid_cents = NULL
 WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
 
 deleteSharesOfSplit:
-UPDATE split_share SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), share_cents = NULL
+UPDATE split_share SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), share_cents = NULL, paid_cents = NULL
 WHERE split_id = ? AND deleted_at IS NULL AND changed_at > 0;
 
 selectShares:
@@ -162,7 +166,7 @@ setSharePerson:
 UPDATE split_share SET person_id = ? WHERE id = ?;
 
 setSharePaid:
-UPDATE split_share SET is_paid = ? WHERE id = ?;
+UPDATE split_share SET is_paid = ?, paid_cents = NULL WHERE id = ?;
 
 selectEverySplit:
 SELECT * FROM split_row ORDER BY recorded_at DESC, id DESC, position, share_id;
@@ -179,7 +183,7 @@ UPDATE split SET is_archived = ? WHERE id = ?;
 
 -- Cleared in Drive and on the other phones too: every row is deleted as if by hand (REQ-MORE-5 R24).
 deleteAllShares:
-UPDATE split_share SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), share_cents = NULL, extra = NULL
+UPDATE split_share SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), share_cents = NULL, paid_cents = NULL, extra = NULL
 WHERE split_share.deleted_at IS NULL AND split_share.changed_at > 0;
 
 deleteAllSplits:

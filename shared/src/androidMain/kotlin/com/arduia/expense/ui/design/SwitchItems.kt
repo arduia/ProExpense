@@ -105,16 +105,28 @@ fun ProItemDivider() {
     )
 }
 
+enum class ProGlyphTone { Info, Good, Attention, Danger }
+
 /** The tinted square with an icon that starts a row in a card. */
 @Composable
-fun ProGlyphTile(glyph: ProIconGlyph) {
+fun ProGlyphTile(
+    glyph: ProIconGlyph,
+    tone: ProGlyphTone = ProGlyphTone.Info,
+) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
+    val (fill, ink) =
+        when (tone) {
+            ProGlyphTone.Info -> colors.primaryTint to colors.onPrimaryTint
+            ProGlyphTone.Good -> colors.successTint to colors.success
+            ProGlyphTone.Attention -> colors.warningTint to colors.warning
+            ProGlyphTone.Danger -> colors.dangerTint to colors.danger
+        }
     Box(
-        modifier = Modifier.size(dimens.cardIconTile).background(colors.primaryTint, ProExpenseTheme.shapes.tileSmall),
+        modifier = Modifier.size(dimens.cardIconTile).background(fill, ProExpenseTheme.shapes.tileSmall),
         contentAlignment = Alignment.Center,
     ) {
-        ProIcon(glyph = glyph, contentDescription = null, tint = colors.onPrimaryTint, size = dimens.iconBrand)
+        ProIcon(glyph = glyph, contentDescription = null, tint = ink, size = dimens.iconBrand)
     }
 }
 

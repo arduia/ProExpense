@@ -6,13 +6,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.arduia.expense.data.ConnectRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.PersonKey
+import com.arduia.expense.domain.SameName
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SplitStrategy
 import com.arduia.expense.domain.UnnamedPerson
@@ -36,6 +39,7 @@ import com.arduia.expense.feature.sharedcost.ui.toOption
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProAvatarFace
+import com.arduia.expense.ui.design.connectedOnLabel
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -84,6 +88,11 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
         val friends by
             remember(friendRepository) { friendRepository.observeAll().map<List<Friend>, List<Friend>?> { it } }
                 .collectAsState(initial = null)
+        val connectRepository: ConnectRepository = koinInject()
+        val links by remember(connectRepository) { connectRepository.observe() }.collectAsState(initial = emptyList())
+        val resources = LocalContext.current.resources
+        val sameNameCaptions =
+            SameName.connectedDays(friends.orEmpty(), links).mapValues { connectedOnLabel(resources, it.value) }
         val createSharedCost: CreateSharedCostUseCase = koinInject()
         val updateSharedCost: UpdateSharedCostUseCase = koinInject()
         val deleteSharedCost: DeleteSharedCostUseCase = koinInject()
@@ -123,8 +132,9 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
             recentFriendKeys =
                 sharedCosts
                     .sortedByDescending { it.recordedAtEpochMillis }
-                    .flatMap { cost -> cost.participants.drop(1).map { PersonKey.of(it.name) } }
+                    .flatMap { cost -> cost.participants.drop(1).map { it.personKey } }
                     .distinct(),
+            sameNameCaptions = sameNameCaptions,
             history = history,
             archivedHistory = archivedHistory,
             isLoading = isLoading,
@@ -201,7 +211,7 @@ private fun SharedSplitMode.toSplitMode(): SplitMode =
     }
 
 private fun Participant.toFace(friends: Map<String, Friend>): ProAvatarFace {
-    val friend = if (isFriend) friends[PersonKey.of(name)]?.toOption() else null
+    val friend = if (isFriend) friends[personKey]?.toOption() else null
     return when {
         friend != null ->
             ProAvatarFace(friend.name, friend.initial, friend.avatarIndex, friend.id.takeIf { friend.hasPhoto })
@@ -258,6 +268,7 @@ private fun SharedCost.toUiState(currencySymbol: String): SharedCostUiState {
             participants.map { participant ->
                 SharedCostParticipantUi(
                     name = participant.name,
+                    tag = PersonKey.tagged(participant.name, participant.personKey),
                     shareLabel =
                         AmountInput.formatMoney(shares[participant.id]?.amount?.valueInCents ?: 0L, currencySymbol),
                     isFriend = participant.isFriend,

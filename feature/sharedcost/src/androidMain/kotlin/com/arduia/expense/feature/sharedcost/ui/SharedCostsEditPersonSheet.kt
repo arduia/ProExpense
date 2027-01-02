@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
 import com.arduia.expense.feature.sharedcost.ui.components.SharedCostPersonBadge
@@ -70,6 +72,7 @@ import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFriendAvatarRow
 import com.arduia.expense.ui.design.proRippleClickable
+import com.arduia.expense.ui.design.sameNameHint
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -177,6 +180,7 @@ fun SharedCostsEditPersonSheetContent(
     modifier: Modifier = Modifier,
     homeCurrencySymbol: String = "$",
     friendOffers: (typed: String) -> List<FriendOption> = { emptyList() },
+    onPickFriend: (FriendOption) -> Unit = { onNameChange(it.name) },
     isNameTaken: (typed: String) -> Boolean = { false },
 ) {
     val dimens = ProExpenseTheme.dimensions
@@ -196,7 +200,12 @@ fun SharedCostsEditPersonSheetContent(
     val taken = nameTyped && isNameTaken(name.text)
     val shown = if (taken) people.withNameAt(activeIndex, name.text) else people
     // The first person is always the user, never a friend.
-    val typedName = if (nameTyped) name.text else ""
+    val typedName =
+        when {
+            nameTyped -> name.text
+            person?.isOpen == true -> person.name
+            else -> ""
+        }
     val offers = if (activeIndex == 0 || showAmountKeypad) emptyList() else friendOffers(typedName)
 
     // Selected once typing can start, so the first letter replaces "Person 3".
@@ -226,10 +235,11 @@ fun SharedCostsEditPersonSheetContent(
             }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(top = dimens.space14)) {
                 if (offers.isNotEmpty()) {
-                    FriendsToPick(offers) { friend ->
+                    val sameName = person?.takeIf { it.isOpen }?.let { sameNameHint(it.name, offers.size) }
+                    FriendsToPick(offers, sameName) { friend ->
                         name = TextFieldValue(friend.name, TextRange(friend.name.length))
                         nameTyped = false
-                        onNameChange(friend.name)
+                        onPickFriend(friend)
                         focusManager.clearFocus()
                     }
                 }
@@ -309,6 +319,7 @@ private fun List<SharedCostParticipantUi>.withNameAt(
 @Composable
 private fun FriendsToPick(
     friends: List<FriendOption>,
+    sameName: String?,
     onPick: (FriendOption) -> Unit,
 ) {
     val dimens = ProExpenseTheme.dimensions
@@ -321,6 +332,14 @@ private fun FriendsToPick(
             style = ProExpenseTheme.typography.eyebrow,
             color = ProExpenseTheme.colors.onSurfaceMuted,
         )
+        if (sameName != null) {
+            Text(
+                text = sameName,
+                style = ProExpenseTheme.typography.caption,
+                color = ProExpenseTheme.colors.onSurfaceMuted,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("same-name"),
+            )
+        }
         ProFriendAvatarRow(friends = friends, onPick = onPick, edgeInset = dimens.screenPadding)
     }
 }
@@ -524,10 +543,11 @@ private fun EditPersonPreview(
     activeIndex: Int,
     mode: SharedSplitMode = SharedSplitMode.Equal,
     offers: List<FriendOption> = previewSplitFriends.filter { it.name !in names },
+    people: List<SharedCostParticipantUi> = previewSplitPeople(names, List(names.size) { "30" }),
 ) {
     ProExpenseTheme {
         SharedCostsEditPersonSheetContent(
-            people = previewSplitPeople(names, List(names.size) { "30" }),
+            people = people,
             activeIndex = activeIndex,
             mode = mode,
             activeAmountRaw = "30",
@@ -565,6 +585,22 @@ private fun SharedCostsEditPersonLastPreview() = EditPersonPreview(listOf("You",
 @Composable
 private fun SharedCostsEditPersonNoFriendsPreview() {
     EditPersonPreview(listOf("You", "Person 2"), 1, offers = emptyList())
+}
+
+@Preview(name = "Edit person — two friends of this name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 760)
+@Composable
+private fun SharedCostsEditPersonSameNamePreview() {
+    val offers =
+        listOf(
+            FriendOption("k1", "Ken", "K", 3, caption = "Connected Jan 5"),
+            FriendOption("k2", "Ken", "K", caption = "Connected Jan 9"),
+        )
+    val people =
+        listOf(
+            SharedCostParticipantUi("You", "$30"),
+            SharedCostParticipantUi("Ken", "$30", tag = PersonKey.open("Ken")),
+        )
+    EditPersonPreview(listOf("You", "Ken"), 1, offers = offers, people = people)
 }
 
 @Composable

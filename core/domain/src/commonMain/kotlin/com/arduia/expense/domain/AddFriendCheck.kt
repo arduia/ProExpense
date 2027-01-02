@@ -83,6 +83,6 @@ fun SharedCost.billShare(person: Participant): BillShare {
         money = money,
         isOwedToYou = !isPayer,
         atEpochMillis = recordedAtEpochMillis,
-        isOpen = money.amount.valueInCents > 0 && !isArchived && debtor !in settledParticipantIds,
+        isOpen = isBetweenUs && openShare(debtor).amount.valueInCents > 0,
     )
 }

@@ -4,6 +4,7 @@ import com.arduia.expense.domain.ContentId
 import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.UnnamedPerson
+import com.arduia.expense.storage.db.Friend_account_row
 import com.arduia.expense.storage.db.Person
 import com.arduia.expense.storage.db.PersonQueries
 import com.arduia.expense.storage.db.ProExpenseDatabase
@@ -22,6 +23,7 @@ internal class People(
     private val newId: () -> String = ::randomId,
 ) {
     private val q get() = database.personQueries
+    private val accounts get() = database.friendAccountQueries
 
     fun me(): String {
         val row = q.selectPerson(ME_ID).executeAsOneOrNull()
@@ -38,7 +40,7 @@ internal class People(
         current: String?,
     ): String {
         val name = participant.name.trim()
-        if (participant.isFriend) return idOf(name).also { if (!isFriend(it)) q.markFriend(it) }
+        if (participant.isFriend) return idOf(name, participant.personKey).also { if (!isFriend(it)) q.markFriend(it) }
         val own = participant.personId?.takeIf(::isNobodyElse)
         val isLookedUp = own == null && !UnnamedPerson.matches(name)
         val friend = if (isLookedUp) q.findByKey(PersonKey.of(name)).executeAsOneOrNull() else null
@@ -59,9 +61,11 @@ internal class People(
     private fun isNobodyElse(id: String) = id != ME_ID && !isFriend(id)
 
     /** The last spelling used wins, except for a friend: theirs is only changed in People. */
-    fun idOf(name: String): String {
+    fun idOf(
+        name: String,
+        key: String = PersonKey.of(name),
+    ): String {
         val spelling = name.trim()
-        val key = PersonKey.of(spelling)
         val known = q.findByKey(key).executeAsOneOrNull()
         if (known == null) {
             val id = newId()
@@ -78,6 +82,7 @@ internal class People(
     fun idInPlan(key: String): String = if (key == ME_ID) me() else idOfKey(key)
 
     fun joinSameNames() {
+        keepAccountsApart()
         q
             .selectLinkedPeople()
             .executeAsList()
@@ -86,6 +91,40 @@ internal class People(
             .values
             .filter { it.size > 1 }
             .forEach(::join)
+    }
+
+    /**
+     * One account is one friend, and two accounts are never the same one, also when two phones connected them while
+     * they could not see each other. Every phone comes to the same answer: the first connection counts.
+     */
+    private fun keepAccountsApart() {
+        val first = compareBy<Friend_account_row>({ it.connected_at }, { it.id })
+        val links = accounts.selectAll().executeAsList().sortedWith(first)
+        val kept = links.distinctBy { it.account_id }
+        (links - kept.toSet()).forEach { accounts.deleteLink(it.id) }
+        kept.groupBy { it.person_key }.values.forEach { same ->
+            same.drop(1).forEach { q.setKey(PersonKey.ofAccount(it.person_name, it.account_id), it.id) }
+        }
+    }
+
+    private fun moveAccount(
+        from: List<String>,
+        to: String,
+    ) {
+        if (accounts.selectByPerson(to).executeAsOneOrNull() != null) return
+        val link = from.firstNotNullOfOrNull { accounts.selectByPerson(it).executeAsOneOrNull() } ?: return
+        accounts.deleteLink(link.id)
+        accounts.upsertLink(
+            id = to,
+            account_id = link.account_id,
+            card = link.card,
+            card_address = link.card_address,
+            state = link.state,
+            is_confirmed = link.is_confirmed,
+            knows_address = link.knows_address,
+            connected_at = link.connected_at,
+            connected_by = link.connected_by,
+        )
     }
 
     // Always toward the smallest ID: two phones that join at the same time then never point at each other.
@@ -108,6 +147,7 @@ internal class People(
                 )
             }
             movePhoto(friends.map { it.id }, target.id)
+            moveAccount(others.map { it.id }, target.id)
         }
         others.filter { it.merged_into != target.id }.forEach { q.setMergedInto(target.id, it.id) }
     }

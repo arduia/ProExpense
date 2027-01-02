@@ -25,6 +25,7 @@ import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.FriendMatcher
 import com.arduia.expense.domain.FriendPicture
 import com.arduia.expense.domain.PersonKey
+import com.arduia.expense.domain.SameName
 import com.arduia.expense.feature.loan.R
 import com.arduia.expense.feature.loan.ui.preview.LOAN_NOTE_MAX
 import com.arduia.expense.feature.loan.ui.preview.LoanAddFormState
@@ -41,6 +42,7 @@ import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.sameNameHint
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
@@ -78,6 +80,8 @@ fun LoanFlow(
     // Loan-kind row is tapped, mirroring Shared Costs' `initialViewingId`.
     friends: List<Friend> = emptyList(),
     recentFriendKeys: List<String> = emptyList(),
+    // By friend key, only for friends who share their name.
+    sameNameCaptions: Map<String, String> = emptyMap(),
     initialSelectedRecordId: String? = null,
     // Non-null only when initialSelectedRecordId came from a deep link whose origin (Journal, Home
     // Recents) should be returned to directly on back, instead of LoanListScreen.
@@ -126,15 +130,25 @@ fun LoanFlow(
         if (leavesWithForm) onDismiss() else showForm = false
     }
 
+    /** The picked friend, else the person of the edited loan, else whoever the typed name can only mean. */
+    fun personMeant(): String {
+        val typed = addForm.person.trim()
+        val edited = addForm.editingId?.let { id -> (lentState.all + oweState.all).firstOrNull { it.id == id } }
+        return friends.firstOrNull { it.id == pickedFriendId }?.tag
+            ?: edited?.person?.takeIf { edited.name.trim() == typed }
+            ?: SameName.resolve(typed, friends)
+    }
+
     fun commitRecord() {
         // The form can still be tapped while it slides away: a second tap must not save again.
         if (!showForm) return
         val editingId = addForm.editingId
         val note = addForm.note.trim()
+        val person = personMeant()
         if (editingId != null) {
             onUpdateRecord(
                 editingId,
-                addForm.person.trim(),
+                person,
                 addForm.amountRaw,
                 addForm.dueEpochMillis,
                 note,
@@ -143,7 +157,7 @@ fun LoanFlow(
         } else {
             onSaveRecord(
                 addForm.side,
-                addForm.person.trim(),
+                person,
                 addForm.amountRaw,
                 addForm.dueEpochMillis,
                 note,
@@ -180,6 +194,8 @@ fun LoanFlow(
                     form = addForm,
                     onFormChange = { change -> addForm = addForm.change() },
                     friends = friends,
+                    isPersonOpen = PersonKey.isOpen(personMeant()),
+                    sameNameCaptions = sameNameCaptions,
                     recentFriendKeys = recentFriendKeys,
                     pick = LoanFriendPick(pickedFriendId, pickedNew),
                     onPick = {
@@ -195,14 +211,14 @@ fun LoanFlow(
                     onPickDue = { showDuePicker = true },
                     onBack = ::closeForm,
                     onSave = {
-                        val person = addForm.person.trim()
+                        val person = personMeant()
                         if (addForm.editingId != null) {
                             // Editing an already-committed record isn't a new conflict to warn about.
                             commitRecord()
                         } else {
                             scope.launch {
                                 if (person.isNotBlank() && onCheckConflict(person, addForm.side)) {
-                                    if (showForm) conflictPerson = person
+                                    if (showForm) conflictPerson = PersonKey.nameIn(person)
                                 } else {
                                     commitRecord()
                                 }
@@ -282,7 +298,7 @@ fun LoanFlow(
                                     note = record.subtitle.orEmpty(),
                                     recordAsTransaction = record.recordAsTransaction,
                                 )
-                            val key = PersonKey.of(record.name)
+                            val key = PersonKey.of(record.person)
                             pickedFriendId = friends.firstOrNull { it.key == key }?.id
                             pickedNew = false
                             showForm = true
@@ -376,7 +392,9 @@ private data class LoanFriendPick(
     val isNew: Boolean,
 )
 
-private fun LoanListUiState.holds(id: String): Boolean = (active + settled).any { it.id == id }
+private val LoanListUiState.all: List<LoanRecordUi> get() = active + settled
+
+private fun LoanListUiState.holds(id: String): Boolean = all.any { it.id == id }
 
 private fun LoanRecordUi.recordedLabel(): String =
     if (recordedAtEpochMillis > 0L) PlatformDateFormatter.shortDateLabel(recordedAtEpochMillis) else ""
@@ -399,6 +417,8 @@ private fun LoanFormStep(
     form: LoanAddFormState,
     onFormChange: (LoanAddFormState.() -> LoanAddFormState) -> Unit,
     friends: List<Friend>,
+    isPersonOpen: Boolean,
+    sameNameCaptions: Map<String, String>,
     recentFriendKeys: List<String>,
     pick: LoanFriendPick,
     onPick: (LoanFriendPick) -> Unit,
@@ -412,7 +432,8 @@ private fun LoanFormStep(
     val typed = form.person.trim()
     val answered = samePersonAnswer?.takeIf { it.first == typed }
     val picked = friends.firstOrNull { it.id == pick.friendId }
-    val isLooseName = typed.isNotEmpty() && picked == null && !pick.isNew
+    val called = SameName.friendsCalled(typed, friends)
+    val isLooseName = typed.isNotEmpty() && picked == null && !pick.isNew && called.isEmpty()
     val similar =
         if (form.editingId == null && isLooseName) {
             answered?.second ?: findSimilarPerson(typed)
@@ -426,10 +447,11 @@ private fun LoanFormStep(
         samePersonAnswer = answered?.third,
         friendField =
             LoanFriendFieldState(
-                suggestions = matches.friends.map { it.toOption() },
+                suggestions = matches.friends.map { it.toOption(sameNameCaptions[it.key]) },
                 addNewName = typed.takeIf { matches.canAddNew },
-                selected = picked?.toOption(),
+                selected = picked?.let { it.toOption(sameNameCaptions[it.key]) },
                 selectedIsNew = pick.isNew,
+                sameName = if (isPersonOpen) sameNameHint(typed, called.size) else null,
                 onPick = {
                     onPick(LoanFriendPick(it.id, isNew = false))
                     onFormChange { copy(person = it.name) }
@@ -536,4 +558,5 @@ private fun LoanFlowFormPreview() {
     }
 }
 
-private fun Friend.toOption() = FriendOption(id, name, initial, (picture as? FriendPicture.Avatar)?.index, hasPhoto)
+private fun Friend.toOption(caption: String?) =
+    FriendOption(id, name, initial, (picture as? FriendPicture.Avatar)?.index, hasPhoto, caption)

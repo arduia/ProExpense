@@ -178,6 +178,21 @@ internal const val PREVIEW_SHARE_TEXT =
     "Me and Aiko — open items\nVilla, 3 nights — Aiko owes me $30.00 (Nov 28)\n" +
         "Dinner at Jimbaran — Aiko owes me $15.00 (Nov 29)\nTotal: Aiko owes me $45.00"
 
+val previewConnection =
+    FriendConnectionUi(
+        state = ConnectionState.CONNECTED,
+        name = "Ken",
+        initial = "K",
+        avatarIndex = 3,
+        since = "Jan 5",
+        isSignedIn = true,
+        splits = 2,
+        lastSplit = "Jan 4",
+        loans = 1,
+        openLoans = 1,
+        together = "2 splits and 1 loan",
+    )
+
 private fun previewFromSplit(
     name: String,
     billTitle: String,
