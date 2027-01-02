@@ -29,7 +29,7 @@ called by its people instead of "Shared split". The user sees at a glance what a
 |----|-------------|
 | R1 | Every row of Recent splits and Archived shall show small pictures of the people in the split, whether or not the split has a name. The user is not pictured: they are in every split. |
 | R2 | A picture is the same as on the split's own screen: photo, avatar or initial for a friend, the initial for somebody who is not a friend. Somebody without a name ("Person 4") shows their number in grey. |
-| R3 | When not everybody fits, the last place shall show how many more there are, as "+4". Pictures follow the order of the bill. |
+| R3 | The pictures shall stand in one overlapping row under the amounts and the date, in the order of the bill. Up to five people are pictured; with more, a last circle counts the rest, as "+2". The split icon and "4 people · $60 each · May 24" stay. |
 | R4 | A split with a name shall show that name as the title. |
 | R5 | A split without a name shall show the names of its people as the title, in the order of the bill, separated by commas: "Ben, Dee, Mia". Up to three names are shown; the rest, and everybody without a name, are counted: "Ben, Mira +1". A title that is too long for the row ends with "…"; the count stays visible. |
 | R6 | When nobody in an unnamed split has a name, the title shall be "You and 1 other" or "You and 3 others". |
@@ -46,7 +46,7 @@ called by its people instead of "Shared split". The user sees at a glance what a
 | C3 | No name given; Ben, Mira and Person 4 | Title "Ben, Mira +1" | R5 |
 | C4 | No name given; Person 2, 3 and 4 | Title "You and 3 others"; grey 2, 3, 4 | R2, R6 |
 | C5 | Two people, no name given, Person 2 | Title "You and 1 other"; one picture | R1, R6 |
-| C6 | 20 people | The places that fit, the last one "+n"; the row does not grow | R3 |
+| C6 | 20 people | Five pictures and "+14"; the row is as high as with one person | R3 |
 | C7 | Unnamed split saved in Thai, the app is now in English | Treated as unnamed | R7 |
 | C8 | Ben's picture changes | His new picture is in every row he is in | R8 |
 | C9 | Three names of 30 characters | The title ends with "…"; the total is not cut | R5 |
@@ -70,7 +70,7 @@ called by its people instead of "Shared split". The user sees at a glance what a
 ## Impact
 
 - **Screens:** 10. · **Modules:** `feature:sharedcost`, `shared` (a group picture). · **Other requirements:** REQ-SHC-1 (list), REQ-SHC-2 (Archived), REQ-PRD-3 R11 (one picture everywhere).
-- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed · approved option: to be filled on approval.
+- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed · chosen option: **B**, a row of faces under the text (approval pending).
 - **Stage 3 (technical design):** needed — visible change, a new shared component and friend creation used by several screens.
 
 ## Assumptions & sources
