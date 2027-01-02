@@ -9,23 +9,23 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.test.assertHeightIsAtLeast
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import com.arduia.expense.shared.CropSquare
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.testing.testPhoto
+import com.arduia.expense.ui.account.AccountActions
+import com.arduia.expense.ui.account.YourAccountScreen
+import com.arduia.expense.ui.account.previewProfile
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.PictureCropUi
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.design.sampleCropPhoto
+import com.arduia.expense.ui.preview.previewAccountSignedIn
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -37,7 +37,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-MORE-3: every state of the corner of More, Your profile and its picture sheet. */
+/** REQ-MORE-3: the corner of More, and choosing and cropping the picture on Your account. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -49,12 +49,10 @@ class MoreProfileScreenshotTest {
     @get:Rule
     val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val opened = previewProfileOpened
-    private val editing = opened.copy(name = "Maya T")
+    private val opened = previewProfile.copy(savedPicture = ProfilePictureUi(avatarIndex = 2))
     private val picking = opened.copy(pickerOpen = true)
     private val cropping = picking.copy(crop = PictureCropUi(sampleCropPhoto()))
     private val part = CropSquare(0.2f, 0.42f, 0.59f)
-    private val longName = "Maximiliana Montgomery-Harring"
 
     // Spinners start as an empty ring: stop the clock a little later, on a frame a person would see.
     private fun busy(
@@ -86,7 +84,11 @@ class MoreProfileScreenshotTest {
         darkTheme: Boolean = false,
         fontScale: Float = 1f,
     ) = capture(darkTheme, fontScale) {
-        MoreProfileScreen(state, "USD", ProfileActions.None)
+        YourAccountScreen(
+            state = previewAccountSignedIn.copy(name = state.name, picture = state.savedPicture),
+            actions = AccountActions(),
+            profile = state,
+        )
     }
 
     private fun hub(
@@ -144,46 +146,18 @@ class MoreProfileScreenshotTest {
         )
 
     @Test
-    fun profile_default() = profile(opened)
-
-    @Test
-    fun profile_default_dark() = profile(opened, darkTheme = true)
-
-    @Test
-    fun profile_editing() = profile(editing)
-
-    @Test
-    fun profile_editing_dark() = profile(editing, darkTheme = true)
-
-    @Test
-    fun profile_empty() = profile(ProfileEditorState(isOpen = true))
-
-    @Test
-    fun profile_empty_dark() = profile(ProfileEditorState(isOpen = true), darkTheme = true)
-
-    @Test
-    fun profile_long() = profile(opened.copy(name = longName))
-
-    @Test
-    fun profile_long_dark() = profile(opened.copy(name = longName), darkTheme = true)
-
-    @Test
     fun profile_processing() = busy(opened.copy(processing = true))
 
     @Test
     fun profile_processing_dark() = busy(opened.copy(processing = true), darkTheme = true)
 
     @Test
-    fun profile_saving() = busy(editing.copy(saving = true))
+    fun profile_saving() = busy(opened.copy(isNaming = true, name = "Maya T", saving = true))
 
     @Test
-    fun profile_saving_dark() = busy(editing.copy(saving = true), darkTheme = true)
-
-    @Test
-    fun profile_failed() = profile(editing.copy(saveFailed = true))
-
-    @Test
-    fun profile_failed_dark() = profile(editing.copy(saveFailed = true), darkTheme = true)
+    fun profile_saving_dark() {
+        busy(opened.copy(isNaming = true, name = "Maya T", saving = true), darkTheme = true)
+    }
 
     @Test
     fun picture_avatar() = profile(picking)
@@ -253,38 +227,11 @@ class MoreProfileScreenshotTest {
     private fun ProfileEditorState.withCrop(change: (PictureCropUi) -> PictureCropUi) = copy(crop = change(crop!!))
 
     @Test
-    fun stress_profile_font200() {
-        profile(editing.copy(name = longName, saveFailed = true), fontScale = 2f)
-        saveIsWhole()
-    }
-
-    @Test
-    fun stress_profile_font130() = profile(editing.copy(saveFailed = true), fontScale = 1.3f)
-
-    @Test
     fun stress_picture_font200() = profile(picking.copy(photoRefused = true), fontScale = 2f)
 
     @Test
     @Config(qualifiers = "w360dp-h640dp")
-    fun stress_profile_compact() {
-        profile(editing.copy(saveFailed = true))
-        saveIsWhole()
-    }
-
-    @Test
-    @Config(qualifiers = "w360dp-h640dp")
     fun stress_picture_compact() = profile(picking.copy(photoRefused = true))
-
-    @Test
-    @Config(qualifiers = "w844dp-h390dp-land")
-    fun stress_profile_landscape() {
-        profile(editing.copy(saveFailed = true))
-        saveIsWhole()
-    }
-
-    private fun saveIsWhole() {
-        composeTestRule.onNodeWithTag("profile-save").assertIsDisplayed().assertHeightIsAtLeast(44.dp)
-    }
 
     private companion object {
         const val BUSY_FRAME_MS = 900L

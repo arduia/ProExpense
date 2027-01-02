@@ -59,8 +59,9 @@ import com.arduia.expense.feature.sync.ui.cloudSyncRow
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.account.AccountActions
 import com.arduia.expense.ui.account.AccountPages
-import com.arduia.expense.ui.account.VisiblePage
+import com.arduia.expense.ui.account.ProfileActions
 import com.arduia.expense.ui.account.YourAccountScreen
+import com.arduia.expense.ui.account.rememberAccountPageActions
 import com.arduia.expense.ui.account.rememberAccountPages
 import com.arduia.expense.ui.account.rememberAccountUi
 import com.arduia.expense.ui.design.AmountInput
@@ -110,8 +111,6 @@ data class AccountInMore(
 internal enum class MoreStep {
     Hub,
     Account,
-    Visible,
-    Profile,
     Currency,
     Backup,
     Clear,
@@ -194,7 +193,6 @@ fun MoreFlow(
     // Saveable: the More tab leaves composition while a pushed screen covers it (TD-UI-2 D2).
     var step by rememberSaveable(stateSaver = MoreStepSaver) { mutableStateOf(MoreStep.Hub) }
     val profile by profileEditor.state.collectAsState()
-    // The editor alone says whether Edit profile is open: it outlives the PIN lock, this step does not.
     // Google Drive lies over where it was opened from, so back finds the unsaved edits (REQ-SYNC-2 R9).
     var isDriveOpen by googleDriveOpen
     val shownStep =
@@ -203,8 +201,6 @@ fun MoreFlow(
             isDriveOpen -> MoreStep.Sync
             dataFlows.isOpen -> MoreStep.Clear
             dataFlows.isBackupOpen -> MoreStep.Backup
-            profile.isOpen -> MoreStep.Profile
-            account.pages.isVisibleOpen -> MoreStep.Visible
             account.pages.isOpen -> MoreStep.Account
             else -> step
         }
@@ -517,28 +513,32 @@ fun MoreFlow(
 
     val profileActions =
         ProfileActions(
+            onEditName = profileEditor::startNaming,
             onName = profileEditor::setName,
+            onCancelName = profileEditor::stopNaming,
             onPicture = profileEditor::openPicker,
             onPickPhoto = { profileEditor.launchPhotoPicker() },
             onPickAvatar = profileEditor::pickAvatar,
             onRemovePicture = profileEditor::removePicture,
             onClosePicker = profileEditor::closePicker,
-            onSave = {
-                val changes = profile.changes
-                profileEditor.save { name ->
+            onSaveName = {
+                profileEditor.saveName { name ->
                     displayName = name
                     onDisplayNameChanged(name)
-                    googleProfile.profileSaved(changes)
                 }
             },
-            onBack = profileEditor::close,
             crop = profileEditor.cropActions(),
         )
-    LaunchedEffect(profile.justSaved) {
-        if (profile.justSaved) {
-            toast = ProToastData(ProToastKind.Done, context.getString(R.string.more_profile_saved))
-            profileEditor.savedShown()
+    LaunchedEffect(profile.notice) {
+        when (val notice = profile.notice) {
+            is ProfileNotice.Saved -> {
+                googleProfile.profileSaved(notice.changes)
+                toast = ProToastData(ProToastKind.Done, context.getString(R.string.more_profile_saved))
+            }
+            ProfileNotice.PictureNotSaved -> showNote(R.string.more_profile_save_failed)
+            null -> return@LaunchedEffect
         }
+        profileEditor.noticeShown()
     }
 
     Box(
@@ -565,7 +565,10 @@ fun MoreFlow(
                         state = hubState,
                         onEnterDrivePin = onEnterDrivePin,
                         profilePicture = profile.savedPicture,
-                        onProfileClick = account.pages::open,
+                        onProfileClick = {
+                            profileEditor.open(displayName, isAccount = true)
+                            account.pages.open()
+                        },
                         scrollState = hubScroll,
                         onFeatureClick = { id ->
                             when (id) {
@@ -653,26 +656,23 @@ fun MoreFlow(
                     YourAccountScreen(
                         state = accountUi,
                         google = google,
+                        profile = profile,
+                        page = account.pages.page,
                         actions =
                             AccountActions(
                                 onCode = account.onCode,
-                                onBack = account.pages::close,
-                                onEdit = { profileEditor.open(displayName) },
+                                onBack = {
+                                    account.pages.close()
+                                    profileEditor.close()
+                                },
                                 onBackup = dataFlows.onOpenBackup,
                                 onCloudSync = { isDriveOpen = true },
                                 onAllow = driveController::allowAccess,
                                 onEnterPin = onEnterDrivePin,
-                                onVisible = account.pages::openVisible,
                                 onSignOut = account.onSignOut,
+                                profile = profileActions,
+                                page = rememberAccountPageActions(accountUi.account, account.pages),
                             ),
-                    )
-                MoreStep.Visible ->
-                    VisiblePage(accountUi, account.pages, onEditProfile = { profileEditor.open(displayName) })
-                MoreStep.Profile ->
-                    MoreProfileScreen(
-                        state = profile,
-                        currencyCode = selectedCurrency,
-                        actions = profileActions,
                     )
                 MoreStep.Currency ->
                     features.currency.SettingsFlow(

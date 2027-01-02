@@ -1,6 +1,6 @@
 # REQ-PRD-5 — Pro Expense Account
 
-> **Service:** product-wide — `core:domain`, `core:data`, `core:storage`, `feature:sync`, `feature:onboarding`, `app` · **Screens:** Your account, Sign out, Add to your profile, What friends see, Your code, Connect, Friend · **Priority:** 🟡 Should
+> **Service:** product-wide — `core:domain`, `core:data`, `core:storage`, `feature:sync`, `feature:onboarding`, `app` · **Screens:** Your account, Sign out, Add to your profile, Your code, Connect, Friend · **Priority:** 🟡 Should
 > **Status:** ✅ Implemented — scanning and sharing between two phones still to be checked by hand · **Technical design:** [TD-PRD-5](../../technical_designs/product/TD-PRD-5.md)
 
 ## Summary
@@ -70,7 +70,7 @@ Today: the user is the person row `me` on every phone; the profile is name, pict
 | R14 | When something is not saved, the app shall say how much and why, offer **Save now**, **Try again** or a backup, and turn removing off. Turning it on then asks once more, naming what would be lost. |
 | R15 | The check shall be repeated immediately before removing. Removing deletes everything named above under *Signing out* or nothing, never touches the cloud copy or other phones, and continues after the app was closed in between. |
 | R16 | Every sign-out shall start a new anonymous account with a new key. |
-| R17 | Friends shall see name (up to 30 characters), avatar or initial, and account type. Nothing else is shared without a choice. |
+| R17 | Friends shall see name (up to 30 characters), avatar or initial, and account type. Nothing else is shared without a choice. **Your account** shall show itself as friends see it, on the same page: the eye in the header turns this on and off. A photo of the user's own is not shown to friends, and the page says so. |
 | R18 | No account code shall be shown beside a name. **Account details** holds the 16-character check code and an **optional account name**: empty at first, any name up to 30 characters (letters of every language, digits, spaces and signs, **no emoji**), changeable and removable at any time. It is never asked for. For now nothing checks whether a user name or an account name is already used. It is not shown to or sent to friends. Two friends with the same name are told apart by picture and the date of connecting. |
 | R20 | The email shall be hidden unless the user turns it on. |
 | R21 | **Your code** shall show a QR code renewed every minute and accepted for two minutes. It works anonymous and without a connection. |
@@ -132,6 +132,7 @@ Today: the user is the person row `me` on every phone; the profile is name, pict
 | C37 | Slow connection on a new phone | "Looking for your account", never "no account" | R32 |
 | C38 | All screens, codes, files, exports, logs and error reports are searched | The secret key is found nowhere | R3 |
 | C39 | Ken has not chosen anything; Maya scans him | Name, avatar, type; no code, email, phone number, balance or currency | R17, R18, R20 |
+| C48 | Your account, tap the eye; tap it again or go back | The same page with only what friends get, and the email choice; then the own view again | R17, R20 |
 | C40 | Connected by file, later scanned face to face | "Connected from a file" becomes "This is Ken" | R27 |
 | C41 | Two connected Kens; "Ken" is typed in a new loan | Both listed; Save is off until one is chosen; the loan counts only for that one | R25, R33 |
 | C42 | Backup with two Kens is restored; the same is synced to a second phone | Still two friends with their own records | R25, R33 |

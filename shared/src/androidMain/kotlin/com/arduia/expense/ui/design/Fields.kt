@@ -61,11 +61,14 @@ fun ProfileNameField(
     locked: Boolean = false,
     /** Null while the name may not be opened, so there is no pencil. */
     onUnlock: (() -> Unit)? = {},
+    /** Shown because the user asked to edit: ready to type, with the cursor at the end. */
+    startsEditing: Boolean = false,
+    onDone: (() -> Unit)? = null,
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    var field by remember { mutableStateOf(TextFieldValue(value)) }
-    var isUnlocking by remember { mutableStateOf(false) }
+    var field by remember { mutableStateOf(TextFieldValue(value, TextRange(if (startsEditing) value.length else 0))) }
+    var isUnlocking by remember { mutableStateOf(startsEditing) }
     if (locked) {
         LockedName(
             value = value,
@@ -102,6 +105,8 @@ fun ProfileNameField(
         textStyle = typography.bodyMedium.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         singleLine = true,
+        keyboardOptions = if (onDone == null) KeyboardOptions.Default else KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = onDone?.let { { it() } }),
         decorationBox = { inner ->
             // Drawn inside the field, so a tap anywhere in the box starts typing.
             NameBox(border = colors.primary, fill = colors.surface, icon = colors.primary) {

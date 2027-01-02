@@ -1,14 +1,15 @@
 package com.arduia.expense.ui.account
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -16,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.R
 import com.arduia.expense.data.AmountsText
@@ -26,99 +26,134 @@ import com.arduia.expense.feature.onboarding.ui.GoogleProfileSheet
 import com.arduia.expense.feature.onboarding.ui.GoogleProfileUi
 import com.arduia.expense.feature.sync.ui.syncDay
 import com.arduia.expense.feature.sync.ui.syncTime
-import com.arduia.expense.ui.design.ProAvatarBadge
-import com.arduia.expense.ui.design.ProAvatarEditSlot
-import com.arduia.expense.ui.design.ProAvatarSize
+import com.arduia.expense.ui.design.PictureCropActions
 import com.arduia.expense.ui.design.ProGlyphTone
+import com.arduia.expense.ui.design.ProHeaderIconToggle
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProInfoPill
 import com.arduia.expense.ui.design.ProInfoPillTone
 import com.arduia.expense.ui.design.ProItemDivider
+import com.arduia.expense.ui.design.ProPictureCropHost
 import com.arduia.expense.ui.design.ProRowAction
 import com.arduia.expense.ui.design.ProRowSection
 import com.arduia.expense.ui.design.ProRowTile
 import com.arduia.expense.ui.design.ProScrollPage
 import com.arduia.expense.ui.design.ProStatusRow
-import com.arduia.expense.ui.more.ProfileAvatar
+import com.arduia.expense.ui.more.ProfileEditorState
 import com.arduia.expense.ui.preview.previewAccount
 import com.arduia.expense.ui.preview.previewAccountAdded
 import com.arduia.expense.ui.preview.previewAccountSignedIn
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.ui.theme.rememberProReduceMotion
+
+class ProfileActions(
+    val onEditName: () -> Unit = {},
+    val onName: (String) -> Unit = {},
+    val onSaveName: () -> Unit = {},
+    val onCancelName: () -> Unit = {},
+    val onPicture: () -> Unit = {},
+    val onPickPhoto: () -> Unit = {},
+    val onPickAvatar: (Int) -> Unit = {},
+    val onRemovePicture: () -> Unit = {},
+    val onClosePicker: () -> Unit = {},
+    val crop: PictureCropActions = PictureCropActions(),
+)
 
 class AccountActions(
     val onBack: () -> Unit = {},
-    val onEdit: () -> Unit = {},
     val onBackup: () -> Unit = {},
     val onCloudSync: () -> Unit = {},
     val onAllow: () -> Unit = {},
     val onEnterPin: () -> Unit = {},
     val onCode: () -> Unit = {},
-    val onVisible: () -> Unit = {},
     val onSignOut: () -> Unit = {},
+    val profile: ProfileActions = ProfileActions(),
+    val page: AccountPageActions = AccountPageActions(),
 )
 
-/** More → picture in the corner: who the user is, and how well that is kept (REQ-PRD-5 R1, R2). */
+/**
+ * More → picture in the corner: who the user is, and how well that is kept (REQ-PRD-5 R1, R2). Name and picture are
+ * changed in place, and the eye shows the same page as friends see it (R17).
+ */
 @Composable
 fun YourAccountScreen(
     state: AccountUi,
     actions: AccountActions,
     modifier: Modifier = Modifier,
     google: GoogleProfileUi = GoogleProfileUi(),
+    profile: ProfileEditorState = ProfileEditorState(),
+    page: AccountPageUi = AccountPageUi(),
 ) {
     Box(modifier.fillMaxSize()) {
-        ProScrollPage(stringResource(R.string.account_title), actions.onBack) {
-            AccountHero(state, actions.onEdit)
-            state.status?.let { KeptSection(it, state.account?.savedAtEpochMillis, actions) }
-            FriendsSection(actions)
-            val keys = state.account?.keys.orEmpty()
-            if (keys.size > 1) AddedSection(keys)
-            if (state.isGoogleOffered) GoogleSection(state.email, google, actions.onSignOut)
+        ProScrollPage(
+            title = stringResource(if (page.isFriendsView) R.string.account_visible else R.string.account_title),
+            onBack = {
+                when {
+                    profile.isNaming -> actions.profile.onCancelName()
+                    page.isFriendsView -> actions.page.onFriendsView(false)
+                    else -> actions.onBack()
+                }
+            },
+            trailing = { if (!profile.isNaming) FriendsViewToggle(page.isFriendsView, actions.page.onFriendsView) },
+        ) {
+            AccountHero(state, profile, page.isFriendsView, actions.profile)
+            AccountBody(page.isFriendsView) { isFriendsView ->
+                if (isFriendsView) {
+                    FriendsView(state, actions.page.onEmail)
+                } else {
+                    OwnView(state, google, actions)
+                }
+            }
         }
+        // After the header: the newest back handler answers first, so back closes what lies on top (REQ-MORE-3 R6).
+        AccountDetailsSheets(state, page, actions.page)
+        ProfilePictureSheet(profile, actions.profile)
+        ProPictureCropHost(profile.crop, actions.profile.crop)
         GoogleProfileSheet(google)
     }
 }
 
 @Composable
-private fun AccountHero(
-    state: AccountUi,
-    onEdit: () -> Unit,
+private fun FriendsViewToggle(
+    isOn: Boolean,
+    onChange: (Boolean) -> Unit,
+) = ProHeaderIconToggle(
+    glyph = ProIconGlyph.Eye,
+    isOn = isOn,
+    onChange = onChange,
+    contentDescription = stringResource(R.string.account_visible),
+    modifier = Modifier.testTag("account-friends-view"),
+)
+
+/** One short fade between the two views, so it reads as the same page. */
+@Composable
+private fun AccountBody(
+    isFriendsView: Boolean,
+    content: @Composable (Boolean) -> Unit,
 ) {
-    val dimens = ProExpenseTheme.dimensions
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(dimens.space8),
-    ) {
-        ProAvatarEditSlot(
-            contentDescription = stringResource(R.string.account_edit),
-            onClick = onEdit,
-            size = ProAvatarSize.Hero,
-            modifier = Modifier.padding(bottom = dimens.space4),
-        ) {
-            Box(contentAlignment = Alignment.BottomEnd) {
-                ProfileAvatar(name = state.name, picture = state.picture)
-                ProAvatarBadge(glyph = ProIconGlyph.Edit)
-            }
-        }
-        AccountTitle(state.name)
-        state.isSignedIn?.let {
-            ProInfoPill(
-                text = stringResource(if (it) R.string.account_type_google else R.string.account_type_anonymous),
-                tone = if (it) ProInfoPillTone.Info else ProInfoPillTone.Neutral,
-            )
-        }
-    }
+    val duration = if (rememberProReduceMotion()) 0 else ProExpenseTheme.motion.fadeDurationMillis
+    AnimatedContent(
+        targetState = isFriendsView,
+        transitionSpec = { fadeIn(tween(duration)) togetherWith fadeOut(tween(duration)) },
+        label = "accountView",
+    ) { shown -> content(shown) }
 }
 
 @Composable
-internal fun AccountTitle(name: String) {
-    Text(
-        text = name.ifEmpty { stringResource(R.string.account_no_name) },
-        style = ProExpenseTheme.typography.sheetTitle,
-        color = ProExpenseTheme.colors.onSurface,
-        textAlign = TextAlign.Center,
-    )
+private fun OwnView(
+    state: AccountUi,
+    google: GoogleProfileUi,
+    actions: AccountActions,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space20)) {
+        state.status?.let { KeptSection(it, state.account?.savedAtEpochMillis, actions) }
+        FriendsSection(actions.onCode)
+        val keys = state.account?.keys.orEmpty()
+        if (keys.size > 1) AddedSection(keys)
+        DetailsSection { actions.page.onSheet(AccountSheet.DETAILS) }
+        if (state.isGoogleOffered) GoogleSection(state.email, google, actions.onSignOut)
+    }
 }
 
 @Composable
@@ -196,20 +231,13 @@ private fun savedText(savedAt: Long?): String? =
 private const val JUST_NOW_MILLIS = 60_000L
 
 @Composable
-private fun FriendsSection(actions: AccountActions) {
+private fun FriendsSection(onCode: () -> Unit) {
     ProRowSection(stringResource(R.string.account_section_friends)) {
         ProStatusRow(
             title = stringResource(R.string.account_code),
             line = stringResource(R.string.account_code_line),
             tile = ProRowTile(ProIconGlyph.Qr),
-            onClick = actions.onCode,
-        )
-        ProItemDivider()
-        ProStatusRow(
-            title = stringResource(R.string.account_visible),
-            line = stringResource(R.string.account_visible_line),
-            tile = ProRowTile(ProIconGlyph.User),
-            onClick = actions.onVisible,
+            onClick = onCode,
         )
     }
 }
@@ -265,8 +293,12 @@ private fun GoogleSection(
 private fun AccountPreview(
     state: AccountUi,
     darkTheme: Boolean = false,
+    profile: ProfileEditorState = previewProfile,
+    page: AccountPageUi = AccountPageUi(),
 ) {
-    ProExpenseTheme(darkTheme = darkTheme) { YourAccountScreen(state, AccountActions()) }
+    ProExpenseTheme(darkTheme = darkTheme) {
+        YourAccountScreen(state, AccountActions(), profile = profile, page = page)
+    }
 }
 
 @Preview(name = "Your account — anonymous", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
@@ -296,3 +328,21 @@ private fun AccountOfflinePreview() = AccountPreview(previewAccountSignedIn.copy
 @Preview(name = "Your account — after adding (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable
 private fun AccountAddedPreview() = AccountPreview(previewAccountAdded, darkTheme = true)
+
+@Preview(name = "Your account — as friends see it", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Composable
+private fun AccountFriendsViewPreview() {
+    AccountPreview(previewAccountSignedIn, page = AccountPageUi(isFriendsView = true))
+}
+
+@Preview(name = "Your account — name open", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Composable
+private fun AccountNamingPreview() {
+    AccountPreview(previewAccountSignedIn, profile = previewProfile.copy(isNaming = true))
+}
+
+@Preview(name = "Your account — picture sheet", heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun AccountPicturePreview() {
+    AccountPreview(previewAccountSignedIn, profile = previewProfile.copy(pickerOpen = true))
+}

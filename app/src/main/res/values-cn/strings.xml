@@ -341,7 +341,6 @@
     <string name="home_empty_subtitle">从记下第一笔开始，大约只需五秒。</string>
     <string name="home_log_first_expense">记下第一笔支出</string>
     <string name="home_today_section">今天</string>
-    <string name="more_profile_title">编辑个人资料</string>
     <string name="more_profile_name_helper">与您连接的朋友会看到这个名字。</string>
     <string name="more_profile_save">保存</string>
     <string name="more_profile_saved">资料已保存</string>
@@ -382,7 +381,7 @@
     <string name="account_title">您的账户</string>
     <string name="account_open">打开您的账户</string>
     <string name="account_open_named">打开您的账户，%1$s</string>
-    <string name="account_edit">编辑名字和头像</string>
+    <string name="account_edit_name">编辑你的名字</string>
     <string name="account_no_name">还没有名字</string>
     <string name="account_type_anonymous">匿名</string>
     <string name="account_type_google">已用 Google 登录</string>
@@ -408,7 +407,6 @@
     <string name="account_code">您的二维码</string>
     <string name="account_code_line">出示或发送它来建立连接</string>
     <string name="account_visible">朋友能看到什么</string>
-    <string name="account_visible_line">名字和邮箱</string>
     <string name="account_section_added">此资料中包含</string>
     <string name="account_started">您的账户开始使用</string>
     <string name="account_added">登录时添加</string>
@@ -474,8 +472,8 @@
     <string name="merge_other_line_no_email">它们是另一个 Google 账户退出时保留的，无法加入此账户。</string>
     <string name="merge_backup">保存备份并登录</string>
     <string name="merge_decline">不登录</string>
-    <string name="visible_section_always">始终可见</string>
-    <string name="visible_name">名字</string>
+    <string name="visible_intro">与您连接的朋友只能看到这些。</string>
+    <string name="visible_no_photo">他们看不到您的照片。</string>
     <string name="visible_section_email">邮箱</string>
     <string name="visible_email">邮箱</string>
     <string name="visible_email_hidden">已隐藏</string>

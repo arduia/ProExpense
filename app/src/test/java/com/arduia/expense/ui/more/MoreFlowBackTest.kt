@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,7 +15,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextReplacement
 import com.arduia.expense.data.AccountKept
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.ProfileCopyStatus
@@ -143,24 +141,26 @@ class MoreFlowBackTest {
         rule.onNodeWithTag("drive-profile").assertDoesNotExist()
     }
 
-    // REQ-PRD-5: each page leads back to the one it was opened from, and the edits go with Edit profile.
+    // REQ-PRD-5 R17: the eye shows the same page as friends see it; back returns to the own view, then to More.
     @Test
-    fun whatFriendsSee_leadsToEditProfile_andBackStepByStep() {
+    fun theFriendsView_isTheSamePage_andBackLeavesItFirst() {
         show()
         tapLabel("Open your account, Maya")
         listOf(::systemBack, ::headerBack).forEach { back ->
-            rule.onNodeWithText("What friends see").performSemanticsAction(SemanticsActions.OnClick)
-            rule.waitForIdle()
-            rule.onNodeWithTag("visible-name").performSemanticsAction(SemanticsActions.OnClick)
-            rule.waitForIdle()
-            rule.onNode(hasSetTextAction()).performTextReplacement("Lin")
-            back()
-            rule.onNodeWithTag("visible-name").assertIsDisplayed()
+            tapLabel("What friends see")
+            rule.onNodeWithTag("friends-view").assertIsDisplayed()
+            rule.onNodeWithTag("account-kept").assertDoesNotExist()
+            rule.onNodeWithTag("account-name-edit").assertDoesNotExist()
             back()
             rule.onNodeWithTag("account-kept").assertIsDisplayed()
         }
+        tapLabel("What friends see")
+        tapLabel("What friends see")
+        rule.onNodeWithTag("account-kept").assertIsDisplayed()
         headerBack()
         assertOnMore()
+        tapLabel("Open your account, Maya")
+        rule.onNodeWithTag("account-kept").assertIsDisplayed()
         assertEquals(0, repo.saves)
     }
 

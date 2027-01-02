@@ -11,7 +11,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -34,6 +36,7 @@ import com.arduia.expense.shared.CropSquare
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.FakeGoogleProfile
 import com.arduia.expense.ui.FeatureUiRegistry
+import com.arduia.expense.ui.account.rememberAccountPages
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.sampleCropPhoto
 import com.arduia.expense.ui.theme.ProArtboard
@@ -42,7 +45,6 @@ import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -54,7 +56,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
 
-/** REQ-MORE-3: from the corner of More over Your account to Edit profile and back, on the real [MoreFlow]. */
+/** REQ-MORE-3: from the corner of More to Your account, and changing name and picture there, on the real [MoreFlow]. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -72,7 +74,7 @@ class MoreProfileFlowTest {
     private var homeName = "Maya"
     private lateinit var editor: ProfileEditor
 
-    /** The shape of ExpenseApp: the editor above the gate, More replaced by the PIN lock. */
+    /** The shape of ExpenseApp: the editor and the page above the gate, More replaced by the PIN lock. */
     private fun show(name: String = "Maya") {
         repo.name = name
         homeName = name
@@ -80,6 +82,7 @@ class MoreProfileFlowTest {
             KoinApplication(application = { modules(moreFlowTestModule(repo, google)) }) {
                 ProExpenseTheme {
                     editor = rememberProfileEditor()
+                    val pages = rememberAccountPages()
                     if (!locked) {
                         MoreFlow(
                             features = FeatureUiRegistry(),
@@ -92,6 +95,7 @@ class MoreProfileFlowTest {
                             initialDisplayName = homeName,
                             onDisplayNameChanged = { homeName = it },
                             profileEditor = editor,
+                            account = AccountInMore(pages),
                         )
                     }
                 }
@@ -114,10 +118,19 @@ class MoreProfileFlowTest {
 
     private fun openAccount(name: String = "Maya") = tapLabel("Open your account, $name")
 
-    private fun openProfile() {
+    private fun openName() {
         openAccount()
-        tapLabel(EDIT)
+        editName()
     }
+
+    private fun editName() = tapTag("account-name-edit")
+
+    private fun tapTag(tag: String) {
+        rule.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+    }
+
+    private fun assertField(name: String) = rule.onNode(hasSetTextAction()).assertTextContains(name)
 
     private fun type(name: String) = rule.onNode(hasSetTextAction()).performTextReplacement(name)
 
@@ -131,7 +144,7 @@ class MoreProfileFlowTest {
         rule.onNodeWithTag("google-sign-in").assertIsEnabled()
         systemBack()
         rule.onNodeWithTag("google-sign-in").assertDoesNotExist()
-        rule.onNodeWithContentDescription(EDIT).assertIsDisplayed()
+        rule.onNodeWithTag("account-name-edit").assertIsDisplayed()
 
         rule.onNodeWithTag("account-sign-in").performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithTag("drive-records").performSemanticsAction(SemanticsActions.OnClick)
@@ -150,25 +163,29 @@ class MoreProfileFlowTest {
     fun savingTheProfile_updatesTheCopy() {
         google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON)
         show()
-        openProfile()
+        openName()
         type("Lin")
-        rule.onNodeWithTag("profile-save").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
+        tapTag("profile-save")
         assertEquals(listOf(ProfileChoices(name = true, picture = false)), google.saves)
+        rule.runOnUiThread { editor.pickAvatar(3) }
+        rule.waitForIdle()
+        assertEquals(ProfileChoices(name = false, picture = true), google.saves.last())
     }
 
-    // C1, C2 (R1, R4, R8)
+    // C1, C2 (R1, R2, R4, R8): one page; the pencil opens the name in place, ready to type.
     @Test
-    fun c1_c2_changedName_showsInTheCorner_andIsHandedToHome() {
+    fun c1_c2_changedName_showsOnThePage_inTheCorner_andIsHandedToHome() {
         show()
-        openProfile()
+        openName()
+        rule.onNodeWithText("Your account").assertIsDisplayed()
+        rule.onNode(hasSetTextAction()).assertIsFocused()
         rule.onNodeWithTag("profile-save").assertIsNotEnabled()
         type("Lin")
-        rule.onNodeWithText("Hi, Lin").assertIsDisplayed()
         rule.onNodeWithTag("profile-save").assertIsEnabled()
         tapText("Save")
         rule.waitForIdle()
 
+        rule.onNodeWithTag("profile-save").assertDoesNotExist()
         rule.onNodeWithText("Your account").assertIsDisplayed()
         rule.onNodeWithText("Lin").assertIsDisplayed()
         rule.onNodeWithText("Profile saved").assertIsDisplayed()
@@ -180,63 +197,85 @@ class MoreProfileFlowTest {
 
     // C4 (R3, R8)
     @Test
-    fun c4_withoutAName_theCornerStillOpens_andTheGreetingIsNeutral() {
+    fun c4_withoutAName_theCornerStillOpens_andTheFieldIsEmpty() {
         show(name = "")
         tapLabel("Open your account")
         rule.onNodeWithText("No name yet").assertIsDisplayed()
-        tapLabel(EDIT)
-        rule.onNodeWithText("Hi there").assertIsDisplayed()
+        editName()
         rule.onNodeWithText("Your name").assertIsDisplayed()
     }
 
-    // C7 (R6): both backs reach Your account, then More where it was left, and change nothing.
+    // C7 (R6): back leaves the name, then the page, then More is where it was; nothing is changed.
     @Test
-    fun c7_backReturnsToMore_atTheSamePlace_withoutSaving() {
+    fun c7_backLeavesTheName_thenThePage_withoutSaving() {
         show()
         rule.onNodeWithText("App version").performScrollTo()
         rule.waitForIdle()
         val before = rule.onNodeWithText("App version").fetchSemanticsNode().positionInRoot
-        openProfile()
+        listOf(::systemBack, { tapLabel("Back") }).forEach { back ->
+            openName()
+            type("Lin")
+            back()
+            rule.onNodeWithTag("account-name-edit").assertIsDisplayed()
+            rule.onNodeWithText("Maya").assertIsDisplayed()
+            back()
+            rule.onNodeWithContentDescription("Open your account, Maya").assertIsDisplayed()
+            assertEquals(before, rule.onNodeWithText("App version").fetchSemanticsNode().positionInRoot)
+        }
+        openName()
         type("Lin")
-        systemBack()
-        rule.onNodeWithContentDescription(EDIT).assertIsDisplayed()
-        systemBack()
-        rule.onNodeWithContentDescription("Open your account, Maya").assertIsDisplayed()
-        assertEquals(before, rule.onNodeWithText("App version").fetchSemanticsNode().positionInRoot)
-
-        openProfile()
-        rule.onNodeWithText("Hi, Maya").assertIsDisplayed()
-        tapLabel("Back")
-        rule.onNodeWithContentDescription(EDIT).assertIsDisplayed()
-        tapLabel("Back")
-        rule.onNodeWithContentDescription("Open your account, Maya").assertIsDisplayed()
+        tapTag("profile-cancel")
+        rule.onNodeWithText("Maya").assertIsDisplayed()
         assertEquals(0, repo.saves)
     }
 
     // C12 (R6): with the sheet open, back closes only the sheet.
     @Test
-    fun c12_backClosesTheSheetFirst_andKeepsTheEdits() {
+    fun c12_backClosesTheSheetFirst() {
         show()
-        openProfile()
-        type("Lin")
-        tapLabel("Change your picture")
+        openAccount()
+        tapLabel(PICTURE)
         rule.onNodeWithText("Your picture").assertIsDisplayed()
         systemBack()
         rule.onNodeWithText("Your picture").assertDoesNotExist()
-        rule.onNodeWithText("Hi, Lin").assertIsDisplayed()
+        rule.onNodeWithTag("account-name-edit").assertIsDisplayed()
     }
 
-    // C13 (R7, R10): the lock replaces More while a photo is prepared; the name and the photo survive it.
+    // C8 (R4, R7): a picked picture is kept without another tap.
     @Test
-    fun c13_theLockKeepsTheDraft_andAPhotoFinishedBehindIt() {
+    fun c8_aPickedPicture_isKeptAtOnce() {
         show()
-        openProfile()
-        type("Lin")
+        openAccount()
+        tapLabel(PICTURE)
+        rule.runOnUiThread { editor.pickAvatar(4) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Your picture").assertDoesNotExist()
+        rule.onNodeWithText("Profile saved").assertIsDisplayed()
+        assertEquals(ProfilePicture.Avatar(4), repo.picture.value)
+        assertEquals("Maya", repo.name)
+    }
+
+    @Test
+    fun aPictureThatCannotBeKept_saysSo() {
+        show()
+        openAccount()
+        repo.failure = true
+        rule.runOnUiThread { editor.pickAvatar(4) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Couldn’t save your profile. Try again.").assertIsDisplayed()
+        assertTrue(editor.state.value.picture.isEmpty)
+    }
+
+    // C13 (R7, R10): the lock replaces More while a photo is prepared; the photo survives it.
+    @Test
+    fun c13_theLockKeepsAPhotoFinishedBehindIt() {
+        show()
+        openAccount()
         val read = CompletableDeferred<PickedPhoto?>()
         rule.runOnUiThread { editor.photoPicked { read.await() } }
         locked = true
         rule.waitForIdle()
-        rule.onNodeWithTag("profile-save").assertDoesNotExist()
+        rule.onNodeWithTag("account-name-edit").assertDoesNotExist()
         val jpeg =
             ByteArrayOutputStream()
                 .also {
@@ -261,13 +300,23 @@ class MoreProfileFlowTest {
         rule.waitForIdle()
         assertEquals(part, cut)
 
-        rule.onNodeWithText("Hi, Lin").assertIsDisplayed()
-        assertNotNull(editor.state.value.picture.photo)
-        tapText("Save")
-        rule.waitForIdle()
         assertArrayEquals(jpeg, (repo.picture.value as ProfilePicture.Photo).jpeg)
         systemBack()
-        rule.onNodeWithContentDescription("Open your account, Lin").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Open your account, Maya").assertIsDisplayed()
+    }
+
+    // C13 (R6, R10): what was typed is there after unlocking.
+    @Test
+    fun c13_theLockKeepsTheTypedName() {
+        show()
+        openName()
+        type("Lin")
+        locked = true
+        rule.waitForIdle()
+        rule.onNodeWithTag("profile-name").assertDoesNotExist()
+        locked = false
+        rule.waitForIdle()
+        assertField("Lin")
     }
 
     private fun photo(
@@ -282,8 +331,8 @@ class MoreProfileFlowTest {
     @Test
     fun c16_backFromTheCrop_returnsToTheSheet_thenToThePage() {
         show()
-        openProfile()
-        tapLabel("Change your picture")
+        openAccount()
+        tapLabel(PICTURE)
         val tapBack = { rule.onAllNodesWithContentDescription("Back").onLast().performClick() }
         listOf(::systemBack, tapBack).forEach { back ->
             rule.runOnUiThread { editor.photoPicked { photo(byteArrayOf()) } }
@@ -296,18 +345,17 @@ class MoreProfileFlowTest {
         }
         systemBack()
         rule.onNodeWithText("Your picture").assertDoesNotExist()
-        rule.onNodeWithTag("profile-save").assertIsNotEnabled()
+        assertEquals(0, repo.saves)
     }
 
-    // C17 (R2): Edit profile was asked for, so the name is open to type, with Google too.
+    // C17 (R2): the pencil was tapped, so the name is open to type, with Google too.
     @Test
     fun c17_theNameIsOpen_alsoWithGoogle() {
         google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON)
         show()
-        openProfile()
-        rule.onNodeWithContentDescription("Edit your name").assertDoesNotExist()
+        openName()
         type("Maya T")
-        rule.onNodeWithText("Hi, Maya T").assertIsDisplayed()
+        assertField("Maya T")
     }
 
     // C10 (R8): a stored photo that cannot be read falls back to the initial.
@@ -319,16 +367,16 @@ class MoreProfileFlowTest {
         rule.onNodeWithContentDescription("Open your account, Maya").assertIsDisplayed()
     }
 
-    // State matrix, save → Your account: frame by frame, it never shows the old name.
+    // State matrix, save: frame by frame, the page never shows the old name again.
     @Test
     fun save_neverShowsTheOldName() {
         show()
-        openProfile()
+        openName()
         type("Lin")
         rule.waitForIdle()
         rule.mainClock.autoAdvance = false
         tapText("Save")
-        var sawAccount = false
+        var sawName = false
         repeat(40) {
             rule.mainClock.advanceTimeByFrame()
             val texts =
@@ -337,16 +385,16 @@ class MoreProfileFlowTest {
                     .fetchSemanticsNodes()
                     .flatMap { root -> root.allTexts() }
             assertFalse("frame $it: $texts", "Maya" in texts)
-            sawAccount = sawAccount || "Your account" in texts
+            sawName = sawName || "Lin" in texts
         }
         rule.mainClock.autoAdvance = true
-        assertTrue(sawAccount)
+        assertTrue(sawName)
     }
 
     private fun SemanticsNode.allTexts(): List<String> =
         config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + children.flatMap { it.allTexts() }
 
     private companion object {
-        const val EDIT = "Edit your name and picture"
+        const val PICTURE = "Change your picture"
     }
 }

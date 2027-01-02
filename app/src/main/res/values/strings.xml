@@ -477,7 +477,6 @@
     <string name="shortcut_categories_line">Add or edit categories</string>
     <string name="shortcut_search_line">Find an entry</string>
     <string name="shortcut_full">Up to 4 shortcuts fit on Home</string>
-    <string name="more_profile_title">Edit profile</string>
     <string name="more_profile_name_helper">Friends you connect with see this name.</string>
     <string name="more_profile_save">Save</string>
     <string name="more_profile_saved">Profile saved</string>
@@ -505,7 +504,7 @@
     <string name="account_title">Your account</string>
     <string name="account_open">Open your account</string>
     <string name="account_open_named">Open your account, %1$s</string>
-    <string name="account_edit">Edit your name and picture</string>
+    <string name="account_edit_name">Edit your name</string>
     <string name="account_no_name">No name yet</string>
     <string name="account_type_anonymous">Anonymous</string>
     <string name="account_type_google">Signed in with Google</string>
@@ -531,7 +530,6 @@
     <string name="account_code">Your code</string>
     <string name="account_code_line">Show it or send it to connect</string>
     <string name="account_visible">What friends see</string>
-    <string name="account_visible_line">Name and email</string>
     <string name="account_section_added">IN THIS PROFILE</string>
     <string name="account_started">Your account started</string>
     <string name="account_added">Added at sign-in</string>
@@ -597,8 +595,8 @@
     <string name="merge_other_line_no_email">They were kept when another Google account signed out. They can’t be added to this one.</string>
     <string name="merge_backup">Save a backup and sign in</string>
     <string name="merge_decline">Don’t sign in</string>
-    <string name="visible_section_always">ALWAYS</string>
-    <string name="visible_name">Name</string>
+    <string name="visible_intro">Friends you connect with see only this.</string>
+    <string name="visible_no_photo">Your photo isn’t shown to them.</string>
     <string name="visible_section_email">EMAIL</string>
     <string name="visible_email">Email</string>
     <string name="visible_email_hidden">Hidden</string>

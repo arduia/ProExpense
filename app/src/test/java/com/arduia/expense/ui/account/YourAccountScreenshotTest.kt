@@ -3,6 +3,7 @@ package com.arduia.expense.ui.account
 import com.arduia.expense.domain.Account
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.ui.cleardata.StateScreenshots
+import com.arduia.expense.ui.more.ProfileEditorState
 import com.arduia.expense.ui.more.ProfilePictureUi
 import com.arduia.expense.ui.preview.previewAccount
 import com.arduia.expense.ui.preview.previewAccountAdded
@@ -24,7 +25,18 @@ class YourAccountScreenshotTest : StateScreenshots() {
         state: AccountUi,
         dark: Boolean = false,
         fontScale: Float = 1f,
-    ) = capture(dark, fontScale) { YourAccountScreen(state, AccountActions()) }
+        profile: ProfileEditorState = previewProfile,
+    ) = capture(dark, fontScale) { YourAccountScreen(state, AccountActions(), profile = profile) }
+
+    private val naming = previewProfile.copy(isNaming = true)
+    private val typed = naming.copy(name = "Ken T")
+    private val longName = "Maximiliana Montgomery-Harring"
+
+    private fun naming(
+        profile: ProfileEditorState,
+        dark: Boolean = false,
+        fontScale: Float = 1f,
+    ) = show(previewAccountSignedIn, dark, fontScale, profile)
 
     private fun status(status: AccountStatus) = previewAccountSignedIn.copy(status = status)
 
@@ -96,6 +108,48 @@ class YourAccountScreenshotTest : StateScreenshots() {
 
     @Test
     fun no_name() = show(AccountUi(picture = ProfilePictureUi(), account = Account("c7f4"), isSignedIn = false))
+
+    @Test
+    fun name_open() = naming(naming)
+
+    @Test
+    fun name_open_dark() = naming(naming, dark = true)
+
+    @Test
+    fun name_typed() = naming(typed)
+
+    @Test
+    fun name_typed_dark() = naming(typed, dark = true)
+
+    @Test
+    fun name_not_saved() = naming(typed.copy(saveFailed = true))
+
+    @Test
+    fun name_not_saved_dark() = naming(typed.copy(saveFailed = true), dark = true)
+
+    @Test
+    fun name_empty() = naming(naming.copy(name = ""))
+
+    @Test
+    fun name_long() = show(previewAccountSignedIn.copy(name = longName))
+
+    @Test
+    fun name_long_dark() = show(previewAccountSignedIn.copy(name = longName), dark = true)
+
+    @Test
+    fun name_font200() = naming(typed.copy(name = longName, saveFailed = true), fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun name_compact() = naming(typed.copy(saveFailed = true))
+
+    @Test
+    @Config(qualifiers = "w844dp-h390dp")
+    fun name_landscape() = naming(typed.copy(saveFailed = true))
+
+    @Test
+    @Config(qualifiers = "my-w427dp-h952dp")
+    fun name_burmese() = naming(typed, fontScale = 1.3f)
 
     @Test
     fun stress_font200() = show(status(AccountStatus.NO_ACCESS), fontScale = 2f)

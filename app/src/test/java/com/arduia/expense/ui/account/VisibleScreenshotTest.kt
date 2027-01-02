@@ -1,7 +1,9 @@
 package com.arduia.expense.ui.account
 
 import com.arduia.expense.testing.ScreenshotTests
+import com.arduia.expense.testing.testPhoto
 import com.arduia.expense.ui.cleardata.StateScreenshots
+import com.arduia.expense.ui.more.ProfilePictureUi
 import com.arduia.expense.ui.preview.previewAccount
 import com.arduia.expense.ui.preview.previewAccountSignedIn
 import org.junit.Test
@@ -11,7 +13,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-PRD-5 R17-R20: what friends see, Account details and the account name. */
+/** REQ-PRD-5 R17-R20: Your account as friends see it, Account details and the account name. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], qualifiers = "w427dp-h952dp")
@@ -19,15 +21,15 @@ import org.robolectric.annotation.GraphicsMode
 class VisibleScreenshotTest : StateScreenshots() {
     private fun show(
         state: AccountUi,
-        page: VisibleUi = VisibleUi(),
+        page: AccountPageUi = AccountPageUi(isFriendsView = true),
         dark: Boolean = false,
         fontScale: Float = 1f,
-    ) = capture(dark, fontScale) { VisibleScreen(state, page, VisibleActions()) }
+    ) = capture(dark, fontScale) { YourAccountScreen(state, AccountActions(), page = page) }
 
     private val withEmail =
         previewAccountSignedIn.copy(account = previewAccountSignedIn.account?.copy(isEmailVisible = true))
-    private val details = VisibleUi(VisibleSheet.DETAILS)
-    private val naming = VisibleUi(VisibleSheet.ACCOUNT_NAME)
+    private val details = AccountPageUi(sheet = AccountSheet.DETAILS)
+    private val naming = AccountPageUi(sheet = AccountSheet.ACCOUNT_NAME)
 
     @Test
     fun anonymous() = show(previewAccount)
@@ -46,6 +48,15 @@ class VisibleScreenshotTest : StateScreenshots() {
 
     @Test
     fun email_shown_dark() = show(withEmail, dark = true)
+
+    // The code carries an avatar or the initial, never the photo.
+    @Test
+    fun photo_not_shown() = show(previewAccount.copy(picture = ProfilePictureUi(photo = testPhoto())))
+
+    @Test
+    fun photo_not_shown_dark() {
+        show(previewAccount.copy(picture = ProfilePictureUi(photo = testPhoto())), dark = true)
+    }
 
     @Test
     fun details_open() = show(previewAccountSignedIn, details)
@@ -66,11 +77,13 @@ class VisibleScreenshotTest : StateScreenshots() {
     fun account_name_typed_dark() = show(previewAccountSignedIn, naming.copy(accountName = "Ken's wallet"), dark = true)
 
     @Test
-    fun account_name_emoji() = show(previewAccount, naming.copy(accountName = "Ken", problem = VisibleProblem.EMOJI))
+    fun account_name_emoji() {
+        show(previewAccount, naming.copy(accountName = "Ken", problem = AccountNameProblem.EMOJI))
+    }
 
     @Test
     fun account_name_not_saved() {
-        show(previewAccount, naming.copy(accountName = "Ken", problem = VisibleProblem.NOT_SAVED))
+        show(previewAccount, naming.copy(accountName = "Ken", problem = AccountNameProblem.NOT_SAVED))
     }
 
     @Test

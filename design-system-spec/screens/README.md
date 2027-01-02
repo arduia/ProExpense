@@ -73,10 +73,10 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 37 | [Clear data](37-clear-data.md) | More | 68 |
 | 38 | [Backup](38-backup.md) | More | 43 |
 | 39 | [Service icons](39-service-icons.md) | Home, More | 8 |
-| 40 | [Your account](40-account.md) | More | 13 |
+| 40 | [Your account](40-account.md) | More | 18 |
 | 41 | [Sign out](41-signout.md) | Your account, Cloud sync | 11 |
 | 42 | [Add to your profile](42-merge.md) | Sign-in | 5 |
-| 43 | [What friends see](43-visible.md) | Your account | 6 |
+| 43 | [What friends see](43-visible.md) | Your account, by the eye | 7 |
 | 44 | [Your code](44-code.md) | Your account, Friends | 9 |
 | 45 | [Connect](45-connect.md) | Friends | 19 |
 | 46 | [Friend](46-friend.md) | Friends | 12 |

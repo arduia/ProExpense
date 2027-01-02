@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -25,6 +26,7 @@ fun ProScrollPage(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     eyebrow: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val dimens = ProExpenseTheme.dimensions
@@ -33,9 +35,10 @@ fun ProScrollPage(
             .fillMaxSize()
             .background(ProExpenseTheme.colors.paper)
             .statusBarsPadding()
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .imePadding(),
     ) {
-        ProFlatHeader(title = title, onBack = onBack, eyebrow = eyebrow)
+        ProFlatHeader(title = title, onBack = onBack, eyebrow = eyebrow, trailing = trailing)
         Column(
             modifier =
                 Modifier

@@ -27,7 +27,7 @@ enum class AccountStatus {
     FAILED,
 }
 
-/** Everything Your account and What friends see draw. */
+/** Everything Your account draws, for the user and as friends see it. */
 @Immutable
 data class AccountUi(
     val name: String = "",

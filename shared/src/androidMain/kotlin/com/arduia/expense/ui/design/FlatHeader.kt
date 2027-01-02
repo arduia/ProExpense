@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -208,6 +209,49 @@ fun ProHeaderIconButton(
             contentDescription = contentDescription,
             tint = colors.onSurfaceVariant,
             size = dimens.backTileIcon,
+        )
+    }
+}
+
+/** Header trailing switch between two ways of showing the same page; filled while it is on (REQ-PRD-5 R17). */
+@Composable
+fun ProHeaderIconToggle(
+    glyph: ProIconGlyph,
+    isOn: Boolean,
+    onChange: (Boolean) -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val shape = ProExpenseTheme.shapes.tileSmall
+    Box(
+        modifier =
+            modifier
+                .size(dimens.backTileSize)
+                .clip(shape)
+                .background(if (isOn) colors.primary else colors.surface)
+                .border(BorderStroke(1.dp, if (isOn) colors.primary else colors.line), shape)
+                .toggleable(value = isOn, role = Role.Switch, onValueChange = onChange),
+        contentAlignment = Alignment.Center,
+    ) {
+        ProIcon(
+            glyph = glyph,
+            contentDescription = contentDescription,
+            tint = if (isOn) colors.onPrimary else colors.onSurfaceVariant,
+            size = dimens.backTileIcon,
+        )
+    }
+}
+
+@Preview(name = "ProHeaderIconToggle", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Composable
+private fun ProHeaderIconTogglePreview() {
+    ProExpenseTheme {
+        ProFlatHeader(
+            title = "Your account",
+            onBack = {},
+            trailing = { ProHeaderIconToggle(ProIconGlyph.Eye, isOn = true, onChange = {}, contentDescription = "") },
         )
     }
 }

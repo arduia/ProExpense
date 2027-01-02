@@ -60,7 +60,11 @@ class VisibleFlowTest {
                 ProExpenseTheme {
                     val pages = rememberAccountPages()
                     val account by accounts.observe().collectAsState()
-                    VisiblePage(previewAccountSignedIn.copy(account = account), pages, onEditProfile = {})
+                    YourAccountScreen(
+                        state = previewAccountSignedIn.copy(account = account),
+                        actions = AccountActions(page = rememberAccountPageActions(account, pages)),
+                        page = pages.page,
+                    )
                 }
             }
         }
@@ -76,12 +80,32 @@ class VisibleFlowTest {
     @Test
     fun theEmail_isHiddenUntilShown() {
         show()
+        rule.onNodeWithTag("visible-email").assertDoesNotExist()
+        tapToggle()
         rule.onNodeWithTag("visible-email").assertIsOff()
         rule.onNodeWithText("ken@example.com").assertDoesNotExist()
         tap("visible-email")
         rule.onNodeWithTag("visible-email").assertIsOn()
         rule.onNodeWithText("ken@example.com").assertExists()
     }
+
+    // R17: the eye says whether it is on, and the friends' view outlives the PIN lock.
+    @Test
+    fun theEye_switchesTheViewOfTheSamePage() {
+        show()
+        rule.onNodeWithTag(EYE).assertIsOff()
+        rule.onNodeWithText("Your account").assertExists()
+        tapToggle()
+        rule.onNodeWithTag(EYE).assertIsOn()
+        rule.onNodeWithText("What friends see").assertExists()
+        rule.onNodeWithTag("account-sign-out").assertDoesNotExist()
+        restoration.emulateSavedInstanceStateRestore()
+        rule.onNodeWithTag(EYE).assertIsOn()
+        tapToggle()
+        rule.onNodeWithTag("account-sign-out").assertExists()
+    }
+
+    private fun tapToggle() = tap(EYE)
 
     // R19: any name, never needed; emoji are refused as they are typed, with the reason.
     @Test
@@ -123,7 +147,11 @@ class VisibleFlowTest {
         rule.onNodeWithTag("visible-account-name").assertExists()
         systemBack()
         rule.onNodeWithTag("visible-account-name").assertDoesNotExist()
-        rule.onNodeWithTag("visible-name").assertExists()
+        rule.onNodeWithTag("account-name-edit").assertExists()
         assertNull(accounts.account.value?.accountName)
+    }
+
+    private companion object {
+        const val EYE = "account-friends-view"
     }
 }

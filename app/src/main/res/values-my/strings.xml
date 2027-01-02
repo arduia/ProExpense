@@ -234,7 +234,6 @@
     <string name="shortcut_categories_line">အမျိုးအစား ထည့် သို့မဟုတ် ပြင်ရန်</string>
     <string name="shortcut_search_line">စာရင်းတစ်ခု ရှာရန်</string>
     <string name="shortcut_full">ပင်မစာမျက်နှာတွင် အတိုကောက် ၄ ခုအထိ ထားနိုင်သည်</string>
-    <string name="more_profile_title">ပရိုဖိုင် ပြင်ရန်</string>
     <string name="more_profile_name_helper">သင် ချိတ်ဆက်ထားသော သူငယ်ချင်းများ ဤအမည်ကို မြင်ရသည်။</string>
     <string name="more_profile_save">သိမ်းရန်</string>
     <string name="more_profile_saved">ပရိုဖိုင်ကို သိမ်းပြီးပါပြီ</string>
@@ -262,7 +261,7 @@
     <string name="account_title">သင့်အကောင့်</string>
     <string name="account_open">သင့်အကောင့်ကို ဖွင့်ရန်</string>
     <string name="account_open_named">သင့်အကောင့်ကို ဖွင့်ရန်၊ %1$s</string>
-    <string name="account_edit">သင့်အမည်နှင့် ပုံကို ပြင်ရန်</string>
+    <string name="account_edit_name">သင့်အမည်ကို ပြင်ရန်</string>
     <string name="account_no_name">အမည် မထည့်ရသေးပါ</string>
     <string name="account_type_anonymous">အမည်ဝှက်</string>
     <string name="account_type_google">Google ဖြင့် ဝင်ထားသည်</string>
@@ -288,7 +287,6 @@
     <string name="account_code">သင့်ကုဒ်</string>
     <string name="account_code_line">ချိတ်ဆက်ရန် ပြပါ သို့မဟုတ် ပို့ပါ</string>
     <string name="account_visible">သူငယ်ချင်းများ မြင်ရသည်များ</string>
-    <string name="account_visible_line">အမည်နှင့် အီးမေးလ်</string>
     <string name="account_section_added">ဤပရိုဖိုင်တွင်</string>
     <string name="account_started">သင့်အကောင့် စတင်ခဲ့သည်</string>
     <string name="account_added">အကောင့်ဝင်စဉ် ထည့်ခဲ့သည်</string>
@@ -354,8 +352,8 @@
     <string name="merge_other_line_no_email">အခြား Google အကောင့် ထွက်စဉ်က သိမ်းထားခဲ့သည်။ ဤအကောင့်သို့ မထည့်နိုင်ပါ။</string>
     <string name="merge_backup">အရန်သိမ်းပြီး ဝင်ရန်</string>
     <string name="merge_decline">မဝင်တော့ပါ</string>
-    <string name="visible_section_always">အမြဲ</string>
-    <string name="visible_name">အမည်</string>
+    <string name="visible_intro">သင် ချိတ်ဆက်ထားသော သူငယ်ချင်းများ ဤမျှသာ မြင်ရသည်။</string>
+    <string name="visible_no_photo">သင့်ဓာတ်ပုံကို သူတို့ မမြင်ရပါ။</string>
     <string name="visible_section_email">အီးမေးလ်</string>
     <string name="visible_email">အီးမေးလ်</string>
     <string name="visible_email_hidden">ဝှက်ထားသည်</string>

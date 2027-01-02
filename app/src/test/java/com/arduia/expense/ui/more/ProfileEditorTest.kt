@@ -66,74 +66,144 @@ class ProfileEditorTest {
             assertFalse(editor.now.canSave)
         }
 
-    // C2 (R4, R5): saved trimmed; the page closes only then, and nothing in between shows the old profile.
-    @Test
-    fun c2_saveTrims_closesOnlyOnSuccess_andNeverShowsTheOldProfileAgain() =
+    private fun account(block: suspend TestScope.(ProfileEditor, List<ProfileEditorState>) -> Unit) =
         check { editor, seen ->
+            editor.open("Maya", isAccount = true)
+            block(editor, seen)
+        }
+
+    // C2 (R4, R5): saved trimmed; the name closes only then, and nothing in between shows the old one.
+    @Test
+    fun c2_savingTheName_trims_closesOnlyOnSuccess_andNeverShowsTheOldNameAgain() =
+        account { editor, seen ->
             var shown = "Maya"
             repo.gate = CompletableDeferred()
+            editor.startNaming()
             editor.setName("  Lin ")
-            editor.pickAvatar(4)
-            editor.save { shown = it }
-
-            assertTrue(editor.now.isOpen && editor.now.saving)
+            editor.saveName { shown = it }
+            assertTrue(editor.now.isNaming && editor.now.saving)
             assertEquals("Maya", shown)
-
+            val before = seen.size
             repo.gate?.complete(Unit)
 
             assertEquals("Lin", shown)
             assertEquals("Lin", repo.name)
-            assertEquals(ProfilePicture.Avatar(4), repo.picture.value)
-            assertTrue(editor.now.justSaved)
-            val closed = seen.dropWhile { it.isOpen }
+            assertEquals(ProfileNotice.Saved(ProfileChoices(name = true)), editor.now.notice)
+            val closed = seen.drop(before)
             assertTrue(closed.isNotEmpty())
-            assertTrue(closed.all { it.savedPicture.avatarIndex == 4 && it.savedName == "Lin" })
+            assertTrue(closed.all { !it.isNaming && it.isOpen && it.savedName == "Lin" })
         }
 
     // R5: a second tap while saving does nothing, and the draft cannot move under the save.
     @Test
     fun whileSaving_nothingElseIsAccepted() =
-        check { editor, _ ->
+        account { editor, _ ->
             repo.gate = CompletableDeferred()
+            editor.startNaming()
             editor.setName("Lin")
-            editor.save {}
-            editor.save {}
+            editor.saveName {}
+            editor.saveName {}
             editor.setName("Other")
             editor.pickAvatar(2)
+            editor.stopNaming()
             editor.close()
 
             assertEquals(1, repo.saves)
             assertEquals("Lin", editor.now.name)
             assertNull(editor.now.draftPicture)
-            assertTrue(editor.now.isOpen)
+            assertTrue(editor.now.isOpen && editor.now.isNaming)
             repo.gate?.complete(Unit)
         }
 
-    // C6 (R5): a failed save keeps the page and the draft, and says so until the next edit.
+    // C6 (R5): a failed save keeps the typed name, and says so until the next edit.
     @Test
     fun c6_failedSave_keepsTheDraft_andAnEditClearsTheError() =
-        check { editor, _ ->
+        account { editor, _ ->
             repo.failure = true
+            editor.startNaming()
             editor.setName("Lin")
-            editor.pickAvatar(4)
-            editor.save { error("must not report a name that was not saved") }
+            editor.saveName { error("must not report a name that was not saved") }
 
-            assertTrue(editor.now.isOpen && editor.now.saveFailed && editor.now.canSave)
+            assertTrue(editor.now.isNaming && editor.now.saveFailed && editor.now.canSave)
             assertEquals("Lin", editor.now.name)
-            assertEquals(4, editor.now.picture.avatarIndex)
             assertEquals("Maya", repo.name)
 
             editor.setName("Lina")
             assertFalse(editor.now.saveFailed)
         }
 
+    // C8 (R4, R7): on Your account a picture is kept as soon as it is picked, and the old one never comes back.
+    @Test
+    fun c8_aPickedPicture_isKeptAtOnce_withTheSavedName() =
+        account { editor, seen ->
+            editor.openPicker()
+            val before = seen.size
+            editor.pickAvatar(4)
+            assertEquals(ProfilePicture.Avatar(4), repo.picture.value)
+            assertEquals("Maya", repo.name)
+            assertEquals(1, repo.saves)
+            assertEquals(4, editor.now.savedPicture.avatarIndex)
+            assertNull(editor.now.draftPicture)
+            assertEquals(ProfileNotice.Saved(ProfileChoices(picture = true)), editor.now.notice)
+            assertTrue(seen.drop(before).all { it.picture.avatarIndex == 4 && !it.pickerOpen })
+
+            editor.pickAvatar(4)
+            assertEquals("the same picture is nothing to save", 1, repo.saves)
+            editor.removePicture()
+            assertEquals(ProfilePicture.None, repo.picture.value)
+        }
+
+    @Test
+    fun aCroppedPhoto_isKeptAtOnce() =
+        account { editor, _ ->
+            editor.photoPicked { photo() }
+            assertEquals(0, repo.saves)
+            editor.useCrop()
+            assertArrayEquals(jpeg, (repo.picture.value as ProfilePicture.Photo).jpeg)
+            assertNull(editor.now.draftPicture)
+        }
+
+    // C6 (R5): what could not be kept is not shown as if it were.
+    @Test
+    fun aPictureThatCannotBeKept_givesTheOldOneBack_andSaysSo() =
+        account { editor, _ ->
+            editor.pickAvatar(4)
+            repo.failure = true
+            editor.pickAvatar(7)
+            assertEquals(4, editor.now.picture.avatarIndex)
+            assertEquals(ProfileNotice.PictureNotSaved, editor.now.notice)
+            assertFalse(editor.now.saving)
+        }
+
+    // The setup keeps everything at its end, so nothing is written while picking.
+    @Test
+    fun duringSetup_aPickedPicture_isOnlyADraft() =
+        check { editor, _ ->
+            editor.pickAvatar(4)
+            assertEquals(0, repo.saves)
+            assertEquals(4, editor.now.draftPicture?.avatarIndex)
+        }
+
+    @Test
+    fun theOpenName_outlivesTheApp() =
+        account { editor, _ ->
+            editor.startNaming()
+            editor.setName("Lin")
+            val saver = ProfileEditor.saver { ProfileEditor(this, repo, { image }, it) }
+            val scope = SaverScope { true }
+            val restored = saver.restore(with(saver) { scope.save(editor) }!!)!!
+            assertTrue(restored.now.isNaming && restored.now.isAccount)
+            assertEquals("Lin", restored.now.name)
+        }
+
     // C4 (R3): an empty name is allowed.
     @Test
     fun c4_anEmptyNameCanBeSaved() =
-        check { editor, _ ->
+        account { editor, _ ->
+            editor.startNaming()
             editor.setName("   ")
             assertTrue(editor.now.canSave)
-            editor.save {}
+            editor.saveName {}
             assertEquals("", repo.name)
         }
 
@@ -161,16 +231,21 @@ class ProfileEditorTest {
             assertTrue(editor.now.canSave)
         }
 
-    // C7 (R6): leaving drops the edits.
+    // C7 (R6): leaving the name drops what was typed.
     @Test
-    fun c7_backDropsTheEdits() =
-        check { editor, _ ->
+    fun c7_backDropsTheTypedName() =
+        account { editor, _ ->
+            editor.startNaming()
             editor.setName("Lin")
-            editor.pickAvatar(4)
-            editor.close()
-            editor.open("Maya")
+            editor.stopNaming()
+            assertFalse(editor.now.isNaming)
+            editor.startNaming()
             assertEquals("Maya", editor.now.name)
-            assertTrue(editor.now.picture.isEmpty)
+            editor.setName("Lin")
+            editor.close()
+            editor.open("Maya", isAccount = true)
+            assertEquals("Maya", editor.now.name)
+            assertFalse(editor.now.isNaming)
             assertEquals(0, repo.saves)
         }
 
@@ -189,8 +264,7 @@ class ProfileEditorTest {
 
             assertSame(image, editor.now.picture.photo)
             assertTrue(seen.filter { it.processing || it.crop != null }.all { it.picture.avatarIndex == 4 })
-            editor.save {}
-            assertArrayEquals(jpeg, (repo.picture.value as ProfilePicture.Photo).jpeg)
+            assertArrayEquals(jpeg, (editor.draftPicture() as ProfilePicture.Photo).jpeg)
         }
 
     // C15 (R7): the square starts as large as it can, and exactly the chosen part is cut.
@@ -311,12 +385,11 @@ class ProfileEditorTest {
     // C11 (R7)
     @Test
     fun c11_removingThePicture_isSaved() =
-        check { editor, _ ->
+        account { editor, _ ->
             repo.picture.value = ProfilePicture.Avatar(4)
             assertEquals(4, editor.now.picture.avatarIndex)
             editor.removePicture()
-            assertTrue(editor.now.picture.isEmpty && editor.now.canSave)
-            editor.save {}
+            assertTrue(editor.now.picture.isEmpty)
             assertEquals(ProfilePicture.None, repo.picture.value)
         }
 

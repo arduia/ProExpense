@@ -120,6 +120,9 @@ Records refer to people by `name_key`. A second friend of the same name, linked 
 | Screen | Before → trigger | Allowed in between | After | Never in between | Proof |
 |--------|------------------|--------------------|-------|------------------|-------|
 | Your account | opened | nothing said yet, "Looking for your account" | the real state | "Anonymous" for a signed-in user, "Only on this phone" before the cloud answered | `AccountUiTest` |
+| Your account | the name is saved | saving, field open | the new name | the old name | `ProfileEditorTest.c2_…`, `MoreProfileFlowTest.save_neverShowsTheOldName` |
+| Your account | a picture is picked | the new picture | saved, or the old picture with a message | the old picture before a good save | `ProfileEditorTest.c8_…`, `aPictureThatCannotBeKept_…` |
+| Your account | eye | a short fade | the same page as friends see it | another header or position of the picture | `VisibleFlowTest.theEye_…` |
 | Your account | sign in | Google's window, looking, summary | signed in | "Only on this phone" again | `AccountUiTest.signingIn_neverSaysOnlyHereAgain` |
 | Sign in | add | progress | added, or "Not added yet" | missing or doubled records | `DriveAccountTest.whileAdding_onlyTheQuestionAndTheWorkAreShown`, `stoppedAnywhere_…` |
 | Sign out | opened, Save now | checking, button off | saved, or warning | removing on before the check ended | `SignOutFlowTest` |
@@ -131,11 +134,10 @@ Records refer to people by `name_key`. A second friend of the same name, linked 
 
 | Screen | Entered from | Back | PIN lock |
 |--------|--------------|------|----------|
-| Your account | More, picture in the corner | More | covered |
-| Edit profile | Your account · What friends see | the opener | covered |
+| Your account | More, picture in the corner | picture sheet or open name, then the friends' view, then More | covered |
 | Sign out | sheet over Your account and Cloud sync | closes the sheet; ignored while removing | covered |
 | Add to your profile | sheet over whatever page is open | closes the sheet; adding goes on | covered |
-| What friends see | Your account | Your account | covered |
+| What friends see | the eye on Your account; the same page | the own view | covered |
 | Your code | Your account · Friends · a friend | the opener | covered |
 | Connect | scanner · a file | Your code, or Friends when opened from another app | a file waits in memory |
 | Almost connected | Connect | the friend's page | covered |

@@ -5,10 +5,34 @@
     <ID>ComplexCondition:ExpenseApp.kt$tab == HomeNavTab.Home || tab == HomeNavTab.Budget || tab == HomeNavTab.Journal || tab == HomeNavTab.More</ID>
     <ID>CyclomaticComplexMethod:ExpenseApp.kt$@Composable fun ExpenseApp( features: FeatureUiRegistry = FeatureUiRegistry(), modifier: Modifier = Modifier, getOnboardingStatus: GetOnboardingStatusUseCase = koinInject(), completeOnboarding: CompleteOnboardingUseCase = koinInject(), financeRecordRepository: FinanceRecordRepository = koinInject(), categoryRepository: CategoryRepository = koinInject(), planRepository: PlanRepository = koinInject(), loanRepository: LoanRepository = koinInject(), sharedCostRepository: SharedCostRepository = koinInject(), observePeople: ObservePeopleUseCase = koinInject(), pinAuthRepository: PinAuthRepository = koinInject(), themeRepository: ThemeRepository = koinInject(), localeRepository: LocaleRepository = koinInject(), currencyRepository: CurrencyRepository = koinInject(), budgetRepository: BudgetRepository = koinInject(), repeatRules: RepeatRuleRepository = koinInject(), defaultCategoryRepository: DefaultCategoryRepository = koinInject(), googleProfile: GoogleProfile = koinInject(), onThemeModeChanged: (com.arduia.expense.data.ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, pendingDestination: NotificationDestination? = null, onDestinationHandled: () -&gt; Unit = {}, /** A friend's file another app opened; it waits for the PIN (REQ-PRD-5 R31). */ pendingContact: Uri? = null, onContactTaken: () -&gt; Unit = {}, /** Everything was removed: the app begins again, with nothing of before in memory. */ onStartedOver: () -&gt; Unit = {}, launch: LaunchSplash = remember { LaunchSplash.launched(isWarm = false) }, )</ID>
     <ID>CyclomaticComplexMethod:MoreFlow.kt$@Composable fun MoreFlow( features: FeatureUiRegistry, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, onLoanClick: () -&gt; Unit, onSharedClick: () -&gt; Unit, modifier: Modifier = Modifier, onPeopleClick: () -&gt; Unit = {}, onReportsClick: () -&gt; Unit = {}, onPinClick: () -&gt; Unit = {}, pinConfigured: Boolean? = null, initialDisplayName: String? = null, onCurrencyChanged: (CurrencyCode) -&gt; Unit = {}, onBudgetChanged: (Money?) -&gt; Unit = {}, onDefaultCategoryChanged: (String) -&gt; Unit = {}, onThemeModeChanged: (ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, onLockNowClick: () -&gt; Unit = {}, onStayUnlockedInBackgroundChanged: (Boolean) -&gt; Unit = {}, onDisplayNameChanged: (String) -&gt; Unit = {}, profileEditor: ProfileEditor = rememberProfileEditor(), googleDriveOpen: MutableState&lt;Boolean&gt; = rememberSaveable { mutableStateOf(false) }, calendarStart: CalendarStartEditor = rememberCalendarStartEditor(), // Empty until the categories are read. taxCategories: TaxCategories = TaxCategories(), onEnterDrivePin: () -&gt; Unit = {}, dataFlows: DataFlowsInMore = DataFlowsInMore(), account: AccountInMore = AccountInMore(rememberAccountPages()), )</ID>
-    <ID>DestructuringDeclarationWithTooManyEntries:AccountPages.kt$AccountPages.Companion$(isOpen, isVisibleOpen, sheet, name)</ID>
+    <ID>FunctionNaming:AccountDetails.kt$@Composable internal fun AccountDetailsSheets( state: AccountUi, page: AccountPageUi, actions: AccountPageActions, )</ID>
+    <ID>FunctionNaming:AccountDetails.kt$@Composable internal fun DetailsSection(onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:AccountDetails.kt$@Composable internal fun FriendsView( state: AccountUi, onEmail: (Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AccountDetails.kt$@Composable private fun AccountNameField( page: AccountPageUi, onChange: (String) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AccountDetails.kt$@Composable private fun AccountNameSheet( page: AccountPageUi, actions: AccountPageActions, )</ID>
+    <ID>FunctionNaming:AccountDetails.kt$@Composable private fun DetailsSheet( state: AccountUi, actions: AccountPageActions, )</ID>
+    <ID>FunctionNaming:AccountDetails.kt$@Composable private fun EmailSection( email: String, isVisible: Boolean, onChange: (Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AccountDetails.kt$@Composable private fun SheetPreview(page: AccountPageUi)</ID>
+    <ID>FunctionNaming:AccountDetails.kt$@Preview(name = "Account details", heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun AccountDetailsPreview()</ID>
+    <ID>FunctionNaming:AccountDetails.kt$@Preview(name = "Account name", heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun AccountNamePreview()</ID>
+    <ID>FunctionNaming:AccountDetails.kt$@Preview(name = "Friends' view — email hidden", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun FriendsViewPreview()</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Composable internal fun AccountHero( state: AccountUi, profile: ProfileEditorState, isFriendsView: Boolean, actions: ProfileActions, )</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Composable internal fun AccountTitle(name: String)</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Composable internal fun ProfilePictureSheet( state: ProfileEditorState, actions: ProfileActions, )</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Composable private fun AccountPicture( state: AccountUi, profile: ProfileEditorState, onClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Composable private fun AccountTypePill(isSignedIn: Boolean?)</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Composable private fun HeroPreview( profile: ProfileEditorState = previewProfile, isFriendsView: Boolean = false, )</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Composable private fun NameCaption(profile: ProfileEditorState)</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Composable private fun NameEditor( profile: ProfileEditorState, actions: ProfileActions, )</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Composable private fun NameRow( name: String, onEdit: (() -&gt; Unit)?, )</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Preview(name = "Hero — friends' view", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroFriendsPreview()</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Preview(name = "Hero — name not saved", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroFailedPreview()</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Preview(name = "Hero — name open", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroNamingPreview()</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Preview(name = "Hero — own view", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroOwnPreview()</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Preview(name = "Hero — preparing a photo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroPhotoPreview()</ID>
+    <ID>FunctionNaming:AccountHero.kt$@Preview(name = "Hero — saving the name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroSavingPreview()</ID>
     <ID>FunctionNaming:AccountHosts.kt$@Composable fun SignInQuestionHost( holder: SignInQuestionHolder, email: String?, isBackupOpen: Boolean, onBackup: () -&gt; Unit, scope: CoroutineScope = rememberCoroutineScope(), )</ID>
     <ID>FunctionNaming:AccountHosts.kt$SignOutHolder$@Composable fun Sheet(onBackup: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AccountPages.kt$@Composable internal fun VisiblePage( state: AccountUi, pages: AccountPages, onEditProfile: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:CalendarStartSheets.kt$@Composable fun CalendarStartSheets( editor: CalendarStartEditor, onNotSaved: (ProToastData) -&gt; Unit, )</ID>
     <ID>FunctionNaming:CalendarStartSheets.kt$@Composable internal fun MonthStartContent( state: MonthStartUi, today: LocalDate, onPick: (Int) -&gt; Unit, onSave: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:CalendarStartSheets.kt$@Composable internal fun WeekStartContent( selected: WeekStart, regionDay: Int, onSelect: (WeekStart) -&gt; Unit, )</ID>
@@ -194,21 +218,6 @@
     <ID>FunctionNaming:MoreLanguageScreen.kt$@Composable fun MoreLanguageScreen( selectedLanguage: AppLanguage, onSelect: (AppLanguage) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MoreLanguageScreen.kt$@Preview( name = "More — language (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreLanguageScreenDarkPreview()</ID>
     <ID>FunctionNaming:MoreLanguageScreen.kt$@Preview( name = "More — language", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreLanguageScreenPreview()</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Composable fun MoreProfileScreen( state: ProfileEditorState, currencyCode: String, actions: ProfileActions, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Composable private fun ProfileHero( state: ProfileEditorState, currencyCode: String, onPicture: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Composable private fun ProfileNameSection( name: String, actions: ProfileActions, )</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Composable private fun ProfilePictureSheet( state: ProfileEditorState, actions: ProfileActions, )</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Composable private fun ProfilePreviewHost( state: ProfileEditorState, darkTheme: Boolean = false, )</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Composable private fun ProfileSaveBar( state: ProfileEditorState, onSave: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Preview( name = "Profile — cropping a photo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileCropPreview()</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Preview( name = "Profile — editing", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileEditingPreview()</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Preview( name = "Profile — no name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileNoNamePreview()</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Preview( name = "Profile — opened", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileOpenedPreview()</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Preview( name = "Profile — photo refused", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileRefusedPreview()</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Preview( name = "Profile — picture sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfilePicturePreview()</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Preview( name = "Profile — preparing photo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileProcessingPreview()</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Preview( name = "Profile — save failed (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileFailedPreview()</ID>
-    <ID>FunctionNaming:MoreProfileScreen.kt$@Preview( name = "Profile — saving", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileSavingPreview()</ID>
     <ID>FunctionNaming:MoreTaxScreen.kt$@Composable fun MoreTaxScreen( settings: TaxSettings?, categories: TaxCategories, homeCurrency: CurrencyCode, onSave: suspend (TaxSettings) -&gt; Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MoreTaxScreen.kt$@Composable private fun MoreTaxScreenSample(settings: TaxSettings?)</ID>
     <ID>FunctionNaming:MoreTaxScreen.kt$@Composable private fun TaxEyebrow( text: Int, color: Color, )</ID>
@@ -297,31 +306,25 @@
     <ID>FunctionNaming:UiCatalogScreen.kt$@Composable private fun UiCatalogIndex( sections: List&lt;UiCatalogSection&gt;, onOpen: (String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:UiCatalogScreen.kt$@Preview( name = "UI catalog — index", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun UiCatalogIndexPreview()</ID>
     <ID>FunctionNaming:UiCatalogScreen.kt$@Preview( name = "UI catalog — return bar", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun CatalogReturnBarPreview()</ID>
-    <ID>FunctionNaming:VisibleScreen.kt$@Composable fun VisibleScreen( state: AccountUi, page: VisibleUi, actions: VisibleActions, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:VisibleScreen.kt$@Composable private fun AccountNameField( page: VisibleUi, onChange: (String) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:VisibleScreen.kt$@Composable private fun AccountNameSheet( page: VisibleUi, actions: VisibleActions, )</ID>
-    <ID>FunctionNaming:VisibleScreen.kt$@Composable private fun DetailsSheet( state: AccountUi, actions: VisibleActions, )</ID>
-    <ID>FunctionNaming:VisibleScreen.kt$@Composable private fun EmailSection( email: String, isVisible: Boolean, onChange: (Boolean) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:VisibleScreen.kt$@Composable private fun VisiblePreview( state: AccountUi, page: VisibleUi = VisibleUi(), )</ID>
-    <ID>FunctionNaming:VisibleScreen.kt$@Preview(name = "What friends see — account name", heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun VisibleAccountNamePreview()</ID>
-    <ID>FunctionNaming:VisibleScreen.kt$@Preview(name = "What friends see — anonymous", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun VisibleAnonymousPreview()</ID>
-    <ID>FunctionNaming:VisibleScreen.kt$@Preview(name = "What friends see — details", heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun VisibleDetailsPreview()</ID>
-    <ID>FunctionNaming:VisibleScreen.kt$@Preview(name = "What friends see — email shown", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun VisibleEmailPreview()</ID>
-    <ID>FunctionNaming:YourAccountScreen.kt$@Composable fun YourAccountScreen( state: AccountUi, actions: AccountActions, modifier: Modifier = Modifier, google: GoogleProfileUi = GoogleProfileUi(), )</ID>
-    <ID>FunctionNaming:YourAccountScreen.kt$@Composable internal fun AccountTitle(name: String)</ID>
-    <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun AccountHero( state: AccountUi, onEdit: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun AccountPreview( state: AccountUi, darkTheme: Boolean = false, )</ID>
+    <ID>FunctionNaming:YourAccountScreen.kt$@Composable fun YourAccountScreen( state: AccountUi, actions: AccountActions, modifier: Modifier = Modifier, google: GoogleProfileUi = GoogleProfileUi(), profile: ProfileEditorState = ProfileEditorState(), page: AccountPageUi = AccountPageUi(), )</ID>
+    <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun AccountBody( isFriendsView: Boolean, content: @Composable (Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun AccountPreview( state: AccountUi, darkTheme: Boolean = false, profile: ProfileEditorState = previewProfile, page: AccountPageUi = AccountPageUi(), )</ID>
     <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun AddedSection(keys: List&lt;AccountKey&gt;)</ID>
-    <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun FriendsSection(actions: AccountActions)</ID>
+    <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun FriendsSection(onCode: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun FriendsViewToggle( isOn: Boolean, onChange: (Boolean) -&gt; Unit, )</ID>
     <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun GoogleSection( email: String?, google: GoogleProfileUi, onSignOut: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun KeptRow( title: Int, line: Int, tile: ProRowTile, modifier: Modifier, onClick: (() -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun KeptSection( status: AccountStatus, savedAt: Long?, actions: AccountActions, )</ID>
+    <ID>FunctionNaming:YourAccountScreen.kt$@Composable private fun OwnView( state: AccountUi, google: GoogleProfileUi, actions: AccountActions, )</ID>
     <ID>FunctionNaming:YourAccountScreen.kt$@Preview(name = "Your account — Drive PIN", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountPinPreview()</ID>
     <ID>FunctionNaming:YourAccountScreen.kt$@Preview(name = "Your account — after adding (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountAddedPreview()</ID>
     <ID>FunctionNaming:YourAccountScreen.kt$@Preview(name = "Your account — anonymous", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountAnonymousPreview()</ID>
+    <ID>FunctionNaming:YourAccountScreen.kt$@Preview(name = "Your account — as friends see it", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountFriendsViewPreview()</ID>
     <ID>FunctionNaming:YourAccountScreen.kt$@Preview(name = "Your account — looking", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountLookingPreview()</ID>
+    <ID>FunctionNaming:YourAccountScreen.kt$@Preview(name = "Your account — name open", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountNamingPreview()</ID>
     <ID>FunctionNaming:YourAccountScreen.kt$@Preview(name = "Your account — no Drive access", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountNoAccessPreview()</ID>
     <ID>FunctionNaming:YourAccountScreen.kt$@Preview(name = "Your account — no connection", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountOfflinePreview()</ID>
+    <ID>FunctionNaming:YourAccountScreen.kt$@Preview(name = "Your account — picture sheet", heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun AccountPicturePreview()</ID>
     <ID>FunctionNaming:YourAccountScreen.kt$@Preview(name = "Your account — signed in", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountSignedInPreview()</ID>
     <ID>FunctionNaming:YourCodeScreen.kt$@Composable fun AlmostConnectedScreen( state: AlmostUi, actions: AlmostActions, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:YourCodeScreen.kt$@Composable fun YourCodeScreen( state: CodeUi, actions: CodeActions, modifier: Modifier = Modifier, )</ID>
@@ -365,11 +368,12 @@
     <ID>LongParameterList:MoreCloudSyncRow.kt$( icon: ProDuoGlyph, row: CloudSyncRowUi, onClick: () -&gt; Unit, onOnlineChange: (Boolean) -&gt; Unit, onEnterPin: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:MoreFlow.kt$( features: FeatureUiRegistry, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, onLoanClick: () -&gt; Unit, onSharedClick: () -&gt; Unit, modifier: Modifier = Modifier, onPeopleClick: () -&gt; Unit = {}, onReportsClick: () -&gt; Unit = {}, onPinClick: () -&gt; Unit = {}, pinConfigured: Boolean? = null, initialDisplayName: String? = null, onCurrencyChanged: (CurrencyCode) -&gt; Unit = {}, onBudgetChanged: (Money?) -&gt; Unit = {}, onDefaultCategoryChanged: (String) -&gt; Unit = {}, onThemeModeChanged: (ThemeMode) -&gt; Unit = {}, onLanguageChanged: () -&gt; Unit = {}, onLockNowClick: () -&gt; Unit = {}, onStayUnlockedInBackgroundChanged: (Boolean) -&gt; Unit = {}, onDisplayNameChanged: (String) -&gt; Unit = {}, profileEditor: ProfileEditor = rememberProfileEditor(), googleDriveOpen: MutableState&lt;Boolean&gt; = rememberSaveable { mutableStateOf(false) }, calendarStart: CalendarStartEditor = rememberCalendarStartEditor(), // Empty until the categories are read. taxCategories: TaxCategories = TaxCategories(), onEnterDrivePin: () -&gt; Unit = {}, dataFlows: DataFlowsInMore = DataFlowsInMore(), account: AccountInMore = AccountInMore(rememberAccountPages()), )</ID>
     <ID>LongParameterList:MoreHubScreen.kt$( state: MoreHubUiState, onFeatureClick: (String) -&gt; Unit, onSettingClick: (String) -&gt; Unit, onSettingToggle: (String, Boolean) -&gt; Unit, selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, modifier: Modifier = Modifier, onEnterDrivePin: () -&gt; Unit = {}, profilePicture: ProfilePictureUi = ProfilePictureUi(), onProfileClick: () -&gt; Unit = {}, scrollState: ScrollState = rememberScrollState(), )</ID>
-    <ID>LongParameterList:MoreProfileScreen.kt$ProfileActions$( val onName: (String) -&gt; Unit, val onPicture: () -&gt; Unit, val onPickPhoto: () -&gt; Unit, val onPickAvatar: (Int) -&gt; Unit, val onRemovePicture: () -&gt; Unit, val onClosePicker: () -&gt; Unit, val onSave: () -&gt; Unit, val onBack: () -&gt; Unit, val crop: PictureCropActions = PictureCropActions(), )</ID>
     <ID>LongParameterList:MoreTaxScreen.kt$( settings: TaxSettings?, categories: TaxCategories, homeCurrency: CurrencyCode, onSave: suspend (TaxSettings) -&gt; Boolean, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:ReminderFactsBuilder.kt$ReminderFactsBuilder$( now: Calendar, loans: List&lt;Loan&gt;, ledger: PersonLedger, records: List&lt;FinanceRecord&gt;, budgetCents: Long?, calendarStart: CalendarStart, )</ID>
     <ID>LongParameterList:ResultPage.kt$( header: String, onBack: () -&gt; Unit, tile: ProRowTile, title: String, line: String, primary: ResultAction? = null, secondary: ResultAction? = null, )</ID>
-    <ID>LongParameterList:YourAccountScreen.kt$AccountActions$( val onBack: () -&gt; Unit = {}, val onEdit: () -&gt; Unit = {}, val onBackup: () -&gt; Unit = {}, val onCloudSync: () -&gt; Unit = {}, val onAllow: () -&gt; Unit = {}, val onEnterPin: () -&gt; Unit = {}, val onCode: () -&gt; Unit = {}, val onVisible: () -&gt; Unit = {}, val onSignOut: () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:YourAccountScreen.kt$( state: AccountUi, actions: AccountActions, modifier: Modifier = Modifier, google: GoogleProfileUi = GoogleProfileUi(), profile: ProfileEditorState = ProfileEditorState(), page: AccountPageUi = AccountPageUi(), )</ID>
+    <ID>LongParameterList:YourAccountScreen.kt$AccountActions$( val onBack: () -&gt; Unit = {}, val onBackup: () -&gt; Unit = {}, val onCloudSync: () -&gt; Unit = {}, val onAllow: () -&gt; Unit = {}, val onEnterPin: () -&gt; Unit = {}, val onCode: () -&gt; Unit = {}, val onSignOut: () -&gt; Unit = {}, val profile: ProfileActions = ProfileActions(), val page: AccountPageActions = AccountPageActions(), )</ID>
+    <ID>LongParameterList:YourAccountScreen.kt$ProfileActions$( val onEditName: () -&gt; Unit = {}, val onName: (String) -&gt; Unit = {}, val onSaveName: () -&gt; Unit = {}, val onCancelName: () -&gt; Unit = {}, val onPicture: () -&gt; Unit = {}, val onPickPhoto: () -&gt; Unit = {}, val onPickAvatar: (Int) -&gt; Unit = {}, val onRemovePicture: () -&gt; Unit = {}, val onClosePicker: () -&gt; Unit = {}, val crop: PictureCropActions = PictureCropActions(), )</ID>
     <ID>MagicNumber:AccountPreviewData.kt$3</ID>
     <ID>MagicNumber:CalendarStartSheets.kt$15</ID>
     <ID>MagicNumber:CalendarStartSheets.kt$2026</ID>
@@ -472,9 +476,7 @@
     <ID>MatchingDeclarationName:HomeQuickAccess.kt$ShortcutLook</ID>
     <ID>MatchingDeclarationName:HomeReads.kt$ReadState&lt;out T&gt;</ID>
     <ID>MatchingDeclarationName:HomeTodaySection.kt$HomeDeleteTarget</ID>
-    <ID>MatchingDeclarationName:MoreProfileScreen.kt$ProfileActions</ID>
     <ID>MatchingDeclarationName:SignInQuestionSheet.kt$SignInQuestionActions</ID>
-    <ID>MatchingDeclarationName:YourAccountScreen.kt$AccountActions</ID>
     <ID>MaxLineLength:CodeSheets.kt$private</ID>
     <ID>MaxLineLength:ConnectScreen.kt$primary = ResultAction(stringResource(R.string.connect_open_friend, state.name), actions.onOpenFriend)</ID>
     <ID>MaxLineLength:ConnectScreen.kt$private</ID>
@@ -484,7 +486,6 @@
     <ID>MaxLineLength:QrSquares.kt$return ProQrSquares(code.size, BooleanArray(code.size * code.size) { code.getModule(it % code.size, it / code.size) })</ID>
     <ID>MaxLineLength:ResultPage.kt$val variant = if (primary == null) ProButtonVariant.Primary else ProButtonVariant.SecondaryAccent</ID>
     <ID>MaxLineLength:SignInQuestionSheet.kt$email?.let { stringResource(R.string.merge_other_line, it) } ?: stringResource(R.string.merge_other_line_no_email)</ID>
-    <ID>MaxLineLength:VisibleScreen.kt$private</ID>
     <ID>MaxLineLength:YourCodeScreen.kt$private</ID>
     <ID>RedundantSuspendModifier:ConnectSession.kt$ConnectSession$suspend</ID>
     <ID>RedundantSuspendModifier:ContactFiles.kt$AndroidContactFiles$suspend</ID>
@@ -496,6 +497,8 @@
     <ID>SpreadOperator:PersonalDataModule.kt$(androidContext(), *personalPreferences)</ID>
     <ID>SwallowedException:MoreFlow.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MoreFlow.kt$e: Exception</ID>
+    <ID>TooManyFunctions:AccountDetails.kt$com.arduia.expense.ui.account.AccountDetails.kt</ID>
+    <ID>TooManyFunctions:AccountHero.kt$com.arduia.expense.ui.account.AccountHero.kt</ID>
     <ID>TooManyFunctions:CalendarStartSheets.kt$com.arduia.expense.ui.more.CalendarStartSheets.kt</ID>
     <ID>TooManyFunctions:ConnectHosts.kt$com.arduia.expense.ui.connect.ConnectHosts.kt</ID>
     <ID>TooManyFunctions:ConnectScreen.kt$com.arduia.expense.ui.connect.ConnectScreen.kt</ID>
@@ -505,7 +508,6 @@
     <ID>TooManyFunctions:HomeWeekCard.kt$com.arduia.expense.ui.home.HomeWeekCard.kt</ID>
     <ID>TooManyFunctions:MoreBudgetScreen.kt$com.arduia.expense.ui.more.MoreBudgetScreen.kt</ID>
     <ID>TooManyFunctions:MoreHubScreen.kt$com.arduia.expense.ui.more.MoreHubScreen.kt</ID>
-    <ID>TooManyFunctions:MoreProfileScreen.kt$com.arduia.expense.ui.more.MoreProfileScreen.kt</ID>
     <ID>TooManyFunctions:MoreTaxScreen.kt$com.arduia.expense.ui.more.MoreTaxScreen.kt</ID>
     <ID>TooManyFunctions:ProfileEditor.kt$ProfileEditor</ID>
     <ID>TooManyFunctions:SignInQuestionSheet.kt$com.arduia.expense.ui.account.SignInQuestionSheet.kt</ID>
@@ -528,6 +530,15 @@
     <ID>UnreachableCode:ConnectSession.kt$ConnectSession$val isNewProfile = isSignedIn</ID>
     <ID>UnreachableCode:ConnectSession.kt$ConnectSession$val own = profile ?: return</ID>
     <ID>UnreachableCode:ConnectSession.kt$ConnectSession$writing = scope.launch { // Both write to one folder, which each empties first. earlier?.cancelAndJoin() val card = repository.ownCard(own, CardKind.FILE, asked.friendId) val file = (card as? Result.Success)?.let { files.write(own.name, it.data) } _sending.update { it?.copy(file = file, hasFailed = file == null) } }</ID>
+    <ID>UnusedPrivateMember:AccountDetails.kt$@Preview(name = "Account details", heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun AccountDetailsPreview()</ID>
+    <ID>UnusedPrivateMember:AccountDetails.kt$@Preview(name = "Account name", heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun AccountNamePreview()</ID>
+    <ID>UnusedPrivateMember:AccountDetails.kt$@Preview(name = "Friends' view — email hidden", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun FriendsViewPreview()</ID>
+    <ID>UnusedPrivateMember:AccountHero.kt$@Preview(name = "Hero — friends' view", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroFriendsPreview()</ID>
+    <ID>UnusedPrivateMember:AccountHero.kt$@Preview(name = "Hero — name not saved", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroFailedPreview()</ID>
+    <ID>UnusedPrivateMember:AccountHero.kt$@Preview(name = "Hero — name open", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroNamingPreview()</ID>
+    <ID>UnusedPrivateMember:AccountHero.kt$@Preview(name = "Hero — own view", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroOwnPreview()</ID>
+    <ID>UnusedPrivateMember:AccountHero.kt$@Preview(name = "Hero — preparing a photo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroPhotoPreview()</ID>
+    <ID>UnusedPrivateMember:AccountHero.kt$@Preview(name = "Hero — saving the name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HeroSavingPreview()</ID>
     <ID>UnusedPrivateMember:CalendarStartSheets.kt$@Preview(name = "Month starts on — day 31", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun MonthShortMonthsPreview()</ID>
     <ID>UnusedPrivateMember:CalendarStartSheets.kt$@Preview(name = "Month starts on — saving", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun MonthSavingPreview()</ID>
     <ID>UnusedPrivateMember:CalendarStartSheets.kt$@Preview(name = "Month starts on — unchanged", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun MonthUnchangedPreview()</ID>
@@ -591,15 +602,6 @@
     <ID>UnusedPrivateMember:MoreHubScreen.kt$@Preview( name = "More — hub", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreHubPreview()</ID>
     <ID>UnusedPrivateMember:MoreLanguageScreen.kt$@Preview( name = "More — language (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreLanguageScreenDarkPreview()</ID>
     <ID>UnusedPrivateMember:MoreLanguageScreen.kt$@Preview( name = "More — language", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun MoreLanguageScreenPreview()</ID>
-    <ID>UnusedPrivateMember:MoreProfileScreen.kt$@Preview( name = "Profile — cropping a photo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileCropPreview()</ID>
-    <ID>UnusedPrivateMember:MoreProfileScreen.kt$@Preview( name = "Profile — editing", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileEditingPreview()</ID>
-    <ID>UnusedPrivateMember:MoreProfileScreen.kt$@Preview( name = "Profile — no name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileNoNamePreview()</ID>
-    <ID>UnusedPrivateMember:MoreProfileScreen.kt$@Preview( name = "Profile — opened", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileOpenedPreview()</ID>
-    <ID>UnusedPrivateMember:MoreProfileScreen.kt$@Preview( name = "Profile — photo refused", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileRefusedPreview()</ID>
-    <ID>UnusedPrivateMember:MoreProfileScreen.kt$@Preview( name = "Profile — picture sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfilePicturePreview()</ID>
-    <ID>UnusedPrivateMember:MoreProfileScreen.kt$@Preview( name = "Profile — preparing photo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileProcessingPreview()</ID>
-    <ID>UnusedPrivateMember:MoreProfileScreen.kt$@Preview( name = "Profile — save failed (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileFailedPreview()</ID>
-    <ID>UnusedPrivateMember:MoreProfileScreen.kt$@Preview( name = "Profile — saving", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun ProfileSavingPreview()</ID>
     <ID>UnusedPrivateMember:MoreTaxScreen.kt$@Preview( name = "Tax on expenses — off", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun MoreTaxScreenOffPreview()</ID>
     <ID>UnusedPrivateMember:MoreTaxScreen.kt$@Preview( name = "Tax on expenses — on", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun MoreTaxScreenOnPreview()</ID>
     <ID>UnusedPrivateMember:MoreTaxScreen.kt$@Preview( name = "Tax on expenses — percent missing", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun MoreTaxScreenPercentMissingPreview()</ID>
@@ -637,16 +639,15 @@
     <ID>UnusedPrivateMember:SplashScreen.kt$@Preview( name = "Splash", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenPreview()</ID>
     <ID>UnusedPrivateMember:UiCatalogScreen.kt$@Preview( name = "UI catalog — index", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun UiCatalogIndexPreview()</ID>
     <ID>UnusedPrivateMember:UiCatalogScreen.kt$@Preview( name = "UI catalog — return bar", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun CatalogReturnBarPreview()</ID>
-    <ID>UnusedPrivateMember:VisibleScreen.kt$@Preview(name = "What friends see — account name", heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun VisibleAccountNamePreview()</ID>
-    <ID>UnusedPrivateMember:VisibleScreen.kt$@Preview(name = "What friends see — anonymous", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun VisibleAnonymousPreview()</ID>
-    <ID>UnusedPrivateMember:VisibleScreen.kt$@Preview(name = "What friends see — details", heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun VisibleDetailsPreview()</ID>
-    <ID>UnusedPrivateMember:VisibleScreen.kt$@Preview(name = "What friends see — email shown", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun VisibleEmailPreview()</ID>
     <ID>UnusedPrivateMember:YourAccountScreen.kt$@Preview(name = "Your account — Drive PIN", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountPinPreview()</ID>
     <ID>UnusedPrivateMember:YourAccountScreen.kt$@Preview(name = "Your account — after adding (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountAddedPreview()</ID>
     <ID>UnusedPrivateMember:YourAccountScreen.kt$@Preview(name = "Your account — anonymous", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountAnonymousPreview()</ID>
+    <ID>UnusedPrivateMember:YourAccountScreen.kt$@Preview(name = "Your account — as friends see it", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountFriendsViewPreview()</ID>
     <ID>UnusedPrivateMember:YourAccountScreen.kt$@Preview(name = "Your account — looking", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountLookingPreview()</ID>
+    <ID>UnusedPrivateMember:YourAccountScreen.kt$@Preview(name = "Your account — name open", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountNamingPreview()</ID>
     <ID>UnusedPrivateMember:YourAccountScreen.kt$@Preview(name = "Your account — no Drive access", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountNoAccessPreview()</ID>
     <ID>UnusedPrivateMember:YourAccountScreen.kt$@Preview(name = "Your account — no connection", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountOfflinePreview()</ID>
+    <ID>UnusedPrivateMember:YourAccountScreen.kt$@Preview(name = "Your account — picture sheet", heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun AccountPicturePreview()</ID>
     <ID>UnusedPrivateMember:YourAccountScreen.kt$@Preview(name = "Your account — signed in", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AccountSignedInPreview()</ID>
     <ID>UnusedPrivateMember:YourCodeScreen.kt$@Preview(name = "Almost connected — done", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlmostConnectedDonePreview()</ID>
     <ID>UnusedPrivateMember:YourCodeScreen.kt$@Preview(name = "Almost connected", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlmostConnectedPreview()</ID>

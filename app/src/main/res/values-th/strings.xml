@@ -234,7 +234,6 @@
     <string name="shortcut_categories_line">เพิ่มหรือแก้ไขหมวดหมู่</string>
     <string name="shortcut_search_line">ค้นหารายการ</string>
     <string name="shortcut_full">หน้าหลักใส่ทางลัดได้สูงสุด 4 รายการ</string>
-    <string name="more_profile_title">แก้ไขโปรไฟล์</string>
     <string name="more_profile_name_helper">เพื่อนที่คุณเชื่อมต่อด้วยจะเห็นชื่อนี้</string>
     <string name="more_profile_save">บันทึก</string>
     <string name="more_profile_saved">บันทึกโปรไฟล์แล้ว</string>
@@ -262,7 +261,7 @@
     <string name="account_title">บัญชีของคุณ</string>
     <string name="account_open">เปิดบัญชีของคุณ</string>
     <string name="account_open_named">เปิดบัญชีของคุณ %1$s</string>
-    <string name="account_edit">แก้ไขชื่อและรูปของคุณ</string>
+    <string name="account_edit_name">แก้ไขชื่อของคุณ</string>
     <string name="account_no_name">ยังไม่มีชื่อ</string>
     <string name="account_type_anonymous">ไม่ระบุตัวตน</string>
     <string name="account_type_google">ลงชื่อเข้าใช้ด้วย Google แล้ว</string>
@@ -288,7 +287,6 @@
     <string name="account_code">รหัสของคุณ</string>
     <string name="account_code_line">แสดงหรือส่งเพื่อเชื่อมต่อ</string>
     <string name="account_visible">สิ่งที่เพื่อนเห็น</string>
-    <string name="account_visible_line">ชื่อและอีเมล</string>
     <string name="account_section_added">ในโปรไฟล์นี้</string>
     <string name="account_started">เริ่มบัญชีของคุณ</string>
     <string name="account_added">เพิ่มตอนลงชื่อเข้าใช้</string>
@@ -354,8 +352,8 @@
     <string name="merge_other_line_no_email">เก็บไว้ตอนที่บัญชี Google อื่นออกจากระบบ จึงเพิ่มลงในบัญชีนี้ไม่ได้</string>
     <string name="merge_backup">บันทึกข้อมูลสำรองแล้วลงชื่อเข้าใช้</string>
     <string name="merge_decline">ไม่ลงชื่อเข้าใช้</string>
-    <string name="visible_section_always">แสดงเสมอ</string>
-    <string name="visible_name">ชื่อ</string>
+    <string name="visible_intro">เพื่อนที่คุณเชื่อมต่อด้วยจะเห็นเพียงเท่านี้</string>
+    <string name="visible_no_photo">พวกเขาไม่เห็นรูปถ่ายของคุณ</string>
     <string name="visible_section_email">อีเมล</string>
     <string name="visible_email">อีเมล</string>
     <string name="visible_email_hidden">ซ่อนอยู่</string>

@@ -347,7 +347,6 @@
     <string name="home_empty_subtitle">Trag deine erste ein. Es dauert etwa fünf Sekunden.</string>
     <string name="home_log_first_expense">Erste Ausgabe eintragen</string>
     <string name="home_today_section">Heute</string>
-    <string name="more_profile_title">Profil bearbeiten</string>
     <string name="more_profile_name_helper">Freunde, mit denen du dich verbindest, sehen diesen Namen.</string>
     <string name="more_profile_save">Speichern</string>
     <string name="more_profile_saved">Profil gespeichert</string>
@@ -388,7 +387,7 @@
     <string name="account_title">Dein Konto</string>
     <string name="account_open">Dein Konto öffnen</string>
     <string name="account_open_named">Dein Konto öffnen, %1$s</string>
-    <string name="account_edit">Name und Bild bearbeiten</string>
+    <string name="account_edit_name">Deinen Namen bearbeiten</string>
     <string name="account_no_name">Noch kein Name</string>
     <string name="account_type_anonymous">Anonym</string>
     <string name="account_type_google">Mit Google angemeldet</string>
@@ -414,7 +413,6 @@
     <string name="account_code">Dein Code</string>
     <string name="account_code_line">Zeige oder sende ihn, um dich zu verbinden</string>
     <string name="account_visible">Was Freunde sehen</string>
-    <string name="account_visible_line">Name und E-Mail</string>
     <string name="account_section_added">IN DIESEM PROFIL</string>
     <string name="account_started">Beginn deines Kontos</string>
     <string name="account_added">Bei der Anmeldung hinzugefügt</string>
@@ -480,8 +478,8 @@
     <string name="merge_other_line_no_email">Sie blieben hier, als sich ein anderes Google-Konto abgemeldet hat. Zu diesem können sie nicht hinzugefügt werden.</string>
     <string name="merge_backup">Backup speichern und anmelden</string>
     <string name="merge_decline">Nicht anmelden</string>
-    <string name="visible_section_always">IMMER</string>
-    <string name="visible_name">Name</string>
+    <string name="visible_intro">Freunde, mit denen du dich verbindest, sehen nur das hier.</string>
+    <string name="visible_no_photo">Dein Foto sehen sie nicht.</string>
     <string name="visible_section_email">E-MAIL</string>
     <string name="visible_email">E-Mail</string>
     <string name="visible_email_hidden">Verborgen</string>

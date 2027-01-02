@@ -39,7 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-MORE-3 in the real shell: what ExpenseApp itself wires around Your profile. */
+/** REQ-MORE-3 in the real shell: what ExpenseApp itself wires around the name and picture on Your account. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -60,9 +60,9 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
     private fun openProfileAndType(name: String) {
         openAccount()
         tap(hasContentDescription(EDIT))
-        waitFor("Hi, Maya")
+        rule.waitUntilAtLeastOneExists(hasSetTextAction(), WAIT_MILLIS)
         rule.onNode(hasSetTextAction()).performTextReplacement(name)
-        waitFor("Hi, $name")
+        waitFor(name)
     }
 
     private fun tap(matcher: SemanticsMatcher) =
@@ -169,7 +169,7 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
         leaveAndReturn()
         unlock()
 
-        waitFor("Hi, Lin")
+        waitFor("Lin")
         tap(hasText("Save"))
         waitForLabel(EDIT)
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
@@ -195,6 +195,6 @@ class ProfileInTheWholeAppTest : WholeAppTest() {
 
     private companion object {
         const val PIN_DIGITS = 6
-        const val EDIT = "Edit your name and picture"
+        const val EDIT = "Edit your name"
     }
 }

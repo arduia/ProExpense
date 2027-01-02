@@ -16,66 +16,65 @@ import com.arduia.expense.domain.AccountNameRules
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
-/** Which pages of the account are open. It lives above the PIN lock, so the same page is there after unlocking. */
+/** Your account: whether it is open, and what it shows. It lives above the PIN lock, so it is there after unlocking. */
 @Stable
 class AccountPages(
     isOpen: Boolean = false,
-    isVisibleOpen: Boolean = false,
-    visible: VisibleUi = VisibleUi(),
+    page: AccountPageUi = AccountPageUi(),
 ) {
     var isOpen by mutableStateOf(isOpen)
         private set
-    var isVisibleOpen by mutableStateOf(isVisibleOpen)
-        private set
-    var visible by mutableStateOf(visible)
+    var page by mutableStateOf(page)
         private set
 
     fun open() {
+        page = AccountPageUi()
         isOpen = true
-    }
-
-    fun openVisible() {
-        visible = VisibleUi()
-        isVisibleOpen = true
-    }
-
-    fun closeVisible() {
-        isVisibleOpen = false
     }
 
     fun close() {
         isOpen = false
-        isVisibleOpen = false
+    }
+
+    fun showFriendsView(isOn: Boolean) {
+        page = page.copy(isFriendsView = isOn)
     }
 
     fun show(
-        sheet: VisibleSheet,
+        sheet: AccountSheet,
         account: Account?,
     ) {
-        visible = VisibleUi(sheet, account?.accountName.orEmpty())
+        page = page.copy(sheet = sheet, accountName = account?.accountName.orEmpty(), problem = null)
     }
 
     /** What does not belong in a name is refused as it is typed, with the reason. */
     fun typeAccountName(text: String) {
-        visible =
+        page =
             when (AccountNameRules.check(text)) {
-                AccountNameError.EMOJI -> visible.copy(problem = VisibleProblem.EMOJI)
-                AccountNameError.TOO_LONG -> visible
-                null -> visible.copy(accountName = text, problem = null)
+                AccountNameError.EMOJI -> page.copy(problem = AccountNameProblem.EMOJI)
+                AccountNameError.TOO_LONG -> page
+                null -> page.copy(accountName = text, problem = null)
             }
     }
 
     fun nameNotSaved() {
-        visible = visible.copy(problem = VisibleProblem.NOT_SAVED)
+        page = page.copy(problem = AccountNameProblem.NOT_SAVED)
     }
 
     companion object {
+        private const val SAVED_NAME = 3
+
         val Saver =
             listSaver<AccountPages, Any>(
-                save = { listOf(it.isOpen, it.isVisibleOpen, it.visible.sheet.name, it.visible.accountName) },
-                restore = { (isOpen, isVisibleOpen, sheet, name) ->
-                    val shown = VisibleUi(VisibleSheet.valueOf(sheet as String), name as String)
-                    AccountPages(isOpen as Boolean, isVisibleOpen as Boolean, shown)
+                save = { listOf(it.isOpen, it.page.isFriendsView, it.page.sheet.name, it.page.accountName) },
+                restore = { saved ->
+                    val page =
+                        AccountPageUi(
+                            isFriendsView = saved[1] as Boolean,
+                            sheet = AccountSheet.valueOf(saved[2] as String),
+                            accountName = saved[SAVED_NAME] as String,
+                        )
+                    AccountPages(saved[0] as Boolean, page)
                 },
             )
     }
@@ -84,35 +83,28 @@ class AccountPages(
 @Composable
 fun rememberAccountPages(): AccountPages = rememberSaveable(saver = AccountPages.Saver) { AccountPages() }
 
-/** What friends see, with what it changes kept right away. */
+/** What friends see and the account name are kept right away. */
 @Composable
-internal fun VisiblePage(
-    state: AccountUi,
+internal fun rememberAccountPageActions(
+    account: Account?,
     pages: AccountPages,
-    onEditProfile: () -> Unit,
-) {
+): AccountPageActions {
     val accounts: AccountRepository = koinInject()
     val scope = rememberCoroutineScope()
-    VisibleScreen(
-        state = state,
-        page = pages.visible,
-        actions =
-            VisibleActions(
-                onBack = pages::closeVisible,
-                onName = onEditProfile,
-                onEmail = { isShown ->
-                    state.account?.let { scope.launch { accounts.setVisible(it.photoVisibility, isShown) } }
-                },
-                onSheet = { pages.show(it, state.account) },
-                onAccountName = pages::typeAccountName,
-                onSaveAccountName = {
-                    scope.launch {
-                        when (accounts.setAccountName(pages.visible.accountName)) {
-                            is Result.Success -> pages.show(VisibleSheet.DETAILS, state.account)
-                            is Result.Error -> pages.nameNotSaved()
-                        }
-                    }
-                },
-            ),
+    return AccountPageActions(
+        onFriendsView = pages::showFriendsView,
+        onEmail = { isShown ->
+            account?.let { scope.launch { accounts.setVisible(it.photoVisibility, isShown) } }
+        },
+        onSheet = { pages.show(it, account) },
+        onAccountName = pages::typeAccountName,
+        onSaveAccountName = {
+            scope.launch {
+                when (accounts.setAccountName(pages.page.accountName)) {
+                    is Result.Success -> pages.show(AccountSheet.DETAILS, account)
+                    is Result.Error -> pages.nameNotSaved()
+                }
+            }
+        },
     )
 }
