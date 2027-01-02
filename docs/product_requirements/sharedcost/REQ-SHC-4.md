@@ -1,7 +1,7 @@
 # REQ-SHC-4 — Shared Costs list: see who is in each split
 
 > **Service:** `feature:sharedcost` · **Screens:** 10 Shared costs (Recent splits, Archived) · **Priority:** 🟡 Should
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved
 
 ## Summary
 
@@ -70,7 +70,7 @@ called by its people instead of "Shared split". The user sees at a glance what a
 ## Impact
 
 - **Screens:** 10. · **Modules:** `feature:sharedcost`, `shared` (a group picture). · **Other requirements:** REQ-SHC-1 (list), REQ-SHC-2 (Archived), REQ-PRD-3 R11 (one picture everywhere).
-- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed · chosen option: **B**, a row of faces under the text (approval pending).
+- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed · approved option: **B**, a row of faces under the text.
 - **Stage 3 (technical design):** needed — visible change, a new shared component and friend creation used by several screens.
 
 ## Assumptions & sources

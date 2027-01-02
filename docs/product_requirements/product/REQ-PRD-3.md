@@ -4,7 +4,7 @@
 > **Status:** ✅ Approved (stage 1, option B) · extends [REQ-PRD-1](REQ-PRD-1.md) R11–R20 and [REQ-PRD-2](REQ-PRD-2.md) R5; numbering below is new (`R1…`), cross-references are `PRD-1 R<n>`.
 > **Amendment:** ✅ Implemented — choosing a friend's photo works like Your profile (R23–R26, cases C26–C32).
 
-> **Amendment:** 📝 Proposed — a new friend starts with a random avatar (R27, cases C33–C38).
+> **Amendment:** ✅ Approved — a new friend starts with a random avatar (R27, cases C33–C38).
 
 ## Summary
 
