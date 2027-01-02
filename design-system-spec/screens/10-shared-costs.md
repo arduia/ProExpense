@@ -49,6 +49,7 @@
 | Stress · Edit person, 360×640: the people list scrolls; friends, name and buttons stay visible | `SplitTwoStepScreenshotTest.stress_edit_compact` | ![](../screenshots/screens/10-split-edit-compact.png) | |
 | History | `SharedCostsScreenshotTest.shared_history`, `SharedCostsScreenshotTest.shared_history_dark` | ![](../screenshots/screens/10-shared-history-light.png) | ![](../screenshots/screens/10-shared-history-dark.png) |
 | History · a row is swiped | `SharedCostsScreenshotTest.shared_history_swipe`, `SharedCostsScreenshotTest.shared_history_swipe_dark` | ![](../screenshots/screens/10-shared-swipe-light.png) | ![](../screenshots/screens/10-shared-swipe-dark.png) |
+| History · after a swipe: the question | `SharedCostsScreenshotTest.shared_history_swipe_asks`, `SharedCostsScreenshotTest.shared_history_swipe_asks_dark` | ![](../screenshots/screens/shared-archive-archive-confirm-light.png) | ![](../screenshots/screens/shared-archive-archive-confirm-dark.png) |
 | Archived | `SharedCostsScreenshotTest.shared_archived`, `SharedCostsScreenshotTest.shared_archived_dark` | ![](../screenshots/screens/10-shared-archived-light.png) | ![](../screenshots/screens/10-shared-archived-dark.png) |
 
 ## Behavior & interactions
@@ -57,7 +58,7 @@
 - Save stores the TOTAL as a linked expense record only when "Also record as an expense" is on; saved splits show in Journal.
 - Opened from a Split row in Journal or Home, Back returns there in one tap; from History, to History; from Archived, to Archived.
 - Home's "Split" tile opens on the total step; Back from there returns to Home.
-- History: tap to view full split; swipe-left to archive, with Undo (see [Who is in a split](#who-is-in-a-split-req-shc-4)). Delete is in the More sheet; it also removes the linked Journal record atomically. Editing a split updates its linked record in place.
+- History: tap to view full split; swipe-left to archive, with a question and Undo (see [Who is in a split](#who-is-in-a-split-req-shc-4)). Delete is in the More sheet; it also removes the linked Journal record atomically. Editing a split updates its linked record in place.
 - **Viewing a saved split** (History → tap a row) shows the details screen, view only, with a
   top-bar **More** action opening an actions sheet: **Edit** (makes the same screen editable,
   saving applies in place), **Archive** (confirm dialog; hides the split from the
@@ -367,7 +368,7 @@ Canvas: "Pro Expense - Finance Tracker" (Blue Banking); images are promoted into
 |---|---|---|
 | History · content / empty / loading | as today | Header trailing slot: **archive icon tile** (same 44dp tile as the back control, glyph `Archive`) then **New split**. No badge, no count. Empty copy unchanged. |
 | History · after archive | split archived | Toast "Archived “title”" with **Undo** (5 s) |
-| Archive confirm | More → Archive | existing dialog |
+| Archive confirm | More → Archive, or a swipe in History | `ProAlertDialog` with the archive icon of the More sheet; the image shows the text and the two choices |
 | Archived · content | `archived` not empty | `ProFlatHeader` (eyebrow BILL SPLITTER, title Archived), note "Archived splits stay in Journal and Reports.", rows = `SharedCostHistoryRow`, newest first |
 | Archived · empty | settled empty | `EmptyStateContent` "Nothing archived" — no action |
 | Archived · loading | stream not yet emitted | 3 skeleton rows |
@@ -413,7 +414,7 @@ Navigation edges: back with the More sheet or a dialog open closes that first; t
 1. **Title** — When the split has a name → the name. When it has none → up to three people's names, then "+n" for everybody else; with no named person "You and n others". Long names end in "…", the "+n" always stays (R4–R7).
 2. **Faces** — When a person is a friend → their photo or avatar; when a photo cannot be loaded, or the person is not a friend → their initial in blue; when nobody named them → their number in grey. The user is not pictured. When a friend's picture or name changes → the rows follow. Faces have no tap of their own: the whole row opens the split (R1, R2).
 3. **More than five** — When more than five others take part → five faces and a grey "+n" that grows with its digits (R3).
-4. **Swipe left** — When let go past half of the row, or with a quick flick → the split is archived at once and "Archived “title”" with **Undo** shows. When let go earlier → the row springs back. Undo brings it back to its place. A screen reader offers **Archive** as an action of the row (R10).
+4. **Swipe left** — When let go past half of the row, or with a quick flick → the row springs back and "Archive this split?" asks, with the archive icon, as in the More sheet. When **Archive** is tapped → "Archived “title”" with **Undo** shows. When Cancel, beside it or back is used → nothing changes. When let go earlier → the row springs back. Undo brings it back to its place. A screen reader offers **Archive** as an action of the row (R10).
 
 Screen reader: title, figures and amount, then the names once — with the faces when the split has a name, as the title when it has none (R9).
 

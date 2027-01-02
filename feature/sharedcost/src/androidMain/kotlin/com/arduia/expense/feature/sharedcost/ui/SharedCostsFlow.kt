@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.domain.CurrencyCode
@@ -40,6 +41,7 @@ import com.arduia.expense.ui.design.ProToastAction
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
+import com.arduia.expense.ui.design.rememberLast
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
@@ -356,7 +358,7 @@ fun SharedCostsFlow(
                         },
                         onItemClick = { item -> sharedCostDetails[item.id]?.let { viewSplit(item.id, it) } },
                         onBack = onDismiss,
-                        onArchiveRequested = ::archive,
+                        onArchiveRequested = { archiveTarget = it },
                         onOpenArchived = { step = SharedCostStep.Archived.name },
                     )
                 }
@@ -655,19 +657,11 @@ fun SharedCostsFlow(
             dismissLabel = stringResource(R.string.shared_delete_cancel),
             onDismiss = { deleteTarget = null },
             confirmVariant = ProButtonVariant.Danger,
+            dismissOnBack = true,
         )
 
-        ProAlertDialog(
-            visible = archiveTarget != null,
-            icon = ProIconGlyph.EyeOff,
-            iconTint = colors.onSurfaceVariant,
-            iconBackground = colors.paperAlt,
-            title = stringResource(R.string.shared_archive_title),
-            body =
-                buildAnnotatedString {
-                    append(stringResource(R.string.shared_archive_body, archiveTarget?.fullTitle.orEmpty()))
-                },
-            confirmLabel = stringResource(R.string.shared_archive_confirm),
+        ArchiveQuestion(
+            split = archiveTarget,
             onConfirm = {
                 archiveTarget?.let { target ->
                     archive(target)
@@ -682,10 +676,46 @@ fun SharedCostsFlow(
                 }
                 archiveTarget = null
             },
-            dismissLabel = stringResource(R.string.shared_archive_cancel),
             onDismiss = { archiveTarget = null },
-            confirmVariant = ProButtonVariant.Warning,
         )
+    }
+}
+
+/** The same question for More → Archive and for a swipe in the list; [split] is null while nothing is asked. */
+@Composable
+private fun ArchiveQuestion(
+    split: SharedCostHistoryItemUi?,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val title = rememberLast(split)?.fullTitle.orEmpty()
+    ProAlertDialog(
+        visible = split != null,
+        icon = ProIconGlyph.Archive,
+        iconTint = colors.onSurfaceVariant,
+        iconBackground = colors.paperAlt,
+        title = stringResource(R.string.shared_archive_title),
+        body = AnnotatedString(stringResource(R.string.shared_archive_body, title)),
+        confirmLabel = stringResource(R.string.shared_archive_confirm),
+        onConfirm = onConfirm,
+        dismissLabel = stringResource(R.string.shared_archive_cancel),
+        onDismiss = onDismiss,
+        confirmVariant = ProButtonVariant.Warning,
+        dismissOnBack = true,
+    )
+}
+
+@Preview(
+    name = "Shared costs — archive question",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun ArchiveQuestionPreview() {
+    ProExpenseTheme {
+        ArchiveQuestion(split = previewSharedHistoryItems.first(), onConfirm = {}, onDismiss = {})
     }
 }
 

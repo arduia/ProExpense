@@ -148,8 +148,9 @@ private fun NoSplitsYet(onNewSplit: () -> Unit) {
 private const val ARCHIVE_AT = 0.5f
 
 /**
- * Swiping a row to the left past half of it archives the split (REQ-SHC-4 R10); the row springs back until it
- * leaves. [content] puts its modifier on the row itself: a screen reader finds the action only where it stops.
+ * Swiping a row to the left past half of it asks whether to archive the split (REQ-SHC-4 R10); the row springs
+ * back and stays until that is confirmed. [content] puts its modifier on the row itself: a
+ * screen reader finds the action only where it stops.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -169,7 +170,7 @@ private fun SwipeToArchiveRow(
                 if (value == SwipeToDismissBoxValue.EndToStart) archive()
                 false
             },
-            // The default is so short that a stray drag would archive.
+            // The default is so short that a stray drag would ask.
             positionalThreshold = { width -> width * ARCHIVE_AT },
         )
 

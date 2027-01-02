@@ -20,6 +20,7 @@ import com.arduia.expense.feature.sharedcost.ui.SharedCostActionsSheetContent
 import com.arduia.expense.feature.sharedcost.ui.SharedCostArchivedActionsSheetContent
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsArchivedScreen
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsDetailsScreen
+import com.arduia.expense.feature.sharedcost.ui.SharedCostsFlow
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsHistoryScreen
 import com.arduia.expense.feature.sharedcost.ui.SplitDetailsActions
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
@@ -246,6 +247,23 @@ class SharedCostsScreenshotTest {
 
     @Test
     fun shared_history_swipe_dark() = swiped(dark = true)
+
+    private fun asked(dark: Boolean) {
+        show(dark) { SharedCostsFlow(onDismiss = {}, history = previewSharedHistoryItems) }
+        composeTestRule.onNodeWithText("Ben, Dee, Mia").performTouchInput {
+            down(centerRight)
+            repeat(20) { moveBy(Offset(-width * 0.05f, 0f)) }
+            up()
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onRoot().captureRoboImageWithTolerance()
+    }
+
+    @Test
+    fun shared_history_swipe_asks() = asked(dark = false)
+
+    @Test
+    fun shared_history_swipe_asks_dark() = asked(dark = true)
 
     private companion object {
         const val PHONE = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp"

@@ -27,7 +27,7 @@ REQ-SHC-4 R1–R10 and REQ-PRD-3 R27. Not covered: the title of an unnamed split
 | R1–R3 | Row of faces | Shared component: overlapping avatars, then a count | Compose (existing) | `ui/design/AvatarStack.kt` |
 | R4–R7 | Title of a split | Pure rule that returns name, people or count | Kotlin (own code) | `SplitListTitle`, `commonMain` |
 | R2, R8 | Right face for each person | Join each split with the friends already observed | coroutines Flow (existing) | `SharedCostFeatureEntry` |
-| R10 | Swipe to archive | The existing swipe calls the existing archive and its Undo message | Compose (existing) | `SharedCostsHistoryScreen`, `SharedCostsFlow` |
+| R10 | Swipe to archive | The existing swipe opens the existing archive question; confirming it shows the Undo message | Compose (existing) | `SharedCostsHistoryScreen`, `SharedCostsFlow` |
 | R9 | One spoken row | Semantics on title and faces | Compose (existing) | `SharedCostHistoryRow` |
 | PRD-3 R27 | Random avatar | One rule picks an unused avatar; form, one-tap add and `ensure` call it | `kotlin.random` (built in) | `FriendAvatars` in `core:domain` |
 
@@ -138,7 +138,7 @@ classDiagram
 | Action | Where | What happens | Feedback | Reversible? |
 |--------|-------|--------------|----------|-------------|
 | Tap a row | Whole card, faces included | Opens the split | Ripple on the card | Back |
-| Swipe left | Recent splits | Archives the split | Blue background with the archive icon, then the message | Undo |
+| Swipe left | Recent splits | Asks whether to archive the split | Blue background with the archive icon, then the question, then the message | Cancel, back; Undo |
 | Open New friend | As today | A random avatar is there | — | Change or remove it |
 
 - **Inert areas:** the faces have no tap of their own.
@@ -146,7 +146,7 @@ classDiagram
 - **States and limits:** one face to five, then a count; three names at most.
 - **Non-gesture alternatives:** delete is also in the split's More menu.
 - **Back and exit:** unchanged.
-- **Accidental-action check:** a swipe by accident archives; Undo is in the message, and Archived keeps the split.
+- **Accidental-action check:** a swipe by accident only opens the question; after confirming, Undo is in the message, and Archived keeps the split.
 
 ## State matrix
 
@@ -163,7 +163,7 @@ classDiagram
 |--------|--------|---------|------------------------|-------|-----------|------|
 | Shared Costs | closed | open | header only | rows with faces | Empty; an initial where an avatar belongs; "Shared split" | `SharedCostListStateTest` |
 | Shared Costs | rows | a friend's picture or name changes | old row | new row | Empty, Loading | same |
-| Shared Costs | rows | swipe | the row springs back, then leaves | without the row, message with Undo | a question; Empty while rows remain; a coloured gap after Undo | `SharedCostArchiveFlowTest` |
+| Shared Costs | rows | swipe | the row springs back under the question; it leaves after Archive | without the row, message with Undo (Cancel, back: as before) | the row gone before Archive; a question without the name; Empty while rows remain; a coloured gap after Undo | `SharedCostArchiveFlowTest` |
 | Shared Costs | rows | archive, restore, delete | old list | new list | Empty while rows remain | `SharedCostArchiveFlowTest` |
 | New friend | closed | open | — | random avatar | the initial | `NewFriendAvatarTest` |
 | New friend | random avatar | type, friends change, PIN lock and unlock | same avatar | same avatar | another avatar | same |
@@ -198,7 +198,7 @@ No route, back target or `BackHandler` changes. PIN lock covers both screens as 
 |---|----------|------------------------|-------------|-----|
 | 1 | Where the avatar is picked | In storage for everybody: cannot tell "removed" from "not chosen" · At each entry: three calls | Each entry | Remove picture keeps working |
 | 2 | Waiting for friends | Rows at once with initials that turn into faces · Wait for both | Wait for both | Nothing flashes; both are local reads |
-| 4 | Swipe acts at once or shows a button first | Button first, as on Home: one more tap · At once, as this list does today | At once | Only what the swipe does was asked to change; Undo covers a mistake |
+| 4 | Swipe acts at once or shows a button first | Button first, as on Home: one more tap · At once, as this list does today | ~~At once~~ Asks first, changed by the requester after trying it | A shortcut to Archive in the More menu, with the same question |
 | 3 | Avatar on two phones | Same one possible when both add offline | Accept | Harmless; the user can change it |
 
 ## Impact analysis

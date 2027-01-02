@@ -104,11 +104,13 @@ class SharedCostArchiveFlowTest {
     private val ski = item("a1", "Ski weekend")
     private val concert = item("a2", "Concert tickets")
 
+    private var dismissals = 0
+
     private fun setFlow(store: Store) {
         rule.setContent {
             ProExpenseTheme {
                 SharedCostsFlow(
-                    onDismiss = {},
+                    onDismiss = { dismissals++ },
                     history = store.active,
                     archivedHistory = store.archived,
                     sharedCostDetails =
@@ -202,25 +204,79 @@ class SharedCostArchiveFlowTest {
         rule.waitForIdle()
     }
 
+    private fun confirmArchive() {
+        rule.onNodeWithText("Archive this split?").assertIsDisplayed()
+        rule.onNodeWithText("Archive").performClick()
+    }
+
     // REQ-SHC-4 R10, C14, C15
     @Test
-    fun swipingARow_archivesItAtOnce_andUndoBringsItBackAsItWas() {
+    fun swipingARow_asksFirst_thenArchives_andUndoBringsItBackAsItWas() {
         val store = Store(listOf(dinner, item("2", "Taxi home")), emptyList())
         setFlow(store)
         val before = rule.onNodeWithText("Dinner at Nobu").getUnclippedBoundsInRoot()
         swipe("Dinner at Nobu")
+        settledFrames { rule.onNodeWithText("Dinner at Nobu").assertExists() }
+        assertEquals(emptyList<String>(), store.archivedIds)
+        assertEquals(before, rule.onNodeWithText("Dinner at Nobu").getUnclippedBoundsInRoot())
+        rule.onNodeWithText("“Dinner at Nobu” will be hidden", substring = true).assertIsDisplayed()
+
+        rule.mainClock.autoAdvance = false
+        confirmArchive()
         settledFrames {
-            rule.onAllNodesWithText("Archive this split?").assertCountEquals(0)
+            // Neither an empty list nor a question about nothing while it fades.
             rule.onAllNodesWithText("No splits yet").assertCountEquals(0)
+            rule.onAllNodesWithText("“” will be hidden", substring = true).assertCountEquals(0)
         }
         assertEquals(listOf("1"), store.archivedIds)
         assertEquals(emptyList<String>(), store.deletedIds)
+        rule.onNodeWithText("Archive this split?").assertDoesNotExist()
         rule.onNodeWithText("Dinner at Nobu").assertDoesNotExist()
         rule.onNodeWithText("Archived “Dinner at Nobu”").assertExists()
         rule.onNodeWithText("Undo").performClick()
         settle()
         assertEquals(listOf("1"), store.unarchivedIds)
         assertEquals(before, rule.onNodeWithText("Dinner at Nobu").getUnclippedBoundsInRoot())
+    }
+
+    // C18
+    @Test
+    fun cancelAndBack_closeTheQuestion_andChangeNothing() {
+        val store = Store(listOf(dinner), emptyList())
+        setFlow(store)
+        val closing =
+            listOf<() -> Unit>(
+                { rule.onNodeWithText("Cancel").performClick() },
+                { rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() } },
+            )
+        closing.forEach { close ->
+            swipe("Dinner at Nobu")
+            settle()
+            rule.onNodeWithText("Archive this split?").assertIsDisplayed()
+            close()
+            settle()
+            rule.onNodeWithText("Archive this split?").assertDoesNotExist()
+            rule.onNodeWithText("Dinner at Nobu").assertIsDisplayed()
+        }
+        assertEquals(emptyList<String>(), store.archivedIds)
+        assertEquals(0, dismissals)
+    }
+
+    // The delete question is closed by back too, before the page under it.
+    @Test
+    fun backOnTheDeleteQuestion_staysOnTheSplit() {
+        val store = Store(listOf(dinner), emptyList())
+        setFlow(store)
+        rule.onNodeWithText("Dinner at Nobu").performClick()
+        rule.onNodeWithContentDescription("More").performClick()
+        rule.onNodeWithText("Delete").performClick()
+        settle()
+        rule.onNodeWithText("Delete this split?").assertIsDisplayed()
+        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        rule.onNodeWithText("Delete this split?").assertDoesNotExist()
+        rule.onNodeWithContentDescription("More").assertIsDisplayed()
+        assertEquals(emptyList<String>(), store.deletedIds)
     }
 
     // C16
@@ -230,6 +286,7 @@ class SharedCostArchiveFlowTest {
         setFlow(store)
         swipe("Dinner at Nobu", part = 0.3f)
         settle()
+        rule.onNodeWithText("Archive this split?").assertDoesNotExist()
         assertEquals(emptyList<String>(), store.archivedIds)
         rule.onNodeWithText("Dinner at Nobu").assertIsDisplayed()
     }
@@ -240,6 +297,9 @@ class SharedCostArchiveFlowTest {
         val store = Store(listOf(dinner), emptyList())
         setFlow(store)
         swipe("Dinner at Nobu")
+        settle()
+        rule.mainClock.autoAdvance = false
+        confirmArchive()
         settledFrames {
             val rows = rule.onAllNodesWithText("Dinner at Nobu").fetchSemanticsNodes().size
             val empty = rule.onAllNodesWithText("No splits yet").fetchSemanticsNodes().size
@@ -263,7 +323,10 @@ class SharedCostArchiveFlowTest {
                 .fetchSemanticsNode()
                 .config[SemanticsActions.CustomActions]
         rule.runOnUiThread { actions.single { it.label == "Archive" }.action() }
-        rule.waitForIdle()
+        settle()
+        assertEquals(emptyList<String>(), store.archivedIds)
+        confirmArchive()
+        settle()
         assertEquals(listOf("1"), store.archivedIds)
     }
 
@@ -274,6 +337,9 @@ class SharedCostArchiveFlowTest {
         val split = item("1", "Ben, Mira").copy(more = 1, isNamed = false, faces = faces)
         setFlow(Store(listOf(split), emptyList()))
         swipe("Ben, Mira, Person 4")
+        settle()
+        rule.onNodeWithText("“Ben, Mira +1” will be hidden", substring = true).assertIsDisplayed()
+        confirmArchive()
         settle()
         rule.onNodeWithText("Archived “Ben, Mira +1”").assertExists()
     }
