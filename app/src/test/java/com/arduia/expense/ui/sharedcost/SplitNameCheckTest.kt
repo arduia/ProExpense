@@ -7,12 +7,14 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsFlow
 import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
 import com.arduia.expense.feature.sharedcost.ui.preview.SplitPeopleUi
@@ -20,6 +22,7 @@ import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -103,9 +106,9 @@ class SplitNameCheckTest {
         assertEquals(emptySet<Int>(), saved.friendIndices)
     }
 
-    // The two icons are one size in one column, whoever the person is.
+    // Near the amount, the mark read as if it were about the money.
     @Test
-    fun bothIconsStandInOneColumn() {
+    fun theMarkStandsRightAfterTheName() {
         open()
         edit("Person 2")
         type("Ben")
@@ -115,11 +118,17 @@ class SplitNameCheckTest {
         rule.onNodeWithText("Done").performClick()
         rule.waitForIdle()
 
-        fun iconBounds(description: String) =
-            rule.onNodeWithContentDescription(description, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val friend = iconBounds("Ben is a friend")
-        val add = iconBounds("Add Mira to friends")
-        assertEquals((friend.left + friend.right).value, (add.left + add.right).value, 1f)
+        listOf("Ben" to "Ben is a friend", "Mira" to "Add Mira to friends").forEach { (name, description) ->
+            val mark = rule.onNodeWithContentDescription(description, useUnmergedTree = true).getUnclippedBoundsInRoot()
+            val middle = (mark.top + mark.bottom) / 2
+            val names = rule.onAllNodesWithText(name, useUnmergedTree = true)
+            // "Paid by" has the name too; the one meant is on the mark's line.
+            val text =
+                List(names.fetchSemanticsNodes().size) { names[it].getUnclippedBoundsInRoot() }
+                    .single { middle in it.top..it.bottom }
+            // The button's bounds are its tap area, so the middles are compared.
+            assertTrue("$name: $text, $mark", (mark.left + mark.right) / 2 - text.right in 12.dp..18.dp)
+        }
         assertEquals(
             1,
             rule.onAllNodesWithContentDescription("Add ", substring = true).fetchSemanticsNodes().count {

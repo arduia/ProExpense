@@ -62,7 +62,7 @@ import com.arduia.expense.ui.design.ProAvatarStack
 import com.arduia.expense.ui.design.ProDuoGlyph
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
-import com.arduia.expense.ui.design.ProPersonFriendIcon
+import com.arduia.expense.ui.design.ProPersonName
 import com.arduia.expense.ui.design.ProToolBadge
 import com.arduia.expense.ui.design.proCircularRippleClickable
 import com.arduia.expense.ui.design.proClickable
@@ -317,23 +317,14 @@ fun SharedCostParticipantRow(
     ) {
         SharedCostPersonBadge(number = index + 1, person = person, size = dimens.cardIconTile)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space2)) {
-            Text(
-                text = person.name,
-                style = typography.bodyMedium,
-                color = if (person.named) colors.onSurface else colors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (amountBelow) amount()
-        }
-        if (person.isFriend != null) {
-            ProPersonFriendIcon(
+            ProPersonName(
                 name = person.name,
                 isFriend = person.isFriend,
                 onAdd = { onAddToFriends?.invoke() },
-                enabled = onAddToFriends != null,
-                modifier = Modifier.padding(horizontal = dimens.space6),
+                canAdd = onAddToFriends != null,
+                color = if (person.named) colors.onSurface else colors.onSurfaceMuted,
             )
+            if (amountBelow) amount()
         }
         if (!amountBelow) amount()
         if (onClick != null) {
@@ -363,7 +354,7 @@ private fun amountsGoBelow(
             val widestAmount = people.maxOf { measurer.measure(it.shareLabel, typography.listAmount).size.width }.toDp()
             val widestName =
                 people.maxOf { measurer.measure(it.name, typography.bodyMedium, maxLines = 1).size.width }.toDp()
-            val icon = if (people.any { it.isFriend != null }) dimens.iconNav + dimens.space12 * 2 else 0.dp
+            val icon = if (people.any { it.isFriend != null }) dimens.iconFact + dimens.space6 else 0.dp
             val pencil = if (hasPencil) dimens.iconChipLeading + dimens.space12 else 0.dp
             val room =
                 cardWidth - dimens.cardPadding * 2 - dimens.cardIconTile - dimens.space12 * 2 -

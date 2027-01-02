@@ -315,8 +315,9 @@
     <ID>FunctionNaming:PercentRing.kt$@Composable fun ProPercentRing( fraction: Float, label: String, ringColor: Color, trackColor: Color, modifier: Modifier = Modifier, size: Dp = 64.dp, stroke: Dp = 7.dp, labelColor: Color = ProExpenseTheme.colors.onSurface, labelStyle: TextStyle = ProExpenseTheme.typography.bodySemiBold, caption: String? = null, )</ID>
     <ID>FunctionNaming:PercentRing.kt$@Preview(name = "ProPercentRing — large with caption", showBackground = true) @Composable private fun ProPercentRingLargePreview()</ID>
     <ID>FunctionNaming:PercentRing.kt$@Preview(name = "ProPercentRing", showBackground = true) @Composable private fun ProPercentRingPreview()</ID>
-    <ID>FunctionNaming:PersonFriendIcon.kt$@Composable fun ProPersonFriendIcon( name: String, isFriend: Boolean, onAdd: () -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
-    <ID>FunctionNaming:PersonFriendIcon.kt$@Preview(name = "Friend, and add a friend", showBackground = true) @Composable private fun ProPersonFriendIconPreview()</ID>
+    <ID>FunctionNaming:PersonFriendIcon.kt$@Composable fun ProPersonName( name: String, isFriend: Boolean?, onAdd: () -&gt; Unit, modifier: Modifier = Modifier, canAdd: Boolean = true, color: Color = ProExpenseTheme.colors.onSurface, maxLines: Int = 1, )</ID>
+    <ID>FunctionNaming:PersonFriendIcon.kt$@Composable private fun FriendMark( name: String, isFriend: Boolean, onAdd: () -&gt; Unit, enabled: Boolean, )</ID>
+    <ID>FunctionNaming:PersonFriendIcon.kt$@Preview(name = "Friend, and add a friend", showBackground = true) @Composable private fun ProPersonNamePreview()</ID>
     <ID>FunctionNaming:PickerScreenShell.kt$@Composable fun PickerScreenShell( visible: Boolean, title: String, onClose: () -&gt; Unit, footer: @Composable () -&gt; Unit, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
     <ID>FunctionNaming:PickerScreenShell.kt$@Composable private fun PickerScreenHeader( title: String, onClose: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:PickerScreenShell.kt$@Preview( name = "Picker screen shell", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun PickerScreenShellPreview()</ID>
@@ -554,6 +555,7 @@
     <ID>LongParameterList:OptionRow.kt$( label: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, detail: String? = null, neutral: Boolean = false, )</ID>
     <ID>LongParameterList:PeopleStepper.kt$( count: Int, onDecrement: () -&gt; Unit, onIncrement: () -&gt; Unit, modifier: Modifier = Modifier, min: Int = 2, max: Int = 20, )</ID>
     <ID>LongParameterList:PercentRing.kt$( fraction: Float, label: String, ringColor: Color, trackColor: Color, modifier: Modifier = Modifier, size: Dp = 64.dp, stroke: Dp = 7.dp, labelColor: Color = ProExpenseTheme.colors.onSurface, labelStyle: TextStyle = ProExpenseTheme.typography.bodySemiBold, caption: String? = null, )</ID>
+    <ID>LongParameterList:PersonFriendIcon.kt$( name: String, isFriend: Boolean?, onAdd: () -&gt; Unit, modifier: Modifier = Modifier, canAdd: Boolean = true, color: Color = ProExpenseTheme.colors.onSurface, maxLines: Int = 1, )</ID>
     <ID>LongParameterList:PictureCrop.kt$( photo: ImageBitmap, square: CropSquare, spoken: String, enabled: Boolean, onSquare: (CropSquare) -&gt; Unit, sideRoom: Dp, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:PinKeypad.kt$( filledDots: Int, onDigit: (Int) -&gt; Unit, onBackspace: () -&gt; Unit, modifier: Modifier = Modifier, state: PinKeypadState = PinKeypadState.Default, lockoutMessage: String? = null, )</ID>
     <ID>LongParameterList:PinScreen.kt$( title: String, entry: ProPinEntry, onDigit: (Int) -&gt; Unit, onBackspace: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, backContentDescription: String? = null, /** One line between the heading and the dots. */ helper: (@Composable () -&gt; Unit)? = null, belowDots: @Composable () -&gt; Unit = {}, footer: (@Composable () -&gt; Unit)? = null, )</ID>
@@ -1238,7 +1240,7 @@
     <ID>UnusedPrivateMember:OptionRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProOptionRowPreview()</ID>
     <ID>UnusedPrivateMember:PercentRing.kt$@Preview(name = "ProPercentRing — large with caption", showBackground = true) @Composable private fun ProPercentRingLargePreview()</ID>
     <ID>UnusedPrivateMember:PercentRing.kt$@Preview(name = "ProPercentRing", showBackground = true) @Composable private fun ProPercentRingPreview()</ID>
-    <ID>UnusedPrivateMember:PersonFriendIcon.kt$@Preview(name = "Friend, and add a friend", showBackground = true) @Composable private fun ProPersonFriendIconPreview()</ID>
+    <ID>UnusedPrivateMember:PersonFriendIcon.kt$@Preview(name = "Friend, and add a friend", showBackground = true) @Composable private fun ProPersonNamePreview()</ID>
     <ID>UnusedPrivateMember:PickerScreenShell.kt$@Preview( name = "Picker screen shell", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun PickerScreenShellPreview()</ID>
     <ID>UnusedPrivateMember:PictureCrop.kt$@Preview( name = "Crop — a friend's picture", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun CropFriendPreview()</ID>
     <ID>UnusedPrivateMember:PictureCrop.kt$@Preview( name = "Crop — moved (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun CropMovedPreview()</ID>

@@ -41,7 +41,7 @@ import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProMessageState
-import com.arduia.expense.ui.design.ProPersonFriendIcon
+import com.arduia.expense.ui.design.ProPersonName
 import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.design.ProTonalPill
 import com.arduia.expense.ui.design.proClickable
@@ -186,7 +186,8 @@ private fun GroupRow(
                 maxLines = 1,
             )
         },
-        end = { ProPersonFriendIcon(row.name, row.isFriend, { actions.onAddFromSplit(row) }, enabled = canAdd) },
+        onAdd = { actions.onAddFromSplit(row) },
+        canAdd = canAdd,
     )
 }
 
@@ -209,7 +210,8 @@ private fun ShareRow(
                 description = stringResource(said, row.name, row.amountText),
             )
         },
-        end = { ProPersonFriendIcon(row.name, row.isFriend, { actions.onAdd(row) }, enabled = canAdd) },
+        onAdd = { actions.onAdd(row) },
+        canAdd = canAdd,
         amountGoesLast = true,
     )
 }
@@ -220,7 +222,8 @@ private fun PersonOfBillRow(
     caption: String,
     onClick: () -> Unit,
     amount: @Composable () -> Unit,
-    end: @Composable () -> Unit,
+    onAdd: () -> Unit,
+    canAdd: Boolean,
     amountGoesLast: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
@@ -231,22 +234,13 @@ private fun PersonOfBillRow(
             Modifier
                 .fillMaxWidth()
                 .proClickable(onClick = onClick, shape = RectangleShape, role = Role.Button)
-                .padding(start = dimens.cardPadding, end = dimens.space24)
-                .padding(vertical = dimens.space12),
+                .padding(horizontal = dimens.cardPadding, vertical = dimens.space12),
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ProAvatar(initial = row.initial, size = ProAvatarSize.Row, muted = !row.isFriend)
         PersonRowText(
-            name = {
-                Text(
-                    text = row.name,
-                    style = typography.bodyMedium,
-                    color = colors.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
+            name = { ProPersonName(row.name, row.isFriend, onAdd, canAdd = canAdd, maxLines = 2) },
             amount = amount,
             subtitle = {
                 Text(
@@ -260,7 +254,6 @@ private fun PersonOfBillRow(
             modifier = Modifier.weight(1f),
             amountGoesLast = amountGoesLast,
         )
-        Box(Modifier.padding(start = dimens.space10)) { end() }
     }
 }
 

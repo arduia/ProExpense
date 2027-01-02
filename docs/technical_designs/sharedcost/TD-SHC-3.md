@@ -203,7 +203,7 @@ Goal: split a bill without filling Friends, and add somebody in one tap.
 | Open a bill | Row in From splits | The saved split opens | Screen transition | Back |
 | See all | Last row of the group | From splits page | Screen transition | Back |
 
-- **Inert:** friend icon, group label, bill title, sheet background text.
+- **Inert:** group label, bill title, sheet background text.
 - **Targets:** both icons' area 48dp; a tap on the icon never reaches the row below it.
 - **Limits:** up to 20 people; the bills sheet scrolls with Save friend pinned; a long bill title ends in "…"; the amount moves under the name when needed.
 - **Without gestures:** everything is a tap.
@@ -245,7 +245,7 @@ Root rule: tab → Home → exit, unchanged. PIN lock covers all of it: these ar
 
 | UI role | Plan | Component | Screens |
 |---------|------|-----------|---------|
-| Friend / add icon | new: nothing shows a status and an action in one place | `ProPersonFriendIcon`, existing `UserPlus` glyph and a new "user check" glyph | 10, 18 |
+| Friend / add icon | new: nothing shows a status and an action in one place | `ProPersonName` (the name with its mark), existing `UserPlus` glyph and a new "user check" glyph | 10, 18 |
 | Same-name sheets | new, shared by two features | `ProBottomSheetHost`, `ProCheckbox`, existing buttons | 10, 18 |
 | Header, chips, rows, toast, label | reuse | existing `ui/design` | 18 |
 | New friend form | reuse, one optional action beside the error | `NewFriendForm` | 10, 18 |
@@ -340,7 +340,7 @@ Where the code differs from the text above, this list is right.
 | Drive version | `10.sqm` clears the stored Drive position, so the next sync looks at the whole copy and raises the version | An older app then stops |
 | Backup | `person` is written only for people who are not friends; a friend has `friend: true` | Friends are found by name |
 | Questions and sheets | Owned by `feature:loan`; `app` hands them to `feature:sharedcost` | They need the New friend form, and features do not know each other |
-| Icon | `ProPersonFriendIcon` in `shared`; `ProTonalPill` beside it | Used by both features |
+| Icon | `ProPersonName` in `shared`; `ProTonalPill` beside it | Used by both features |
 | Add in progress | Kept in `FriendFormSession`, above the PIN lock | The questions survive choosing a photo |
 | Message of the person before | Cleared when the next add starts | It lay over the buttons of the sheet |
 | Amounts of a split | All of a card go below the names when one does not fit | Equal rows |

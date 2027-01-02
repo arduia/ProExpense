@@ -25,7 +25,7 @@
 
 **When** I save
 
-**Then** my friends are the same as before; Ben has the friend icon, Mira an add icon, and Person 4 one once the split is saved.
+**Then** my friends are the same as before; Ben has the friend icon, Mira an add icon, and Person 4 one once the split is saved. The icon stands right after the name, away from the amount.
 
 ### Scenario 2 — Add with one tap (R3, R20, C2, C25, C26)
 

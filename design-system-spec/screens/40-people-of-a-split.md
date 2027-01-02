@@ -37,7 +37,7 @@ For what it shows, this page comes before the older images of [10 · Shared cost
 
 | Part | Built with |
 |---|---|
-| Friend icon, add icon | `ProPersonFriendIcon`: one size in one column, 48dp to tap |
+| Friend icon, add icon | `ProPersonName`: 18dp, 6dp after the name, 48dp to tap; grey for a friend, blue to add. Away from the amount, so it is not read as part of it |
 | Paid back, Paid, Use Aiko | `ProTonalPill`, 44dp high |
 | Row of a split | 40dp picture or letter, 8dp above and below, so three people and Save fit 390×844 |
 | Questions | `WhichBillsSheet`, `SameFriendSheet` in `ProBottomSheetHost` |
@@ -80,7 +80,7 @@ The image is the Friends list; the page and both questions are checked in the sa
 ### ① Friend icon — a status
 
 - **Requirement:** R2, R5
-- **What happens:** When a person is a friend → the green icon shows and "Ben is a friend" is read out. When it is tapped → nothing happens; the tap does not open the row.
+- **What happens:** When a person is a friend → the grey icon shows after the name and "Ben is a friend" is read out. It is part of the name: a tap on it is a tap on the row.
 - **Test:** `SplitNameCheckTest.aFriendsName_isThatFriend_andTheHintSaysSo`
 
 ### ② Add icon — an action

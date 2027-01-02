@@ -28,7 +28,7 @@ Saving a split makes every typed name a friend (`SharedCostFeatureEntry.linkFrie
 | ID | Requirement |
 |----|-------------|
 | R1 | Saving or editing a split shall not create a friend. A friend is created only by the add icon, Choose friends, the New friend form or a loan. |
-| R2 | The details step, the saved split and From splits shall show one icon per person other than "You": the friend icon as a status, or the add icon as an action. On the details step a person without a name has no icon. |
+| R2 | The details step, the saved split and From splits shall show one icon per person other than "You": the friend icon as a status, or the add icon as an action. The icon is small and stands right after the name, never beside the amount; the friend icon is grey. On the details step a person without a name has no icon. |
 | R3 | The add icon shall save a named person at once, also when the split is not saved later, change to the friend icon in place and show "<name> added to your friends". There is no undo. |
 | R4 | For a person without a name, the add icon shall open New friend with an empty name. The saved name replaces "Person N" on that bill. A name of the form "Person N" counts as no name: Save friend stays off. |
 | R5 | A typed name equal to a friend's shall make the person that friend and show "Ben from your friends. Someone else? Add to the name, such as Ben K.". |
