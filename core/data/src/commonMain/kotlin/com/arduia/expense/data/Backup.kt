@@ -14,6 +14,23 @@ object BackupEntries {
     const val PROFILE = "profile.csv"
     const val FRIEND_ACCOUNTS = "friend_accounts.csv"
 
+    /** What friends shared, as it was last seen. */
+    const val RECEIVED_COSTS = "received_costs.csv"
+
+    /** A column of [SHARED_COSTS] that is only there when somebody paid a part (REQ-PRD-6 R12). */
+    const val PAID_COLUMN = "paid_cents_json"
+
+    /** Addresses and keys of what is shared: only in a backup with a password (REQ-PRD-6 C29). */
+    const val SHARING = "sharing.csv"
+    const val SHARING_PEOPLE = "sharing_people.csv"
+    const val RECEIVED_KEYS = "received_keys.csv"
+    val ONLY_LOCKED = setOf(SHARING, SHARING_PEOPLE, RECEIVED_KEYS)
+
+    /** True when an app from before REQ-PRD-6 would leave something out without a word. */
+    fun needNewApp(files: Map<String, String>): Boolean =
+        files.keys.any { it == RECEIVED_COSTS || it in ONLY_LOCKED } ||
+            PAID_COLUMN in files[SHARED_COSTS].orEmpty().substringBefore('\n')
+
     /** Holds the secret key, so it is only in a backup with a password, and read only from one. */
     const val ACCOUNT = "account.json"
 
@@ -31,6 +48,7 @@ object BackupEntries {
             PAYBACKS,
             FRIENDS,
             FRIEND_ACCOUNTS,
+            RECEIVED_COSTS,
             "person_aliases.csv",
             "friend_photos.csv",
             "plan_items.csv",
@@ -39,7 +57,7 @@ object BackupEntries {
             "plan_fund_payments.csv",
             "plan_categories.csv",
             "plan_rates.csv",
-        ) + SETTINGS_AND_PROFILE
+        ) + SETTINGS_AND_PROFILE + ONLY_LOCKED
 }
 
 /** What a backup holds, counted before anything is imported. */

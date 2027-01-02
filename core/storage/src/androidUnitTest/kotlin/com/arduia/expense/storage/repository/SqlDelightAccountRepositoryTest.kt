@@ -43,6 +43,13 @@ internal class FakeKeyVault : KeyVault {
         signature: ByteArray,
     ) = signature.contentEquals(signingKey + data)
 
+    override suspend fun agree(agreementKey: ByteArray): ByteArray? = keys?.let { agreeWith(it.agreement, agreementKey) }
+
+    override fun agreeWith(
+        agreementSecret: ByteArray,
+        agreementKey: ByteArray,
+    ): ByteArray? = ByteArray(agreementKey.size) { (agreementKey[it] + agreementSecret[it]).toByte() }
+
     override suspend fun secretKeys(): SecretKeys? = keys?.let { SecretKeys(it.signing, it.agreement) }
 
     override fun publicKeysOf(secret: SecretKeys) =

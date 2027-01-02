@@ -17,6 +17,7 @@ import java.security.spec.ECParameterSpec
 import java.security.spec.ECPoint
 import java.security.spec.ECPrivateKeySpec
 import java.security.spec.ECPublicKeySpec
+import javax.crypto.KeyAgreement
 
 /** P-256 in the short forms every platform reads: 32-byte secrets, 33-byte public keys, 64-byte signatures. */
 @Suppress("MagicNumber")
@@ -70,6 +71,23 @@ internal object P256 {
                 }
         } catch (_: GeneralSecurityException) {
             false
+        }
+
+    /** Both sides come to the same 32 bytes, each with their own secret and the public key of the other. */
+    fun agree(
+        secret: ByteArray,
+        public: ByteArray,
+    ): ByteArray? =
+        try {
+            publicKey(public)?.let { key ->
+                KeyAgreement.getInstance("ECDH").run {
+                    init(secretKey(secret))
+                    doPhase(key, true)
+                    generateSecret()
+                }
+            }
+        } catch (_: GeneralSecurityException) {
+            null
         }
 
     fun isSecret(secret: ByteArray): Boolean =

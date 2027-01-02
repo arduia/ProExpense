@@ -50,6 +50,16 @@ class ExportGroupedDataUseCaseTest {
             assertEquals(Result.Success(mapOf(BackupEntries.ACCOUNT to "secret")), export("1234"))
         }
 
+    // REQ-PRD-6 C29: so do the addresses and keys of what is shared
+    @Test
+    fun theKeysOfWhatIsSharedAreOnlyInABackupWithAPassword() =
+        runTest {
+            val files = BackupEntries.ONLY_LOCKED.associateWith { "id" } + (BackupEntries.RECEIVED_COSTS to "id")
+            val export = ExportGroupedDataUseCase(FakeImportExportRepository(Result.Success(files)))
+            assertEquals(Result.Success(mapOf(BackupEntries.RECEIVED_COSTS to "id")), export())
+            assertEquals(Result.Success(files), export("1234"))
+        }
+
     @Test
     fun invoke_delegatesToRepository() =
         runTest {

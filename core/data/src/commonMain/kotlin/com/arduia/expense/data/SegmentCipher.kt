@@ -1,4 +1,4 @@
-package com.arduia.expense.feature.sync
+package com.arduia.expense.data
 
 /** The platform's cryptography and compression, as the files in Drive need them (REQ-SYNC-3 R9, R10). */
 interface SegmentCipher {

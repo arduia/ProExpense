@@ -5,7 +5,6 @@ import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Participant
-import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.UnnamedPerson

@@ -305,7 +305,9 @@ class SqlDelightConnectRepository(
         const val BY_FILE = 1L
         const val MINUTE = 60_000L
         const val DAY = 24 * 60 * MINUTE
-        const val CODE_LIFE = 2 * MINUTE
+
+        /** REQ-PRD-6 R1: one code for everybody the user meets on a day. */
+        const val CODE_LIFE = DAY
         const val FILE_LIFE = 7 * DAY
 
         fun lifeOf(kind: CardKind) = if (kind == CardKind.CODE) CODE_LIFE else FILE_LIFE

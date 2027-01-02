@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sync
 
+import com.arduia.expense.data.SegmentCipher
 import com.arduia.expense.data.SyncFailureKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

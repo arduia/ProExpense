@@ -10,11 +10,12 @@ class ExportGroupedDataUseCase(
     private val repository: ImportExportRepository,
     private val account: AccountBackup? = null,
 ) {
-    /** The account is only in a backup that will be locked with [password]. */
+    /** The account, and the keys of what is shared, are only in a backup that will be locked with [password]. */
     suspend operator fun invoke(password: String = ""): Result<Map<String, String>> {
         val files = repository.exportGrouped()
-        if (files !is Result.Success || password.isBlank()) return files
-        val own = account?.export() ?: return files
-        return Result.Success(files.data + (BackupEntries.ACCOUNT to own))
+        if (files !is Result.Success) return files
+        if (password.isBlank()) return Result.Success(files.data - BackupEntries.ONLY_LOCKED)
+        val own = account?.export()?.let { mapOf(BackupEntries.ACCOUNT to it) }.orEmpty()
+        return Result.Success(files.data + own)
     }
 }

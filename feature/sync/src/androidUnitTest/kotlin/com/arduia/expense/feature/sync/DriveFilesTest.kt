@@ -1,5 +1,7 @@
 package com.arduia.expense.feature.sync
 
+import com.arduia.expense.data.JvmSegmentCipher
+import com.arduia.expense.data.SegmentCipher
 import java.util.Base64
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec

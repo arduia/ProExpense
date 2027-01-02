@@ -21,7 +21,7 @@ class SyncedTablesTest {
 
     @Test
     fun everySyncedTableHasTheFiveSyncColumnsAndBothStamps() {
-        assertEquals(20, synced.size)
+        assertEquals(23, synced.size)
         synced.forEach { table ->
             val columns = driver.rows("SELECT name FROM pragma_table_info('$table')") { it.text(0) }
             assertTrue(columns.containsAll(listOf("id", "changed_at", "changed_by", "deleted_at", "sync_month", "extra")), table)

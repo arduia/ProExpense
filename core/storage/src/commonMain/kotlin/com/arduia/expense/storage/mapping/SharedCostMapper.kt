@@ -37,6 +37,7 @@ internal fun List<SplitRow>.toSharedCost(): SharedCost {
         payerId = firstOrNull { it.is_payer == 1L }?.let { ParticipantId(it.share_id) },
         settledParticipantIds = filter { it.is_paid == 1L }.map { ParticipantId(it.share_id) }.toSet(),
         eventId = split.plan_id?.let { EventId(it) },
+        paidCents = mapNotNull { row -> row.paid_cents?.let { ParticipantId(row.share_id) to it } }.toMap(),
     )
 }
 
@@ -50,6 +51,20 @@ internal fun parseIdArrayJson(json: String): List<String> {
 internal fun Set<ParticipantId>.toIdArrayJson(): String {
     val quoted = map { "\"${escapeJsonString(it.value)}\"" }
     return quoted.joinToString(",", "[", "]")
+}
+
+private val PAID_ENTRY = Regex("\"((?:[^\"\\\\]|\\\\.)*)\":(\\d+)")
+
+internal fun parsePaidJson(json: String): Map<ParticipantId, Long> =
+    PAID_ENTRY
+        .findAll(json)
+        .mapNotNull { match ->
+            match.groupValues[2].toLongOrNull()?.let { ParticipantId(unescapeJsonString(match.groupValues[1])) to it }
+        }.toMap()
+
+internal fun Map<ParticipantId, Long>.toPaidJson(): String {
+    val entries = entries.joinToString(",") { (id, cents) -> "\"${escapeJsonString(id.value)}\":$cents" }
+    return if (isEmpty()) "" else "{$entries}"
 }
 
 private const val FRIEND_FLAG = "\"friend\":true"

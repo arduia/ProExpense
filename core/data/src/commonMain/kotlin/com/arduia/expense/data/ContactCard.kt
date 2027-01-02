@@ -66,7 +66,7 @@ object ContactCardFormat {
 
     /** What has to be signed; the signature is added at the end. */
     fun render(card: ContactCard): ByteArray {
-        val out = Writer()
+        val out = ByteWriter()
         out.bytes(mark)
         out.byte(VERSION)
         out.byte(card.kind.ordinal)
@@ -92,17 +92,18 @@ object ContactCardFormat {
         if (bytes.size <= mark.size || bytes.size > MAX_BYTES || !bytes.copyOf(mark.size).contentEquals(mark)) {
             return OpenedCard.Unusable
         }
-        val version = bytes[mark.size].toInt() and BYTE
+        val version = bytes[mark.size].toInt() and ByteWriter.BYTE
         if (version != VERSION) return if (version > VERSION) OpenedCard.Newer else OpenedCard.Unusable
         return try {
-            Reader(bytes, mark.size + 1).card()
+            ByteReader(bytes, mark.size + 1).card()
         } catch (_: IllegalArgumentException) {
             OpenedCard.Unusable
         }
     }
 
-    private fun Reader.card(): OpenedCard {
-        val kind = requireNotNull(CardKind.entries.getOrNull(byte()))
+    private fun ByteReader.card(): OpenedCard {
+        // A kind this app does not know comes from a newer one.
+        val kind = CardKind.entries.getOrNull(byte()) ?: return OpenedCard.Newer
         val flags = byte()
         require(flags and ALL_FLAGS.inv() == 0)
         val avatar = byte()
@@ -126,59 +127,6 @@ object ContactCardFormat {
 
     private fun isEmail(text: String): Boolean =
         FriendRules.validate(null, "a", null, text, null, emptyList()).isEmpty() && CardNames.hasOnlyVisible(text)
-
-    private class Writer {
-        private val parts = mutableListOf<ByteArray>()
-
-        fun byte(value: Int) = bytes(byteArrayOf(value.toByte()))
-
-        fun bytes(value: ByteArray) {
-            parts += value
-        }
-
-        fun number(
-            value: Long,
-            size: Int,
-        ) = bytes(ByteArray(size) { (value ushr (Byte.SIZE_BITS * (size - 1 - it))).toByte() })
-
-        fun text(value: String) {
-            val encoded = value.encodeToByteArray()
-            require(encoded.size <= BYTE)
-            byte(encoded.size)
-            bytes(encoded)
-        }
-
-        fun done(): ByteArray = parts.fold(ByteArray(0)) { all, part -> all + part }
-    }
-
-    private class Reader(
-        private val all: ByteArray,
-        private var at: Int,
-    ) {
-        val isAtEnd: Boolean get() = at == all.size
-
-        fun readSoFar(): ByteArray = all.copyOf(at)
-
-        fun bytes(size: Int): ByteArray {
-            require(size <= all.size - at)
-            return all.copyOfRange(at, at + size).also { at += size }
-        }
-
-        fun byte(): Int = bytes(1)[0].toInt() and BYTE
-
-        fun number(size: Int): Long = bytes(size).fold(0L) { sum, next -> (sum shl Byte.SIZE_BITS) or (next.toLong() and BYTE.toLong()) }
-
-        fun text(): String {
-            val encoded = bytes(byte())
-            return try {
-                encoded.decodeToString(throwOnInvalidSequence = true)
-            } catch (broken: CharacterCodingException) {
-                throw IllegalArgumentException(broken)
-            }
-        }
-    }
-
-    private const val BYTE = 0xFF
 }
 
 /** Names that come from somebody else's phone: nothing in them may hide, reverse or break the text around them. */
@@ -200,11 +148,14 @@ object CardNames {
 
     fun hasOnlyVisible(text: String): Boolean = text.none(::isHidden)
 
-    fun clean(name: String): String =
+    fun clean(
+        name: String,
+        max: Int = FriendRules.NAME_MAX,
+    ): String =
         name
             .filterNot(::isHidden)
             .trim()
-            .take(FriendRules.NAME_MAX)
+            .take(max)
             .dropLastWhile { it.isHighSurrogate() }
             .trim()
 

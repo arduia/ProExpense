@@ -2,6 +2,7 @@ package com.arduia.expense.feature.sync
 
 import com.arduia.expense.data.BASE_SEGMENT
 import com.arduia.expense.data.Result
+import com.arduia.expense.data.SegmentCipher
 import com.arduia.expense.data.SyncFailureKind
 import com.arduia.expense.data.SyncFile
 import com.arduia.expense.data.SyncRowRepository
@@ -304,12 +305,12 @@ internal class SyncRun(
 
     companion object {
         const val FORMAT_FILE = "format.json"
-        const val FORMAT_VERSION = 6
+        const val FORMAT_VERSION = 7
         const val PROFILE_FILE = "profile.enc"
         private const val FORMAT_JSON = "{\"version\":$FORMAT_VERSION}"
 
         /** A version earlier apps do not know: they stop and write nothing (REQ-MORE-5 R16). */
-        const val DELETED_JSON = "{\"version\":7,\"deleted\":true}"
+        const val DELETED_JSON = "{\"version\":8,\"deleted\":true}"
         private val DELETED_PATTERN = Regex("\"deleted\"\\s*:\\s*true")
         private const val NO_VERSION = 0
 

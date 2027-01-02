@@ -3,7 +3,6 @@ package com.arduia.expense.storage.repository
 import com.arduia.expense.domain.LedgerItem
 import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.PersonAlias
-import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.domain.Settlement
 import com.arduia.expense.domain.SharedCost

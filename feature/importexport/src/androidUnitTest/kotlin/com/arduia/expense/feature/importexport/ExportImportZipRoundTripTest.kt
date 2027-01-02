@@ -104,7 +104,10 @@ class ExportImportZipRoundTripTest {
                 .map { it.fileName }
 
         assertTrue("format.json" in names)
-        assertEquals("""{"version":3}""", ImportZipReader.formatJson())
+        assertEquals("""{"version":3}""", ImportZipReader.formatJson(files = files))
+        // REQ-PRD-6: an earlier app would leave these out without a word.
+        val received = files + (BackupEntries.RECEIVED_COSTS to "id")
+        assertEquals("""{"version":5}""", ImportZipReader.formatJson(files = received))
     }
 
     @Test
@@ -125,9 +128,9 @@ class ExportImportZipRoundTripTest {
 
     @Test
     fun zipFromANewerVersion_isRefusedWithItsVersion() {
-        val zip = ExportFileWriter.writeZipTo(tempDir, files + ("format.json" to """{"version":5}"""), "export.zip")
+        val zip = ExportFileWriter.writeZipTo(tempDir, files + ("format.json" to """{"version":6}"""), "export.zip")
 
-        assertEquals(ZipRead.NewerVersion(5), zip.inputStream().use { ImportZipReader.read(it) })
+        assertEquals(ZipRead.NewerVersion(6), zip.inputStream().use { ImportZipReader.read(it) })
     }
 
     @Test

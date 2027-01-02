@@ -227,7 +227,7 @@ class PersonLedger private constructor(
                         split.title,
                         direction,
                         share,
-                        share,
+                        split.openShare(debtor.id),
                         split.recordedAtEpochMillis,
                         split.eventId,
                         shareId = debtor.id.value,
@@ -236,8 +236,8 @@ class PersonLedger private constructor(
                     if (who.isFriend) canon(who.personKey) else billPersonKey(who.id.value),
                     who.name.trim(),
                     item,
-                    split.isArchived || debtor.id in split.settledParticipantIds,
-                    who.isFriend,
+                    closed = split.isArchived,
+                    isFriend = who.isFriend,
                 )
             }
         }

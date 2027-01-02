@@ -12,6 +12,7 @@ SELECT
     (SELECT COUNT(*) FROM loan_row) AS loans,
     (SELECT COUNT(*) FROM split WHERE split.deleted_at IS NULL AND split.changed_at > 0) AS splits,
     (SELECT COUNT(*) FROM settlement WHERE settlement.deleted_at IS NULL AND settlement.changed_at > 0) AS paybacks,
+    (SELECT COUNT(*) FROM received_cost WHERE received_cost.deleted_at IS NULL AND received_cost.changed_at > 0) AS received,
     (SELECT COUNT(*) FROM friend_row) AS friends,
     (SELECT COUNT(*) FROM category
         WHERE category.is_custom = 1 AND category.deleted_at IS NULL AND category.changed_at > 0) AS categories;

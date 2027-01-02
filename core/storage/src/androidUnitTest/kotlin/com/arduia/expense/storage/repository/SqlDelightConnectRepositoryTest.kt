@@ -139,12 +139,12 @@ class SqlDelightConnectRepositoryTest {
         runTest {
             val code = ken.code()
             val file = ken.file()
-            time += 2 * MINUTE
+            time += DAY
             assertIs<ReadCard.Friend>(maya.scan(code))
             time += MINUTE
             assertEquals(ReadCard.TooOld("Ken", CardKind.CODE), maya.scan(code))
             assertEquals(ReadCard.TooOld("Ken", CardKind.CODE), maya.open(code))
-            time += 6 * DAY
+            time += 5 * DAY
             assertIs<ReadCard.Friend>(maya.open(file))
             time += 2 * DAY
             assertEquals(ReadCard.TooOld("Ken", CardKind.FILE), maya.open(file))
@@ -155,9 +155,9 @@ class SqlDelightConnectRepositoryTest {
     @Test
     fun aCodeFromAPhoneWhoseClockIsFarAheadIsRefused() =
         runTest {
-            time += 3 * MINUTE
+            time += DAY + MINUTE
             val code = ken.code()
-            time -= 3 * MINUTE
+            time -= DAY + MINUTE
             assertIs<ReadCard.TooOld>(maya.scan(code))
         }
 

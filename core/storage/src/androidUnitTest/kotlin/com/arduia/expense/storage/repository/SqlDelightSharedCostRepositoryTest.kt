@@ -190,7 +190,7 @@ class SqlDelightSharedCostRepositoryTest {
             database.splitQueries.upsertSplit("sc-bad", null, "Corrupt", 100_00, "NOT A CURRENCY", 1, 0, 0, 1000)
             database.transaction {
                 val me = People(database).me()
-                database.splitQueries.upsertShare("sh-bad", "sc-bad", me, 0, null, 0, 0)
+                database.splitQueries.upsertShare("sh-bad", "sc-bad", me, 0, null, 0, 0, null)
             }
 
             val all = repo.observeAll().first()

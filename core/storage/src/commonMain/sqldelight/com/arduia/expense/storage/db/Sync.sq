@@ -108,6 +108,9 @@ disownRows {
     UPDATE loan SET changed_by = '' WHERE changed_at > 0;
     UPDATE split SET changed_by = '' WHERE changed_at > 0;
     UPDATE split_share SET changed_by = '' WHERE changed_at > 0;
+    UPDATE shared_cost SET changed_by = '' WHERE changed_at > 0;
+    UPDATE shared_member SET changed_by = '' WHERE changed_at > 0;
+    UPDATE received_cost SET changed_by = '' WHERE changed_at > 0;
     UPDATE repeat_rule SET changed_by = '' WHERE changed_at > 0;
     UPDATE record SET changed_by = '' WHERE changed_at > 0;
     UPDATE plan_item SET changed_by = '' WHERE changed_at > 0;

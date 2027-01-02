@@ -91,6 +91,7 @@ internal class BackupRestore(
         new.fundPayments.each { database.recordQueries.setPaidFromFund(it.recordId, it.planId.value) }
         new.answers.each(database::writeAnswer)
         database.linkPeople()
+        database.writeSharing(new.sharing)
         database.repairPlans()
         return RestoreSummary(new.contents, all.contents - new.contents, withSettings)
     }
@@ -177,6 +178,11 @@ internal class BackupRestore(
                     .mapTo(mutableSetOf()) { it.name_key },
             expenses = here.selectRecordIds().executeAsList().toSet(),
             answeredPairs = database.answers().mapTo(mutableSetOf()) { it.pair() },
+            received =
+                database.receivedCostQueries
+                    .selectAll()
+                    .executeAsList()
+                    .mapTo(mutableSetOf()) { it.id },
         )
     }
 }

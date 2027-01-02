@@ -7,6 +7,7 @@ import com.arduia.expense.data.AndroidKeyVault
 import com.arduia.expense.data.CloudNeed
 import com.arduia.expense.data.CloudSave
 import com.arduia.expense.data.DataKind
+import com.arduia.expense.data.JvmSegmentCipher
 import com.arduia.expense.data.PersonalDataStore
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SealedPlace

@@ -1,5 +1,6 @@
 package com.arduia.expense.storage.repository
 
+import com.arduia.expense.data.BackupEntries
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.EventId
@@ -15,9 +16,11 @@ import com.arduia.expense.domain.SettlementDirection
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.storage.mapping.parseIdArrayJson
+import com.arduia.expense.storage.mapping.parsePaidJson
 import com.arduia.expense.storage.mapping.parseParticipantsJson
 import com.arduia.expense.storage.mapping.parseStrategyJson
 import com.arduia.expense.storage.mapping.toIdArrayJson
+import com.arduia.expense.storage.mapping.toPaidJson
 import com.arduia.expense.storage.mapping.toParticipantsJson
 import com.arduia.expense.storage.mapping.toStrategyJson
 
@@ -115,32 +118,38 @@ internal object PeopleCsv {
     fun sharedCostsToCsv(
         costs: List<SharedCost>,
         stamps: Map<String, Long>? = null,
-    ): String =
-        csv(
+    ): String {
+        val withPaid = stamps == null && costs.any { it.paidCents.isNotEmpty() }
+        val header =
             "id,title,total_cents,currency_code,participant_count,recorded_at,archived,participants_json,shares_json," +
-                "record_as_transaction,payer_id,settled_ids_json,event_id",
-            costs.map {
-                listOf(
-                    it.id.value,
-                    it.title,
-                    it.total.amount.valueInCents,
-                    it.total.currency.code,
-                    it.participants.size,
-                    it.recordedAtEpochMillis,
-                    if (it.isArchived) 1 else 0,
-                    it.participants.toParticipantsJson(),
-                    it.splitStrategy.toStrategyJson(),
-                    it.recordAsTransaction,
-                    it.payerId?.value,
-                    it.settledParticipantIds.toIdArrayJson(),
-                    it.eventId?.value,
-                )
-            },
+                "record_as_transaction,payer_id,settled_ids_json,event_id"
+        return csv(
+            if (withPaid) "$header,${BackupEntries.PAID_COLUMN}" else header,
+            costs.map { if (withPaid) splitRow(it) + it.paidCents.toPaidJson() else splitRow(it) },
             stamps,
+        )
+    }
+
+    private fun splitRow(cost: SharedCost): List<Any?> =
+        listOf(
+            cost.id.value,
+            cost.title,
+            cost.total.amount.valueInCents,
+            cost.total.currency.code,
+            cost.participants.size,
+            cost.recordedAtEpochMillis,
+            if (cost.isArchived) 1 else 0,
+            cost.participants.toParticipantsJson(),
+            cost.splitStrategy.toStrategyJson(),
+            cost.recordAsTransaction,
+            cost.payerId?.value,
+            cost.settledParticipantIds.toIdArrayJson(),
+            cost.eventId?.value,
         )
 
     // Backups from before people data hold no participants, so such a row cannot be rebuilt and is skipped.
     fun parseSharedCosts(content: String): Parsed<SharedCost> {
+        val paidAt = columnOf(BackupEntries.PAID_COLUMN, content)
         var skipped = 0
         val items =
             body(content).mapNotNull { f ->
@@ -160,6 +169,7 @@ internal object PeopleCsv {
                             payerId = f[10].ifEmpty { null }?.let { ParticipantId(it) },
                             settledParticipantIds = parseIdArrayJson(f[11]).map { ParticipantId(it) }.toSet(),
                             eventId = f[12].ifEmpty { null }?.let { EventId(it) },
+                            paidCents = parsePaidJson(f.getOrNull(paidAt).orEmpty()),
                         )
                     }.getOrNull()
                 if (cost == null) skipped++

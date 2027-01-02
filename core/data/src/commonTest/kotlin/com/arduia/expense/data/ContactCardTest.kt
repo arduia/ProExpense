@@ -64,7 +64,6 @@ class ContactCardTest {
                 "https://example.com".encodeToByteArray(),
                 good + 0,
                 good.copyOf(good.size - 1),
-                good.copyOf().also { it[3] = 5 },
                 good.copyOf().also { it[4] = 64 },
                 good.copyOf().also { it[5] = 99 },
                 ByteArray(ContactCardFormat.MAX_BYTES + 1),
@@ -76,6 +75,7 @@ class ContactCardTest {
     @Test
     fun aNewerVersionIsToldApart() {
         assertEquals(OpenedCard.Newer, ContactCardFormat.open(bytesOf(card()).also { it[2] = 2 }))
+        assertEquals(OpenedCard.Newer, ContactCardFormat.open(bytesOf(card()).also { it[3] = 5 }))
         assertEquals(OpenedCard.Unusable, ContactCardFormat.open(bytesOf(card()).also { it[2] = 0 }))
     }
 

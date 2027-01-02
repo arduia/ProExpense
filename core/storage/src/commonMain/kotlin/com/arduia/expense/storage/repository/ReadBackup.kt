@@ -43,6 +43,7 @@ internal data class ReadBackup(
     val fundPayments: List<FundPayment>,
     val answers: List<PersonAlias>,
     val connections: List<FriendAccountRow>,
+    val sharing: SavedSharing,
     val settings: Map<String, String>?,
     val profile: SavedProfile?,
     val hasSettings: Boolean,
@@ -54,7 +55,7 @@ internal data class ReadBackup(
                 repeatingBills = bills.count { it.isActive },
                 plans = plans.size,
                 loans = loans.size,
-                sharedCosts = sharedCosts.size + paybacks.size,
+                sharedCosts = sharedCosts.size + paybacks.size + sharing.received.size,
                 friends = friends.size,
                 categories = categories.count { it.isCustom },
                 hasSettings = hasSettings,
@@ -90,6 +91,7 @@ internal data class ReadBackup(
             friends = friends.map { it.copy(separateKey = keys[it.key] ?: it.separateKey) },
             answers = answers.map { it.copy(keyA = of(it.keyA), keyB = of(it.keyB)) },
             connections = connections.map { it.copy(personKey = of(it.personKey)) },
+            sharing = sharing.withKeys(::of),
         )
     }
 
@@ -111,6 +113,7 @@ internal data class ReadBackup(
             expenses = newExpenses,
             fundPayments = fundPayments.filter { it.recordId in expenseIds },
             answers = answers.filter { it.pair() !in here.answeredPairs },
+            sharing = sharing.receivedWithout(here.received),
         )
     }
 
@@ -135,6 +138,7 @@ internal class RecordsHere(
     val friendKeys: Set<String>,
     val expenses: Set<String>,
     val answeredPairs: Set<Set<String>>,
+    val received: Set<String>,
 )
 
 internal fun PersonAlias.pair(): Set<String> = setOf(PersonKey.of(keyA), PersonKey.of(keyB))
@@ -184,6 +188,7 @@ internal class BackupReading(
             fundPayments = inPlans.payments,
             answers = answers.items,
             connections = FriendAccountCsv.parse(text(BackupEntries.FRIEND_ACCOUNTS)),
+            sharing = SharingCsv.read(files),
             settings = files[BackupEntries.SETTINGS]?.let(SettingsCsv::parse),
             profile = files[BackupEntries.PROFILE]?.let(ProfileCsv::parse),
             hasSettings = files.keys.any { it in BackupEntries.SETTINGS_AND_PROFILE },

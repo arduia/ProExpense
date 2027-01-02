@@ -88,6 +88,14 @@ class AndroidKeyVault(
         signature: ByteArray,
     ): Boolean = P256.isSignedBy(signingKey, data, signature)
 
+    override suspend fun agree(agreementKey: ByteArray): ByteArray? =
+        locked { read()?.let { P256.agree(it.agreement.secret, agreementKey) } }
+
+    override fun agreeWith(
+        agreementSecret: ByteArray,
+        agreementKey: ByteArray,
+    ): ByteArray? = unpacked(agreementSecret)?.let { P256.agree(it.secret, agreementKey) }
+
     override suspend fun secretKeys(): SecretKeys? = locked { read()?.let { SecretKeys(it.signing.packed(), it.agreement.packed()) } }
 
     override fun publicKeysOf(secret: SecretKeys): PublicKeys? = heldOf(secret)?.public

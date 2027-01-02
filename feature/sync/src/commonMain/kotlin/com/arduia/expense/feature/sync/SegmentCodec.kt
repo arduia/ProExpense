@@ -1,7 +1,8 @@
 package com.arduia.expense.feature.sync
 
-import com.arduia.expense.feature.sync.SegmentCipher.Companion.NONCE_BYTES
-import com.arduia.expense.feature.sync.SegmentCipher.Companion.TAG_BYTES
+import com.arduia.expense.data.SegmentCipher
+import com.arduia.expense.data.SegmentCipher.Companion.NONCE_BYTES
+import com.arduia.expense.data.SegmentCipher.Companion.TAG_BYTES
 import kotlin.io.encoding.Base64
 
 /** Whose rows a file holds, and which. It is never readable in Drive. */

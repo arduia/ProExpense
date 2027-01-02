@@ -44,6 +44,18 @@ interface KeyVault {
         signature: ByteArray,
     ): Boolean
 
+    /**
+     * A secret that only the user and the owner of [agreementKey] can calculate (REQ-PRD-6 R17). Null without a key,
+     * or when [agreementKey] is none.
+     */
+    suspend fun agree(agreementKey: ByteArray): ByteArray?
+
+    /** As [agree], with a secret that is not in the vault. */
+    fun agreeWith(
+        agreementSecret: ByteArray,
+        agreementKey: ByteArray,
+    ): ByteArray?
+
     suspend fun secretKeys(): SecretKeys?
 
     /** Null when they are not valid keys. */

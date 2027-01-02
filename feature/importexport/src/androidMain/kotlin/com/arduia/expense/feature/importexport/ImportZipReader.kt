@@ -31,16 +31,25 @@ object ImportZipReader {
     private val KNOWN = setOf(BackupLock.ENTRY, FORMAT_ENTRY, BackupEntries.ACCOUNT)
 
     /** The newest backup format this app knows; a missing [FORMAT_ENTRY] means 1, an unreadable one is refused. */
-    const val FORMAT_VERSION = 4
+    const val FORMAT_VERSION = 5
 
-    /** Without the app's own lock a backup is still one that earlier versions can open. */
+    /** Earlier apps can open a backup that holds nothing they do not know. */
+    private const val LOCKED_VERSION = 4
     private const val UNLOCKED_VERSION = 3
 
     /** Far more than any backup; a file made to fill the memory ends here. */
     private const val MAX_UNPACKED = 200L * 1024 * 1024
 
-    fun formatJson(isLocked: Boolean = false): String {
-        val version = if (isLocked) FORMAT_VERSION else UNLOCKED_VERSION
+    fun formatJson(
+        isLocked: Boolean = false,
+        files: Map<String, String> = emptyMap(),
+    ): String {
+        val version =
+            when {
+                BackupEntries.needNewApp(files) -> FORMAT_VERSION
+                isLocked -> LOCKED_VERSION
+                else -> UNLOCKED_VERSION
+            }
         return "{\"version\":$version}"
     }
 

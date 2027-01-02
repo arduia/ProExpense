@@ -3,6 +3,7 @@ package com.arduia.expense.data
 import kotlinx.coroutines.Dispatchers.Unconfined
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
@@ -54,6 +55,25 @@ class AndroidKeyVaultTest {
                 assertFalse(vault.isSignedBy(other.signing, data, signature))
                 assertFalse(vault.isSignedBy(mine.signing, text, signature))
             }
+        }
+
+    // REQ-PRD-6 R17, C26
+    @Test
+    fun twoPhonesComeToTheSameSecretAndAThirdDoesNot() =
+        runTest {
+            val maya = AndroidKeyVault(Memory(), Unconfined)
+            val aiko = AndroidKeyVault(Memory(), Unconfined)
+            val mine = vault.renew()
+            val hers = maya.renew()
+            aiko.renew()
+            val secret = vault.agree(hers.agreement)!!
+            assertEquals(32, secret.size)
+            assertContentEquals(secret, maya.agree(mine.agreement))
+            assertContentEquals(secret, maya.agreeWith(vault.secretKeys()!!.agreement, hers.agreement))
+            assertFalse(secret.contentEquals(aiko.agree(mine.agreement)))
+            assertNull(vault.agree(ByteArray(33) { 9 }))
+            assertNull(vault.agreeWith(ByteArray(3), hers.agreement))
+            assertNull(AndroidKeyVault(Memory(), Unconfined).agree(hers.agreement))
         }
 
     @Test

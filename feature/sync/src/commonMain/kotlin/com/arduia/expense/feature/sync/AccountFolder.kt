@@ -2,8 +2,8 @@ package com.arduia.expense.feature.sync
 
 import com.arduia.expense.data.AccountFile
 import com.arduia.expense.data.AccountUpload
+import com.arduia.expense.data.SegmentCipher.Companion.NONCE_BYTES
 import com.arduia.expense.data.SyncFailureKind
-import com.arduia.expense.feature.sync.SegmentCipher.Companion.NONCE_BYTES
 
 /** The account files in Drive's hidden folder, locked with the key of the copy and so with the Drive PIN, if any. */
 internal class AccountFolder(

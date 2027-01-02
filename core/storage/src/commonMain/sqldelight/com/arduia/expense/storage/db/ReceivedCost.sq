@@ -1,0 +1,99 @@
+-- What a friend shared, as it was last seen. content: the shared bytes; person_id: the friend, if connected.
+CREATE TABLE received_cost (
+    id TEXT NOT NULL PRIMARY KEY,
+    person_id TEXT REFERENCES person(id),
+    title TEXT NOT NULL DEFAULT '',
+    file_address TEXT,
+    file_key TEXT,
+    box_address TEXT,
+    box_key TEXT,
+    my_line INTEGER NOT NULL DEFAULT 0,
+    content TEXT NOT NULL DEFAULT '',
+    number INTEGER NOT NULL DEFAULT 0,
+    seen_at INTEGER,
+    waiting_message TEXT,
+    changed_at INTEGER NOT NULL DEFAULT 0,
+    changed_by TEXT NOT NULL DEFAULT '',
+    deleted_at INTEGER,
+    sync_month TEXT,
+    extra TEXT
+);
+
+CREATE INDEX received_cost_segment_idx ON received_cost(sync_month, changed_by);
+CREATE INDEX received_cost_person_id_idx ON received_cost(person_id);
+
+CREATE TRIGGER received_cost_stamp_insert AFTER INSERT ON received_cost
+WHEN new.changed_at = 0
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE received_cost SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+CREATE TRIGGER received_cost_stamp_update AFTER UPDATE ON received_cost
+WHEN new.changed_at = old.changed_at AND new.changed_by = old.changed_by AND (
+    new.person_id IS NOT old.person_id
+    OR new.title IS NOT old.title
+    OR new.file_address IS NOT old.file_address
+    OR new.file_key IS NOT old.file_key
+    OR new.box_address IS NOT old.box_address
+    OR new.box_key IS NOT old.box_key
+    OR new.my_line IS NOT old.my_line
+    OR new.content IS NOT old.content
+    OR new.number IS NOT old.number
+    OR new.seen_at IS NOT old.seen_at
+    OR new.waiting_message IS NOT old.waiting_message
+    OR new.deleted_at IS NOT old.deleted_at
+)
+BEGIN
+    UPDATE sync_clock SET last = max(last + 1, seen + 1, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+    UPDATE received_cost SET
+        changed_at = (SELECT last FROM sync_clock),
+        changed_by = (SELECT phone_id FROM sync_clock)
+    WHERE id = new.id;
+END;
+
+selectAll:
+SELECT * FROM received_cost WHERE received_cost.deleted_at IS NULL AND received_cost.changed_at > 0 ORDER BY id;
+
+selectById:
+SELECT * FROM received_cost WHERE id = ? AND received_cost.deleted_at IS NULL AND received_cost.changed_at > 0;
+
+upsertReceived:
+INSERT INTO received_cost(
+    id, person_id, title, file_address, file_key, box_address, box_key, my_line, content, number, seen_at, waiting_message
+)
+VALUES (
+    :id, :person_id, :title, :file_address, :file_key, :box_address, :box_key, :my_line, :content, :number, :seen_at, :waiting_message
+)
+ON CONFLICT(id) DO UPDATE SET
+    person_id = excluded.person_id,
+    title = excluded.title,
+    file_address = excluded.file_address,
+    file_key = excluded.file_key,
+    box_address = excluded.box_address,
+    box_key = excluded.box_key,
+    my_line = excluded.my_line,
+    content = excluded.content,
+    number = excluded.number,
+    seen_at = excluded.seen_at,
+    waiting_message = excluded.waiting_message,
+    deleted_at = NULL;
+
+setSeen:
+UPDATE received_cost SET seen_at = :at WHERE id = :id AND seen_at IS NULL;
+
+deleteReceived:
+UPDATE received_cost SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), title = '', content = '', file_address = NULL, file_key = NULL,
+    box_address = NULL, box_key = NULL, waiting_message = NULL
+WHERE id = ? AND deleted_at IS NULL AND changed_at > 0;
+
+deleteAllReceived:
+UPDATE received_cost SET deleted_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER), title = '', content = '', file_address = NULL, file_key = NULL,
+    box_address = NULL, box_key = NULL, waiting_message = NULL, extra = NULL
+WHERE received_cost.deleted_at IS NULL AND received_cost.changed_at > 0;
+
+wipeReceived:
+DELETE FROM received_cost;

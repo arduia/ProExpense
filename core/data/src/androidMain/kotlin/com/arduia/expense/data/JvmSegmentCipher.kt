@@ -1,6 +1,6 @@
-package com.arduia.expense.feature.sync
+package com.arduia.expense.data
 
-import com.arduia.expense.feature.sync.SegmentCipher.Companion.KEY_BYTES
+import com.arduia.expense.data.SegmentCipher.Companion.KEY_BYTES
 import java.io.ByteArrayOutputStream
 import java.security.GeneralSecurityException
 import java.security.SecureRandom

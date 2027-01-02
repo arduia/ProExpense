@@ -100,7 +100,7 @@ private fun SelectAmounts.toAmounts() =
                 DataKind.REPEATING_BILLS to repeating_bills.toInt(),
                 DataKind.PLANS to plans.toInt(),
                 DataKind.LOANS to loans.toInt(),
-                DataKind.SHARED_COSTS to (splits + paybacks).toInt(),
+                DataKind.SHARED_COSTS to (splits + paybacks + received).toInt(),
             ),
         trips = trips.toInt(),
         groups = groups.toInt(),
@@ -117,16 +117,29 @@ private fun ProExpenseDatabase.clear(kind: DataKind) {
         DataKind.REPEATING_BILLS -> repeatRuleQueries.wipeRules()
         DataKind.PLANS -> {
             clearInsidePlans()
+            wipeSharing(SharedKinds.PLAN)
             planQueries.forgetPlans()
         }
         DataKind.LOANS -> loanQueries.forgetLoans()
         DataKind.SHARED_COSTS -> {
             splitQueries.wipeShares()
             splitQueries.forgetSplits()
+            wipeSharing(SharedKinds.SPLIT)
+            receivedCostQueries.wipeReceived()
             clearPayments()
             personQueries.wipeBillPeople()
         }
     }
+}
+
+private fun ProExpenseDatabase.wipeSharing(kind: Long) {
+    sharedWithFriendsQueries.wipeMembersOfKind(kind)
+    sharedWithFriendsQueries.wipeSharedOfKind(kind)
+}
+
+private fun ProExpenseDatabase.deleteSharing(kind: Long) {
+    sharedWithFriendsQueries.deleteMembersOfKind(kind)
+    sharedWithFriendsQueries.deleteSharedOfKind(kind)
 }
 
 private fun ProExpenseDatabase.clearExpenses() {
@@ -166,6 +179,8 @@ private fun ProExpenseDatabase.deleteAll(kind: DataKind) {
         DataKind.SHARED_COSTS -> {
             splitQueries.deleteAllShares()
             splitQueries.deleteAllSplits()
+            deleteSharing(SharedKinds.SPLIT)
+            receivedCostQueries.deleteAllReceived()
             planQueries.clearFundSettlements()
             settlementQueries.deleteAllSettlements()
             personQueries.deleteAllDistinct()
@@ -176,6 +191,7 @@ private fun ProExpenseDatabase.deleteAll(kind: DataKind) {
 }
 
 private fun ProExpenseDatabase.deletePlans() {
+    deleteSharing(SharedKinds.PLAN)
     planQueries.deleteAllPlanItems()
     planQueries.deleteAllPlanPeople()
     planQueries.deleteAllFundEntries()
@@ -192,6 +208,9 @@ private fun ProExpenseDatabase.clearEntries() {
     loanQueries.wipeLoans()
     splitQueries.wipeShares()
     splitQueries.wipeSplits()
+    sharedWithFriendsQueries.wipeMembers()
+    sharedWithFriendsQueries.wipeShared()
+    receivedCostQueries.wipeReceived()
     planQueries.wipePlans()
     clearPayments()
     personQueries.wipePhotos()

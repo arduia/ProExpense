@@ -2,6 +2,7 @@ package com.arduia.expense.feature.sync
 
 import com.arduia.expense.data.MergeReport
 import com.arduia.expense.data.Result
+import com.arduia.expense.data.SegmentCipher
 import com.arduia.expense.data.SegmentRows
 import com.arduia.expense.data.SyncDataRepository
 import com.arduia.expense.data.SyncFailureKind
