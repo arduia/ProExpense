@@ -114,7 +114,9 @@ class CreateSharedCostUseCaseTest {
             val repo = FakeSharedCostRepository()
             val other = PersonKey.tagged("Ken", PersonKey.ofAccount("Ken", "abcd2345"))
 
-            CreateSharedCostUseCase(repo, nowEpochMillis = { 1L })(sampleInput(participantNames = listOf("You", "Ken", other)))
+            CreateSharedCostUseCase(repo, nowEpochMillis = { 1L })(
+                sampleInput(participantNames = listOf("You", "Ken", other)).copy(friendIndices = setOf(1, 2)),
+            )
 
             val people = repo.lastCreateInput!!.participants
             assertEquals(listOf("You", "Ken", "Ken"), people.map { it.name })

@@ -38,8 +38,8 @@ import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
 import com.arduia.expense.feature.sharedcost.ui.toOption
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.PlatformDateFormatter
-import com.arduia.expense.ui.design.connectedOnLabel
 import com.arduia.expense.ui.design.ProAvatarFace
+import com.arduia.expense.ui.design.connectedOnLabel
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject

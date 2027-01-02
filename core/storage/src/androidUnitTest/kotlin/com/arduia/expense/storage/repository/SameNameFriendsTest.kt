@@ -66,8 +66,8 @@ class SameNameFriendsTest {
             val people =
                 listOf(
                     Participant(ParticipantId("1"), "You"),
-                    Participant(ParticipantId("2"), "Ken"),
-                    Participant(ParticipantId("3"), "Ken", key),
+                    Participant(ParticipantId("2"), "Ken", isFriend = true),
+                    Participant(ParticipantId("3"), "Ken", isFriend = true, separateKey = key),
                 )
             val cost = SharedCost(SharedCostId("s"), "Dinner", Money(Amount(900), usd), people, SplitStrategy.EqualSplit, 1)
             db.transaction { db.writeSplit(cost) }
@@ -91,7 +91,7 @@ class SameNameFriendsTest {
         val kens = listOf(Friend("k1", "Ken"), Friend("k2", "Ken", note = "Work", separateKey = key))
         assertEquals(listOf("ken", key), FriendCsv.parse(FriendCsv.toCsv(kens)).map { it.key })
         assertEquals(FriendCsv.HEADER, FriendCsv.toCsv(kens.take(1)).lines().first())
-        val people = listOf(Participant(ParticipantId("2"), "Ken"), Participant(ParticipantId("3"), "Ken", key))
+        val people = listOf(Participant(ParticipantId("2"), "Ken", isFriend = true), Participant(ParticipantId("3"), "Ken", key))
         assertEquals(people, parseParticipantsJson(people.toParticipantsJson()))
     }
 
