@@ -34,7 +34,7 @@ core persona (Maya, Siti, Carlos, Aiko) and all five later ones, and keeps the p
 |---|---|---|
 | 1 | **Free first** | The app is free. Owning and protecting your data (PIN, export, import, own-storage sync, reminders) is free forever, and there are no ads. |
 | 2 | **Open-source core** | The app stays public under GPL-3.0 and complete on its own. Anything an official store build adds from outside this repository never contains or gates a feature of the public app, and its data is included in export and import. |
-| 3 | **No server, own storage, export and import** | There is no Pro Expense server or account. Data lives on the phone and, only if the user chooses, in storage the user owns (Google Drive today). Export and import always work. |
+| 3 | **No server, own storage, export and import** | There is no Pro Expense server, registration or password. Every user has an account of their own that works anonymously; a Google sign-in may be used to recognise friends and never unlocks the app ([REQ-PRD-5](REQ-PRD-5.md)). Data lives on the phone and, only if the user chooses, in storage the user owns (Google Drive today). Export and import always work. |
 | 4 | **Local AI, offline** | Any AI or recognition runs on the phone. No cloud AI and no cloud speech, ever. Where a phone cannot do it offline, the feature is hidden. |
 | 5 | **Offline-first, safe and secure** | Every feature works with no internet. The user owns the data and chooses where it is stored; PIN and encrypted local storage protect it. |
 

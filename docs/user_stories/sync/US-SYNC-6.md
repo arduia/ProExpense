@@ -46,7 +46,9 @@ where it was on both sides; only this device's link between them is severed.
 
 ### Scenario 1 — Removing the account
 
-**Given** I am signed in, **When** I tap "Remove Google account" and confirm, **Then** both choices and automatic sync are off, a running sync stops, the account is forgotten everywhere in the app and the More row says "Not connected". Back and Cancel change nothing.
+*Changed by REQ-PRD-5: the button is now **Sign out**, see [US-ACC-3](../account/US-ACC-3.md).*
+
+**Given** I am signed in, **When** I sign out, **Then** both choices and automatic sync are off, a running sync stops, the account is forgotten everywhere in the app and the More row says "Not connected". Back and Cancel change nothing.
 
 ### Scenario 2 — Data is untouched
 

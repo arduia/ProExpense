@@ -20,7 +20,7 @@
 2. **Open-source core** — the app stays public under GPL-3.0 and complete on its own; anything an
    official store build adds from outside this repository never gates a feature of the public app,
    and its data is included in export and import.
-3. **No server, own storage, export and import** — no Pro Expense server or account; data lives on
+3. **No server, own storage, export and import** — no Pro Expense server, registration or password; data lives on
    the phone and, only if the user chooses, in storage the user owns (Google Drive today).
 4. **Local AI, offline** — any AI or recognition runs on the phone; no cloud AI or cloud speech, ever.
 5. **Offline-first, safe and secure** — every feature works with no internet; PIN and encrypted

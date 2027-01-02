@@ -36,7 +36,9 @@ Above them, unchanged: the privacy line and Tools. Headings, cards and rows are 
 
 ## States
 
-### Your profile and the corner of More (REQ-MORE-3)
+### Edit profile and the corner of More (REQ-MORE-3, REQ-PRD-5)
+
+The picture in the corner opens [40 · Your account](40-account.md); its picture opens Edit profile.
 
 | State | Shows when | Requirement | Light | Dark | Implementation |
 |---|---|---|---|---|---|
@@ -56,18 +58,9 @@ Above them, unchanged: the privacy line and Tools. Headings, cards and rows are 
 | Picture sheet · none | no picture: no "Remove picture" | R7 | ![Picture sheet · none · light](../screenshots/screens/more-profile-picture-none-light.png) | ![Picture sheet · none · dark](../screenshots/screens/more-profile-picture-none-dark.png) | `MoreProfileScreenshotTest.picture_none` |
 | Picture sheet · photo | the photo row is ringed and shows the photo | R7 | ![Picture sheet · photo · light](../screenshots/screens/more-profile-picture-photo-light.png) | ![Picture sheet · photo · dark](../screenshots/screens/more-profile-picture-photo-dark.png) | `MoreProfileScreenshotTest.picture_photo` |
 | Picture sheet · refused | the photo could not be read: message under "Choose a photo", picture unchanged | R7 | ![Picture sheet · refused · light](../screenshots/screens/more-profile-picture-refused-light.png) | ![Picture sheet · refused · dark](../screenshots/screens/more-profile-picture-refused-dark.png) | `MoreProfileScreenshotTest.picture_refused` |
-| Name open | signed in with Google and the pencil was tapped | R2 | ![Name open · light](../screenshots/screens/more-profile-name-open-light.png) | ![Name open · dark](../screenshots/screens/more-profile-name-open-dark.png) | `MoreProfileScreenshotTest.name_open` `MoreProfileScreenshotTest.name_open_dark` |
 | Crop · opened | a photo was chosen: the largest square, centred | R7 | ![Crop · opened · light](../screenshots/screens/picture-crop-open-light.png) | ![Crop · opened · dark](../screenshots/screens/picture-crop-open-dark.png) | `MoreProfileScreenshotTest.crop_open` `MoreProfileScreenshotTest.crop_open_dark` |
 | Crop · moved | the square was dragged and resized | R7 | ![Crop · moved · light](../screenshots/screens/picture-crop-moved-light.png) | ![Crop · moved · dark](../screenshots/screens/picture-crop-moved-dark.png) | `MoreProfileScreenshotTest.crop_moved` `MoreProfileScreenshotTest.crop_moved_dark` |
 | Crop · preparing | Use this picture was tapped | R7 | ![Crop · preparing · light](../screenshots/screens/picture-crop-busy-light.png) | ![Crop · preparing · dark](../screenshots/screens/picture-crop-busy-dark.png) | `MoreProfileScreenshotTest.crop_busy` `MoreProfileScreenshotTest.crop_busy_dark` |
-| Google · offer | no Google account on the phone | REQ-ONB-2 R14 | ![Google · offer · light](../screenshots/screens/more-profile-google-offer-light.png) | ![Google · offer · dark](../screenshots/screens/more-profile-google-offer-dark.png) | `MoreProfileScreenshotTest.google_offer` `MoreProfileScreenshotTest.google_offer_dark` |
-| Google · copy on | the profile copy is on; the name is locked; the whole card opens Google Drive | R2, REQ-SYNC-2 R1, R8 | ![Google · copy on · light](../screenshots/screens/more-profile-google-on-light.png) | ![Google · copy on · dark](../screenshots/screens/more-profile-google-on-dark.png) | `MoreProfileScreenshotTest.google_on` `MoreProfileScreenshotTest.google_on_dark` |
-| Google · updating | the copy is being checked or sent | REQ-SYNC-2 R8 | ![Google · updating · light](../screenshots/screens/more-profile-google-checking-light.png) | ![Google · updating · dark](../screenshots/screens/more-profile-google-checking-dark.png) | `MoreProfileScreenshotTest.google_checking` `MoreProfileScreenshotTest.google_checking_dark` |
-| Google · copy off | signed in, profile switch off | REQ-SYNC-2 R3 | ![Google · copy off · light](../screenshots/screens/more-profile-google-off-light.png) | ![Google · copy off · dark](../screenshots/screens/more-profile-google-off-dark.png) | `MoreProfileScreenshotTest.google_off` `MoreProfileScreenshotTest.google_off_dark` |
-| Google · no Drive access | Google asks for permission again | REQ-SYNC-2 R7 | ![Google · no Drive access · light](../screenshots/screens/more-profile-google-noaccess-light.png) | ![Google · no Drive access · dark](../screenshots/screens/more-profile-google-noaccess-dark.png) | `MoreProfileScreenshotTest.google_no_access` `MoreProfileScreenshotTest.google_no_access_dark` |
-| Google · Drive not reached | the last save could not be sent | REQ-SYNC-2 R8 | ![Google · Drive not reached · light](../screenshots/screens/more-profile-google-failed-light.png) | ![Google · Drive not reached · dark](../screenshots/screens/more-profile-google-failed-dark.png) | `MoreProfileScreenshotTest.google_failed` `MoreProfileScreenshotTest.google_failed_dark` |
-| Google · Drive refused | Drive is full or busy | REQ-SYNC-2 R8 | ![Google · Drive refused · light](../screenshots/screens/more-profile-google-refused-light.png) | ![Google · Drive refused · dark](../screenshots/screens/more-profile-google-refused-dark.png) | `MoreProfileScreenshotTest.google_refused` `MoreProfileScreenshotTest.google_refused_dark` |
-| Google · copy from a newer app | this version cannot read the copy | REQ-ONB-2 R23 | ![Google · copy from a newer app · light](../screenshots/screens/more-profile-google-newer-light.png) | ![Google · copy from a newer app · dark](../screenshots/screens/more-profile-google-newer-dark.png) | `MoreProfileScreenshotTest.google_newer` `MoreProfileScreenshotTest.google_newer_dark` |
 
 ### Start of the week and month (REQ-MORE-4)
 
@@ -183,7 +176,6 @@ One screen for the account, the profile copy and record sync. Opened from the Mo
 | Written by a newer app | another phone has a newer version | R8 | ![Written by a newer app · light](../screenshots/screens/more-drive-newer-light.png) | ![Written by a newer app · dark](../screenshots/screens/more-drive-newer-dark.png) | `GoogleDriveScreenshotTest.newer` `GoogleDriveScreenshotTest.newer_dark` |
 | Copy unreadable | the copy in Drive is damaged | R8 | ![Copy unreadable · light](../screenshots/screens/more-drive-unreadable-light.png) | ![Copy unreadable · dark](../screenshots/screens/more-drive-unreadable-dark.png) | `GoogleDriveScreenshotTest.unreadable` `GoogleDriveScreenshotTest.unreadable_dark` |
 | Offline mode | the app's offline switch is on | R16 | ![Offline mode · light](../screenshots/screens/more-drive-paused-light.png) | ![Offline mode · dark](../screenshots/screens/more-drive-paused-dark.png) | `GoogleDriveScreenshotTest.paused` `GoogleDriveScreenshotTest.paused_dark` |
-| Remove asks first | Remove Google account was tapped | R9 | ![Remove asks first · light](../screenshots/screens/more-drive-remove-light.png) | ![Remove asks first · dark](../screenshots/screens/more-drive-remove-dark.png) | `GoogleDriveScreenshotTest.remove` `GoogleDriveScreenshotTest.remove_dark` |
 | More row | every value the row can have; empty until read, no row without Google | R8, R12, R15 | ![More row · light](../screenshots/screens/more-drive-row-light.png) | ![More row · dark](../screenshots/screens/more-drive-row-dark.png) | `GoogleDriveScreenshotTest.row` `GoogleDriveScreenshotTest.row_dark` |
 
 Stress: [200% text, failed sign-in](../screenshots/screens/more-drive-start-problem-font200.png) · [landscape, failed sign-in](../screenshots/screens/more-drive-start-problem-landscape.png) · [200% text, access needed](../screenshots/screens/more-drive-access-font200.png) · [200% text, newer app](../screenshots/screens/more-drive-newer-font200.png) · [small phone](../screenshots/screens/more-drive-access-compact.png) · [tablet](../screenshots/screens/more-drive-access-expanded.png)
@@ -679,9 +671,9 @@ States, mockups and their tests: the first table under [States](#states).
 - **Keyboard:** does not open by itself, because the page has two things to edit.
 - **Navigation:** on-screen back and system back → More at the same scroll position, edits dropped; an open sheet closes first. Not drawn while the app is locked; after unlocking, the page is still open with its edits.
 
-- **Name with Google:** grey field with a muted person icon and a 48 dp pencil button; the pencil turns it into the usual field in the same place. Google states drawn before this (updating, copy off, no Drive access, not reached, refused, newer app) show the open field; the locked one of "Google · copy on" applies to all of them.
+- **Google:** signing in, signing out and the state of the copy are on [Your account](40-account.md), not here.
 - **Crop your picture:** `ProPictureCropHost` over the page: `ProFlatHeader`, the photo with the square (white border, four round handles in white and `primary`, dimmed outside, dashed circle as the picture will look), hint `body`, `ProButton` Primary Lg pinned at the bottom. The photo shrinks before anything is cut.
-- **Google Drive section (REQ-ONB-2):** under the name, `GoogleProfileCard` as on the profile step, then the email address where the card does not show it, and "Remove Google account". Hidden without Google services. Removing asks first and keeps name, picture and the copy in Drive.
+
 ## Annotations — Your profile
 
 | Corner | Your profile | Picture sheet |
@@ -796,10 +788,10 @@ States, mockups and their tests: the first table under [States](#states).
 - **What happens:** When an automatic sync has no permission → it stops without opening a window; the row and More say access is needed. When records are turned off or the account is removed → automatic goes off and stays off until the user turns it on.
 - **Not shown in the design because:** background behaviour.
 
-### ⑧ Remove Google account
+### ⑧ Sign out
 
 - **Concern:** behaviour · privacy · **Requirement:** REQ-SYNC-2 R9 (C10)
-- **What happens:** When confirmed → a running or waiting sync stops, then the account, both choices and Google's hint are forgotten; the old address is never shown with both switches off. Profile, records and Drive files stay. When cancelled or back → nothing changes.
+- **What happens:** When tapped → the sheet of [Sign out](41-signout.md) opens: it checks that everything is saved, then asks whether the records leave this phone. When confirmed → a running or waiting sync stops, then the account, both choices and Google's hint are forgotten; the old address is never shown with both switches off. Drive files stay. When cancelled or back → nothing changes.
 - **Not shown in the design because:** what stays is not visible.
 
 ### ⑨ Bottom button — also the retry

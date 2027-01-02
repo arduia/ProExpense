@@ -35,8 +35,8 @@ no sign-in, no network.
 
 | ID | Requirement |
 |----|-------------|
-| R1 | The corner of More shall be a button of at least 48 dp that opens Your profile and announces "Open your profile" with the name when there is one. |
-| R2 | Your profile shall show the saved name in an editable field and the home currency as read-only text; the greeting on the screen updates as the user types. While a Google account is signed in and there is a name, the field is locked and has a pencil button; the pencil opens the field in place with the cursor at the end and the keyboard up. A tap on the text of a locked field does nothing. Leaving the page locks it again. |
+| R1 | The corner of More shall be a button of at least 48 dp that opens Your profile and announces "Open your profile" with the name when there is one. *Changed by [REQ-PRD-5](../product/REQ-PRD-5.md): it opens **Your account**; its picture opens **Edit profile**, which is the page described here.* |
+| R2 | Your profile shall show the saved name in an editable field and the home currency as read-only text; the greeting on the screen updates as the user types. While a Google account is signed in and there is a name, the field is locked and has a pencil button; the pencil opens the field in place with the cursor at the end and the keyboard up. A tap on the text of a locked field does nothing. Leaving the page locks it again. *Changed by [REQ-PRD-5](../product/REQ-PRD-5.md): the name is always open for editing, also while signed in.* |
 | R3 | A name shall be 0–30 characters after trimming; the input refuses more, as in REQ-ONB-1 R8. An empty name is allowed: the greeting becomes "Hi there" and Home greets without a name. |
 | R4 | **Save** shall be enabled only when something differs from what is saved. Saving stores the change, returns to More and confirms with "Profile saved"; More and the Home greeting show it at once, without a restart. |
 | R5 | If saving fails, the screen shall stay open with the typed text kept and say "Couldn't save your profile. Try again."; nothing shown elsewhere changes. |
