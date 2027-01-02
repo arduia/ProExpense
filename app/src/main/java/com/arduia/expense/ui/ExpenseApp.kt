@@ -306,7 +306,7 @@ fun ExpenseApp(
         if (onboardingComplete == true && selectedTab != HomeNavTab.More) {
             profileEditor.close()
             googleDriveOpen.value = false
-            clearSession.close()
+            clearSession.leave()
             backupSession.close()
             if (!isCloudOverHome) copySession.close()
         }

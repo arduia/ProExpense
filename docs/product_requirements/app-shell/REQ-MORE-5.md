@@ -40,7 +40,7 @@ The app shall let the user clear all or some data on the phone, and delete the c
 | R8 | The file password is offered and on by default, entered twice, and may be turned off. |
 | R9 | With nothing recorded, the save step is skipped and only Start over is offered. |
 | R10 | The app PIN shall be asked when one is set, before the last step. |
-| R11 | The selection shall be cleared completely or not at all. An interrupted Start over is finished at the next start, before anything else is shown. |
+| R11 | The selection shall be cleared completely or not at all. An interrupted Start over is finished at the next start, before anything else is shown; its result stays until the user goes on. |
 | R12 | Start over shall remove all entries, friends, own categories, profile, settings, PIN, Google account and keys, notification choice, drafts, search history, temporary files and reminders still in the notification list from the phone, and open the app as on first launch. The monthly budget goes for every home currency that was used, not only the present one. |
 | R13 | The result shall always be shown: what was removed and where the backup is, or that nothing was removed. |
 | R14 | Clearing the phone shall turn records sync off and leave the Drive copy unchanged. |
@@ -66,7 +66,7 @@ The app shall let the user clear all or some data on the phone, and delete the c
 | C8 | Nothing recorded | Start over only, no save step | R9 |
 | C9 | Wrong PIN several times | The existing waiting time; nothing is removed | R10 |
 | C10 | An error in the middle of clearing | Everything is still there, and the result says so | R11, R13 |
-| C11 | The app is closed during Start over | Finished at the next start | R11 |
+| C11 | The app is closed during Start over | Finished at the next start, and the result is shown, however quickly it ends | R11 |
 | C12 | No connection | The file way works fully | R4, R6 |
 | C13 | Drive copy deleted, second phone on the new version | Sync goes off there, entries stay, notice shown | R15, R16 |
 | C14 | Drive copy deleted, second phone on an earlier version | It stops and asks for an update; nothing is uploaded | R16 |
