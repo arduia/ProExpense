@@ -193,7 +193,9 @@ private object SharedContentReader {
         text().also { code -> require(code.length == CURRENCY_LENGTH && code.all { it in 'A'..'Z' }) }
 
     private fun ByteReader.shownText(): String =
-        text().also { require(it.isNotBlank() && CardNames.hasOnlyVisible(it)) }
+        text().also {
+            require(it.isNotBlank() && CardNames.hasOnlyVisible(it))
+        }
 
     @OptIn(ExperimentalStdlibApi::class)
     private fun hex(bytes: ByteArray): String = bytes.toHexString()

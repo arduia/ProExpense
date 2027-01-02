@@ -26,7 +26,7 @@ internal object SharingCsv {
             if (received.isNotEmpty()) {
                 put(BackupEntries.RECEIVED_COSTS, csv(RECEIVED, received.map { row(it, personKeys[it.person_id]) }))
             }
-            if (live.isNotEmpty()) put(BackupEntries.RECEIVED_KEYS, csv(KEYS, live.map(::keys)))
+            if (live.isNotEmpty()) put(BackupEntries.RECEIVED_KEYS, csv(KEYS, live.map { it.keys() }))
         }
     }
 
@@ -68,8 +68,7 @@ internal object SharingCsv {
         personKey: String?,
     ): List<Any?> = listOf(it.id, personKey, it.title, it.my_line, it.content, it.number, it.seen_at)
 
-    private fun keys(it: Received_cost): List<Any?> =
-        listOf(it.id, it.file_address, it.file_key, it.box_address, it.box_key)
+    private fun Received_cost.keys(): List<Any?> = listOf(id, file_address, file_key, box_address, box_key)
 
     private fun csv(
         columns: List<String>,
