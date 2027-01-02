@@ -3,6 +3,7 @@ package com.arduia.expense.feature.loan.ui.people
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -43,6 +44,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -93,12 +95,20 @@ fun PeopleScreen(
             eyebrow = stringResource(R.string.people_eyebrow),
             onBack = actions.onBack,
             trailing = {
-                ProHeaderIconButton(
-                    glyph = ProIconGlyph.Plus,
-                    contentDescription = stringResource(R.string.friends_add_cd),
-                    onClick = actions.onAddFriend,
-                    modifier = Modifier.testTag("friends-add"),
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
+                    ProHeaderIconButton(
+                        glyph = ProIconGlyph.Qr,
+                        contentDescription = stringResource(R.string.friends_code_cd),
+                        onClick = actions.onCode,
+                        modifier = Modifier.testTag("friends-code"),
+                    )
+                    ProHeaderIconButton(
+                        glyph = ProIconGlyph.Plus,
+                        contentDescription = stringResource(R.string.friends_add_cd),
+                        onClick = actions.onAddFriend,
+                        modifier = Modifier.testTag("friends-add"),
+                    )
+                }
             },
         )
         // Nothing below the header until the data has settled, so empty never shows for data still loading.
@@ -323,6 +333,7 @@ private fun Modifier.cardOutline(
     )
 }
 
+/** Side by side while both amounts fit in full size, otherwise one below the other. */
 @Composable
 private fun PeopleTotals(
     owedToYou: String,
@@ -331,30 +342,46 @@ private fun PeopleTotals(
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
+    val measurer = rememberTextMeasurer()
+    val style = ProExpenseTheme.typography.summaryAmount
     ProCard(modifier) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
-                Text(
-                    stringResource(R.string.people_owed_to_you).uppercase(),
-                    style = typography.eyebrow,
-                    color = colors.onSurfaceMuted,
-                )
-                TotalAmount(owedToYou, colors.success)
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(dimens.space8),
-            ) {
-                Text(
-                    stringResource(R.string.people_you_owe).uppercase(),
-                    style = typography.eyebrow,
-                    color = colors.onSurfaceMuted,
-                )
-                TotalAmount(youOwe, colors.danger)
+        BoxWithConstraints {
+            val half = constraints.maxWidth / 2
+            val fits = listOf(owedToYou, youOwe).all { measurer.measure(it, style, maxLines = 1).size.width <= half }
+            if (fits) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TotalOf(R.string.people_owed_to_you, owedToYou, colors.success, Modifier.weight(1f))
+                    TotalOf(R.string.people_you_owe, youOwe, colors.danger, Modifier.weight(1f), Alignment.End)
+                }
+            } else {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimens.space16)) {
+                    TotalOf(R.string.people_owed_to_you, owedToYou, colors.success)
+                    TotalOf(R.string.people_you_owe, youOwe, colors.danger)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun TotalOf(
+    label: Int,
+    amount: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    align: Alignment.Horizontal = Alignment.Start,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = align,
+        verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space8),
+    ) {
+        Text(
+            stringResource(label).uppercase(),
+            style = ProExpenseTheme.typography.eyebrow,
+            color = ProExpenseTheme.colors.onSurfaceMuted,
+        )
+        TotalAmount(amount, color)
     }
 }
 

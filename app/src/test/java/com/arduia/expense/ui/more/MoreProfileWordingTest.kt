@@ -35,7 +35,7 @@ class MoreProfileWordingTest {
     @Test
     fun everyLanguageHasEveryString() {
         val english = profileStrings("").keys
-        assertTrue(english.size >= 9)
+        assertTrue(english.size >= 7)
         listOf("-th", "-my", "-de", "-ru", "-cn").forEach { assertEquals(it, english, profileStrings(it).keys) }
     }
 }

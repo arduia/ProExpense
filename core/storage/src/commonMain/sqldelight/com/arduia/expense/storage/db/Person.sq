@@ -191,6 +191,9 @@ UPDATE person SET is_friend = 1 WHERE id = ?;
 respell:
 UPDATE person SET name = ? WHERE id = ?;
 
+setKey:
+UPDATE person SET name_key = ? WHERE id = ?;
+
 -- One name is one person (REQ-PRD-1 R11), so everybody called that is renamed.
 renameEverybody:
 UPDATE person SET name = :name, name_key = :key

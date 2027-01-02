@@ -41,7 +41,7 @@ class BackupSessionTest {
 
     private fun TestScope.session(): Pair<BackupSession, CoroutineScope> {
         val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
-        val restore = RestoreSession(scope, repository, FakeReader(), phone, last, cloud, cloudFiles)
+        val restore = RestoreSession(scope, repository, FakeReader(), phone, last, FakeAccountBackup(), cloud, cloudFiles)
         val export = ExportGroupedDataUseCase(repository)
         return BackupSession(scope, phone, export, files, cloud, cloudFiles, last, restore) { NOW } to scope
     }

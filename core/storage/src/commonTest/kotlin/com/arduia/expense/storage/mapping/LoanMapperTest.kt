@@ -14,6 +14,7 @@ class LoanMapperTest {
     ) = LoanRow(
         id = "d1",
         person_name = "Alex",
+        person_key = "Alex".lowercase(),
         amount_cents = 5000,
         currency_code = "USD",
         direction = 0L,

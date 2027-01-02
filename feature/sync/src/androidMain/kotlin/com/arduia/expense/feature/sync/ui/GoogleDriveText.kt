@@ -33,13 +33,13 @@ internal fun daysAgo(
 
 private const val MORE_DAYS = 2
 
-internal fun syncDay(atEpochMillis: Long): String {
+fun syncDay(atEpochMillis: Long): String {
     val locale = Locale.getDefault()
     return SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "MMMd"), locale).format(Date(atEpochMillis))
 }
 
 /** "today, 9:41 AM", "yesterday, 9:41 AM" or "Dec 3, 9:41 AM", in the phone's language and clock. */
-internal fun syncTime(
+fun syncTime(
     context: Context,
     atEpochMillis: Long,
 ): String {

@@ -24,6 +24,8 @@ class StartOver(
     private val cloud: CloudRecords,
     private val stores: List<PersonalDataStore>,
     private val mark: StartOverMark,
+    /** What the app needs at once again, such as a new account. */
+    private val begin: suspend () -> Unit = {},
 ) {
     private val lock = Mutex()
 
@@ -45,6 +47,7 @@ class StartOver(
         if (cleared is Result.Success) stores.forEach { store -> runCatching { store.clear() } }
         // Whatever happened: a mark left behind would remove what the user enters from here on.
         mark.isSet = false
+        if (cleared is Result.Success) begin()
         return cleared
     }
 }

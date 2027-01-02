@@ -68,6 +68,20 @@ class SqlDelightClearDataRepository(
             }
         }
 
+    override suspend fun clearRecords(unchangedSince: Long?): Result<Boolean> =
+        withContext(dispatcher) {
+            catchingResult {
+                var mayClear = false
+                settings.updateWith(alongside = { if (mayClear) database.clearToNewPhone() }) { now ->
+                    val last = database.syncQueries.selectChangeToken().executeAsOne()
+                    mayClear = unchangedSince == null || unchangedSince == last
+                    val isOwn = database.categoryQueries.isOwn(now.defaultCategoryId.orEmpty()).executeAsOne()
+                    if (mayClear && isOwn) now.copy(defaultCategoryId = null) else now
+                }
+                mayClear
+            }
+        }
+
     override suspend fun clearAll(): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
@@ -99,7 +113,7 @@ private fun SelectAmounts.toAmounts() =
 
 private fun ProExpenseDatabase.clear(kind: DataKind) {
     when (kind) {
-        DataKind.EXPENSES -> clearRecords()
+        DataKind.EXPENSES -> clearExpenses()
         DataKind.REPEATING_BILLS -> repeatRuleQueries.wipeRules()
         DataKind.PLANS -> {
             clearInsidePlans()
@@ -114,7 +128,7 @@ private fun ProExpenseDatabase.clear(kind: DataKind) {
     }
 }
 
-private fun ProExpenseDatabase.clearRecords() {
+private fun ProExpenseDatabase.clearExpenses() {
     recordQueries.wipeAnswers()
     recordQueries.forgetItemRecords()
     recordQueries.wipeRecords()
@@ -169,8 +183,8 @@ private fun ProExpenseDatabase.deletePlans() {
 }
 
 /** Rows that point at others go before them. */
-private fun ProExpenseDatabase.clearEverything() {
-    clearRecords()
+private fun ProExpenseDatabase.clearEntries() {
+    clearExpenses()
     repeatRuleQueries.wipeRules()
     clearInsidePlans()
     loanQueries.wipeLoans()
@@ -179,9 +193,25 @@ private fun ProExpenseDatabase.clearEverything() {
     planQueries.wipePlans()
     clearPayments()
     personQueries.wipePhotos()
+    friendAccountQueries.wipeLinks()
     personQueries.wipePeople()
     categoryQueries.wipeCategories()
+}
+
+/** The settings stay on the phone, but what is synced of them belongs to the profile in Drive. */
+private fun ProExpenseDatabase.clearToNewPhone() {
+    clearEntries()
+    settingQueries.wipeSettings()
+    leaveDrive()
+    syncQueries.wipePhones()
+    seedCategories()
+}
+
+private fun ProExpenseDatabase.clearEverything() {
+    clearEntries()
     profilePictureQueries.deletePicture()
+    accountQueries.wipeKeys()
+    accountQueries.wipeAccount()
     settingQueries.wipeSettings()
     syncQueries.wipeFiles()
     syncQueries.wipeUnknown()

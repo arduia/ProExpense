@@ -6,6 +6,8 @@ import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.FriendLink
+import com.arduia.expense.domain.FriendLinkState
 import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.LoanId
@@ -97,6 +99,30 @@ class PeopleUseCasesTest {
                     .people()
                     .size,
             )
+        }
+
+    // REQ-PRD-5 R32: a connected friend is never shown as "not connected" while the connections load.
+    @Test
+    fun `nothing is emitted until the connections are known too`() =
+        runTest {
+            val gate = CompletableDeferred<Unit>()
+            val link =
+                FriendLink("k", "ken", "a1", FriendLinkState.CONNECTED, true, true, 0L, isByCode = true, isSignedIn = false)
+            val slowLinks =
+                flow {
+                    gate.await()
+                    emit(listOf(link))
+                }
+            val none = flowOf(emptyList<PersonAlias>())
+            val friends = flowOf(listOf(Friend("k", "Ken")))
+            val loans = flowOf(listOf(loan("Ken", 100)))
+            val observe = ObservePeopleUseCase(flowOf(emptyList()), loans, flowOf(emptyList()), none, friends, slowLinks)
+            val seen = mutableListOf<PeopleData>()
+            val job = launch(UnconfinedTestDispatcher(testScheduler)) { observe().toList(seen) }
+            assertTrue(seen.isEmpty())
+            gate.complete(Unit)
+            job.join()
+            assertTrue(seen.isNotEmpty() && seen.all { it.link("k")?.isConnected == true })
         }
 
     // US-PPL-5 Scenario 10: the page of a renamed person never closes for a moment.

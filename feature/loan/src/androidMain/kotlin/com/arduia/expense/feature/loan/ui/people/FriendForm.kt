@@ -81,6 +81,10 @@ data class FriendFormUi(
     val canDelete: Boolean = false,
     // In a plan: a card says why the info stays, in place of Delete (REQ-PLN-5 R19).
     val deleteBlockedTitle: String? = null,
+    /** The name before this edit, above the title. */
+    val savedName: String? = null,
+    /** Set while the friend is connected; they cannot be deleted then. */
+    val connection: FriendConnectionUi? = null,
 ) {
     val initial: String get() =
         name
@@ -99,6 +103,7 @@ class FriendFormActions(
     val onPicture: () -> Unit,
     val onSave: () -> Unit,
     val onDelete: () -> Unit = {},
+    val onConnection: () -> Unit = {},
 ) {
     companion object {
         val None = FriendFormActions({}, {}, {}, {}, {}, {}, {})
@@ -366,7 +371,7 @@ fun FriendEditScreen(
                 .navigationBarsPadding()
                 .imePadding(),
     ) {
-        ProFlatHeader(title = stringResource(R.string.friends_edit_title), onBack = onBack)
+        ProFlatHeader(title = stringResource(R.string.friends_edit_title), onBack = onBack, eyebrow = form.savedName)
         Column(
             modifier =
                 Modifier
@@ -380,6 +385,7 @@ fun FriendEditScreen(
             FriendPictureSlot(form, ProAvatarSize.Hero, actions.onPicture)
             FriendFields(form, actions, showAllFields = true, nameFocus = null)
             when {
+                form.connection != null -> ConnectionInEdit(form.connection, actions.onConnection)
                 form.deleteBlockedTitle != null ->
                     DeleteBlockedCard(
                         form.deleteBlockedTitle,

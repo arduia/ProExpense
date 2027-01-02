@@ -11,6 +11,7 @@ import com.arduia.expense.feature.importexport.R
 import com.arduia.expense.feature.importexport.ui.components.amountText
 import com.arduia.expense.ui.design.rememberDateRangeText
 import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import com.arduia.expense.shared.R as SharedR
@@ -90,15 +91,19 @@ internal fun DataAmounts.detailOf(kind: DataKind): String? =
     }
 
 @Composable
-private fun DataAmounts.expenseDates(): String? {
-    val days =
-        listOfNotNull(firstExpenseAt, lastExpenseAt)
-            .map { Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault()).date }
-            .distinct()
+private fun DataAmounts.expenseDates(today: LocalDate? = null): String? {
+    val days = listOfNotNull(firstExpenseAt, lastExpenseAt).map(::dayOf).distinct()
     if (days.isEmpty()) return null
     val dates = rememberDateRangeText(currentYear = days.last().year)
-    return days.joinToString(" – ") { dates.format(it, SharedR.string.date_range_pattern_day_year) }
+    val isThisYear = days.all { it.year == today?.year }
+    val pattern = if (isThisYear) SharedR.string.date_range_pattern_day else SharedR.string.date_range_pattern_day_year
+    return days.joinToString(" – ") { dates.format(it, pattern) }
 }
+
+private fun dayOf(epochMillis: Long): LocalDate =
+    Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(TimeZone.currentSystemDefault()).date
+
+private fun today(): LocalDate = dayOf(System.currentTimeMillis())
 
 /** Every kind in [kinds] by name and amount. */
 @Composable
@@ -117,3 +122,39 @@ internal fun DataAmounts.listOf(
         )
     return amountsText(*all.filter { it.first in kinds }.map { it.second }.toTypedArray(), isSentence = isSentence)
 }
+
+/** One kind with its amount, and when or who that was. */
+data class AmountLine(
+    val amount: String,
+    val detail: String? = null,
+)
+
+/** Everything there is, one line for each kind, as it is asked about before two profiles become one. */
+@Composable
+fun DataAmounts.amountLines(friendNames: List<String> = emptyList()): List<AmountLine> =
+    allAmounts().filter { (_, amount) -> amount > 0 }.map { (text, amount) ->
+        val detail =
+            when (text) {
+                R.plurals.amount_expenses -> expenseDates(today())
+                // Only when they are exactly these: a name must not stand beside the wrong amount.
+                R.plurals.amount_friends -> friendNames.takeIf { it.size == amount }?.joinToString()
+                else -> null
+            }
+        AmountLine(amountOf(text, amount), detail)
+    }
+
+/** "2 expenses, 1 loan"; null when there is nothing. */
+@Composable
+fun DataAmounts.inWords(isSentence: Boolean = false): String? = amountsText(*allAmounts().toTypedArray(), isSentence = isSentence)
+
+private fun DataAmounts.allAmounts(): List<Pair<Int, Int>> =
+    listOf(
+        R.plurals.amount_expenses to this[DataKind.EXPENSES],
+        R.plurals.amount_repeating_bills to this[DataKind.REPEATING_BILLS],
+        R.plurals.amount_plans to this[DataKind.PLANS],
+        R.plurals.amount_loans to this[DataKind.LOANS],
+        R.plurals.amount_splits to splits,
+        R.plurals.amount_paybacks to paybacks,
+        R.plurals.amount_friends to friends,
+        R.plurals.amount_categories to categories,
+    )

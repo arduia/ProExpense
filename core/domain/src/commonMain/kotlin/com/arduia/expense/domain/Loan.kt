@@ -20,7 +20,11 @@ data class Loan(
      * a lending record, not necessarily real spending.
      */
     val recordAsTransaction: Boolean = false,
+    /** Only for a friend who shares their name with another one. */
+    val separateKey: String? = null,
 ) {
+    val personKey: String get() = PersonKey.of(personName, separateKey)
+
     init {
         require(personName.isNotBlank()) { "Loan personName must not be blank" }
     }

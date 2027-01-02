@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.PersonKey
 
 /** A digit can also be on screen as the people count, so only the key is matched. */
 internal fun ComposeTestRule.tapKey(key: String) = onNode(hasText(key) and hasClickAction()).performClick()
@@ -51,3 +52,11 @@ internal val splitFriends =
     )
 
 internal val recentSplitKeys = listOf("ben", "carlos", "dee")
+
+internal val splitKens =
+    listOf(
+        Friend(id = "k1", name = "Ken", avatarIndex = 3),
+        Friend(id = "k2", name = "Ken", separateKey = PersonKey.ofAccount("Ken", "a1b2c3d4")),
+    )
+
+internal val splitKenCaptions = mapOf(splitKens[0].key to "Connected Jan 5", splitKens[1].key to "Connected Jan 9")

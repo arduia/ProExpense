@@ -1,17 +1,21 @@
 package com.arduia.expense.storage.repository
 
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.PersonKey
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
-internal class FriendRow(
+internal data class FriendRow(
     val id: String,
     val name: String,
     val avatarIndex: Int?,
     val phone: String?,
     val email: String?,
     val note: String?,
-)
+    val separateKey: String? = null,
+) {
+    val key: String get() = PersonKey.of(name, separateKey)
+}
 
 /** CSV of saved friends for export (REQ-PRD-3 R12) and Drive sync; pictures go in [photosToCsv], export only. */
 @OptIn(ExperimentalEncodingApi::class)
@@ -29,24 +33,46 @@ internal object FriendCsv {
         friends: List<Friend>,
         stamps: Map<String, Long>? = null,
     ): String {
-        val header = if (stamps == null) HEADER else "$HEADER,${PeopleCsv.UPDATED_AT}"
+        val withKeys = stamps == null && friends.any { it.separateKey != null }
+        val header =
+            when {
+                withKeys -> "$HEADER,${PeopleCsv.PERSON_KEY}"
+                stamps == null -> HEADER
+                else -> "$HEADER,${PeopleCsv.UPDATED_AT}"
+            }
         val rows =
             friends.map {
                 val base = listOf(it.id, it.name, it.avatarIndex, it.phone, it.email, it.note)
-                line(if (stamps == null) base else base + (stamps[it.id] ?: 0L))
+                val last =
+                    when {
+                        withKeys -> listOf(it.key)
+                        stamps == null -> emptyList()
+                        else -> listOf(stamps[it.id] ?: 0L)
+                    }
+                line(base + last)
             }
         return (listOf(header) + rows).joinToString("\n")
     }
 
-    fun parse(content: String): List<FriendRow> =
-        splitCsvRecords(content).drop(1).filter { it.isNotBlank() }.mapNotNull { raw ->
+    fun parse(content: String): List<FriendRow> {
+        val keyAt = PeopleCsv.columnOf(PeopleCsv.PERSON_KEY, content)
+        return splitCsvRecords(content).drop(1).filter { it.isNotBlank() }.mapNotNull { raw ->
             val f = parseCsvLine(raw)
             if (f.size < FRIEND_COLUMNS || f[0].isEmpty() || f[1].isBlank()) {
                 null
             } else {
-                FriendRow(f[0], f[1], f[2].toIntOrNull(), f[3].ifEmpty { null }, f[4].ifEmpty { null }, f[5].ifEmpty { null })
+                FriendRow(
+                    id = f[0],
+                    name = f[1],
+                    avatarIndex = f[2].toIntOrNull(),
+                    phone = f[3].ifEmpty { null },
+                    email = f[4].ifEmpty { null },
+                    note = f[5].ifEmpty { null },
+                    separateKey = f.getOrNull(keyAt)?.takeIf(PersonKey::isSeparate),
+                )
             }
         }
+    }
 
     fun photosToCsv(photos: Map<String, ByteArray>): String =
         (listOf(PHOTO_HEADER) + photos.map { (id, jpeg) -> line(listOf(id, Base64.encode(jpeg))) }).joinToString("\n")

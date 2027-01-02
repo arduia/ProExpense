@@ -322,7 +322,7 @@ fun ProButton(
                 border = BorderStroke(dimens.buttonBorderWidth, colors.lineStrong),
                 colors =
                     ButtonDefaults.outlinedButtonColors(
-                        containerColor = Color.Transparent,
+                        containerColor = if (variant == ProButtonVariant.SecondaryAccent) colors.surface else Color.Transparent,
                         contentColor = label,
                         disabledContentColor = label.copy(alpha = motion.disabledOpacity),
                     ),

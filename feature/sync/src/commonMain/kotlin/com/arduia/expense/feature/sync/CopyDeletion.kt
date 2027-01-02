@@ -21,15 +21,21 @@ internal suspend fun deleteCopy(
 
 /**
  * Everything but the note, the profile, which has its own switch and key, and the user's backups (R27). The locks go
- * last.
+ * last. Without [withAccount] the account and the locks stay too: they may be newer than the deletion.
  */
-internal suspend fun deleteRecords(drive: DriveRemoteDataSource) {
+internal suspend fun deleteRecords(
+    drive: DriveRemoteDataSource,
+    withAccount: Boolean = true,
+) {
     repeat(MAX_ROUNDS) {
         val kept = setOf(SyncRun.FORMAT_FILE, SyncRun.PROFILE_FILE)
-        val left = drive.listFiles().orStop().filter { it.name !in kept && !it.isBackup }
+        val left =
+            drive.listFiles().orStop().filter { it.name !in kept && !it.isBackup && (withAccount || !it.isOfAccount()) }
         if (left.isEmpty()) return
         val (locks, rows) = left.partition { KeyFile.numberIn(it.name) != null }
         (rows + locks).forEach { drive.delete(it.id).orStop() }
     }
     throw SyncStopped(SyncFailureKind.DRIVE_ERROR)
 }
+
+private fun RemoteFile.isOfAccount() = AccountFolder.numberIn(name) != null || KeyFile.numberIn(name) != null

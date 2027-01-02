@@ -8,6 +8,7 @@ import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.ParticipantId
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.SplitStrategy
@@ -19,6 +20,7 @@ data class SaveSharedCostInput(
     val title: String,
     val rawTotal: String,
     val mode: SplitMode,
+    // A friend who shares their name with another one is given as their tag.
     val participantNames: List<String>,
     val customShareRaws: List<String>,
     val recordAsTransaction: Boolean = false,
@@ -79,8 +81,8 @@ private fun buildParticipants(
     names.mapIndexed { index, name ->
         val id =
             existing.getOrNull(index)?.id
-                ?: ParticipantId(name.trim().lowercase() + "-" + index + "-" + nowEpochMillis)
-        Participant(id, name)
+                ?: ParticipantId(PersonKey.nameIn(name).trim().lowercase() + "-" + index + "-" + nowEpochMillis)
+        Participant(id, PersonKey.nameIn(name), PersonKey.separateIn(name))
     }
 
 /** Validates and creates a new shared-cost split (design plan §SharedCostViewModel). */

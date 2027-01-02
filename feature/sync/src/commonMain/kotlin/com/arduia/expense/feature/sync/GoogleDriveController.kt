@@ -261,6 +261,12 @@ class GoogleDriveController(
         scope.launch { removeAccount() }
     }
 
+    /** What is on starts, or starts again, and has settled when this returns. */
+    internal suspend fun goOn() {
+        val account = connection.account ?: return
+        run(account.copyOn, account.recordsOn)
+    }
+
     override suspend fun isOn(): Boolean = connection.recordsOn()
 
     override suspend fun hasAccount(): Boolean = connection.ready() is DriveConnectionState.SignedIn

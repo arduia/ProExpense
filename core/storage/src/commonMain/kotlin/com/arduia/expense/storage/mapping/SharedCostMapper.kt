@@ -6,6 +6,7 @@ import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.ParticipantId
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.SplitStrategy
@@ -23,7 +24,11 @@ internal fun List<SplitRow>.toSharedCost(): SharedCost {
         id = SharedCostId(split.id),
         title = split.title,
         total = Money(Amount(split.total_cents), currency),
-        participants = map { Participant(ParticipantId(it.share_id), it.person_name) },
+        participants =
+            map {
+                val separateKey = it.person_key.takeIf(PersonKey::isSeparate)
+                Participant(ParticipantId(it.share_id), it.person_name, separateKey)
+            },
         splitStrategy = if (split.is_equal == 1L) SplitStrategy.EqualSplit else SplitStrategy.CustomSplit(shares),
         recordedAtEpochMillis = split.recorded_at,
         isArchived = split.is_archived == 1L,
@@ -66,6 +71,7 @@ internal fun parseParticipantsJson(json: String): List<Participant> {
                 Participant(
                     id = ParticipantId(id),
                     name = name,
+                    separateKey = extractJsonString(objectStr, "key")?.takeIf(PersonKey::isSeparate),
                 ),
             )
         }
@@ -159,7 +165,8 @@ internal fun List<Participant>.toParticipantsJson(): String {
     if (isEmpty()) return "[]"
     return "[" +
         joinToString(",") { participant ->
-            """{"id":"${participant.id.value}","name":"${escapeJsonString(participant.name)}"}"""
+            val key = participant.separateKey?.let { ""","key":"${escapeJsonString(it)}"""" }.orEmpty()
+            """{"id":"${participant.id.value}","name":"${escapeJsonString(participant.name)}"$key}"""
         } + "]"
 }
 

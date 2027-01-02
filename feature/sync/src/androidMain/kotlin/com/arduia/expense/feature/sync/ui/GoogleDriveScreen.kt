@@ -63,7 +63,7 @@ class GoogleDriveActions(
     val onAllowAccess: () -> Unit = {},
     val onAuto: (Boolean) -> Unit = {},
     val onWifiOnly: (Boolean) -> Unit = {},
-    val onRemove: () -> Unit = {},
+    val onSignOut: () -> Unit = {},
     /** Add, or change, the Drive PIN. */
     val onPin: () -> Unit = {},
     val onEnterPin: () -> Unit = {},
@@ -239,11 +239,11 @@ private fun SignedInBody(
             }
         }
         ProTextAction(
-            text = stringResource(R.string.drive_remove),
-            onClick = actions.onRemove,
+            text = stringResource(R.string.drive_sign_out),
+            onClick = actions.onSignOut,
             style = ProExpenseTheme.typography.bodySemiBold,
             color = ProExpenseTheme.colors.danger,
-            modifier = Modifier.align(Alignment.CenterHorizontally).testTag("drive-remove"),
+            modifier = Modifier.align(Alignment.CenterHorizontally).testTag("drive-sign-out"),
         )
     }
     // The bar in the card already says how it goes, and there is nothing to start.

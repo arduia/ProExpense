@@ -3,7 +3,10 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>LongParameterList:AutoSyncCoordinator.kt$AutoSyncCoordinator$( private val scope: CoroutineScope, private val rows: SyncRowRepository, private val status: SyncStatusRepository, private val isOn: suspend () -&gt; Boolean, private val engine: SyncEngine, private val control: AutoSyncControl, private val connectivity: ConnectivityModeRepository, private val now: () -&gt; Long, )</ID>
+    <ID>LongParameterList:SyncEngine.kt$SyncEngine$( private val remote: () -&gt; DriveRemoteDataSource, private val parts: SyncParts, private val status: SyncStatusRepository, private val records: RecordsSwitch, private val connectivity: ConnectivityModeRepository, private val account: AccountGate = AccountGate.Open, private val now: () -&gt; Long, )</ID>
+    <ID>MaxLineLength:DriveAccountCloud.kt$DriveAccountCloud$combine</ID>
     <ID>ReturnCount:SegmentCodec.kt$SegmentCodec$fun openLabel( text: String, key: ByteArray, ): SegmentLabel?</ID>
+    <ID>TooManyFunctions:DriveAccount.kt$DriveAccount : AccountGate</ID>
     <ID>TooManyFunctions:DriveBackup.kt$DriveBackup : CloudBackup</ID>
     <ID>TooManyFunctions:DrivePinController.kt$DrivePinController</ID>
     <ID>TooManyFunctions:GoogleDriveController.kt$GoogleDriveController : CloudRecords</ID>

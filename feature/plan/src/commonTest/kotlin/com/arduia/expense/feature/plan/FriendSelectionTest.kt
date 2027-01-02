@@ -74,4 +74,12 @@ class ExistingFriendNamedTest {
         assertEquals(null, existingFriendNamed(all, "Min"))
         assertEquals(null, existingFriendNamed(all, "   "))
     }
+
+    // REQ-PRD-5 R33: with two of them only the user can say who is meant.
+    @Test
+    fun twoFriendsOfOneNameAreBothListedAndNoneIsPicked() {
+        val kens = all + FriendOption("k1", "Ken") + FriendOption("k2", "ken")
+        assertEquals(listOf("k1", "k2"), friendsNamed(kens, " Ken ").map { it.key })
+        assertEquals(null, existingFriendNamed(kens, "Ken"))
+    }
 }

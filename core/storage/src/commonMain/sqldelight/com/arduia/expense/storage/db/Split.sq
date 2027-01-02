@@ -107,7 +107,7 @@ CREATE VIEW split_row AS
 SELECT
     s.id, s.title, s.total_cents, s.currency_code, s.is_equal, s.is_archived, s.record_as_transaction, s.recorded_at,
     s.changed_at, t.id AS plan_id, h.id AS share_id, h.position, h.share_cents, h.is_payer, h.is_paid,
-    COALESCE(NULLIF(p.name, ''), '?') AS person_name
+    COALESCE(NULLIF(p.name, ''), '?') AS person_name, p.name_key AS person_key
 FROM split s
 JOIN split_share h ON h.split_id = s.id AND h.deleted_at IS NULL AND h.changed_at > 0
 JOIN person p ON p.id = h.person_id

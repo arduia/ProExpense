@@ -220,7 +220,7 @@ class BackupSession(
             scope.launch {
                 val version = data.observeVersion().first()
                 val records = data.observeAmounts().first().entries
-                val entries = (export() as? Result.Success)?.data
+                val entries = (export(password) as? Result.Success)?.data
                 val file = entries?.let { files.make(it, password, version, isLocked = true) }
                 made = file?.let { Made(it, records) }
                 bring(made, shown.place)

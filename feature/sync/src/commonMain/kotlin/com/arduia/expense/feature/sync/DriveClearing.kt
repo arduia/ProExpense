@@ -40,8 +40,11 @@ class DriveClearing(
     /** Records are off here, but this account may have a copy of another phone, or of this one before. */
     private suspend fun hasCopy(): Boolean {
         connection.access(mayAsk = true)
-        return remote().listFiles().orStop().any {
-            it.label != null || KeyFile.numberIn(it.name) != null || LegacyDriveImport.isLegacy(it)
+        val files = remote().listFiles().orStop()
+        // The key may be there for the account alone.
+        val hasAccount = files.any { AccountFolder.numberIn(it.name) != null }
+        return files.any {
+            it.label != null || LegacyDriveImport.isLegacy(it) || (!hasAccount && KeyFile.numberIn(it.name) != null)
         }
     }
 
@@ -55,6 +58,9 @@ class DriveClearing(
 
     override suspend fun clearEverything(): CloudDeletion = scope.async { clear() }.await()
 
+    /** The account may have been saved again while its copy was still on. */
+    private fun RemoteFile.isOfAccount() = AccountFolder.numberIn(name) != null || KeyFile.numberIn(name) != null
+
     private suspend fun clear(): CloudDeletion {
         val records = backup.deleteCopy()
         if (records != CloudDeletion.DONE) return records
@@ -65,7 +71,7 @@ class DriveClearing(
             drive
                 .listFiles()
                 .orStop()
-                .filter { it.name == SyncRun.PROFILE_FILE }
+                .filter { it.name == SyncRun.PROFILE_FILE || it.isOfAccount() }
                 .forEach { drive.delete(it.id).orStop() }
             CloudDeletion.DONE
         } catch (_: SyncStopped) {

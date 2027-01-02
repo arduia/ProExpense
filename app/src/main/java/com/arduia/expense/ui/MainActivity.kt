@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -31,6 +32,7 @@ import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.feature.notifications.NotificationIntents
 import com.arduia.expense.storage.repository.LaunchThemeStore
 import com.arduia.expense.storage.repository.peekLanguageTag
+import com.arduia.expense.ui.connect.OpenContactActivity
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.splash.LaunchSplash
 import com.arduia.expense.ui.splash.handOverTo
@@ -40,6 +42,7 @@ import java.util.Locale
 
 class MainActivity : FragmentActivity() {
     private var pendingDestination by mutableStateOf<NotificationDestination?>(null)
+    private var pendingContact by mutableStateOf<Uri?>(null)
 
     // MainActivity is a plain FragmentActivity, not AppCompatActivity, so AppCompatDelegate's
     // per-app-language API won't auto-recreate it with the stored locale — wrapping the base
@@ -62,6 +65,7 @@ class MainActivity : FragmentActivity() {
         if (!isRecreation) systemSplash.handOverTo(launch, window)
         wasShown = true
         pendingDestination = NotificationIntents.launchDestination(intent, isRecreation = isRecreation)
+        if (!isRecreation) pendingContact = OpenContactActivity.contactIn(intent, packageName)
         (application as ExpenseApplication).ensureStarted()
         enableEdgeToEdge()
         // Every screen shows financial data (amounts, PIN entry) — block screenshots/screen
@@ -75,6 +79,8 @@ class MainActivity : FragmentActivity() {
                 onLanguageChanged = { recreate() },
                 pendingDestination = pendingDestination,
                 onDestinationHandled = { pendingDestination = null },
+                pendingContact = pendingContact,
+                onContactTaken = { pendingContact = null },
                 onStartedOver = { startActivity(Intent.makeRestartActivityTask(componentName)) },
                 launch = launch,
             )
@@ -90,6 +96,7 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         NotificationIntents.destinationFrom(intent)?.let { pendingDestination = it }
+        OpenContactActivity.contactIn(intent, packageName)?.let { pendingContact = it }
     }
 
     private companion object {
@@ -132,6 +139,8 @@ private fun ThemedExpenseApp(
     onLanguageChanged: () -> Unit,
     pendingDestination: NotificationDestination?,
     onDestinationHandled: () -> Unit,
+    pendingContact: Uri?,
+    onContactTaken: () -> Unit,
     onStartedOver: () -> Unit,
     launch: LaunchSplash,
 ) {
@@ -174,6 +183,8 @@ private fun ThemedExpenseApp(
                 onLanguageChanged = onLanguageChanged,
                 pendingDestination = pendingDestination,
                 onDestinationHandled = onDestinationHandled,
+                pendingContact = pendingContact,
+                onContactTaken = onContactTaken,
                 onStartedOver = onStartedOver,
                 launch = launch,
             )

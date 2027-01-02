@@ -62,7 +62,7 @@
 <string name="google_profile_refused">Google Drive ကို သုံး၍ မရပါ</string>
 <string name="google_profile_refused_line">ဘာမျှ မပျောက်ပါ။ သင့် Drive တွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။</string>
 <string name="google_profile_missed_offline">ဤဖုန်းတွင် သိမ်းပြီးပါပြီ။ အွန်လိုင်း ရောက်လျှင် Drive မိတ္တူကို ပို့ပါမည်။</string>
-<string name="google_profile_missed">ဤဖုန်းတွင် သိမ်းပြီးပါပြီ၊ Google Drive တွင် မရှိသေးပါ။ “နောက်ထပ်” ရှိ သင့်ပရိုဖိုင်ကို ကြည့်ပါ။</string>
+<string name="google_profile_missed">ဤဖုန်းတွင် သိမ်းပြီးပါပြီ၊ Google Drive တွင် မရှိသေးပါ။ “နောက်ထပ်” ရှိ သင့်အကောင့်ကို ကြည့်ပါ။</string>
 <string name="google_profile_not_now">ယခု မဟုတ်သေးပါ</string>
 <string name="google_records_checking">သင့်မှတ်တမ်းများကို ပြန်ယူနေသည်…</string>
 <string name="google_records_restored">သင့်မှတ်တမ်းများ ပြန်ရပါပြီ</string>
@@ -71,7 +71,6 @@
 <string name="google_all_restored_line">Google Drive မှ ပရိုဖိုင်နှင့် မှတ်တမ်းများ</string>
 <string name="google_keep_section">သင့် GOOGLE DRIVE တွင် ထားရန်</string>
 <string name="google_keep_note">သင့်ဖုန်းမှ မထွက်မီ သော့ခတ်ပြီး သီးသန့်ဖိုင်တွဲတွင် ထားပါသည်။ Google က ဖွင့်နိုင်ပါသေးသည်။ နောက်မှ “နောက်ထပ်” တွင် ပြောင်းနိုင်ပါသည်။</string>
-<string name="google_profile_section">GOOGLE DRIVE</string>
 <string name="google_profile_pin">သင့်မှတ်တမ်းများအတွက် Drive PIN လိုပါသည်</string>
 <string name="google_profile_pin_enter">PIN ထည့်ရန်</string>
 <string name="google_records_found">သင့်မှတ်တမ်းများကို တွေ့ပါပြီ</string>

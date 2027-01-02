@@ -4,6 +4,8 @@ package com.arduia.expense.feature.plan
 data class FriendOption(
     val key: String,
     val name: String,
+    /** Tells friends of one name apart. */
+    val caption: String? = null,
 )
 
 /**
@@ -65,11 +67,17 @@ data class FriendSuggestions(
 
 const val SUGGESTION_LIMIT = 5
 
+/** Every friend in People called [name]; with more than one, only the user can say who is meant. */
+fun friendsNamed(
+    all: List<FriendOption>,
+    name: String,
+): List<FriendOption> {
+    val q = name.trim()
+    return if (q.isEmpty()) emptyList() else all.filter { it.name.trim().equals(q, ignoreCase = true) }
+}
+
 /** S6 — the friend already in People under [name] (any case, outer spaces ignored), so New friend never makes a duplicate. */
 fun existingFriendNamed(
     all: List<FriendOption>,
     name: String,
-): FriendOption? {
-    val q = name.trim()
-    return if (q.isEmpty()) null else all.firstOrNull { it.name.trim().equals(q, ignoreCase = true) }
-}
+): FriendOption? = friendsNamed(all, name).singleOrNull()

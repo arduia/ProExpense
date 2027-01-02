@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -26,6 +27,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -34,6 +36,9 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 private val ItemWidth = 60.dp
+
+// A caption is what tells two friends of one name apart, so its words and its day are never cut.
+private val CaptionedItemMaxWidth = 240.dp
 
 /** A last button-like place before the friends, for reaching everyone the row does not show. */
 data class FriendRowAction(
@@ -97,6 +102,7 @@ fun ProFriendAvatarRow(
             key(friend.id) {
                 FriendRowItem(
                     label = friend.name,
+                    caption = friend.caption,
                     labelColor = colors.onSurface,
                     onClick = { onPick(friend) },
                     modifier = Modifier.testTag("friend-picture"),
@@ -119,13 +125,15 @@ private fun FriendRowItem(
     labelColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    caption: String? = null,
     picture: @Composable () -> Unit,
 ) {
     Column(
         modifier =
             modifier
-                .width(ItemWidth)
-                .proClickable(onClick = onClick, shape = ProExpenseTheme.shapes.tile, role = Role.Button),
+                .then(if (caption == null) Modifier.width(ItemWidth) else Modifier.widthIn(ItemWidth, CaptionedItemMaxWidth))
+                .proClickable(onClick = onClick, shape = ProExpenseTheme.shapes.tile, role = Role.Button)
+                .then(if (caption == null) Modifier else Modifier.padding(horizontal = ProExpenseTheme.dimensions.space4)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space4),
     ) {
@@ -137,6 +145,16 @@ private fun FriendRowItem(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        if (caption != null) {
+            Text(
+                text = caption,
+                style = ProExpenseTheme.typography.caption,
+                color = ProExpenseTheme.colors.onSurfaceMuted,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

@@ -38,6 +38,8 @@ internal data class SyncResult(
     val sent: Int,
     val received: Int,
     val damaged: Int,
+    /** An account file was added, changed or removed, or the whole folder was read. */
+    val hasAccountNews: Boolean,
 )
 
 /**
@@ -66,6 +68,7 @@ internal class SyncRun(
         val segments get() = files.filter { it.label != null }
         val old get() = files.filter(LegacyDriveImport::isLegacy)
         val format get() = files.firstOrNull { it.name == FORMAT_FILE }
+        val hasAccountNews get() = isWhole || files.any { AccountFolder.numberIn(it.name) != null }
     }
 
     suspend fun run(): SyncResult {
@@ -105,6 +108,7 @@ internal class SyncRun(
             sent = imported?.toSend ?: changes,
             received = received + (imported?.received ?: 0),
             damaged = rows.files().count { it.isDamaged },
+            hasAccountNews = folder.hasAccountNews,
         )
     }
 
@@ -113,7 +117,7 @@ internal class SyncRun(
         val changes = since?.let { changesOrNull(it) }
         val known = rows.files().mapTo(mutableSetOf()) { it.id }
         val isOnlyRows =
-            changes != null && changes.files.all { it.label != null || it.name == PROFILE_FILE || it.isBackup }
+            changes != null && changes.files.all { it.label != null || it.isOfAccount() || it.isBackup }
         if (changes != null && isOnlyRows) {
             return Folder(changes.files, isWhole = false, changes.removed intersect known, changes.token)
         }
@@ -132,9 +136,10 @@ internal class SyncRun(
 
     /** Whoever still knows the copy learns that it is gone; whoever does not makes a new one in its place. */
     private suspend fun emptied(folder: Folder): Folder {
-        if (keys.current() != null) throw SyncStopped(SyncFailureKind.COPY_DELETED)
-        deleteRecords(drive)
-        val left = folder.files.filter { it.name == FORMAT_FILE || it.name == PROFILE_FILE }
+        // A key alone may be from the account, which goes on without the records.
+        if (rows.driveToken() != null || rows.files().isNotEmpty()) throw SyncStopped(SyncFailureKind.COPY_DELETED)
+        deleteRecords(drive, withAccount = false)
+        val left = drive.listFiles().orStop().filter { it.label == null && !LegacyDriveImport.isLegacy(it) }
         return Folder(left, isWhole = true, folder.removed, folder.token)
     }
 
@@ -156,18 +161,10 @@ internal class SyncRun(
         return when (val answer = keys.settle(drive, folder.files)) {
             is KeyAnswer.PinNeeded -> throw SyncStopped(SyncFailureKind.PIN_NEEDED)
             is KeyAnswer.Ready -> {
-                if (answer.isAnother) startOver(isKeyLost)
+                if (answer.isAnother) leaveFilesOfAnotherKey(drive, rows, isKeyLost)
                 answer.dataKey
             }
         }
-    }
-
-    /** The own files cannot be read with the key the copy has now; they are written again under new names. */
-    private suspend fun startOver(isKeyLost: Boolean) {
-        val me = rows.phoneId()
-        // Without any key it may well be the same copy, whose files are read like everybody's.
-        if (!isKeyLost) rows.files().filter { it.owner == me }.forEach { drive.delete(it.id) }
-        rows.forgetFiles()
     }
 
     private class Found(
@@ -265,6 +262,8 @@ internal class SyncRun(
         return 0
     }
 
+    private fun RemoteFile.isOfAccount() = name == PROFILE_FILE || AccountFolder.numberIn(name) != null
+
     private fun Found.toFile() = SyncFile(file.id, label.owner, label.segment, label.part, file.checksum)
 
     private suspend fun send(
@@ -323,4 +322,16 @@ internal class SyncRun(
         /** Bad request, not found, gone. */
         private val TOKEN_REFUSED = setOf(400, 404, 410)
     }
+}
+
+/** The own files cannot be read with the key the copy has now; they are written again under new names. */
+internal suspend fun leaveFilesOfAnotherKey(
+    drive: DriveRemoteDataSource,
+    rows: SyncRowRepository,
+    isKeyLost: Boolean,
+) {
+    val me = rows.phoneId()
+    // Without any key it may well be the same copy, whose files are read like everybody's.
+    if (!isKeyLost) rows.files().filter { it.owner == me }.forEach { drive.delete(it.id) }
+    rows.forgetFiles()
 }

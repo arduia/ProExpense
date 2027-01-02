@@ -27,6 +27,7 @@ import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.data.SecurityStateReader
 import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
+import com.arduia.expense.data.SignOutMark
 import com.arduia.expense.data.StartOverMark
 import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncDataRepository
@@ -50,6 +51,7 @@ import com.arduia.expense.storage.repository.AppMetaTaxSettingsRepository
 import com.arduia.expense.storage.repository.AppMetaThemeRepository
 import com.arduia.expense.storage.repository.KeyValueConnectivityModeRepository
 import com.arduia.expense.storage.repository.KeyValuePersonalData
+import com.arduia.expense.storage.repository.KeyValueSignOutMark
 import com.arduia.expense.storage.repository.KeyValueStartOverMark
 import com.arduia.expense.storage.repository.KeyValueSyncStatusRepository
 import com.arduia.expense.storage.repository.SqlDelightCategoryRepository
@@ -116,6 +118,7 @@ class ProExpenseStorage internal constructor(
     val connectivityModeRepository: ConnectivityModeRepository,
     val recentSearchRepository: RecentSearchRepository,
     val startOverMark: StartOverMark,
+    val signOutMark: SignOutMark,
     val keyValueData: PersonalDataStore,
     val lastBackupStore: LastBackupStore,
 ) {
@@ -255,6 +258,7 @@ class ProExpenseStorage internal constructor(
                 connectivityModeRepository = connectivityModeRepository,
                 recentSearchRepository = SqlDelightRecentSearchRepository(database.recentSearchQueries, dispatcher),
                 startOverMark = KeyValueStartOverMark(keyValueStore),
+                signOutMark = KeyValueSignOutMark(keyValueStore),
                 keyValueData = KeyValuePersonalData(keyValueStore, syncStatusRepository, connectivityModeRepository),
                 lastBackupStore = AppMetaLastBackupStore(appMetaStore),
             )

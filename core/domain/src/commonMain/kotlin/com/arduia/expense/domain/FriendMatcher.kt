@@ -19,14 +19,14 @@ object FriendMatcher {
         val key = PersonKey.of(text)
         val rank = recent.withIndex().associate { (i, k) -> k to i }
         val ordered = friends.sortedWith(compareBy({ rank[it.key] ?: Int.MAX_VALUE }, { it.key }))
-        val exact = friends.firstOrNull { it.key == key && key.isNotEmpty() }
+        val called = SameName.friendsCalled(text, ordered)
         val matches =
             if (key.isEmpty()) ordered else ordered.filter { it.key.contains(key) }
-        val list = (listOfNotNull(exact) + matches.filter { it !== exact }).take(MAX)
+        val list = (called + matches.filter { it !in called }).take(MAX)
         return FriendSuggestions(
             friends = list,
-            exact = exact,
-            canAddNew = key.isNotEmpty() && exact == null && text.trim().length <= FriendRules.NAME_MAX,
+            exact = called.singleOrNull(),
+            canAddNew = key.isNotEmpty() && called.isEmpty() && text.trim().length <= FriendRules.NAME_MAX,
         )
     }
 }

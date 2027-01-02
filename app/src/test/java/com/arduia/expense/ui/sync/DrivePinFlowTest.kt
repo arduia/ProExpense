@@ -1,6 +1,9 @@
 package com.arduia.expense.ui.sync
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -64,6 +67,7 @@ class DrivePinFlowTest {
     private val shown = MutableStateFlow<GoogleDriveUiState>(on)
     private val pin = FakeDrivePin(HINT)
     private var backs = 0
+    private var isSignOutOpen by mutableStateOf(false)
     private val asked = mutableListOf<() -> Unit>()
 
     private fun open(state: GoogleDriveUiState) {
@@ -77,6 +81,8 @@ class DrivePinFlowTest {
                     pin = pin.controller,
                     duplicates = FakeDuplicates().controller,
                     confirm = { asked += it },
+                    onSignOut = { isSignOutOpen = true },
+                    isSignOutOpen = isSignOutOpen,
                 )
             }
         }
@@ -349,11 +355,12 @@ class DrivePinFlowTest {
     fun thePinPage_waitsForTheQuestionAboutTheAccount() {
         open(on.copy(records = item.copy(on = false, line = DriveLine.NONE), lock = null))
         tap("drive-records")
-        tap("drive-remove")
+        tap("drive-sign-out")
         shown.value = needsPin
         rule.waitForIdle()
         assertGone("Enter your Drive PIN")
-        systemBack()
+        isSignOutOpen = false
+        rule.waitForIdle()
         assertShown("Enter your Drive PIN")
     }
 

@@ -47,6 +47,13 @@ interface ClearDataRepository {
         inCloudToo: Boolean = false,
     ): Result<Unit>
 
+    /**
+     * Every entry, friend and own category, but no setting, name, picture or PIN. What Drive and other phones have
+     * stays; this phone goes on as a new one. Sync has to be off before. With [unchangedSince], a moment of
+     * [SyncRowRepository.observeChanges], nothing is removed when something was changed later; the answer is false then.
+     */
+    suspend fun clearRecords(unchangedSince: Long? = null): Result<Boolean>
+
     /** Every entry, friend, own category, setting, the profile and the PIN. */
     suspend fun clearAll(): Result<Unit>
 }

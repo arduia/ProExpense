@@ -6,13 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -24,9 +23,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.text.TextRange
 import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.data.ProfileCopyStatus
@@ -57,7 +54,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
 
-/** REQ-MORE-3: from the corner of More to Your profile and back, on the real [MoreFlow]. */
+/** REQ-MORE-3: from the corner of More over Your account to Edit profile and back, on the real [MoreFlow]. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -115,23 +112,28 @@ class MoreProfileFlowTest {
         rule.waitForIdle()
     }
 
-    private fun openProfile(name: String = "Maya") = tapLabel("Open your profile, $name")
+    private fun openAccount(name: String = "Maya") = tapLabel("Open your account, $name")
+
+    private fun openProfile() {
+        openAccount()
+        tapLabel(EDIT)
+    }
 
     private fun type(name: String) = rule.onNode(hasSetTextAction()).performTextReplacement(name)
 
     // REQ-ONB-2 C1, C5 (R2, R3): the sheet explains first; back closes it, then the page; a yes is passed on as chosen.
     @Test
-    fun googleSheet_opensFromTheCard_backClosesIt_andSignInCarriesTheChoice() {
+    fun googleSheet_opensFromYourAccount_backClosesIt_andSignInCarriesTheChoice() {
         google.state.value = GoogleProfileState.SignedOut()
         show()
-        openProfile()
-        rule.onNodeWithTag("google-card").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        openAccount()
+        rule.onNodeWithTag("account-sign-in").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithTag("google-sign-in").assertIsEnabled()
         systemBack()
         rule.onNodeWithTag("google-sign-in").assertDoesNotExist()
-        rule.onNodeWithTag("profile-save").assertIsDisplayed()
+        rule.onNodeWithContentDescription(EDIT).assertIsDisplayed()
 
-        rule.onNodeWithTag("google-card").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithTag("account-sign-in").performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithTag("drive-records").performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithTag("google-sign-in").performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(listOf(true to false), google.signIns)
@@ -149,7 +151,6 @@ class MoreProfileFlowTest {
         google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON)
         show()
         openProfile()
-        tapLabel("Edit your name")
         type("Lin")
         rule.onNodeWithTag("profile-save").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
@@ -168,8 +169,11 @@ class MoreProfileFlowTest {
         tapText("Save")
         rule.waitForIdle()
 
-        rule.onNodeWithContentDescription("Open your profile, Lin").assertIsDisplayed()
+        rule.onNodeWithText("Your account").assertIsDisplayed()
+        rule.onNodeWithText("Lin").assertIsDisplayed()
         rule.onNodeWithText("Profile saved").assertIsDisplayed()
+        systemBack()
+        rule.onNodeWithContentDescription("Open your account, Lin").assertIsDisplayed()
         assertEquals("Lin", homeName)
         assertEquals("Lin", repo.name)
     }
@@ -178,12 +182,14 @@ class MoreProfileFlowTest {
     @Test
     fun c4_withoutAName_theCornerStillOpens_andTheGreetingIsNeutral() {
         show(name = "")
-        tapLabel("Open your profile")
+        tapLabel("Open your account")
+        rule.onNodeWithText("No name yet").assertIsDisplayed()
+        tapLabel(EDIT)
         rule.onNodeWithText("Hi there").assertIsDisplayed()
         rule.onNodeWithText("Your name").assertIsDisplayed()
     }
 
-    // C7 (R6): both backs reach More, where it was left, and change nothing.
+    // C7 (R6): both backs reach Your account, then More where it was left, and change nothing.
     @Test
     fun c7_backReturnsToMore_atTheSamePlace_withoutSaving() {
         show()
@@ -193,13 +199,17 @@ class MoreProfileFlowTest {
         openProfile()
         type("Lin")
         systemBack()
-        rule.onNodeWithContentDescription("Open your profile, Maya").assertIsDisplayed()
+        rule.onNodeWithContentDescription(EDIT).assertIsDisplayed()
+        systemBack()
+        rule.onNodeWithContentDescription("Open your account, Maya").assertIsDisplayed()
         assertEquals(before, rule.onNodeWithText("App version").fetchSemanticsNode().positionInRoot)
 
         openProfile()
         rule.onNodeWithText("Hi, Maya").assertIsDisplayed()
         tapLabel("Back")
-        rule.onNodeWithContentDescription("Open your profile, Maya").assertIsDisplayed()
+        rule.onNodeWithContentDescription(EDIT).assertIsDisplayed()
+        tapLabel("Back")
+        rule.onNodeWithContentDescription("Open your account, Maya").assertIsDisplayed()
         assertEquals(0, repo.saves)
     }
 
@@ -256,7 +266,8 @@ class MoreProfileFlowTest {
         tapText("Save")
         rule.waitForIdle()
         assertArrayEquals(jpeg, (repo.picture.value as ProfilePicture.Photo).jpeg)
-        rule.onNodeWithContentDescription("Open your profile, Lin").assertIsDisplayed()
+        systemBack()
+        rule.onNodeWithContentDescription("Open your account, Lin").assertIsDisplayed()
     }
 
     private fun photo(
@@ -288,31 +299,15 @@ class MoreProfileFlowTest {
         rule.onNodeWithTag("profile-save").assertIsNotEnabled()
     }
 
-    // C17 (R2): with Google the name opens with the pencil, in place, ready to type; back locks it again.
+    // C17 (R2): Edit profile was asked for, so the name is open to type, with Google too.
     @Test
-    fun c17_theNameIsLockedWithGoogle_untilThePencil() {
+    fun c17_theNameIsOpen_alsoWithGoogle() {
         google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON)
         show()
         openProfile()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.onNodeWithTag("profile-name", useUnmergedTree = true).performClick()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-
-        val locked = rule.onNodeWithTag("profile-name", useUnmergedTree = true).getBoundsInRoot()
-        rule.onNodeWithContentDescription("Edit your name").performClick()
-        rule.waitForIdle()
-        val field = rule.onNode(hasSetTextAction())
-        field.assertIsFocused()
-        val cursor = field.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]
-        assertEquals(TextRange("Maya".length), cursor)
-        assertEquals(locked, field.getBoundsInRoot())
-        field.performTextInput(" T")
+        rule.onNodeWithContentDescription("Edit your name").assertDoesNotExist()
+        type("Maya T")
         rule.onNodeWithText("Hi, Maya T").assertIsDisplayed()
-
-        systemBack()
-        openProfile()
-        rule.onNodeWithText("Hi, Maya").assertIsDisplayed()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
     }
 
     // C10 (R8): a stored photo that cannot be read falls back to the initial.
@@ -321,33 +316,37 @@ class MoreProfileFlowTest {
         repo.picture.value = ProfilePicture.Photo(byteArrayOf(1, 2, 3))
         show()
         assertTrue(editor.state.value.savedPicture.isEmpty)
-        rule.onNodeWithContentDescription("Open your profile, Maya").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Open your account, Maya").assertIsDisplayed()
     }
 
-    // State matrix, save → More: frame by frame, the corner never names the old profile.
+    // State matrix, save → Your account: frame by frame, it never shows the old name.
     @Test
-    fun save_neverShowsTheOldProfileOnMore() {
+    fun save_neverShowsTheOldName() {
         show()
         openProfile()
         type("Lin")
         rule.waitForIdle()
         rule.mainClock.autoAdvance = false
         tapText("Save")
-        var sawMore = false
+        var sawAccount = false
         repeat(40) {
             rule.mainClock.advanceTimeByFrame()
-            val labels =
+            val texts =
                 rule
                     .onAllNodes(isRoot(), useUnmergedTree = true)
                     .fetchSemanticsNodes()
-                    .flatMap { root -> root.allDescriptions() }
-            assertFalse("frame $it: $labels", "Open your profile, Maya" in labels)
-            sawMore = sawMore || "Open your profile, Lin" in labels
+                    .flatMap { root -> root.allTexts() }
+            assertFalse("frame $it: $texts", "Maya" in texts)
+            sawAccount = sawAccount || "Your account" in texts
         }
         rule.mainClock.autoAdvance = true
-        assertTrue(sawMore)
+        assertTrue(sawAccount)
     }
 
-    private fun androidx.compose.ui.semantics.SemanticsNode.allDescriptions(): List<String> =
-        config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + children.flatMap { it.allDescriptions() }
+    private fun SemanticsNode.allTexts(): List<String> =
+        config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + children.flatMap { it.allTexts() }
+
+    private companion object {
+        const val EDIT = "Edit your name and picture"
+    }
 }

@@ -1,0 +1,54 @@
+-- Who the user of this app is. Not synced: each phone has one current account, its cloud copy is a file per key.
+CREATE TABLE account (
+    id TEXT NOT NULL PRIMARY KEY,
+    account_name TEXT,
+    photo_visibility TEXT NOT NULL DEFAULT 'private',
+    email_visible INTEGER NOT NULL DEFAULT 0,
+    kept_from TEXT,
+    kept_amounts TEXT,
+    edited_at INTEGER NOT NULL DEFAULT 0,
+    saved_at INTEGER
+);
+
+-- The public half of each key; the secret half is never in the database.
+CREATE TABLE account_key (
+    public_key TEXT NOT NULL PRIMARY KEY,
+    account_id TEXT NOT NULL REFERENCES account(id),
+    is_first INTEGER NOT NULL DEFAULT 0,
+    added_at INTEGER NOT NULL DEFAULT 0,
+    added_summary TEXT,
+    proof TEXT
+);
+
+CREATE INDEX account_key_account_idx ON account_key(account_id);
+
+selectAccount:
+SELECT * FROM account LIMIT 1;
+
+selectAllKeys:
+SELECT * FROM account_key ORDER BY is_first DESC, added_at, public_key;
+
+insertAccount:
+INSERT INTO account(id) VALUES (?);
+
+setAccountName:
+UPDATE account SET account_name = :name, edited_at = :at;
+
+setVisible:
+UPDATE account SET photo_visibility = :photo, email_visible = :email, edited_at = :at;
+
+setKept:
+UPDATE account SET kept_from = ?, kept_amounts = ?;
+
+setSaved:
+UPDATE account SET saved_at = ?;
+
+insertKey:
+INSERT OR IGNORE INTO account_key(public_key, account_id, is_first, added_at, added_summary, proof)
+VALUES (?, ?, ?, ?, ?, ?);
+
+wipeKeys:
+DELETE FROM account_key;
+
+wipeAccount:
+DELETE FROM account;

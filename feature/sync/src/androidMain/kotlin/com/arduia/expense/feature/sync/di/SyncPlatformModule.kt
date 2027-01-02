@@ -28,6 +28,7 @@ import com.arduia.expense.feature.sync.profile.KeystoreGoogleAccountStore
 import com.arduia.expense.feature.sync.profile.KtorGooglePhotoSource
 import com.arduia.expense.feature.sync.profile.LocalProfile
 import com.arduia.expense.feature.sync.profile.PlayGoogleAccess
+import com.arduia.expense.feature.sync.profile.ProfileCipher
 import com.arduia.expense.feature.sync.profile.ProfileCopy
 import com.arduia.expense.feature.sync.profile.onlineState
 import io.ktor.client.HttpClient
@@ -52,6 +53,7 @@ val syncPlatformModule =
         single<AutoSyncControl> { WorkManagerAutoSync(androidContext()) }
         single { HttpClient(OkHttp) }
         single<SegmentCipher> { JvmSegmentCipher() }
+        single<ProfileCipher> { AesProfileCipher() }
         single { PhoneName { Build.MODEL.orEmpty() } }
         single { KeystoreLocalKeyStore(androidContext()) } binds arrayOf(LocalKeyStore::class, PinTryStore::class)
         single<DriveFolder> {
@@ -91,9 +93,10 @@ val syncPlatformModule =
                     GoogleServices(
                         drive = get(),
                         photos = KtorGooglePhotoSource(processor = get()),
-                        cipher = AesProfileCipher(),
+                        cipher = get(),
                     ),
                 local = LocalProfile(get(), get()),
+                accountGate = get(),
             )
         } bind ProfileCopy::class
         single<GoogleProfile> {

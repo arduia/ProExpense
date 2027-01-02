@@ -2,13 +2,20 @@ package com.arduia.expense.di
 
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
+import com.arduia.expense.data.AccountRepository
 import com.arduia.expense.data.PersonalDataStore
 import com.arduia.expense.data.PreferencesData
+import com.arduia.expense.data.SignOut
+import com.arduia.expense.data.SignOutParts
 import com.arduia.expense.data.StartOver
 import com.arduia.expense.feature.importexport.ExportFileWriter
 import com.arduia.expense.feature.notifications.NotificationsController
 import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.reports.file.ReportFolder
+import com.arduia.expense.ui.connect.AndroidContactFiles
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -25,6 +32,7 @@ private val personalPreferences =
         "proexpense_google_profile",
         "proexpense_drive_key",
         "proexpense_sync_secure_store",
+        "proexpense_account_key",
     )
 
 /** What Start over clears. `PersonalDataTest` fails for a place that is missing here. */
@@ -49,14 +57,34 @@ val personalDataModule =
             PersonalDataStore {
                 ExportFileWriter.deleteAll(context)
                 ReportFolder.of(context).clear()
+                AndroidContactFiles.clear(context)
             }
         }
         single<PersonalDataStore>(named("preferences")) { PreferencesData(androidContext(), *personalPreferences) }
+        single<PersonalDataStore>(named("unfinished entries")) {
+            PreferencesData(androidContext(), "expense_draft", "friends_prefs")
+        }
+        single {
+            SignOut(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                parts =
+                    SignOutParts(
+                        accounts = get(),
+                        cloud = get(),
+                        backup = get(),
+                        records = get(),
+                        rows = get(),
+                        data = get(),
+                        stores = listOf("shown notifications", "files", "unfinished entries").map { get(named(it)) },
+                    ),
+                mark = get(),
+            )
+        }
         // In this order: what is turned off asks its own preferences whether it is on.
         single {
             val stores =
                 listOf("notifications", "reminders", "shown notifications", "files", "key values", "preferences")
                     .map { get<PersonalDataStore>(named(it)) }
-            StartOver(get(), get(), stores, get())
+            StartOver(get(), get(), stores, get()) { get<AccountRepository>().ensure() }
         }
     }

@@ -13,12 +13,12 @@ import org.koin.dsl.module
 
 val importExportModule =
     module {
-        factory { ExportGroupedDataUseCase(get()) }
+        factory { ExportGroupedDataUseCase(get(), get()) }
         // One each: a save made for clearing proves nothing after it was closed.
         factory { BackupCheck(appScope(), get(), get(), get(), get(), get()) }
         single { ClearDataSession(appScope(), get(), get(), get(), get(), get()) }
         single { DriveCopySession(appScope(), get(), get()) }
-        single { RestoreSession(appScope(), get(), get(), get(), get(), get(), get()) }
+        single { RestoreSession(appScope(), get(), get(), get(), get(), get(), get(), get()) }
         single { BackupSession(appScope(), get(), get(), get(), get(), get(), get(), get()) }
     }
 

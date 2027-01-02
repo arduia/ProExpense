@@ -32,7 +32,6 @@ import com.arduia.expense.feature.sync.ui.CloudStatusCardsSample
 import com.arduia.expense.feature.sync.ui.DriveChoice
 import com.arduia.expense.feature.sync.ui.GoogleDriveActions
 import com.arduia.expense.feature.sync.ui.GoogleDriveScreen
-import com.arduia.expense.feature.sync.ui.RemoveAccountDialog
 import com.arduia.expense.feature.sync.ui.cloudSyncRow
 import com.arduia.expense.feature.sync.ui.driveDeclinedToast
 import com.arduia.expense.testing.ScreenshotTests
@@ -148,8 +147,6 @@ class GoogleDriveScreenshotTest {
         capture(dark, fontScale = 1f) {
             GoogleDriveScreen(on, CloudStatus.Waiting(WaitReason.NEXT_SYNC), DriveChoice(), GoogleDriveActions())
         }
-
-    private val removal = @Composable { RemoveAccountDialog(visible = true, onConfirm = {}, onDismiss = {}) }
 
     private val declinedToast =
         @Composable {
@@ -429,12 +426,6 @@ class GoogleDriveScreenshotTest {
 
     @Test
     fun startOffline_dark() = show(GoogleDriveUiState.SignedOut(offline = true), dark = true)
-
-    @Test
-    fun remove() = show(on, over = removal)
-
-    @Test
-    fun remove_dark() = show(on, dark = true, over = removal)
 
     @Test
     @Config(qualifiers = "w427dp-h1040dp")

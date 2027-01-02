@@ -1,16 +1,19 @@
 package com.arduia.expense.feature.loan.entry
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.PersonKey
+import com.arduia.expense.domain.SameName
 import com.arduia.expense.domain.SimilarName
 import com.arduia.expense.feature.loan.AggregateLoansUseCase
 import com.arduia.expense.feature.loan.AnswerSamePersonUseCase
@@ -19,6 +22,7 @@ import com.arduia.expense.feature.loan.CreateLoanUseCase
 import com.arduia.expense.feature.loan.DeleteLoanUseCase
 import com.arduia.expense.feature.loan.LoanAggregate
 import com.arduia.expense.feature.loan.ObservePeopleUseCase
+import com.arduia.expense.feature.loan.PeopleData
 import com.arduia.expense.feature.loan.SettleLoanUseCase
 import com.arduia.expense.feature.loan.UpdateLoanUseCase
 import com.arduia.expense.feature.loan.ui.LoanFlow
@@ -27,6 +31,7 @@ import com.arduia.expense.feature.loan.ui.preview.LoanRecordUi
 import com.arduia.expense.feature.loan.ui.preview.LoanSide
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.PlatformDateFormatter
+import com.arduia.expense.ui.design.connectedOnLabel
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -64,6 +69,7 @@ internal class LoanFeatureEntryImpl : LoanFeatureEntry {
         val settleLoan: SettleLoanUseCase = koinInject()
         val checkLoanConflict: CheckLoanConflictUseCase = koinInject()
         val observePeople: ObservePeopleUseCase = koinInject()
+        val resources = LocalContext.current.resources
         val answerSame: AnswerSamePersonUseCase = koinInject()
         val friendRepository: FriendRepository = koinInject()
         val friends by remember(friendRepository) { friendRepository.observeAll() }.collectAsState(initial = emptyList())
@@ -83,15 +89,16 @@ internal class LoanFeatureEntryImpl : LoanFeatureEntry {
             lentState = lentState,
             oweState = oweState,
             friends = friends,
+            sameNameCaptions = people?.sameNameCaptions(resources).orEmpty(),
             recentFriendKeys =
                 loans
                     .sortedByDescending { it.recordedAtEpochMillis }
-                    .map { PersonKey.of(it.personName) }
+                    .map { it.personKey }
                     .distinct(),
             onSaveRecord = { side, person, amountRaw, dueEpochMillis, note, recordAsTransaction ->
                 val direction = if (side == LoanSide.Lent) LoanDirection.OWED_TO_ME else LoanDirection.I_OWE
                 scope.launch {
-                    friendRepository.ensure(person.trim())
+                    friendRepository.ensurePerson(person)
                     createLoan(
                         person,
                         amountRaw,
@@ -106,7 +113,7 @@ internal class LoanFeatureEntryImpl : LoanFeatureEntry {
                 val loan = loans.firstOrNull { it.id.value == id }
                 if (loan != null) {
                     scope.launch {
-                        friendRepository.ensure(person.trim())
+                        friendRepository.ensurePerson(person)
                         updateLoan(loan, person, amountRaw, dueEpochMillis, note, recordAsTransaction)
                     }
                 }
@@ -153,6 +160,14 @@ internal class LoanFeatureEntryImpl : LoanFeatureEntry {
 
 object LoanFeatureUi : LoanFeatureEntry by LoanFeatureEntryImpl()
 
+/** A friend with a key of their own is saved already; anybody else is saved under the name. */
+private suspend fun FriendRepository.ensurePerson(tag: String) {
+    if (!PersonKey.isSeparate(tag)) ensure(tag.trim())
+}
+
+private fun PeopleData.sameNameCaptions(resources: Resources): Map<String, String> =
+    SameName.connectedDays(friends, links).mapValues { connectedOnLabel(resources, it.value) }
+
 private fun LoanAggregate.toUiState(
     side: LoanSide,
     currencySymbol: String,
@@ -174,6 +189,7 @@ private fun Loan.toRecordUi(
     LoanRecordUi(
         id = id.value,
         name = personName,
+        person = PersonKey.tagged(personName, personKey),
         dateLabel = dueEpochMillis?.let { PlatformDateFormatter.shortDateLabel(it) } ?: "No due date",
         amountLabel = AmountInput.formatMoney(money.amount.valueInCents, currencySymbol),
         subtitle = note,

@@ -12,6 +12,10 @@ object BackupEntries {
     const val FRIENDS = "friends.csv"
     const val SETTINGS = "settings.csv"
     const val PROFILE = "profile.csv"
+    const val FRIEND_ACCOUNTS = "friend_accounts.csv"
+
+    /** Holds the secret key, so it is only in a backup with a password, and read only from one. */
+    const val ACCOUNT = "account.json"
 
     val SETTINGS_AND_PROFILE = setOf(SETTINGS, PROFILE)
 
@@ -26,6 +30,7 @@ object BackupEntries {
             SHARED_COSTS,
             PAYBACKS,
             FRIENDS,
+            FRIEND_ACCOUNTS,
             "person_aliases.csv",
             "friend_photos.csv",
             "plan_items.csv",

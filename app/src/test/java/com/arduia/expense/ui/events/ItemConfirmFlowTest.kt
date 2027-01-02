@@ -30,6 +30,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import com.arduia.expense.data.ConnectRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.PlanGroupRepository
@@ -48,6 +49,7 @@ import com.arduia.expense.feature.plan.di.planModule
 import com.arduia.expense.feature.plan.ui.events.eventItemRowTag
 import com.arduia.expense.feature.plan.ui.events.previewItemCategories
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeConnections
 import com.arduia.expense.testing.NoFriendsRepository
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -154,6 +156,7 @@ class ItemConfirmFlowTest {
             single<PlanGroupRepository> { group }
             single<FinanceRecordRepository> { recordRepo }
             single<FriendRepository> { NoFriendsRepository() }
+            single<ConnectRepository> { FakeConnections() }
         }
     }
 

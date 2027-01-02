@@ -27,7 +27,7 @@ internal fun ProExpenseDatabase.writeSplit(cost: SharedCost) {
     val seen = mutableMapOf<String, Int>()
     val kept =
         cost.participants.mapIndexed { position, participant ->
-            val personId = if (position == 0) people.me() else people.idOf(participant.name)
+            val personId = if (position == 0) people.me() else people.idOf(participant.name, participant.personKey)
             val repeat = seen[personId] ?: 0
             seen[personId] = repeat + 1
             val id = RowIds.splitShare(splitId, personId, repeat)

@@ -223,7 +223,7 @@ class GoogleSetupInTheWholeAppTest : WholeAppTest() {
         tap("Start tracking")
         waitForHome()
         google.copyMissed.tryEmit(ProfileCopyStatus.FAILED)
-        waitFor("Saved on this phone, but not in Google Drive. See More, Your profile.")
+        waitFor("Saved on this phone, but not in Google Drive. See More, Your account.")
     }
 
     // C7 (R1, R10): nothing is asked for: no Google, no name.

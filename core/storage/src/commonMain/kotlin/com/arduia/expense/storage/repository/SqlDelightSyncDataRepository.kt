@@ -14,7 +14,6 @@ import com.arduia.expense.data.SyncDataRepository
 import com.arduia.expense.domain.FRIEND_AVATAR_COUNT
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Loan
-import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordId
@@ -247,7 +246,7 @@ class SqlDelightSyncDataRepository(
             database.personQueries.upsertFriend(
                 id = row.id,
                 name = row.name,
-                name_key = PersonKey.of(row.name),
+                name_key = row.key,
                 avatar_index = row.avatarIndex?.takeIf { it in 0 until FRIEND_AVATAR_COUNT }?.toLong(),
                 phone = row.phone,
                 email = row.email,

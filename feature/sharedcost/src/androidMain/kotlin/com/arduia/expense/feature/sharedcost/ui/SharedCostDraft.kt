@@ -2,6 +2,7 @@ package com.arduia.expense.feature.sharedcost.ui
 
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.feature.sharedcost.SharedCostFriendSlots
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
@@ -21,6 +22,7 @@ internal data class SharedCostDraft(
     val note: String = "",
     val peopleCount: Int = SharedCostSplitLogic.MIN_PEOPLE,
     val mode: SharedSplitMode = SharedSplitMode.Equal,
+    // Friends are held as their tag, so two of one name stay apart.
     // Empty until withPeople() fills it: a default here would freeze the names in English.
     val names: List<String> = emptyList(),
     val customShareRaws: List<String> = emptyList(),
@@ -45,12 +47,13 @@ internal data class SharedCostDraft(
                     customShareRaws = customShareRaws,
                     currencySymbol = currencySymbol,
                     nameTemplate = defaults.template,
-                ).mapIndexed { index, (name, share) ->
+                ).mapIndexed { index, (tag, share) ->
                     SharedCostParticipantUi(
-                        name = name,
+                        name = PersonKey.nameIn(tag),
+                        tag = tag,
                         shareLabel = share,
-                        friend = if (index == 0) null else friendNamed(name),
-                        named = !SharedCostFriendSlots.isUnnamed(name, index, defaults.template),
+                        friend = if (index == 0) null else friendNamed(tag),
+                        named = !SharedCostFriendSlots.isUnnamed(tag, index, defaults.template),
                     )
                 }
         return SharedCostUiState(
@@ -219,7 +222,7 @@ internal fun SharedCostUiState.toDraft(defaults: DefaultNames): SharedCostDraft 
         peopleCount = peopleCount,
         mode = mode,
         // The user has no stored name; every phone shows its own word for them.
-        names = listOf(defaults.firstPerson) + participants.drop(1).map { it.name },
+        names = listOf(defaults.firstPerson) + participants.drop(1).map { it.tag },
         customShareRaws = shareRaws.map { it.removeSuffix(".00") },
         recordAsTransaction = recordAsTransaction,
         payerIndex = payerIndex,

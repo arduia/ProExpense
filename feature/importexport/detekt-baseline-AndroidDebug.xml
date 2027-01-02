@@ -167,11 +167,14 @@
     <ID>MatchingDeclarationName:DriveCopyScreen.kt$DriveCopyActions</ID>
     <ID>MatchingDeclarationName:RestoreReviewScreen.kt$RestoreActions</ID>
     <ID>MatchingDeclarationName:SavePlaces.kt$SaveActions</ID>
+    <ID>MaxLineLength:ClearDataTexts.kt$fun</ID>
     <ID>ReturnCount:ClearDataTexts.kt$@Composable internal fun amountsText( vararg amounts: Pair&lt;Int, Int&gt;, isSentence: Boolean = false, ): String?</ID>
     <ID>SpreadOperator:ClearDataTexts.kt$(*all.filter { it.first in kinds }.map { it.second }.toTypedArray(), isSentence = isSentence)</ID>
+    <ID>SpreadOperator:ClearDataTexts.kt$(*allAmounts().toTypedArray(), isSentence = isSentence)</ID>
     <ID>SpreadOperator:ClearDataTexts.kt$(*plans())</ID>
     <ID>SpreadOperator:ClearDataTexts.kt$(*sharedCosts())</ID>
     <ID>SwallowedException:ImportZipReader.kt$ImportZipReader$e: IOException</ID>
+    <ID>TooManyFunctions:ClearDataTexts.kt$com.arduia.expense.feature.importexport.ui.ClearDataTexts.kt</ID>
     <ID>TooManyFunctions:CloudBackupsPart.kt$com.arduia.expense.feature.importexport.ui.CloudBackupsPart.kt</ID>
     <ID>TooManyFunctions:RestoreReviewScreen.kt$com.arduia.expense.feature.importexport.ui.RestoreReviewScreen.kt</ID>
     <ID>TooManyFunctions:SavePlaces.kt$com.arduia.expense.feature.importexport.ui.components.SavePlaces.kt</ID>

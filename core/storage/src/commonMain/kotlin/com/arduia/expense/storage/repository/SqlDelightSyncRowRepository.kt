@@ -4,10 +4,13 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToOne
 import app.cash.sqldelight.db.SqlDriver
 import com.arduia.expense.data.BASE_SEGMENT
+import com.arduia.expense.data.DataAmounts
+import com.arduia.expense.data.DataKind
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SegmentRows
 import com.arduia.expense.data.SyncFile
 import com.arduia.expense.data.SyncRowRepository
+import com.arduia.expense.data.UnsentEntries
 import com.arduia.expense.data.isMonthSegment
 import com.arduia.expense.storage.catchingResult
 import com.arduia.expense.storage.db.ProExpenseDatabase
@@ -141,6 +144,31 @@ class SqlDelightSyncRowRepository(
             }
         }
 
+    override suspend fun unsent(): UnsentEntries {
+        val segments = segmentsToSend()
+        return inBackground {
+            val me = ownId()
+            val sent = allFiles().filter { it.owner == me }.associate { it.segment to it.sentThrough }
+            val rows =
+                segments.flatMap { segment ->
+                    tables
+                        .flatMap { (table, columns) -> readTable(table, columns, segment, me) }
+                        .filter { it.changedAt > (sent[segment] ?: 0L) && it.isEntry() }
+                }
+            val there = rows.filterNot { it.isDeleted }.groupingBy { it.table }.eachCount()
+            UnsentEntries(
+                changes = rows.size,
+                amounts =
+                    DataAmounts(
+                        kinds = KINDS.mapValues { (_, tables) -> tables.sumOf { there[it] ?: 0 } }.filterValues { it > 0 },
+                        paybacks = there["settlement"] ?: 0,
+                        friends = there["person"] ?: 0,
+                        categories = there["category"] ?: 0,
+                    ),
+            )
+        }
+    }
+
     override suspend fun otherPhones(): List<String> = inBackground { sync.selectOtherPhones().executeAsList() }
 
     private fun readTable(
@@ -203,6 +231,14 @@ class SqlDelightSyncRowRepository(
         /** What a person would call one entry; shares, budgets and the like belong to one of these. */
         val ENTRIES =
             setOf("record", "loan", "split", "settlement", "plan", "plan_item", "person", "category", "repeat_rule")
+        val KINDS =
+            mapOf(
+                DataKind.EXPENSES to listOf("record"),
+                DataKind.LOANS to listOf("loan"),
+                DataKind.SHARED_COSTS to listOf("split", "settlement"),
+                DataKind.PLANS to listOf("plan"),
+                DataKind.REPEATING_BILLS to listOf("repeat_rule"),
+            )
         val newestFirst =
             compareByDescending<String> { it == BASE_SEGMENT }
                 .thenByDescending { isMonthSegment(it) }

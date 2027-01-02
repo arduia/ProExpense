@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.importexport
 
+import com.arduia.expense.data.AccountBackup
 import com.arduia.expense.data.ClearDataRepository
 import com.arduia.expense.data.CloudBackup
 import com.arduia.expense.data.CloudBackupFiles
@@ -55,6 +56,8 @@ internal class FakePhoneData(
         change()
         return Result.Success(Unit)
     }
+
+    override suspend fun clearRecords(unchangedSince: Long?): Result<Boolean> = Result.Success(true)
 
     override suspend fun clearAll(): Result<Unit> {
         hold?.await()
@@ -116,6 +119,16 @@ internal class FakeCloudBackup : CloudBackup {
         hold?.await()
         return deletion
     }
+}
+
+internal class FakeAccountBackup(
+    var saved: String? = null,
+) : AccountBackup {
+    val adopted = mutableListOf<String>()
+
+    override suspend fun export(): String? = saved
+
+    override suspend fun adopt(saved: String): Boolean = adopted.add(saved)
 }
 
 internal class FakeBackupFiles : BackupFiles {

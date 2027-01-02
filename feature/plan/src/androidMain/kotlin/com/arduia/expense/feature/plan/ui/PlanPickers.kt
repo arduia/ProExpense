@@ -29,6 +29,7 @@ import com.arduia.expense.feature.plan.FriendSelection
 import com.arduia.expense.feature.plan.MAX_GROUP_PEOPLE
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.existingFriendNamed
+import com.arduia.expense.feature.plan.friendsNamed
 import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.CurrencyOption
 import com.arduia.expense.ui.design.CurrencyPickerContent
@@ -42,6 +43,7 @@ import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProSelectableCard
 import com.arduia.expense.ui.design.SearchField
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
+import com.arduia.expense.ui.design.sameNameHint
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -175,7 +177,10 @@ fun FriendsInlineSection(
             verticalArrangement = Arrangement.spacedBy(dimens.space8),
         ) {
             ProFilterChip(label = youLabel, active = true, onClick = {})
-            chosen.forEach { f -> ProFilterChip(label = f.name, active = true, onClick = { toggle(f) }) }
+            chosen.forEach { f ->
+                val caption = friends?.firstOrNull { it.key == f.key }?.caption
+                ProFilterChip(label = listOfNotNull(f.name, caption).joinToString(" · "), active = true, onClick = { toggle(f) })
+            }
         }
         val caption = stringResource(R.string.group_choose_caption, chosen.size + 1, MAX_GROUP_PEOPLE, all.size)
         Text(
@@ -230,6 +235,7 @@ fun FriendsInlineSection(
                         caption =
                             when {
                                 f.key in lockedKeys -> lockedLabel
+                                f.caption != null -> f.caption
                                 f.key in recentKeys -> recentLabel
                                 else -> friendLabel
                             },
@@ -280,6 +286,8 @@ internal fun NewFriendNameContent(
     val typography = ProExpenseTheme.typography
     val focus = rememberAutoFocusRequester()
     val existing = existingFriendNamed(friends, name)
+    val called = friendsNamed(friends, name)
+    val isOpen = called.size > 1
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(dimens.space12),
@@ -291,11 +299,13 @@ internal fun NewFriendNameContent(
             onValueChange = { if (it.length <= FriendRules.NAME_MAX) onNameChange(it) },
             focusRequester = focus,
             placeholder = stringResource(R.string.group_new_friend_hint),
-            onDone = { if (name.isNotBlank()) onSave(name.trim(), existing) },
+            onDone = { if (name.isNotBlank() && !isOpen) onSave(name.trim(), existing) },
         )
         Text(
             text =
-                if (existing != null) {
+                if (isOpen) {
+                    sameNameHint(name.trim(), called.size)
+                } else if (existing != null) {
                     stringResource(R.string.group_new_friend_exists, existing.name)
                 } else {
                     stringResource(R.string.group_new_friend_caption)
@@ -303,6 +313,17 @@ internal fun NewFriendNameContent(
             style = typography.caption,
             color = colors.onSurfaceMuted,
         )
+        if (isOpen) {
+            called.forEach { friend ->
+                ProSelectableCard(
+                    title = friend.name,
+                    caption = friend.caption.orEmpty(),
+                    selected = false,
+                    leading = { ProAvatar(initial = friend.name.take(1).uppercase()) },
+                    onClick = { onSave(friend.name, friend) },
+                )
+            }
+        }
         ProButton(
             text =
                 if (existing != null) {
@@ -314,7 +335,7 @@ internal fun NewFriendNameContent(
             variant = ProButtonVariant.Primary,
             size = ProButtonSize.Lg,
             fillMaxWidth = true,
-            enabled = name.isNotBlank(),
+            enabled = name.isNotBlank() && !isOpen,
         )
     }
 }
@@ -358,6 +379,17 @@ private fun NewFriendNamePreview() {
     ProExpenseTheme {
         Column(Modifier.background(ProExpenseTheme.colors.surface).padding(ProExpenseTheme.dimensions.screenPadding)) {
             NewFriendNameContent(name = "Aye Aye", friends = previewFriendOptions, onNameChange = {}, onSave = { _, _ -> })
+        }
+    }
+}
+
+@Preview(name = "New friend — two friends of this name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Composable
+private fun NewFriendSameNamePreview() {
+    val friends = listOf(FriendOption("k1", "Ken", "Connected Jan 5"), FriendOption("k2", "Ken", "Connected Jan 9"))
+    ProExpenseTheme {
+        Column(Modifier.background(ProExpenseTheme.colors.surface).padding(ProExpenseTheme.dimensions.screenPadding)) {
+            NewFriendNameContent(name = "Ken", friends = friends, onNameChange = {}, onSave = { _, _ -> })
         }
     }
 }

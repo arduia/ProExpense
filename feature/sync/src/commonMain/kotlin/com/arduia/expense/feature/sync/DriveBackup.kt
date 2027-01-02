@@ -127,7 +127,7 @@ class DriveBackup(
         when (outcome) {
             is SyncOutcome.Done -> if (outcome.damaged == 0) CloudSave.Saved else CloudSave.Damaged
             is SyncOutcome.Failed -> outcome.kind.need()?.let(CloudSave::NotPossible) ?: CloudSave.Failed
-            SyncOutcome.Skipped -> CloudSave.Failed
+            SyncOutcome.Skipped, SyncOutcome.Unanswered -> CloudSave.Failed
         }
 
     override suspend fun otherPhones(): List<String> = rows.otherPhones()

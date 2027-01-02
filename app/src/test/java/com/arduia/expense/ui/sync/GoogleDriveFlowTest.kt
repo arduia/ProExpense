@@ -59,6 +59,7 @@ class GoogleDriveFlowTest {
     private val declined = MutableSharedFlow<DriveDeclined>(extraBufferCapacity = 1)
     private val controller = fakeGoogleDrive(shown, declined)
     private var backs = 0
+    private var signOuts = 0
 
     private fun both(line: DriveLine): GoogleDriveUiState.SignedIn {
         val item = DriveItem(on = true, line = line)
@@ -74,6 +75,7 @@ class GoogleDriveFlowTest {
                     controller = controller,
                     pin = FakeDrivePin().controller,
                     duplicates = FakeDuplicates().controller,
+                    onSignOut = { signOuts++ },
                 )
             }
         }
@@ -81,11 +83,6 @@ class GoogleDriveFlowTest {
 
     private fun tap(tag: String) {
         rule.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-    }
-
-    private fun systemBack() {
-        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
     }
 
@@ -224,34 +221,22 @@ class GoogleDriveFlowTest {
         rule.onNodeWithText("Records stay on this phone only. Drive access was not given.").assertExists()
     }
 
-    // R9: removing asks first; back and Cancel change nothing and stay on the screen.
+    // REQ-PRD-5 R12: signing out is asked about by the app; nothing is removed here.
     @Test
-    fun removing_asksFirst() {
+    fun signingOut_isHandedToTheApp() {
         open(both(DriveLine.DONE))
-        rule.onNodeWithTag("drive-remove").performScrollTo()
-        tap("drive-remove")
-        rule.onNodeWithText("Remove Google account?").assertIsDisplayed()
-        systemBack()
-        rule.onNodeWithText("Remove Google account?").assertDoesNotExist()
-        tap("drive-remove")
-        rule.onNodeWithText("Cancel").performClick()
-        rule.waitForIdle()
+        rule.onNodeWithTag("drive-sign-out").performScrollTo()
+        tap("drive-sign-out")
+        assertEquals(1, signOuts)
         verify(exactly = 0) { controller.remove() }
         assertEquals(0, backs)
-
-        tap("drive-remove")
-        rule.onNodeWithText("Remove account").performClick()
-        rule.waitForIdle()
-        verify(exactly = 1) { controller.remove() }
-        systemBack()
-        assertEquals(1, backs)
     }
 
     // R15: until the account is read, the screen says neither "signed out" nor "off".
     @Test
     fun notReadYet_showsNeitherSignedOutNorOff() {
         open(GoogleDriveUiState.Loading)
-        listOf("google-sign-in", "drive-profile", "drive-sync", "drive-remove").forEach {
+        listOf("google-sign-in", "drive-profile", "drive-sync", "drive-sign-out").forEach {
             rule.onNodeWithTag(it).assertDoesNotExist()
         }
         rule.onNodeWithText("Cloud sync").assertIsDisplayed()

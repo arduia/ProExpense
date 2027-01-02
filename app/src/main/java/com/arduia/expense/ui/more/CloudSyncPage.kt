@@ -22,6 +22,8 @@ internal fun CloudSyncPage(
     isPinOn: Boolean,
     dataFlows: DataFlowsInMore,
     onBack: () -> Unit,
+    onSignOut: () -> Unit,
+    isSignOutOpen: Boolean,
 ) {
     var afterAppPin by remember { mutableStateOf<(() -> Unit)?>(null) }
     val motion = ProExpenseTheme.motion
@@ -42,6 +44,8 @@ internal fun CloudSyncPage(
                 onBack = onBack,
                 confirm = { then -> if (isPinOn) afterAppPin = then else then() },
                 onDeleteCopy = dataFlows.onOpenCopy,
+                onSignOut = onSignOut,
+                isSignOutOpen = isSignOutOpen,
             )
         }
     }

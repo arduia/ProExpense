@@ -253,7 +253,7 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         waitFor("2 expenses were removed from this phone.")
         assertEquals(0 to 1, amounts())
         tap(hasText("Done"))
-        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your profile, Maya"), WAIT_MILLIS)
+        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your account, Maya"), WAIT_MILLIS)
         assertEquals(0, restarts)
     }
 
@@ -272,7 +272,7 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         back()
         rule.waitUntilExactlyOneExists(hasTestTag("clear-EXPENSES"), WAIT_MILLIS)
         back()
-        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your profile, Maya"), WAIT_MILLIS)
+        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your account, Maya"), WAIT_MILLIS)
         assertEquals(2 to 1, amounts())
     }
 
@@ -589,7 +589,7 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         waitFor("2 records are back")
         assertEquals(2 to 1, amounts())
         back()
-        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your profile, Maya"), WAIT_MILLIS)
+        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your account, Maya"), WAIT_MILLIS)
     }
 
     private fun openRestore() {
@@ -633,7 +633,7 @@ class ClearDataInTheWholeAppTest : WholeAppTest() {
         back()
         waitFor("No backup yet")
         back()
-        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your profile, Maya"), WAIT_MILLIS)
+        rule.waitUntilAtLeastOneExists(hasContentDescription("Open your account, Maya"), WAIT_MILLIS)
     }
 
     private companion object {

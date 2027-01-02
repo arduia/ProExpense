@@ -42,6 +42,7 @@ internal data class ReadBackup(
     val expenses: List<FinanceRecord>,
     val fundPayments: List<FundPayment>,
     val answers: List<PersonAlias>,
+    val connections: List<FriendAccountRow>,
     val settings: Map<String, String>?,
     val profile: SavedProfile?,
     val hasSettings: Boolean,
@@ -59,6 +60,39 @@ internal data class ReadBackup(
                 hasSettings = hasSettings,
             )
 
+    /**
+     * A friend who is connected with another account than the one of the same name [here] is somebody else, so
+     * everything that names them gets a key of its own before it is compared or written (by key: account ID).
+     */
+    fun apartFrom(here: Map<String, String>): ReadBackup {
+        val names = friends.associate { it.key to it.name }
+        val keys =
+            connections
+                .filter { here[it.personKey] != null && here[it.personKey] != it.accountId }
+                .mapNotNull { link -> names[link.personKey]?.let { link.personKey to PersonKey.ofAccount(it, link.accountId) } }
+                .toMap()
+        if (keys.isEmpty()) return this
+
+        fun of(key: String) = keys[key] ?: key
+        return copy(
+            loans = loans.map { it.copy(separateKey = keys[it.personKey] ?: it.separateKey) },
+            sharedCosts =
+                sharedCosts.map { cost ->
+                    val people = cost.participants.map { it.copy(separateKey = keys[it.personKey] ?: it.separateKey) }
+                    cost.copy(participants = people)
+                },
+            paybacks = paybacks.map { it.copy(personKey = of(it.personKey)) },
+            planParts =
+                planParts.copy(
+                    people = planParts.people.map { it.copy(personKey = of(it.personKey)) },
+                    fund = planParts.fund.map { it.copy(personKey = of(it.personKey)) },
+                ),
+            friends = friends.map { it.copy(separateKey = keys[it.key] ?: it.separateKey) },
+            answers = answers.map { it.copy(keyA = of(it.keyA), keyB = of(it.keyB)) },
+            connections = connections.map { it.copy(personKey = of(it.personKey)) },
+        )
+    }
+
     /** Only what is not [here]; a plan on this phone keeps its own content, its missing expenses are new. */
     fun without(here: RecordsHere): ReadBackup {
         val newPlans = plans.filter { it.id.value !in here.plans }
@@ -73,7 +107,7 @@ internal data class ReadBackup(
             paybacks = paybacks.filter { it.id !in here.paybacks },
             plans = newPlans,
             planParts = planParts.of(planIds),
-            friends = friends.filter { PersonKey.of(it.name) !in here.friendKeys },
+            friends = friends.filter { it.key !in here.friendKeys },
             expenses = newExpenses,
             fundPayments = fundPayments.filter { it.recordId in expenseIds },
             answers = answers.filter { it.pair() !in here.answeredPairs },
@@ -144,11 +178,12 @@ internal class BackupReading(
             paybacks = paybacks.items.distinctBy { it.id },
             plans = plans.items.distinctBy { it.id },
             planParts = inPlans.parts,
-            friends = friends.items.distinctBy { PersonKey.of(it.name) },
+            friends = friends.items.distinctBy { it.key },
             photos = photos.items.toMap(),
             expenses = expenses.items.distinctBy { it.id },
             fundPayments = inPlans.payments,
             answers = answers.items,
+            connections = FriendAccountCsv.parse(text(BackupEntries.FRIEND_ACCOUNTS)),
             settings = files[BackupEntries.SETTINGS]?.let(SettingsCsv::parse),
             profile = files[BackupEntries.PROFILE]?.let(ProfileCsv::parse),
             hasSettings = files.keys.any { it in BackupEntries.SETTINGS_AND_PROFILE },

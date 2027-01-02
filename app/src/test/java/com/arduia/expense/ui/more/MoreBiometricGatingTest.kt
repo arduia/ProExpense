@@ -5,6 +5,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import com.arduia.expense.data.AccountCloud
+import com.arduia.expense.data.AccountRepository
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.CalendarStartRepository
 import com.arduia.expense.data.DefaultCategoryRepository
@@ -28,6 +30,8 @@ import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeAccountCloud
+import com.arduia.expense.testing.FakeAccounts
 import com.arduia.expense.testing.FakeCalendarStartRepository
 import com.arduia.expense.testing.FakeDrivePin
 import com.arduia.expense.testing.fakeGoogleDrive
@@ -82,6 +86,8 @@ class MoreBiometricGatingTest {
             single<TaxSettingsRepository> { FakeTaxSettingsRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
             single { fakeGoogleDrive() }
+            single<AccountRepository> { FakeAccounts() }
+            single<AccountCloud> { FakeAccountCloud() }
             single { FakeDrivePin().controller }
             single<com.arduia.expense.data.GoogleProfile> {
                 com.arduia.expense.testing

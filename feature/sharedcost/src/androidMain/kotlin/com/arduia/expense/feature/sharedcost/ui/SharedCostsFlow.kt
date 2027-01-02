@@ -21,6 +21,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.PersonKey
+import com.arduia.expense.domain.SameName
 import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.SharedCostFriendSlots
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
@@ -31,6 +32,7 @@ import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
 import com.arduia.expense.feature.sharedcost.ui.preview.SplitPeopleUi
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedHistoryItems
 import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -67,6 +69,8 @@ fun SharedCostsFlow(
     recentFriendKeys: List<String> = emptyList(),
     // Another feature owns the form, so the app hands it in.
     newFriendForm: @Composable (NewFriendRequest) -> Unit = {},
+    // By friend key, only for friends who share their name.
+    sameNameCaptions: Map<String, String> = emptyMap(),
     history: List<SharedCostHistoryItemUi> = previewSharedHistoryItems,
     archivedHistory: List<SharedCostHistoryItemUi> = emptyList(),
     isLoading: Boolean = false,
@@ -176,8 +180,13 @@ fun SharedCostsFlow(
     val context = LocalContext.current
     val friendsByKey = remember(friends) { friends.orEmpty().associateBy { it.key } }
     val details =
-        draft.toUiState(homeCurrencySymbol, defaults) { name -> friendsByKey[PersonKey.of(name)]?.toOption() }
-    val names = details.participants.map { it.name }
+        draft.toUiState(
+            homeCurrencySymbol,
+            defaults,
+        ) { name -> friendsByKey[PersonKey.of(name)]?.let { it.toOption(sameNameCaptions[it.key]) } }
+    val names = details.participants.map { it.tag }
+
+    fun tagOf(friend: FriendOption): String = friends?.firstOrNull { it.id == friend.id }?.tag ?: friend.name
 
     fun leaveArchivedSplit() {
         step = if (archivedHistory.size > 1) SharedCostStep.Archived.name else SharedCostStep.History.name
@@ -237,6 +246,12 @@ fun SharedCostsFlow(
         // The page can still be tapped while it slides away: a second tap must not save the split again.
         if (step != SharedCostStep.Details.name) return
         if (!SharedCostSplitLogic.canSave(draft.rawTotal)) return
+        val open = names.indexOfFirst { PersonKey.isOpen(it) }
+        if (open >= 0) {
+            editingIndex = open
+            editSheetVisible = true
+            return
+        }
         val title = draft.note.trim().ifEmpty { defaultSplitTitle }
         val people = SplitPeopleUi(draft.payerIndex, draft.settledIndices, draft.eventId)
         val id = viewingId
@@ -369,7 +384,7 @@ fun SharedCostsFlow(
                             if (SharedCostFriendSlots.canAdd(names, defaults.template)) {
                                 SharedCostFriendSlots
                                     .offer(friends.orEmpty(), names, recentFriendKeys)
-                                    .map { it.toOption() }
+                                    .map { it.toOption(sameNameCaptions[it.key]) }
                             } else {
                                 emptyList()
                             },
@@ -394,7 +409,7 @@ fun SharedCostsFlow(
                                     friendsSheetVisible = true
                                 },
                                 onAddFriend = {
-                                    draft = draft.withFriends(listOf(it.name), emptySet(), defaults)
+                                    draft = draft.withFriends(listOf(tagOf(it)), emptySet(), defaults)
                                 },
                                 onEditPerson = {
                                     editingIndex = it
@@ -424,6 +439,7 @@ fun SharedCostsFlow(
                     friends = friends,
                     names = names,
                     recentFriendKeys = recentFriendKeys,
+                    sameNameCaptions = sameNameCaptions,
                     resultOf = { ticked, unticked ->
                         draft.withFriends(ticked, unticked, defaults).toFriendsResult(homeCurrencySymbol, defaults)
                     },
@@ -473,7 +489,10 @@ fun SharedCostsFlow(
                         homeCurrencySymbol,
                     ),
                 onPickPerson = { editingIndex = it },
-                onNameChange = { draft = draft.withName(index, it, defaults) },
+                onNameChange = {
+                    draft = draft.withName(index, SameName.resolve(it, friends.orEmpty()), defaults)
+                },
+                onPickFriend = { draft = draft.withName(index, tagOf(it), defaults) },
                 onAmountKey = { key, freshEntry ->
                     draft = draft.withShare(index, { AmountInput.applyKey(if (freshEntry) "" else it, key) }, defaults)
                 },
@@ -486,7 +505,7 @@ fun SharedCostsFlow(
                 friendOffers = { typed ->
                     SharedCostFriendSlots
                         .offer(friends.orEmpty(), names, recentFriendKeys, typed)
-                        .map { it.toOption() }
+                        .map { it.toOption(sameNameCaptions[it.key]) }
                 },
             )
         }

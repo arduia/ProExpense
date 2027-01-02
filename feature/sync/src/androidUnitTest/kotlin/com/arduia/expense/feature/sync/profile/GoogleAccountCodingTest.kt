@@ -44,6 +44,14 @@ class GoogleAccountCodingTest {
         assertEquals(account, KeystoreGoogleAccountStore.decode(KeystoreGoogleAccountStore.encode(account)))
     }
 
+    // US-ACC-2: a question that was open when the app was closed is still known.
+    @Test
+    fun everyStepOfTheSignIn_isStored() =
+        SignInStep.entries.forEach { step ->
+            val account = StoredGoogleAccount("maya@example.com", "1001", copyOn = true, recordsOn = true, step = step)
+            assertEquals(account, KeystoreGoogleAccountStore.decode(KeystoreGoogleAccountStore.encode(account)))
+        }
+
     @Test
     fun anythingElse_isNoAccount() {
         assertNull(KeystoreGoogleAccountStore.decode(""))

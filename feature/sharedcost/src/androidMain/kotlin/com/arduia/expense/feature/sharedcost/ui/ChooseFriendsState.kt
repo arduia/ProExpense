@@ -61,7 +61,7 @@ class ChooseFriendsState internal constructor(
 
     fun addSaved(friend: Friend) {
         added = listOf(friend) + added
-        ticked = ticked + friend.name
+        ticked = ticked + friend.tag
         unticked = unticked - friend.key
         query = ""
     }

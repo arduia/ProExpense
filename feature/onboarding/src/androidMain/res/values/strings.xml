@@ -68,7 +68,7 @@
 <string name="google_profile_refused">Couldn’t use Google Drive</string>
 <string name="google_profile_refused_line">Nothing was lost. Check that your Drive has free space, then try again.</string>
 <string name="google_profile_missed_offline">Saved on this phone. Your Drive copy follows when you’re online.</string>
-<string name="google_profile_missed">Saved on this phone, but not in Google Drive. See More, Your profile.</string>
+<string name="google_profile_missed">Saved on this phone, but not in Google Drive. See More, Your account.</string>
 <string name="google_profile_not_now">Not now</string>
 <string name="google_records_checking">Bringing your records back…</string>
 <string name="google_records_restored">Your records are back</string>
@@ -77,7 +77,6 @@
 <string name="google_all_restored_line">Profile and records from Google Drive</string>
 <string name="google_keep_section">KEEP IN YOUR GOOGLE DRIVE</string>
 <string name="google_keep_note">Locked before it leaves your phone, and kept in a private folder. Google could still open it. You can change this later in More.</string>
-<string name="google_profile_section">GOOGLE DRIVE</string>
 <string name="google_profile_pin">Your records need your Drive PIN</string>
 <string name="google_profile_pin_enter">Enter PIN</string>
 <string name="google_records_found">Your records were found</string>

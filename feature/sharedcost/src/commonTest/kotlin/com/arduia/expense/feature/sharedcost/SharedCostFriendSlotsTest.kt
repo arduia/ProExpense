@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.sharedcost
 
 import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.PersonKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -42,6 +43,20 @@ class SharedCostFriendSlotsTest {
 
         assertEquals(listOf("You", "Person 2", "Carlos"), result.names)
         assertEquals(setOf(1), result.cleared)
+    }
+
+    // REQ-PRD-5 R25: two friends of one name are two people of the split.
+    @Test
+    fun apply_twoFriendsOfOneName_bothJoin() {
+        val other = PersonKey.tagged("Ken", PersonKey.ofAccount("Ken", "abcd2345"))
+
+        val result = SharedCostFriendSlots.apply(unnamed, ticked = listOf("Ken", other))
+
+        assertEquals(listOf("You", "Ken", other, "Person 4"), result.names)
+        assertEquals(
+            listOf("You", "Ken", "Person 3", "Person 4"),
+            SharedCostFriendSlots.apply(result.names, unticked = setOf(PersonKey.of(other))).names,
+        )
     }
 
     // PC31 / P2: never more than 20 people.

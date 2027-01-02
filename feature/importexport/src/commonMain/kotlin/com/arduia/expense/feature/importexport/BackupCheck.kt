@@ -238,7 +238,7 @@ class BackupCheck(
         work =
             scope.launch {
                 val version = data.observeVersion().first()
-                val entries = (export() as? Result.Success)?.data
+                val entries = (export(password) as? Result.Success)?.data
                 val made = entries?.let { files.make(it, password, version) }
                 if (shown.isClearingCloud) mutableState.update { it.copy(made = made) }
                 bring(made, place)

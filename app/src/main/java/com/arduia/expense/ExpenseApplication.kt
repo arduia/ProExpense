@@ -1,10 +1,13 @@
 package com.arduia.expense
 
 import android.app.Application
+import com.arduia.expense.data.AccountRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.PlanRepository
+import com.arduia.expense.data.SignOut
 import com.arduia.expense.data.StartOver
 import com.arduia.expense.di.appModule
+import com.arduia.expense.di.connectModule
 import com.arduia.expense.di.personalDataModule
 import com.arduia.expense.feature.auth.di.authModule
 import com.arduia.expense.feature.categories.di.categoriesModule
@@ -82,6 +85,7 @@ class ExpenseApplication :
                 notificationsPlatformModule,
                 appModule,
                 personalDataModule,
+                connectModule,
             )
         }
         val opener = get<BackgroundStorage>().opener
@@ -96,7 +100,7 @@ class ExpenseApplication :
     fun onAppShown() {
         appScope.launch {
             val isReady = get<BackgroundStorage>().opener.state.value == StorageState.Ready
-            if (isReady && !get<StartOver>().isUnfinished) get<AutoSyncCoordinator>().onAppOpen()
+            if (isReady && !get<StartOver>().isUnfinished && !get<SignOut>().isUnfinished) get<AutoSyncCoordinator>().onAppOpen()
         }
     }
 
@@ -104,8 +108,10 @@ class ExpenseApplication :
         coroutineScope {
             // Before anything is written or sent: a Start over that was interrupted ends first (REQ-MORE-5 R11).
             get<StartOver>().finish()
+            get<SignOut>().finish()
             ExportFileWriter.deleteLeftovers(this@ExpenseApplication)
             launch { get<ProExpenseStorage>().seedDefaultCategories() }
+            launch { get<AccountRepository>().ensure() }
             launch { get<FriendRepository>().linkAll() }
             launch { get<PlanRepository>().repair() }
             val autoSync = get<AutoSyncCoordinator>()

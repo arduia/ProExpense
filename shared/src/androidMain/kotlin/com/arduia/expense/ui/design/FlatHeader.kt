@@ -90,6 +90,7 @@ fun ProFlatHeader(
     titleLeading: (@Composable () -> Unit)? = null,
     // Centred between two tiles, for a page whose own hero is centred too.
     centerTitle: Boolean = false,
+    titleMaxLines: Int = TITLE_MAX_LINES,
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
@@ -143,7 +144,7 @@ fun ProFlatHeader(
                         text = title,
                         style = typography.sheetTitle,
                         color = colors.onSurface,
-                        maxLines = TITLE_MAX_LINES,
+                        maxLines = titleMaxLines,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = if (centerTitle) TextAlign.Center else null,
                         modifier = if (centerTitle) Modifier.fillMaxWidth() else Modifier,

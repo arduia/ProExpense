@@ -11,12 +11,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.arduia.expense.data.ConnectRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.ItemPriority
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
@@ -24,6 +26,7 @@ import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
+import com.arduia.expense.domain.SameName
 import com.arduia.expense.domain.byCurrency
 import com.arduia.expense.feature.plan.ui.EventsFlow
 import com.arduia.expense.feature.plan.ui.PlanKind
@@ -40,6 +43,7 @@ import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.EventBudgetCardState
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.PlatformDateFormatter
+import com.arduia.expense.ui.design.connectedOnLabel
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
@@ -198,7 +202,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         val friends by remember { friendRepo.observeAll() }.collectAsState(initial = emptyList())
         val friendNames = remember(friends) { friends.associate { it.key to it.name } }
 
-        fun nameFor(key: String) = if (key == ME_KEY) youLabel else friendNames[key] ?: key
+        fun nameFor(key: String) = if (key == ME_KEY) youLabel else friendNames[key] ?: PersonKey.nameIn(key)
         var fundToast by remember { mutableStateOf<Pair<String, String>?>(null) }
         androidx.compose.runtime.LaunchedEffect(pendingItemRecord, records, allItems, snapshots) {
             val pending = pendingItemRecord ?: return@LaunchedEffect
@@ -387,7 +391,16 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                 ).distinct()
                     .take(RECENT_CURRENCIES)
             }
-        val friendOptions = remember(friends) { friends.map { FriendOption(it.key, it.name) } }
+        val connectRepository: ConnectRepository = koinInject()
+        val links by remember { connectRepository.observe() }.collectAsState(initial = emptyList())
+        val friendOptions =
+            remember(friends, links) {
+                val days = SameName.connectedDays(friends, links)
+                friends.map { friend ->
+                    val caption = if (friend.key in days) connectedOnLabel(resources, days[friend.key]) else null
+                    FriendOption(friend.key, friend.name, caption)
+                }
+            }
         val recentFriendKeys =
             remember(snapshots) {
                 snapshots.values.flatMap { s -> s.people.map { it.personKey } }.toSet() -

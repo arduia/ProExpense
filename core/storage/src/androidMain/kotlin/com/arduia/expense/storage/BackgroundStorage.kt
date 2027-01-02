@@ -6,7 +6,11 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
+import com.arduia.expense.data.AccountRepository
+import com.arduia.expense.data.KeyVault
 import com.arduia.expense.storage.repository.AppMetaSnapshot
+import com.arduia.expense.storage.repository.SqlDelightAccountRepository
+import com.arduia.expense.storage.repository.SqlDelightConnectRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Runnable
@@ -46,6 +50,13 @@ class BackgroundStorage(
             earlySettings = settings,
             dispatcher = work,
         )
+
+    fun accounts(vault: KeyVault) = SqlDelightAccountRepository(storage.database, vault, work)
+
+    fun connections(
+        vault: KeyVault,
+        accounts: AccountRepository,
+    ) = SqlDelightConnectRepository(storage.database, vault, accounts, work)
 }
 
 /** Keeps what it is given until [release], then passes everything on to [next] in the same order. */

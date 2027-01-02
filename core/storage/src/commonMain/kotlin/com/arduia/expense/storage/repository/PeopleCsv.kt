@@ -9,6 +9,7 @@ import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.ParticipantId
 import com.arduia.expense.domain.PersonAlias
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.Settlement
 import com.arduia.expense.domain.SettlementDirection
 import com.arduia.expense.domain.SharedCost
@@ -33,6 +34,9 @@ internal object PeopleCsv {
     private const val SETTLEMENT_COLUMNS = 7
     const val UPDATED_AT = "updated_at"
 
+    /** Written only when a friend shares their name with another one. */
+    const val PERSON_KEY = "person_key"
+
     private fun quote(value: Any?): String = "\"" + value.toString().replace("\"", "\"\"") + "\""
 
     private fun csv(
@@ -56,28 +60,34 @@ internal object PeopleCsv {
     fun loansToCsv(
         loans: List<Loan>,
         stamps: Map<String, Long>? = null,
-    ): String =
-        csv(
-            "id,person_name,amount_cents,currency_code,direction,due_at,settled,note,recorded_at,record_as_transaction",
-            loans.map {
-                listOf(
-                    it.id.value,
-                    it.personName,
-                    it.money.amount.valueInCents,
-                    it.money.currency.code,
-                    it.direction.name,
-                    it.dueEpochMillis,
-                    it.isSettled,
-                    it.note,
-                    it.recordedAtEpochMillis,
-                    it.recordAsTransaction,
-                )
-            },
+    ): String {
+        val withKeys = stamps == null && loans.any { it.separateKey != null }
+        val header =
+            "id,person_name,amount_cents,currency_code,direction,due_at,settled,note,recorded_at,record_as_transaction"
+        return csv(
+            if (withKeys) "$header,$PERSON_KEY" else header,
+            loans.map { if (withKeys) loanRow(it) + it.personKey else loanRow(it) },
             stamps,
         )
+    }
 
-    fun parseLoans(content: String): List<Loan> =
-        body(content).mapNotNull { f ->
+    private fun loanRow(loan: Loan): List<Any?> =
+        listOf(
+            loan.id.value,
+            loan.personName,
+            loan.money.amount.valueInCents,
+            loan.money.currency.code,
+            loan.direction.name,
+            loan.dueEpochMillis,
+            loan.isSettled,
+            loan.note,
+            loan.recordedAtEpochMillis,
+            loan.recordAsTransaction,
+        )
+
+    fun parseLoans(content: String): List<Loan> {
+        val keyAt = columnOf(PERSON_KEY, content)
+        return body(content).mapNotNull { f ->
             runCatching {
                 if (f.size < LOAN_BASE_COLUMNS) return@runCatching null
                 val full = f.size >= LOAN_FULL_COLUMNS
@@ -91,9 +101,16 @@ internal object PeopleCsv {
                     note = if (full) f[7].ifEmpty { null } else null,
                     recordedAtEpochMillis = if (full) f[8].toLongOrNull() ?: 0L else 0L,
                     recordAsTransaction = full && f[9].toBoolean(),
+                    separateKey = f.getOrNull(keyAt)?.takeIf(PersonKey::isSeparate),
                 )
             }.getOrNull()
         }
+    }
+
+    fun columnOf(
+        name: String,
+        content: String,
+    ): Int = splitCsvRecords(content).firstOrNull()?.let { parseCsvLine(it).indexOf(name) } ?: -1
 
     fun sharedCostsToCsv(
         costs: List<SharedCost>,

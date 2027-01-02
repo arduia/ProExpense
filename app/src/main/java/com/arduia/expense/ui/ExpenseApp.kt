@@ -1,6 +1,7 @@
 package com.arduia.expense.ui
 
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SharedCostRepository
+import com.arduia.expense.data.SignOutState
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.date.CalendarStart
@@ -75,8 +77,24 @@ import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.reports.entry.ReportsLinks
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.feature.sync.GoogleDriveController
+import com.arduia.expense.feature.sync.GoogleDriveUiState
 import com.arduia.expense.feature.sync.asksForPin
 import com.arduia.expense.feature.sync.ui.cloudTapFailedToast
+import com.arduia.expense.ui.account.SignInQuestionHost
+import com.arduia.expense.ui.account.SigningOutPage
+import com.arduia.expense.ui.account.rememberAccountPages
+import com.arduia.expense.ui.account.rememberAccountUi
+import com.arduia.expense.ui.account.rememberSignInQuestionHolder
+import com.arduia.expense.ui.account.rememberSignOutHolder
+import com.arduia.expense.ui.connect.AlmostPage
+import com.arduia.expense.ui.connect.ConnectNavigation
+import com.arduia.expense.ui.connect.ConnectPage
+import com.arduia.expense.ui.connect.ConnectSheets
+import com.arduia.expense.ui.connect.YourCodePage
+import com.arduia.expense.ui.connect.leaveConnect
+import com.arduia.expense.ui.connect.openContactFile
+import com.arduia.expense.ui.connect.peopleConnect
+import com.arduia.expense.ui.connect.rememberConnectSession
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.design.HomeNavTab
@@ -127,6 +145,7 @@ import com.arduia.expense.ui.home.rememberRead
 import com.arduia.expense.ui.home.savedToast
 import com.arduia.expense.ui.home.toToast
 import com.arduia.expense.ui.home.watchTouches
+import com.arduia.expense.ui.more.AccountInMore
 import com.arduia.expense.ui.more.BudgetMonth
 import com.arduia.expense.ui.more.BudgetOnScreen
 import com.arduia.expense.ui.more.CalendarStartSheets
@@ -204,6 +223,9 @@ fun ExpenseApp(
     onLanguageChanged: () -> Unit = {},
     pendingDestination: NotificationDestination? = null,
     onDestinationHandled: () -> Unit = {},
+    /** A friend's file another app opened; it waits for the PIN (REQ-PRD-5 R31). */
+    pendingContact: Uri? = null,
+    onContactTaken: () -> Unit = {},
     /** Everything was removed: the app begins again, with nothing of before in memory. */
     onStartedOver: () -> Unit = {},
     launch: LaunchSplash = remember { LaunchSplash.launched(isWarm = false) },
@@ -275,6 +297,14 @@ fun ExpenseApp(
     val (copySession, copyState) = features.importExport.driveCopy()
     val (backupSession, backupState) = features.importExport.backup()
     features.importExport.BackupWindows()
+    // And the account: a sign-out or an answer given before the lock goes on as chosen (REQ-PRD-5 R12).
+    val accountPages = rememberAccountPages()
+    val signInQuestion = rememberSignInQuestionHolder(backupState.value)
+    val signOut =
+        rememberSignOutHolder {
+            shellStack.closeIf { true }
+            selectedTab = HomeNavTab.Home
+        }
     LaunchedEffect(Unit) { if (clearSession.isUnfinished) clearSession.finishInterrupted() }
     var isStartingAgain by remember { mutableStateOf(false) }
     val startAgain = {
@@ -304,6 +334,7 @@ fun ExpenseApp(
             googleDriveOpen.value = false
             clearSession.close()
             backupSession.close()
+            accountPages.close()
             if (!isCloudOverHome) copySession.close()
         }
     }
@@ -321,6 +352,11 @@ fun ExpenseApp(
     val driveController: GoogleDriveController = koinInject()
     val drive by driveController.state.collectAsState()
     val cloudStatus by driveController.cloudStatus.collectAsState()
+    val profileState by profileEditor.state.collectAsState()
+    val me = rememberAccountUi(userName, profileState.savedPicture, drive)
+    val connectSession = rememberConnectSession(me)
+    ConnectNavigation(connectSession, shellStack)
+    val peopleConnect = peopleConnect(connectSession, shellStack, me)
     // Null until read, so Home never shows the figures of another week or month first (REQ-MORE-4 C15).
     val calendarStartEditor = rememberCalendarStartEditor()
     val calendarStart = calendarStartEditor.current
@@ -873,6 +909,12 @@ fun ExpenseApp(
         )
     val motion = ProExpenseTheme.motion
     WeekMenuClosesOnLock(homeHost, gate)
+    LaunchedEffect(pendingContact, gate) {
+        if (pendingContact != null && gate.allowsHomeOverlays()) {
+            openContactFile(pendingContact, connectSession, shellStack)
+            onContactTaken()
+        }
+    }
     DrivePinCardReturns(homeHost)
 
     val pinSetupOpen = ShellRoute.PinSetup in shellStack
@@ -1154,6 +1196,13 @@ fun ExpenseApp(
                                                         TaxCategories(itemCategories.default, itemCategories.custom),
                                                     onEnterDrivePin = enterDrivePin,
                                                     dataFlows = dataFlows,
+                                                    account =
+                                                        AccountInMore(
+                                                            pages = accountPages,
+                                                            onSignOut = signOut::open,
+                                                            isSignOutOpen = signOut.isOpen,
+                                                            onCode = { peopleConnect.onCode(null) },
+                                                        ),
                                                 )
                                             else ->
                                                 HomeShell(
@@ -1202,6 +1251,8 @@ fun ExpenseApp(
                                 isPinOn = pinConfigured == true,
                                 dataFlows = dataFlows,
                                 onBack = { shellStack.close(ShellRoute.CloudSync) },
+                                onSignOut = signOut::open,
+                                isSignOutOpen = signOut.isOpen,
                             )
                         ShellRoute.QuickLog ->
                             features.logging.QuickLogFlow(
@@ -1337,6 +1388,7 @@ fun ExpenseApp(
                                     eventNames = eventNames,
                                     plansOf = friendPlanRows,
                                     onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
+                                    connect = peopleConnect,
                                 )
                             }
                         ShellRoute.PinSetup ->
@@ -1441,6 +1493,17 @@ fun ExpenseApp(
                                 )
                             }
                         }
+                        ShellRoute.YourCode ->
+                            YourCodePage(connectSession, me, onBack = { shellStack.close(ShellRoute.YourCode) })
+                        ShellRoute.Connect ->
+                            ConnectPage(
+                                session = connectSession,
+                                people = peopleData,
+                                onBack = { shellStack.close(ShellRoute.Connect) },
+                                onOpenFriend = { id, key -> shellStack.leaveConnect(id, key, startedFromId = null) },
+                            )
+                        is ShellRoute.AlmostConnected ->
+                            AlmostPage(connectSession, me, peopleData, route.friendId) { shellStack.close(route) }
                         is ShellRoute.Person ->
                             friendPages.Keep(route) {
                                 features.people.PeopleOverlay(
@@ -1454,6 +1517,7 @@ fun ExpenseApp(
                                     eventNames = eventNames,
                                     plansOf = friendPlanRows,
                                     onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
+                                    connect = peopleConnect,
                                 )
                             }
                     }
@@ -1463,6 +1527,21 @@ fun ExpenseApp(
 
         // R24, REQ-UI-5 R11: the delete dialog and every toast exist only inside the unlocked shell.
         if (gate.allowsHomeOverlays()) {
+            // Backup belongs to More, wherever it was asked for.
+            val openBackup = {
+                shellStack.closeIf { true }
+                selectedTab = HomeNavTab.More
+                googleDriveOpen.value = false
+                backupSession.open()
+            }
+            SignInQuestionHost(
+                holder = signInQuestion,
+                email = (drive as? GoogleDriveUiState.SignedIn)?.email,
+                isBackupOpen = backupState.value.isOpen,
+                onBackup = openBackup,
+            )
+            signOut.Sheet(onBackup = openBackup)
+            ConnectSheets(connectSession, me, shellStack, onNameSaved = { userName = it })
             CalendarStartSheets(calendarStartEditor, onNotSaved = { actionToast = it })
             ProToastHost(toast = actionToast, onDismiss = { actionToast = null })
             ReportHandoverToast(reportHandover)
@@ -1501,6 +1580,8 @@ fun ExpenseApp(
             )
         }
         SplashOverlay(launch, isCovering = gate == ShellGate.Splash)
+        // Over the lock too: behind it the records are leaving, and the page names none of them.
+        if (signOut.state == SignOutState.Removing) SigningOutPage()
     }
 }
 

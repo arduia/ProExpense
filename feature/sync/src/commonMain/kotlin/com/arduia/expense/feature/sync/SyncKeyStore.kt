@@ -43,6 +43,8 @@ sealed interface KeyAnswer {
 class SyncKeyStore(
     private val local: LocalKeyStore,
     private val cipher: SegmentCipher,
+    /** Whatever was locked with the key is not known to be there any more. */
+    private val onForgotten: suspend () -> Unit = {},
     private val accountId: () -> String?,
 ) {
     private val mutableLock = MutableStateFlow<LockInfo?>(null)
@@ -55,6 +57,7 @@ class SyncKeyStore(
     suspend fun forget() {
         local.clear()
         tell(null)
+        onForgotten()
     }
 
     private fun tell(key: HeldKey?) {

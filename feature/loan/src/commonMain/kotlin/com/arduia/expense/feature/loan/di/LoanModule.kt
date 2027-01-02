@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.loan.di
 
+import com.arduia.expense.data.ConnectRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.LoanRepository
@@ -35,6 +36,7 @@ val loanModule =
                 settlements = get<SettlementRepository>().observeAll(),
                 aliases = get<PersonAliasRepository>().observeAll(),
                 friends = get<FriendRepository>().observeAll(),
+                links = get<ConnectRepository>().observe(),
             )
         }
         factory {

@@ -25,7 +25,9 @@ object FriendRules {
         when {
             trimmed.isEmpty() -> errors[FriendField.NAME] = FriendError.NAME_EMPTY
             trimmed.length > NAME_MAX -> errors[FriendField.NAME] = FriendError.NAME_TOO_LONG
-            others.any { it.id != id && it.key == key } -> errors[FriendField.NAME] = FriendError.NAME_TAKEN
+            others.any { it.id != id && it.key == key } && others.none { it.id == id && PersonKey.isSeparate(it.key) } ->
+                errors[FriendField.NAME] =
+                    FriendError.NAME_TAKEN
         }
         val p = phone?.trim().orEmpty()
         if (p.isNotEmpty() && (p.length > PHONE_MAX || !phoneChars.matches(p))) {

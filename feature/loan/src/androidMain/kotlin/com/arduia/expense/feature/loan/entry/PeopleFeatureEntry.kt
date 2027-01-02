@@ -22,6 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import com.arduia.expense.data.ConnectRepository
+import com.arduia.expense.data.FriendRepository
+import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.LedgerItem
@@ -43,7 +46,11 @@ import com.arduia.expense.feature.loan.PersonSummary
 import com.arduia.expense.feature.loan.R
 import com.arduia.expense.feature.loan.RecordSettlementUseCase
 import com.arduia.expense.feature.loan.SettleOutcome
+import com.arduia.expense.feature.loan.ui.people.ConnectionActions
+import com.arduia.expense.feature.loan.ui.people.ConnectionDetailsSheet
+import com.arduia.expense.feature.loan.ui.people.ConnectionScreen
 import com.arduia.expense.feature.loan.ui.people.ContactInfoSheet
+import com.arduia.expense.feature.loan.ui.people.FriendConnectionActions
 import com.arduia.expense.feature.loan.ui.people.FriendEditScreen
 import com.arduia.expense.feature.loan.ui.people.FriendFormActions
 import com.arduia.expense.feature.loan.ui.people.FriendFormUi
@@ -72,6 +79,7 @@ import com.arduia.expense.ui.design.ProToastAction
 import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProToastKind
+import com.arduia.expense.ui.design.connectedOnLabel
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -97,6 +105,7 @@ interface PeopleFeatureEntry {
         // The plans a person is in, supplied by the shell; null while they load (REQ-PLN-5 R18).
         plansOf: @Composable (personKey: String) -> List<PersonPlanUi>? = { emptyList() },
         onOpenPlan: (planId: String) -> Unit = {},
+        connect: PeopleConnect = PeopleConnect(),
     )
 
     /** Keeps an open friend form; remember it above the PIN lock where the form must outlive the lock. */
@@ -145,12 +154,16 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         eventNames: Map<String, String>,
         plansOf: @Composable (personKey: String) -> List<PersonPlanUi>?,
         onOpenPlan: (planId: String) -> Unit,
+        connect: PeopleConnect,
     ) {
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
         val observe: ObservePeopleUseCase = koinInject()
         val recordSettlement: RecordSettlementUseCase = koinInject()
         val answerSame: AnswerSamePersonUseCase = koinInject()
+        val connections: ConnectRepository = koinInject()
+        val friends: FriendRepository = koinInject()
+        val connectionPages = rememberConnectionPages()
         val dataOrNull by remember(observe) { observe() }.collectAsState(initial = null)
         var addSession by rememberSaveable { mutableStateOf(0) }
         var addOpen by rememberSaveable { mutableStateOf(false) }
@@ -238,6 +251,18 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                         emptyList(),
                     )
                 }
+        val connectionUi =
+            sheetBalance?.let { person ->
+                data?.let {
+                    val name = selectedFriend?.name ?: person.displayName
+                    connectionUi(context, it, selectedFriend, name, person.personKey, connect.isUserSignedIn)
+                }
+            }
+        val onConnectionChange: (Result<Unit>) -> Unit = {
+            if (it is Result.Error) {
+                toast = ProToastData(ProToastKind.Problem, context.getString(R.string.friend_change_failed))
+            }
+        }
         val personPlans = shownKey?.let { plansOf(it) }.orEmpty()
         if (sheetBalance != null) {
             val symbol = symbolFor(sheetBalance.currency.code, homeCurrencySymbol, homeCurrencyCode)
@@ -276,7 +301,34 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 modifier = modifier,
                 plans = personPlans,
                 onOpenPlan = onOpenPlan,
+                connection = connectionUi,
+                connectionActions =
+                    FriendConnectionActions(
+                        onConnect = {
+                            scope.launch {
+                                // Somebody known only from a split is saved first, so the connection is theirs.
+                                val id =
+                                    selectedFriend?.id
+                                        ?: (friends.ensure(sheetBalance.displayName) as? Result.Success)?.data?.id
+                                connect.onCode(id)
+                            }
+                        },
+                        onShowCode = { selectedFriend?.let { connect.onShowCode(it.id) } },
+                        onDetails = { connectionPages.isDetailsOpen = true },
+                        onScan = { selectedFriend?.let { connect.onScan(it.id) } },
+                        onSend = { selectedFriend?.let { connect.onSend(it.id) } },
+                        onConnectAgain = {
+                            selectedFriend?.let { scope.launch { onConnectionChange(connections.connectAgain(it.id)) } }
+                        },
+                    ),
             )
+            if (connectionUi != null) {
+                ConnectionDetailsSheet(
+                    visible = connectionPages.isDetailsOpen && connectionUi.isConnected && !editing,
+                    ui = connectionUi,
+                    onClose = { connectionPages.isDetailsOpen = false },
+                )
+            }
             ContactInfoSheet(
                 visible = infoOpen && editable != null && !editing,
                 detail = detailUi,
@@ -358,6 +410,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                             addSession++
                             addOpen = true
                         },
+                        onCode = { connect.onCode(null) },
                     ),
                 modifier = modifier,
                 listState = listState,
@@ -378,6 +431,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             editForm
                 ?.toUi(context, editedFriend, editedFriend?.id)
                 ?.blockedByPlans(context, editedFriend?.name.orEmpty(), personPlans)
+                ?.copy(savedName = editedFriend?.name, connection = connectionUi?.takeIf { it.isConnected })
         val editPhoto = remember(editForm?.newPhoto) { editForm?.newPhoto?.toBitmap() }
 
         if (editing && editController != null && editUi != null) {
@@ -393,7 +447,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                         onPicture = session::openPicture,
                         onSave = {
                             scope.launch {
-                                savingKey = PersonKey.of(editUi.name)
+                                savingKey = PersonKey.renamed(selected.orEmpty(), editUi.name)
                                 val out = editController.save()
                                 if (out is FriendFormOutcome.Saved) {
                                     val key = out.friend.key
@@ -408,10 +462,37 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                             }
                         },
                         onDelete = { deleteAsk = true },
+                        onConnection = { connectionPages.isPageOpen = true },
                     ),
                 onBack = endEditing,
                 modifier = modifier,
             )
+            if (connectionPages.isPageOpen && connectionUi?.isConnected == true) {
+                ConnectionScreen(
+                    ui = connectionUi,
+                    actions =
+                        ConnectionActions(
+                            onBack = connectionPages::closePage,
+                            onAskToEnd = { connectionPages.isAskingToEnd = true },
+                            onStay = { connectionPages.isAskingToEnd = false },
+                            onEnd = {
+                                val id = editedFriend?.id
+                                connectionPages.isAskingToEnd = false
+                                scope.launch {
+                                    val ended = id?.let { connections.end(it) } ?: return@launch
+                                    onConnectionChange(ended)
+                                    if (ended is Result.Success) {
+                                        connectionPages.closePage()
+                                        // The friend's page shows that it ended; only typed changes keep the form open.
+                                        if (!editForm.canSave) endEditing()
+                                    }
+                                }
+                            },
+                        ),
+                    modifier = modifier,
+                    isAskingToEnd = connectionPages.isAskingToEnd,
+                )
+            }
         }
         NewFriendForm(
             session = session,
@@ -478,7 +559,7 @@ private fun displayName(
         ?.ledger
         ?.people()
         ?.firstOrNull { it.personKey == key }
-        ?.displayName ?: key
+        ?.displayName ?: PersonKey.nameIn(key)
 
 private fun symbolFor(
     currencyCode: String,
@@ -526,13 +607,26 @@ private fun peopleState(
         rows =
             PeopleModel
                 .filterByName(inFilter, appliedQuery)
-                .map { it.toRowUi(context, homeSymbol, homeCode, eventNames, now) },
+                .map { it.toRowUi(context, homeSymbol, homeCode, eventNames, now).apartFrom(data, context.resources) },
         totalInFilter = inFilter.size,
         query = appliedQuery,
         showSearch = showSearch,
         pendingPair = data.pendingPairs.firstOrNull()?.let { (a, b) -> displayName(data, a) to displayName(data, b) },
         highlightKey = highlightKey,
     )
+}
+
+/** Two friends of one name are told apart by the day they connected (REQ-PRD-5 R25). */
+private fun PersonRowUi.apartFrom(
+    data: PeopleData,
+    resources: Resources,
+): PersonRowUi {
+    val link = data.link(friendId)?.takeIf { it.isConnected } ?: return this
+    val name = PersonKey.nameIn(key)
+    if (data.friends.count { PersonKey.nameIn(it.key) == name } < 2) return this
+    val hasItems = data.ledger.balancesFor(key).any { it.items.isNotEmpty() }
+    val shared = subtitle.takeIf { hasItems && it.isNotEmpty() }
+    return copy(subtitle = listOfNotNull(connectedOnLabel(resources, link.connectedAtEpochMillis), shared).joinToString(" · "))
 }
 
 private fun PeopleRow.toRowUi(

@@ -48,7 +48,7 @@ data class FriendsResultUi(
     val canAddMore: Boolean,
 )
 
-/** [names] are the people in the split as shown; the first is the user. A null [friends] is still loading. */
+/** [names] are the people in the split, friends as their tag; the first is the user. A null [friends] is still loading. */
 @Composable
 fun ChooseFriendsSheetContent(
     friends: List<Friend>?,
@@ -57,6 +57,7 @@ fun ChooseFriendsSheetContent(
     onDone: (ticked: List<String>, unticked: Set<String>) -> Unit,
     modifier: Modifier = Modifier,
     recentFriendKeys: List<String> = emptyList(),
+    sameNameCaptions: Map<String, String> = emptyMap(),
     state: ChooseFriendsState = rememberChooseFriendsState(),
     onAddNew: (name: String) -> Unit = {},
 ) {
@@ -73,7 +74,7 @@ fun ChooseFriendsSheetContent(
     val rows =
         SharedCostFriendSlots.ordered(added, query = query) +
             SharedCostFriendSlots.ordered(everyone.drop(added.size), recentFriendKeys, query)
-    val known = everyone.map { it.key }
+    val known = everyone.map { PersonKey.nameIn(it.key) }
     val typed = query.trim()
     val typedIsInSplit = PersonKey.of(typed).let { it.isNotEmpty() && it !in known && it in names.map(PersonKey::of) }
     val canAddTyped =
@@ -109,20 +110,20 @@ fun ChooseFriendsSheetContent(
             }
             if (typedIsInSplit) item(key = "in-split") { AlreadyInSplit(typed) }
             items(rows, key = { it.id }) { friend ->
-                val selected = state.isTicked(friend.name, inSplit)
+                val selected = state.isTicked(friend.tag, inSplit)
                 FriendPickRow(
                     friend = friend,
-                    caption = friendCaption(friend, recentFriendKeys, addedKeys),
+                    caption = sameNameCaptions[friend.key] ?: friendCaption(friend, recentFriendKeys, addedKeys),
                     selected = selected,
                     enabled = selected || result.canAddMore,
-                    onClick = { state.toggle(friend.name, inSplit) },
+                    onClick = { state.toggle(friend.tag, inSplit) },
                 )
             }
             if (friends?.isEmpty() == true && everyone.isEmpty() && typed.isEmpty()) {
                 item(key = "empty") { NoFriendsYet() }
             }
         }
-        ResultLine(result, friendCount = everyone.count { state.isTicked(it.name, inSplit) })
+        ResultLine(result, friendCount = everyone.count { state.isTicked(it.tag, inSplit) })
         ProButton(
             text = stringResource(R.string.shared_done),
             onClick = { onDone(ticked, unticked) },

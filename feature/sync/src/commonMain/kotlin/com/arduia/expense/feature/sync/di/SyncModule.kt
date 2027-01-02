@@ -1,11 +1,16 @@
 package com.arduia.expense.feature.sync.di
 
+import com.arduia.expense.data.AccountCloud
+import com.arduia.expense.data.AccountCopies
 import com.arduia.expense.data.CloudBackup
 import com.arduia.expense.data.CloudBackupFiles
 import com.arduia.expense.data.CloudClearing
 import com.arduia.expense.data.CloudRecords
 import com.arduia.expense.data.DuplicateCheckRepository
+import com.arduia.expense.feature.sync.AccountGate
 import com.arduia.expense.feature.sync.AutoSyncCoordinator
+import com.arduia.expense.feature.sync.DriveAccount
+import com.arduia.expense.feature.sync.DriveAccountCloud
 import com.arduia.expense.feature.sync.DriveBackup
 import com.arduia.expense.feature.sync.DriveBackupFiles
 import com.arduia.expense.feature.sync.DriveClearing
@@ -15,6 +20,7 @@ import com.arduia.expense.feature.sync.DrivePinController
 import com.arduia.expense.feature.sync.DuplicateController
 import com.arduia.expense.feature.sync.GoogleDriveController
 import com.arduia.expense.feature.sync.LegacyDriveImport
+import com.arduia.expense.feature.sync.LocalAccount
 import com.arduia.expense.feature.sync.RecordSync
 import com.arduia.expense.feature.sync.RenewingDriveRemote
 import com.arduia.expense.feature.sync.SyncEngine
@@ -31,7 +37,33 @@ import org.koin.dsl.module
 /** [DriveConnection] and Google itself are bound in the androidMain-only `syncPlatformModule`. */
 val syncModule =
     module {
-        single { SyncKeyStore(local = get(), cipher = get(), accountId = { get<DriveConnection>().account?.id }) }
+        single {
+            SyncKeyStore(
+                local = get(),
+                cipher = get(),
+                onForgotten = { get<AccountCopies>().markUnsaved() },
+                accountId = { get<DriveConnection>().account?.id },
+            )
+        }
+        single {
+            DriveAccount(
+                connection = get(),
+                parts = get(),
+                local = LocalAccount(get(), get(), get(), get()),
+                profileCipher = get(),
+                remote = { RenewingDriveRemote(connection = get(), folder = get()) },
+            )
+        } bind AccountGate::class
+        single<AccountCloud>(createdAtStart = true) {
+            DriveAccountCloud(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                account = get(),
+                controller = get(),
+                connection = get(),
+                accounts = get(),
+                status = get(),
+            )
+        }
         single {
             SyncParts(
                 rows = get(),
@@ -48,6 +80,7 @@ val syncModule =
                 status = get(),
                 records = get<DriveConnection>().recordsSwitch,
                 connectivity = get(),
+                account = get(),
                 now = { currentEpochMillis() },
             )
         }

@@ -7,6 +7,7 @@ import com.arduia.expense.feature.sync.profile.GoogleAccess
 import com.arduia.expense.feature.sync.profile.GoogleAccountStore
 import com.arduia.expense.feature.sync.profile.GoogleIdentity
 import com.arduia.expense.feature.sync.profile.IdentityResult
+import com.arduia.expense.feature.sync.profile.SignInStep
 import com.arduia.expense.feature.sync.profile.StoredGoogleAccount
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -58,9 +59,14 @@ class DriveConnection(
     init {
         if (access.available) {
             scope.launch {
-                val stored = conversion.read()
+                val stored = conversion.read()?.takeIf { it.step != SignInStep.ASKED }
                 // Setup that was not finished starts over, and what Drive offered was only in memory.
                 val resumed = if (stored == null || isSetUp()) stored else stored.copy(checked = false)
+                if (stored == null && accounts.read() != null) {
+                    // The question was still open when the app was closed: as if nobody had signed in.
+                    accounts.clear()
+                    access.forgetSignIn()
+                }
                 mutableState.value = resumed?.let(DriveConnectionState::SignedIn) ?: DriveConnectionState.SignedOut()
             }
         }
@@ -94,7 +100,13 @@ class DriveConnection(
         val identity = (result as? IdentityResult.Success)?.identity
         val signedIn =
             identity?.let {
-                StoredGoogleAccount(it.email, it.id, copyOn = keepProfile, pending = keepProfile)
+                StoredGoogleAccount(
+                    email = it.email,
+                    id = it.id,
+                    copyOn = keepProfile,
+                    pending = keepProfile,
+                    step = SignInStep.NEW,
+                )
             }
         val problem =
             when {

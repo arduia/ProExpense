@@ -49,6 +49,7 @@ data class PeopleActions(
     val onReviewPair: () -> Unit = {},
     val onBack: () -> Unit = {},
     val onAddFriend: () -> Unit = {},
+    val onCode: () -> Unit = {},
 )
 
 @Immutable

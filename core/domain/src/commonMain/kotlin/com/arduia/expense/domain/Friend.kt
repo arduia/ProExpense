@@ -10,8 +10,13 @@ data class Friend(
     val email: String? = null,
     val note: String? = null,
     val updatedAtEpochMillis: Long = 0L,
+    /** Only for a friend who shares their name with another one. */
+    val separateKey: String? = null,
 ) {
-    val key: String get() = PersonKey.of(name)
+    val key: String get() = PersonKey.of(name, separateKey)
+
+    /** The name with the friend's key in it, for lists of names. */
+    val tag: String get() = PersonKey.tagged(name, key)
 
     val picture: FriendPicture
         get() =

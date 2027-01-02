@@ -98,6 +98,7 @@ disownRows {
     UPDATE category SET changed_by = '' WHERE changed_at > 0;
     UPDATE person SET changed_by = '' WHERE changed_at > 0;
     UPDATE person_distinct SET changed_by = '' WHERE changed_at > 0;
+    UPDATE friend_account SET changed_by = '' WHERE changed_at > 0;
     UPDATE plan SET changed_by = '' WHERE changed_at > 0;
     UPDATE plan_person SET changed_by = '' WHERE changed_at > 0;
     UPDATE plan_budget SET changed_by = '' WHERE changed_at > 0;

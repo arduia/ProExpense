@@ -28,6 +28,8 @@ object ImportZipReader {
 
     const val FORMAT_ENTRY = "format.json"
 
+    private val KNOWN = setOf(BackupLock.ENTRY, FORMAT_ENTRY, BackupEntries.ACCOUNT)
+
     /** The newest backup format this app knows; a missing [FORMAT_ENTRY] means 1, an unreadable one is refused. */
     const val FORMAT_VERSION = 4
 
@@ -76,7 +78,7 @@ object ImportZipReader {
             // Unpacked in any case, so that one of another name cannot be endless either.
             val content = zip.readAtMost(left)
             left -= content.size
-            if (name == BackupLock.ENTRY || name == FORMAT_ENTRY || name in BackupEntries.GROUPED) {
+            if (name in KNOWN || name in BackupEntries.GROUPED) {
                 files[name] = content.toString(Charsets.UTF_8)
             }
             if (name == BackupLock.ENTRY) {

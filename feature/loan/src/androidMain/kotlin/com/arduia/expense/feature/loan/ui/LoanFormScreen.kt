@@ -72,6 +72,8 @@ data class LoanFriendFieldState(
     val onPick: (FriendOption) -> Unit = {},
     val onAddNew: () -> Unit = {},
     val onClear: () -> Unit = {},
+    /** Asks which friend is meant when several have the typed name; saving waits for the answer. */
+    val sameName: String? = null,
 )
 
 /** What the loan form can do; every action defaults to nothing for previews. */
@@ -137,7 +139,7 @@ fun LoanFormScreen(
             variant = ProButtonVariant.Primary,
             size = ProButtonSize.Lg,
             fillMaxWidth = true,
-            enabled = form.canSave,
+            enabled = form.canSave && friendField.sameName == null,
             modifier = Modifier.padding(horizontal = dimens.screenPadding, vertical = dimens.space16),
         )
     }
@@ -164,6 +166,7 @@ private fun LoanFormFields(
             selected = friendField.selected,
             selectedIsNew = friendField.selectedIsNew,
             onClear = friendField.onClear,
+            helper = friendField.sameName,
             focusRequester = rememberAutoFocusRequester(),
         )
         if (similarPerson != null) {
@@ -499,4 +502,26 @@ private fun LoanFormNewPreview() {
 @Composable
 private fun LoanFormEditPreview() {
     ProExpenseTheme { LoanFormScreen(previewLoanEditOwe, LoanFormActions()) }
+}
+
+@Preview(
+    name = "Loan form — two friends of one name",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun LoanFormSameNamePreview() {
+    val friends =
+        listOf(
+            FriendOption("k1", "Ken", "K", 3, caption = "Connected Jan 5"),
+            FriendOption("k2", "Ken", "K", caption = "Connected Jan 9"),
+        )
+    ProExpenseTheme {
+        LoanFormScreen(
+            form = previewLoanAddLent.copy(person = "Ken"),
+            actions = LoanFormActions(),
+            friendField = LoanFriendFieldState(friends, sameName = "Two friends are called Ken. Choose one."),
+        )
+    }
 }

@@ -2,8 +2,10 @@ package com.arduia.expense.feature.importexport
 
 import com.arduia.expense.data.BackupComparison
 import com.arduia.expense.data.BackupContents
+import com.arduia.expense.data.BackupEntries
 import com.arduia.expense.data.CloudBackupFile
 import com.arduia.expense.data.CloudBackups
+import com.arduia.expense.data.CloudPlace
 import com.arduia.expense.data.DataAmounts
 import com.arduia.expense.data.Result
 import kotlinx.coroutines.CompletableDeferred
@@ -24,6 +26,8 @@ import kotlin.test.assertTrue
 class RestoreSessionTest {
     private val phone = FakePhoneData()
     private val cloudFiles = FakeCloudFiles()
+    private val cloud = FakeCloudBackup()
+    private val account = FakeAccountBackup()
     private val reader = FakeReader()
     private val repository = FakeImportExportRepository()
     private val seen = mutableListOf<RestoreState>()
@@ -35,7 +39,7 @@ class RestoreSessionTest {
     private fun test(body: suspend TestScope.() -> Unit) =
         runTest {
             val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
-            session = RestoreSession(scope, repository, reader, phone, FakeLastBackup(), FakeCloudBackup(), cloudFiles)
+            session = RestoreSession(scope, repository, reader, phone, FakeLastBackup(), account, cloud, cloudFiles)
             scope.launch { session.state.toList(seen) }
             body()
             scope.coroutineContext[Job]?.cancel()
@@ -126,6 +130,54 @@ class RestoreSessionTest {
             assertEquals(true, repository.restores.single().second)
         }
     }
+
+    private fun openWithAccount(
+        password: String = "s3cret",
+        isEmpty: Boolean = true,
+        place: CloudPlace = CloudPlace.SignedOut(),
+    ) {
+        reader.read = BackupRead.Opened(mapOf("expenses.csv" to "a", BackupEntries.ACCOUNT to "ken"))
+        reader.password = password
+        if (isEmpty) phone.amounts.value = DataAmounts()
+        cloud.place.value = place
+        open()
+        session.setPassword(password)
+        session.unlock()
+    }
+
+    // C19
+    @Test
+    fun aNewPhone_getsTheAccountOfTheBackup_onceItIsRestored() =
+        test {
+            openWithAccount()
+            assertEquals(emptyList(), account.adopted)
+            session.restore()
+            assertEquals(listOf("ken"), account.adopted)
+            assertFalse(BackupEntries.ACCOUNT in repository.restores.single().first)
+        }
+
+    @Test
+    fun aPhoneThatHasAnAccountInUse_keepsIt() {
+        test {
+            openWithAccount(isEmpty = false)
+            session.restore()
+            openWithAccount(place = CloudPlace.SignedIn("maya@example.com"))
+            session.restore()
+            openWithAccount(password = "")
+            session.restore()
+            assertEquals(3, repository.restores.size)
+            assertEquals(emptyList(), account.adopted)
+        }
+    }
+
+    @Test
+    fun aRestoreThatFailed_leavesTheAccount() =
+        test {
+            openWithAccount()
+            repository.restored = Result.Error("full")
+            session.restore()
+            assertEquals(emptyList(), account.adopted)
+        }
 
     @Test
     fun withNothingNew_onlyTheSettingsCanBeRestored() =

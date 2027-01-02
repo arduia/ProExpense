@@ -2,8 +2,18 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>MagicNumber:AccountNameRules.kt$AccountNameRules$0x1F000</ID>
+    <ID>MagicNumber:AccountNameRules.kt$AccountNameRules$0x1FAFF</ID>
+    <ID>MagicNumber:AccountNameRules.kt$AccountNameRules$0x2600</ID>
+    <ID>MagicNumber:AccountNameRules.kt$AccountNameRules$0x27BF</ID>
+    <ID>MagicNumber:AccountNameRules.kt$AccountNameRules$0x2B00</ID>
+    <ID>MagicNumber:AccountNameRules.kt$AccountNameRules$0x2BFF</ID>
+    <ID>MagicNumber:AccountNameRules.kt$AccountNameRules$0xE0020</ID>
+    <ID>MagicNumber:AccountNameRules.kt$AccountNameRules$0xE007F</ID>
     <ID>MagicNumber:Amount.kt$Amount.Companion$100</ID>
     <ID>MagicNumber:CurrencyCode.kt$CurrencyCode$3</ID>
+    <ID>MaxLineLength:FriendLink.kt$FriendLink$fun</ID>
+    <ID>MaxLineLength:FriendRules.kt$FriendRules$others.any { it.id != id &amp;&amp; it.key == key } &amp;&amp; others.none { it.id == id &amp;&amp; PersonKey.isSeparate(it.key) }</ID>
     <ID>ReturnCount:Amount.kt$Amount.Companion$fun parseOrNull(raw: String): Amount?</ID>
   </CurrentIssues>
 </SmellBaseline>
